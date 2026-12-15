@@ -179,6 +179,7 @@ function viewer(THREE, OrbitControls, GLTFLoader, RoomEnvironment) {
 }
 
 const output = process.argv[2];
+const fdm = process.argv[3] === "--fdm";
 const work = await mkdtemp(join(process.cwd(), ".d60-"));
 try {
 	const entry = join(work, "view.js");
@@ -201,11 +202,13 @@ try {
 	if (!result.success) throw new AggregateError(result.logs);
 	const code = await result.outputs[0].text();
 	const model = Buffer.from(
-		await Bun.file(join(output, "D60-Travail.glb")).arrayBuffer(),
+		await Bun.file(
+			join(output, fdm ? "D60-FDM.glb" : "D60-Travail.glb"),
+		).arrayBuffer(),
 	).toString("base64");
 	const license = await Bun.file("node_modules/three/LICENSE").text();
 	await Bun.write(
-		join(output, "D60.html"),
+		join(output, fdm ? "D60-FDM.html" : "D60.html"),
 		`<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Loop D60 · Ossature</title>
@@ -222,7 +225,7 @@ p{font-size:12px;color:#586164;line-height:1.45;margin:13px 0 0}.warn{color:#a63
 @media(max-width:670px){main{display:block}#stage{height:56dvh;z-index:1}aside{padding:18px}#poses{display:flex;flex-wrap:wrap}#poses button{flex:1;padding:9px;white-space:nowrap}#axes{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}nav{bottom:6px}nav button{padding:6px 12px}h1{font-size:22px;margin-bottom:12px}}
 </style></head>
 <body><main><div id="stage"><div id="loading">Chargement du modèle…</div><nav id="views"><button>Perspective</button><button>Face</button><button>Profil</button></nav></div>
-<aside><small>LOOP &nbsp; / &nbsp; Ø 600 MM</small><h1>Ossature D60</h1>
+<aside><small>LOOP &nbsp; / &nbsp; Ø 600 MM</small><h1>Ossature D60${fdm ? " · FDM" : ""}</h1>
 <div id="poses"><button>Travail</button><button>Repli du plan</button><button>Variante</button><button>Bras à plat</button></div>
 <div id="axes"></div><label><input id="power" type="checkbox" checked> Batterie et électronique</label>
 <p id="note"></p><p>Glissez pour tourner, pincez ou utilisez la molette pour zoomer. Clic droit pour déplacer la vue.</p><button id="reset">Réinitialiser la pose et la vue</button>
