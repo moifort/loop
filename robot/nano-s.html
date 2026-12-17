@@ -50,13 +50,14 @@ a{color:inherit;text-underline-offset:2px}
 </style>
 <main>
 <header>
-<div><h1>Nano · Le S motorisé</h1><small>Étude d’implantation 05 &nbsp; / &nbsp; Cotes en mm</small></div>
+<div><h1>Nano · Le bras et le S</h1><small>Étude d’implantation 06 &nbsp; / &nbsp; Cotes en mm</small></div>
 <nav aria-label="Projection"><button data-view="face">Face</button><button data-view="side">Profil</button><button data-view="iso">3/4</button><button data-view="parts">Éclaté</button><button data-view="base">Socle</button></nav>
 </header>
 <div class="sheet"><svg viewBox="0 0 720 618" role="img" aria-label="Projection du S, axes J1 et J2 et deux coupes longitudinales des moteurs"></svg></div>
-<div class="fold" id="arcControl"><label for="extend">Retour de la section 1</label><input id="extend" type="range" min="12" max="55" value="22"><output id="arcValue" for="extend"></output></div>
-<div class="fold" id="foldControl"><button id="fold">Replier</button><input id="travel" type="range" min="0" max="180" value="0" aria-label="Bascule de fermeture"><output id="progress" for="travel"></output></div>
+<div class="fold" id="arcControl"><label for="extend">Retour de la section 1</label><input id="extend" type="range" min="12" max="30" value="22"><output id="arcValue" for="extend"></output></div>
+<div class="fold" id="foldControl"><button id="fold">Replier</button><input id="travel" type="range" min="0" max="300" value="0" aria-label="Repli du bras puis bascule du S"><output id="progress" for="travel"></output></div>
 <div class="layers">
+<label><input id="arm" type="checkbox" checked>Bras</label>
 <label><input id="pivotInfo" type="checkbox" checked>Détail du pivot</label>
 <label><input id="dims" type="checkbox" checked>Cotes</label>
 <label><input id="motors" type="checkbox">Moteurs</label>
@@ -67,7 +68,7 @@ a{color:inherit;text-underline-offset:2px}
 <div class="row"><b>Socle · Débord de chaque côté</b><output id="footprint" for="front side"></output></div>
 <div class="controls" style="grid-template-columns:1fr 1fr">
 <label>Face · S de 618 mm<output id="frontValue" for="front"></output><input id="front" type="range" min="-45" max="60" value="16"></label>
-<label>Profil · S de 148 mm<output id="sideValue" for="side"></output><input id="side" type="range" min="-8" max="60" value="46"></label>
+<label>Profil · S de 112 mm<output id="sideValue" for="side"></output><input id="side" type="range" min="-8" max="84" value="74"></label>
 </div>
 <small>Les roues suivent les bords. <span id="spacing"></span></small>
 </section>
@@ -78,13 +79,15 @@ a{color:inherit;text-underline-offset:2px}
 <div id="settings"></div>
 <footer>
 <strong id="status"></strong>
-<p>Les deux axes du S utilisent ici le gabarit du <a href="https://develop.realman-robotics.com/en/joints/parameter/WHJ30/">RealMan WHJ30</a> de 750 g avec frein à loquet, passage de 9 mm et commande CAN FD. Les deux modules demandent une alimentation 24 ou 48 V distincte du circuit 12 V. Prévoir la gestion de l’énergie de freinage préconisée par RealMan.</p>
+<p>Le montage de référence reprend pour J1, J2 et l’épaule J3 le gabarit du <a href="https://develop.realman-robotics.com/en/joints/parameter/WHJ30/">RealMan WHJ30</a> de 750 g avec frein à loquet, passage de 9 mm et commande CAN FD. Ces modules demandent une alimentation 24 ou 48 V distincte du circuit 12 V. Prévoir la gestion de l’énergie de freinage préconisée par RealMan.</p>
 <details><summary>Géométrie du repli et limites de l’étude</summary>
-<p>Les trois arcs ont le même rayon extérieur de 309 mm et le même rayon intérieur de 213 mm, soit 96 mm d’épaisseur radiale sur 148 mm de profondeur. Le réglage transfère de la longueur d’arc de la section 3 à la section 1. Les deux extrémités gardent un jeu angulaire de 4°. Une selle fixe épouse le bas de l’anneau au-dessus du socle.</p>
-<p>L’axe proposé traverse la section 3 dans sa profondeur. Son centre est à 10° de l’extrémité. Le disque de 64 mm représente le volume réservé au pivot. La vue de profil teste le cas où un troisième WHJ30 et le bras de 59 mm du rendu en lin seraient juxtaposés sur cet axe. Seules les largeurs nominales sont additionnées. Les 16 mm de part et d’autre incluent structure, jeu et habillage. L’arbre, les roulements et l’entraînement de l’épaule restent à dimensionner. Les deux moteurs J1 et J2 servent à déplacer le S.</p>
-<p>J2 revient à zéro avant que J1 bascule de 0 à 180°. Pendant ce retour, la section 3 reste au-dessus de la section 2. La bascule conserve les distances à l’axe J1 et les positions le long de cet axe. Les jeux affichés sont des bornes géométriques sur toute la course pour les enveloppes rigides. Le pivot est contenu dans la section 3. Le bras, la pince, la visserie, les câbles, les tolérances, la déformation et les fixations internes ne sont pas modélisés.</p>
+<p>Les trois arcs ont le même rayon extérieur de 309 mm et le même rayon intérieur de 213 mm, soit 96 mm d’épaisseur radiale sur 112 mm de profondeur. Le réglage transfère de la longueur d’arc de la section 3 à la section 1. Les deux extrémités gardent un jeu angulaire de 4°. Les deux côtés du socle remontent de 32 mm, avec une tangente horizontale au centre. Une selle de 88 × 104 mm relie le corps à la coque. Le point bas du S reste à 141 mm du sol.</p>
+<p>Le pivot J3 traverse la section 3 à 10° de son extrémité. Le bras passe à l’extérieur du S. Dans les 112 mm de profondeur, le moteur de 86,5 mm laisse 25,5 mm au total pour le montage. La coupe répartit cette réserve entre 14 mm côté sortie et 11,5 mm à l’arrière. Les roulements, la bride et les connecteurs restent à étudier.</p>
+<p>Les entraxes du rendu en lin restent constants, 380 mm de l’épaule au coude et 340 mm du coude au poignet. Les deux tubes de Ø 59 et Ø 54 sont décalés de 64,5 mm en profondeur. Les pivots de Ø 64 sont des volumes réservés. La motorisation du coude et la pince restent à concevoir. La trajectoire demande 196,5° de débattement au coude. Le passage en ligne droite du bras impose de laisser de l’espace devant le robot.</p>
+<p>Avec le bras, J2 reste à 0°. L’épaule et le coude tournent ensemble jusqu’à placer le coude et le poignet aux deux bouts d’un diamètre de 340 mm. J1 bascule ensuite de 0 à 180°. La limite de 30° du retour de la section 1 conserve une marge autour du coude sur la trajectoire étudiée. Décochez « Bras » pour explorer le S seul jusqu’à 55° et régler J2.</p>
+<p>Les contrôles portent sur les enveloppes rigides simplifiées. Le bras passe à 7 mm du flanc hors liaison, les deux tubes gardent 8 mm entre leurs plans extérieurs et le coude rangé garde 11 mm au bord intérieur de l’anneau. Les chiffres de la vue fermée concernent les arcs seuls. Les câbles, les fixations, les tolérances, la flexion, les efforts et la stabilité en mouvement restent à vérifier.</p>
 <p>Les deux coupes testent des cylindres centrés. La réserve au bord extérieur est √(309² − longueur²) − distance de l’axe au centre − diamètre/2. Les distances valent 261 mm pour les deux axes. Le rouge signale un dépassement. Même une valeur positive ne valide ni le montage ni le couple. Consulter le <a href="https://github.com/RealManRobot/rm_joints_model/tree/main/joints/downloads/models/WHJ30">plan coté et le fichier STEP du WHJ30</a> et la <a href="https://develop.realman-robotics.com/en/joints/parameter/WHJ60/">fiche WHJ60</a>.</p>
-<p>Le socle proposé mesure 650 × 240 × 113 mm. Les dimensions des composants sont des réservations de la V0. La hauteur utile suppose un plancher et un couvercle de 8 mm. La fixation et le renfort de cette zone restent à concevoir. La zone de puissance doit intégrer protections, conversion, interface CAN FD et gestion du freinage. Le matériel définitif et sa ventilation restent à vérifier.</p>
+<p>Le socle de référence mesure 650 × 260 mm. Sa coque fait 113 mm au centre et 145 mm sur les côtés, hors roues. Les dimensions des composants sont des réservations de la V0. La hauteur utile suppose un plancher et un couvercle de 8 mm. La fixation et le renfort de cette zone restent à concevoir. La zone de puissance doit intégrer protections, conversion, interface CAN FD et gestion du freinage. Le matériel définitif et sa ventilation restent à vérifier.</p>
 </details>
 </footer>
 </main>
@@ -93,10 +96,14 @@ const $=s=>document.querySelector(s), svg=$('svg');
 const rad=a=>a*Math.PI/180, cos=a=>Math.cos(rad(a)), sin=a=>Math.sin(rad(a));
 const fmt=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:1});
 // Nominal radii in mm. Positive X projects to the left in the original views.
-const R=309, r=213, mid=(R+r)/2, halfDepth=74;
+const R=309, r=213, mid=(R+r)/2, halfDepth=56;
 const baseTop=137, saddleHeight=4, c1=baseTop+saddleHeight+R;
 const axis=c1+mid, c2=axis+mid, batteryHeight=113-16;
 const seamAngle=1, jointGap=4, pinRadius=32, pinInset=10;
+const upperLength=380, foreLength=340, upperRadius=29.5, foreRadius=27;
+const upperY=-halfDepth-7-upperRadius, foreY=upperY+upperRadius+8+foreRadius;
+const armSteps=120;
+let armStep=0;
 let contours, shoulderZ, shoulderX, gaps, extension, endAngle;
 const polar=(z,radius,a)=>[radius*cos(a),z+radius*sin(a)];
 // Tangent circular fillets at the radial ends. Preserve the same annular
@@ -128,6 +135,21 @@ function makeRings(value){
            ring(c2,-90+seamAngle,-seamAngle),ring(c2,seamAngle,endAngle)];
  [shoulderX,shoulderZ]=polar(c2,mid,endAngle-pinInset);
  gaps=clearances();
+}
+// Both joints turn in parallel planes. Solve the stowed triangle once
+// per configuration, then interpolate absolute link angles, never lengths.
+function armPose(t){
+ const rho=foreLength/2;
+ const delta=Math.acos((mid**2+rho**2-upperLength**2)/(2*mid*rho))*180/Math.PI;
+ const angle=endAngle-pinInset-delta;
+ const [ex,ez]=polar(c2,rho,angle);
+ const a=-172*(1-t)+t*Math.atan2(ez-shoulderZ,ex-shoulderX)*180/Math.PI;
+ const b=-120*(1-t)+t*(angle-180);
+ const elbow=polar(shoulderZ,upperLength,a);
+ elbow[0]+=shoulderX;
+ const wrist=polar(elbow[1],foreLength,b);
+ wrist[0]+=elbow[0];
+ return {shoulder:[shoulderX,shoulderZ],elbow,wrist,a,b};
 }
 const models=[
  {name:'RealMan WHJ30',d:60,l:86.5,torque:30},
@@ -211,6 +233,26 @@ function hull(points){
      }
      return half(pts).concat(half(pts.reverse()));
 }
+// A horizontal tangent at the saddle, then a smooth rise to the two shoulders.
+// Both branches meet at x = 150 with a slope of 0.4. The central deck stays put.
+const rise=32, crown=baseTop+rise;
+function roof(x){
+ const u=Math.abs(x);
+ return baseTop+(u<150?20*(u/150)**3:rise-Math.max(0,210-u)**2/300);
+}
+function plinth(bx){
+ const corner=(x,z,r,a)=>arc(t=>polar(z,r,a-90*t).map((v,i)=>i?v:v+x),18);
+ return [...arc(t=>{const x=(2*t-1)*(bx-46);return [x,roof(x)]},160),
+   ...corner(bx-46,crown-46,46,90),...corner(bx-32,56,32,0),
+   ...corner(32-bx,56,32,-90),...corner(46-bx,crown-46,46,-180)];
+}
+function frontPlinth(bx,project,k){
+ const outline=plinth(bx).map(([x,z])=>project(x,z));
+ path(outline,'url(#warm)','#80664c',1);
+ if(view!=='base')path(outline,'url(#flax)','none',0,'opacity=".36"');
+ const seam=arc(t=>{const x=(bx-46)*(2*t-1);return project(x,roof(x)-9)},120);
+ add(`<path d="M${seam.map(pt).join('L')}" fill="none" stroke="#ae7a54" stroke-width="${2.5*k}" stroke-linecap="round"/>`);
+}
 // Bound the sweep analytically. With J2 neutral, X is invariant. A plane
 // between the radial tips separates the moving arc from the lower return.
 function clearances(){
@@ -220,68 +262,93 @@ function clearances(){
  const minRadius=mid+r*cos(edge);
  const fall=Math.hypot(minRadius,halfDepth)-minRadius;
  const end=2*r*sin(jointGap/2)-fall*sin(angle);
- const floor=axis-baseTop-Math.hypot(mid+R*cos(edge),halfDepth);
+ // Bound each edge by its highest Z and highest roof. The 0.1 mm allowance
+ // covers the arc sampling error. Convert vertical headroom to normal distance.
+ const floor=Math.min(...contours[2].map(([x,z],i,pts)=>{
+   const [u,h]=pts[(i+1)%pts.length];
+   return (axis-Math.hypot(Math.max(z,h)-axis,halfDepth)-Math.max(roof(x),roof(u))-.1)/Math.hypot(1,.4);
+ }));
  // Section 2 clears the low return vertically; 3 clears the fixed top in X.
  const low=mid+r*cos(extension)-Math.hypot(mid,halfDepth);
  const mounting=r*sin(edge)-44;
  return {waist,seam,end,floor,other:Math.min(low,mounting,r*sin(edge))};
 }
 function shaftSection(dims){
- txt(418,25,'B  /  COUPE TRANSVERSALE','cap');
- const k=1.49, x=u=>558+u*k;
- const box=(u,w,h,fill,stroke)=>add(`<rect x="${x(u)}" y="${146-h*k/2}" width="${w*k}" height="${h*k}" rx="3" fill="${fill}" stroke="${stroke}"/>`);
- box(-74,148,96,'url(#flax)','#705334');
- box(-74,86.5,60,'#d7e9e3','#23746e');
- box(12.5,59,54,'#f9d9be','#904117');
- line([426,146],[688,146],'#6b756d',.8,'6 4');
- txt(x(-30.75),137,'WHJ30','num','middle');
- txt(x(42),137,'Bras','num','middle');
+ txt(418,25,'B  /  ÉPAULE EN COUPE · J3','cap');
+ const k=1.42, x=u=>604+u*k;
+ const box=(u,w,h,fill,stroke)=>add(`<rect x="${x(u)}" y="${137-h*k/2}" width="${w*k}" height="${h*k}" rx="3" fill="${fill}" stroke="${stroke}"/>`);
+ box(-halfDepth,112,96,'url(#flax)','#705334');
+ box(-122,59,64,'url(#warm)','#78502d');
+ box(-63,21,30,'#c08358','#874222');
+ box(-42,86.5,60,'#d7e9e3','#23746e');
+ line([418,137],[695,137],'#6b756d',.8,'6 4');
+ txt(x(1.25),128,'WHJ30','num','middle');
+ txt(x(1.25),155,'Ø 60','num','middle');
+ txt(x(upperY),128,'Bras','num','middle');
  if(dims){
-   dim(x(-74),x(74),62,'148');
-   dim(x(-74),x(12.5),206,'86,5');
-   dim(x(12.5),x(71.5),206,'59');
+   dim(x(-56),x(56),59,'S · 112');
+   dim(x(-122),x(-63),59,'59');
+   dim(x(-42),x(44.5),222,'86,5');
+   line([x(-59.5),164],[x(-59.5),197],'#9c4a26',1);
+   line([x(-59.5),197],[470,197],'#9c4a26',1);
+   txt(464,201,'7 mm','num','end','#9c4a26');
  }
- txt(418,244,'Montage direct · 2,5 mm restants','strong','start','#9c4a26');
- txt(418,267,'Sans roulement, fixation ni habillage.','fine');
- txt(418,287,'Étudier un entraînement déporté.','fine');
+ txt(418,250,'25,5 mm pour le montage','strong','start','#9c4a26');
+ txt(418,271,'14 mm côté bras et 11,5 mm à l’arrière.','fine');
+ txt(418,289,'Bride et appuis à dimensionner.','fine');
 }
-function pivotDetail(dims){
+function drawArm(state,project,k,labels,back=false){
+ const {shoulder,elbow,wrist}=state;
+ const pos=([x,z],y)=>project(x,y,z);
+ const A=pos(shoulder,upperY),B=pos(elbow,upperY),C=pos(elbow,foreY),D=pos(wrist,foreY);
+ const ink='#6d513b',trim='#ac5e36';
+ function link(a,b,r,fill){
+   line(a,b,ink,2*r*k+2);
+   line(a,b,fill,2*r*k);
+   line(a,b,'url(#flax)',2*r*k-4);
+ }
+ function hub(p,from,to){
+   const cap=y=>arc(t=>project(p[0]+pinRadius*cos(360*t),y,p[1]+pinRadius*sin(360*t)),40);
+   const near=cap(back?to:from),far=cap(back?from:to);
+   path(hull([...near,...far]),'#c39976',ink,.9);
+   path(near,'#f1e2cd',ink,1);
+   path(near.map(([x,y])=>[x*.72+pos(p,back?to:from)[0]*.28,y*.72+pos(p,back?to:from)[1]*.28]),'#e5cdb1',trim,.85);
+ }
+ if(back)link(A,B,upperRadius,'#e5c7a6');
+ link(C,D,foreRadius,'#cbb193');
+ dot(...D,foreRadius*k-2,'#e5cdb1',trim);
+ dot(...D,10*k,'#965033');
+ if(!back)link(A,B,upperRadius,'#e5c7a6');
+ hub(elbow,upperY-upperRadius,foreY+foreRadius);
+ hub(shoulder,upperY-upperRadius,-halfDepth);
+ if(labels){
+   function mark(a,b,label){
+     let angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
+     if(angle>90)angle-=180;
+     if(angle<-90)angle+=180;
+     const x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;
+     txt(x,y+4,label,'num','middle','#694124',`transform="rotate(${angle} ${x} ${y})"`);
+   }
+   mark(A,B,'380');mark(C,D,'340');
+ }
+}
+function pivotDetail(dims,hasArm){
  const ink='#65513f', accent='#9c4a26';
- if(view==='side')shaftSection(dims);
- else {
- txt(418,25,'B  /  AXE D’ÉPAULE','cap');
- const detail=[558,131], k=1.36;
- // Tangent reference at the centre of the transverse pivot.
- function local([x,z]){
-   const a=endAngle-pinInset;
-   return [detail[0]+k*((x-shoulderX)*sin(a)-(z-shoulderZ)*cos(a)),
-           detail[1]-k*((x-shoulderX)*cos(a)+(z-shoulderZ)*sin(a))];
- }
- add('<clipPath id="end"><rect x="418" y="46" width="278" height="174" rx="8"/></clipPath><g clip-path="url(#end)">');
- path(contours[2].map(local),'url(#flax)',ink,1.3);
- path(ring(c2,1,endAngle,18,6).map(local),'none','#ac714e',1);
- dot(...detail,k*pinRadius,'#eadecb',ink);
- dot(...detail,k*24,'#cfb397','#9f6b48');
- dot(...detail,k*9,'#a14b26','#7e371e');
- if(dims){
-   line([424,131],[692,131],ink,.8,'6 4');
-   line([558,56],[558,212],ink,.8,'6 4');
-   vertical(658,131-48*k,131+48*k,'96');
- }
- add('</g>');
- txt(418,244,'Pivot transversal · Ø 64 mm','strong','start',accent);
- txt(418,267,'16 mm de chaque côté dans le sens radial.','fine');
- txt(418,287,'Centre à '+fmt(shoulderZ)+' mm du sol.','fine');
- }
+ shaftSection(dims);
  txt(418,345,'C  /  ANNEAU REPLIÉ','cap');
- const q=.333, at=([x,z])=>[510-x*q,475-(z-c1)*q];
+ const q=.30, at=([x,z])=>[510-x*q,454-(z-c1)*q];
+ const bx=R+Number($('#front').value);
+ for(const side of [-1,1])dot(...at([side*(bx-55),39]),39*q,'#62716c');
+ frontPlinth(bx,(x,z)=>at([x,z]),q);
+ line(at([-44,139]),at([44,139]),ink,1.5);
+ if(hasArm)drawArm(armPose(1),(x,y,z)=>at([x,2*axis-z]),q,false,true);
  for(const [i,points] of contours.entries()){
    const project=([x,z])=>at([x,i?2*axis-z:z]);
    path(points.map(project),'url(#flax)',ink,1);
  }
  const [x,y]=at([shoulderX,2*axis-shoulderZ]);
  dot(x,y,pinRadius*q,'#d9bfa5',ink);dot(x,y,3.8,accent);
- line([407,475+(c1-baseTop)*q],[613,475+(c1-baseTop)*q],ink,1.5);
+
  const col=629;
  txt(col,406,'ARC 01','cap');
  txt(col,426,fmt(179+extension)+'°','strong');
@@ -292,7 +359,7 @@ function pivotDetail(dims){
  txt(418,603,'¹ Entre les extrémités, pendant la bascule.','fine');
 }
 function drawBase(bx,by,wx,wy,dims){
- markup='<rect width="720" height="618" fill="#faf9f4"/>';
+ markup='<defs><linearGradient id="warm"><stop stop-color="#dfc9ac"/><stop offset="1" stop-color="#f0e2ce"/></linearGradient></defs><rect width="720" height="618" fill="#faf9f4"/>';
  const k=Math.min(592/(2*bx),.99),x=u=>360+k*u,y=v=>182+k*v;
  const ink='#34544e',cyan='#007776',orange='#a54520';
  const rect=(u,v,w,h,fill,stroke=ink,attr='')=>add(`<rect x="${u-w/2}" y="${v-h/2}" width="${w}" height="${h}" rx="4" fill="${fill}" stroke="${stroke}" ${attr}/>`);
@@ -330,20 +397,20 @@ function drawBase(bx,by,wx,wy,dims){
  txt(25,381,clash?'Conflit en plan · Agrandir le socle ou déplacer les composants.':'Aucun chevauchement en plan entre les volumes représentés.','strong','start',clash?orange:cyan);
  line([24,397],[696,397],'#ced6cc');
  txt(25,423,'D  /  COUPE DE LA BATTERIE','cap');
- const floor=575, left=44, top=floor-113*.8;
- rect(left+125,(floor+top)/2,250,floor-top,'#e0e3d8');
- rect(left+125,(floor+top)/2,235,97*.8,'#faf9f4');
- const cellBottom=floor-8*.8;
- const ceiling=cellBottom-batteryHeight*.8;
-
- rect(left+125,cellBottom-172*.4,220*.8,172*.8,'#efdbc1',orange);
- add(`<rect x="${left+37}" y="${cellBottom-172*.8}" width="176" height="${(172-batteryHeight)*.8}" fill="#f3b39c" fill-opacity=".72"/>`);
- line([left,ceiling],[left+250,ceiling],orange,1.3,'4 3');
- txt(left+125,465,'+'+(172-batteryHeight)+' mm','strong','middle',orange);
- txt(left+125,536,'Batterie de 172 mm','num','middle');
- txt(left+125,598,'Socle de 113 mm hors roues','fine','middle');
+ const kSide=.38, zScreen=z=>589-z*kSide;
+ const side=(x,z)=>[164-x*kSide,zScreen(z)];
+ frontPlinth(bx,side,kSide);
+ const battery=(a,b)=>[side(-110,a),side(110,a),side(110,b),side(-110,b)];
+ path(battery(32,204),'#f2dfbe',orange,.9);
+ path(battery(129,204),'#f4af93',orange,.6);
+ line(side(-200,129),side(200,129),orange,1,'4 3');
+ txt(164,525,'+75 mm','num','middle',orange);
+ txt(164,565,'V0','num','middle');
+ txt(164,475,'Coque · 113 mm au centre','fine','middle');
+ txt(164,494,'145 mm sur les côtés','fine','middle');
+ txt(164,602,'Batterie de 172 mm','fine','middle');
  txt(336,452,'Hauteur utile au centre · '+batteryHeight+' mm','strong');
- txt(336,476,'Socle intact · Plancher et couvercle de 8 mm.','fine');
+ txt(336,476,'Remontée de 32 mm · Parois de 8 mm au centre.','fine');
  txt(336,498,'Choisir un bloc plus plat et vérifier les connecteurs.','fine');
  txt(336,537,'Appuis au sol · '+fmt(2*wx)+' × '+fmt(2*wy)+' mm','strong');
  txt(336,561,'Les pointillés relient les quatre contacts théoriques.','fine');
@@ -355,15 +422,21 @@ function drawBase(bx,by,wx,wy,dims){
 function draw(){
  const pivotInfo=$('#pivotInfo').checked,dims=$('#dims').checked,show=$('#motors').checked,skin=$('#skin').checked;
  const frontOffset=+$('#front').value, sideOffset=+$('#side').value;
- const bx=309+frontOffset, by=74+sideOffset;
+ const bx=309+frontOffset, by=halfDepth+sideOffset;
+ const hasArm=$('#arm').checked;
+ $('#extend').max=hasArm?30:55;
+ $('#p1angle').disabled=hasArm;
+ $('#p1angle').closest('label').firstChild.textContent=hasArm?'J2 bloqué avec bras':'Rotation';
+ $('#travel').max=180+(hasArm?armSteps:0);
  const signed=n=>(n>0?'+':'')+fmt(n)+' mm';
  $('#frontValue').textContent=signed(frontOffset);
  $('#sideValue').textContent=signed(sideOffset);
  $('#footprint').textContent=fmt(2*bx)+' × '+fmt(2*by)+' mm';
  const wx=bx-55,wy=by-24;
- $('#spacing').textContent=by<=74?'Le S est aussi profond ou plus profond que le socle.':'Empattement de '+fmt(2*wx)+' mm et voie de '+fmt(2*wy)+' mm.';
+ $('#spacing').textContent=by<=halfDepth?'Le S est aussi profond ou plus profond que le socle.':'Empattement de '+fmt(2*wx)+' mm et voie de '+fmt(2*wy)+' mm.';
+ if(hasArm&&by<122)$('#spacing').textContent+=' Le bras dépasse du socle de '+fmt(122-by)+' mm en position rangée.';
  const base=view==='base';
- for(const key of ['#settings','#arcControl','#foldControl','.layers label:nth-child(1)','.layers label:nth-child(3)','.layers label:nth-child(4)'])$(key).hidden=base;
+ for(const key of ['#settings','#arcControl','#foldControl','.layers label:nth-child(1)','.layers label:nth-child(2)','.layers label:nth-child(4)','.layers label:nth-child(5)'])$(key).hidden=base;
  $('#baseInfo').hidden=!base;
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
  svg.setAttribute('aria-label',base?'Implantation dans le socle et rectangle des appuis':pivotInfo?'Couronne à épaisseur constante, pivot d’épaule et anneau replié':'Étude du repli du S et coupes des deux moteurs');
@@ -371,16 +444,25 @@ function draw(){
  M.forEach((m,i)=>inputs.forEach(([key,,, ,unit])=>{
    m[key]=+$('#p'+i+key).value;$('#v'+i+key).textContent=fmt(m[key])+unit;
  }));
- $('#travel').value=M[0].angle;
- $('#progress').textContent='J1 '+M[0].angle+'° · J2 '+M[1].angle+'°';
+ $('#travel').value=M[0].angle+armStep;
+ $('#progress').textContent=hasArm&&armStep<armSteps?'Repli du bras · '+Math.round(100*armStep/armSteps)+' %':'J1 '+M[0].angle+'° · J2 '+M[1].angle+'°';
  $('#fold').textContent=animation?'Pause':M[0].angle===180?'Déployer':'Replier';
  if(extension!==+$('#extend').value)makeRings(+$('#extend').value);
  $('#arcValue').textContent=extension+'° · '+fmt(mid*rad(extension))+' mm d’arc';
- const moving=M.some(m=>m.angle!==0),flat=!moving && view==='face',side=!moving && view==='side';
+ const arm=hasArm?armPose(armStep/armSteps):null;
+ const moving=M.some(m=>m.angle!==0)||armStep>0,flat=!moving && view==='face',side=!moving && view==='side';
  const is3d=view==='iso'||view==='parts', yaw=is3d?34:view==='side'?90:0, pitch=is3d?16:0;
  const project=([x,y,z])=>[-x*cos(yaw)+y*sin(yaw),z*cos(pitch)+(x*sin(yaw)+y*cos(yaw))*sin(pitch)];
- const outlines=contours.map((points,i)=>[-74,74].map(y=>points.map(([x,z])=>project(pose([x,y,z],i)))));
- const all=outlines.flat(2).concat([0,24,137].flatMap(z=>[-bx,bx].flatMap(x=>[-by,by].map(y=>project([x,y,z])))));
+ const outlines=contours.map((points,i)=>[-halfDepth,halfDepth].map(y=>points.map(([x,z])=>project(pose([x,y,z],i)))));
+ const all=outlines.flat(2).concat([0,24,crown].flatMap(z=>[-bx,bx].flatMap(x=>[-by,by].map(y=>project([x,y,z])))));
+ if(arm){
+   for(const [x,z] of [arm.shoulder,arm.elbow,arm.wrist]){
+     for(const y of [upperY,foreY]){
+       const [u,v]=project(pose([x,y,z],2));
+       all.push([u-35,v-35],[u+35,v+35]);
+     }
+   }
+ }
  const low=Math.min(is3d?-52:0,...all.map(p=>p[1])),high=Math.max(c2+R,...all.map(p=>p[1]));
  const maxX=Math.max(...all.map(p=>p[0])),minX=Math.min(...all.map(p=>p[0]));
  const scale=Math.min(510/(high-low),332/(maxX-minX));
@@ -397,7 +479,7 @@ function draw(){
  line([418,313],[697,313],'#d3d9cf');
  txt(20,25,'A  /  '+({face:'FACE',side:'PROFIL',iso:'VUE OBLIQUE',parts:'ÉCLATÉ'})[view],'cap');
  txt(374,25,'NANO   D60','cap','end');
- if(pivotInfo)pivotDetail(dims);else txt(419,25,'B  /  COUPES AXIALES','cap');
+ if(pivotInfo)pivotDetail(dims,hasArm);else txt(419,25,'B  /  COUPES AXIALES','cap');
  // Adjust the outer shell independently of the wheel contact points.
  const width=(bx*cos(yaw)+by*sin(yaw))*scale;
  const [cx,ground]=baseP(0,0,0);
@@ -406,18 +488,34 @@ function draw(){
      if(view==='side')add(`<rect x="${cx+(s*wy-13.5)*scale}" y="${ground-78*scale}" width="${27*scale}" height="${78*scale}" rx="${6*scale}" fill="#62716c"/>`);
      else dot(cx+s*wx*scale,ground-39*scale,39*scale,'#62716c');
    }
-   add(`<rect x="${cx-width}" y="${ground-137*scale}" width="${width*2}" height="${113*scale}" rx="${30*scale}" fill="url(#warm)" stroke="#776552"/>`);
+   if(view==='side'){
+     add(`<rect x="${cx-width}" y="${ground-crown*scale}" width="${width*2}" height="${(crown-24)*scale}" rx="${32*scale}" fill="url(#warm)" stroke="#776552"/>`);
+     line(baseP(0,-by+30,baseTop),baseP(0,by-30,baseTop),'#967253',.9,'3 3');
+   }else frontPlinth(bx,(x,z)=>baseP(x,0,z),scale);
  }else{
-   const face=z=>[[-bx,-by],[bx,-by],[bx,by],[-bx,by]].map(v=>baseP(...v,z));
-   const a=face(24),b=face(137);
-   path([a[0],a[1],b[1],b[0]],'#c5cbc1');path([a[0],a[3],b[3],b[0]],'#b2bdb5');path(b,'#e1e4dc');
+   const face=y=>plinth(bx).map(([x,z])=>baseP(x,y,z));
+   const a=face(-by),b=face(by);
+   for(const side of [-1,1]){
+     const wheel=[-13.5,13.5].map(v=>arc(t=>baseP(side*wx+39*cos(360*t),-wy+v,39+39*sin(360*t)),32));
+     path(hull(wheel.flat()),'#62716c','#414f4b',.6);
+   }
+   path(b,'#dfcdb3','#94785c');
+   const surface=a.map((p,i)=>{
+     const j=(i+1)%a.length;
+     const face=[p,a[j],b[j],b[i]];
+     const dx=a[j][0]-p[0],dy=a[j][1]-p[1];
+     return dx*(b[i][1]-p[1])<dy*(b[i][0]-p[0])?face.reverse():face;
+   });
+   add(`<path d="${surface.map(q=>'M'+q.map(pt).join('L')+'Z').join('')}" fill="#d2bb9d" fill-rule="nonzero"/>`);
+   path([a[0],...b.slice(0,161),a[160],...a.slice(0,160).reverse()],'#e9d8bd','#a6896a',.6);
+   frontPlinth(bx,(x,z)=>baseP(x,-by,z),scale);
  }
- // A narrow saddle follows the outer radius without entering the plinth.
- const saddle=y=>[baseP(-44,y,baseTop),baseP(44,y,baseTop),...arc(t=>{
+ // The central insert follows the curved roof on its underside.
+ const saddle=y=>[...arc(t=>{const x=88*t-44;return baseP(x,y,roof(x))},24),...arc(t=>{
     const x=44-88*t;
     return baseP(x,y,c1-Math.sqrt(R*R-x*x));
- })];
- path(hull(saddle(-59).concat(saddle(59))),'#886249','#6b4c37',.7);
+ },24)];
+ if(view!=='side')path(saddle(-52),'#886249','#6b4c37',.7);
 
  if(skin&&!show&&view!=='parts'){
    for(const i of M.keys()){
@@ -428,6 +526,9 @@ function draw(){
      path(hull(ends.flat()),'#ac6039','#6e422b',.65);
    }
  }
+ const normal=cos(pitch)*(cos(yaw)*cos(M[0].angle)*cos(M[1].angle)-sin(yaw)*sin(M[1].angle))-sin(pitch)*sin(M[0].angle)*cos(M[1].angle);
+ const paintArm=()=>drawArm(arm,(x,y,z)=>P(x,y,z,2),scale,flat&&dims,normal<0);
+ if(arm&&normal<0)paintArm();
  if(skin)outlines.forEach(([front,back],i)=>{
    const a=front.map(screen),b=back.map(screen);
    const fill=show?['#e8e2d4','#f4dac2','#c9e5e0'][i]:'url(#warm)';
@@ -454,13 +555,13 @@ function draw(){
  });
  if(flat||side){
    if(dims){
-     const half=(flat?309:74)*scale;
-     dim(cx-half,cx+half,56,flat?'Ø 618':'148');
+     const half=(flat?R:halfDepth)*scale;
+     dim(cx-half,cx+half,56,flat?'Ø 618':'112');
      if(flat){
        for(const s of [-1,1])line([cx+s*half,52],[cx+s*half,P(0,0,s===1?c1:c2)[1]],'#9aa79f',.7,'4 4');
      }
      vertical(371,P(shoulderX,0,shoulderZ)[1],ground,fmt(shoulderZ)+' · épaule');
-     line([side?cx+36:cx+12,P(shoulderX,0,shoulderZ)[1]],[376,P(shoulderX,0,shoulderZ)[1]],'#88988f',.8,'4 4');
+     line([side?cx+36:hasArm?332:cx+12,P(shoulderX,0,shoulderZ)[1]],[376,P(shoulderX,0,shoulderZ)[1]],'#88988f',.8,'4 4');
      line([27,ground],[376,ground],'#87968b',.8);
      dim(cx-width,cx+width,600,fmt(2*(flat?bx:by)));
      for(const s of [-1,1])line([cx+s*width,ground-56*scale],[cx+s*width,603],'#87968b',.8,'3 3');
@@ -470,9 +571,9 @@ function draw(){
        txt(x,y,n,'cap','start','#9c4920');
        txt(x,y+18,title,'num');
      };
-     label(160,184,'03  /  ÉPAULE',fmt(endAngle-1)+'°');
-     label(160,230,'02  /  ROTATION','88°');
-     label(126,428,'01  /  FIXE',fmt(179+extension)+'°');
+     label(cx-38,194,'03  /  ÉPAULE',fmt(endAngle-1)+'°');
+     label(cx-38,240,'02  /  ROTATION','88°');
+     label(cx-74,428,'01  /  FIXE',fmt(179+extension)+'°');
    }
  }else{
    txt(20,602,'J1  '+M[0].angle+'°    /    J2  '+M[1].angle+'°','num');
@@ -480,21 +581,27 @@ function draw(){
  }
  if(dims&&M[0].angle===180&&view!=='parts'){
    txt(24,62,'JEUX MINIMAUX  /  REPLI','cap');
-   const labels=['Sections 1 et 2','Sections 2 et 3','Extrémités 1 et 3','Au-dessus du socle','Autres dégagements'];
+   const labels=['Sections 1 et 2','Sections 2 et 3','Extrémités 1 et 3','Section 3 et socle galbé','Autres dégagements'];
    Object.values(gaps).forEach((value,i)=>{
      txt(24,89+22*i,labels[i],'fine');
      txt(362,89+22*i,'≥ '+fmt(Math.floor(value*10)/10)+' mm','num','end',value>0?'#006e71':'#ab3024');
    });
  }
- // Recessed transverse pivot. Both caps stay inside the 148 mm depth.
+ // The arm and shaft sit on the negative Y side of section 3.
  const pin=(y,radius)=>arc(t=>P(shoulderX+radius*cos(360*t),y,shoulderZ+radius*sin(360*t),2),48);
  const front=pin(-halfDepth,pinRadius),back=pin(halfDepth,pinRadius);
  if(show||!skin||side)path(hull([...front,...back]),'#e4c4a4','#704325',1);
- const normal=cos(pitch)*(cos(yaw)*cos(M[0].angle)*cos(M[1].angle)-sin(yaw)*sin(M[1].angle))-sin(pitch)*sin(M[0].angle)*cos(M[1].angle);
  const cap=normal<0?halfDepth:-halfDepth;
  path(pin(cap,pinRadius),'#ebdbc5','#6a5039',1.2);
  path(pin(cap,22),'#c99668','#a4643f',.9);
  path(pin(cap,10),'#8f421f','#854220',.7);
+ if(arm&&normal>=0)paintArm();
+ if(show){
+   const motor=hull([...pin(-42,30),...pin(44.5,30)]);
+   path(motor,'#d7e9e3','#23746e',1.25);
+   const [u,v]=P(shoulderX,0,shoulderZ,2);
+   txt(u,v+4,'J3','num','middle','#145b54');
+ }
  M.forEach((m,i)=>{
    const at=(u,v,w)=>i?P(mid+v,w,c2-u,1):P(-u,w,axis+v);
    if(show){
@@ -516,11 +623,15 @@ function draw(){
  });
  if(!pivotInfo)txt(419,605,'¹ Vertical lorsque J1 est à 0°.','fine');
  svg.innerHTML=markup;
- $('#status').textContent='Repli du S seul · Jeu minimal calculé de '+fmt(Math.floor(Math.min(...Object.values(gaps))*10)/10)+' mm entre les enveloppes. Bras, câbles et fixations exclus.';
+ $('#status').textContent=hasArm?'Socle galbé · Remontée de 32 mm. Jeu calculé avec la section 3 en bascule ≥ '+fmt(Math.floor(gaps.floor*10)/10)+' mm. Bras sans pince ni câblage.':'Repli du S seul · Jeu minimal calculé de '+fmt(Math.floor(Math.min(...Object.values(gaps))*10)/10)+' mm entre les enveloppes. Bras, câbles et fixations exclus.';
 }
 function stop(){
  cancelAnimationFrame(animation);
  animation=0;
+}
+function setTravel(value){
+ armStep=$('#arm').checked?Math.min(value,armSteps):0;
+ setPose(value-armStep,0);
 }
 function setPose(a,b){
  $('#p0angle').value=a;
@@ -528,14 +639,14 @@ function setPose(a,b){
 }
 $('#fold').onclick=()=>{
  if(animation){stop();draw();return}
- if(view==='parts'||view==='side')view='iso';
- const a=M[0].angle,b=M[1].angle,target=a===180?0:180;
+ if(view==='parts')view='iso';
+ const a=+$('#travel').value,b=M[1].angle,target=M[0].angle===180?0:+$('#travel').max;
  const start=performance.now();
  function frame(now){
    const distance=(now-start)*.075;
    const done=distance>=Math.abs(b)+Math.abs(target-a);
    if(distance<Math.abs(b))setPose(0,Math.sign(b)*(Math.abs(b)-distance));
-   else setPose(a+Math.sign(target-a)*Math.min(Math.abs(target-a),distance-Math.abs(b)),0);
+   else setTravel(Math.round(a+Math.sign(target-a)*Math.min(Math.abs(target-a),distance-Math.abs(b))));
    animation=done?0:requestAnimationFrame(frame);
    draw();
  }
@@ -553,13 +664,22 @@ document.querySelectorAll('input').forEach(input=>input.oninput=()=>{
  stop();
  if(input.id==='extend')$('#pivotInfo').checked=true;
  if(input.id==='motors')$('#pivotInfo').checked=!input.checked;
- if(input.id==='p0angle'||input.id==='travel')setPose(input.value,0);
+ if(input.id==='arm'){
+   armStep=input.checked&&M[0].angle?armSteps:0;
+   setPose(M[0].angle,0);
+   if(input.checked&&+$('#extend').value>30)$('#extend').value=30;
+ }
+ if(input.id==='travel')setTravel(+input.value);
+ if(input.id==='p0angle'){
+   armStep=$('#arm').checked?armSteps:0;
+   setPose(input.value,0);
+ }
  if(input.id==='p1angle')setPose(0,input.value);
  if(/^p[01][dl]$/.test(input.id)){$('#model'+input.id[1]).value=3;$('#pivotInfo').checked=false;$('#motors').checked=true}
  if(view==='face'||view==='side'){
    if(input.id==='front')view='face';
    if(input.id==='side')view='side';
-   if(input.id.endsWith('angle')||input.id==='travel')view='iso';
+   if(input.id.endsWith('angle'))view='iso';
  }
  draw();
 });
@@ -567,7 +687,7 @@ $('#reset').onclick=()=>{
  stop();
  document.querySelectorAll('input').forEach(el=>{el.value=el.defaultValue;el.checked=el.defaultChecked});
  document.querySelectorAll('select').forEach(el=>el.selectedIndex=0);
- view='face';draw();
+ armStep=0;view='face';draw();
 };
 draw();
 </script>
