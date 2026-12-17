@@ -151,11 +151,44 @@ a{color:inherit;text-underline-offset:2px}
  #sim.demo #stamp{letter-spacing:0;font-size:10px}
  #taskPhase{font-size:11px}
 }
+#sim:not(.editing) .manualOnly,#sim.editing>:is(.driveOnly,.taskOnly,.armOnly),#sim.editing #readout,#sim.editing #taskPhase{display:none}
+#sim.editing #stage{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(262px,1fr)}
+#sim.editing #scene{height:auto;min-height:435px}
+#sim.editing #orbitHint{bottom:9px}
+#sim.editing #stamp{background:#f6f4ede0;padding:4px 6px;border-radius:4px;left:8px;top:8px}
+#poseHead{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+#poseHead select{padding:7px}
+#joints{padding:12px 14px;background:#eceee6;display:grid;grid-template-columns:1fr;gap:7px;align-content:center;color:#243b38}
+#sim #joints label{display:grid;grid-template-columns:1fr auto;gap:2px 6px;font-size:12px;line-height:1.25;font-weight:560}
+#joints input[type=number]{background:#fafbf7;color:#174e44;width:68px;font:600 12px ui-monospace,monospace;text-align:right;padding:3px;border:1px solid #cbd6cc;border-radius:5px}
+#joints input[type=range]{accent-color:#147469}
+#joints span{display:flex;gap:3px;align-items:center}
+#joints small{color:#51615b;width:18px}
+#poseCamera{position:absolute;top:10px;right:9px;display:flex;gap:3px}
+#poseCamera button{background:#ffffffcf;border-color:#cdd7cf;color:#24423c;padding:5px 8px;min-width:29px;font-size:12px}
+#sharePose{margin:12px 0}
+#sharePose .row{gap:6px;margin-top:8px}
+#poseCode{min-width:0;flex:1 1 255px;font:12px ui-monospace,monospace;background:transparent;color:inherit;padding:9px;border-radius:7px;border:1px solid var(--line)}
+#copyPose{background:var(--active);border-color:var(--active);color:light-dark(white,#142822)}
+#poseMessage{min-height:20px;display:block;margin-top:6px;color:var(--active);font-size:12px}
+#poseList:empty{display:none}
+#poseList button{font-size:12px}
+@media(max-width:680px){
+ #sim.editing #stage{display:block;overflow:visible}
+ #sim.editing #scene{height:clamp(240px,82vw,345px);min-height:0;position:sticky;top:0;z-index:2;border-radius:12px}
+ #joints{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px;border-radius:0 0 12px 12px;padding:12px 10px}
+ #sim #joints label{font-size:11px;gap:5px 2px}
+ #joints input[type=number]{width:49px;appearance:textfield;padding:3px 1px}
+ #joints small{width:auto;font-size:10px}
+ #sim.editing #stamp{font-size:10px;letter-spacing:0}
+ #mode{flex-wrap:wrap}
+ #sim #mode button{flex:1 1 22%}
+}
 </style>
 <main>
 <section id="sim" class="drive">
 <nav id="mode" aria-label="Vue de Nano">
-<button data-base="whole">Nano entier</button><button data-base="tasks" aria-pressed="false">Scénarios</button><button data-base="closed">Socle fermé</button><button data-base="open" aria-pressed="true">Socle ouvert</button><button data-base="top">Dessus</button>
+<button id="manualToggle" aria-pressed="false">Manuel</button><button data-base="whole">Nano entier</button><button data-base="tasks" aria-pressed="false">Scénarios</button><button data-base="closed">Socle fermé</button><button data-base="open" aria-pressed="true">Socle ouvert</button><button data-base="top">Dessus</button>
 </nav>
 <div class="taskOnly">
 <div id="taskHeader">
@@ -173,20 +206,40 @@ a{color:inherit;text-underline-offset:2px}
 <div><h1>Nano · Bras et pince</h1><small>Simulation 3D &nbsp; / &nbsp; Épaule – coude 380 mm &nbsp; / &nbsp; Coude – poignet 340 mm</small></div>
 <nav aria-label="Angle de vue du cycle"><button data-cam="0">Face</button><button data-cam="32" aria-pressed="true">3/4</button><button data-cam="90">Profil</button><button id="toolView" aria-pressed="false">Pince</button><button id="focus" aria-pressed="false">Épaule</button><button id="plans">Plan initial ↗</button></nav>
 </header>
+<div id="poseHead" class="manualOnly">
+<div><h1>Nano · Commande manuelle</h1><small>SO-101 adapté · XLeRobot · Modèle 3D uniquement</small></div>
+<nav aria-label="Réglages de pose">
+<select id="posePreset" aria-label="Position de départ">
+<option value="free">Bras déployé</option><option value="fold">Rangé</option>
+<option value="sofa">Canapé · −150°</option><option value="sofaPlus">Canapé · +150°</option>
+<option value="desk">Table</option><option value="pane">Vitre</option><option value="rack">Lave-vaisselle</option>
+</select>
+<button id="poseReset">Réinitialiser</button>
+</nav>
+</div>
 <div id="stage">
 <div id="scene">
 <canvas id="model" aria-label="Nano en mouvement. Faire glisser pour tourner la vue."></canvas>
 <svg id="planOverlay" hidden aria-hidden="true"></svg>
 <div id="stamp">BRAS CENTRÉ</div>
 <span class="taskOnly" id="taskPhase"></span>
+<div class="manualOnly" id="poseCamera"><button data-magnify=".8" aria-label="Dézoomer">−</button><button id="poseHome">Recentrer</button><button data-magnify="1.25" aria-label="Zoomer">+</button></div>
 <div id="orbitHint">Glisser pour tourner</div>
 <output class="driveOnly" id="driveStatus"></output>
 </div>
+<div class="manualOnly" id="joints"></div>
 <div id="readout">
 <div class="phaseText"><div class="kicker" id="stepName"></div><h2 id="movement"></h2><p id="description"></p></div>
 <div id="angles"><div class="kicker">COURSE DEPUIS LE REPLI</div></div>
 <div id="clearance"><div class="kicker">HORS DU SOCLE</div><div id="occupancy"></div><p id="overhang"></p></div>
 </div>
+</div>
+<div class="manualOnly" id="sharePose">
+<div class="row"><input id="poseCode" spellcheck="false" aria-label="Code de pose à copier ou à charger">
+<button id="copyPose">Copier la pose</button><button id="loadPose">Charger</button><button id="keepPose">Mémoriser</button></div>
+<output id="poseMessage" role="status"></output>
+<div id="poseList" class="row"></div>
+<small>Colle le code dans la conversation avec le geste à tester. Les poses mémorisées restent dans cette page jusqu’à sa fermeture. Les angles sont géométriques. Les butées et les collisions ne sont pas contrôlées.</small>
 </div>
 <div class="driveOnly" id="driveNotes">
 <div id="driveControls" role="group" aria-label="Essai virtuel sur place">
@@ -1024,6 +1077,12 @@ function setupCycle(){
  uniform vec2 tilt,turn,scale,target;
  uniform vec3 start;
  uniform vec2 roll, jaw;
+ uniform vec3 swivel;
+ // J2 rotates section 3 and the entire arm around the local vertical through the seam.
+ vec3 upperPose(vec3 p,float w){
+   float x=p.x-swivel.z*w;
+   return vec3(x*swivel.x-p.y*swivel.y+swivel.z*w,x*swivel.y+p.y*swivel.x,p.z);
+ }
  // The jaw motor frame is tilted relative to the wrist roll axis.
  vec3 toolPose(vec3 p,float w){
    vec3 hinge=vec3(84.5,15.74488,21.09095)*w;
@@ -1044,8 +1103,8 @@ function setupCycle(){
  }
  void main(){
    vec3 center=vec3(0.,0.,height);
-   world=fold(spin(toolPose(point,1.))+start-center)+center;
-   local=point;n=fold(spin(toolPose(normal,0.)));base=color;
+   world=fold(upperPose(spin(toolPose(point,1.))+start,1.)-center)+center;
+   local=point;n=fold(upperPose(spin(toolPose(normal,0.)),0.));base=color;
    float d=-world.x*eye.y-world.y*eye.x;
    float u=-world.x*eye.x+world.y*eye.y;
    float v=world.z*eye.z-d*eye.w;
@@ -1086,7 +1145,7 @@ function setupCycle(){
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);
  const uniform=name=>gl.getUniformLocation(program,name);
- const roll=uniform('roll'),jaw=uniform('jaw');
+ const roll=uniform('roll'),jaw=uniform('jaw'),swivel=uniform('swivel');
  const target=uniform('target'),eye=uniform('eye'),tilt=uniform('tilt'),turn=uniform('turn'),scale=uniform('scale'),start=uniform('start');
  gl.uniform1f(uniform('height'),axis);gl.uniform2f(uniform('wheel'),wx,wy);
  const linen=[.89,.792,.66],warm=[.85,.734,.60],brass=[.77,.407,.205],dark=[.30,.234,.19],rubber=[.20,.236,.23];
@@ -1254,7 +1313,7 @@ function setupCycle(){
    for(const y of [-31,31])board(-154,y,70,45);
  }
  const wheels=[];
- let lidStart,lidEnd;
+ let lidStart,lidEnd,upperStart,manual=null;
  group(()=>{
    for(const [x,y] of [[-4000,-4000],[4000,-4000],[4000,4000],[4000,4000],[-4000,4000],[-4000,-4000]])vertex([x,y,-.2],[0,0,1],[-1,0,0]);
    for(const sx of [1,-1])for(const sy of [1,-1]){
@@ -1279,6 +1338,7 @@ function setupCycle(){
  });
  group(()=>{
    shell(body[1],halfDepth,13,linen);
+   upperStart=vertices.length/9;
    // The end of arc 3 is a clevis. Its open slot faces the arm sweep.
    shell(ring(c2,seamAngle,65),slot,5,linen);
    for(const side of [-1,1])shell(body[2],cheek/2,5,linen,side*(slot+cheek/2));
@@ -1511,7 +1571,8 @@ function setupCycle(){
    const demo=task>=0,base=!demo&&baseView!=='whole';
    const a=demo?taskYaw:base?baseYaw:yaw,b=demo?taskPitch:base?basePitch:pitch;
    gl.uniform4f(eye,cos(a),sin(a),cos(b),sin(b));
-   const dx=demo?-state.depth:motion==='forward'?travel:0,dy=demo?state.y:motion==='side'?travel:0;
+   gl.uniform3f(swivel,1,0,0);
+   const dx=manual||demo?-state.depth:motion==='forward'?travel:0,dy=manual||demo?state.y:motion==='side'?travel:0;
    const theta=motion==='pivot'?travel/(wx+wy):0;
    gl.uniform4f(floorPose,dx,dy,Math.cos(theta),Math.sin(theta));
    const k=focus?Math.min(w/420,h/350):Math.min(w/1440,h/(1520+Math.max(0,pitch-17)*6));
@@ -1532,8 +1593,13 @@ function setupCycle(){
        sw=[1260,1040,1030,1040][task];sh=[840,845,940,840][task];
      }
      const cx=state.depth-d,cy=-state.y+(task===0?floor.lane*(closeUp?1:.5):0);
-     const fit=Math.min(w/sw,h/sh);
+     const fit=Math.min(w/sw,h/sh)*(manual?.zoom??1);
      gl.uniform2f(target,-cx*cos(a)+cy*sin(a),h0*cos(b)+(cx*sin(a)+cy*cos(a))*sin(b));
+     gl.uniform2f(scale,2*fit/w,2*fit/h);
+   }else if(manual){
+     const fit=Math.min(w/1650,h/1600)*manual.zoom;
+     gl.uniform2f(target,100*cos(a)+state.depth*cos(a)-state.y*sin(a),
+                  620*cos(b)+(state.depth*sin(a)-state.y*cos(a))*sin(b));
      gl.uniform2f(scale,2*fit/w,2*fit/h);
    }else if(base){
      const span=650*Math.abs(sin(a))+200*Math.abs(cos(a));
@@ -1552,7 +1618,12 @@ function setupCycle(){
      gl.uniform2f(roll,cos(spin),sin(spin));gl.uniform2f(jaw,cos(grip),sin(grip));
      gl.uniform2f(tilt,i?cos(angle):1,i?sin(angle):0);
      gl.uniform2f(turn,cos(rotation),sin(rotation));gl.uniform3f(start,origin[0],0,origin[1]);
-     gl.drawArrays(gl.TRIANGLES,...groups[i]);
+     if(i===1&&state.twist){
+       const [first,count]=groups[i];
+       gl.drawArrays(gl.TRIANGLES,first,upperStart-first);
+       gl.uniform3f(swivel,cos(state.twist),sin(state.twist),mid);
+       gl.drawArrays(gl.TRIANGLES,upperStart,first+count-upperStart);
+     }else gl.drawArrays(gl.TRIANGLES,...groups[i]);
    }
    {
      gl.uniform2f(roll,1,0);gl.uniform2f(jaw,1,0);gl.uniform2f(tilt,1,0);
@@ -1579,6 +1650,7 @@ function setupCycle(){
    drawGroup(1);drawGroup(2,state.a,closed.shoulder);drawGroup(3,state.b,state.elbow);
    for(let i=4;i<=6;i++)drawGroup(i,state.tool,state.wrist);
    if(demo){
+     gl.uniform3f(swivel,1,0,0);
      useMesh(props.buffer);
      gl.uniform2f(roll,1,0);gl.uniform2f(jaw,1,0);gl.uniform2f(turn,1,0);gl.uniform2f(tilt,1,0);
      const [mx,my]=tasks[task].offset;
@@ -1586,11 +1658,11 @@ function setupCycle(){
      if(task!==0||!closeUp||!floor.reverse)gl.drawArrays(gl.TRIANGLES,...props.room);
      if(task===0&&(!closeUp||floor.reverse))gl.drawArrays(gl.TRIANGLES,...props.nearHalf);
      if(task===3){
-       gl.uniform3f(start,-667.81,time/period>.67?-60-state.y:0,state.cupZ);
+       gl.uniform3f(start,-667.81+state.depth,manual||time/period>.67?-60-state.y:0,state.cupZ);
        gl.drawArrays(gl.TRIANGLES,...props.item);
      }else{
        const [first,count]=props.marks;
-       const offset=swept(state)*count/props.spots.length;
+       const offset=manual?0:swept(state)*count/props.spots.length;
        gl.drawArrays(gl.TRIANGLES,first+offset,count-offset);
      }
      useMesh(buffer);
@@ -1616,6 +1688,7 @@ function setupCycle(){
  }
  function present(ms){
    time=Math.max(0,Math.min(ms,period));
+   if(manual){const pose=poseState();render(pose.tilt,pose);return}
    if(task>=0){
      const t=time/period,p=taskPose(task,t),scene=tasks[task];
      render(p.tilt,p);
@@ -1756,7 +1829,7 @@ function setupCycle(){
    document.querySelectorAll('[data-base]').forEach(button=>button.setAttribute('aria-pressed',String(view===button.dataset.base)));
    if(demo)selectTask(0);else present(time);
  }
- document.querySelectorAll('[data-base]').forEach(button=>button.onclick=()=>selectView(button.dataset.base));
+ document.querySelectorAll('[data-base]').forEach(button=>button.onclick=()=>{leavePose();selectView(button.dataset.base)});
  document.querySelectorAll('[data-motion]').forEach(button=>button.onclick=()=>drive(button.dataset.motion));
  let drag;
  canvas.onpointerdown=e=>{
@@ -1776,6 +1849,119 @@ function setupCycle(){
  canvas.onlostpointercapture=()=>drag=null;
  $('#plans').onclick=()=>{play(false);$('#sim').hidden=true;$('#engineering').hidden=false;draw()};
  $('#cycle').onclick=()=>{stop();draw();$('#engineering').hidden=true;$('#sim').hidden=false;present(time)};
+ // Manual joint angles are relative to the preceding link. No motor bus is involved.
+ const presets={free:[-1,7000],fold:[-1,0],sofa:[0,9520],sofaPlus:[0,9520],desk:[1,5180],pane:[2,5180],rack:[3,7700]};
+ const axes=[
+   ['J1 · Bascule',-180,180],['J2 · Rotation haute',-180,180],['J3 · Épaule',-180,180],
+   ['J4 · Coude',-180,180],['J5 · Poignet',-180,180],['J6 · Roulis',-180,180],
+   ['J7 · Pince',0,60],['Socle · Avance',-600,600],['Socle · Latéral',-600,600]
+ ];
+ const preset=$('#posePreset'),code=$('#poseCode'),message=$('#poseMessage');
+ const poseInputs=axes.map(([name,min,max],i)=>{
+   const step=i<7?.1:1,unit=i<7?'°':'mm';
+   $('#joints').insertAdjacentHTML('beforeend',`<label for="slider${i}">${name}<span><input id="degrees${i}" aria-label="${name} en ${unit}" type="number" step="${step}" min="${min}" max="${max}"><small>${unit}</small></span><input type="range" min="${min}" max="${max}" step="${step}" id="slider${i}"></label>`);
+   const range=$('#slider'+i),number=$('#degrees'+i);
+   function change(v){
+     manual.values[i]=Math.round(Math.max(min,Math.min(max,v))*10)/10;
+     range.value=manual.values[i];refreshPose();
+   }
+   range.oninput=()=>{number.value=range.value;change(+range.value)};
+   number.oninput=()=>{if(number.value!==''&&number.validity.valid)change(+number.value)};
+   number.onchange=()=>{
+     if(number.value!=='')change(i<7?+number.value:Math.round(+number.value));
+     number.value=manual.values[i];
+   };
+   number.onblur=()=>number.value=manual.values[i];
+   return [range,number];
+ });
+ function poseState(){
+   const [tilt,twist,shoulder,elbowAngle,wristAngle,roll,jaw,depth,y]=manual.values;
+   const a=shoulder-180,b=a+elbowAngle;
+   const elbow=at(closed.shoulder,a,upperLength);
+   return {tilt,twist,a,b,elbow,wrist:at(elbow,b,foreLength),tool:b+wristAngle,roll,jaw,depth,y,cupZ:850,progress:0};
+ }
+ function refreshPose(){
+   code.value=['N1',manual.name,...manual.values].join('/');
+   message.textContent='';
+   present(time);
+ }
+ function choosePose(name,values){
+   const [id,ms]=presets[name];
+   if(manual)manual=null;
+   if(id<0)selectView('whole');
+   else{
+     floor=sides[name==='sofaPlus'?0:1];
+     $('#otherSide').setAttribute('aria-pressed',String(floor.reverse));
+     if(task<0)selectView('tasks');
+     if(task!==id)selectTask(id);
+     taskView();
+   }
+   seek(ms);
+   const p=id<0?{...(name==='fold'?closed:open),tilt:name==='fold'?180:0}:taskPose(id,ms/period);
+   const initial=[p.tilt,0,p.a+180,p.b-p.a,p.tool-p.b,p.roll,p.jaw,p.depth||0,p.y||0];
+   manual={name,values:values||initial.map((v,i)=>i<7?Math.round(v*10)/10:Math.round(v)),zoom:1};
+   preset.value=name;
+   $('#sim').classList.add('editing');
+   $('#scene').classList.remove('axisLine');
+   document.querySelectorAll('[data-base]').forEach(b=>b.setAttribute('aria-pressed','false'));
+   $('#manualToggle').setAttribute('aria-pressed','true');
+   $('#stamp').textContent='SO-101  /  MANUEL';
+   poseInputs.forEach((pair,i)=>pair.forEach(el=>el.value=manual.values[i]));
+   yaw=25;pitch=12;focus=false;
+   refreshPose();
+ }
+ function leavePose(){
+   if(!manual)return;
+   manual=null;$('#sim').classList.remove('editing');
+   $('#manualToggle').setAttribute('aria-pressed','false');
+   $('#focus').setAttribute('aria-pressed','false');$('#toolView').setAttribute('aria-pressed','false');
+   camera(32,13);
+ }
+ function enterPose(){
+   if(manual)return;
+   play(false);
+   if(motion!=='stop')drive('stop');
+   const name=task<0?(baseView==='whole'&&time===0?'fold':'free'):[floor.reverse?'sofa':'sofaPlus','desk','pane','rack'][task];
+   choosePose(name);
+ }
+ $('#manualToggle').onclick=enterPose;
+ preset.onchange=()=>choosePose(preset.value);
+ $('#poseReset').onclick=()=>choosePose(manual.name);
+ $('#poseHome').onclick=()=>{
+   manual.zoom=1;
+   if(task>=0)taskView();else{yaw=25;pitch=12}
+   present(time);
+ };
+ for(const b of document.querySelectorAll('[data-magnify]'))b.onclick=()=>{
+   manual.zoom=Math.max(.35,Math.min(3,manual.zoom*Number(b.dataset.magnify)));present(time);
+ };
+ function loadCode(text){
+   const [version,name,...parts]=text.trim().split('/');
+   const values=parts.map(Number);
+   if(version!=='N1'||!Object.hasOwn(presets,name)||parts.length!==axes.length||
+     values.some((v,i)=>!parts[i].trim()||!Number.isFinite(v)||v<axes[i][1]||v>axes[i][2]||
+       (i<7?!Number.isInteger(v*10):!Number.isInteger(v)))){
+     message.textContent='Code invalide. Vérifie le nom, les sept angles et les deux distances.';
+     return;
+   }
+   choosePose(name,values);
+   message.textContent='Pose chargée.';
+ }
+ $('#loadPose').onclick=()=>loadCode(code.value);
+ code.onkeydown=e=>{if(e.key==='Enter')loadCode(code.value)};
+ code.onclick=()=>code.select();
+ $('#copyPose').onclick=async()=>{
+   code.focus();code.select();
+   try{await navigator.clipboard.writeText(code.value);message.textContent='Pose copiée. Colle-la dans la conversation.'}
+   catch{message.textContent='Code sélectionné. Copie-le avec ⌘C, Ctrl+C ou le menu de sélection.'}
+ };
+ $('#keepPose').onclick=()=>{
+   const saved=['N1',manual.name,...manual.values].join('/');
+   const button=document.createElement('button'),list=$('#poseList');
+   button.textContent=(list.childElementCount+1)+' · '+preset.selectedOptions[0].textContent;
+   button.onclick=()=>loadCode(saved);list.append(button);
+   message.textContent='Pose mémorisée dans cette page. Clique sur son nom pour la rappeler.';
+ };
  const observer=new ResizeObserver(()=>present(time));observer.observe(canvas);
  time=7000;
  camera(yaw,pitch,focus);
@@ -1784,6 +1970,7 @@ function setupCycle(){
    if(baseView!=='whole')drive('stop');
    play(false);
  }
+ if(location.hash==='#manuel')enterPose();
 }
 // Derived from TheRobotStudio/SO-ARM100, Apache-2.0. See the notice below.
 const soMeshes=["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iwAMAAcACwAIAAcADQAGAAkAigAOAA8AHAAcAA8AEAAPABEAEAAQABEAEgARABMAEgASABMAFAAUABMAFQATABYAFQAWABcAFQAVABcAGAAXABkAGAAYABkAGgAZABsAGgAbAA4AGgAaAA4AHAAhAKUBIAAeAB8AIAAfACEAIAAiADgBSQAiAEkAIwBJAHEBIwAjAHEBJAAlACYASAGuAU4BJwBOAUgBJwAnAEgBKABIASYAKAApACsAKgArACwAKgAsAC0AKgAqAC0AKQAtACsAKQAzADAALgAuADAALwAwADEALwAxADIALwAvADIALgAyADMALgA0ADUANgA1ADcANgA8ADkAOgA6ADkAOwA5ADgAOwA7ADgAPAA4ADkAPAA9AD8APgA9AD4AQgBCAD4AQAA+AD8AQAA/AD0AQQBBAD0AQgBxAEMARwBDAEQARwBEAEYARwBJAEoASABIAEoAcQBLAHEASgBDAHEASwBMAE4AUwBTAE4ATQBOAFAATQBNAFAATwBQAFIATwBPAFIAUQBSAEwAUQBRAEwAUwBQAEwAUgBOAEwAUABUAFcAXABcAFcAVQBVAFcAVgBXAFkAVgBWAFkAWABZAFoAWABYAFoAWwBaAFQAWwBbAFQAXABUAFoAWQBXAFQAWQBnAF4AZgBmAF4AXQBeAF8AXQBdAF8AYABfAGEAYABgAGEAYgBhAGMAYgBiAGMAZABjAGUAZABkAGUAZgBlAGcAZgBeAGcAZQBfAF4AZQBlAGEAXwBjAGEAZQBrAGoAaABqAG0AaQBwADUBaQA1AWwANgFsAGsANgE2AWsAaABsAG4AawA1AXAAbABpAG0AcABqAGsAbgBqAG4AbwBtAGoAbwBsAG8AbgBsAHAAbwBwAG0AbwByAEQARQBGAEQAcgB6AHMAdQBzAHQAdQB1AHQAdwB0AHYAdwB3AHYAeAB2AHkAeAB4AHkAegCJAH0AewB7AH0AfAB9AH4AfAB8AH4AfwB+AIEAfwB/AIEAgACAAIEAggCBAIMAggCCAIMAhACDAIYAhACEAIYAhQCGAIcAhQCFAIcAiACHAIkAiACIAIkAewB5AIYAegCGAIMAegB6AIMAcwCDAIEAcwCBAH4AcwBzAH4AdAB+AH0AdAB0AH0AdgB9AIkAdgB2AIkAeQCJAIcAeQCHAIYAeQAHAAwAjACLAAYAigCUAI0AjgCNAI8AjgCPAJEAjgCOAJEAkACQAJEAkgCRAJMAkgCSAJMAlACTAI0AlACUAJAAkgCOAJAAlAAHAIwADQALAAoAjACMAIoADQANAIoACACKAAkACACKAIwAiwCMAAwACwAKAIsAjACPAJUAkQCVAJYAkQCWAJcAkQCRAJcAkwCXAJgAkwCYAJkAkwCTAJkAjQCZAJoAjQCNAJoAjwCaAJUAjwCWAJUAmwCbAJUAnACVAJoAnACcAJoAnQCaAJkAnQCdAJkAngCZAJgAngCeAJgAnwCfAJgAoACYAJcAoACgAJcAoQCXAJYAoQChAJYAmwCoAKIArQCjAKUApACqAKUArACsAKUApgCmAKUAowCkAJ0AowCdAJ4AowCjAJ4ApwCbAJwAogCoAK0AqQCkAK0AnACrAKEAmwCrAJsAogCpAK0AqgCsAKkAqgCcAJ0ApACeAJ8ApwCnAJ8AqwCcAK0AogCfAKAAqwCgAKEAqwCxALAAqwCyALAArgCuALAAsQCnALQArwCuAK8AtAC0ALIArgCwALMAqwCnALMAtACrALMApwCrALYAsQC5ALcAuwC1ALsAtwC3ALgAxwC2ALkAsQC1ALcAxwC6ALYAqwC4ALoAqwCxALkAuwDHALgAqwCiAL8AqwC9AL4AvAC8AL4AwADEAL0AwQC/AMAAqwC8AMEAvQDDAMIAogCiAMIAvwDGAMMAogC+AMcAwADBAMYAxADEAMYAxQDFAMYAogCrAMAAxwClAKoAyADIAKoAyQCqAK0AyQDJAK0AygDKAK0AywCtAKQAywCkAKUAywDLAKUAyAC0ALMAzgDOALMAzACzALAAzADMALAAzQCwALIAzQDNALIA6gDqALIAzgCyALQAzgC2ALoA1ADUALoAzwDPALoA0AC6ALgA0ADQALgA0QDRALgA0gC4ALcA0gC3ALkA0gDSALkA0wDTALkA1AC5ALYA1AC/AMIA2gDaAMIA1QDCAMMA1QDVAMMA1gDDAMYA1gDWAMYA1wDGAMEA1wDXAMEA2ADBALwA2ADYALwA2QC8AMAA2QDAAL8A2QDZAL8A2gAPAA4A3ADcAA4A3QDJAMoA3AARAA8A3ADdAA4AGwAWABMA3gDeAMsA4gDKABEA3AATAMsA3gDfAOIAyADIAMkA3wDfAMkA4ADgAMkA4QDhAMkA3AAbABkA3QDdABkA3gDeABkAFwDKAMsAEwDLAMgA4gAXABYA3gDKABMAEQDZANsA2ADZANoA3QDcANoA1QDdANoA3ADbANkA5QDVANYA3ADbAOMA2ADWANcA3ADcANcA5ADkANcA4wDlANkA5gDXANgA4wDmANkA3QDmANIA5wDdANQAzwDRANIA5gDpANQA3QDpANMA1ADPANAA3QDQANEA3QDdANEA5gDnANMA6QDSANMA5wDMAM0A3QDdAM0A6QDoAOkAzQDqAM4A3gDNAOoA6ADOAMwA3gDeAMwA3QCnAN4AowCnAK8A3gDeAK8A6gCvAK4A6gDqAK4A6ACuALEA6ADoALEA6QCxALsA6QDpALsA5wC7ALUA5wDnALUA5gC1AMcA5gDmAMcA5QDHAL4A5QDlAL4A2wC+AL0A2wC9AMQA2wDbAMQA4wDEAMUA4wDjAMUA5ADkAMUA3ADFAKIA3ADcAKIA4QDeAOIAowCjAOIApgDiAN8ApgCmAN8ArADfAOAArACsAOAAqQCpAOAAqADgAOEAqADhAKIAqADsAO4A7QDvAO4A7AB7AHwA6wDwAOsA9QD1AOsAfAAAAe8A7ADuAPAA7QDtAPAA9QDrAO8AewB7AO8AAAF/AIAA9gB8APQA9QB8AH8A9AB/APYA9ADxAPcA8wD1APQA8gDxAPIA9wDxAPMA+gD2AIAA8wD0APcA8gCEAP0AggD7AP4A/AD4AP4A+QD5AP0AhAD6APsA/ACAAIIA+gD+AP0A+QDzAIAA+gD8AP4A+ACCAPsA+gD9APsAggCEAAMB+QAAAYgAewAAAQEBBAH/AAEBAAEEAYgAAAH5AAMBAgEDAQEBAgGEAIUAAwGIAAQBhQAEAQMBhQACAQEB/wD5AAUB+AAFAQYB+AD4AAYB/AAGAQ4B/AD/AAcBAgEHAQgBAgECAQgB+QAIAQkB+QAJAQUB+QATAQoB9QD1AAoB7QAKAQsB7QDtAAsB7AALAQwB7ADsAAwBAAEMAQ0BAAEAAQ0B/wD/AA0BBwEOAQ8B/AD8AA8B+gAPARAB+gD6ABAB8QAQAREB8QDxABEB8gARARIB8gDyABIB9QASARMB9QDrAPAAFwHwAO4AFwEXAe4AFAEUAe4AFQHuAO8AFQEVAe8AFgHvAOsAFgEWAesAFwHzAPcAGAEYAfcAGQH3APQAGQEZAfQAGgEaAfQAGwH0APYAGwEbAfYAHAH2APMAHAEcAfMAGAH+APsAIQEhAfsAHQH7AP0AHQEdAf0AHgEeAf0AHwEfAf0AIAH9AP4AIAEgAf4AIQElAQMBIgEDAQQBIgEiAQQBIwEjAQQBJAEEAQEBJAEkAQEBJQEBAQMBJQEVAQsBFAELAQoBFAEWARcBAAALARUBDAEXARMBEgEMAQIADQECAAMADQEFAAAAEgETARcBCgEAAAIAFgEmAQUAEgEEAAUAJgEAABcBEgEXARQBCgEVARYBDAEMARYBAgANAQMAJgEDAAQAJgEHAQ0BJAElASIBJgEFASUBJgElAQcBJAEJASUBBQEiASMBJgEjASQBDQEmASMBDQEHASUBCAEIASUBCQEeAR8BJgEmAR8BBQEdAR4BJgEfASABBQEGASEBDgEFASABBgEhAR0BDgEhAQYBIAEOAR0BJgEaARsBEgESARsBJgERARABGAEmARwBDgEYARkBEQEbARwBJgEZARoBEgEOARwBDwEPARwBEAEcARgBEAERARkBEgEnASgBKQEoAbMBKQEzADIBMAArAS0BKwAsATEAKgEyAS0AMAEtACwAMAExACwBMgAwASwALQEtASwAKwAzAC0AMgErASsAKQErAC0AKQEtADMAKQEqATEAMQExADAAMQExATAAMgEnATMAMgAyACwBLgEpATMAJwEyAC4BJwEuAS8BJwGqATMBKwEzAS0BKwEtATMBMAEzATQBMAE0ATIBMAE0ATEBMgEqATEBNAEiADYBOAE4ATYBaAA0AWoAaQA4AWgAOQE5AWgAOgE3AWoANAFoAGoAOgE6AWoANwEsAWkALgFpADUBLgEuATUBLwE1ATYBLwEiAC8BNgFpACwBNAEsASoBNAFEATsBpAE7ATwBpAE9AT8BPgFAAUEBPgFBAT0BPgFCAUMBQAFDAUEBQAFFAUUARgFFAEQARgFDAEsANwE3AUsAOgFLAEoAOgE6AUoAOQFKAEkAOQE5AUkAOAE7AUQBMwFEAUQAMwEzAUQANAFEAEMANAE0AUMANwE/AT0BRQFFAUYBPwFIAUcBSQFKAUgBSQFMAU8BTQFOAU0BTwFSAVMBUAFRAVABHQBRAVIBUAFUAVYBUAFTAVQBUAFWAR0AUAFSAVQBUwFYAVUBUgFVAVQBUgFWAVcBHQAdAFcBUQFYAVIBUQFYAVEBVwFXAVYBrAFWAVQBrAFUAVUBrAFVAVgBJABbAVoBWQFaAVsBXgFeAVsBoAGgAVsBXAFbAVkBXAFcAVkBXQFZAVoBXQFdAVoBXgFgAV8BYQFgAWEBYgFiAWEBXQFdAWEBYwFhAV8BYwFjAV8BZAFfAWABZAFkAWABYgFmAWUBaAFoAWcBZgFsAWcBaQFnAWgBaQFpAWgBagFoAWUBagFqAWUBawFlAWYBawFrAWYBbAFmAWcBbAE1AG0BNwBtAW4BNwBvATYAbgE2ADcAbgFIAEsBSQBJAEsBcQFLAUwBcQFNAXABTAFwAXEBTAFPAUcBTgFHAUgBTgFyAXUBdgF2AXUBcwFzAXUBdAF1AXIBdAF0AXIBdgF4AXoBdwF3AXoBeQF5AXoBewF6AXgBewF7AXgBdwE2AG8BNABvAXwBNABtAXwBbgF8AW8BbgF8AW0BfQFGADoARwA1ADQAQQA1AEEAQwFBAEIAQwE6AEIARwBCAEAARwBDAToAQQE6ADsAQQFBATsAPQE6AEMBQgB+AXcBeQF9AXQBdgFFADwAcgA8ADoAcgByADoARgA9ATsARQF9AXYBfAFFATwARQBHAEAAcQBxAEAASABAAD8ASAA7ADwARQF7AXcBSgFKAXcBHwB+AX8BdwF/ASEAdwF5AXsBRwF9AX4BdAF+AXkBdAF0AXkBTwFPAXkBRwE/AEEASABIAEEASwF8AXYBNABHAXsBSQFJAXsBSgE0AHYBQQAfAHcBIQBLAXMBTAFzAXQBTAF0AU8BTAFBAHYBSwF2AXMBSwFDAUIBNQBCAYABNQCAAYEBNQCBAYIBNQA1AIIBbQGDAX0BhAF9AW0BhAGEAW0BhQFtAYIBhQGGAYcBjAGMAYcBiAGHAYkBiAGIAYkBigGJAYsBigGLAYYBigGKAYYBjAGKAYwBiAGRAY4BjQGNAY4BjwGOAZABjwGQAZEBjwGPAZEBjQGSAZMBrwGTAZkBrwGGAZABjgGZAZEBlQGVAZEBlgGUAYsBiQGWAZEBkAGTAZgBlwGJAYcBkwGTAYcBmQGdAZwBhgGcAZABhgGJAZcBlAGHAYYBmQGdAYYBiwGTAZcBiQGcAZoBkAGQAZoBlgGGAY4BmQGZAY4BkQGaAZsBlgGcAZsBmgGeAZ0BiwGUAZ4BiwEoAJ8BlgGfAZUBlgEnACgAngGWAZsBKAAoAJsBngGeAZQBJwCdAZsBnAGbAZ0BngEnAS8BIgAjAJgBkwGSASgBkwEoAScBkwGTAScBIwAnASIAIwAlAEgBpgGmAUgBHgBEAEQBRgFEAaQBRgFCAU8AgAGAAU8AUQA+AVEAUwBNAE8AQgFTAE0AQAE+AVMAQAFAAU0AQgGlAaIBhAGhAWsBogGEAWoBgwFqAWsBgwFsAWkBogFpAWoBhAGiAWsBbAGDAWsBoQGiAWkBhAGjARQAoAESABQAowGkARwAEACkARAAEgAUABUAoAGgARUApQEaABwApgGmARwApAEVABgApQGlARgAGgCFAYIBXAGFAVwBXQGlAV4BoAGgAVwBggGFAWMBhAGFAV0BYwFjAWQBhAGEAWQBpQGlAWIBXgFkAWIBpQFiAV0BXgFYAIEBVgCAAVYAgQFYAFsAgQGBAVsAowFbAFwAowGjAVwAPwFcAFUAPwFVAFYAgAFVAIABPwE/AYABPgGAAVEAPgFGAaQBPwE/AaQBowGjAaQBEgBiAGQAgQGBAWQAggFkAGYAggFmAF0AowFgAGIAgQGCAWYAoAGgAWYAowFdAGAAgQGjAV0AgQEaAKYBpQGmAR4ApQGlAR4AIACfASgAJgCnATwBeAB3AHgAPAF1AHcAqgF3ADwBqgE8ATsBqgGqATsBMwGnAXgAegCfASYAegB6ACYApwGoAakBegCpAZ8BegCqAasBdQB1AKsBegCrAagBegAkAFgBIwAkAK0BVQEjAFgBVwEnAKwBrgGtAa4BVQFVAa4BrAGXAVcBlAFXAawBlAGYASMAlwEjAFcBlwGsAScAlAGvAbABkgGwAbEBkgGSAbEBKAEoAbEBsgGyAbMBKAEmACUApwElAKYBpwGmAaQBpwGnAaQBPAGrAaoBKQEpAaoBKwGVAZ8BmQGfAakBmQGZAakBrwEpAbMBqwGzAbIBqwGrAbIBqAGyAbEBqAGxAbABqAGoAbABqQGwAa8BqQF/AaIBIQAhAKIBpQF+AaEBfwGhAaIBfwF9AYMBfgGDAaEBfgFIAUoBHgBKAR8AHgBxAXABJAAkAHABrQFwAU0BrQGtAU0BrgFNAU4BrgE=",
