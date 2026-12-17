@@ -108,7 +108,7 @@ a{color:inherit;text-underline-offset:2px}
 <nav aria-label="Angle de vue du cycle"><button data-cam="0">Face</button><button data-cam="32" aria-pressed="true">3/4</button><button data-cam="90">Profil</button><button id="plans">Plan initial ↗</button></nav>
 </header>
 <div class="variants" role="group" aria-label="Comparer les deux implantations au même instant">
-<button id="compact" aria-pressed="true">Axe centré · 20 × 26 cm</button>
+<button id="compact" aria-pressed="true">Axe centré · 65 × 20 cm</button>
 <button id="original" aria-pressed="false">Axe décalé · 65 × 26 cm</button>
 </div>
 <div id="stage">
@@ -793,7 +793,7 @@ function setupCycle(compact=true,previous=null){
  // Moving the tip past vertical brings the pivot to X = 0. Shift the
  // lower seam by the same angle and lift the assembly clear of the roof.
  const elevation=compact?12:0, c1=baseTop+saddleHeight+R+elevation, axis=c1+mid, c2=axis+mid;
- const bx=compact?100:325,by=130,wx=compact?52:270,period=14000;
+ const bx=325,by=compact?100:130,wx=bx-55,wy=by-24,period=14000;
  const saved=extension;
  makeRings(compact?-pinInset-jointGap:22);
  const raised=([x,z])=>[x,z+elevation];
@@ -806,8 +806,8 @@ function setupCycle(compact=true,previous=null){
  $('#compact').setAttribute('aria-pressed',String(compact));
  $('#original').setAttribute('aria-pressed',String(!compact));
  $('#stamp').textContent=compact?'AXE CENTRÉ':'DÉCALAGE 153,4 MM';
- $('#fitNote').textContent=compact?'La coque mesure 20 cm de face. Le S garde 61,8 cm de largeur. Les contacts des roues sont espacés de 10,4 cm de face. La stabilité reste à vérifier et la batterie initiale ne rentre pas.':'Les contacts des roues sont espacés de 54 cm de face. La batterie initiale dépasse de 75 mm en hauteur.';
- $('#layoutNote').textContent=compact?'Le pivot est à la verticale du centre du socle, à 1 245 mm du sol en position ouverte. Le S est relevé de 12 mm. Un appui incliné sous la section 1 dégage la zone de fermeture. Le bras reste fixé sur le flanc.':'La version initiale utilise un socle de 650 × 260 mm et un retour de 22°.';
+ $('#fitNote').textContent=compact?'Le socle mesure 65 cm de face et 20 cm de profondeur. Une fois rangé, le bras dépasse de 22 mm à l’arrière, soit 22,2 cm de profondeur totale.':'Les contacts des roues sont espacés de 54 cm de face. La batterie initiale dépasse de 75 mm en hauteur.';
+ $('#layoutNote').textContent=compact?'Le pivot est à la verticale du centre du socle, à 1 245 mm du sol en position ouverte. Le S est relevé de 12 mm. Un appui décalé sous la section 1 dégage la zone de fermeture. Les contacts des roues forment un rectangle de 540 × 152 mm. La batterie initiale reste trop haute de 75 mm.':'La version initiale utilise un socle de 650 × 260 mm et un retour de 22°.';
  // Capture the reference angles so the plan sliders never change this animation.
  const vector=(p,y)=>[p[0],y,p[1]];
  const at=(p,angle,length)=>[p[0]+length*cos(angle),p[1]+length*sin(angle)];
@@ -826,7 +826,11 @@ function setupCycle(compact=true,previous=null){
    const fore=(Math.max(elbow[1],wrist[1])-axis)*s-foreY*c+foreRadius;
    const upper=(Math.max(elbow[1],closed.shoulder[1])-axis)*s-upperY*c+upperRadius;
    const reach=Math.max((maxZ-axis)*s+halfDepth*Math.abs(c),boss(elbow),boss(closed.shoulder),fore,upper);
-   return [Math.max(0,reach-by),Math.max(0,left-bx)];
+   // The shoulder and elbow change sides during the tilt. Track rear
+   // protrusion separately, even with the arm fully nested in the ring.
+   const rear=Math.max(-122*c-(elbow[1]-pinRadius-axis)*s,
+     upperY*c-(Math.min(elbow[1],closed.shoulder[1])-axis)*s+upperRadius);
+   return [Math.max(0,reach-by),Math.max(0,left-bx),Math.max(0,rear-by)];
  }
  const sweep=[0,0];
  for(let j=0;j<=1000;j++){
@@ -834,7 +838,7 @@ function setupCycle(compact=true,previous=null){
    for(let i=0;i<2;i++)sweep[i]=Math.max(sweep[i],p[i],q[i]);
  }
  $('#sweepSummary').textContent='Débord maximal estimé au-delà du socle · '+Math.ceil(sweep[0])+' mm vers l’avant et '+Math.ceil(sweep[1])+' mm du côté du bras.';
- $('#checkSummary').textContent=(compact?'Le contrôle porte sur l’enveloppe extérieure et le support incliné. L’électronique et les fixations internes ne sont pas incluses. ':'Sur les enveloppes du plan, le calcul donne au moins '+fmt(Math.floor(minimum*10)/10)+' mm entre la section 3 et le socle pendant la bascule. ')+'Hors articulations, le bras passe à 7 mm du flanc et les deux tubes sont séparés de 8 mm en profondeur. Les débords sont échantillonnés sur 1 001 positions par phase.';
+ $('#checkSummary').textContent=(compact?'Le contrôle porte sur l’enveloppe extérieure et le support décalé. L’électronique et les fixations internes ne sont pas incluses. ':'Sur les enveloppes du plan, le calcul donne au moins '+fmt(Math.floor(minimum*10)/10)+' mm entre la section 3 et le socle pendant la bascule. ')+'Hors articulations, le bras passe à 7 mm du flanc et les deux tubes sont séparés de 8 mm en profondeur. Les débords sont échantillonnés sur 1 001 positions par phase.';
  // Orthographic camera. All mesh coordinates and joint origins are in mm.
  function shader(kind,source){
    const sh=gl.createShader(kind);gl.shaderSource(sh,source);gl.compileShader(sh);
@@ -868,7 +872,7 @@ function setupCycle(compact=true,previous=null){
  const fs=shader(gl.FRAGMENT_SHADER,`#version 300 es
  precision highp float;
  in vec3 world,n,base,local;
- uniform float wheelX;
+ uniform vec2 wheel;
  out vec4 pixel;
  float shadow(vec2 p,vec2 size){vec2 q=p/size;return exp(-dot(q,q));}
  void main(){
@@ -877,8 +881,8 @@ function setupCycle(compact=true,previous=null){
      vec2 f=max(fwidth(q),vec2(.01));
      vec2 grid=abs(fract(q/100.+.5)-.5)*100./f;
      float g=(1.-smoothstep(.0,.85,min(grid.x,grid.y)))*.052*shadow(q,vec2(840.,620.));
-     float ao=.21*shadow(q,vec2(wheelX+60.,130.))+.11*shadow(q+vec2(wheelX*.35,-53.),vec2(wheelX+60.,164.));
-     ao+=.35*shadow(abs(q)-vec2(wheelX,106.),vec2(46.,24.));
+     float ao=.21*shadow(q,vec2(wheel.x+60.,wheel.y+24.))+.11*shadow(q+vec2(wheel.x*.35,-wheel.y*.5),vec2(wheel.x+60.,wheel.y+58.));
+     ao+=.35*shadow(abs(q)-wheel,vec2(46.,24.));
      pixel=vec4(vec3(.965,.957,.929)-g-ao*vec3(.94,.92,.84),1.);
    }else{
      vec3 N=normalize(n);
@@ -897,7 +901,7 @@ function setupCycle(compact=true,previous=null){
  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);
  const uniform=name=>gl.getUniformLocation(program,name);
  const eye=uniform('eye'),tilt=uniform('tilt'),turn=uniform('turn'),scale=uniform('scale'),start=uniform('start');
- gl.uniform1f(uniform('height'),axis);gl.uniform1f(uniform('wheelX'),wx);
+ gl.uniform1f(uniform('height'),axis);gl.uniform2f(uniform('wheel'),wx,wy);
  const linen=[.89,.792,.66],warm=[.85,.734,.60],brass=[.77,.407,.205],dark=[.30,.234,.19],rubber=[.20,.236,.23];
  const vertices=[],groups=[];
  const vertex=(p,n,c)=>vertices.push(...p,...n,...c);
@@ -970,21 +974,13 @@ function setupCycle(compact=true,previous=null){
  }
  group(()=>{
    for(const [x,y] of [[-4000,-4000],[4000,-4000],[4000,4000],[4000,4000],[-4000,4000],[-4000,-4000]])vertex([x,y,-.2],[0,0,1],[-1,0,0]);
-   for(const x of [-wx,wx])for(const y of [-106,106])axle([x,39],y-13.5,y+13.5,39,7,rubber);
-   if(compact){
-     const top=x=>baseTop+5*sin(90*x/82)**2;
-     const corner=(x,z,a)=>arc(t=>{const [u,h]=polar(z,18,a-90*t);return [x+u,h]},16);
-     const lid=arc(t=>{const x=164*t-82;return [x,top(x)]},60);
-     shell([...lid,...corner(82,124,90),...corner(82,42,0),...corner(-82,42,-90),...corner(-82,124,-180)],by,14,warm);
-     const foot=arc(t=>{const x=-82+40*t;return [x,top(x)]},12);
-     const seat=arc(t=>{const x=-96-64*t;return [x,c1-Math.sqrt(R*R-x*x)]},24);
-     shell([...foot,...seat,[-150,172],[-124,151],[-92,142]],52,.18,warm);
-   }else{
-     shell(plinth(bx),by,21,warm);
-     const saddle=arc(t=>{const x=88*t-44;return [x,roof(x)]},24)
-        .concat(arc(t=>{const x=44-88*t;return [x,c1-Math.sqrt(R*R-x*x)]},24));
-     shell(saddle,52,.6,dark);
-   }
+   for(const x of [-wx,wx])for(const y of [-wy,wy])axle([x,39],y-13.5,y+13.5,39,7,rubber);
+   shell(plinth(bx),by,21,warm);
+   // Keep the 88 mm seat under the fixed arc, clear of the centered shoulder.
+   const offset=compact?-146:0;
+   const saddle=arc(t=>{const x=offset+88*t-44;return [x,roof(x)]},24)
+      .concat(arc(t=>{const x=offset+44-88*t;return [x,c1-Math.sqrt(R*R-x*x)]},24));
+   shell(saddle,52,.6,compact?warm:dark);
    shell(body[0],halfDepth,13,linen);
    cylinder([-10,0,axis],[10,0,axis],31,1,brass);
  });
@@ -1052,9 +1048,10 @@ function setupCycle(compact=true,previous=null){
      const x=i?reach:lift;
      $('#course'+i).textContent=fmt(x*range)+'°';$('#bar'+i).style.transform='scaleX('+x+')';
    });
-   const [front,side]=envelope(angle,state);
-   $('#occupancy').textContent=Math.ceil(Math.max(front,side))+' mm';
-   $('#overhang').textContent=front>side?'Vers l’avant pendant la bascule.':side>Math.max(0,R-bx)?'Du côté du bras.':compact?'Le S dépasse des deux côtés.':'Dans l’emprise du socle.';
+   const [front,side,rear]=envelope(angle,state);
+   const maxReach=Math.max(front,side,rear);
+   $('#occupancy').textContent=Math.ceil(maxReach)+' mm';
+   $('#overhang').textContent=!maxReach?'Dans l’emprise du socle.':rear===maxReach?'À l’arrière du socle.':side===maxReach?'Du côté du bras.':'À l’avant du socle.';
    $('#simTime').textContent=(time/1000).toFixed(1).replace('.',',')+' / 14 s';
    $('#seek').value=Math.round(time);
    document.querySelectorAll('#steps button').forEach(b=>b.setAttribute('aria-current',Math.abs(time-Number(b.dataset.ms))<=280?'true':'false'));
