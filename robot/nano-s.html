@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nano · Étude du S motorisé</title>
+<style>
+:root{color-scheme:light dark;--ink:var(--foreground,light-dark(#20302f,#e2e8e8));--line:var(--border,light-dark(#d5d9d5,#465453));--soft:var(--muted-foreground,light-dark(#536362,#bac5c3));--j1:light-dark(#b44417,#ffa06c);--j2:light-dark(#006f70,#67d3cd)}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:970px;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--ink)}
+main{margin-block:14px}
+header,nav,.row,.layers{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:12px}
+h1{font-size:clamp(19px,3vw,25px);letter-spacing:-.7px;font-weight:630;line-height:1.2;margin:3px 0}
+small,footer,summary{font-size:12px;color:var(--soft)}
+button,select{font:inherit;font-weight:550;font-size:13px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;padding:7px 10px;cursor:pointer}
+button[aria-pressed=true]{color:light-dark(white,#182a28);background:var(--ink);border-color:var(--ink)}
+button:hover,select:hover{border-color:var(--ink)}
+nav{gap:4px}
+.sheet{background:#f9f8f2;border-radius:var(--radius,12px);overflow:hidden;position:relative}
+svg{display:block;width:100%;font-family:ui-sans-serif,system-ui,sans-serif;color-scheme:light}
+svg text{fill:#243634;font-size:13px}
+svg .cap{font:600 11px ui-monospace,monospace;letter-spacing:1.2px;fill:#536461}
+svg .num{font:12px ui-monospace,monospace;fill:#465957}
+svg .strong{font-size:15px;font-weight:650}
+svg .fine{font:11.5px system-ui;fill:#52625f}
+svg path,svg line{stroke-linejoin:round;stroke-linecap:round}
+.layers{gap:15px;margin-block:10px;font-size:13px}
+.layers label{display:flex;align-items:center;gap:5px}
+input{accent-color:var(--t,#237371);margin:0;cursor:pointer}
+.motor{border-top:1px solid var(--line);padding:11px 0}
+.motor b{color:var(--t);font-weight:640}
+.motor .row{justify-content:space-between}
+.motor output{font-variant-numeric:tabular-nums;text-align:right;font-size:13px;color:var(--t)}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:8px}
+.controls label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;color:var(--soft);font-size:12px}
+input[type=range]{width:100%;grid-column:1/-1}
+footer{padding:10px 0;border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600}
+p{margin:8px 0}
+@media(max-width:540px){.sheet{overflow-x:auto}.sheet svg{min-width:600px}.controls{gap:10px}.controls label{display:flex;flex-direction:column;gap:2px;align-items:start}.layers{gap:11px}button{padding:6px 8px}header{margin-bottom:8px}main{margin-block:6px}.motor .row{font-size:13px}}
+@media print{body{max-width:740px;color-scheme:light}nav,button,input,summary{display:none}.sheet{print-color-adjust:exact}main{margin:0}}
+</style>
+<main>
+<header>
+<div><h1>Nano · Le S motorisé</h1><small>Étude d’implantation 01 &nbsp; / &nbsp; Cotes en mm</small></div>
+<nav aria-label="Projection"><button data-view="face">Face</button><button data-view="side">Profil</button><button data-view="iso">3/4</button><button data-view="parts">Éclaté</button></nav>
+</header>
+<div class="sheet"><svg viewBox="0 0 720 618" role="img" aria-label="Projection du S, axes J1 et J2 et deux coupes longitudinales des moteurs"></svg></div>
+<div class="layers">
+<label><input id="dims" type="checkbox" checked>Cotes</label>
+<label><input id="motors" type="checkbox" checked>Moteurs</label>
+<label><input id="skin" type="checkbox" checked>Enveloppe</label>
+<button id="reset" style="margin-left:auto">Réinitialiser</button>
+</div>
+<div id="settings"></div>
+<footer>
+<strong id="status"></strong>
+<p>Les deux coupes testent des cylindres centrés, à partir de chaque jonction. Le rouge indique ce qui dépasse de la courbe extérieure. La réserve indiquée exclut coque, fixations, câbles et habillage.</p>
+<details><summary>Hypothèses et limites du dessin</summary>
+<p>La silhouette reprend les trois contours du modèle Nano en lin V3, avec la même orientation que la scène de la tasse. Les cotes sont nominales, avant les arrondis. Le socle est un repère fixe. Le bras est représenté par son point de fixation à 1 164 mm.</p>
+<p>J1 fait basculer les sections 2 et 3 autour d’un axe horizontal. J2 fait tourner la section 3 autour de son axe local, vertical au repos. Les curseurs explorent des angles théoriques. Les projections se superposent sans détection de collision. L’éclaté sépare les pièces pour les lire.</p>
+<p>Les coupes idéalisent les arcs avant les congés et ignorent le jeu entre les pièces. Pour un rayon extérieur R de 309 mm, un axe à distance a du centre et un moteur de longueur L et diamètre D, la réserve radiale au bout vaut √(R² − L²) − a − D/2. Les distances a valent 263,5 mm pour J1 et 255 mm pour J2. Une réserve positive vérifie uniquement ce bord.</p>
+<p>Les volumes initiaux viennent du plan D60. Aucun moteur commercial, couple, frein, palier ni maintien en charge n’est validé. Ce document sert à choisir une implantation avant la conception mécanique en 3D.</p>
+</details>
+</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), svg=$('svg');
+const rad=a=>a*Math.PI/180, cos=a=>Math.cos(rad(a)), sin=a=>Math.sin(rad(a));
+const fmt=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:1});
+// Nominal linen V3 outlines in X,Z (mm), simplified to 0.18 mm after the 19 mm fillet.
+const contours=[
+[[-24.03,693.04],[-19.59,692.85],[-16.7,692.14],[-13.96,691.0],[-11.44,689.44],[-8.17,686.41],[-6.43,684.01],[-5.09,681.36],[-4.17,678.54],[-3.64,674.12],[-3.62,619.32],[-4.46,615.0],[-5.57,612.27],[-7.09,609.75],[-8.97,607.49],[-11.19,605.55],[-13.67,603.98],[-16.37,602.81],[-19.22,602.07],[-34.15,599.89],[-47.02,597.07],[-55.49,594.7],[-63.66,592.0],[-76.19,587.06],[-88.2,581.35],[-99.84,574.81],[-111.06,567.48],[-121.65,559.52],[-131.91,550.7],[-141.76,541.04],[-147.89,534.33],[-153.63,527.5],[-161.89,516.53],[-169.57,504.84],[-176.44,492.81],[-180.6,484.54],[-184.35,476.26],[-189.53,463.08],[-193.84,449.75],[-197.29,436.34],[-199.2,426.97],[-201.29,413.24],[-202.25,403.69],[-202.95,389.8],[-202.81,375.69],[-202.24,366.12],[-200.7,352.3],[-199.17,342.84],[-196.26,329.28],[-192.49,315.77],[-187.92,302.55],[-184.35,293.74],[-178.56,281.3],[-171.94,269.12],[-164.6,257.42],[-159.21,249.75],[-150.86,239.13],[-144.72,232.13],[-135.36,222.54],[-128.55,216.28],[-118.29,207.83],[-107.37,199.99],[-96.0,192.92],[-88.01,188.55],[-76.19,182.94],[-67.8,179.52],[-55.49,175.3],[-46.8,172.87],[-34.15,170.11],[-21.13,168.19],[-8.03,167.17],[4.46,167.04],[21.06,167.78],[34.52,169.09],[50.94,171.57],[64.11,174.29],[80.07,178.48],[92.77,182.57],[105.1,187.2],[117.12,192.41],[128.81,198.17],[142.79,206.06],[153.7,213.07],[166.48,222.37],[176.35,230.48],[188.69,241.66],[192.52,243.78],[196.73,244.97],[201.09,245.16],[205.39,244.35],[240.72,233.36],[243.51,232.25],[246.08,230.71],[248.38,228.79],[251.2,225.28],[253.11,221.22],[254.01,216.81],[254.03,213.81],[253.57,210.85],[252.03,206.63],[250.46,204.07],[243.18,194.36],[233.81,182.98],[228.45,176.94],[218.27,166.28],[206.9,155.49],[201.19,150.47],[189.77,141.14],[177.16,131.83],[164.89,123.67],[158.4,119.69],[145.16,112.22],[131.14,105.21],[117.64,99.27],[110.58,96.47],[95.8,91.23],[81.23,86.87],[66.92,83.34],[59.47,81.78],[44.02,79.15],[36.48,78.16],[21.8,76.77],[6.61,76.07],[-8.6,76.12],[-23.78,76.92],[-38.91,78.46],[-53.95,80.75],[-68.86,83.77],[-83.59,87.53],[-98.13,92.0],[-112.43,97.18],[-126.45,103.06],[-140.17,109.63],[-153.55,116.86],[-166.56,124.74],[-179.17,133.25],[-191.34,142.37],[-203.04,152.08],[-214.26,162.35],[-224.95,173.16],[-235.1,184.49],[-244.69,196.3],[-253.67,208.57],[-262.05,221.26],[-269.79,234.36],[-276.87,247.81],[-283.29,261.6],[-289.02,275.69],[-294.05,290.04],[-298.36,304.63],[-301.95,319.41],[-304.82,334.34],[-306.94,349.4],[-308.32,364.55],[-308.95,379.74],[-308.84,394.95],[-307.97,410.14],[-306.36,425.26],[-304.01,440.28],[-300.92,455.18],[-297.11,469.9],[-292.57,484.41],[-287.32,498.69],[-281.38,512.69],[-274.76,526.38],[-267.47,539.73],[-259.53,552.7],[-250.96,565.27],[-241.79,577.4],[-232.03,589.06],[-221.71,600.23],[-210.85,610.88],[-199.48,620.98],[-187.63,630.51],[-175.32,639.45],[-162.59,647.76],[-149.46,655.45],[-135.97,662.47],[-122.15,668.83],[-108.04,674.49],[-93.67,679.46],[-79.06,683.71],[-64.27,687.24],[-49.32,690.04],[-34.25,692.09]],
+[[3.57,676.21],[4.07,680.57],[4.96,683.37],[6.27,686.0],[8.95,689.48],[12.36,692.26],[14.94,693.64],[17.71,694.6],[31.89,696.71],[38.93,698.05],[46.08,699.69],[56.28,702.55],[70.02,707.38],[79.82,711.56],[86.33,714.7],[92.9,718.17],[102.14,723.61],[108.39,727.68],[117.16,733.97],[123.05,738.62],[131.27,745.72],[136.76,750.9],[144.48,758.87],[151.7,767.14],[156.45,773.09],[162.96,782.01],[167.12,788.25],[174.89,801.32],[180.01,811.24],[183.2,818.1],[186.22,825.23],[190.18,835.75],[192.6,843.13],[195.68,853.99],[199.02,869.06],[200.83,880.24],[202.13,891.25],[202.87,894.11],[204.04,896.83],[205.61,899.33],[207.56,901.56],[209.83,903.45],[213.71,905.59],[216.53,906.48],[219.45,906.93],[290.55,906.63],[294.93,905.73],[298.99,903.84],[302.49,901.05],[304.41,898.77],[305.96,896.21],[307.09,893.44],[307.76,890.53],[307.91,886.06],[306.85,875.6],[305.32,864.43],[303.38,853.33],[301.08,842.47],[296.77,825.94],[290.68,807.18],[283.47,789.0],[275.04,771.17],[266.84,756.19],[257.92,741.82],[246.64,725.85],[235.97,712.51],[222.88,697.98],[210.84,686.11],[198.17,674.92],[184.77,664.33],[175.61,657.75],[166.22,651.52],[156.61,645.63],[146.94,640.17],[136.93,634.99],[126.73,630.18],[116.37,625.75],[105.85,621.7],[95.19,618.03],[84.4,614.75],[73.5,611.87],[62.51,609.39],[51.43,607.31],[40.28,605.64],[26.27,604.12],[21.18,603.94],[18.24,604.41],[15.4,605.32],[12.74,606.67],[10.32,608.42],[8.21,610.53],[6.45,612.94],[5.1,615.59],[4.17,618.43],[3.64,622.86]],
+[[20.6,1128.87],[16.31,1129.83],[13.62,1131.0],[11.15,1132.58],[7.96,1135.61],[6.27,1138.0],[4.96,1140.63],[4.07,1143.43],[3.57,1147.79],[3.64,1201.14],[4.17,1205.57],[5.1,1208.41],[6.45,1211.06],[9.23,1214.57],[12.74,1217.33],[15.4,1218.68],[18.24,1219.59],[22.67,1220.11],[31.71,1219.37],[45.69,1217.6],[56.98,1215.7],[70.59,1212.83],[81.52,1210.05],[92.34,1206.88],[103.03,1203.32],[121.57,1196.08],[131.85,1191.46],[141.96,1186.46],[151.72,1181.19],[161.44,1175.47],[170.94,1169.41],[180.22,1163.0],[193.81,1152.66],[208.65,1139.92],[220.92,1128.04],[232.41,1115.63],[244.82,1100.53],[254.87,1086.71],[265.41,1070.24],[273.74,1055.33],[282.33,1037.58],[289.77,1019.31],[295.98,1000.76],[301.04,981.7],[303.38,970.67],[305.32,959.57],[306.85,948.4],[307.91,937.94],[307.76,933.47],[307.09,930.56],[305.96,927.79],[304.41,925.23],[302.49,922.95],[298.99,920.16],[294.93,918.27],[290.55,917.37],[219.45,917.07],[216.53,917.52],[213.71,918.41],[209.83,920.55],[207.56,922.44],[205.61,924.67],[204.04,927.17],[202.87,929.89],[202.13,932.75],[200.83,943.76],[199.02,954.94],[195.68,970.01],[192.6,980.87],[190.18,988.25],[186.22,998.77],[183.2,1005.9],[180.01,1012.76],[174.89,1022.68],[167.12,1035.75],[162.96,1041.99],[156.45,1050.91],[151.7,1056.86],[144.48,1065.13],[139.26,1070.61],[131.4,1078.17],[125.74,1083.14],[117.3,1089.92],[111.26,1094.34],[102.29,1100.3],[95.91,1104.14],[86.49,1109.22],[79.82,1112.44],[70.02,1116.62],[63.11,1119.2],[53.01,1122.43],[45.91,1124.35],[35.59,1126.62]],
+];
+const M=[
+ {name:'J1 · Bascule centrale',color:'#bc501e',tone:'#f9dfc9',a:263.5,inner:218,minor:203,origin:[0,0,648.5],len:115},
+ {name:'J2 · Rotation haute',color:'#006e71',tone:'#bfe4de',a:255,inner:203,minor:218,origin:[255,0,912],len:120}
+];
+const inputs=[['angle','Rotation',-180,180,'°'],['d','Diamètre',40,100,' mm'],['l','Longueur',30,150,' mm']];
+$('#settings').innerHTML=M.map((m,i)=>`<section class="motor" style="--t:var(--j${i+1})"><div class="row"><b>${m.name}</b><output id="result${i}"></output></div><div class="controls">${inputs.map(([key,label,min,max,unit])=>`<label>${label}<output id="v${i}${key}"></output><input aria-label="${m.name} · ${label}" type="range" min="${min}" max="${max}" value="${key==='angle'?0:key==='d'?80:m.len}" id="p${i}${key}"></label>`).join('')}</div></section>`).join('');
+let view='face', markup;
+const add=s=>markup+=s, pt=p=>p.map(x=>+x.toFixed(2)).join(',');
+const line=(a,b,c='#71817c',w=1,dash='')=>add(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${w}" stroke-dasharray="${dash}"/>`);
+const path=(ps,fill,stroke='#405652',width=1,attr='')=>add(`<path d="M${ps.map(pt).join('L')}Z" fill="${fill}" stroke="${stroke}" stroke-width="${width}" ${attr}/>`);
+const txt=(x,y,s,cls='',anchor='start',color='',extra='')=>add(`<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}" ${color?'fill="'+color+'" style="fill:'+color+'"':''} ${extra}>${s}</text>`);
+const dot=(x,y,r,fill,stroke='none')=>add(`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}"/>`);
+function dim(x1,x2,y,s){
+ line([x1,y],[x2,y]);for(const x of [x1,x2])line([x-3,y+4],[x+3,y-4]);
+ txt((x1+x2)/2,y-6,s,'num','middle');
+}
+function vertical(x,y1,y2,s){
+ line([x,y1],[x,y2]);for(const y of [y1,y2])line([x-4,y+3],[x+4,y-3]);
+ const y=(y1+y2)/2;
+ txt(x-7,y,s,'num','middle','',`transform="rotate(-90 ${x-7} ${y})"`);
+}
+function arc(fn,n=60){return Array.from({length:n+1},(_,i)=>fn(i/n))}
+function detail(m,i){
+ const y=44+283*i, x=468, mid=y+137, k=1.38;
+ const p=(u,v)=>[x+k*u,mid-k*v];
+ const outer=u=>Math.sqrt(309**2-u*u)-m.a;
+ const inner=u=>m.inner*Math.sqrt(1-(u/m.minor)**2)-m.a;
+ const gap=outer(m.l)-m.d/2;
+ const limit=Math.sqrt(Math.max(0,309**2-(m.a+m.d/2)**2));
+ const result=gap<0?'Dépassement de '+fmt(-gap)+' mm':'Réserve de '+fmt(gap)+' mm';
+ $('#result'+i).textContent=result;
+ txt(419,y+16,m.name,'strong','start',m.color);
+ txt(419,y+36,'Ø '+m.d+' × '+m.l+' mm','num');
+ txt(695,y+36,'Axe '+(i?'vertical¹':'horizontal'),'fine','end');
+ add(`<clipPath id="cut${i}"><rect x="417" y="${y+48}" width="280" height="166"/></clipPath><g clip-path="url(#cut${i})">`);
+ const area=[...arc(t=>p(t*172,outer(t*172))),...arc(t=>p((1-t)*172,inner((1-t)*172)))];
+ path(area,'url(#hatch)','#697b73');
+ path([p(-48,outer(48)),p(-5,outer(5)),p(-5,inner(5)),p(-48,inner(48))],'#e8e6db','#a4a99e');
+ path([p(0,-m.d/2),p(0,m.d/2),p(m.l,m.d/2),p(m.l,-m.d/2)],m.tone,m.color,1.4);
+ if(gap<0)path([p(limit,m.d/2),p(m.l,m.d/2),...arc(t=>p(m.l+t*(limit-m.l),outer(m.l+t*(limit-m.l))))],'#ce3932','#ae302b',1);
+ line(p(6,-m.d/2),p(6,m.d/2),m.color,1);
+ line(p(-40,0),p(180,0),'#445650',.8,'8 3 2 3');
+ line(p(0,-85),p(0,75),'#455c57',.8,'4 4');
+ dot(...p(0,0),3,m.color);
+ add('</g>');
+ txt(419,y+237,result,'strong','start',gap<0?'#ab3024':'#19645a');
+ txt(419,y+256,limit?'Longueur limite à Ø '+m.d+' mm ≈ '+fmt(limit)+' mm':'Diamètre trop grand dès la jonction','fine');
+}
+function pose([x,y,z],part){
+ if(part===2){
+   const b=M[1].angle, dx=x-255;
+   x=255+dx*cos(b)-y*sin(b);y=dx*sin(b)+y*cos(b);
+ }
+ if(part>0){
+   const a=M[0].angle,dz=z-648.5;
+   z=648.5+dz*cos(a)+y*sin(a);y=y*cos(a)-dz*sin(a);
+ }
+ return [x,y,z+(view==='parts'?part*135:0)];
+}
+function draw(){
+ const dims=$('#dims').checked,show=$('#motors').checked,skin=$('#skin').checked;
+ M.forEach((m,i)=>inputs.forEach(([key,,, ,unit])=>{
+   m[key]=+$('#p'+i+key).value;$('#v'+i+key).textContent=fmt(m[key])+unit;
+ }));
+ const moving=M.some(m=>m.angle!==0),flat=!moving && view==='face',side=!moving && view==='side';
+ const is3d=view==='iso'||view==='parts', yaw=is3d?34:view==='side'?90:0, pitch=is3d?16:0;
+ const project=([x,y,z])=>[-x*cos(yaw)+y*sin(yaw),z*cos(pitch)+(x*sin(yaw)+y*cos(yaw))*sin(pitch)];
+ const outlines=contours.map((points,i)=>[-74,74].map(y=>points.map(([x,z])=>project(pose([x,y,z],i)))));
+ const all=outlines.flat(2).concat([[-264,0],[264,0]],[-264,264].flatMap(x=>[-66,66].map(y=>project([x,y,24]))));
+ const low=Math.min(is3d?-52:0,...all.map(p=>p[1])),high=Math.max(1221,...all.map(p=>p[1]));
+ const maxX=Math.max(...all.map(p=>p[0])),minX=Math.min(...all.map(p=>p[0]));
+ const scale=Math.min(510/(high-low),332/(maxX-minX));
+ const screen=([x,z])=>[199+(x-(minX+maxX)/2)*scale,581-(z-low)*scale];
+ const P=(x,y,z,i=0)=>screen(project(pose([x,y,z],i)));
+ markup=`<defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#e4e6de" stroke-width=".8"/></pattern><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#eeeee5"/><path d="M0 6L6 0" stroke="#c6ccc1" stroke-width="1"/></pattern></defs>
+ <rect width="720" height="618" fill="#faf9f4"/><rect width="395" height="618" fill="url(#grid)"/>`;
+ line([395,0],[395,618],'#ced6cc');
+ line([418,313],[697,313],'#d3d9cf');
+ txt(20,25,'A  /  '+({face:'FACE',side:'PROFIL',iso:'VUE OBLIQUE',parts:'ÉCLATÉ'})[view],'cap');
+ txt(374,25,'NANO   D60','cap','end');
+ txt(419,25,'B  /  COUPES AXIALES','cap');
+ // Fixed plinth as a reference only.
+ const width=(264*cos(yaw)+66*sin(yaw))*scale;
+ const [cx,ground]=P(0,0,0);
+ if(!is3d){
+   for(const s of [-1,1]) dot(cx+s*(side||view==='side'?48:197)*scale,ground-39*scale,39*scale,'#62716c');
+   add(`<rect x="${cx-width}" y="${ground-137*scale}" width="${width*2}" height="${113*scale}" rx="${30*scale}" fill="#dedfd5" stroke="#65726b"/>`);
+ }else{
+   const face=z=>[[-264,-66],[264,-66],[264,66],[-264,66]].map(v=>P(...v,z));
+   const a=face(24),b=face(137);
+   path([a[0],a[1],b[1],b[0]],'#c5cbc1');path([a[0],a[3],b[3],b[0]],'#b2bdb5');path(b,'#e1e4dc');
+ }
+ if(skin)outlines.forEach(([front,back],i)=>{
+   const a=front.map(screen),b=back.map(screen);
+   const fill=['#e8e2d4','#f4dac2','#c9e5e0'][i];
+   // Orthographic silhouettes made from both end faces and the extruded rim.
+   add('<g opacity=".95">');
+   path(b,fill);
+   // Keep the winding consistent where the projected front and rear walls overlap.
+   const rim=a.map((p,j)=>{
+     const q=b[j],r=a[(j+1)%a.length],face=[p,q,b[(j+1)%b.length],r];
+     return (q[0]-p[0])*(r[1]-p[1])<(q[1]-p[1])*(r[0]-p[0])?face.reverse():face;
+   });
+   add(`<path d="${rim.map(q=>'M'+q.map(pt).join('L')+'Z').join('')}" fill="${['#c8c0af','#dcb79c','#94bfba'][i]}" stroke="none"/>`);
+   path(a,fill,'#3f514d',1.25);
+   add('</g>');
+ });
+ if(flat||side){
+   if(dims){
+     const half=(flat?309:74)*scale;
+     dim(cx-half,cx+half,56,flat?'Ø 618':'148');
+     if(flat){
+       for(const s of [-1,1])line([cx+s*half,52],[cx+s*half,P(0,0,s===1?385:912)[1]],'#9aa79f',.7,'4 4');
+     }
+     vertical(371,P(0,0,1164)[1],ground,'1 164 · épaule');
+     line(P(-23,0,1164),[376,P(0,0,1164)[1]],'#88988f',.8,'4 4');
+     line([27,ground],[376,ground],'#87968b',.8);
+     dim(cx-width,cx+width,600,flat?'528':'132');
+   }
+   if(flat){
+     for(const [x,z,id] of [[-262,385,'01'],[183,733,'02'],[173,1095,'03']]){
+       const [u,v]=P(x,0,z);dot(u,v,11,'#fcfbf7','#87948a');txt(u,v+4,id,'num','middle');
+     }
+     txt(193,392,'01  ·  Fixe','num','middle');
+     txt(184,198,'02  ·  Bascule','num');
+     txt(184,217,'03  ·  Rotation','num');
+   }
+ }else{
+   txt(20,602,'J1  '+M[0].angle+'°    /    J2  '+M[1].angle+'°','num');
+   txt(375,602,'Projection indicative','fine','end');
+ }
+ if(skin){
+   // Shoulder attachment, 71 x 88 x 65 mm, simplified rounded housing.
+   const box=y=>[[-44,1133],[27,1133],[27,1198],[-44,1198]].map(([x,z])=>P(x,y,z,2));
+   const a=box(-44),b=box(44);
+   path([a[0],b[0],b[3],a[3]],'#94bfba','#516962',.8);
+   path([a[3],a[2],b[2],b[3]],'#b6d6ce','#516962',.8);
+   path(a,'#c9e5e0','#516962',.9);
+ }
+ const shoulder=P(-23,0,1164,2);
+ dot(...shoulder,5,'#fff','#1b3634');dot(...shoulder,2.4,'#1b3634');
+ if(flat)txt(238,88,'Épaule','fine');
+ M.forEach((m,i)=>{
+   const at=(u,v,w)=>i?P(255+v,w,912-u,1):P(-u,w,648.5+v);
+   if(show){
+     const caps=[0,m.l].map(u=>arc(t=>at(u,m.d/2*cos(360*t),m.d/2*sin(360*t)),32));
+     // The convex hull of two projected circular ends is the motor outline.
+     const pts=caps.flat().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+     function half(points){
+       const h=[];
+       for(const p of points){
+         while(h.length>=2){
+           const a=h.at(-2),b=h.at(-1);
+           if((b[0]-a[0])*(p[1]-a[1])>(b[1]-a[1])*(p[0]-a[0]))break;
+           h.pop();
+         }
+         h.push(p);
+       }
+       return h;
+     }
+     path(half(pts).concat(half(pts.reverse())),m.tone,m.color,1.6);
+     path(caps[0],'none',m.color,.8);
+   }
+   line(at(-40,0,0),at(m.l+25,0,0),m.color,1,'5 3');
+   const [x,y]=at(0,0,0);
+   dot(x,y,4,m.color,'white');
+   const dx=x<70?34:x>315?-34:i?-34:34,dy=y<64?28:i?-21:-26;
+   line([x,y],[x+dx,y+dy],m.color);
+   txt(x+dx+(dx<0?-3:3),y+dy-2,'J'+(i+1),'strong',dx<0?'end':'start',m.color);
+   if(view==='parts')line([x,y],P(...m.origin,i+1),m.color,1,'4 4');
+   detail(m,i);
+ });
+ txt(419,605,'¹ Vertical lorsque J1 est à 0°.','fine');
+ svg.innerHTML=markup;
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+ $('#status').textContent=moving?'Angles exploratoires · Les coupes restent dans le repère de chaque moteur.':'Position dépliée · Le bras et la motorisation du socle restent hors étude.';
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.view;draw()});
+document.querySelectorAll('input').forEach(input=>input.oninput=()=>{
+ if(input.id.endsWith('angle')&&view==='face')view='iso';
+ draw();
+});
+$('#reset').onclick=()=>{
+ document.querySelectorAll('input').forEach(el=>{el.value=el.defaultValue;el.checked=el.defaultChecked});
+ view='face';draw();
+};
+draw();
+</script>
+</html>
