@@ -83,6 +83,34 @@ Sous le canapé à 9,52 s, la marge tombe à **+1,6 mm avec 250 g** au bout de l
 
 Avant tout essai physique, relever les masses, leurs positions et les contacts réels des galets. Vérifier séparément les efforts de nettoyage, les accélérations, le freinage, les butées et les couples disponibles. Une marge statique positive ne valide pas le mouvement réel.
 
+## Comparer la largeur, le lest et la charge
+
+Ouvrir [le comparateur de socles](nano-s.html#socles) ou choisir **Stabilité → Comparer les socles**. La maquette 3D de référence reste à 65 × 20 cm. Le comparateur fait varier son petit côté entre 20 et 36 cm. Les quatre roues se déplacent avec les flancs. Chaque centre de roue reste à 33 mm du bord. Une coque plus large avec les mêmes appuis ne change pas la marge.
+
+**Candidat pour un objet de 500 g** — Socle de 65 × 32 cm, entraxes de 500 × 254 mm et 1,5 kg de lest centré à 40 mm du sol. Le robot pèserait 13,75 kg à vide et 14,25 kg en charge, à masse de coque inchangée. À vérifier sur la balance une fois les supports et les renforts dessinés. Prévoir un lest démontable pour tester aussi 2 kg.
+
+### Résultats à 500 g
+
+| Petit côté | Lest simulé | Marge nominale | Haut alourdi de 10 % | Haut alourdi et freinage |
+|---|---:|---:|---:|---:|
+| 20 cm actuels | 0 kg | −37,4 mm | −43,3 mm | −62,4 mm |
+| 28 cm | 4,5 kg | +29,8 mm | +24,9 mm | +10,2 mm |
+| 30 cm | 3 kg | +32,5 mm | +27,3 mm | +11,3 mm |
+| 32 cm | 1,5 kg | +33,6 mm | +28,1 mm | +10,7 mm |
+| 33 cm | 1 kg | +35,2 mm | +29,6 mm | +11,6 mm |
+| 35 cm | 0 kg | +37,6 mm | +31,7 mm | +12,6 mm |
+
+Le critère retenu privilégie le socle le plus étroit avec au plus 2 kg de lest, par pas de 1 cm et de 500 g. Les objectifs de comparaison sont de 20 mm à l’arrêt et de 10 mm lors du test de freinage, avec un haut alourdi dans les deux cas. Ils ne constituent pas une norme de sécurité. À 31 cm, le calcul demande 2,073 kg de lest. À 32 cm il demande 1,413 kg. Avec le même critère, les candidats pour 250 g, 750 g et 1 kg sont respectivement de 31 cm avec 1,5 kg, 33 cm avec 1,5 kg et 34 cm avec 1,5 kg.
+
+### Calcul et limites
+
+- Les 4 211 positions comprennent six trajectoires échantillonnées tous les 20 ms, un instant juste avant dépose et quatre poses fixes. Les trajectoires couvrent le cycle de pliage, les deux sens de bascule sous le canapé, la table, la vitre et le lave-vaisselle. Les quatre poses sont les deux codes reçus et leurs variantes. La pose canapé d’origine reste en collision avec l’assise. Les trajets vers les poses fixes ne sont pas inclus.
+- La charge testée est maintenue à 145 mm du poignet, y compris pendant le repli, pour comparer le même effort de poids à chaque position. Pour le lave-vaisselle, elle remplace le verre à son centre jusqu’à la dépose. Ce test ne vérifie pas qu’un objet puisse rester dans la pince pendant le rangement.
+- Le comparateur part des masses initiales sans lest. Le test de sensibilité ajoute 10 % aux sections 2 et 3, à J2, à l’épaule, aux segments du bras, au coude, au poignet et à la pince. La masse de l’objet ne change pas.
+- Pour chaque axe, avec `D` le demi-entraxe, `m` la masse sans lest, `q` la coordonnée horizontale de G, `z` sa hauteur et `B` le lest, la marge vaut `D − (m × |q| + (m × z + B × 40) × a / 9,81) / (m + B)` en mm. On prend le minimum sur les deux axes et toutes les poses. Le freinage applique une accélération horizontale défavorable de 0,5 m/s² à chaque pose figée. Ce calcul quasi statique ignore les accélérations articulaires, les chocs, le glissement et le déplacement du point de contact des galets.
+- À 32 cm, une vérification séparée des maillages de la coque et des roues élargies a donné environ 13,7 mm de jeu minimal avec les éléments mobiles pendant le cycle de repli. Elle ne valide ni les nouveaux supports de roues, ni la place du lest et des câbles. Les moteurs doivent être repositionnés ou la transmission revue pour la nouvelle voie.
+- Avec 500 g, les couples de maintien nominaux atteignent 13,06 N·m sur J1 et 7,73 N·m à l’épaule. L’élargissement et le lest ne réduisent pas ces efforts. Mesurer les masses et les réactions aux roues, puis vérifier les couples, la prise et le freinage sur prototype retenu avant d’en déduire une charge admissible. Les [essais du NIST sur un manipulateur mobile](https://www.nist.gov/publications/mobile-manipulator-stability-measurements) illustrent l’effet d’une charge déportée pendant les déplacements.
+
 ## À quoi servent les petits cylindres ?
 
 Une roue classique roule facilement vers l’avant et résiste au déplacement de côté. Une roue Mecanum porte une série de petits cylindres appelés **galets**. Leur axe est incliné à 45° par rapport à celui de la roue.

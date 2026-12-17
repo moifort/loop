@@ -254,8 +254,80 @@ a{color:inherit;text-underline-offset:2px}
  #mode{flex-wrap:wrap}
  #sim #mode button{flex:1 1 22%}
 }
+#sizing{font-variant-numeric:tabular-nums;--good:light-dark(#08685c,#8bdac8);--bad:light-dark(#aa432a,#ffa88c);--bar:light-dark(#b6d2cb,#426b66)}
+#sizing h2{font-size:16px;letter-spacing:-.3px;margin:0}
+#sizing small{display:block;line-height:1.55}
+#sizing header{gap:10px}
+#sizing .compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#sizing label{display:grid;grid-template-columns:auto 1fr;gap:8px;font-size:13px;font-weight:550}
+#sizing output{text-align:right;font-weight:650;color:var(--good)}
+#sizing .testBox{border-block:1px solid var(--line);padding:14px 0;margin-block:14px}
+#sizing .metrics{margin:14px 0}
+#sizing .metrics b{display:block;font-size:clamp(18px,3vw,24px);letter-spacing:-.6px}
+#sizing .metrics span{font-size:12px}
+#sizing .pass{color:var(--good)}
+#sizing .fail{color:var(--bad)}
+#proposal{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;margin:10px 0}
+#pickSize{background:var(--good);color:light-dark(white,#122b2a);border:none}
+#sizing .sizingHead{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px}
+#widthPlot{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;margin:12px 0 8px}
+#widthPlot button,#widthPlot button[aria-pressed=true]{padding:4px 0;background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:flex-end;flex-direction:column;gap:5px;border:1px solid transparent;min-width:0;font-size:12px}
+#widthPlot button:is([aria-pressed=true],:hover){border-color:var(--good)}
+#widthPlot button[aria-pressed=true]{color:var(--good)}
+#widthPlot i{width:67%;display:block;background:var(--bar);min-height:2px;border-radius:4px 4px 0 0}
+#widthPlot button[aria-pressed=true] i{background:var(--good)}
+#sizing details{padding:10px 0;border-top:1px solid var(--line);margin-top:12px;font-size:13px}
+#sizing summary{color:var(--ink);font-size:13px}
+#sizing table{width:100%;border-collapse:collapse;font-size:12px}
+#sizing :is(th,td){text-align:right;padding:6px 0;border-bottom:1px solid var(--line)}
+#sizing :is(th,td):first-child{text-align:left}
+#sizing td:not(:first-child){white-space:nowrap}
+#sizing .score{border-left:3px solid currentColor;padding-left:9px;margin:8px 0}
+@media(max-width:550px){
+ #sizing .compare{gap:8px}
+ #sizing label{display:flex;flex-direction:column;align-items:flex-start;font-size:12px;gap:4px}
+ #sizing .metrics span,#sizing .metrics small{font-size:11px}
+ #sizing .metrics b{font-size:17px}
+ #widthPlot{gap:1px}
+ #widthPlot button,#widthPlot button[aria-pressed=true]{font-size:11px}
+ #sizing table{font-size:11px}
+}
 </style>
 <main>
+<section id="sizing" hidden>
+<header><div><h1>Nano · Dimensionnement du socle</h1>
+<small id="sampleCount"></small></div><button id="returnSim">Retour à la 3D</button></header>
+<div class="compare testBox">
+<label for="testObject">Objet <output for="testObject"></output><input type="range" id="testObject" min="0" max="1000" step="50" value="500"></label>
+<label for="testWidth">Petit côté <output for="testWidth"></output><input type="range" id="testWidth" min="20" max="36" step="1" value="32"></label>
+<label for="testMass">Lest centré <output for="testMass"></output><input type="range" id="testMass" min="0" max="22" step=".1" value="1.5"></label>
+</div>
+<div class="sizingHead"><h2>Marges minimales</h2><small id="testDims"></small></div>
+<div class="compare metrics">
+<div><span>À l’arrêt</span><b id="minNominal"></b><small>Masses estimées</small></div>
+<div><span>Haut alourdi</span><b id="minHeavy"></b><small>+10 % en haut</small></div>
+<div><span>Freinage estimé</span><b id="minBrake"></b><small>+10 % et 0,5 m/s²</small></div>
+</div>
+<div class="score" id="sizingVerdict" role="status"></div>
+<small id="testWorst"></small>
+<div class="testBox">
+<div class="sizingHead"><h2>Lest minimal par largeur</h2><small>En kg · petit côté en cm</small></div>
+<div id="widthPlot" role="group" aria-label="Choisir la largeur du socle en centimètres"></div>
+<small>Cliquer sur une colonne applique sa largeur et arrondit le lest aux 500 g supérieurs. Les roues s’écartent avec la coque.</small>
+<div id="proposal"><b id="suggestedSize"></b><button id="pickSize">Appliquer le compromis</button></div>
+<small>Le plus petit socle avec 2 kg de lest au maximum, parmi les largeurs testées par pas de 1 cm. Avec le haut alourdi, on vise 20 mm à l’arrêt et 10 mm au freinage.</small>
+</div>
+<div class="sizingHead"><h2>Par mouvement et par pose</h2><small>Marges en mm</small></div>
+<table><thead><tr><th>Essai</th><th>À l’arrêt</th><th>+10 %</th><th>Freinage</th></tr></thead><tbody id="sizingRows"></tbody></table>
+<p id="testTorques"></p>
+<small>Étude quasi statique. La 3D reste à 65 × 20 cm. La pose canapé d’origine touche l’assise. La charge admissible et les trajectoires vers les poses manuelles restent à valider.</small>
+<details><summary>Hypothèses et limites</summary>
+<p>Cette étude laisse la maquette 3D à 65 × 20 cm. Elle utilise les masses initiales de Nano, sans reprendre les curseurs du panneau Stabilité. Seuls changent ici la charge, le lest et l’écartement des roues. La coque élargie est supposée de masse constante.</p>
+<p>On suppose la charge présente pendant chaque mouvement, même en position repliée. Dans le lave-vaisselle, elle remplace le verre jusqu’à la dépose. Le lest est centré à 40 mm du sol. Le freinage est un test théorique dans la direction la plus défavorable, appliqué à chaque pose figée.</p>
+<p>Une marge négative indique une sortie des appuis. Les seuils sont des choix d’étude. Ils ne garantissent ni le maintien de la charge ni la stabilité réelle. La pose canapé d’origine touche l’assise. La trajectoire vers les poses manuelles, les efforts du bras en mouvement, les chocs, le glissement et les couples disponibles restent à vérifier.</p>
+</details>
+</section>
+
 <section id="sim" class="drive">
 <nav id="mode" aria-label="Vue de Nano">
 <button id="manualToggle" aria-pressed="false">Manuel</button><button data-base="whole">Nano entier</button><button data-base="tasks" aria-pressed="false">Scénarios</button><button id="balanceToggle" aria-pressed="false">Stabilité</button><button data-base="closed">Socle fermé</button><button data-base="open" aria-pressed="true">Socle ouvert</button><button data-base="top">Dessus</button>
@@ -387,7 +459,7 @@ a{color:inherit;text-underline-offset:2px}
 <div id="steps"><button data-ms="0">Rangé</button><button data-ms="3500">S ouvert</button><button data-ms="7000">Déployé</button><button data-ms="10500">Bras rangé</button><button data-ms="14000">Rangé</button></div>
 </div>
 <section id="balance" class="balanceOnly" aria-label="Analyse de stabilité">
-<div class="row"><h2>Stabilité statique</h2><small>Masses estimées · Sol horizontal</small></div>
+<div class="row"><h2>Stabilité statique</h2><button id="showSizing">Comparer les socles</button><small>Masses estimées · Sol horizontal</small></div>
 <div class="balanceStats" id="balanceStats"></div>
 <div id="balancePlots">
 <div>
@@ -1844,10 +1916,10 @@ function setupCycle(){
  const mass=Object.fromEntries(definitions.map(([id,,v])=>[id,v]));
  const midPoint=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
  const gravity=9.81/1000; // kg × mm to N·m
- function statics(p,id,t,load=mass.load){
+ function statics(p,id,t,load=mass.load,model=mass){
    const s=sin(p.tilt),c=cos(p.tilt),shoulder=closed.shoulder;
    const glass=id===3,held=!glass||t<.55;
-   const payload=held?(glass?mass.cup:load):0;
+   const payload=held?(glass?model.cup:load):0;
    const loadPoint=glass?[-667.81,p.cupZ+43]:at(p.wrist,p.tool,145);
    // Accumulate distal to proximal so each joint carries only the downstream masses.
    let m=0,mx=0,h=0;
@@ -1860,31 +1932,31 @@ function setupCycle(){
      return gravity*Math.abs((mx-m*x)*c-(h-m*(z-axis))*s*st);
    }
    add(payload,loadPoint);
-   add(mass.grip,at(p.wrist,p.tool,100));
+   add(model.grip,at(p.wrist,p.tool,100));
    const j5=pitchTorque(p.wrist);
-   add(mass.wrist,p.wrist);
-   add(mass.fore,midPoint(p.elbow,p.wrist));
+   add(model.wrist,p.wrist);
+   add(model.fore,midPoint(p.elbow,p.wrist));
    const j4=pitchTorque(p.elbow);
-   add(mass.elbow,p.elbow);
-   add(mass.upper,midPoint(shoulder,p.elbow));
+   add(model.elbow,p.elbow);
+   add(model.upper,midPoint(shoulder,p.elbow));
    const j3=pitchTorque(shoulder);
-   add(mass.j3,shoulder);
-   add(mass.s3,arcs[2]);
+   add(model.j3,shoulder);
+   add(model.s3,arcs[2]);
    // Rotate the upper first moments about J2 before applying J1.
    const offset=mx-m*mid,side=offset*st;
    const j2=gravity*Math.abs(offset*s*ct);
    mx+=offset*(ct-1);
-   add(mass.j2,[mid,c2]);
-   add(mass.s2,arcs[1]);
+   add(model.j2,[mid,c2]);
+   add(model.s2,arcs[1]);
    const my=c*side-s*h,j1=gravity*Math.abs(my);
    h=c*h+s*side;
-   add(mass.j1,[0,axis]);
-   add(mass.s1,arcs[0]);
-   add(mass.chassis,[0,75]);
-   add(mass.battery,[0,69.5]);
-   add(mass.boards,[0,43]);
-   add(mass.wheels+mass.drive,[0,wheelR]);
-   add(mass.ballast,[0,40]);
+   add(model.j1,[0,axis]);
+   add(model.s1,arcs[0]);
+   add(model.chassis,[0,75]);
+   add(model.battery,[0,69.5]);
+   add(model.boards,[0,43]);
+   add(model.wheels+model.drive,[0,wheelR]);
+   add(model.ballast,[0,40]);
    const x=mx/m,y=my/m,z=axis+h/m;
    const margin=Math.min(wx-Math.abs(x),wy-Math.abs(y));
    return {x,y,z,m,payload,margin,torques:[j1,j2,j3,j4,j5]};
@@ -2478,6 +2550,132 @@ function setupCycle(){
    if(pose)savedPoses.set(pose.code,pose);
  }
  batch.value=[...savedPoses.keys()].join('\n');
+ // Compare wheel tracks without altering the reference 3D assembly or manual settings.
+ const sizing=$('#sizing'),payloadInput=$('#testObject'),widthInput=$('#testWidth'),ballastInput=$('#testMass');
+ const braking=.5/9.81,ballastHeight=40;
+ let sizingCases,selectedLoad=null,estimates,recommendation;
+ function buildSizingCases(){
+   const savedSide=floor;
+   try{
+     const cases=[['Ouverture et repli',-1,sampleTrajectory(-1)]];
+     for(const side of sides){
+       floor=side;
+       cases.push(['Canapé · '+side.tilt+'°',0,sampleTrajectory(0)]);
+     }
+     for(const id of [1,2,3])cases.push([tasks[id].name,id,sampleTrajectory(id)]);
+     for(const t of trials)cases.push([t.label,-1,[[0,t.pose]]]);
+     const count=cases.reduce((sum,c)=>sum+c[2].length,0);
+     $('#sampleCount').textContent=number(count)+' positions · 6 trajectoires · 4 poses fixes';
+     return cases;
+   }finally{floor=savedSide}
+ }
+ function estimateLoads(kg){
+   const basic=Object.fromEntries(definitions.map(([id,,v])=>[id,v]));
+   basic.load=kg;basic.cup=kg;
+   const heavy={...basic};
+   for(const id of ['s2','s3','j2','j3','upper','elbow','fore','wrist','grip'])heavy[id]*=1.1;
+   return sizingCases.map(([label,id,poses])=>{
+     const peaks=[0,0,0,0,0];
+     const samples=poses.map(([ms,p])=>{
+       const nominal=statics(p,id,ms/period,kg,basic);
+       nominal.torques.forEach((v,i)=>{peaks[i]=Math.max(peaks[i],v)});
+       return {ms,nominal,heavy:statics(p,id,ms/period,kg,heavy)};
+     });
+     return {label,peaks,samples};
+   });
+ }
+ function halfTrack(cm){return cm*5-(by-wy)}
+ // Solve m |y| + (m z + B h) a/g <= (m+B)(track/2 - reserve)
+ // on both axes for the centered ballast B, over all sampled configurations.
+ function requiredBallast(cm){
+   const yLimit=halfTrack(cm);
+   let needed=0;
+   for(const {samples} of estimates)for(const {heavy:r} of samples){
+     const x=Math.abs(r.x),y=Math.abs(r.y);
+     const zShift=r.z*braking,bShift=ballastHeight*braking;
+     needed=Math.max(needed,
+       r.m*(x/(wx-20)-1),r.m*(y/(yLimit-20)-1),
+       r.m*(x+zShift-wx+10)/(wx-10-bShift),
+       r.m*(y+zShift-yLimit+10)/(yLimit-10-bShift));
+   }
+   return needed;
+ }
+ function compareMargins(cm,ballast){
+   const half=halfTrack(cm);
+   function margin(r,accel){
+     const total=r.m+ballast,scale=r.m/total;
+     const shift=accel*(r.z*r.m+ballast*ballastHeight)/total;
+     return Math.min(wx-Math.abs(r.x)*scale,half-Math.abs(r.y)*scale)-shift;
+   }
+   return estimates.map(({samples,label})=>{
+     const minima=[Infinity,Infinity,Infinity],at=[0,0,0];
+     for(const {ms,nominal,heavy} of samples){
+       const values=[margin(nominal,0),margin(heavy,0),margin(heavy,braking)];
+       for(let j=0;j<3;j++)if(values[j]<minima[j]){minima[j]=values[j];at[j]=ms}
+     }
+     return {label,minima,at};
+   });
+ }
+ function setCandidate({width,kg}){
+   widthInput.value=width;ballastInput.value=kg;updateSizing();
+ }
+ function updateSizing(){
+   const grams=+payloadInput.value,cm=+widthInput.value,ballast=+ballastInput.value;
+   if(grams!==selectedLoad){
+     selectedLoad=grams;
+     estimates=estimateLoads(grams/1000);
+     const candidates=Array.from({length:17},(_,i)=>{
+       const width=i+20,min=requiredBallast(width);
+       return {width,min,kg:Math.ceil(min*2)/2};
+     });
+     recommendation=candidates.find(c=>c.kg<=2);
+     $('#suggestedSize').textContent='Pour '+grams+' g · 65 × '+recommendation.width+' cm et '+number(recommendation.kg)+' kg de lest';
+     const plot=$('#widthPlot');
+     plot.replaceChildren();
+     const bars=candidates.slice(8);
+     for(const c of bars){
+       const btn=document.createElement('button');
+       btn.dataset.cm=c.width;
+       const amount=number(Math.ceil(c.min*100)/100);
+       btn.setAttribute('aria-label',c.width+' cm, lest minimal '+amount+' kg, appliquer '+number(c.kg)+' kg');
+       btn.innerHTML='<b>'+amount+'</b><i style="height:'+Math.round(87*c.min/bars[0].min)+'px"></i>'+c.width;
+       btn.onclick=()=>setCandidate(c);
+       plot.append(btn);
+     }
+     const peaks=estimates.map(t=>t.peaks);
+     $('#testTorques').textContent='Maxima statiques estimés à masses nominales · J1 '+number(Math.max(...peaks.map(p=>p[0])))+' N·m · Épaule '+number(Math.max(...peaks.map(p=>p[2])))+' N·m. Le lest ne réduit pas ces couples.';
+   }
+   for(const btn of document.querySelectorAll('#widthPlot button'))btn.setAttribute('aria-pressed',String(+btn.dataset.cm===cm));
+   for(const [input,text] of [[payloadInput,grams+' g'],[widthInput,cm+' cm'],[ballastInput,number(ballast)+' kg']])
+     input.parentElement.querySelector('output').textContent=text;
+   const rows=compareMargins(cm,ballast),minimum=requiredBallast(cm);
+   const worst=[0,1,2].map(j=>rows.reduce((a,b)=>a.minima[j]<b.minima[j]?a:b));
+   const score=(m,j)=>m>=[20,20,10][j]?'pass':'fail';
+   ['#minNominal','#minHeavy','#minBrake'].forEach((id,j)=>{
+     const m=worst[j].minima[j];
+     $(id).textContent=signed(m);$(id).className=score(m,j);
+   });
+   const total=estimates[0].samples[0].nominal.m+ballast;
+   $('#testDims').textContent='Appuis 500 × '+2*halfTrack(cm)+' mm · '+number(total)+' kg avec objet';
+   const verdict=$('#sizingVerdict');
+   verdict.className='score '+(ballast>=minimum?'pass':'fail');
+   verdict.textContent=(ballast>=minimum?'Objectifs atteints':'Objectifs non atteints')+' · Lest minimal estimé à '+cm+' cm · '+number(Math.ceil(minimum*100)/100)+' kg.';
+   $('#testWorst').textContent='Cas limitant au freinage · '+worst[2].label+' à '+seconds(worst[2].at[2])+'.';
+   $('#sizingRows').innerHTML=rows.map(({label,minima})=>'<tr><td>'+label+'</td>'+minima.map((m,j)=>'<td class="'+score(m,j)+'">'+(m>0?'+':'')+fmt(m)+'</td>').join('')+'</tr>').join('');
+ }
+ function openSizing(){
+   play(false);
+   if(motion!=='stop')drive('stop');
+   if(!sizingCases)sizingCases=buildSizingCases();
+   updateSizing();$('#sim').hidden=true;sizing.hidden=false;
+   window.scrollTo(0,0);
+ }
+ $('#pickSize').onclick=()=>setCandidate(recommendation);
+ for(const input of [payloadInput,widthInput,ballastInput])input.oninput=updateSizing;
+ $('#showSizing').onclick=openSizing;
+ $('#returnSim').onclick=()=>{
+   sizing.hidden=true;$('#sim').hidden=false;present(time);window.scrollTo(0,0);
+ };
  const observer=new ResizeObserver(()=>present(time));observer.observe(canvas);
  time=7000;
  setupMassControls();
@@ -2488,6 +2686,7 @@ function setupCycle(){
    if(baseView!=='whole')drive('stop');
    play(false);
  }
+ if(location.hash==='#socles')openSizing();
  if(location.hash==='#manuel')enterPose();
  if(location.hash==='#poses'){
    weighing=true;
