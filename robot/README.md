@@ -9,24 +9,26 @@ Ouvrir [la simulation 3D de Nano](nano-s.html) dans un navigateur compatible Web
 - **Socle ouvert** montre les quatre moteurs, le plateau découpé, les cartes et le volume réservé à la batterie.
 - **Socle fermé** montre la coque. Les roues dépassent de 24 mm sous le socle.
 - **Dessus** indique les distances entre les axes. Le contour pointillé représente la coque.
-- **Nano entier** permet de déplier et de replier le robot. Choisir **SO-101 adapté** pour retrouver la version à roues Mecanum. Le **Plan initial** conserve l’ancienne étude à deux moteurs.
+- **Nano entier** permet de déplier et de replier le robot. Toutes les vues 3D utilisent le bras SO-101 adapté et le socle XLeRobot à quatre roues Mecanum. Le **Plan initial** est une archive 2D indépendante.
 
 Sous les commandes du socle, ouvrir **Pourquoi les roues ont-elles des galets ?** pour comparer les poussées. Le schéma place l’avant en haut. Dans la vue 3D, l’axe d’avance longe le grand côté du socle.
 
 ## Quatre scénarios à la maison
 
-Ouvrir les [scénarios 3D](nano-s.html#scenarios) ou sélectionner **Scénarios** dans la simulation. Chaque séquence dure 14 secondes. Utiliser **Détail** pour voir le contact, déplacer le curseur pour inspecter une pose et faire glisser la scène pour tourner autour du robot.
+Ouvrir les [scénarios 3D](nano-s.html#scenarios) ou sélectionner **Scénarios**. Les scènes s’ouvrent en pause, sans introduction automatique. Chaque séquence dure 14 secondes. Cliquer sur **Simuler** pour voir la bascule depuis la position verticale. **Détail** montre le passage de la pince en coupe. Le curseur et les boutons d’étape permettent d’inspecter chaque pose.
+
+Pendant les trois essais de nettoyage, le socle reste fixe. La pince SO-101 reste montée, sans manche, rallonge ni patin. Les points matérialisent la trajectoire d’un doigt. Leur disparition indique que le doigt est passé sur la ligne. Le modèle ne simule ni le frottement ni l’enlèvement des salissures.
 
 | Scène | Mouvement simulé | Hypothèses |
 |---|---|---|
-| Sous le canapé | Le socle avance de 32 cm, se décale de 11 cm et recule. La tête passe jusqu’à 28 cm sous l’assise. | Vide de 12 cm. Tête de 435 × 130 × 25 mm sur manche. La vue de détail masque la moitié proche du canapé. |
-| Table | Le patin descend et balaie trois bandes de 25,5 cm de course, espacées de 12 cm. | Plateau à 75 cm. Patin de 110 × 140 mm. |
-| Vitre | Le bras monte, descend puis remonte. Le socle se décale de 13 cm entre les passes. | Patin de 155 × 100 mm. Bande verticale accessible de 99 à 150 cm du sol dans cette pose. |
-| Lave-vaisselle | Nano transporte un petit verre retourné, le descend dans le panier supérieur et retire la pince. | Verre de 44 mm de diamètre déjà saisi. Porte ouverte, panier sorti à 85 cm du sol. |
+| Sous le canapé | Les sections 2 et 3 basculent ensemble autour de J1. J2 reste à 0°. L’épaule passe de 124,5 à 27,1 cm du sol. Le bras se déploie ensuite et le doigt suit le sol sur 24 cm, dont 15 cm sous l’assise. | Vide de 12 cm. Le bord du canapé est à 60 cm de l’axe médian du socle, dans la direction du bras. |
+| Table | Le doigt descend sur le plateau puis suit une ligne de 19 cm en aller-retour. | S vertical, plateau à 75 cm de hauteur. |
+| Vitre | Le poignet garde la pince face au verre. Le doigt parcourt 51 cm verticalement, de 99 à 150 cm du sol. | S vertical, vitre à 78 cm de l’axe de l’épaule. |
+| Lave-vaisselle | Le socle se déplace avec le bras. Nano transporte un petit verre retourné, le descend dans le panier supérieur et retire la pince. | Verre de 44 mm de diamètre déjà saisi. Porte ouverte, panier sorti à 85 cm du sol. |
 
-Le S reste vertical. La simulation calcule les angles de l’épaule et du coude à partir de la position du poignet, avec les longueurs de 380 et 340 mm. Les accessoires de nettoyage remplacent la pince et restent à concevoir. Les 36 points de chaque scène de nettoyage disparaissent au passage du patin. Ce compteur mesure les traces traversées, sans mesurer la propreté ni la surface totale couverte.
+Pour le canapé, **Bascule inverse** sélectionne −150° au lieu de +150°. La simulation compare deux mises en place indépendantes, avec le canapé aligné sur la trajectoire du doigt pour chaque côté. Le changement de côté ne simule pas le déplacement entre ces positions. La course négative de J1, les butées et le passage des câbles restent à confirmer.
 
-Un contrôle sur 141 poses par scène a vérifié les distances entre le robot et le mobilier modélisé, ainsi qu’entre les principaux maillages du bras, hors liaisons. Il ne garantit pas les positions intermédiaires. Le contact du patin et la tenue du verre sont imposés. Les limites articulaires, la pression, l’adhérence, la résistance du manche et le risque de basculement restent à vérifier.
+Le calcul utilise les longueurs de 380 et 340 mm et le maillage des doigts pour déterminer le point de contact. Un contrôle sur 141 poses par trajectoire a vérifié les distances entre le robot et le mobilier modélisé et entre les principaux maillages du bras, hors liaisons. Environ 21 mm séparent au minimum l’avant-bras du canapé dans les deux sens de bascule testés. Ce contrôle ne garantit pas les positions intermédiaires. Le contact des doigts et la tenue du verre sont imposés. Les limites articulaires, les efforts, l’adhérence et la stabilité restent à vérifier.
 
 ## À quoi servent les petits cylindres ?
 

@@ -51,18 +51,8 @@ a{color:inherit;text-underline-offset:2px}
 #sim{--active:light-dark(#096459,#88d5c6);font-variant-numeric:tabular-nums}
 #sim nav{gap:4px}
 #sim header{gap:10px}
-.variants{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
 #scene.axisLine::after{content:"";position:absolute;left:50%;top:3%;bottom:4%;border-left:1px dashed #14726699;pointer-events:none}
-#sim .variants button{font-size:clamp(11px,2.1vw,13px)}
 #fitNote{color:var(--ink)}
-#jointCut{border-block:1px solid var(--line);margin-block:12px;padding-block:12px 4px}
-#jointCut .row{justify-content:space-between}
-.sectionBar{display:grid;grid-template-columns:19.5fr 7fr 59fr 7fr 19.5fr;text-align:center;margin:10px 0}
-.sectionBar span{padding:9px 0;background:#dfc7a8;color:#513f30;font:600 12px ui-monospace,monospace}
-.sectionBar span:nth-child(even){background:#f5f2ea;color:#526862}
-.sectionBar span:nth-child(3){background:#b6dbd0;color:#154e43;border-radius:4px}
-.sectionBar span:first-child{border-radius:6px 0 0 6px}
-.sectionBar span:last-child{border-radius:0 6px 6px 0}
 #stage{display:grid;grid-template-columns: minmax(0,1.88fr) minmax(210px,1fr);background:#f6f4ed;color:#263936;border-radius:14px;overflow:hidden}
 #scene{position:relative;min-width:0;background:#f6f4ed}
 #scene canvas{cursor:grab;touch-action:none;width:100%;height:100%;position:absolute;inset:0;display:block}
@@ -143,7 +133,7 @@ a{color:inherit;text-underline-offset:2px}
  #sim #steps button{font-size:11px}
  #orbitHint{bottom:5px}
 }
-#sim:not(.demo) .taskOnly,#sim.demo .variants,#sim.demo header.armOnly,#sim.demo .armOnly footer,#sim.demo #readout{display:none}
+#sim:not(.demo) .taskOnly,#sim.demo header.armOnly,#sim.demo .armOnly footer,#sim.demo #readout{display:none}
 #sim.demo #stage{display:block}
 #sim.demo #scene{height:clamp(345px,60vw,565px)}
 #sim.demo #stamp{font-size:11px}
@@ -152,6 +142,7 @@ a{color:inherit;text-underline-offset:2px}
 #taskHeader{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}
 #taskNote{font-size:13px;border-top:1px solid var(--line);padding-top:10px}
 #taskNote p{color:var(--soft)}
+#sim.demo #stamp{background:#f6f4ede8;border-radius:4px;padding:3px 6px;left:10px;top:10px}
 #taskPhase{position:absolute;right:10px;top:9px;padding:3px 6px;border-radius:4px;background:#f6f4ede8;color:#0c6158;font-weight:650;font-size:13px;pointer-events:none}
 #taskMetric{font-weight:600;color:var(--active)}
 @media(max-width:570px){
@@ -168,8 +159,8 @@ a{color:inherit;text-underline-offset:2px}
 </nav>
 <div class="taskOnly">
 <div id="taskHeader">
-<h1>Nano · À la maison</h1>
-<nav aria-label="Cadrage du scénario"><button id="taskFull" aria-pressed="true">Ensemble</button><button id="taskZoom" aria-pressed="false">Détail</button></nav>
+<div><h1>Nano · À la maison</h1><small>SO-101 adapté &nbsp; / &nbsp; XLeRobot · 4 roues Mecanum</small></div>
+<nav aria-label="Cadrage du scénario"><button id="otherSide" aria-pressed="true" hidden>Bascule inverse</button><button id="taskFull" aria-pressed="true">Ensemble</button><button id="taskZoom" aria-pressed="false">Détail</button></nav>
 </div>
 <nav id="taskViews" aria-label="Tâches domestiques">
 <button data-task="0">Sous le canapé</button><button data-task="1">Table</button><button data-task="2">Vitre</button><button data-task="3">Lave-vaisselle</button>
@@ -182,12 +173,6 @@ a{color:inherit;text-underline-offset:2px}
 <div><h1>Nano · Bras et pince</h1><small>Simulation 3D &nbsp; / &nbsp; Épaule – coude 380 mm &nbsp; / &nbsp; Coude – poignet 340 mm</small></div>
 <nav aria-label="Angle de vue du cycle"><button data-cam="0">Face</button><button data-cam="32" aria-pressed="true">3/4</button><button data-cam="90">Profil</button><button id="toolView" aria-pressed="false">Pince</button><button id="focus" aria-pressed="false">Épaule</button><button id="plans">Plan initial ↗</button></nav>
 </header>
-<div class="variants armOnly" role="group" aria-label="Comparer les implantations au même instant">
-<button id="so101" aria-pressed="true">SO-101 adapté</button>
-<button id="fork" aria-pressed="false">Bras centré</button>
-<button id="compact" aria-pressed="false">Bras latéral</button>
-<button id="original" aria-pressed="false">Axe décalé</button>
-</div>
 <div id="stage">
 <div id="scene">
 <canvas id="model" aria-label="Nano en mouvement. Faire glisser pour tourner la vue."></canvas>
@@ -267,14 +252,6 @@ a{color:inherit;text-underline-offset:2px}
 <strong id="sweepSummary"></strong>
 <p id="fitNote"></p>
 <p id="sourceNote">Les pièces du <a href="https://github.com/TheRobotStudio/SO-ARM100/tree/141aea7bcac2744d92998e30268c413202a56f96/Simulation/SO101">SO-101 Follower de TheRobotStudio</a> ont été allégées pour l’affichage. Les deux parties droites ont été allongées et habillées en lin. Le poignet et la pince gardent leurs dimensions d’origine.</p>
-<div id="jointCut">
-<div class="row"><strong>Coupe de l’épaule · 112 mm</strong><small>Vue de dessus</small></div>
-<div class="sectionBar" aria-label="De gauche à droite, joue de 19,5 mm, jeu de 7 mm, bras de 59 mm, jeu de 7 mm et joue de 19,5 mm">
-<span>19,5</span><span>7</span><span>Bras · 59</span><span>7</span><span>19,5</span>
-</div>
-<p>Les deux joues portent l’axe. Le moteur WHJ30 de 86,5 mm ne tient pas dans une joue. Une transmission depuis un moteur déporté dans la section 3 reste à concevoir.</p>
-</div>
-<p id="oldMotion">Le cycle de 14 s illustre la trajectoire à vitesse réglable. Les deux segments du bras gardent leurs longueurs de 380 et 340 mm. Le coude doit pouvoir parcourir 196,5°. Le poignet est représenté sans pince.</p>
 <details><summary>Hypothèses et limites de la simulation</summary>
 <p><span id="layoutNote"></span> Les réglages du plan coté restent indépendants. Les angles mesurent le déplacement depuis la position rangée. Le débord correspond aux volumes géométriques avant ajout d’une marge de sécurité.</p>
 <p>Le S bascule autour de J1. Quand il est vertical, l’épaule et le coude tournent conjointement dans deux plans parallèles. La trajectoire inverse replace le bras dans l’ouverture avant toute bascule. Les accélérations sont progressives et la durée est illustrative.</p>
@@ -956,25 +933,19 @@ draw();
  root.addEventListener('toggle',()=>{if(root.open)show(1)});
 }
 // Fixed reference cycle. Use the same dimensional model as the editable drawing.
-function setupCycle(variant='so101',previous=null){
- const adapted=variant==='so101';
- const fork=adapted||variant==='fork',compact=variant!=='original';
- const upperY=fork?0:-halfDepth-7-upperRadius;
- const foreY=adapted?0:upperY+(fork?-1:1)*(upperRadius+8+foreRadius);
- const slot=adapted?41:upperRadius+7,cheek=halfDepth-slot;
- const elbowLo=Math.min(upperY-upperRadius,foreY-foreRadius);
- const elbowHi=Math.max(upperY+upperRadius,foreY+foreRadius);
+function setupCycle(){
+ const slot=41,cheek=halfDepth-slot;
  const canvas=$('#model'),gl=canvas.getContext('webgl2',{alpha:false,antialias:true});
  if(!gl){$('#sim').hidden=true;$('#engineering').hidden=false;$('#cycle').hidden=true;return}
  // Moving the tip past vertical brings the pivot to X = 0. Shift the
  // lower seam by the same angle and lift the assembly clear of the roof.
- const elevation=compact?12:0, c1=baseTop+saddleHeight+R+elevation, axis=c1+mid, c2=axis+mid;
- const bx=325,by=compact?100:130,wx=adapted?250:bx-55,wy=adapted?67:by-24,period=14000;
+ const elevation=12, c1=baseTop+saddleHeight+R+elevation, axis=c1+mid, c2=axis+mid;
+ const bx=325,by=100,wx=250,wy=67,period=14000;
  const wheelR=48,wheelWidth=38,shaftDepth=36.5;
- let baseView=previous?.baseView??(location.hash==='#scenarios'?'tasks':'open');
+ let baseView=location.hash==='#scenarios'?'tasks':'open';
  let motion='stop',travel=0,driveFrame=0;
  const saved=extension;
- makeRings(compact?-pinInset-jointGap:22);
+ makeRings(-pinInset-jointGap);
  const raised=([x,z])=>[x,z+elevation];
  const body=contours.map(outline=>outline.map(raised));
  const closed=armPose(1),open=armPose(0),minimum=gaps.floor;
@@ -982,22 +953,13 @@ function setupCycle(variant='so101',previous=null){
  closed.elbow=raised(closed.elbow);
  closed.wrist=raised(closed.wrist);
  makeRings(saved);
- if(adapted){
-   // Angles are expressed between the axes of Nano, not servo zero positions.
-   Object.assign(closed,{a:-68.3,b:-194.65});
-   Object.assign(open,{a:-160,b:-154});
- }
- $('#jointCut').hidden=!fork||adapted;
- $('#sourceNote').hidden=$('#toolView').hidden=!adapted;
- $('#oldMotion').hidden=adapted;
- $('#minGap').textContent=adapted?'Jeu minimal échantillonné de 7,3 mm entre le bras et la fourche. Les surfaces de contact des articulations ne sont pas validées.':'Jeu minimal mesuré de 7 mm entre le bras et le S.';
- $('#so101').setAttribute('aria-pressed',String(adapted));
- $('#fork').setAttribute('aria-pressed',String(variant==='fork'));
- $('#compact').setAttribute('aria-pressed',String(variant==='compact'));
- $('#original').setAttribute('aria-pressed',String(!compact));
- $('#stamp').textContent=adapted?'NANO   /   SO-101':fork?'BRAS CENTRÉ':compact?'BRAS LATÉRAL':'DÉCALAGE 153,4 MM';
- $('#fitNote').textContent=adapted?'Socle de 65 × 20 cm, épaule centrée. Le poignet tourne de 90° pour ranger la pince fermée dans l’anneau. Les moteurs et la tenue en charge restent à dimensionner.':fork?'L’épaule est centrée de face et de profil. Au repos, le bras et l’avant-bras restent dans les 20 cm de profondeur du socle. Le coude relie les deux plans décalés de 64,5 mm.':compact?'Le socle mesure 65 cm de face et 20 cm de profondeur. Une fois rangé, le bras dépasse de 22 mm à l’arrière, soit 22,2 cm de profondeur totale.':'Les contacts des roues sont espacés de 54 cm de face. La batterie initiale dépasse de 75 mm en hauteur.';
- $('#layoutNote').textContent=adapted?'La fourche passe de 73 à 82 mm d’ouverture pour accueillir la base du bras. Les deux joues font 15 mm chacune. L’axe de 16 mm et les servos sont des gabarits. La portée accrue demande un nouveau calcul des couples.':fork?'Le pivot est à 1 245 mm du sol en position ouverte. La section 3 se termine par une fourche de 73 mm d’ouverture. L’axe de 24 mm est un gabarit. Les roulements, les fixations, le moteur et la transmission sont exclus du contrôle.':compact?'Le pivot est à la verticale du centre du socle, à 1 245 mm du sol en position ouverte. Le S est relevé de 12 mm. Un appui décalé sous la section 1 dégage la zone de fermeture. Les contacts des roues forment un rectangle de 540 × 152 mm. La batterie initiale reste trop haute de 75 mm.':'La version initiale utilise un socle de 650 × 260 mm et un retour de 22°.';
+ // The angles use Nano's axes, not servo zero positions.
+ Object.assign(closed,{a:-68.3,b:-194.65});
+ Object.assign(open,{a:-160,b:-154});
+ $('#stamp').textContent='SO-101   /   XLeRobot';
+ $('#minGap').textContent='Jeu minimal échantillonné de 7,3 mm entre le bras et la fourche. Les surfaces de contact des articulations ne sont pas validées.';
+ $('#fitNote').textContent='Socle de 65 × 20 cm, épaule centrée. Le poignet tourne de 90° pour ranger la pince fermée dans l’anneau. Les moteurs et la tenue en charge restent à dimensionner.';
+ $('#layoutNote').textContent='La fourche a une ouverture de 82 mm. Les deux joues font 15 mm chacune. L’axe de 16 mm et les servos sont des gabarits. La portée accrue demande un nouveau calcul des couples.';
  // Capture the reference angles so the plan sliders never change this animation.
  const vector=(p,y)=>[p[0],y,p[1]];
  const at=(p,angle,length)=>[p[0]+length*cos(angle),p[1]+length*sin(angle)];
@@ -1005,22 +967,19 @@ function setupCycle(variant='so101',previous=null){
    const a=closed.a+(open.a-closed.a)*t,b=closed.b+(open.b-closed.b)*t;
    const elbow=at(closed.shoulder,a,upperLength);
    const wrist=at(elbow,b,foreLength);
-   if(!adapted)return {a,b,elbow,wrist};
    const f=Math.max(0,Math.min(1,(t-.15)/.85));
    const u=f*f*(3-2*f);
    return {a,b,elbow,wrist,tool:b-94+151*u,roll:-90+90*u,jaw:24*u};
  }
- if(adapted){
-   Object.assign(closed,links(0));
-   Object.assign(open,links(1));
- }
+ Object.assign(closed,links(0));
+ Object.assign(open,links(1));
  const maxZ=Math.max(...body[2].map(p=>p[1]));
  // The folded hand is inside the ring. During arm deployment, include both
  // fingers in the lateral sweep using the same joint axes as the vertex shader.
- const meshes=adapted?soMeshes.map(data=>{
+ const meshes=soMeshes.map(data=>{
    const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
    return new Int16Array(bytes.buffer);
- }):[];
+ });
  function toolReach(state){
    const {wrist,tool,roll,jaw,b}=state;
    const C=cos(tool),S=sin(tool),sr=sin(roll),cr=cos(roll);
@@ -1041,22 +1000,8 @@ function setupCycle(variant='so101',previous=null){
    return -minX;
  }
  function envelope(tilt,state){
-   const {elbow,wrist}=state;
-   if(adapted){
-     const front=(maxZ-axis)*sin(tilt)+halfDepth*Math.abs(cos(tilt));
-     return [Math.max(0,front-by),tilt===0?Math.max(0,toolReach(state)-bx):0,0];
-   }
-   const left=Math.max(R,-elbow[0]+pinRadius,-wrist[0]+foreRadius);
-   // Minimum Y of the rotating shells, transverse bosses and round links.
-   const s=sin(tilt),c=cos(tilt);
-   const boss=(p,lo,hi)=>(p[1]+pinRadius-axis)*s+Math.max(-lo*c,-hi*c);
-   const fore=(Math.max(elbow[1],wrist[1])-axis)*s-foreY*c+foreRadius;
-   const upper=(Math.max(elbow[1],closed.shoulder[1])-axis)*s-upperY*c+upperRadius;
-   const reach=Math.max((maxZ-axis)*s+halfDepth*Math.abs(c),boss(elbow,elbowLo,elbowHi),
-     boss(closed.shoulder,fork?-halfDepth:upperY-upperRadius,halfDepth),fore,upper);
-   const rear=Math.max(-elbowLo*c-(elbow[1]-pinRadius-axis)*s,
-     upperY*c-(Math.min(elbow[1],closed.shoulder[1])-axis)*s+upperRadius);
-   return [Math.max(0,reach-by),Math.max(0,left-bx),Math.max(0,rear-by)];
+   const front=(maxZ-axis)*sin(tilt)+halfDepth*Math.abs(cos(tilt));
+   return [Math.max(0,front-by),tilt===0?Math.max(0,toolReach(state)-bx):0,0];
  }
  const sweep=[0,0];
  for(let j=0;j<=1000;j++){
@@ -1064,7 +1009,7 @@ function setupCycle(variant='so101',previous=null){
    for(let i=0;i<2;i++)sweep[i]=Math.max(sweep[i],p[i],q[i]);
  }
  $('#sweepSummary').textContent='Débord maximal estimé au-delà du socle · '+Math.ceil(sweep[0])+' mm vers l’avant et '+Math.ceil(sweep[1])+' mm du côté du bras.';
- $('#checkSummary').textContent=adapted?'La trajectoire concerne cette adaptation de Nano. Les carters sont des enveloppes extérieures. Les raccords, les butées et la transmission d’épaule restent à concevoir. Les angles affichés indiquent les courses parcourues, pas les consignes des servos.':(fork?'Le contrôle porte sur les deux joues, les arcs, le bras, l’avant-bras et le support décalé. ':compact?'Le contrôle porte sur l’enveloppe extérieure et le support décalé. L’électronique et les fixations internes ne sont pas incluses. ':'Sur les enveloppes du plan, le calcul donne au moins '+fmt(Math.floor(minimum*10)/10)+' mm entre la section 3 et le socle pendant la bascule. ')+'Hors articulations, le bras passe à 7 mm du flanc et les deux tubes sont séparés de 8 mm en profondeur. Les débords sont échantillonnés sur 1 001 positions par phase.';
+ $('#checkSummary').textContent='Les carters sont des enveloppes extérieures. Les raccords, les butées et la transmission d’épaule restent à concevoir. Les angles affichés indiquent les courses parcourues, pas les consignes des servos.';
  // Orthographic camera. All mesh coordinates and joint origins are in mm.
  function shader(kind,source){
    const sh=gl.createShader(kind);gl.shaderSource(sh,source);gl.compileShader(sh);
@@ -1232,11 +1177,6 @@ function setupCycle(variant='so101',previous=null){
    const first=vertices.length/9;build();groups.push([first,vertices.length/9-first]);
  }
  const axle=(p,lo,hi,r,b,color)=>cylinder(vector(p,lo),vector(p,hi),r,b,color);
- function hinge(p,lo,hi){
-   axle(p,lo+1,hi,pinRadius,4,warm);
-   axle(p,lo+.5,lo+2,26,.6,brass);
-   axle(p,lo,lo+1,22,.45,linen);
- }
  // Wheel-local geometry. Opposite diagonals share the same roller handedness.
  const bronze=[.73,.46,.25],steel=[.61,.64,.59],teal=[.15,.39,.35];
  function mecanum(hand){
@@ -1317,96 +1257,107 @@ function setupCycle(variant='so101',previous=null){
  let lidStart,lidEnd;
  group(()=>{
    for(const [x,y] of [[-4000,-4000],[4000,-4000],[4000,4000],[4000,4000],[-4000,4000],[-4000,-4000]])vertex([x,y,-.2],[0,0,1],[-1,0,0]);
-   if(adapted){
-     for(const sx of [1,-1])for(const sy of [1,-1]){
-       const first=vertices.length/9;
-       mecanum(sx*sy);
-       for(let i=first*9;i<vertices.length;i+=9){
-         vertices[i]+=sx*wx;vertices[i+1]+=sy*wy;vertices[i+2]+=wheelR;
-       }
-       wheels.push({sx,sy,first,count:vertices.length/9-first});
+   for(const sx of [1,-1])for(const sy of [1,-1]){
+     const first=vertices.length/9;
+     mecanum(sx*sy);
+     for(let i=first*9;i<vertices.length;i+=9){
+       vertices[i]+=sx*wx;vertices[i+1]+=sy*wy;vertices[i+2]+=wheelR;
      }
-     driveTray();
-   }else for(const x of [-wx,wx])for(const y of [-wy,wy])axle([x,39],y-13.5,y+13.5,39,7,rubber);
+     wheels.push({sx,sy,first,count:vertices.length/9-first});
+   }
+   driveTray();
    lidStart=vertices.length/9;
    shell(plinth(bx),by,21,warm);
    lidEnd=vertices.length/9;
    // Keep the 88 mm seat under the fixed arc, clear of the centered shoulder.
-   const offset=compact?-146:0;
+   const offset=-146;
    const saddle=arc(t=>{const x=offset+88*t-44;return [x,roof(x)]},24)
       .concat(arc(t=>{const x=offset+44-88*t;return [x,c1-Math.sqrt(R*R-x*x)]},24));
-   shell(saddle,52,.6,compact?warm:dark);
+   shell(saddle,52,.6,warm);
    shell(body[0],halfDepth,13,linen);
    cylinder([-10,0,axis],[10,0,axis],31,1,brass);
  });
  group(()=>{
    shell(body[1],halfDepth,13,linen);
-   if(fork){
-     // The end of arc 3 is a clevis. Its open slot faces the arm sweep.
-     shell(ring(c2,seamAngle,65),slot,5,linen);
-     for(const side of [-1,1])shell(body[2],cheek/2,5,linen,side*(slot+cheek/2));
-   }else shell(body[2],halfDepth,13,linen);
+   // The end of arc 3 is a clevis. Its open slot faces the arm sweep.
+   shell(ring(c2,seamAngle,65),slot,5,linen);
+   for(const side of [-1,1])shell(body[2],cheek/2,5,linen,side*(slot+cheek/2));
    cylinder([mid,0,c2-9],[mid,0,c2+9],31,1,brass);
-   if(fork){
-     axle(closed.shoulder,-halfDepth,halfDepth,adapted?8:12,1,dark);
-     axle(closed.shoulder,-56.12,-55,26,.4,brass);
-     axle(closed.shoulder,-56.24,-56.13,21,.04,warm);
-   }else hinge(closed.shoulder,upperY-upperRadius,-halfDepth);
+   axle(closed.shoulder,-halfDepth,halfDepth,8,1,dark);
+   axle(closed.shoulder,-56.12,-55,26,.4,brass);
+   axle(closed.shoulder,-56.24,-56.13,21,.04,warm);
    // Flush cosmetic discs, offset by a fraction of a millimetre for depth testing.
    axle(closed.shoulder,55,56.12,26,.4,brass);
    axle(closed.shoulder,56.13,56.24,21,.04,warm);
  });
- if(adapted){
-   group(()=>{part(0,graphite);part(1,warm);cover(26,340,.074,24,33)});
-   group(()=>{part(2,warm);part(3,sand);part(4,graphite);cover(40,281,-.0153,22,29)});
-   group(()=>{part(5,graphite);part(6,warm)});
-   group(()=>{part(7,graphite);part(8,linen)});
-   group(()=>part(9,ivory));
- }else{
- group(()=>{
-   cylinder([0,upperY,0],[upperLength,upperY,0],upperRadius,5,linen);
-   hinge([upperLength,0],elbowLo,elbowHi);
-   if(fork)axle([0,0],-upperRadius,upperRadius,pinRadius,4,warm);
- });
- group(()=>{
-   cylinder([0,foreY,0],[foreLength,foreY,0],foreRadius,6,linen);
-   axle([foreLength,0],foreY-foreRadius,foreY+foreRadius,foreRadius,6,warm);
-   axle([foreLength,0],foreY-foreRadius-.1,foreY-foreRadius+1,16,.5,brass);
-   axle([foreLength,0],foreY-foreRadius-.2,foreY-foreRadius,10,.05,dark);
- });
+ group(()=>{part(0,graphite);part(1,warm);cover(26,340,.074,24,33)});
+ group(()=>{part(2,warm);part(3,sand);part(4,graphite);cover(40,281,-.0153,22,29)});
+ group(()=>{part(5,graphite);part(6,warm)});
+ group(()=>{part(7,graphite);part(8,linen)});
+ group(()=>part(9,ivory));
+ // Distances are in mm. Positive reach points along -X. J2 stays at zero.
+ // Find the contact point of the closed fingers with the same transform as the vertex shader.
+ function fingerTip(tilt,tool,spin,wall=false){
+   let best=null;
+   for(const id of [8,9]){
+     const m=meshes[id];
+     for(let i=1;i<=m[0]*3;i+=3){
+       const x=m[i]/64,y=m[i+1]/64+2.05,z=m[i+2]/64;
+       const Y=y*cos(spin)-z*sin(spin)-2.05,Z=y*sin(spin)+z*cos(spin);
+       const u=x*sin(tool)+Z*cos(tool);
+       const p=[x*cos(tool)-Z*sin(tool),Y*cos(tilt)-u*sin(tilt),Y*sin(tilt)+u*cos(tilt)];
+       const normal=wall?0:2;
+       if(!best||p[normal]<best[normal])best=p;
+     }
+   }
+   return best;
  }
- // Distances are in mm. Positive reach points along -X, across the long side of the base.
+ const lowTool=-204,deskTip=fingerTip(0,-90,0),glassTip=fingerTip(0,-180,0,true);
+ // Each setup starts with the chassis aligned to a different side of the seat.
+ function floorSetup(tilt){
+   const tip=fingerTip(tilt,lowTool,-90);
+   const height=axis+(-axis-tip[2])/cos(tilt);
+   const lane=-(height-axis)*sin(tilt)+tip[1];
+   return {tilt,tip,height,lane,reverse:tilt<0};
+ }
+ const sides=[floorSetup(150),floorSetup(-150)];
+ let floor=sides[1];
  const tasks=[
-   {name:'Sous le canapé',metric:'28 cm sous l’assise',view:[-16,6,685,648,2380,1670],
-    detail:'Passage de 12 cm. Un manche vertical porte une tête de 435 × 130 mm, épaisse de 25 mm. En vue Détail, le canapé est coupé pour voir la tête glisser entre les pieds.',
-    steps:['Approche','Insertion','Décalage','Retour','Retrait']},
-   {name:'Table',metric:'Plateau à 75 cm',view:[24,23,455,633,1960,1970],
-    detail:'Le patin de 110 × 140 mm descend sur la table. Le socle décale chaque passage de 12 cm. Les trois bandes se recouvrent de 2 cm.',
-    steps:['Descente','Aller','Retour','Dernière passe','Levée']},
-   {name:'Vitre',metric:'De 99 à 150 cm',view:[-38,13,380,928,1820,2250],
-    detail:'Le poignet maintient un patin de 155 × 100 mm contre la vitre. Le bras alterne montée et descente. Le socle décale les passes de 13 cm.',
-    steps:['Approche','Montée','Descente','Montée','Retrait']},
-   {name:'Lave-vaisselle',metric:'Panier à 85 cm',view:[-24,18,550,700,2300,1900],
+   {name:'Sous le canapé',metric:'15 cm sous l’assise',view:[-34,12,490,450,2290,1510],
+    get offset(){return [320,floor.lane]},from:510,to:750,
+    detail:'Les sections 2 et 3 basculent ensemble à 150°. L’épaule descend à 27 cm du sol. Le bras se déploie ensuite sous le canapé, avec 12 cm de passage. La vue Détail montre la coupe.',
+    steps:['Bascule','Déploiement','Insertion','Retour','Retrait'],times:[.22,.44,.68,.91],stops:[0,.32,.68,.86,1]},
+   {name:'Table',metric:'Course de 19 cm',view:[24,23,350,630,1780,1940],
+    offset:[180,0],from:420,to:610,
+    detail:'Le plateau est à 75 cm. La pince touche la table du bout des doigts, avance de 19 cm puis revient. Le S reste vertical.',
+    steps:['Descente','Aller','Retour','Aller','Levée'],times:[.13,.37,.61,.87],stops:[0,.25,.5,.75,1]},
+   {name:'Vitre',metric:'De 99 à 150 cm',view:[-38,13,340,928,1820,2250],
+    offset:[100,0],from:990,to:1500,
+    detail:'La vitre est à 78 cm de l’axe du bras. L’épaule et le coude suivent une verticale de 51 cm. Le poignet garde la pince face au verre.',
+    steps:['Approche','Montée','Descente','Montée','Retrait'],times:[.13,.37,.61,.87],stops:[0,.25,.5,.75,1]},
+   {name:'Lave-vaisselle',metric:'Panier à 85 cm',view:[-24,18,550,700,2300,1900],offset:[0,0],
     detail:'Le panier supérieur est déjà tiré. Nano transporte un petit verre retourné de Ø 44 mm déjà saisi, le pose, ouvre la pince puis la relève. La prise initiale et l’ouverture de la porte sont exclues.',
-    steps:['Verre saisi','Transport','Descente','Dépose','Retrait']}
+    steps:['Verre saisi','Transport','Descente','Dépose','Retrait'],times:[.04,.37,.55,.67],stops:[0,.25,.46,.61,1]}
  ];
  let task=-1,props=null,taskYaw=0,taskPitch=0,closeUp=false;
  function taskPose(id,t){
    const ramp=(a,b)=>{const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u)};
-   let d,z,depth=0,y=0,tool=-90,jaw=0,cupZ=0,contact=false;
+   const scene=tasks[id];
+   let d,z,y=0,tool=-90,jaw=0,cupZ=0,tilt=0,roll=0,progress=0;
    if(id===0){
-     d=460;z=730;
-     depth=320*(ramp(.06,.41)-ramp(.56,.91));
-     y=-55+110*ramp(.41,.56);contact=true;
+     tilt=floor.tilt*ramp(0,.22);
+     roll=-90;tool=lowTool;
+     progress=ramp(.44,.68)-ramp(.68,.91);
+     d=scene.from+(scene.to-scene.from)*progress+floor.tip[0];
+     z=floor.height-45*ramp(.91,1);
    }else if(id===1||id===2){
-     const down=ramp(.02,.13)-ramp(.87,.98);
-     const pass=ramp(.13,.33)-ramp(.4,.6)+ramp(.67,.87);
-     const lane=ramp(.33,.4)+ramp(.6,.67)-1;
-     contact=t>=.13&&t<=.87;
+     const gap=35*(1-ramp(0,.13)+ramp(.87,1));
+     progress=ramp(.13,.37)-ramp(.37,.61)+ramp(.61,.87);
+     const along=scene.from+(scene.to-scene.from)*progress;
      if(id===1){
-       d=636;z=995-45*down;depth=255*pass;y=120*lane;
+       d=along+deskTip[0];z=750-deskTip[2]+gap;
      }else{
-       d=680;z=1040+410*pass;depth=50*(down-1);y=130*lane;tool=-180;
+       d=780+glassTip[0]-gap;z=along-glassTip[2];tool=-180;
      }
    }else{
      // The inverted glass stops on the rack. Back off the fixed finger before lifting.
@@ -1416,20 +1367,28 @@ function setupCycle(variant='so101',previous=null){
      z=cupZ+225+155*ramp(.67,.82);
      jaw=24.05+18.95*ramp(.55,.62);
    }
+   // Solve in the local plane before rotating the whole upper assembly about J1.
    const dz=z-closed.shoulder[1],l=upperLength,m=foreLength;
    const c=(d*d+dz*dz-l*l-m*m)/(2*l*m);
    if(Math.abs(c)>1)throw Error('Target outside the arm workspace');
-   const q=Math.acos(c);
+   const q=(id===3?1:-1)*Math.acos(c);
    let a=Math.atan2(dz,-d)-Math.atan2(m*Math.sin(q),l+m*c);
    if(a>0)a-=2*Math.PI;
-   const b=(a+q)*180/Math.PI;
+   let b=(a+q)*180/Math.PI;
    a*=180/Math.PI;
-   return {d,z,depth,y,contact,cupZ,tool,jaw,a,b,elbow:at(closed.shoulder,a,l),wrist:[-d,z],roll:0};
+   if(id===0){
+     const reach=ramp(.22,.44);
+     a=closed.a+(a-closed.a)*reach;
+     b=closed.b+(b-closed.b)*reach;
+     tool=closed.tool+(tool-closed.tool)*reach;
+   }
+   const elbow=at(closed.shoulder,a,l),wrist=at(elbow,b,m);
+   return {tilt,depth:0,y,cupZ,tool,jaw,a,b,elbow,wrist,roll,progress};
  }
  // Furniture and tools use a separate buffer. Build only the selected scene.
  function makeProps(id){
    const fabric=[.38,.54,.52],wood=[.66,.405,.23],ash=[.88,.69,.49],metal=[.49,.56,.58];
-   const pad=[.09,.45,.43],edge=[.35,.76,.69],blue=[.49,.76,.84];
+   const blue=[.49,.76,.84];
    const box=(d,y,z,w,h,l,col,b)=>block(-d,y,z,w,h,l,col,b);
    const rod=(a,b,r,col)=>cylinder(a,b,r,.5,col,12);
    function batch(build){
@@ -1494,40 +1453,22 @@ function setupCycle(variant='so101',previous=null){
        cylinder([0,0,0],[0,0,86],22,2,blue);
        cylinder([0,0,0],[0,0,4],22.4,.6,teal);
        cylinder([0,0,86],[0,0,87],18,.4,steel);
-     }else if(id===0){
-       rod([0,0,-60],[0,0,-705],12,metal);
-       box(202.5,0,-730,435,130,10,edge,4);
-       box(202.5,0,-720,435,130,15,pad,5);
-       box(14,0,-705,46,54,30,graphite,5);
-     }else if(id===1){
-       rod([0,0,-60],[0,0,-180],14,metal);
-       box(0,0,-200,110,140,11,edge,4);
-       box(0,0,-189,110,140,14,pad,4);
-     }else{
-       rod([-60,0,0],[-180,0,0],14,metal);
-       box(194,0,-50,12,155,100,edge,5);
-       box(181,0,-50,14,155,100,pad,5);
      }
    });
-   // A mark disappears only when its centre enters the swept footprint.
-   const spots=[];
-   if(id!==3){
-     const samples=Array.from({length:501},(_,i)=>taskPose(id,i/500));
-     for(let i=0;i<36;i++){
-       const u=(i%9+.5+.22*sin(i*83))/9,v=(Math.floor(i/9)+.5+.24*cos(i*187))/4;
-       const d=id===0?905+270*u:id===1?593+320*u:880;
-       const y=(v-.5)*[226,352,390][id],z=id===0?0:id===1?750:1005+480*u;
-       const j=samples.findIndex(p=>p.contact&&Math.abs(p.y-y)<=[65,70,77.5][id]&&
-         (id===0?d>=p.depth+445&&d<=p.depth+880:id===1?Math.abs(p.depth+p.d-d)<=55:Math.abs(p.z-z)<=50));
-       spots.push({d,y,z,t:j<0?2:j/500});
+   // Small reference dots trace the path of a single contact point, not a cleaning area.
+   const scene=tasks[id],dots=24;
+   const marks=batch(()=>{
+     if(id===3)return;
+     for(let i=1;i<=dots;i++){
+       const p=scene.from+(scene.to-scene.from)*i/dots;
+       if(id===2)cylinder([-880,glassTip[1],p],[-878,glassTip[1],p],4,.4,teal,10);
+       else{
+         const x=-p-scene.offset[0],y=id===0?0:deskTip[1],z=id===0?0:750;
+         cylinder([x,y,z],[x,y,z+1.6],3,.4,brass,10);
+       }
      }
-     spots.sort((a,b)=>a.t-b.t);
-   }
-   const marks=batch(()=>spots.forEach(({d,y,z},i)=>{
-     const r=5+4*(1+sin(i*143));
-     if(id===2)cylinder([-880,y,z],[-878,y,z],r,.4,[.29,.50,.55],10);
-     else cylinder([-d,y,z],[-d,y,z+1.6],r,.4,[.43,.284,.19],10);
-   }));
+   });
+   const spots=id===3?[]:Array.from({length:dots},(_,i)=>(i+1)/dots);
    if(props)gl.deleteBuffer(props.buffer);
    const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);vertices.length=0;
@@ -1540,7 +1481,7 @@ function setupCycle(variant='so101',previous=null){
    for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,36,i*12)}
  }
  useMesh(buffer);
- let yaw=previous?.yaw??32,pitch=previous?.pitch??13,focus=previous?.focus??false;
+ let yaw=32,pitch=13,focus=false;
  let baseYaw=24,basePitch=38;
  const floorPose=uniform('floorPose'),cutFloor=uniform('cutFloor');
  const plan=$('#planOverlay');
@@ -1561,7 +1502,6 @@ function setupCycle(variant='so101',previous=null){
        <rect x="-27" y="-9" width="54" height="18" rx="4" fill="#f6f4ed"/><text y="4">${2*wy} mm</text>
      </g>`;
  }
- if(!adapted&&focus==='tool')focus=false;
  function render(angle,state){
    const dpr=Math.max(1.5,Math.min(2.5,window.devicePixelRatio||1));
    const w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);
@@ -1574,7 +1514,7 @@ function setupCycle(variant='so101',previous=null){
    const dx=demo?-state.depth:motion==='forward'?travel:0,dy=demo?state.y:motion==='side'?travel:0;
    const theta=motion==='pivot'?travel/(wx+wy):0;
    gl.uniform4f(floorPose,dx,dy,Math.cos(theta),Math.sin(theta));
-   const k=focus?Math.min(w/420,h/350):Math.min(w/(adapted?1440:compact?1280:1170),h/(1520+Math.max(0,pitch-17)*6));
+   const k=focus?Math.min(w/420,h/350):Math.min(w/1440,h/(1520+Math.max(0,pitch-17)*6));
    // Follow the shoulder in the same camera projection as the vertex shader.
    const [x,z]=focus==='tool'?at(state.wrist,state.tool,74):closed.shoulder;
    const y=-(z-axis)*sin(angle);
@@ -1583,11 +1523,15 @@ function setupCycle(variant='so101',previous=null){
    if(demo){
      // The robot is the moving origin. Compensate in the camera and room transforms.
      let [,,d,h0,sw,sh]=tasks[task].view;
+     if(task===0){
+       const lift=Math.max(0,cos(angle));
+       h0+=200*lift;sh+=350*lift;
+     }
      if(closeUp){
-       d=[905,766,835,685][task];h0=[220,840,1230,990][task];
+       d=[560,520,740,685][task];h0=[156,840,1230,990][task];
        sw=[1260,1040,1030,1040][task];sh=[840,845,940,840][task];
      }
-     const cx=state.depth-d,cy=-state.y;
+     const cx=state.depth-d,cy=-state.y+(task===0?floor.lane*(closeUp?1:.5):0);
      const fit=Math.min(w/sw,h/sh);
      gl.uniform2f(target,-cx*cos(a)+cy*sin(a),h0*cos(b)+(cx*sin(a)+cy*cos(a))*sin(b));
      gl.uniform2f(scale,2*fit/w,2*fit/h);
@@ -1600,7 +1544,7 @@ function setupCycle(variant='so101',previous=null){
      gl.uniform2f(target,0,(baseView==='closed'?84:54)*cos(b));
      gl.uniform2f(scale,2*fit/w,2*fit/h);
    }else{
-     gl.uniform2f(target,focus?u:adapted?115*cos(yaw):0,focus?v:613);
+     gl.uniform2f(target,focus?u:115*cos(yaw),focus?v:613);
      gl.uniform2f(scale,2*k/w,2*k/h);
    }
    function drawGroup(i,rotation=0,origin=[0,0]){
@@ -1610,7 +1554,7 @@ function setupCycle(variant='so101',previous=null){
      gl.uniform2f(turn,cos(rotation),sin(rotation));gl.uniform3f(start,origin[0],0,origin[1]);
      gl.drawArrays(gl.TRIANGLES,...groups[i]);
    }
-   if(adapted){
+   {
      gl.uniform2f(roll,1,0);gl.uniform2f(jaw,1,0);gl.uniform2f(tilt,1,0);
      for(const {sx,sy,first,count} of wheels){
        // Physical rolling distances before the motor mounting sign correction.
@@ -1631,25 +1575,24 @@ function setupCycle(variant='so101',previous=null){
      }
      if(base)return;
      gl.drawArrays(gl.TRIANGLES,lidEnd,groups[0][1]-lidEnd);
-   }else drawGroup(0);
+   }
    drawGroup(1);drawGroup(2,state.a,closed.shoulder);drawGroup(3,state.b,state.elbow);
-   if(adapted)for(let i=4;i<=(demo&&task!==3?4:6);i++)drawGroup(i,state.tool,state.wrist);
+   for(let i=4;i<=6;i++)drawGroup(i,state.tool,state.wrist);
    if(demo){
      useMesh(props.buffer);
      gl.uniform2f(roll,1,0);gl.uniform2f(jaw,1,0);gl.uniform2f(turn,1,0);gl.uniform2f(tilt,1,0);
-     gl.uniform3f(start,state.depth,-state.y,0);
-     gl.drawArrays(gl.TRIANGLES,...props.room);
-     if(!closeUp&&task===0)gl.drawArrays(gl.TRIANGLES,...props.nearHalf);
+     const [mx,my]=tasks[task].offset;
+     gl.uniform3f(start,mx+state.depth,my-state.y,0);
+     if(task!==0||!closeUp||!floor.reverse)gl.drawArrays(gl.TRIANGLES,...props.room);
+     if(task===0&&(!closeUp||floor.reverse))gl.drawArrays(gl.TRIANGLES,...props.nearHalf);
      if(task===3){
        gl.uniform3f(start,-667.81,time/period>.67?-60-state.y:0,state.cupZ);
+       gl.drawArrays(gl.TRIANGLES,...props.item);
      }else{
        const [first,count]=props.marks;
-       const removed=props.spots.filter(s=>s.t<=time/period).length;
-       const offset=removed*count/props.spots.length;
+       const offset=swept(state)*count/props.spots.length;
        gl.drawArrays(gl.TRIANGLES,first+offset,count-offset);
-       gl.uniform3f(start,-state.d,0,state.z);
      }
-     gl.drawArrays(gl.TRIANGLES,...props.item);
      useMesh(buffer);
    }
  }
@@ -1665,18 +1608,22 @@ function setupCycle(variant='so101',previous=null){
  $('#angles').querySelectorAll('.angle,.track').forEach(el=>el.remove());
  $('#angles').insertAdjacentHTML('beforeend',['Bascule','Épaule','Coude'].map((name,i)=>
    `<div class="angle"><span>${name}</span><b id="course${i}"></b></div><div class="track"><i id="bar${i}"></i></div>`).join(''));
- let time=0,playing=false,last=0,request=0;
+ let time=0,playing=false,last=0,request=0,previewPose=false;
  const smooth=x=>x*x*(3-2*x);
+ function swept(p){
+   const done=time/period>=tasks[task].times[task===0?2:1];
+   return done?props.spots.length:props.spots.filter(s=>s<=p.progress).length;
+ }
  function present(ms){
    time=Math.max(0,Math.min(ms,period));
    if(task>=0){
      const t=time/period,p=taskPose(task,t),scene=tasks[task];
-     render(0,p);
-     const stage=task===0?[.06,.41,.56,.91]:task===3?[.04,.37,.55,.67]:[.13,.365,.635,.87];
-     const index=stage.filter(at=>t>=at).length;
+     render(p.tilt,p);
+     const index=scene.times.filter(at=>t>at).length;
      $('#taskPhase').textContent=scene.steps[index];
      $('#taskStatus').textContent=task===3?(t<.55?'Verre en pince':t<.67?'Ouverture de la pince':'Verre posé'):
-       props.spots.filter(s=>s.t<=t).length+' / '+props.spots.length+' traces balayées';
+       task===0?'J1 à '+Math.round(p.tilt)+'° · Épaule à '+Math.round((axis+(closed.shoulder[1]-axis)*cos(p.tilt))/10)+' cm':
+       Math.round((scene.to-scene.from)*swept(p)/props.spots.length)+' mm parcourus sur la ligne';
      updateClock(index);
      return;
    }
@@ -1687,7 +1634,7 @@ function setupCycle(variant='so101',previous=null){
    const parked=lift===0,working=reach===1,upright=lift===1&&reach===0;
    $('#stepName').textContent='ÉTAPE  0'+(phase+1)+' / 04';
    $('#movement').textContent=parked?'Anneau fermé':working?'Bras déployé':upright?'S ouvert':phases[phase][0];
-   $('#description').textContent=adapted&&parked?'La pince et le bras sont rangés dans l’anneau.':parked?'Le bras tient dans l’anneau. Le socle reste fixe.':working?(adapted?'La pince est ouverte. Les deux segments gardent les longueurs du prototype.':'Le coude est fléchi en position de travail.'):upright?'Le bras est rangé dans la courbe haute du S.':phases[phase][1];
+   $('#description').textContent=parked?'La pince et le bras sont rangés dans l’anneau.':working?'La pince est ouverte. Les deux segments gardent les longueurs du prototype.':upright?'Le bras est rangé dans la courbe haute du S.':phases[phase][1];
    ranges.forEach((range,i)=>{
      const x=i?reach:lift;
      $('#course'+i).textContent=fmt(x*range)+'°';$('#bar'+i).style.transform='scaleX('+x+')';
@@ -1705,9 +1652,9 @@ function setupCycle(variant='so101',previous=null){
  }
  function play(on){
    cancelAnimationFrame(request);playing=on;
-   $('#play').textContent=on?'Ⅱ  Pause':time>=period?'▶ Rejouer':task<0&&time===7000?'▶ Replier':time?'▶ Reprendre':'▶ Lire';
+   $('#play').textContent=on?'Ⅱ  Pause':previewPose?'▶ Simuler':time>=period?'▶ Rejouer':task<0&&time===7000?'▶ Replier':time?'▶ Reprendre':'▶ Lire';
    if(!on)return;
-   if(time>=period)present(0);
+   if(previewPose||time>=period){previewPose=false;present(0)}
    last=performance.now();
    request=requestAnimationFrame(tick);
  }
@@ -1717,7 +1664,7 @@ function setupCycle(variant='so101',previous=null){
    if(next>=period&&!$('#repeat').checked){present(period);play(false);return}
    present(next%period);request=requestAnimationFrame(tick);
  }
- function seek(ms){present(ms);play(false)}
+ function seek(ms){previewPose=false;present(ms);play(false)}
  $('#play').onclick=()=>play(!playing);
  $('#rewind').onclick=()=>seek(0);
  $('#seek').oninput=()=>seek(Number($('#seek').value));
@@ -1726,7 +1673,7 @@ function setupCycle(variant='so101',previous=null){
    yaw=a;pitch=b;focus=zoom;
    $('#focus').setAttribute('aria-pressed',String(focus===true));
    $('#toolView').setAttribute('aria-pressed',String(focus==='tool'));
-   $('#scene').classList.toggle('axisLine',!focus&&pitch===0&&(yaw===90||(!adapted&&yaw===0)));
+   $('#scene').classList.toggle('axisLine',!focus&&pitch===0&&yaw===90);
    document.querySelectorAll('[data-cam]').forEach(button=>button.setAttribute('aria-pressed',String(!focus&&Number(button.dataset.cam)===yaw)));
    present(time);
  }
@@ -1754,30 +1701,43 @@ function setupCycle(variant='so101',previous=null){
    $('#taskFull').setAttribute('aria-pressed',String(!on));
    $('#taskZoom').setAttribute('aria-pressed',String(on));
  }
+ function taskView(){
+   [taskYaw,taskPitch]=tasks[task].view;
+   if(task===0){
+     if(closeUp){taskYaw=-12;taskPitch=6}
+     if(floor.reverse)taskYaw=180-taskYaw;
+   }
+ }
  function selectTask(id){
    play(false);task=id;
    const scene=tasks[id];
    props=makeProps(id);
-   [taskYaw,taskPitch]=scene.view;setZoom(false);
+   setZoom(false);taskView();
+   $('#otherSide').hidden=id!==0;
    $('#stamp').textContent='0'+(id+1)+' / '+scene.name.toUpperCase();
    $('#taskMetric').textContent=scene.metric;
    $('#taskDetail').textContent=scene.detail;
-   $('#taskLimit').textContent=(id===3?'La prise du verre est supposée.':'Le patin remplace la pince. Cet accessoire reste à concevoir. Les traces indiquent le passage du patin.')+
+   $('#taskLimit').textContent=(id===0?'La course de J1 en sens inverse reste à confirmer. ':'')+(id===3?'La prise du verre est supposée.':'Socle fixe, pince SO-101 seule. Les points indiquent le passage du doigt, sans mesurer le nettoyage.')+
      ' Simulation géométrique de 14 s. Les efforts, les limites articulaires et la stabilité restent à valider.';
    document.querySelectorAll('[data-task]').forEach(btn=>btn.setAttribute('aria-pressed',String(+btn.dataset.task===id)));
-   const stops=id===0?[0,.25,.49,.74,1]:id===3?[0,.25,.46,.61,1]:[0,.25,.5,.75,1];
+   const stops=scene.stops;
    cycleSteps.forEach((b,i)=>{b.textContent=scene.steps[i];b.dataset.ms=Math.round(stops[i]*period)});
-   present(0);play(true);
+   previewPose=id===0;
+   present(previewPose?scene.times[2]*period:0);play(false);
+ }
+ $('#otherSide').onclick=()=>{
+   floor=floor.reverse?sides[0]:sides[1];
+   $('#otherSide').setAttribute('aria-pressed',String(floor.reverse));
+   taskView();present(time);
  }
  document.querySelectorAll('[data-task]').forEach(btn=>btn.onclick=()=>selectTask(+btn.dataset.task));
- $('#taskFull').onclick=()=>{setZoom(false);[taskYaw,taskPitch]=tasks[task].view;present(time)};
- $('#taskZoom').onclick=()=>{setZoom(true);if(task===0){taskPitch=15;taskYaw=18}present(time)};
+ $('#taskFull').onclick=()=>{setZoom(false);taskView();present(time)};
+ $('#taskZoom').onclick=()=>{setZoom(true);taskView();present(time)};
  let armTime=7000;
  function selectView(view){
    const demo=view==='tasks',base=view!=='whole'&&!demo;
-   if((base||demo)&&!adapted){switchModel('so101',view);return}
    if(task>=0){
-     task=-1;time=armTime;
+     task=-1;time=armTime;previewPose=false;
      cycleSteps.forEach((b,i)=>{b.textContent=cycleLabels[i];b.dataset.ms=i*3500});
      play(false);
    }
@@ -1791,7 +1751,7 @@ function setupCycle(variant='so101',previous=null){
      basePitch=view==='top'?90:view==='closed'?14:38;
    }else if(motion!=='stop')drive('stop');
    $('#sim').classList.toggle('drive',base);
-   $('#scene').classList.toggle('axisLine',!base&&!demo&&!focus&&pitch===0&&(yaw===90||(!adapted&&yaw===0)));
+   $('#scene').classList.toggle('axisLine',!base&&!demo&&!focus&&pitch===0&&yaw===90);
    $('#stamp').textContent=base?view==='top'?'ENTRAXES   /   VUE DE DESSUS':view==='closed'?'NANO   /   COQUE EN LIN':'XLeRobot   /   MECANUM':armStamp;
    document.querySelectorAll('[data-base]').forEach(button=>button.setAttribute('aria-pressed',String(view===button.dataset.base)));
    if(demo)selectTask(0);else present(time);
@@ -1817,24 +1777,12 @@ function setupCycle(variant='so101',previous=null){
  $('#plans').onclick=()=>{play(false);$('#sim').hidden=true;$('#engineering').hidden=false;draw()};
  $('#cycle').onclick=()=>{stop();draw();$('#engineering').hidden=true;$('#sim').hidden=false;present(time)};
  const observer=new ResizeObserver(()=>present(time));observer.observe(canvas);
- function switchModel(next,view='whole'){
-   if(next===variant)return;
-   const state={time,yaw,pitch,playing:view==='whole'&&playing,focus,baseView:view};
-   play(false);observer.disconnect();
-   if(props)gl.deleteBuffer(props.buffer);
-   gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);
-   setupCycle(next,state);
- }
- $('#so101').onclick=()=>switchModel('so101');
- $('#fork').onclick=()=>switchModel('fork');
- $('#compact').onclick=()=>switchModel('compact');
- $('#original').onclick=()=>switchModel('original');
- time=previous?.time??7000;
+ time=7000;
  camera(yaw,pitch,focus);
  selectView(baseView);
  if(task<0){
    if(baseView!=='whole')drive('stop');
-   play(previous?.playing??false);
+   play(false);
  }
 }
 // Derived from TheRobotStudio/SO-ARM100, Apache-2.0. See the notice below.
