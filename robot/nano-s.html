@@ -215,8 +215,15 @@ a{color:inherit;text-underline-offset:2px}
 #poseCode{min-width:0;flex:1 1 255px;font:12px ui-monospace,monospace;background:transparent;color:inherit;padding:9px;border-radius:7px;border:1px solid var(--line)}
 #copyPose{background:var(--active);border-color:var(--active);color:light-dark(white,#142822)}
 #poseMessage{min-height:20px;display:block;margin-top:6px;color:var(--active);font-size:12px}
-#poseList:empty{display:none}
-#poseList button{font-size:12px}
+#poseList{overflow-x:auto;margin:8px 0}
+#poseList table{width:100%;border-collapse:collapse;font-size:12px;text-align:right}
+#poseList :is(th,td){padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+#poseList :is(th,td):first-child{text-align:left}
+#poseList button{font-size:12px;white-space:normal;text-align:left}
+#poseList td:nth-child(2){font-weight:650;color:var(--safe)}
+#poseList td.risk:nth-child(2){color:var(--risk)}
+#batchCodes{display:block;width:100%;margin:7px 0;border:1px solid var(--line);border-radius:7px;background:transparent;color:inherit;padding:8px;font:12px ui-monospace,monospace}
+#poseBank summary{font-size:13px}
 @media(max-width:680px){
  #sim.editing #stage{display:block;overflow:visible}
  #sim.editing #scene{height:clamp(240px,82vw,345px);min-height:0;position:sticky;top:0;z-index:2;border-radius:12px}
@@ -284,8 +291,19 @@ a{color:inherit;text-underline-offset:2px}
 <div class="row"><input id="poseCode" spellcheck="false" aria-label="Code de pose à copier ou à charger">
 <button id="copyPose">Copier la pose</button><button id="loadPose">Charger</button><button id="keepPose">Mémoriser</button></div>
 <output id="poseMessage" role="status"></output>
-<div id="poseList" class="row"></div>
-<small>Colle le code dans la conversation avec le geste à tester. Les poses mémorisées restent dans cette page jusqu’à sa fermeture. Les angles sont géométriques. Les butées et les collisions ne sont pas contrôlées.</small>
+<div id="poseList" hidden>
+<b>Poses mémorisées</b>
+<small id="poseMass"></small>
+<table aria-label="Équilibre statique des poses enregistrées">
+<thead><tr><th>Pose</th><th>Marge</th><th>Hauteur de G</th><th>J1</th><th>Épaule</th></tr></thead>
+<tbody></tbody></table>
+<small>Valeurs estimées à l’arrêt. Une marge négative indique un dépassement des appuis. Active Stabilité pour modifier la charge ou consulter les autres couples.</small>
+</div>
+<details id="poseBank"><summary>Copier ou importer plusieurs poses</summary>
+<textarea id="batchCodes" rows="4" spellcheck="false" aria-label="Codes des poses" placeholder="Un code N1/… par ligne"></textarea>
+<div class="row"><button id="copyAll">Copier toutes les poses</button><button id="importAll">Ajouter les codes</button></div>
+<small>Conserve une copie des codes pour les retrouver sur un autre appareil. Les masses se règlent séparément.</small></details>
+<small>Les butées, les collisions et la trajectoire entre les poses ne sont pas contrôlées.</small>
 </div>
 <div class="driveOnly" id="driveNotes">
 <div id="driveControls" role="group" aria-label="Essai virtuel sur place">
@@ -1951,7 +1969,7 @@ function setupCycle(){
      input.oninput=()=>{
        mass[id]=+input.value;
        $('#value-'+id).textContent=number(mass[id],3)+' kg';
-       report();present(time);
+       renderSaved();report();present(time);
      };
    }
    function reset(){
@@ -1959,7 +1977,7 @@ function setupCycle(){
        mass[id]=value;$('#kg-'+id).value=value;
        $('#value-'+id).textContent=number(value,3)+' kg';
      }
-     report();present(time);
+     renderSaved();report();present(time);
    }
    $('#defaults').onclick=reset;
    $('#atWorst').onclick=()=>seek(analysis.when);
@@ -2204,8 +2222,8 @@ function setupCycle(){
    number.onblur=()=>number.value=manual.values[i];
    return [range,number];
  });
- function poseState(){
-   const [tilt,twist,shoulder,elbowAngle,wristAngle,roll,jaw,depth,y]=manual.values;
+ function poseState(values=manual.values){
+   const [tilt,twist,shoulder,elbowAngle,wristAngle,roll,jaw,depth,y]=values;
    const a=shoulder-180,b=a+elbowAngle;
    const elbow=at(closed.shoulder,a,upperLength);
    return {tilt,twist,a,b,elbow,wrist:at(elbow,b,foreLength),tool:b+wristAngle,roll,jaw,depth,y,cupZ:850,progress:0};
@@ -2270,33 +2288,81 @@ function setupCycle(){
  for(const b of document.querySelectorAll('[data-magnify]'))b.onclick=()=>{
    manual.zoom=Math.max(.35,Math.min(3,manual.zoom*Number(b.dataset.magnify)));present(time);
  };
- function loadCode(text){
+ function parsePose(text){
    const [version,name,...parts]=text.trim().split('/');
    const values=parts.map(Number);
    if(version!=='N1'||!Object.hasOwn(presets,name)||parts.length!==axes.length||
      values.some((v,i)=>!parts[i].trim()||!Number.isFinite(v)||v<axes[i][1]||v>axes[i][2]||
-       (i<7?!Number.isInteger(v*10):!Number.isInteger(v)))){
+       (i<7?!Number.isInteger(v*10):!Number.isInteger(v))))return null;
+   return {name,values,code:['N1',name,...values].join('/')};
+ }
+ function loadCode(text){
+   const pose=parsePose(text);
+   if(!pose){
      message.textContent='Code invalide. Vérifie le nom, les sept angles et les deux distances.';
      return;
    }
-   choosePose(name,values);
+   choosePose(pose.name,pose.values);
    message.textContent='Pose chargée.';
  }
  $('#loadPose').onclick=()=>loadCode(code.value);
  code.onkeydown=e=>{if(e.key==='Enter')loadCode(code.value)};
  code.onclick=()=>code.select();
- $('#copyPose').onclick=async()=>{
-   code.focus();code.select();
-   try{await navigator.clipboard.writeText(code.value);message.textContent='Pose copiée. Colle-la dans la conversation.'}
-   catch{message.textContent='Code sélectionné. Copie-le avec ⌘C, Ctrl+C ou le menu de sélection.'}
- };
- $('#keepPose').onclick=()=>{
-   const saved=['N1',manual.name,...manual.values].join('/');
-   const button=document.createElement('button'),list=$('#poseList');
-   button.textContent=(list.childElementCount+1)+' · '+preset.selectedOptions[0].textContent;
-   button.onclick=()=>loadCode(saved);list.append(button);
-   message.textContent='Pose mémorisée dans cette page. Clique sur son nom pour la rappeler.';
- };
+ const savedPoses=new Map(),storageKey='nano-s.poses.N1',batch=$('#batchCodes');
+ function renderSaved(){
+   $('#poseList').hidden=!savedPoses.size;
+   $('#copyAll').disabled=!savedPoses.size;
+   if(!savedPoses.size)return;
+   $('#poseMass').textContent=' · Charge '+number(mass.load*1000)+' g · Lest '+number(mass.ballast)+' kg';
+   const tbody=$('#poseList tbody');
+   tbody.replaceChildren();
+   for(const {name,values,code} of savedPoses.values()){
+     const result=statics(poseState(values),-1,0);
+     const row=tbody.insertRow(),button=document.createElement('button');
+     button.textContent=tbody.rows.length+' · '+preset.querySelector('option[value="'+name+'"]').textContent;
+     button.onclick=()=>loadCode(code);
+     row.insertCell().append(button);
+     const margin=row.insertCell();
+     margin.textContent=signed(result.margin);
+     margin.classList.toggle('risk',result.margin<=0);
+     row.insertCell().textContent=fmt(result.z/10)+' cm';
+     for(const i of [0,2])row.insertCell().textContent=number(result.torques[i])+' N·m';
+   }
+ }
+ function remember(text){
+   const poses=text.trim().split(/\s+/).map(parsePose);
+   if(poses.includes(null)){
+     message.textContent='Import annulé. Vérifie le code nº '+(1+poses.indexOf(null))+'.';
+     return;
+   }
+   for(const pose of poses)savedPoses.set(pose.code,pose);
+   batch.value=[...savedPoses.keys()].join('\n');
+   renderSaved();
+   try{
+     localStorage.setItem(storageKey,batch.value);
+     message.textContent='Poses mémorisées dans ce navigateur. Clique sur une pose pour la rappeler.';
+   }catch{
+     message.textContent='Stockage local indisponible. Copie les codes avant de quitter cette page.';
+     $('#poseBank').open=true;
+   }
+ }
+ async function copyCodes(field){
+   field.focus();field.select();
+   try{await navigator.clipboard.writeText(field.value);message.textContent='Copie effectuée. Colle les codes dans la conversation.'}
+   catch{message.textContent='Sélection prête à copier avec ⌘C, Ctrl+C ou le menu de sélection.'}
+ }
+ $('#copyPose').onclick=()=>copyCodes(code);
+ $('#copyAll').onclick=()=>{batch.value=[...savedPoses.keys()].join('\n');copyCodes(batch)};
+ $('#importAll').onclick=()=>remember(batch.value);
+ $('#keepPose').onclick=()=>remember(['N1',manual.name,...manual.values].join('/'));
+ // The embedded viewer can deny storage. Export still works in this case.
+ let stored='';
+ try{stored=localStorage.getItem(storageKey)||''}catch{}
+ for(const line of stored.split('\n')){
+   const pose=parsePose(line);
+   if(pose)savedPoses.set(pose.code,pose);
+ }
+ batch.value=[...savedPoses.keys()].join('\n');
  const observer=new ResizeObserver(()=>present(time));observer.observe(canvas);
  time=7000;
  setupMassControls();

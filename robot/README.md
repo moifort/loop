@@ -36,6 +36,12 @@ Ouvrir [Stabilité](nano-s.html#stabilite). La scène est en pause au minimum de
 
 Le point G représente le barycentre des masses. Le rectangle bleu relie les quatre contacts supposés des roues, espacés de 500 × 134 mm. Pour chaque position, la marge vaut `min(250 − |X|, 67 − |Y|)` en millimètres depuis le centre du socle. Une valeur négative indique que la projection de G dépasse un bord. La [méthode de la marge statique](https://projects.csail.mit.edu/stair/papers/tedrake_byl_pratt_stability_june2006.pdf#page=2) suppose ici un sol horizontal et des positions successives à l’arrêt. La trajectoire reste affichée même après une perte d’équilibre.
 
+### Comparer les poses mémorisées
+
+En mode manuel, **Mémoriser** ajoute la position au tableau. Chaque ligne affiche la marge statique, la hauteur du centre de gravité et les couples de maintien de J1 et de l’épaule. Changer la charge ou le lest dans **Stabilité** recalcule toutes les lignes avec les mêmes masses. Cliquer sur une ligne rappelle les angles et la position du socle.
+
+Les codes restent dans le stockage local du navigateur si celui-ci l’autorise. Pour conserver les poses hors de la page, ouvrir **Copier ou importer plusieurs poses** et choisir **Copier toutes les poses**. Pour les reprendre, coller un code par ligne et cliquer sur **Ajouter les codes**. Les doublons sont ignorés. Les anciennes commandes manuelles ne conservaient les poses que dans la page ouverte.
+
 ### Résultats avec les masses de départ
 
 Le modèle pèse **12,248 kg à vide** par hypothèse. Les arcs ont une densité uniforme. Les autres composants sont ramenés à des masses ponctuelles. Pour remplacer les estimations par des pesées, ouvrir **Masses des composants**. Le calcul parcourt chaque cycle de 14 s par pas de 20 ms et ajoute une position juste avant la dépose du verre.
