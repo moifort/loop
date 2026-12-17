@@ -50,7 +50,25 @@ En mode manuel, **Mémoriser** ajoute la position au tableau. Chaque ligne affic
 
 Les codes restent dans le stockage local du navigateur si celui-ci l’autorise. Pour conserver les poses hors de la page, ouvrir **Copier ou importer plusieurs poses** et choisir **Copier toutes les poses**. Pour les reprendre, coller un code par ligne et cliquer sur **Ajouter les codes**. Les doublons sont ignorés. Les anciennes commandes manuelles ne conservaient les poses que dans la page ouverte.
 
-### Résultats avec les masses de départ
+### Deux poses de travail et leurs variantes
+
+Ouvrir [les essais canapé et table](nano-s.html#poses). Cliquer sur le nom pour rappeler une pose, ou sur une marge pour afficher la pose avec la charge indiquée. Les deux positions d’origine sont intégrées au fichier et restent disponibles même sans stockage local. Les variantes sont des mises en place indépendantes.
+
+| Pose | Marge à vide | Avec 250 g | Avec 500 g | Couple de maintien J1 / épaule avec 250 g |
+|---|---:|---:|---:|---:|
+| Canapé, origine | +66,0 mm | +65,7 mm | +65,5 mm | 0,16 / 5,71 N·m |
+| Canapé, recul de 35 mm | +66,0 mm | +65,7 mm | +65,5 mm | 0,16 / 5,71 N·m |
+| Table, origine | +18,0 mm | +5,9 mm | −5,7 mm | 7,49 / 4,71 N·m |
+| Table, socle réorienté | +44,6 mm | +39,1 mm | +33,7 mm | 3,43 / 4,71 N·m |
+
+Le calcul utilise les masses initiales sans lest. Le contrôle géométrique par FCL compare les triangles de Nano et des meubles aux quatre positions finales. Les distances concernent les maillages nominaux et ignorent le jeu mécanique et les déformations.
+
+- **Canapé** — Dans la pose d’origine, le bras traverse le bord inférieur de l’assise. La projection de G reste dans les appuis mais la pose est incompatible avec ce meuble. Passer l’avance de −175 à −210 mm laisse 10,5 mm de jeu. L’extrémité de la pince passe de 59,2 à 55,7 cm sous l’assise. Le point le plus bas reste à 9,4 mm du sol.
+- **Table** — Dans la pose d’origine, la projection de G atteint le bord des appuis vers 375 g de charge théorique. Orienter le socle à −60°, régler J2 à 19,8° et les déplacements à +229 et −61 mm conserve l’orientation de la pince et décale son extrémité de 0,44 mm. Le doigt reste à 0,36 mm au-dessus du plateau. Cette distance ne laisse quasiment aucune tolérance en hauteur.
+
+La pince est fermée dans les deux codes reçus. Ces essais ne valident ni la prise d’un objet, ni les couples disponibles, ni le trajet pour atteindre ou quitter la pose. En particulier, la bascule automatique de J1 étudiée ci-dessous perd sa marge avant d’atteindre sa position basse.
+
+### Résultats des trajectoires automatiques avec les masses de départ
 
 Le modèle pèse **12,248 kg à vide** par hypothèse. Les arcs ont une densité uniforme. Les autres composants sont ramenés à des masses ponctuelles. Pour remplacer les estimations par des pesées, ouvrir **Masses des composants**. Le calcul parcourt chaque cycle de 14 s par pas de 20 ms et ajoute une position juste avant la dépose du verre.
 
