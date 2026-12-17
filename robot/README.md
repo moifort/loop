@@ -36,6 +36,14 @@ Ouvrir [Stabilité](nano-s.html#stabilite). La scène est en pause au minimum de
 
 Le point G représente le barycentre des masses. Le rectangle bleu relie les quatre contacts supposés des roues, espacés de 500 × 134 mm. Pour chaque position, la marge vaut `min(250 − |X|, 67 − |Y|)` en millimètres depuis le centre du socle. Une valeur négative indique que la projection de G dépasse un bord. La [méthode de la marge statique](https://projects.csail.mit.edu/stair/papers/tedrake_byl_pratt_stability_june2006.pdf#page=2) suppose ici un sol horizontal et des positions successives à l’arrêt. La trajectoire reste affichée même après une perte d’équilibre.
 
+### Orienter Nano face au meuble
+
+En mode **Manuel**, le curseur **Socle · Pivot** tourne le robot entier autour du centre des quatre roues, de −180° à +180°. **Gauche 90°** et **Droite 90°** effectuent un quart de tour. Deux pressions dans le même sens effectuent un demi-tour. **0°** rétablit l’orientation initiale sans modifier le bras. Glisser sur la scène change seulement le point de vue.
+
+Les déplacements du socle restent exprimés dans les axes de la pièce. Le pivot change la position de la pince par rapport au meuble. À posture identique sur sol horizontal, le centre de gravité et les appuis tournent ensemble et la marge statique reste la même. La rotation est géométrique. Les obstacles et les efforts pendant le pivot restent à vérifier.
+
+Les poses orientées utilisent le code `N2`, qui ajoute le pivot en degrés après les deux déplacements. Les codes `N1` correspondent à un pivot de 0°.
+
 ### Comparer les poses mémorisées
 
 En mode manuel, **Mémoriser** ajoute la position au tableau. Chaque ligne affiche la marge statique, la hauteur du centre de gravité et les couples de maintien de J1 et de l’épaule. Changer la charge ou le lest dans **Stabilité** recalcule toutes les lignes avec les mêmes masses. Cliquer sur une ligne rappelle les angles et la position du socle.

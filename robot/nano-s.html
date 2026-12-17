@@ -207,6 +207,9 @@ a{color:inherit;text-underline-offset:2px}
 #joints input[type=number]{background:#fafbf7;color:#174e44;width:68px;font:600 12px ui-monospace,monospace;text-align:right;padding:3px;border:1px solid #cbd6cc;border-radius:5px}
 #joints input[type=range]{accent-color:#147469}
 #joints span{display:flex;gap:3px;align-items:center}
+#headingSteps{grid-column:1/-1;display:flex;gap:5px}
+#sim #headingSteps button{flex:auto;background:#fafbf7;color:#174e44;border-color:#cbd6cc;font-size:12px;padding:6px 3px}
+#sim #headingSteps button:hover{background:#d3e6dc}
 #joints small{color:#51615b;width:18px}
 #poseCamera{position:absolute;top:10px;right:9px;display:flex;gap:3px}
 #poseCamera button{background:#ffffffcf;border-color:#cdd7cf;color:#24423c;padding:5px 8px;min-width:29px;font-size:12px}
@@ -277,7 +280,7 @@ a{color:inherit;text-underline-offset:2px}
 <div id="stamp">BRAS CENTRÉ</div>
 <span class="taskOnly" id="taskPhase"></span>
 <div class="manualOnly" id="poseCamera"><button data-magnify=".8" aria-label="Dézoomer">−</button><button id="poseHome">Recentrer</button><button data-magnify="1.25" aria-label="Zoomer">+</button></div>
-<div id="orbitHint">Glisser pour tourner</div>
+<div id="orbitHint">Glisser pour tourner la vue</div>
 <output class="driveOnly" id="driveStatus"></output>
 </div>
 <div class="manualOnly" id="joints"></div>
@@ -300,7 +303,7 @@ a{color:inherit;text-underline-offset:2px}
 <small>Valeurs estimées à l’arrêt. Une marge négative indique un dépassement des appuis. Active Stabilité pour modifier la charge ou consulter les autres couples.</small>
 </div>
 <details id="poseBank"><summary>Copier ou importer plusieurs poses</summary>
-<textarea id="batchCodes" rows="4" spellcheck="false" aria-label="Codes des poses" placeholder="Un code N1/… par ligne"></textarea>
+<textarea id="batchCodes" rows="4" spellcheck="false" aria-label="Codes des poses" placeholder="Un code N1/… ou N2/… par ligne"></textarea>
 <div class="row"><button id="copyAll">Copier toutes les poses</button><button id="importAll">Ajouter les codes</button></div>
 <small>Conserve une copie des codes pour les retrouver sur un autre appareil. Les masses se règlent séparément.</small></details>
 <small>Les butées, les collisions et la trajectoire entre les poses ne sont pas contrôlées.</small>
@@ -391,7 +394,7 @@ a{color:inherit;text-underline-offset:2px}
 <div id="axisTorques"></div>
 <p>Valeurs absolues à cet instant, en N·m sur chaque axe. Sans accélération, frottement, ressort de compensation ni effort de contact. Le roulis de la pince et le serrage des doigts ne sont pas évalués.</p></details>
 <details><summary>Méthode et limites</summary>
-<p>G est le centre de gravité estimé. Dans la vue de dessus, +X pointe à gauche et +Y vers le haut. Le trait en pointillés rejoint sa projection au sol. Une marge négative indique que cette projection sort du rectangle des contacts supposés. La simulation impose la trajectoire, même si le robot ne peut plus tenir cette pose sur ses seules roues.</p>
+<p>G est le centre de gravité estimé. La vue de dessus reste liée au socle pendant son pivot. +X pointe à gauche et +Y vers le haut. Le trait en pointillés rejoint sa projection au sol. Une marge négative indique que cette projection sort du rectangle des contacts supposés. La simulation impose la trajectoire, même si le robot ne peut plus tenir cette pose sur ses seules roues.</p>
 <p>Le calcul suppose quatre roues en contact sur sol horizontal, sans accélération ni appui sur le mobilier. Les galets, le patinage, les chocs, les câbles et la pression de nettoyage ne sont pas modélisés. Une marge positive ne garantit pas la stabilité en mouvement.</p>
 <p>Les positions sont échantillonnées toutes les 20 ms. Les arcs sont homogènes et les composants sont représentés par des masses ponctuelles. La charge fictive agit à 145 mm du poignet. En mode manuel, la charge est réglée indépendamment du décor. Dans le scénario automatique du lave-vaisselle, seul le poids du verre est ajouté jusqu’à la dépose. Les valeurs de départ sont des hypothèses à remplacer par des pesées, notamment pour la batterie et les articulations.</p>
 <p>Références de masse envisagées · <a href="https://www.gobilda.com/96mm-mecanum-wheel-set-70a-durometer-bearing-supported-rollers/">roue de 207 g</a>, <a href="https://www.feetechrc.com/Data/feetechrc/upload/file/20230218/%E4%BA%A7%E5%93%81%E6%89%8B%E5%86%8C20230217.pdf#page=12">servo de 55 g</a>, <a href="https://develop.realman-robotics.com/en/joints/parameter/WHJ30/">gabarit d’articulation de 750 g</a>. Leur intégration mécanique reste à confirmer.</p>
@@ -1176,6 +1179,7 @@ function setupCycle(){
  layout(location=1) in vec3 normal;
  layout(location=2) in vec3 color;
  uniform vec4 eye;
+ uniform vec2 heading;
  uniform vec2 tilt,turn,scale,target;
  uniform vec3 start;
  uniform vec2 roll, jaw;
@@ -1207,8 +1211,13 @@ function setupCycle(){
    vec3 center=vec3(0.,0.,height);
    world=fold(upperPose(spin(toolPose(point,1.))+start,1.)-center)+center;
    local=point;n=fold(upperPose(spin(toolPose(normal,0.)),0.));base=color;
-   float d=-world.x*eye.y-world.y*eye.x;
-   float u=-world.x*eye.x+world.y*eye.y;
+   // Rotate the complete assembly about the wheel rectangle center. Keep
+   // world in chassis coordinates for the wheel wells and ground shadows.
+   mat2 pivot=mat2(heading.x,heading.y,-heading.y,heading.x);
+   vec2 room=pivot*world.xy;
+   n.xy=pivot*n.xy;
+   float d=-room.x*eye.y-room.y*eye.x;
+   float u=-room.x*eye.x+room.y*eye.y;
    float v=world.z*eye.z-d*eye.w;
    gl_Position=vec4((vec2(u,v)-target)*scale,-(d*eye.z+world.z*eye.w)/6000.,1.);
  }`);
@@ -1645,7 +1654,7 @@ function setupCycle(){
  useMesh(buffer);
  let yaw=32,pitch=13,focus=false;
  let baseYaw=24,basePitch=38;
- const floorPose=uniform('floorPose'),cutFloor=uniform('cutFloor');
+ const floorPose=uniform('floorPose'),cutFloor=uniform('cutFloor'),heading=uniform('heading');
  const plan=$('#planOverlay');
  function dimensionPlan(width,height,k){
    const x=width/2,y=height/2,dx=wx*k,dy=wy*k;
@@ -1675,7 +1684,9 @@ function setupCycle(){
    gl.uniform4f(eye,cos(a),sin(a),cos(b),sin(b));
    gl.uniform3f(swivel,1,0,0);
    const dx=manual||demo?-state.depth:motion==='forward'?travel:0,dy=manual||demo?state.y:motion==='side'?travel:0;
-   const theta=motion==='pivot'?travel/(wx+wy):0;
+   const azimuth=manual?state.azimuth:0;
+   gl.uniform2f(heading,cos(azimuth),sin(azimuth));
+   const theta=manual?rad(azimuth):motion==='pivot'?travel/(wx+wy):0;
    gl.uniform4f(floorPose,dx,dy,Math.cos(theta),Math.sin(theta));
    const k=focus?Math.min(w/420,h/350):Math.min(w/1440,h/(1520+Math.max(0,pitch-17)*6));
    // Follow the shoulder in the same camera projection as the vertex shader.
@@ -1696,14 +1707,22 @@ function setupCycle(){
        sw=[1260,1040,1030,1040][task];sh=[840,845,940,840][task];
      }
      const cx=state.depth-d,cy=-state.y+(task===0?floor.lane*(closeUp?1:.5):0);
+     let u=-cx*cos(a)+cy*sin(a);
+     const v=h0*cos(b)+(cx*sin(a)+cy*cos(a))*sin(b);
+     if(manual){
+       // Reserve the same span for a full turn, independent of heading.
+       const center=u+state.depth*cos(a)+state.y*sin(a);
+       const left=Math.min(center-sw/2,-950),right=Math.max(center+sw/2,950);
+       u+=(left+right)/2-center;
+       sw=right-left;
+     }
      const fit=Math.min(w/sw,h/sh)*(manual?.zoom??1);
-     const u=-cx*cos(a)+cy*sin(a),v=h0*cos(b)+(cx*sin(a)+cy*cos(a))*sin(b);
      projection={u,v,k:fit/dpr};
      gl.uniform2f(target,u,v);
      gl.uniform2f(scale,2*fit/w,2*fit/h);
    }else if(manual){
-     const fit=Math.min(w/1650,h/1600)*manual.zoom;
-     const u=(100+state.depth)*cos(a)-state.y*sin(a);
+     const fit=Math.min(w/1900,h/1600)*manual.zoom;
+     const u=-state.depth*cos(a)-state.y*sin(a);
      const v=620*cos(b)+(state.depth*sin(a)-state.y*cos(a))*sin(b);
      projection={u,v,k:fit/dpr};
      gl.uniform2f(target,u,v);
@@ -1721,7 +1740,7 @@ function setupCycle(){
      gl.uniform2f(target,projection.u,projection.v);
      gl.uniform2f(scale,2*k/w,2*k/h);
    }
-   if(weighing&&!base)updateBalance(state,time,{a,b,w:w/dpr,h:h/dpr,...projection});
+   if(weighing&&!base)updateBalance(state,time,{a:a+azimuth,b,w:w/dpr,h:h/dpr,...projection});
    function drawGroup(i,rotation=0,origin=[0,0]){
      const spin=i>=5?state.roll:0,grip=i===6?state.jaw:0;
      gl.uniform2f(roll,cos(spin),sin(spin));gl.uniform2f(jaw,cos(grip),sin(grip));
@@ -1760,6 +1779,7 @@ function setupCycle(){
    for(let i=4;i<=6;i++)drawGroup(i,state.tool,state.wrist);
    if(demo){
      gl.uniform3f(swivel,1,0,0);
+     gl.uniform2f(heading,1,0);
      useMesh(props.buffer);
      gl.uniform2f(roll,1,0);gl.uniform2f(jaw,1,0);gl.uniform2f(turn,1,0);gl.uniform2f(tilt,1,0);
      const [mx,my]=tasks[task].offset;
@@ -2202,11 +2222,12 @@ function setupCycle(){
  const axes=[
    ['J1 · Bascule',-180,180],['J2 · Rotation haute',-180,180],['J3 · Épaule',-180,180],
    ['J4 · Coude',-180,180],['J5 · Poignet',-180,180],['J6 · Roulis',-180,180],
-   ['J7 · Pince',0,60],['Socle · Avance',-600,600],['Socle · Latéral',-600,600]
+   ['J7 · Pince',0,60],['Socle · Avance',-600,600],['Socle · Latéral',-600,600],
+   ['Socle · Pivot',-180,180]
  ];
  const preset=$('#posePreset'),code=$('#poseCode'),message=$('#poseMessage');
  const poseInputs=axes.map(([name,min,max],i)=>{
-   const step=i<7?.1:1,unit=i<7?'°':'mm';
+   const step=i<7?.1:1,unit=i===7||i===8?'mm':'°';
    $('#joints').insertAdjacentHTML('beforeend',`<label for="slider${i}">${name}<span><input id="degrees${i}" aria-label="${name} en ${unit}" type="number" step="${step}" min="${min}" max="${max}"><small>${unit}</small></span><input type="range" min="${min}" max="${max}" step="${step}" id="slider${i}"></label>`);
    const range=$('#slider'+i),number=$('#degrees'+i);
    function change(v){
@@ -2222,19 +2243,32 @@ function setupCycle(){
    number.onblur=()=>number.value=manual.values[i];
    return [range,number];
  });
+ $('#joints').insertAdjacentHTML('beforeend',`<div id="headingSteps" role="group" aria-label="Tourner tout le robot">
+   <button data-pivot="90">↶ Gauche 90°</button><button data-pivot="0" aria-label="Remettre le socle à zéro degré">0°</button>
+   <button data-pivot="-90">Droite 90° ↷</button></div>`);
+ for(const button of document.querySelectorAll('[data-pivot]'))button.onclick=()=>{
+   const delta=Number(button.dataset.pivot),angle=delta?manual.values[9]+delta:0;
+   const slider=poseInputs[9][0];
+   slider.value=angle>180?angle-360:angle< -180?angle+360:angle;
+   slider.oninput();
+ };
  function poseState(values=manual.values){
-   const [tilt,twist,shoulder,elbowAngle,wristAngle,roll,jaw,depth,y]=values;
+   const [tilt,twist,shoulder,elbowAngle,wristAngle,roll,jaw,depth,y,azimuth]=values;
    const a=shoulder-180,b=a+elbowAngle;
    const elbow=at(closed.shoulder,a,upperLength);
-   return {tilt,twist,a,b,elbow,wrist:at(elbow,b,foreLength),tool:b+wristAngle,roll,jaw,depth,y,cupZ:850,progress:0};
+   return {tilt,twist,a,b,elbow,wrist:at(elbow,b,foreLength),tool:b+wristAngle,roll,jaw,depth,y,azimuth,cupZ:850,progress:0};
+ }
+ // Keep original pose codes for a zero heading.
+ function encodePose(name,values){
+   return (values[9] ? ['N2',name,...values] : ['N1',name,...values.slice(0,9)]).join('/');
  }
  function refreshPose(){
-   code.value=['N1',manual.name,...manual.values].join('/');
+   code.value=encodePose(manual.name,manual.values);
    message.textContent='';
    present(time);
  }
  function jointValues(p){
-   const initial=[p.tilt,0,p.a+180,p.b-p.a,p.tool-p.b,p.roll,p.jaw,p.depth||0,p.y||0];
+   const initial=[p.tilt,0,p.a+180,p.b-p.a,p.tool-p.b,p.roll,p.jaw,p.depth||0,p.y||0,p.azimuth||0];
    return initial.map((v,i)=>i<7?Math.round(v*10)/10:Math.round(v));
  }
  function choosePose(name,values){
@@ -2290,16 +2324,18 @@ function setupCycle(){
  };
  function parsePose(text){
    const [version,name,...parts]=text.trim().split('/');
+   if(version==='N1')parts.push('0');
+   else if(version!=='N2')return null;
    const values=parts.map(Number);
-   if(version!=='N1'||!Object.hasOwn(presets,name)||parts.length!==axes.length||
+   if(!Object.hasOwn(presets,name)||parts.length!==axes.length||
      values.some((v,i)=>!parts[i].trim()||!Number.isFinite(v)||v<axes[i][1]||v>axes[i][2]||
        (i<7?!Number.isInteger(v*10):!Number.isInteger(v))))return null;
-   return {name,values,code:['N1',name,...values].join('/')};
+   return {name,values,code:encodePose(name,values)};
  }
  function loadCode(text){
    const pose=parsePose(text);
    if(!pose){
-     message.textContent='Code invalide. Vérifie le nom, les sept angles et les deux distances.';
+     message.textContent='Code invalide. Vérifie les angles, les deux distances et le pivot éventuel.';
      return;
    }
    choosePose(pose.name,pose.values);
@@ -2320,6 +2356,7 @@ function setupCycle(){
      const result=statics(poseState(values),-1,0);
      const row=tbody.insertRow(),button=document.createElement('button');
      button.textContent=tbody.rows.length+' · '+preset.querySelector('option[value="'+name+'"]').textContent;
+     if(values[9])button.textContent+=' · '+values[9]+'°';
      button.onclick=()=>loadCode(code);
      row.insertCell().append(button);
      const margin=row.insertCell();
@@ -2354,7 +2391,7 @@ function setupCycle(){
  $('#copyPose').onclick=()=>copyCodes(code);
  $('#copyAll').onclick=()=>{batch.value=[...savedPoses.keys()].join('\n');copyCodes(batch)};
  $('#importAll').onclick=()=>remember(batch.value);
- $('#keepPose').onclick=()=>remember(['N1',manual.name,...manual.values].join('/'));
+ $('#keepPose').onclick=()=>remember(encodePose(manual.name,manual.values));
  // The embedded viewer can deny storage. Export still works in this case.
  let stored='';
  try{stored=localStorage.getItem(storageKey)||''}catch{}
