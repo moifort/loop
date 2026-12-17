@@ -112,6 +112,20 @@ a{color:inherit;text-underline-offset:2px}
 .specs b:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--swatch);margin-right:7px}
 #driveNotes{font-size:13px;color:var(--soft)}
 #driveNotes strong{color:var(--ink)}
+#driveNotes details{margin-top:10px}
+#rollers nav{margin-block:10px}
+#rollers nav button{flex:1}
+#rollers section{display:flex;align-items:center;background:#f7f5ee;color:#273d37;border-radius:12px;padding:16px;gap:16px}
+#rollers svg{width:50%;max-width:380px;flex-shrink:0}
+#rollers h3{margin:0 0 6px;font-size:18px;letter-spacing:-.4px}
+#rollers .legendItem{display:flex;gap:9px;align-items:center}
+#rollers .legendItem b{font:700 22px system-ui}
+#rollers svg text{font:600 12px system-ui;letter-spacing:1.5px;fill:#576962}
+#rollerCar{transform-origin:170px 162px}
+@media(max-width:560px){
+ #rollers section{flex-direction:column;gap:4px}
+ #rollers svg{width:100%;max-width:290px}
+}
 @media(max-width:600px){
  #sim .specs{grid-template-columns:1fr;gap:7px}
  #sim .specs div{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap}
@@ -177,6 +191,32 @@ a{color:inherit;text-underline-offset:2px}
 </div>
 <p><strong>La coque garde sa forme.</strong> Seuls les 24 mm inférieurs des roues dépassent sous le socle. Le plateau est découpé autour des roues. La vue ouverte retire la coque et le S.</p>
 <p><strong>Il reste 8 mm entre les moteurs opposés.</strong> Les moyeux, les paliers, le passage des câbles et la fixation du S restent à concevoir. La batterie de 172 mm du premier plan dépasse les 97 mm utiles au centre. Le bloc vert réserve une place pour une batterie plus plate.</p>
+<details id="rollers">
+<summary>Pourquoi les roues ont-elles des galets ?</summary>
+<p>Le moteur entraîne la grande roue. Les petits cylindres inclinés à 45° tournent librement sur leur axe au contact du sol. Chaque roue transmet ainsi une poussée en diagonale. Selon le sens des quatre roues, ces poussées se compensent ou s’additionnent.</p>
+<nav aria-label="Comparer les poussées des quatre roues"><button>Avancer</button><button>Pas à droite</button><button>Pivoter</button></nav>
+<section>
+<svg viewBox="0 0 340 324" role="img" aria-label="Nano vu du dessus. Les flèches orange indiquent les efforts du sol sur les roues.">
+<defs>
+<pattern id="rollerGrid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#deded4"/></pattern>
+<marker id="tip" markerWidth="3" markerHeight="3" refX="2.6" refY="1.5" orient="auto"><path d="M0 0L3 1.5 0 3Z" fill="#be5118"/></marker>
+<marker id="go" markerWidth="3" markerHeight="3" refX="2.6" refY="1.5" orient="auto"><path d="M0 0L3 1.5 0 3Z" fill="#006956"/></marker>
+<linearGradient id="tread" x2="0" y2="1"><stop stop-color="#172523"/><stop offset=".48" stop-color="#556661"/><stop offset="1" stop-color="#162322"/></linearGradient>
+<g id="rollerWheel"><rect x="-12" y="-28" width="24" height="56" rx="6" fill="#a96c3e"/>
+<g fill="url(#tread)" stroke="#21302d" stroke-width=".8"><rect transform="translate(0 -19) rotate(45)" x="-17" y="-5.5" width="34" height="11" rx="6"/><rect transform="translate(0 -6.33) rotate(45)" x="-17" y="-5.5" width="34" height="11" rx="6"/><rect transform="translate(0 6.33) rotate(45)" x="-17" y="-5.5" width="34" height="11" rx="6"/><rect transform="translate(0 19) rotate(45)" x="-17" y="-5.5" width="34" height="11" rx="6"/></g></g>
+</defs>
+<rect width="340" height="324" fill="url(#rollerGrid)" rx="16"/>
+<g id="rollerCar">
+<rect x="101" y="59" width="138" height="206" rx="27" fill="#e1cfb8" stroke="#b89975" stroke-width="1.5"/>
+<rect x="111" y="69" width="118" height="186" rx="21" fill="#f3e7d6" stroke="#c0a789"/>
+<text x="170" y="91" text-anchor="middle">AVANT</text>
+<path d="M162 66L170 60L178 66" fill="none" stroke="#99653d" stroke-width="2"/>
+<g id="rollerWheels"></g>
+<path id="rollerResult" stroke="#006956" stroke-width="8" stroke-linecap="round" fill="none" marker-end="url(#go)"/>
+</g></svg>
+<div aria-live="polite"><h3></h3><p></p><div class="legendItem"><b style="color:#be5118">↗</b> Poussée de chaque roue</div><div class="legendItem"><b style="color:#006956">➜</b> Mouvement de Nano</div></div></section>
+<p>Ce schéma place l’avant en haut et simplifie les proportions de Nano. Dans la maquette 3D, l’axe d’avance suit le grand côté du socle.</p>
+</details>
 <details><summary>Dimensions, essais et pièces à adapter</summary>
 <p>Le montage en X vient de <a href="https://github.com/Vector-Wangel/XLeRobot/blob/main/docs/en/source/hardware/getting_started/assemble_mecanum.md">XLeRobot</a>. Le <a href="https://github.com/Vector-Wangel/XLeRobot/blob/main/software/src/robots/xlerobot_mecanum/xlerobot.py">contrôleur de référence</a> utilise les identifiants 7 à 10. Les <a href="https://www.gobilda.com/96mm-mecanum-wheel-set-70a-durometer-bearing-supported-rollers/">roues goBILDA de Ø 96 × 38 mm</a> sont une option pour Nano. L’adaptateur du projet doit être redessiné pour cette fixation.</p>
 <p>Les axes des roues sont espacés de 500 × 134 mm. Avec une paroi de 8 mm, la marge latérale nominale est de 6 mm par côté au niveau des axes. Les <a href="https://www.feetechrc.com/Data/feetechrc/upload/file/20240507/6385067068652648096680943.pdf">moteurs Feetech</a> occupent chacun 45,23 × 36,5 × 24,73 mm, arbre orienté vers la roue. Le calculateur dispose de 76 × 94 mm, les deux cartes de 70 × 45 mm chacune. Les galets, les supports et les cartes sont schématiques. La distribution électrique reste à placer.</p>
@@ -856,6 +896,33 @@ $('#reset').onclick=()=>{
  armStep=0;view='face';draw();
 };
 draw();
+// Top view of the forces at the four contact points, independent of the 3D camera.
+{
+ const root=document.querySelector('#rollers');
+ const find=s=>root.querySelector(s),buttons=[...root.querySelectorAll('button')];
+ const modes=[
+   ['Tout droit','Les quatre roues roulent vers l’avant. Les poussées vers la gauche et vers la droite se compensent.',[1,1,1,1],'M170 201V126','translateY(-21px)'],
+   ['De côté, sans tourner','À l’avant gauche et à l’arrière droit, les roues avancent. Les deux autres reculent. Les quatre poussées ont alors une composante vers la droite.',[1,-1,-1,1],'M134 162H205','translateX(21px)'],
+   ['Sur place','Les roues de gauche avancent et celles de droite reculent. Les forces se compensent en translation, mais elles font tourner Nano vers la droite.',[1,-1,1,-1],'M146 189 A36 36 0 1 1 194 189','rotate(15deg)']];
+ function show(i){
+   const [title,copy,dirs,path,pose]=modes[i];
+   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+   find('h3').textContent=title;
+   find('[aria-live] p').textContent=copy;
+   find('#rollerResult').setAttribute('d',path);
+   find('#rollerWheels').innerHTML=dirs.map((d,k)=>{
+     const sx=k%2?1:-1,sy=k>1?1:-1,dx=sx*sy*d,dy=-d;
+     return '<g transform="translate('+(170+sx*85)+' '+(162+sy*82)+')"><use href="#rollerWheel" transform="scale('+sx*sy+' 1)"/><path d="M0 0l'+dx*39+' '+dy*39+'" stroke="#be5118" stroke-width="5.5" stroke-linecap="round" marker-end="url(#tip)"/><circle r="4" fill="#fff5df" stroke="#be5118" stroke-width="2"/></g>'
+   }).join('');
+   const car=find('#rollerCar');
+   car.getAnimations().forEach(animation=>animation.cancel());
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+     car.animate([{transform:'none'},{transform:pose}],{duration:1400,easing:'ease-in-out',fill:'forwards'});
+   }
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>show(i));
+ root.addEventListener('toggle',()=>{if(root.open)show(1)});
+}
 // Fixed reference cycle. Use the same dimensional model as the editable drawing.
 function setupCycle(variant='so101',previous=null){
  const adapted=variant==='so101';
