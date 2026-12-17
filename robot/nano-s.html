@@ -50,12 +50,13 @@ a{color:inherit;text-underline-offset:2px}
 </style>
 <main>
 <header>
-<div><h1>Nano · Le S motorisé</h1><small>Étude d’implantation 03 &nbsp; / &nbsp; Cotes en mm</small></div>
+<div><h1>Nano · Le S motorisé</h1><small>Étude d’implantation 04 &nbsp; / &nbsp; Cotes en mm</small></div>
 <nav aria-label="Projection"><button data-view="face">Face</button><button data-view="side">Profil</button><button data-view="iso">3/4</button><button data-view="parts">Éclaté</button><button data-view="base">Socle</button></nav>
 </header>
 <div class="sheet"><svg viewBox="0 0 720 618" role="img" aria-label="Projection du S, axes J1 et J2 et deux coupes longitudinales des moteurs"></svg></div>
 <div class="fold"><button id="fold">Replier</button><input id="travel" type="range" min="0" max="180" value="0" aria-label="Bascule de fermeture"><output id="progress" for="travel"></output></div>
 <div class="layers">
+<label><input id="notch" type="checkbox" checked>Détail de l’encoche</label>
 <label><input id="dims" type="checkbox" checked>Cotes</label>
 <label><input id="motors" type="checkbox" checked>Moteurs</label>
 <label><input id="skin" type="checkbox" checked>Enveloppe</label>
@@ -78,11 +79,11 @@ a{color:inherit;text-underline-offset:2px}
 <strong id="status"></strong>
 <p>Les deux axes du S utilisent ici le gabarit du <a href="https://develop.realman-robotics.com/en/joints/parameter/WHJ30/">RealMan WHJ30</a> de 750 g avec frein à loquet, passage de 9 mm et commande CAN FD. Les deux modules demandent une alimentation 24 ou 48 V distincte du circuit 12 V. Prévoir la gestion de l’énergie de freinage préconisée par RealMan.</p>
 <details><summary>Géométrie du repli et limites de l’étude</summary>
-<p>Le bord inférieur de la section 1 s’arrête à 56 mm de l’axe médian. Le S est rehaussé de 76 mm sur un support fixe. L’épaule passe de 1 164 à 1 240 mm. Le support est placé du côté fixe et le volume intérieur du socle reste libre sous la couronne.</p>
-<p>J2 revient à zéro avant que J1 bascule de 0 à 180°. À J1 nul, la section 3 reste au-dessus de la section 2. Pendant la bascule, les sections 2 et 3 restent du côté opposé à la section 1 dans la direction de l’axe J1. Le logement d’épaule passe à côté de l’extrémité raccourcie. La distance verticale au socle est bornée par le rayon de balayage maximal autour de J1.</p>
-<p>Le contrôle porte sur les trois enveloppes rigides extrudées sur 148 mm, le logement d’épaule, le support et le socle. Les contacts d’assemblage sont intentionnels. Le bras, la pince, la visserie, les câbles, les tolérances, la déformation et les fixations internes ne sont pas modélisés. Les angles ne définissent pas des butées réelles.</p>
+<p>La section 1 dépasse le milieu du socle de 76 mm et s’encastre dans son couvercle sur 24 mm. Une encoche centrale de 92 mm, ouverte sur toute la profondeur de 148 mm, reçoit le boîtier de 71 × 88 × 65 mm. Sa lèvre courte monte à 35 mm au-dessus du fond. Le boîtier est centré et relié à la section 3 raccourcie. L’axe de l’épaule descend de 1 240 à 1 185,5 mm.</p>
+<p>J2 revient à zéro avant que J1 bascule de 0 à 180°. Pendant ce retour, la section 3 reste plus haute que la section 2. La bascule conserve les distances à l’axe J1 et les positions le long de cet axe. Les jeux sont des bornes géométriques sur toute la course, y compris au passage de la lèvre.</p>
+<p>Le contrôle porte sur les trois enveloppes rigides extrudées sur 148 mm, le logement d’épaule, l’encoche et le socle. Les contacts d’assemblage sont intentionnels. Le bras, la pince, la visserie, les câbles, les tolérances, la déformation et les fixations internes ne sont pas modélisés. Les angles ne définissent pas des butées réelles.</p>
 <p>Les deux coupes testent des cylindres centrés. La réserve au bord extérieur est √(309² − longueur²) − distance de l’axe au centre − diamètre/2. Les distances valent 263,5 et 255 mm. Le rouge signale un dépassement. Même une valeur positive ne valide ni le montage ni le couple. Consulter le <a href="https://github.com/RealManRobot/rm_joints_model/tree/main/joints/downloads/models/WHJ30">plan coté et le fichier STEP du WHJ30</a> et la <a href="https://develop.realman-robotics.com/en/joints/parameter/WHJ60/">fiche WHJ60</a>.</p>
-<p>Le socle proposé mesure 650 × 240 × 113 mm. Les dimensions des composants sont des réservations de la V0. Le calcul du volume utile suppose 8 mm en haut et en bas. La zone de puissance doit intégrer protections, conversion, interface CAN FD et gestion du freinage. Le matériel définitif et sa ventilation restent à vérifier.</p>
+<p>Le socle proposé mesure 650 × 240 × 113 mm. Les dimensions des composants sont des réservations de la V0. La hauteur utile suppose un plancher et un couvercle de 8 mm, y compris sous le fond encastré. Il faut une profondeur de socle supérieure à 148 mm pour entourer le corps. La fixation et le renfort de cette zone restent à concevoir. La zone de puissance doit intégrer protections, conversion, interface CAN FD et gestion du freinage. Le matériel définitif et sa ventilation restent à vérifier.</p>
 </details>
 </footer>
 </main>
@@ -90,13 +91,16 @@ a{color:inherit;text-underline-offset:2px}
 const $=s=>document.querySelector(s), svg=$('svg');
 const rad=a=>a*Math.PI/180, cos=a=>Math.cos(rad(a)), sin=a=>Math.sin(rad(a));
 const fmt=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:1});
-// Linen V3 profiles in X,Z (mm), 19 mm edge fillet. The fixed arc ends at x=-56.
+// X,Z profiles in mm. The U-slot is open along Y so the shoulder can swing in.
 const contours=[
-[[-56.03,104.88],[-56.28,101.87],[-56.99,98.93],[-58.91,94.83],[-60.71,92.4],[-64.07,89.37],[-66.67,87.83],[-69.48,86.72],[-73.94,85.92],[-76.96,85.99],[-79.93,86.53],[-92.79,90.26],[-108.08,95.52],[-123.07,101.57],[-132.58,105.89],[-142.23,110.68],[-156.38,118.5],[-170.1,127.04],[-183.63,136.48],[-196.37,146.43],[-204.33,153.2],[-212.29,160.47],[-223.97,172.12],[-234.79,184.12],[-244.77,196.41],[-254.3,209.47],[-260.45,218.72],[-268.79,232.57],[-276.39,246.84],[-283.1,261.18],[-287.37,271.43],[-292.92,286.61],[-297.66,302.07],[-301.52,317.42],[-304.64,333.28],[-306.3,344.27],[-308.01,360.34],[-308.87,376.15],[-308.99,387.26],[-308.45,403.42],[-307.1,419.19],[-305.67,430.21],[-302.96,445.81],[-300.57,456.66],[-296.51,471.96],[-291.56,487.35],[-287.69,497.76],[-281.54,512.35],[-276.78,522.39],[-269.37,536.39],[-261.09,550.27],[-254.98,559.54],[-245.7,572.38],[-238.81,581.09],[-228.45,593.06],[-220.83,601.14],[-209.46,612.17],[-201.16,619.55],[-188.89,629.55],[-179.97,636.18],[-166.87,645.07],[-153.04,653.44],[-143.29,658.76],[-129.08,665.75],[-114.22,672.11],[-103.83,676.03],[-88.47,681.06],[-73.19,685.21],[-57.39,688.62],[-46.44,690.49],[-30.73,692.47],[-23.78,693.07],[-20.83,693.06],[-17.92,692.59],[-15.12,691.68],[-12.5,690.34],[-10.11,688.62],[-8.01,686.54],[-6.27,684.17],[-4.91,681.56],[-3.67,677.32],[-3.4,674.39],[-2.66,621.12],[-2.85,618.18],[-3.49,615.3],[-5.27,611.25],[-6.95,608.83],[-8.99,606.7],[-11.33,604.91],[-15.3,602.96],[-18.14,602.19],[-30.32,600.55],[-38.24,599.1],[-53.89,595.18],[-69.39,589.87],[-80.41,585.17],[-87.89,581.5],[-98.43,575.66],[-105.38,571.32],[-118.77,561.79],[-131.42,551.15],[-143.38,539.33],[-151.53,530.06],[-156.87,523.36],[-164.14,513.27],[-168.74,506.19],[-177.22,491.32],[-182.71,480.0],[-186.07,472.16],[-191.96,455.92],[-195.49,443.73],[-197.51,435.37],[-200.62,418.27],[-202.09,405.6],[-202.69,396.99],[-203.0,383.88],[-202.29,366.81],[-200.91,353.78],[-198.01,336.99],[-194.97,324.28],[-189.94,308.08],[-185.29,295.95],[-178.23,280.65],[-174.16,273.0],[-167.76,262.25],[-158.08,248.24],[-152.92,241.63],[-144.85,232.27],[-138.98,226.1],[-130.09,217.65],[-117.21,207.01],[-103.73,197.61],[-96.74,193.35],[-86.15,187.61],[-78.63,184.02],[-65.37,178.31],[-62.88,176.57],[-59.76,173.27],[-58.15,170.7],[-56.97,167.9],[-56.07,163.45]],
+[[-52.73,174.13],[-50.69,172.77],[-49.48,171.61],[-47.56,168.9],[-46.44,166.02],[-46.03,163.03],[-46.0,105.0],[46.0,105.0],[46.0,136.0],[46.2,137.24],[46.59,138.09],[47.91,139.41],[49.69,139.99],[62.76,140.0],[65.64,139.69],[67.97,139.0],[69.44,138.26],[72.28,136.06],[73.97,133.91],[75.16,131.45],[75.93,128.15],[75.95,94.89],[75.26,91.57],[73.91,88.78],[71.93,86.39],[69.45,84.54],[66.75,83.36],[63.07,82.51],[50.37,80.14],[37.39,78.27],[24.36,76.97],[11.29,76.21],[2.57,76.01],[-6.35,76.06],[-15.09,76.37],[-27.98,77.27],[-36.64,78.19],[-45.5,79.37],[-58.1,81.52],[-66.66,83.28],[-75.27,85.31],[-83.9,87.61],[-92.27,90.1],[-100.57,92.83],[-108.78,95.78],[-116.94,98.98],[-128.66,104.06],[-136.56,107.82],[-144.5,111.87],[-152.16,116.06],[-159.8,120.53],[-167.22,125.15],[-181.63,135.01],[-188.63,140.26],[-198.69,148.36],[-205.3,154.06],[-211.66,159.88],[-218.07,166.08],[-224.25,172.41],[-230.17,178.83],[-235.91,185.42],[-241.46,192.19],[-249.23,202.33],[-254.3,209.46],[-259.16,216.72],[-263.9,224.27],[-268.34,231.79],[-272.56,239.44],[-276.63,247.3],[-280.4,255.17],[-283.97,263.16],[-288.76,275.02],[-291.76,283.23],[-294.52,291.52],[-297.04,299.88],[-299.33,308.3],[-301.4,316.91],[-303.21,325.46],[-304.8,334.23],[-306.12,342.87],[-307.19,351.55],[-308.3,364.28],[-308.77,373.01],[-308.98,381.76],[-308.95,390.66],[-308.66,399.4],[-308.13,408.11],[-307.37,416.63],[-306.36,425.3],[-304.37,438.24],[-301.85,451.09],[-298.73,464.01],[-295.07,476.75],[-292.42,484.86],[-289.52,492.96],[-284.69,505.13],[-279.35,517.09],[-273.49,528.82],[-267.06,540.42],[-260.13,551.76],[-252.84,562.63],[-242.6,576.37],[-234.27,586.48],[-225.41,596.35],[-216.12,605.85],[-206.58,614.8],[-193.52,625.9],[-183.14,633.88],[-172.27,641.52],[-161.11,648.68],[-146.23,657.21],[-134.58,663.15],[-122.67,668.6],[-110.36,673.62],[-97.86,678.1],[-85.36,681.97],[-68.77,686.25],[-55.76,688.92],[-42.68,691.04],[-25.63,692.93],[-17.45,693.5],[-15.28,693.47],[-13.31,693.12],[-10.51,692.06],[-8.81,691.02],[-7.29,689.71],[-5.99,688.19],[-4.95,686.49],[-3.89,683.69],[-3.55,681.72],[-2.58,615.75],[-2.73,613.53],[-3.15,611.66],[-4.51,608.63],[-5.62,607.07],[-7.75,605.05],[-9.59,603.88],[-11.46,603.08],[-13.73,602.54],[-25.94,601.22],[-33.76,599.97],[-41.53,598.39],[-49.24,596.49],[-56.99,594.23],[-64.62,591.66],[-75.53,587.35],[-83.02,583.94],[-93.49,578.5],[-100.45,574.44],[-107.34,570.03],[-113.96,565.41],[-123.47,558.03],[-129.66,552.74],[-135.7,547.13],[-141.48,541.33],[-147.13,535.21],[-152.46,528.93],[-159.89,519.31],[-164.69,512.45],[-169.25,505.37],[-173.49,498.19],[-179.25,487.31],[-182.91,479.55],[-187.66,468.11],[-190.57,460.09],[-194.3,448.13],[-196.44,439.96],[-198.31,431.59],[-199.87,423.17],[-201.57,410.78],[-202.36,402.26],[-202.84,393.66],[-203.0,385.18],[-202.85,376.69],[-202.07,364.09],[-201.15,355.67],[-199.92,347.17],[-198.39,338.84],[-195.6,326.68],[-193.31,318.47],[-190.72,310.32],[-187.86,302.4],[-183.14,290.95],[-179.59,283.36],[-175.73,275.87],[-171.64,268.6],[-167.22,261.41],[-162.62,254.51],[-157.76,247.81],[-152.66,241.31],[-144.68,232.07],[-139.02,226.15],[-133.07,220.37],[-126.99,214.93],[-117.63,207.33],[-111.11,202.56],[-104.3,197.98],[-97.44,193.76],[-86.98,188.03],[-79.79,184.54],[-72.34,181.32],[-64.9,178.45],[-55.38,175.28]],
 [[3.57,676.21],[4.07,680.57],[4.96,683.37],[6.27,686.0],[8.95,689.48],[12.36,692.26],[14.94,693.64],[17.71,694.6],[31.89,696.71],[38.93,698.05],[46.08,699.69],[56.28,702.55],[70.02,707.38],[79.82,711.56],[86.33,714.7],[92.9,718.17],[102.14,723.61],[108.39,727.68],[117.16,733.97],[123.05,738.62],[131.27,745.72],[136.76,750.9],[144.48,758.87],[151.7,767.14],[156.45,773.09],[162.96,782.01],[167.12,788.25],[174.89,801.32],[180.01,811.24],[183.2,818.1],[186.22,825.23],[190.18,835.75],[192.6,843.13],[195.68,853.99],[199.02,869.06],[200.83,880.24],[202.13,891.25],[202.87,894.11],[204.04,896.83],[205.61,899.33],[207.56,901.56],[209.83,903.45],[213.71,905.59],[216.53,906.48],[219.45,906.93],[290.55,906.63],[294.93,905.73],[298.99,903.84],[302.49,901.05],[304.41,898.77],[305.96,896.21],[307.09,893.44],[307.76,890.53],[307.91,886.06],[306.85,875.6],[305.32,864.43],[303.38,853.33],[301.08,842.47],[296.77,825.94],[290.68,807.18],[283.47,789.0],[275.04,771.17],[266.84,756.19],[257.92,741.82],[246.64,725.85],[235.97,712.51],[222.88,697.98],[210.84,686.11],[198.17,674.92],[184.77,664.33],[175.61,657.75],[166.22,651.52],[156.61,645.63],[146.94,640.17],[136.93,634.99],[126.73,630.18],[116.37,625.75],[105.85,621.7],[95.19,618.03],[84.4,614.75],[73.5,611.87],[62.51,609.39],[51.43,607.31],[40.28,605.64],[26.27,604.12],[21.18,603.94],[18.24,604.41],[15.4,605.32],[12.74,606.67],[10.32,608.42],[8.21,610.53],[6.45,612.94],[5.1,615.59],[4.17,618.43],[3.64,622.86]],
-[[20.6,1128.87],[16.31,1129.83],[13.62,1131.0],[11.15,1132.58],[7.96,1135.61],[6.27,1138.0],[4.96,1140.63],[4.07,1143.43],[3.57,1147.79],[3.64,1201.14],[4.17,1205.57],[5.1,1208.41],[6.45,1211.06],[9.23,1214.57],[12.74,1217.33],[15.4,1218.68],[18.24,1219.59],[22.67,1220.11],[31.71,1219.37],[45.69,1217.6],[56.98,1215.7],[70.59,1212.83],[81.52,1210.05],[92.34,1206.88],[103.03,1203.32],[121.57,1196.08],[131.85,1191.46],[141.96,1186.46],[151.72,1181.19],[161.44,1175.47],[170.94,1169.41],[180.22,1163.0],[193.81,1152.66],[208.65,1139.92],[220.92,1128.04],[232.41,1115.63],[244.82,1100.53],[254.87,1086.71],[265.41,1070.24],[273.74,1055.33],[282.33,1037.58],[289.77,1019.31],[295.98,1000.76],[301.04,981.7],[303.38,970.67],[305.32,959.57],[306.85,948.4],[307.91,937.94],[307.76,933.47],[307.09,930.56],[305.96,927.79],[304.41,925.23],[302.49,922.95],[298.99,920.16],[294.93,918.27],[290.55,917.37],[219.45,917.07],[216.53,917.52],[213.71,918.41],[209.83,920.55],[207.56,922.44],[205.61,924.67],[204.04,927.17],[202.87,929.89],[202.13,932.75],[200.83,943.76],[199.02,954.94],[195.68,970.01],[192.6,980.87],[190.18,988.25],[186.22,998.77],[183.2,1005.9],[180.01,1012.76],[174.89,1022.68],[167.12,1035.75],[162.96,1041.99],[156.45,1050.91],[151.7,1056.86],[144.48,1065.13],[139.26,1070.61],[131.4,1078.17],[125.74,1083.14],[117.3,1089.92],[111.26,1094.34],[102.29,1100.3],[95.91,1104.14],[86.49,1109.22],[79.82,1112.44],[70.02,1116.62],[63.11,1119.2],[53.01,1122.43],[45.91,1124.35],[35.59,1126.62]],
+[[35.73,1102.1],[28.87,1102.87],[26.94,1103.51],[24.3,1105.01],[22.77,1106.33],[21.45,1107.88],[19.98,1110.54],[19.36,1112.47],[19.04,1114.47],[19.04,1129.6],[19.66,1132.66],[20.48,1134.58],[21.59,1136.34],[23.74,1138.6],[25.45,1139.79],[27.33,1140.69],[29.33,1141.28],[32.44,1141.55],[57.07,1140.58],[70.69,1139.77],[92.44,1138.0],[103.19,1136.87],[121.39,1134.51],[131.7,1132.88],[142.12,1130.97],[151.9,1128.92],[161.64,1126.58],[171.16,1123.98],[180.51,1121.06],[194.22,1116.04],[208.18,1109.83],[221.36,1102.67],[232.88,1095.08],[244.32,1086.02],[255.29,1075.43],[264.99,1063.99],[273.39,1051.94],[282.58,1035.48],[289.95,1018.55],[295.84,1001.17],[300.96,982.02],[303.33,970.9],[305.35,959.33],[306.87,948.17],[307.88,937.94],[307.7,933.48],[307.33,931.58],[306.35,928.74],[304.93,926.1],[303.76,924.46],[302.13,922.7],[298.5,919.98],[294.42,918.21],[290.12,917.4],[219.45,917.11],[216.54,917.56],[214.13,918.31],[209.86,920.6],[207.59,922.47],[205.64,924.69],[204.07,927.19],[202.91,929.9],[202.16,932.76],[200.81,943.9],[199.05,954.76],[195.63,970.19],[192.64,980.74],[190.22,988.12],[186.27,998.65],[183.25,1005.79],[179.93,1012.87],[175.01,1022.08],[167.24,1034.22],[162.84,1040.12],[156.57,1047.56],[151.83,1052.56],[144.34,1059.57],[139.11,1063.89],[131.25,1069.7],[125.59,1073.39],[117.15,1078.31],[111.12,1081.42],[102.15,1085.52],[95.77,1088.09],[86.37,1091.42],[79.7,1093.48],[69.91,1096.1],[63.0,1097.69],[52.91,1099.65],[45.81,1100.79]],
 ];
-const lift=76, axis=648.5+lift;
+const lift=37, axis=648.5+lift;
+const housing=[[-35.5,1116],[35.5,1116],[35.5,1181],[-35.5,1181]];
+const shoulderZ=1148.5, housingDepth=88, notchHalf=46, notchFloor=105, lipTop=140;
+const inset=137-(76+lift), batteryHeight=113-16-inset;
 const models=[
  {name:'RealMan WHJ30',d:60,l:86.5,torque:30},
  {name:'RealMan WHJ60',d:70,l:91,torque:60},
@@ -125,7 +129,7 @@ function vertical(x,y1,y2,s){
  txt(x-7,y,s,'num','middle','',`transform="rotate(-90 ${x-7} ${y})"`);
 }
 function arc(fn,n=60){return Array.from({length:n+1},(_,i)=>fn(i/n))}
-function detail(m,i){
+function detail(m,i,visible){
  const y=44+283*i, x=468, mid=y+137, k=1.38;
  const p=(u,v)=>[x+k*u,mid-k*v];
  const outer=u=>Math.sqrt(309**2-u*u)-m.a;
@@ -134,6 +138,7 @@ function detail(m,i){
  const limit=Math.sqrt(Math.max(0,309**2-(m.a+m.d/2)**2));
  const result=gap<0?'Dépassement de '+fmt(-gap)+' mm':'Réserve de '+fmt(gap)+' mm';
  $('#result'+i).textContent=result;
+ if(!visible)return;
  txt(419,y+16,m.name,'strong','start',m.color);
  txt(419,y+36,'Ø '+fmt(m.d)+' × '+fmt(m.l)+' mm','num');
  txt(695,y+36,'Axe '+(i?'vertical¹':'horizontal'),'fine','end');
@@ -186,17 +191,56 @@ function clearances(){
  const hi=(points,i)=>Math.max(...points.map(p=>p[i]));
  const radius=([,z])=>Math.hypot(z-648.5,74);
  const moving=lower.concat(upper);
- const waist=lo(moving,0)-hi(fixed,0);
- const seam=lo(upper,1)-hi(lower,1);
- // Split the fixed arc at the leftmost vertex, shared by both halves.
- const split=fixed.findIndex(p=>p[0]===lo(fixed,0));
- const bottom=fixed.filter(([,z],i)=>z<=385||i===split);
- const top=fixed.filter(([,z],i)=>z>=385||i===split);
- const shoulder=Math.min(-44-hi(bottom,0),1133-648.5-Math.max(...top.map(radius)),70-44);
- const floor=axis-137-Math.max(Math.hypot(1198-648.5,44),...moving.map(radius));
- return {waist,seam,shoulder,floor};
+ // Each zone of the fixed arc can be separated by an axial plane or a swept radius.
+ const crown=fixed.filter(([,z])=>z>=385);
+ const waist=lo(moving,0)-hi(crown,0);
+ const seam=Math.min(lo(upper,1),lo(housing,1))-hi(lower,1);
+ const side=notchHalf-Math.max(...housing.map(([x])=>Math.abs(x)));
+ const bottom=axis-Math.hypot(hi(housing,1)-648.5,housingDepth/2);
+ const shoulder=Math.min(side,bottom-(notchFloor+lift),
+   lo(housing,1)-648.5-Math.max(...crown.map(radius)));
+ const movingBottom=axis-Math.max(...moving.map(radius));
+ const lip=movingBottom-(lipTop+lift);
+ const floor=Math.min(bottom,movingBottom)-137;
+ return {waist,seam,shoulder,lip,floor};
 }
 const gaps=clearances();
+function drawNotch(dims){
+ txt(418,25,'B  /  ENCOCHE CENTRALE','cap');
+ // End positions are shown at a common scale in the XZ cut through y=0.
+ [false,true].forEach((closed,i)=>{
+   const y=43+i*283, k=1.35;
+   const p=(u,v)=>[558-u*k,y+179-(v-100)*k];
+   txt(418,y+15,closed?'Replié · Épaule centrée':'Ouvert · Section 1 encastrée','strong');
+   const clip='section'+i;
+   add(`<clipPath id="${clip}"><rect x="416" y="${y+29}" width="281" height="196" rx="5"/></clipPath><g clip-path="url(#${clip})">`);
+   path([p(-115,100),p(115,100),p(115,60),p(-115,60)],'url(#hatch)','#82908b');
+   path(contours[0].map(q=>p(...q)),'#e8e2d4','#465552',1.25);
+   if(closed){
+     const folded=([u,z])=>p(u,1297-z);
+     path(contours[2].map(folded),'#c9e5e0','#436761',1.2);
+     path(housing.map(folded),'#91d5cb','#006e71',1.35);
+     const center=folded([0,shoulderZ]);
+     dot(...center,12,'#eff6ef','#006e71');dot(...center,4,'#006e71');
+   }
+   line(p(0,218),p(0,65),'#7a8a82',.8,'6 4');
+   line(p(-115,100),p(115,100),'#89502d',1,'5 4');
+   if(dims){
+     if(!closed){
+       const left=p(notchHalf,0)[0],right=p(-notchHalf,0)[0];
+       for(const u of [-notchHalf,notchHalf])line(p(u,195),p(u,107),'#7a8a82',.8,'3 3');
+       dim(left,right,y+53,'92 mm');
+       vertical(673,p(0,100)[1],p(0,76)[1],'24');
+     }else{
+       dim(p(35.5,0)[0],p(-35.5,0)[0],y+53,'71 mm');
+       for(const u of [-35.5,35.5])line(p(u,193),p(u,181),'#7a8a82',.8,'3 3');
+     }
+   }
+   add('</g>');
+   txt(418,y+246,closed?'10,5 mm de chaque côté':'24 mm dans le socle','strong','start','#006e71');
+   txt(418,y+264,closed?'11 mm sous le boîtier en position fermée.':'La rainure traverse les 148 mm du corps.','fine');
+ });
+}
 function drawBase(bx,by,wx,wy,dims){
  markup='<rect width="720" height="618" fill="#faf9f4"/>';
  const k=Math.min(592/(2*bx),.99),x=u=>360+k*u,y=v=>182+k*v;
@@ -240,14 +284,16 @@ function drawBase(bx,by,wx,wy,dims){
  rect(left+125,(floor+top)/2,250,floor-top,'#e0e3d8');
  rect(left+125,(floor+top)/2,235,97*.8,'#faf9f4');
  const cellBottom=floor-8*.8;
+ const ceiling=cellBottom-batteryHeight*.8;
+ rect(left+125,top+inset*.4,183,inset*.8,'#ccc1a9','#827d6a');
  rect(left+125,cellBottom-172*.4,220*.8,172*.8,'#efdbc1',orange);
- add(`<rect x="${left+37}" y="${cellBottom-172*.8}" width="176" height="60" fill="#f3b39c"/>`);
- line([left,top+6.4],[left+250,top+6.4],orange,1.3,'4 3');
- txt(left+125,465,'+75 mm','strong','middle',orange);
+ add(`<rect x="${left+37}" y="${cellBottom-172*.8}" width="176" height="${(172-batteryHeight)*.8}" fill="#f3b39c" fill-opacity=".72"/>`);
+ line([left,ceiling],[left+250,ceiling],orange,1.3,'4 3');
+ txt(left+125,465,'+'+(172-batteryHeight)+' mm','strong','middle',orange);
  txt(left+125,536,'Batterie de 172 mm','num','middle');
  txt(left+125,598,'Socle de 113 mm hors roues','fine','middle');
- txt(336,452,'Hauteur utile estimée · 97 mm','strong');
- txt(336,476,'Plancher et couvercle de 8 mm chacun.','fine');
+ txt(336,452,'Hauteur utile au centre · '+batteryHeight+' mm','strong');
+ txt(336,476,'Encastrement de 24 mm et deux parois de 8 mm.','fine');
  txt(336,498,'Choisir un bloc plus plat et vérifier les connecteurs.','fine');
  txt(336,537,'Appuis au sol · '+fmt(2*wx)+' × '+fmt(2*wy)+' mm','strong');
  txt(336,561,'Les pointillés relient les quatre contacts théoriques.','fine');
@@ -257,7 +303,7 @@ function drawBase(bx,by,wx,wy,dims){
 }
 
 function draw(){
- const dims=$('#dims').checked,show=$('#motors').checked,skin=$('#skin').checked;
+ const notch=$('#notch').checked,dims=$('#dims').checked,show=$('#motors').checked,skin=$('#skin').checked;
  const frontOffset=+$('#front').value, sideOffset=+$('#side').value;
  const bx=309+frontOffset, by=74+sideOffset;
  const signed=n=>(n>0?'+':'')+fmt(n)+' mm';
@@ -265,12 +311,12 @@ function draw(){
  $('#sideValue').textContent=signed(sideOffset);
  $('#footprint').textContent=fmt(2*bx)+' × '+fmt(2*by)+' mm';
  const wx=bx-55,wy=by-24;
- $('#spacing').textContent='Empattement de '+fmt(2*wx)+' mm et voie de '+fmt(2*wy)+' mm.';
+ $('#spacing').textContent=by<=74?'Socle trop étroit pour entourer la section 1.':'Empattement de '+fmt(2*wx)+' mm et voie de '+fmt(2*wy)+' mm.';
  const base=view==='base';
- for(const key of ['#settings','.fold','.layers label:nth-child(2)','.layers label:nth-child(3)'])$(key).hidden=base;
+ for(const key of ['#settings','.fold','.layers label:nth-child(1)','.layers label:nth-child(3)','.layers label:nth-child(4)'])$(key).hidden=base;
  $('#baseInfo').hidden=!base;
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
- svg.setAttribute('aria-label',base?'Implantation dans le socle et rectangle des appuis':'Étude du repli du S et coupes des deux moteurs');
+ svg.setAttribute('aria-label',base?'Implantation dans le socle et rectangle des appuis':notch?'Section fixe encastrée et logement de l’épaule en position ouverte et fermée':'Étude du repli du S et coupes des deux moteurs');
  if(base){drawBase(bx,by,wx,wy,dims);return}
  M.forEach((m,i)=>inputs.forEach(([key,,, ,unit])=>{
    m[key]=+$('#p'+i+key).value;$('#v'+i+key).textContent=fmt(m[key])+unit;
@@ -283,7 +329,7 @@ function draw(){
  const project=([x,y,z])=>[-x*cos(yaw)+y*sin(yaw),z*cos(pitch)+(x*sin(yaw)+y*cos(yaw))*sin(pitch)];
  const outlines=contours.map((points,i)=>[-74,74].map(y=>points.map(([x,z])=>project(pose([x,y,z],i)))));
  const all=outlines.flat(2).concat([0,24,137].flatMap(z=>[-bx,bx].flatMap(x=>[-by,by].map(y=>project([x,y,z])))));
- const low=Math.min(is3d?-52:0,...all.map(p=>p[1])),high=Math.max(1221+lift,...all.map(p=>p[1]));
+ const low=Math.min(is3d?-52:0,...all.map(p=>p[1])),high=Math.max(1181+lift,...all.map(p=>p[1]));
  const maxX=Math.max(...all.map(p=>p[0])),minX=Math.min(...all.map(p=>p[0]));
  const scale=Math.min(510/(high-low),332/(maxX-minX));
  const screen=([x,z])=>[199+(x-(minX+maxX)/2)*scale,581-(z-low)*scale];
@@ -295,7 +341,7 @@ function draw(){
  line([418,313],[697,313],'#d3d9cf');
  txt(20,25,'A  /  '+({face:'FACE',side:'PROFIL',iso:'VUE OBLIQUE',parts:'ÉCLATÉ'})[view],'cap');
  txt(374,25,'NANO   D60','cap','end');
- txt(419,25,'B  /  COUPES AXIALES','cap');
+ if(notch)drawNotch(dims);else txt(419,25,'B  /  COUPES AXIALES','cap');
  // Adjust the outer shell independently of the wheel contact points.
  const width=(bx*cos(yaw)+by*sin(yaw))*scale;
  const [cx,ground]=baseP(0,0,0);
@@ -310,13 +356,7 @@ function draw(){
    const a=face(24),b=face(137);
    path([a[0],a[1],b[1],b[0]],'#c5cbc1');path([a[0],a[3],b[3],b[0]],'#b2bdb5');path(b,'#e1e4dc');
  }
- // The saddle sits wholly on the fixed side and follows the lower circular rim.
- const saddle=y=>[baseP(-170,y,137),baseP(-70,y,137),...arc(t=>{
-    const x=-70-100*t;
-    return baseP(x,y,385+lift-Math.sqrt(309**2-x*x)+2);
- })];
- path(saddle(-59),'#8f9e96');
- if(is3d)path([saddle(-59)[0],saddle(59)[0],saddle(59).at(-1),saddle(-59).at(-1)],'#819087');
+ // The fixed arc now keys directly into the plinth.
  if(skin)outlines.forEach(([front,back],i)=>{
    const a=front.map(screen),b=back.map(screen);
    const fill=['#e8e2d4','#f4dac2','#c9e5e0'][i];
@@ -332,6 +372,12 @@ function draw(){
    path(a,fill,'#3f514d',1.25);
    add('</g>');
  });
+ if(skin&&(flat||side)){
+   const top=ground-137*scale, bottom=top+inset*scale;
+   add(`<rect x="${cx-125*scale}" y="${top}" width="${250*scale}" height="${inset*scale+1}" fill="#dedfd5" opacity=".72"/>`);
+   line([cx-124*scale,top],[cx+124*scale,top],'#65726b',1);
+   line([cx-54*scale,bottom],[cx+54*scale,bottom],'#9c7248',.8,'3 3');
+ }
  if(flat||side){
    if(dims){
      const half=(flat?309:74)*scale;
@@ -339,14 +385,14 @@ function draw(){
      if(flat){
        for(const s of [-1,1])line([cx+s*half,52],[cx+s*half,P(0,0,s===1?385:912)[1]],'#9aa79f',.7,'4 4');
      }
-     vertical(371,P(0,0,1164)[1],ground,'1 240 · épaule');
-     line(P(-23,0,1164),[376,P(0,0,1164)[1]],'#88988f',.8,'4 4');
+     vertical(371,P(0,0,shoulderZ)[1],ground,'1 185,5 · épaule');
+     line(P(0,0,shoulderZ),[376,P(0,0,shoulderZ)[1]],'#88988f',.8,'4 4');
      line([27,ground],[376,ground],'#87968b',.8);
      dim(cx-width,cx+width,600,fmt(2*(flat?bx:by)));
      for(const s of [-1,1])line([cx+s*width,ground-56*scale],[cx+s*width,603],'#87968b',.8,'3 3');
    }
    if(flat){
-     for(const [x,z,id] of [[-262,385,'01'],[183,733,'02'],[173,1095,'03']]){
+     for(const [x,z,id] of [[-262,385,'01'],[183,733,'02'],[172,1072,'03']]){
        const [u,v]=P(x,0,z);dot(u,v,11,'#fcfbf7','#87948a');txt(u,v+4,id,'num','middle');
      }
      txt(193,392,'01  ·  Fixe','num','middle');
@@ -359,7 +405,7 @@ function draw(){
  }
  if(dims&&M[0].angle===180&&view!=='parts'){
    txt(24,62,'JEUX MINIMAUX  /  REPLI','cap');
-   const labels=['Entre sections 1 et 2','Entre sections 2 et 3','Épaule et arc fixe','Au-dessus du socle'];
+   const labels=['Sections 1 et 2','Sections 2 et 3','Boîtier et encoche','Section 3 et lèvre','Au-dessus du socle'];
    Object.values(gaps).forEach((value,i)=>{
      txt(24,89+22*i,labels[i],'fine');
      txt(362,89+22*i,fmt(value)+' mm','num','end',value>0?'#006e71':'#ab3024');
@@ -367,12 +413,12 @@ function draw(){
  }
  if(skin){
    // Shoulder attachment, 71 x 88 x 65 mm, simplified rounded housing.
-   const box=y=>[[-44,1133],[27,1133],[27,1198],[-44,1198]].map(([x,z])=>P(x,y,z,2));
-   const a=box(-44),b=box(44);
+   const box=y=>housing.map(([x,z])=>P(x,y,z,2));
+   const a=box(-housingDepth/2),b=box(housingDepth/2);
    path(hull(a.concat(b)),'#94bfba','#516962',.8);
    path(a,'#c9e5e0','#516962',.9);
  }
- const shoulder=P(-23,0,1164,2);
+ const shoulder=P(0,0,shoulderZ,2);
  dot(...shoulder,5,'#fff','#1b3634');dot(...shoulder,2.4,'#1b3634');
  if(flat)txt(238,87,'Épaule','fine');
  M.forEach((m,i)=>{
@@ -390,9 +436,9 @@ function draw(){
    line([x,y],[x+dx,y+dy],m.color);
    txt(x+dx+(dx<0?-3:3),y+dy-2,'J'+(i+1),'strong',dx<0?'end':'start',m.color);
    if(view==='parts')line([x,y],P(...m.origin,i+1),m.color,1,'4 4');
-   detail(m,i);
+   detail(m,i,!notch);
  });
- txt(419,605,'¹ Vertical lorsque J1 est à 0°.','fine');
+ if(!notch)txt(419,605,'¹ Vertical lorsque J1 est à 0°.','fine');
  svg.innerHTML=markup;
  $('#status').textContent='Repli du S seul · Jeu minimal calculé de '+fmt(Math.min(...Object.values(gaps)))+' mm entre les enveloppes. Bras, câbles et fixations exclus.';
 }
@@ -422,6 +468,7 @@ $('#fold').onclick=()=>{
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{stop();view=b.dataset.view;draw()});
 document.querySelectorAll('select').forEach((el,i)=>el.onchange=()=>{
  stop();
+ $('#notch').checked=false;
  const opt=models[+el.value];
  if(opt.d){$('#p'+i+'d').value=opt.d;$('#p'+i+'l').value=opt.l??M[i].len}
  draw();
@@ -430,7 +477,7 @@ document.querySelectorAll('input').forEach(input=>input.oninput=()=>{
  stop();
  if(input.id==='p0angle'||input.id==='travel')setPose(input.value,0);
  if(input.id==='p1angle')setPose(0,input.value);
- if(/^p[01][dl]$/.test(input.id))$('#model'+input.id[1]).value=3;
+ if(/^p[01][dl]$/.test(input.id)){$('#model'+input.id[1]).value=3;$('#notch').checked=false}
  if(view==='face'||view==='side'){
    if(input.id==='front')view='face';
    if(input.id==='side')view='side';
