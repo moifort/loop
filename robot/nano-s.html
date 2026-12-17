@@ -2,7 +2,7 @@
 <html lang="fr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nano · Simulation du dépliement et du repli</title>
+<title>Nano · Base mobile XLeRobot et bras SO-101</title>
 <style>
 :root{color-scheme:light dark;--ink:var(--foreground,light-dark(#20302f,#e2e8e8));--line:var(--border,light-dark(#d5d9d5,#465453));--soft:var(--muted-foreground,light-dark(#536362,#bac5c3));--j1:light-dark(#b44417,#ffa06c);--j2:light-dark(#006f70,#67d3cd)}
 *{box-sizing:border-box}
@@ -95,7 +95,28 @@ a{color:inherit;text-underline-offset:2px}
 #sim footer strong{color:var(--ink)}
 #sim input[type=range]{display:block}
 #stage small{color:#536660}
+#mode{margin-bottom:14px;gap:6px;align-items:stretch}
+#planOverlay{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+#planOverlay text{font:600 12px ui-monospace,monospace;fill:#245851}
+#driveControls button[aria-pressed=true]{background:var(--active);border-color:var(--active)}
+#mode button{flex:1}
+#sim.drive #stage{display:block}
+#sim.drive #scene{height:clamp(245px,47vw,410px)}
+#sim.drive #readout,#sim.drive .armOnly,#sim:not(.drive) .driveOnly{display:none}
+#sim.drive #stamp{color:#46615b}
+#driveStatus{position:absolute;bottom:12px;right:14px;font:600 11px ui-monospace,monospace;color:#126557;pointer-events:none}
+#driveControls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0}
+#driveControls b{margin-right:5px;font-weight:600}
+#sim .specs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;border-block:1px solid var(--line);padding-block:12px;margin:12px 0}
+.specs b{display:block;font-weight:600;font-size:14px}
+.specs b:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--swatch);margin-right:7px}
+#driveNotes{font-size:13px;color:var(--soft)}
+#driveNotes strong{color:var(--ink)}
 @media(max-width:600px){
+ #sim .specs{grid-template-columns:1fr;gap:7px}
+ #sim .specs div{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap}
+ #driveControls b{width:100%}
+ #driveStatus{bottom:6px}
  #stage{grid-template-columns:1fr}
  #scene{height:345px}
  #readout{min-height:0;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -110,12 +131,18 @@ a{color:inherit;text-underline-offset:2px}
 }
 </style>
 <main>
-<section id="sim">
-<header>
+<section id="sim" class="drive">
+<nav id="mode" aria-label="Vue de Nano">
+<button data-base="whole">Nano entier</button><button data-base="closed">Socle fermé</button><button data-base="open" aria-pressed="true">Socle ouvert</button><button data-base="top">Dessus</button>
+</nav>
+<header class="driveOnly">
+<div><h1>Nano · Base mobile</h1><small>XLeRobot &nbsp; / &nbsp; 4 roues Mecanum &nbsp; / &nbsp; Socle de 650 × 200 mm</small></div>
+</header>
+<header class="armOnly">
 <div><h1>Nano · Bras et pince</h1><small>Simulation 3D &nbsp; / &nbsp; Épaule – coude 380 mm &nbsp; / &nbsp; Coude – poignet 340 mm</small></div>
 <nav aria-label="Angle de vue du cycle"><button data-cam="0">Face</button><button data-cam="32" aria-pressed="true">3/4</button><button data-cam="90">Profil</button><button id="toolView" aria-pressed="false">Pince</button><button id="focus" aria-pressed="false">Épaule</button><button id="plans">Plan initial ↗</button></nav>
 </header>
-<div class="variants" role="group" aria-label="Comparer les implantations au même instant">
+<div class="variants armOnly" role="group" aria-label="Comparer les implantations au même instant">
 <button id="so101" aria-pressed="true">SO-101 adapté</button>
 <button id="fork" aria-pressed="false">Bras centré</button>
 <button id="compact" aria-pressed="false">Bras latéral</button>
@@ -124,8 +151,10 @@ a{color:inherit;text-underline-offset:2px}
 <div id="stage">
 <div id="scene">
 <canvas id="model" aria-label="Nano en mouvement. Faire glisser pour tourner la vue."></canvas>
+<svg id="planOverlay" hidden aria-hidden="true"></svg>
 <div id="stamp">BRAS CENTRÉ</div>
 <div id="orbitHint">Glisser pour tourner</div>
+<output class="driveOnly" id="driveStatus"></output>
 </div>
 <div id="readout">
 <div class="phaseText"><div class="kicker" id="stepName"></div><h2 id="movement"></h2><p id="description"></p></div>
@@ -133,6 +162,28 @@ a{color:inherit;text-underline-offset:2px}
 <div id="clearance"><div class="kicker">HORS DU SOCLE</div><div id="occupancy"></div><p id="overhang"></p></div>
 </div>
 </div>
+<div class="driveOnly" id="driveNotes">
+<div id="driveControls" role="group" aria-label="Essai virtuel sur place">
+<b>Tester les roues</b>
+<button data-motion="stop" aria-pressed="true">Arrêt</button>
+<button data-motion="forward">Longueur</button>
+<button data-motion="side">Latéral</button>
+<button data-motion="pivot">Rotation</button>
+</div>
+<div class="specs">
+<div style="--swatch:#343b39"><b>4 moteurs Feetech</b><small>ST-3215-C018 · 12 V</small></div>
+<div style="--swatch:#27655c"><b>Batterie envisagée</b><small>220 × 140 × 75 mm</small></div>
+<div style="--swatch:#a97141"><b>Électronique</b><small>Calculateur et deux cartes</small></div>
+</div>
+<p><strong>La coque garde sa forme.</strong> Seuls les 24 mm inférieurs des roues dépassent sous le socle. Le plateau est découpé autour des roues. La vue ouverte retire la coque et le S.</p>
+<p><strong>Il reste 8 mm entre les moteurs opposés.</strong> Les moyeux, les paliers, le passage des câbles et la fixation du S restent à concevoir. La batterie de 172 mm du premier plan dépasse les 97 mm utiles au centre. Le bloc vert réserve une place pour une batterie plus plate.</p>
+<details><summary>Dimensions, essais et pièces à adapter</summary>
+<p>Le montage en X vient de <a href="https://github.com/Vector-Wangel/XLeRobot/blob/main/docs/en/source/hardware/getting_started/assemble_mecanum.md">XLeRobot</a>. Le <a href="https://github.com/Vector-Wangel/XLeRobot/blob/main/software/src/robots/xlerobot_mecanum/xlerobot.py">contrôleur de référence</a> utilise les identifiants 7 à 10. Les <a href="https://www.gobilda.com/96mm-mecanum-wheel-set-70a-durometer-bearing-supported-rollers/">roues goBILDA de Ø 96 × 38 mm</a> sont une option pour Nano. L’adaptateur du projet doit être redessiné pour cette fixation.</p>
+<p>Les axes des roues sont espacés de 500 × 134 mm. Avec une paroi de 8 mm, la marge latérale nominale est de 6 mm par côté au niveau des axes. Les <a href="https://www.feetechrc.com/Data/feetechrc/upload/file/20240507/6385067068652648096680943.pdf">moteurs Feetech</a> occupent chacun 45,23 × 36,5 × 24,73 mm, arbre orienté vers la roue. Le calculateur dispose de 76 × 94 mm, les deux cartes de 70 × 45 mm chacune. Les galets, les supports et les cartes sont schématiques. La distribution électrique reste à placer.</p>
+<p>Le sol défile sous le châssis. La simulation utilise le rayon et les entraxes de Nano avec des galets à 45°, sans patinage. Les roues tournent dans la simulation. Les galets ne tournent pas sur leur propre axe. L’axe longitudinal suit le grand côté du socle. Les vitesses sont illustratives. Les essais ne valident ni le couple, ni la tenue des fixations, ni l’autonomie, ni la stabilité au freinage avec le bras déployé.</p>
+</details>
+</div>
+<div class="armOnly">
 <div class="playbar">
 <button id="play">▶ Lire</button><button id="rewind" aria-label="Retour au début">↺</button><output id="simTime" for="seek"></output>
 <select class="push" id="speed" aria-label="Vitesse de lecture"><option value=".25">× 0,25</option><option value=".5">× 0,5</option><option value="1" selected>× 1</option><option value="2">× 2</option></select>
@@ -160,10 +211,11 @@ a{color:inherit;text-underline-offset:2px}
 <p>La simulation impose les angles. Elle ne mesure ni les couples, ni la stabilité au basculement, ni les déformations. Les passages des câbles, les butées et la motorisation du coude restent à vérifier.</p>
 </details>
 </footer>
+</div>
 </section>
 <div id="engineering" hidden>
 <header>
-<div><h1>Nano · Le bras et le S</h1><small>Étude d’implantation 06 &nbsp; / &nbsp; Cotes en mm</small></div>
+<div><h1>Nano · Le bras et le S</h1><small>Plan initial sans Mecanum &nbsp; / &nbsp; Cotes en mm</small></div>
 <nav aria-label="Projection"><button id="cycle">← Cycle 3D</button><button data-view="face">Face</button><button data-view="side">Profil</button><button data-view="iso">3/4</button><button data-view="parts">Éclaté</button><button data-view="base">Socle</button></nav>
 </header>
 <div class="sheet"><svg viewBox="0 0 720 618" role="img" aria-label="Projection du S, axes J1 et J2 et deux coupes longitudinales des moteurs"></svg></div>
@@ -206,7 +258,7 @@ a{color:inherit;text-underline-offset:2px}
 </div>
 </main>
 <script>
-const $=s=>document.querySelector(s), svg=$('svg');
+const $=s=>document.querySelector(s), svg=$('#engineering svg');
 const rad=a=>a*Math.PI/180, cos=a=>Math.cos(rad(a)), sin=a=>Math.sin(rad(a));
 const fmt=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:1});
 // Nominal radii in mm. Positive X projects to the left in the original views.
@@ -818,7 +870,10 @@ function setupCycle(variant='so101',previous=null){
  // Moving the tip past vertical brings the pivot to X = 0. Shift the
  // lower seam by the same angle and lift the assembly clear of the roof.
  const elevation=compact?12:0, c1=baseTop+saddleHeight+R+elevation, axis=c1+mid, c2=axis+mid;
- const bx=325,by=compact?100:130,wx=bx-55,wy=by-24,period=14000;
+ const bx=325,by=compact?100:130,wx=adapted?250:bx-55,wy=adapted?67:by-24,period=14000;
+ const wheelR=48,wheelWidth=38,shaftDepth=36.5;
+ let baseView=previous?.baseView??'open';
+ let motion='stop',travel=0,driveFrame=0;
  const saved=extension;
  makeRings(compact?-pinInset-jointGap:22);
  const raised=([x,z])=>[x,z+elevation];
@@ -956,18 +1011,22 @@ function setupCycle(variant='so101',previous=null){
  precision highp float;
  in vec3 world,n,base,local;
  uniform vec2 wheel;
+ uniform vec4 floorPose;
+ uniform bool cutFloor;
  out vec4 pixel;
  float shadow(vec2 p,vec2 size){vec2 q=p/size;return exp(-dot(q,q));}
  void main(){
    if(base.r<0.){
      vec2 q=world.xy;
-     vec2 f=max(fwidth(q),vec2(.01));
-     vec2 grid=abs(fract(q/100.+.5)-.5)*100./f;
+     vec2 tile=mat2(floorPose.z,floorPose.w,-floorPose.w,floorPose.z)*q+floorPose.xy;
+     vec2 f=max(fwidth(tile),vec2(.01));
+     vec2 grid=abs(fract(tile/100.+.5)-.5)*100./f;
      float g=(1.-smoothstep(.0,.85,min(grid.x,grid.y)))*.052*shadow(q,vec2(840.,620.));
      float ao=.21*shadow(q,vec2(wheel.x+60.,wheel.y+24.))+.11*shadow(q+vec2(wheel.x*.35,-wheel.y*.5),vec2(wheel.x+60.,wheel.y+58.));
      ao+=.35*shadow(abs(q)-wheel,vec2(46.,24.));
      pixel=vec4(vec3(.965,.957,.929)-g-ao*vec3(.94,.92,.84),1.);
    }else{
+     if(cutFloor && world.z<39. && all(lessThan(abs(abs(world.xy)-wheel),vec2(51.,22.))))discard;
      vec3 N=normalize(n);
      float sun=dot(N,normalize(vec3(.4,-.54,.84)));
      float fill=dot(N,normalize(vec3(-.84,.5,.5)));
@@ -1033,9 +1092,9 @@ function setupCycle(variant='so101',previous=null){
      cap(last.map(([v])=>[v[0],v[2]]),centerY+s*depth,s,col);
    }
  }
- function cylinder(from,to,radius,bevel,col){
+ function cylinder(from,to,radius,bevel,col,sides=48){
    const direction=unit(diff(to,from)),u=unit(cross(direction,Math.abs(direction[2])>.9?[1,0,0]:[0,0,1])),v=cross(direction,u);
-   const rays=Array.from({length:48},(_,i)=>shift(u.map(x=>x*cos(i*7.5)),v,sin(i*7.5)));
+   const rays=Array.from({length:sides},(_,i)=>shift(u.map(x=>x*cos(i*360/sides)),v,sin(i*360/sides)));
    const row=(s,a)=>rays.map(ray=>{
      const h=bevel*(1-sin(a)),r=radius-bevel*(1-cos(a));
      return [shift(shift(s<0?from:to,direction,-s*h),ray,r),shift(ray.map(x=>x*cos(a)),direction,s*sin(a))];
@@ -1079,10 +1138,100 @@ function setupCycle(variant='so101',previous=null){
    axle(p,lo+.5,lo+2,26,.6,brass);
    axle(p,lo,lo+1,22,.45,linen);
  }
+ // Wheel-local geometry. Opposite diagonals share the same roller handedness.
+ const bronze=[.73,.46,.25],steel=[.61,.64,.59],teal=[.15,.39,.35];
+ function mecanum(hand){
+   const disc=(y,r,b,c)=>axle([0,0],-y,y,r,b,c);
+   disc(3,32,1,graphite);
+   disc(6,23,1,bronze);
+   disc(7,12,1,graphite);
+   disc(8,7,.6,steel);
+   for(let i=0;i<8;i++){
+     const a=i*45,x=16*cos(a),z=16*sin(a);
+     cylinder([x,-6.6,z],[x,6.6,z],2,.35,rubber,10);
+   }
+   for(let i=0;i<10;i++){
+     const a=i*36,radial=[sin(a),0,cos(a)],tangent=[cos(a),0,-sin(a)];
+     const dir=unit([tangent[0],hand,tangent[2]]),side=cross(dir,radial);
+     const center=radial.map(x=>x*(wheelR-8));
+     for(const s of [-1,1]){
+       const end=shift(center,dir,18*s),root=shift(end,radial,-11);
+       const tab=[root[0],s*hand*(wheelWidth/2-3),root[2]];
+       cylinder([tab[0],0,tab[2]],tab,3,.6,bronze,12);
+       cylinder(tab,end,3,.6,bronze,12);
+       cylinder(shift(end,dir,-2*s),shift(end,dir,s),2.3,.3,steel,10);
+     }
+     // A barrel-shaped roller with a maximum rolling radius of 48 mm.
+     let last;
+     for(let j=0;j<=8;j++){
+       const t=(j-4)/4,h=17*t,r=8-2.5*t*t-(Math.abs(t)===1?1.5:0);
+       const row=Array.from({length:14},(_,k)=>{
+         const n=shift(radial.map(x=>x*cos(k*360/14)),side,sin(k*360/14));
+         return [shift(shift(center,dir,h),n,r),unit(shift(n,dir,.32*t))];
+       });
+       if(last)strip(last,row,rubber);
+       last=row;
+     }
+   }
+ }
+ // Rounded component envelopes. Dimensions and offsets are in millimetres.
+ function block(x,y,z,w,d,h,col,b=1.5){
+   const r=Math.min(b,w/2,d/2,h/2);
+   const p=[[1,1,0],[-1,1,90],[-1,-1,180],[1,-1,270]].flatMap(([sx,sz,a])=>
+     arc(t=>[x+sx*(w/2-r)+r*cos(a+t*90),z+h/2+sz*(h/2-r)+r*sin(a+t*90)],4));
+   shell(p,d/2,r*.7,col,y);
+ }
+ function driveTray(){
+   // The centre plate and two tongues leave four wheel wells open.
+   block(0,0,24,396,158,8,warm,3);
+   for(const sx of [-1,1]){
+     block(sx*250,0,24,104,86,8,warm,3);
+     for(const sy of [-1,1]){
+       const x=sx*wx,y=sy*(4+shaftDepth/2),mx=x-sx*(45.23/2-12.5);
+       block(mx,y,32,49,38,3.635,bronze,1);
+       block(mx,y,wheelR-24.73/2,45.23,shaftDepth,24.73,graphite,2);
+       block(mx,y,60.365,28,13,.4,rubber,.15);
+       axle([x,wheelR],sy*(4+shaftDepth),sy*(wy-wheelWidth/2),12,1,bronze);
+       axle([x,wheelR],sy*(wy-wheelWidth/2),sy*(wy-8),8,1,steel);
+     }
+   }
+   block(0,0,32,220,140,75,teal,7);
+   for(const x of [-73,73])block(x,0,107,11,132,1,[.105,.292,.27],.4);
+   for(const y of [-20,20])block(0,y,107,34,2,.8,steel,.3);
+   function board(x,y,w,d){
+     block(x,y,32,w,d,5,bronze,1);
+     block(x,y,37,w-2,d-2,2,[.43,.272,.155],.7);
+     block(x-6,y,39,24,23,5,graphite);
+     for(const s of [-1,1]){
+       block(x+w/2-10,y+s*d*.21,39,14,d*.31,11,steel);
+       for(const t of [-1,1]){
+         const u=x+t*(w/2-5),v=y+s*(d/2-5);
+         cylinder([u,v,39],[u,v,41],2,.3,steel,10);
+       }
+     }
+     for(let j=-2;j<=2;j++)block(x-w/2+9,y+j*6,39,6,3,7,graphite,.7);
+   }
+   board(154,0,76,94);
+   for(const y of [-31,31])board(-154,y,70,45);
+ }
+ const wheels=[];
+ let lidStart,lidEnd;
  group(()=>{
    for(const [x,y] of [[-4000,-4000],[4000,-4000],[4000,4000],[4000,4000],[-4000,4000],[-4000,-4000]])vertex([x,y,-.2],[0,0,1],[-1,0,0]);
-   for(const x of [-wx,wx])for(const y of [-wy,wy])axle([x,39],y-13.5,y+13.5,39,7,rubber);
+   if(adapted){
+     for(const sx of [1,-1])for(const sy of [1,-1]){
+       const first=vertices.length/9;
+       mecanum(sx*sy);
+       for(let i=first*9;i<vertices.length;i+=9){
+         vertices[i]+=sx*wx;vertices[i+1]+=sy*wy;vertices[i+2]+=wheelR;
+       }
+       wheels.push({sx,sy,first,count:vertices.length/9-first});
+     }
+     driveTray();
+   }else for(const x of [-wx,wx])for(const y of [-wy,wy])axle([x,39],y-13.5,y+13.5,39,7,rubber);
+   lidStart=vertices.length/9;
    shell(plinth(bx),by,21,warm);
+   lidEnd=vertices.length/9;
    // Keep the 88 mm seat under the fixed arc, clear of the centered shoulder.
    const offset=compact?-146:0;
    const saddle=arc(t=>{const x=offset+88*t-44;return [x,roof(x)]},24)
@@ -1131,6 +1280,26 @@ function setupCycle(variant='so101',previous=null){
  vertices.length=0;
  for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,36,i*12)}
  let yaw=previous?.yaw??32,pitch=previous?.pitch??13,focus=previous?.focus??false;
+ let baseYaw=24,basePitch=38;
+ const floorPose=uniform('floorPose'),cutFloor=uniform('cutFloor');
+ const plan=$('#planOverlay');
+ function dimensionPlan(width,height,k){
+   const x=width/2,y=height/2,dx=wx*k,dy=wy*k;
+   const top=y-100*k-17,right=x+325*k+13;
+   plan.setAttribute('viewBox',`0 0 ${width} ${height}`);
+   plan.innerHTML=`
+     <g fill="none" stroke="#32665e" stroke-width="1">
+       <rect x="${x-325*k}" y="${y-100*k}" width="${650*k}" height="${200*k}" rx="${21*k}" stroke-dasharray="4 4" opacity=".6"/>
+       <path d="M${x-dx} ${top}h${2*dx} M${x-dx} ${top-4}v10 M${x+dx} ${top-4}v10
+                M${right} ${y-dy}v${2*dy} M${right-6} ${y-dy}h10 M${right-6} ${y+dy}h10"/>
+     </g>
+     <g transform="translate(${x} ${top})" text-anchor="middle">
+       <rect x="-32" y="-10" width="64" height="20" rx="4" fill="#f6f4ed"/><text y="4">${2*wx} mm</text>
+     </g>
+     <g transform="translate(${right} ${y}) rotate(-90)" text-anchor="middle">
+       <rect x="-27" y="-9" width="54" height="18" rx="4" fill="#f6f4ed"/><text y="4">${2*wy} mm</text>
+     </g>`;
+ }
  if(!adapted&&focus==='tool')focus=false;
  function render(angle,state){
    const dpr=Math.max(1.5,Math.min(2.5,window.devicePixelRatio||1));
@@ -1138,15 +1307,29 @@ function setupCycle(variant='so101',previous=null){
    if(!w||!h)return;
    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
    gl.viewport(0,0,w,h);gl.clearColor(.965,.957,.929,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-   gl.uniform4f(eye,cos(yaw),sin(yaw),cos(pitch),sin(pitch));
+   const base=baseView!=='whole',a=base?baseYaw:yaw,b=base?basePitch:pitch;
+   gl.uniform4f(eye,cos(a),sin(a),cos(b),sin(b));
+   const dx=motion==='forward'?travel:0,dy=motion==='side'?travel:0;
+   const theta=motion==='pivot'?travel/(wx+wy):0;
+   gl.uniform4f(floorPose,dx,dy,Math.cos(theta),Math.sin(theta));
    const k=focus?Math.min(w/420,h/350):Math.min(w/(adapted?1440:compact?1280:1170),h/(1520+Math.max(0,pitch-17)*6));
    // Follow the shoulder in the same camera projection as the vertex shader.
    const [x,z]=focus==='tool'?at(state.wrist,state.tool,74):closed.shoulder;
    const y=-(z-axis)*sin(angle);
    const u=-x*cos(yaw)+y*sin(yaw);
    const v=(axis+(z-axis)*cos(angle))*cos(pitch)+(x*sin(yaw)+y*cos(yaw))*sin(pitch);
-   gl.uniform2f(target,focus?u:adapted?115*cos(yaw):0,focus?v:613);
-   gl.uniform2f(scale,2*k/w,2*k/h);
+   if(base){
+     const span=650*Math.abs(sin(a))+200*Math.abs(cos(a));
+     const fit=baseView==='top'?Math.min((w-58*dpr)/650,(h-126*dpr)/200):Math.min(w/740,h/(span*sin(b)+180*cos(b)+96));
+     if(baseView==='top'&&plan.dataset.size!==w+'x'+h){
+       dimensionPlan(w/dpr,h/dpr,fit/dpr);plan.dataset.size=w+'x'+h;
+     }
+     gl.uniform2f(target,0,(baseView==='closed'?84:54)*cos(b));
+     gl.uniform2f(scale,2*fit/w,2*fit/h);
+   }else{
+     gl.uniform2f(target,focus?u:adapted?115*cos(yaw):0,focus?v:613);
+     gl.uniform2f(scale,2*k/w,2*k/h);
+   }
    function drawGroup(i,rotation=0,origin=[0,0]){
      const spin=i>=5?state.roll:0,grip=i===6?state.jaw:0;
      gl.uniform2f(roll,cos(spin),sin(spin));gl.uniform2f(jaw,cos(grip),sin(grip));
@@ -1154,7 +1337,29 @@ function setupCycle(variant='so101',previous=null){
      gl.uniform2f(turn,cos(rotation),sin(rotation));gl.uniform3f(start,origin[0],0,origin[1]);
      gl.drawArrays(gl.TRIANGLES,...groups[i]);
    }
-   drawGroup(0);drawGroup(1);drawGroup(2,state.a,closed.shoulder);drawGroup(3,state.b,state.elbow);
+   if(adapted){
+     gl.uniform2f(roll,1,0);gl.uniform2f(jaw,1,0);gl.uniform2f(tilt,1,0);
+     for(const {sx,sy,first,count} of wheels){
+       // Physical rolling distances before the motor mounting sign correction.
+       const spin=-(dx-sx*sy*dy-sy*(wx+wy)*theta)/wheelR;
+       const c=Math.cos(spin),s=Math.sin(spin),x=sx*wx;
+       gl.uniform2f(turn,c,s);
+       gl.uniform3f(start,x*(1-c)+wheelR*s,0,wheelR*(1-c)-x*s);
+       gl.drawArrays(gl.TRIANGLES,first,count);
+     }
+     gl.uniform2f(turn,1,0);gl.uniform3f(start,0,0,0);
+     gl.drawArrays(gl.TRIANGLES,0,6);
+     const end=wheels.at(-1),tray=end.first+end.count;
+     gl.drawArrays(gl.TRIANGLES,tray,lidStart-tray);
+     if(!base||baseView==='closed'){
+       gl.uniform1i(cutFloor,1);
+       gl.drawArrays(gl.TRIANGLES,lidStart,lidEnd-lidStart);
+       gl.uniform1i(cutFloor,0);
+     }
+     if(base)return;
+     gl.drawArrays(gl.TRIANGLES,lidEnd,groups[0][1]-lidEnd);
+   }else drawGroup(0);
+   drawGroup(1);drawGroup(2,state.a,closed.shoulder);drawGroup(3,state.b,state.elbow);
    if(adapted)for(let i=4;i<=6;i++)drawGroup(i,state.tool,state.wrist);
  }
  const phases=[
@@ -1221,16 +1426,61 @@ function setupCycle(variant='so101',previous=null){
  document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>camera(+b.dataset.cam,+b.dataset.cam===32?13:0));
  $('#focus').onclick=()=>focus===true?camera(32,13):camera(54,27,true);
  $('#toolView').onclick=()=>focus==='tool'?camera(32,13):camera(18,9,'tool');
+ const armStamp=$('#stamp').textContent;
+ function drive(next){
+   cancelAnimationFrame(driveFrame);
+   motion=next;travel=0;
+   const speed=motion==='pivot'?rad(20)*(wx+wy):100;
+   $('#driveStatus').textContent=motion==='stop'?'À L’ARRÊT':motion==='pivot'?'20°/s':'0,10 m/s';
+   document.querySelectorAll('[data-motion]').forEach(button=>button.setAttribute('aria-pressed',String(motion===button.dataset.motion)));
+   let last=performance.now();
+   function move(now){
+     travel+=speed*Math.min(100,now-last)/1000;last=now;
+     render(0,closed);
+     driveFrame=requestAnimationFrame(move);
+   }
+   if(motion!=='stop')driveFrame=requestAnimationFrame(move);
+   present(time);
+ }
+ function selectView(view){
+   const base=view!=='whole';
+   if(base&&!adapted){switchModel('so101',view);return}
+   baseView=view;
+   plan.toggleAttribute('hidden',view!=='top');
+   if(base){
+     play(false);
+     baseYaw=view==='top'?0:24;
+     basePitch=view==='top'?90:view==='closed'?14:38;
+   }else if(motion!=='stop')drive('stop');
+   $('#sim').classList.toggle('drive',base);
+   $('#scene').classList.toggle('axisLine',!base&&!focus&&pitch===0&&(yaw===90||(!adapted&&yaw===0)));
+   $('#stamp').textContent=base?view==='top'?'ENTRAXES   /   VUE DE DESSUS':view==='closed'?'NANO   /   COQUE EN LIN':'XLeRobot   /   MECANUM':armStamp;
+   document.querySelectorAll('[data-base]').forEach(button=>button.setAttribute('aria-pressed',String(view===button.dataset.base)));
+   present(time);
+ }
+ document.querySelectorAll('[data-base]').forEach(button=>button.onclick=()=>selectView(button.dataset.base));
+ document.querySelectorAll('[data-motion]').forEach(button=>button.onclick=()=>drive(button.dataset.motion));
  let drag;
- canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]};
- canvas.onpointermove=e=>{if(drag)camera(drag[2]+(e.clientX-drag[0])*.55,Math.max(0,Math.min(42,drag[3]+(e.clientY-drag[1])*.28)),focus)};
+ canvas.onpointerdown=e=>{
+   canvas.setPointerCapture(e.pointerId);
+   drag=[e.clientX,e.clientY,...(baseView==='whole'?[yaw,pitch]:[baseYaw,basePitch])];
+ };
+ canvas.onpointermove=e=>{
+   if(!drag)return;
+   const a=drag[2]+(e.clientX-drag[0])*.55,b=drag[3]+(e.clientY-drag[1])*.28;
+   if(baseView==='whole')camera(a,Math.max(0,Math.min(42,b)),focus);
+   else{
+     if(baseView==='top')selectView('open');
+     baseYaw=a;basePitch=Math.max(0,Math.min(90,b));present(time);
+   }
+ };
  canvas.onlostpointercapture=()=>drag=null;
  $('#plans').onclick=()=>{play(false);$('#sim').hidden=true;$('#engineering').hidden=false;draw()};
  $('#cycle').onclick=()=>{stop();draw();$('#engineering').hidden=true;$('#sim').hidden=false;present(time)};
  const observer=new ResizeObserver(()=>present(time));observer.observe(canvas);
- function switchModel(next){
+ function switchModel(next,view='whole'){
    if(next===variant)return;
-   const state={time,yaw,pitch,playing,focus};
+   const state={time,yaw,pitch,playing:view==='whole'&&playing,focus,baseView:view};
    play(false);observer.disconnect();
    gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);
    setupCycle(next,state);
@@ -1241,6 +1491,8 @@ function setupCycle(variant='so101',previous=null){
  $('#original').onclick=()=>switchModel('original');
  time=previous?.time??7000;
  camera(yaw,pitch,focus);
+ selectView(baseView);
+ if(baseView!=='whole')drive('stop');
  play(previous?.playing??false);
 }
 // Derived from TheRobotStudio/SO-ARM100, Apache-2.0. See the notice below.
