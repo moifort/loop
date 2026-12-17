@@ -1038,7 +1038,7 @@ function setupCycle(variant='fork',previous=null){
  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
  vertices.length=0;
  for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,36,i*12)}
- let yaw=previous?.yaw??54,pitch=previous?.pitch??27,focus=previous?.focus??true;
+ let yaw=previous?.yaw??32,pitch=previous?.pitch??13,focus=previous?.focus??false;
  function render(angle,state){
    const dpr=Math.max(1.5,Math.min(2.5,window.devicePixelRatio||1));
    const w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);
