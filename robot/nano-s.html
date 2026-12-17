@@ -50,15 +50,16 @@ a{color:inherit;text-underline-offset:2px}
 </style>
 <main>
 <header>
-<div><h1>Nano · Le S motorisé</h1><small>Étude d’implantation 04 &nbsp; / &nbsp; Cotes en mm</small></div>
+<div><h1>Nano · Le S motorisé</h1><small>Étude d’implantation 05 &nbsp; / &nbsp; Cotes en mm</small></div>
 <nav aria-label="Projection"><button data-view="face">Face</button><button data-view="side">Profil</button><button data-view="iso">3/4</button><button data-view="parts">Éclaté</button><button data-view="base">Socle</button></nav>
 </header>
 <div class="sheet"><svg viewBox="0 0 720 618" role="img" aria-label="Projection du S, axes J1 et J2 et deux coupes longitudinales des moteurs"></svg></div>
-<div class="fold"><button id="fold">Replier</button><input id="travel" type="range" min="0" max="180" value="0" aria-label="Bascule de fermeture"><output id="progress" for="travel"></output></div>
+<div class="fold" id="arcControl"><label for="extend">Retour de la section 1</label><input id="extend" type="range" min="12" max="55" value="22"><output id="arcValue" for="extend"></output></div>
+<div class="fold" id="foldControl"><button id="fold">Replier</button><input id="travel" type="range" min="0" max="180" value="0" aria-label="Bascule de fermeture"><output id="progress" for="travel"></output></div>
 <div class="layers">
-<label><input id="notch" type="checkbox" checked>Détail de l’encoche</label>
+<label><input id="pivotInfo" type="checkbox" checked>Détail du pivot</label>
 <label><input id="dims" type="checkbox" checked>Cotes</label>
-<label><input id="motors" type="checkbox" checked>Moteurs</label>
+<label><input id="motors" type="checkbox">Moteurs</label>
 <label><input id="skin" type="checkbox" checked>Enveloppe</label>
 <button id="reset" style="margin-left:auto">Réinitialiser</button>
 </div>
@@ -79,11 +80,11 @@ a{color:inherit;text-underline-offset:2px}
 <strong id="status"></strong>
 <p>Les deux axes du S utilisent ici le gabarit du <a href="https://develop.realman-robotics.com/en/joints/parameter/WHJ30/">RealMan WHJ30</a> de 750 g avec frein à loquet, passage de 9 mm et commande CAN FD. Les deux modules demandent une alimentation 24 ou 48 V distincte du circuit 12 V. Prévoir la gestion de l’énergie de freinage préconisée par RealMan.</p>
 <details><summary>Géométrie du repli et limites de l’étude</summary>
-<p>La section 1 dépasse le milieu du socle de 76 mm et s’encastre dans son couvercle sur 24 mm. Une encoche centrale de 92 mm, ouverte sur toute la profondeur de 148 mm, reçoit le boîtier de 71 × 88 × 65 mm. Sa lèvre courte monte à 35 mm au-dessus du fond. Le boîtier est centré et relié à la section 3 raccourcie. L’axe de l’épaule descend de 1 240 à 1 185,5 mm.</p>
-<p>J2 revient à zéro avant que J1 bascule de 0 à 180°. Pendant ce retour, la section 3 reste plus haute que la section 2. La bascule conserve les distances à l’axe J1 et les positions le long de cet axe. Les jeux sont des bornes géométriques sur toute la course, y compris au passage de la lèvre.</p>
-<p>Le contrôle porte sur les trois enveloppes rigides extrudées sur 148 mm, le logement d’épaule, l’encoche et le socle. Les contacts d’assemblage sont intentionnels. Le bras, la pince, la visserie, les câbles, les tolérances, la déformation et les fixations internes ne sont pas modélisés. Les angles ne définissent pas des butées réelles.</p>
-<p>Les deux coupes testent des cylindres centrés. La réserve au bord extérieur est √(309² − longueur²) − distance de l’axe au centre − diamètre/2. Les distances valent 263,5 et 255 mm. Le rouge signale un dépassement. Même une valeur positive ne valide ni le montage ni le couple. Consulter le <a href="https://github.com/RealManRobot/rm_joints_model/tree/main/joints/downloads/models/WHJ30">plan coté et le fichier STEP du WHJ30</a> et la <a href="https://develop.realman-robotics.com/en/joints/parameter/WHJ60/">fiche WHJ60</a>.</p>
-<p>Le socle proposé mesure 650 × 240 × 113 mm. Les dimensions des composants sont des réservations de la V0. La hauteur utile suppose un plancher et un couvercle de 8 mm, y compris sous le fond encastré. Il faut une profondeur de socle supérieure à 148 mm pour entourer le corps. La fixation et le renfort de cette zone restent à concevoir. La zone de puissance doit intégrer protections, conversion, interface CAN FD et gestion du freinage. Le matériel définitif et sa ventilation restent à vérifier.</p>
+<p>Les trois arcs ont le même rayon extérieur de 309 mm et le même rayon intérieur de 213 mm, soit 96 mm d’épaisseur radiale sur 148 mm de profondeur. Le réglage transfère de la longueur d’arc de la section 3 à la section 1. Les deux extrémités gardent un jeu angulaire de 4°. Une selle fixe épouse le bas de l’anneau au-dessus du socle.</p>
+<p>L’axe proposé traverse la section 3 dans sa profondeur. Son centre est à 10° de l’extrémité. Le disque de 64 mm représente le volume réservé au pivot. La vue de profil teste le cas où un troisième WHJ30 et le bras de 59 mm du rendu en lin seraient juxtaposés sur cet axe. Seules les largeurs nominales sont additionnées. Les 16 mm de part et d’autre incluent structure, jeu et habillage. L’arbre, les roulements et l’entraînement de l’épaule restent à dimensionner. Les deux moteurs J1 et J2 servent à déplacer le S.</p>
+<p>J2 revient à zéro avant que J1 bascule de 0 à 180°. Pendant ce retour, la section 3 reste au-dessus de la section 2. La bascule conserve les distances à l’axe J1 et les positions le long de cet axe. Les jeux affichés sont des bornes géométriques sur toute la course pour les enveloppes rigides. Le pivot est contenu dans la section 3. Le bras, la pince, la visserie, les câbles, les tolérances, la déformation et les fixations internes ne sont pas modélisés.</p>
+<p>Les deux coupes testent des cylindres centrés. La réserve au bord extérieur est √(309² − longueur²) − distance de l’axe au centre − diamètre/2. Les distances valent 261 mm pour les deux axes. Le rouge signale un dépassement. Même une valeur positive ne valide ni le montage ni le couple. Consulter le <a href="https://github.com/RealManRobot/rm_joints_model/tree/main/joints/downloads/models/WHJ30">plan coté et le fichier STEP du WHJ30</a> et la <a href="https://develop.realman-robotics.com/en/joints/parameter/WHJ60/">fiche WHJ60</a>.</p>
+<p>Le socle proposé mesure 650 × 240 × 113 mm. Les dimensions des composants sont des réservations de la V0. La hauteur utile suppose un plancher et un couvercle de 8 mm. La fixation et le renfort de cette zone restent à concevoir. La zone de puissance doit intégrer protections, conversion, interface CAN FD et gestion du freinage. Le matériel définitif et sa ventilation restent à vérifier.</p>
 </details>
 </footer>
 </main>
@@ -91,16 +92,43 @@ a{color:inherit;text-underline-offset:2px}
 const $=s=>document.querySelector(s), svg=$('svg');
 const rad=a=>a*Math.PI/180, cos=a=>Math.cos(rad(a)), sin=a=>Math.sin(rad(a));
 const fmt=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:1});
-// X,Z profiles in mm. The U-slot is open along Y so the shoulder can swing in.
-const contours=[
-[[-52.73,174.13],[-50.69,172.77],[-49.48,171.61],[-47.56,168.9],[-46.44,166.02],[-46.03,163.03],[-46.0,105.0],[46.0,105.0],[46.0,136.0],[46.2,137.24],[46.59,138.09],[47.91,139.41],[49.69,139.99],[62.76,140.0],[65.64,139.69],[67.97,139.0],[69.44,138.26],[72.28,136.06],[73.97,133.91],[75.16,131.45],[75.93,128.15],[75.95,94.89],[75.26,91.57],[73.91,88.78],[71.93,86.39],[69.45,84.54],[66.75,83.36],[63.07,82.51],[50.37,80.14],[37.39,78.27],[24.36,76.97],[11.29,76.21],[2.57,76.01],[-6.35,76.06],[-15.09,76.37],[-27.98,77.27],[-36.64,78.19],[-45.5,79.37],[-58.1,81.52],[-66.66,83.28],[-75.27,85.31],[-83.9,87.61],[-92.27,90.1],[-100.57,92.83],[-108.78,95.78],[-116.94,98.98],[-128.66,104.06],[-136.56,107.82],[-144.5,111.87],[-152.16,116.06],[-159.8,120.53],[-167.22,125.15],[-181.63,135.01],[-188.63,140.26],[-198.69,148.36],[-205.3,154.06],[-211.66,159.88],[-218.07,166.08],[-224.25,172.41],[-230.17,178.83],[-235.91,185.42],[-241.46,192.19],[-249.23,202.33],[-254.3,209.46],[-259.16,216.72],[-263.9,224.27],[-268.34,231.79],[-272.56,239.44],[-276.63,247.3],[-280.4,255.17],[-283.97,263.16],[-288.76,275.02],[-291.76,283.23],[-294.52,291.52],[-297.04,299.88],[-299.33,308.3],[-301.4,316.91],[-303.21,325.46],[-304.8,334.23],[-306.12,342.87],[-307.19,351.55],[-308.3,364.28],[-308.77,373.01],[-308.98,381.76],[-308.95,390.66],[-308.66,399.4],[-308.13,408.11],[-307.37,416.63],[-306.36,425.3],[-304.37,438.24],[-301.85,451.09],[-298.73,464.01],[-295.07,476.75],[-292.42,484.86],[-289.52,492.96],[-284.69,505.13],[-279.35,517.09],[-273.49,528.82],[-267.06,540.42],[-260.13,551.76],[-252.84,562.63],[-242.6,576.37],[-234.27,586.48],[-225.41,596.35],[-216.12,605.85],[-206.58,614.8],[-193.52,625.9],[-183.14,633.88],[-172.27,641.52],[-161.11,648.68],[-146.23,657.21],[-134.58,663.15],[-122.67,668.6],[-110.36,673.62],[-97.86,678.1],[-85.36,681.97],[-68.77,686.25],[-55.76,688.92],[-42.68,691.04],[-25.63,692.93],[-17.45,693.5],[-15.28,693.47],[-13.31,693.12],[-10.51,692.06],[-8.81,691.02],[-7.29,689.71],[-5.99,688.19],[-4.95,686.49],[-3.89,683.69],[-3.55,681.72],[-2.58,615.75],[-2.73,613.53],[-3.15,611.66],[-4.51,608.63],[-5.62,607.07],[-7.75,605.05],[-9.59,603.88],[-11.46,603.08],[-13.73,602.54],[-25.94,601.22],[-33.76,599.97],[-41.53,598.39],[-49.24,596.49],[-56.99,594.23],[-64.62,591.66],[-75.53,587.35],[-83.02,583.94],[-93.49,578.5],[-100.45,574.44],[-107.34,570.03],[-113.96,565.41],[-123.47,558.03],[-129.66,552.74],[-135.7,547.13],[-141.48,541.33],[-147.13,535.21],[-152.46,528.93],[-159.89,519.31],[-164.69,512.45],[-169.25,505.37],[-173.49,498.19],[-179.25,487.31],[-182.91,479.55],[-187.66,468.11],[-190.57,460.09],[-194.3,448.13],[-196.44,439.96],[-198.31,431.59],[-199.87,423.17],[-201.57,410.78],[-202.36,402.26],[-202.84,393.66],[-203.0,385.18],[-202.85,376.69],[-202.07,364.09],[-201.15,355.67],[-199.92,347.17],[-198.39,338.84],[-195.6,326.68],[-193.31,318.47],[-190.72,310.32],[-187.86,302.4],[-183.14,290.95],[-179.59,283.36],[-175.73,275.87],[-171.64,268.6],[-167.22,261.41],[-162.62,254.51],[-157.76,247.81],[-152.66,241.31],[-144.68,232.07],[-139.02,226.15],[-133.07,220.37],[-126.99,214.93],[-117.63,207.33],[-111.11,202.56],[-104.3,197.98],[-97.44,193.76],[-86.98,188.03],[-79.79,184.54],[-72.34,181.32],[-64.9,178.45],[-55.38,175.28]],
-[[3.57,676.21],[4.07,680.57],[4.96,683.37],[6.27,686.0],[8.95,689.48],[12.36,692.26],[14.94,693.64],[17.71,694.6],[31.89,696.71],[38.93,698.05],[46.08,699.69],[56.28,702.55],[70.02,707.38],[79.82,711.56],[86.33,714.7],[92.9,718.17],[102.14,723.61],[108.39,727.68],[117.16,733.97],[123.05,738.62],[131.27,745.72],[136.76,750.9],[144.48,758.87],[151.7,767.14],[156.45,773.09],[162.96,782.01],[167.12,788.25],[174.89,801.32],[180.01,811.24],[183.2,818.1],[186.22,825.23],[190.18,835.75],[192.6,843.13],[195.68,853.99],[199.02,869.06],[200.83,880.24],[202.13,891.25],[202.87,894.11],[204.04,896.83],[205.61,899.33],[207.56,901.56],[209.83,903.45],[213.71,905.59],[216.53,906.48],[219.45,906.93],[290.55,906.63],[294.93,905.73],[298.99,903.84],[302.49,901.05],[304.41,898.77],[305.96,896.21],[307.09,893.44],[307.76,890.53],[307.91,886.06],[306.85,875.6],[305.32,864.43],[303.38,853.33],[301.08,842.47],[296.77,825.94],[290.68,807.18],[283.47,789.0],[275.04,771.17],[266.84,756.19],[257.92,741.82],[246.64,725.85],[235.97,712.51],[222.88,697.98],[210.84,686.11],[198.17,674.92],[184.77,664.33],[175.61,657.75],[166.22,651.52],[156.61,645.63],[146.94,640.17],[136.93,634.99],[126.73,630.18],[116.37,625.75],[105.85,621.7],[95.19,618.03],[84.4,614.75],[73.5,611.87],[62.51,609.39],[51.43,607.31],[40.28,605.64],[26.27,604.12],[21.18,603.94],[18.24,604.41],[15.4,605.32],[12.74,606.67],[10.32,608.42],[8.21,610.53],[6.45,612.94],[5.1,615.59],[4.17,618.43],[3.64,622.86]],
-[[35.73,1102.1],[28.87,1102.87],[26.94,1103.51],[24.3,1105.01],[22.77,1106.33],[21.45,1107.88],[19.98,1110.54],[19.36,1112.47],[19.04,1114.47],[19.04,1129.6],[19.66,1132.66],[20.48,1134.58],[21.59,1136.34],[23.74,1138.6],[25.45,1139.79],[27.33,1140.69],[29.33,1141.28],[32.44,1141.55],[57.07,1140.58],[70.69,1139.77],[92.44,1138.0],[103.19,1136.87],[121.39,1134.51],[131.7,1132.88],[142.12,1130.97],[151.9,1128.92],[161.64,1126.58],[171.16,1123.98],[180.51,1121.06],[194.22,1116.04],[208.18,1109.83],[221.36,1102.67],[232.88,1095.08],[244.32,1086.02],[255.29,1075.43],[264.99,1063.99],[273.39,1051.94],[282.58,1035.48],[289.95,1018.55],[295.84,1001.17],[300.96,982.02],[303.33,970.9],[305.35,959.33],[306.87,948.17],[307.88,937.94],[307.7,933.48],[307.33,931.58],[306.35,928.74],[304.93,926.1],[303.76,924.46],[302.13,922.7],[298.5,919.98],[294.42,918.21],[290.12,917.4],[219.45,917.11],[216.54,917.56],[214.13,918.31],[209.86,920.6],[207.59,922.47],[205.64,924.69],[204.07,927.19],[202.91,929.9],[202.16,932.76],[200.81,943.9],[199.05,954.76],[195.63,970.19],[192.64,980.74],[190.22,988.12],[186.27,998.65],[183.25,1005.79],[179.93,1012.87],[175.01,1022.08],[167.24,1034.22],[162.84,1040.12],[156.57,1047.56],[151.83,1052.56],[144.34,1059.57],[139.11,1063.89],[131.25,1069.7],[125.59,1073.39],[117.15,1078.31],[111.12,1081.42],[102.15,1085.52],[95.77,1088.09],[86.37,1091.42],[79.7,1093.48],[69.91,1096.1],[63.0,1097.69],[52.91,1099.65],[45.81,1100.79]],
-];
-const lift=37, axis=648.5+lift;
-const housing=[[-35.5,1116],[35.5,1116],[35.5,1181],[-35.5,1181]];
-const shoulderZ=1148.5, housingDepth=88, notchHalf=46, notchFloor=105, lipTop=140;
-const inset=137-(76+lift), batteryHeight=113-16-inset;
+// Nominal radii in mm. Positive X projects to the left in the original views.
+const R=309, r=213, mid=(R+r)/2, halfDepth=74;
+const baseTop=137, saddleHeight=4, c1=baseTop+saddleHeight+R;
+const axis=c1+mid, c2=axis+mid, batteryHeight=113-16;
+const seamAngle=1, jointGap=4, pinRadius=32, pinInset=10;
+let contours, shoulderZ, shoulderX, gaps, extension, endAngle;
+const polar=(z,radius,a)=>[radius*cos(a),z+radius*sin(a)];
+// Tangent circular fillets at the radial ends. Preserve the same annular
+// section in each arc, including when its angular length changes.
+function ring(z,start,end,fillet=18,offset=0){
+ const out=R-offset, inn=r+offset, f=fillet-offset;
+ const turn=radius=>Math.asin(f/radius)*180/Math.PI;
+ const a=turn(out-f), b=turn(inn+f);
+ const samples=[];
+ function sweep([x,h],radius,from,to){
+   const count=Math.ceil(Math.abs(to-from)/ (radius>100?1.5:6));
+   for(let i=0;i<=count;i++){
+     const angle=from+(to-from)*i/count;
+     samples.push([x+radius*cos(angle),h+radius*sin(angle)]);
+   }
+ }
+ sweep([0,z],out,start+a,end-a);
+ sweep(polar(z,out-f,end-a),f,end-a,end+90);
+ sweep(polar(z,inn+f,end-b),f,end+90,end+180-b);
+ sweep([0,z],inn,end-b,start+b);
+ sweep(polar(z,inn+f,start+b),f,start+180+b,start+270);
+ sweep(polar(z,out-f,start+a),f,start-90,start+a);
+ return samples;
+}
+function makeRings(value){
+ extension=value;
+ endAngle=90-extension-jointGap;
+ contours=[ring(c1,90+seamAngle,270+extension),
+           ring(c2,-90+seamAngle,-seamAngle),ring(c2,seamAngle,endAngle)];
+ [shoulderX,shoulderZ]=polar(c2,mid,endAngle-pinInset);
+ gaps=clearances();
+}
 const models=[
  {name:'RealMan WHJ30',d:60,l:86.5,torque:30},
  {name:'RealMan WHJ60',d:70,l:91,torque:60},
@@ -108,8 +136,8 @@ const models=[
  {name:'Sur mesure'}
 ];
 const M=[
- {name:'J1 · Bascule centrale',color:'#bc501e',tone:'#f9dfc9',a:263.5,inner:218,minor:203,origin:[0,0,648.5],len:115},
- {name:'J2 · Rotation haute',color:'#006e71',tone:'#bfe4de',a:255,inner:203,minor:218,origin:[255,0,912],len:120}
+ {name:'J1 · Bascule centrale',color:'#bc501e',tone:'#f9dfc9',a:mid,inner:r,minor:r,origin:[0,0,axis],len:115},
+ {name:'J2 · Rotation haute',color:'#006e71',tone:'#bfe4de',a:mid,inner:r,minor:r,origin:[mid,0,c2],len:120}
 ];
 const inputs=[['angle','Rotation',-180,180,'°'],['d','Diamètre',40,100,' mm'],['l','Longueur',30,150,' mm']];
 $('#settings').innerHTML=M.map((m,i)=>`<section class="motor" style="--t:var(--j${i+1})"><div class="row"><b>${m.name}</b><select aria-label="Modèle J${i+1}" id="model${i}">${models.map((m,j)=>`<option value="${j}">${m.name}${m.torque?' · '+m.torque+' N·m':''}</option>`).join('')}</select><output id="result${i}"></output></div><div class="controls">${inputs.map(([key,label,min,max,unit])=>`<label>${label}<output id="v${i}${key}"></output><input aria-label="${m.name} · ${label}" type="range" min="${!i&&key==='angle'?0:min}" max="${max}" step="${key==='l'?.5:1}" value="${key==='angle'?0:key==='d'?60:86.5}" id="p${i}${key}"></label>`).join('')}</div></section>`).join('');
@@ -158,14 +186,14 @@ function detail(m,i,visible){
 }
 function pose([x,y,z],part){
  if(part===2){
-   const b=M[1].angle, dx=x-255;
-   x=255+dx*cos(b)-y*sin(b);y=dx*sin(b)+y*cos(b);
+   const b=M[1].angle, dx=x-mid;
+   x=mid+dx*cos(b)-y*sin(b);y=dx*sin(b)+y*cos(b);
  }
  if(part>0){
-   const a=M[0].angle,dz=z-648.5;
-   z=648.5+dz*cos(a)+y*sin(a);y=y*cos(a)-dz*sin(a);
+   const a=M[0].angle,dz=z-axis;
+   z=axis+dz*cos(a)+y*sin(a);y=y*cos(a)-dz*sin(a);
  }
- return [x,y,z+lift+(view==='parts'?part*135:0)];
+ return [x,y,z+(view==='parts'?part*135:0)];
 }
 function hull(points){
      const pts=points.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
@@ -183,63 +211,85 @@ function hull(points){
      }
      return half(pts).concat(half(pts.reverse()));
 }
-// Bound the entire continuous sweep, not just the two end positions.
-// J2 rotates about local Z only at J1=0. J1 then rotates about X with J2=0.
+// Bound the sweep analytically. With J2 neutral, X is invariant. A plane
+// between the radial tips separates the moving arc from the lower return.
 function clearances(){
- const [fixed,lower,upper]=contours;
- const lo=(points,i)=>Math.min(...points.map(p=>p[i]));
- const hi=(points,i)=>Math.max(...points.map(p=>p[i]));
- const radius=([,z])=>Math.hypot(z-648.5,74);
- const moving=lower.concat(upper);
- // Each zone of the fixed arc can be separated by an axial plane or a swept radius.
- const crown=fixed.filter(([,z])=>z>=385);
- const waist=lo(moving,0)-hi(crown,0);
- const seam=Math.min(lo(upper,1),lo(housing,1))-hi(lower,1);
- const side=notchHalf-Math.max(...housing.map(([x])=>Math.abs(x)));
- const bottom=axis-Math.hypot(hi(housing,1)-648.5,housingDepth/2);
- const shoulder=Math.min(side,bottom-(notchFloor+lift),
-   lo(housing,1)-648.5-Math.max(...crown.map(radius)));
- const movingBottom=axis-Math.max(...moving.map(radius));
- const lip=movingBottom-(lipTop+lift);
- const floor=Math.min(bottom,movingBottom)-137;
- return {waist,seam,shoulder,lip,floor};
+ const edge=extension+jointGap, angle=extension+jointGap/2;
+ const waist=2*r*sin(seamAngle);
+ const seam=waist;
+ const minRadius=mid+r*cos(edge);
+ const fall=Math.hypot(minRadius,halfDepth)-minRadius;
+ const end=2*r*sin(jointGap/2)-fall*sin(angle);
+ const floor=axis-baseTop-Math.hypot(mid+R*cos(edge),halfDepth);
+ // Section 2 clears the low return vertically; 3 clears the fixed top in X.
+ const low=mid+r*cos(extension)-Math.hypot(mid,halfDepth);
+ const mounting=r*sin(edge)-44;
+ return {waist,seam,end,floor,other:Math.min(low,mounting,r*sin(edge))};
 }
-const gaps=clearances();
-function drawNotch(dims){
- txt(418,25,'B  /  ENCOCHE CENTRALE','cap');
- // End positions are shown at a common scale in the XZ cut through y=0.
- [false,true].forEach((closed,i)=>{
-   const y=43+i*283, k=1.35;
-   const p=(u,v)=>[558-u*k,y+179-(v-100)*k];
-   txt(418,y+15,closed?'Replié · Épaule centrée':'Ouvert · Section 1 encastrée','strong');
-   const clip='section'+i;
-   add(`<clipPath id="${clip}"><rect x="416" y="${y+29}" width="281" height="196" rx="5"/></clipPath><g clip-path="url(#${clip})">`);
-   path([p(-115,100),p(115,100),p(115,60),p(-115,60)],'url(#hatch)','#82908b');
-   path(contours[0].map(q=>p(...q)),'#e8e2d4','#465552',1.25);
-   if(closed){
-     const folded=([u,z])=>p(u,1297-z);
-     path(contours[2].map(folded),'#c9e5e0','#436761',1.2);
-     path(housing.map(folded),'#91d5cb','#006e71',1.35);
-     const center=folded([0,shoulderZ]);
-     dot(...center,12,'#eff6ef','#006e71');dot(...center,4,'#006e71');
-   }
-   line(p(0,218),p(0,65),'#7a8a82',.8,'6 4');
-   line(p(-115,100),p(115,100),'#89502d',1,'5 4');
-   if(dims){
-     if(!closed){
-       const left=p(notchHalf,0)[0],right=p(-notchHalf,0)[0];
-       for(const u of [-notchHalf,notchHalf])line(p(u,195),p(u,107),'#7a8a82',.8,'3 3');
-       dim(left,right,y+53,'92 mm');
-       vertical(673,p(0,100)[1],p(0,76)[1],'24');
-     }else{
-       dim(p(35.5,0)[0],p(-35.5,0)[0],y+53,'71 mm');
-       for(const u of [-35.5,35.5])line(p(u,193),p(u,181),'#7a8a82',.8,'3 3');
-     }
-   }
-   add('</g>');
-   txt(418,y+246,closed?'10,5 mm de chaque côté':'24 mm dans le socle','strong','start','#006e71');
-   txt(418,y+264,closed?'11 mm sous le boîtier en position fermée.':'La rainure traverse les 148 mm du corps.','fine');
- });
+function shaftSection(dims){
+ txt(418,25,'B  /  COUPE TRANSVERSALE','cap');
+ const k=1.49, x=u=>558+u*k;
+ const box=(u,w,h,fill,stroke)=>add(`<rect x="${x(u)}" y="${146-h*k/2}" width="${w*k}" height="${h*k}" rx="3" fill="${fill}" stroke="${stroke}"/>`);
+ box(-74,148,96,'url(#flax)','#705334');
+ box(-74,86.5,60,'#d7e9e3','#23746e');
+ box(12.5,59,54,'#f9d9be','#904117');
+ line([426,146],[688,146],'#6b756d',.8,'6 4');
+ txt(x(-30.75),137,'WHJ30','num','middle');
+ txt(x(42),137,'Bras','num','middle');
+ if(dims){
+   dim(x(-74),x(74),62,'148');
+   dim(x(-74),x(12.5),206,'86,5');
+   dim(x(12.5),x(71.5),206,'59');
+ }
+ txt(418,244,'Montage direct · 2,5 mm restants','strong','start','#9c4a26');
+ txt(418,267,'Sans roulement, fixation ni habillage.','fine');
+ txt(418,287,'Étudier un entraînement déporté.','fine');
+}
+function pivotDetail(dims){
+ const ink='#65513f', accent='#9c4a26';
+ if(view==='side')shaftSection(dims);
+ else {
+ txt(418,25,'B  /  AXE D’ÉPAULE','cap');
+ const detail=[558,131], k=1.36;
+ // Tangent reference at the centre of the transverse pivot.
+ function local([x,z]){
+   const a=endAngle-pinInset;
+   return [detail[0]+k*((x-shoulderX)*sin(a)-(z-shoulderZ)*cos(a)),
+           detail[1]-k*((x-shoulderX)*cos(a)+(z-shoulderZ)*sin(a))];
+ }
+ add('<clipPath id="end"><rect x="418" y="46" width="278" height="174" rx="8"/></clipPath><g clip-path="url(#end)">');
+ path(contours[2].map(local),'url(#flax)',ink,1.3);
+ path(ring(c2,1,endAngle,18,6).map(local),'none','#ac714e',1);
+ dot(...detail,k*pinRadius,'#eadecb',ink);
+ dot(...detail,k*24,'#cfb397','#9f6b48');
+ dot(...detail,k*9,'#a14b26','#7e371e');
+ if(dims){
+   line([424,131],[692,131],ink,.8,'6 4');
+   line([558,56],[558,212],ink,.8,'6 4');
+   vertical(658,131-48*k,131+48*k,'96');
+ }
+ add('</g>');
+ txt(418,244,'Pivot transversal · Ø 64 mm','strong','start',accent);
+ txt(418,267,'16 mm de chaque côté dans le sens radial.','fine');
+ txt(418,287,'Centre à '+fmt(shoulderZ)+' mm du sol.','fine');
+ }
+ txt(418,345,'C  /  ANNEAU REPLIÉ','cap');
+ const q=.333, at=([x,z])=>[510-x*q,475-(z-c1)*q];
+ for(const [i,points] of contours.entries()){
+   const project=([x,z])=>at([x,i?2*axis-z:z]);
+   path(points.map(project),'url(#flax)',ink,1);
+ }
+ const [x,y]=at([shoulderX,2*axis-shoulderZ]);
+ dot(x,y,pinRadius*q,'#d9bfa5',ink);dot(x,y,3.8,accent);
+ line([407,475+(c1-baseTop)*q],[613,475+(c1-baseTop)*q],ink,1.5);
+ const col=629;
+ txt(col,406,'ARC 01','cap');
+ txt(col,426,fmt(179+extension)+'°','strong');
+ txt(col,462,'ARC 03','cap');
+ txt(col,482,fmt(endAngle-1)+'°','strong');
+ txt(col,518,'JEU¹','cap');
+ txt(col,538,'≥ '+fmt(Math.floor(gaps.end*10)/10)+' mm','num');
+ txt(418,603,'¹ Entre les extrémités, pendant la bascule.','fine');
 }
 function drawBase(bx,by,wx,wy,dims){
  markup='<rect width="720" height="618" fill="#faf9f4"/>';
@@ -285,7 +335,7 @@ function drawBase(bx,by,wx,wy,dims){
  rect(left+125,(floor+top)/2,235,97*.8,'#faf9f4');
  const cellBottom=floor-8*.8;
  const ceiling=cellBottom-batteryHeight*.8;
- rect(left+125,top+inset*.4,183,inset*.8,'#ccc1a9','#827d6a');
+
  rect(left+125,cellBottom-172*.4,220*.8,172*.8,'#efdbc1',orange);
  add(`<rect x="${left+37}" y="${cellBottom-172*.8}" width="176" height="${(172-batteryHeight)*.8}" fill="#f3b39c" fill-opacity=".72"/>`);
  line([left,ceiling],[left+250,ceiling],orange,1.3,'4 3');
@@ -293,7 +343,7 @@ function drawBase(bx,by,wx,wy,dims){
  txt(left+125,536,'Batterie de 172 mm','num','middle');
  txt(left+125,598,'Socle de 113 mm hors roues','fine','middle');
  txt(336,452,'Hauteur utile au centre · '+batteryHeight+' mm','strong');
- txt(336,476,'Encastrement de 24 mm et deux parois de 8 mm.','fine');
+ txt(336,476,'Socle intact · Plancher et couvercle de 8 mm.','fine');
  txt(336,498,'Choisir un bloc plus plat et vérifier les connecteurs.','fine');
  txt(336,537,'Appuis au sol · '+fmt(2*wx)+' × '+fmt(2*wy)+' mm','strong');
  txt(336,561,'Les pointillés relient les quatre contacts théoriques.','fine');
@@ -303,7 +353,7 @@ function drawBase(bx,by,wx,wy,dims){
 }
 
 function draw(){
- const notch=$('#notch').checked,dims=$('#dims').checked,show=$('#motors').checked,skin=$('#skin').checked;
+ const pivotInfo=$('#pivotInfo').checked,dims=$('#dims').checked,show=$('#motors').checked,skin=$('#skin').checked;
  const frontOffset=+$('#front').value, sideOffset=+$('#side').value;
  const bx=309+frontOffset, by=74+sideOffset;
  const signed=n=>(n>0?'+':'')+fmt(n)+' mm';
@@ -311,12 +361,12 @@ function draw(){
  $('#sideValue').textContent=signed(sideOffset);
  $('#footprint').textContent=fmt(2*bx)+' × '+fmt(2*by)+' mm';
  const wx=bx-55,wy=by-24;
- $('#spacing').textContent=by<=74?'Socle trop étroit pour entourer la section 1.':'Empattement de '+fmt(2*wx)+' mm et voie de '+fmt(2*wy)+' mm.';
+ $('#spacing').textContent=by<=74?'Le S est aussi profond ou plus profond que le socle.':'Empattement de '+fmt(2*wx)+' mm et voie de '+fmt(2*wy)+' mm.';
  const base=view==='base';
- for(const key of ['#settings','.fold','.layers label:nth-child(1)','.layers label:nth-child(3)','.layers label:nth-child(4)'])$(key).hidden=base;
+ for(const key of ['#settings','#arcControl','#foldControl','.layers label:nth-child(1)','.layers label:nth-child(3)','.layers label:nth-child(4)'])$(key).hidden=base;
  $('#baseInfo').hidden=!base;
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
- svg.setAttribute('aria-label',base?'Implantation dans le socle et rectangle des appuis':notch?'Section fixe encastrée et logement de l’épaule en position ouverte et fermée':'Étude du repli du S et coupes des deux moteurs');
+ svg.setAttribute('aria-label',base?'Implantation dans le socle et rectangle des appuis':pivotInfo?'Couronne à épaisseur constante, pivot d’épaule et anneau replié':'Étude du repli du S et coupes des deux moteurs');
  if(base){drawBase(bx,by,wx,wy,dims);return}
  M.forEach((m,i)=>inputs.forEach(([key,,, ,unit])=>{
    m[key]=+$('#p'+i+key).value;$('#v'+i+key).textContent=fmt(m[key])+unit;
@@ -324,24 +374,30 @@ function draw(){
  $('#travel').value=M[0].angle;
  $('#progress').textContent='J1 '+M[0].angle+'° · J2 '+M[1].angle+'°';
  $('#fold').textContent=animation?'Pause':M[0].angle===180?'Déployer':'Replier';
+ if(extension!==+$('#extend').value)makeRings(+$('#extend').value);
+ $('#arcValue').textContent=extension+'° · '+fmt(mid*rad(extension))+' mm d’arc';
  const moving=M.some(m=>m.angle!==0),flat=!moving && view==='face',side=!moving && view==='side';
  const is3d=view==='iso'||view==='parts', yaw=is3d?34:view==='side'?90:0, pitch=is3d?16:0;
  const project=([x,y,z])=>[-x*cos(yaw)+y*sin(yaw),z*cos(pitch)+(x*sin(yaw)+y*cos(yaw))*sin(pitch)];
  const outlines=contours.map((points,i)=>[-74,74].map(y=>points.map(([x,z])=>project(pose([x,y,z],i)))));
  const all=outlines.flat(2).concat([0,24,137].flatMap(z=>[-bx,bx].flatMap(x=>[-by,by].map(y=>project([x,y,z])))));
- const low=Math.min(is3d?-52:0,...all.map(p=>p[1])),high=Math.max(1181+lift,...all.map(p=>p[1]));
+ const low=Math.min(is3d?-52:0,...all.map(p=>p[1])),high=Math.max(c2+R,...all.map(p=>p[1]));
  const maxX=Math.max(...all.map(p=>p[0])),minX=Math.min(...all.map(p=>p[0]));
  const scale=Math.min(510/(high-low),332/(maxX-minX));
  const screen=([x,z])=>[199+(x-(minX+maxX)/2)*scale,581-(z-low)*scale];
  const P=(x,y,z,i=0)=>screen(project(pose([x,y,z],i)));
  const baseP=(x,y,z)=>screen(project([x,y,z]));
- markup=`<defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#e4e6de" stroke-width=".8"/></pattern><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#eeeee5"/><path d="M0 6L6 0" stroke="#c6ccc1" stroke-width="1"/></pattern></defs>
+ markup=`<defs>
+ <linearGradient id="warm" x1="0" x2="1" y1="0" y2=".6">
+ <stop stop-color="#dfc9ac"/><stop offset=".44" stop-color="#f0e2ce"/><stop offset="1" stop-color="#d5ba99"/></linearGradient>
+ <pattern id="flax" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#eadac3"/><path d="M0 0H4M0 0V4" stroke="#cfb99c" stroke-width=".65"/></pattern>
+ <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#e4e6de" stroke-width=".8"/></pattern><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#eeeee5"/><path d="M0 6L6 0" stroke="#c6ccc1" stroke-width="1"/></pattern></defs>
  <rect width="720" height="618" fill="#faf9f4"/><rect width="395" height="618" fill="url(#grid)"/>`;
  line([395,0],[395,618],'#ced6cc');
  line([418,313],[697,313],'#d3d9cf');
  txt(20,25,'A  /  '+({face:'FACE',side:'PROFIL',iso:'VUE OBLIQUE',parts:'ÉCLATÉ'})[view],'cap');
  txt(374,25,'NANO   D60','cap','end');
- if(notch)drawNotch(dims);else txt(419,25,'B  /  COUPES AXIALES','cap');
+ if(pivotInfo)pivotDetail(dims);else txt(419,25,'B  /  COUPES AXIALES','cap');
  // Adjust the outer shell independently of the wheel contact points.
  const width=(bx*cos(yaw)+by*sin(yaw))*scale;
  const [cx,ground]=baseP(0,0,0);
@@ -350,16 +406,31 @@ function draw(){
      if(view==='side')add(`<rect x="${cx+(s*wy-13.5)*scale}" y="${ground-78*scale}" width="${27*scale}" height="${78*scale}" rx="${6*scale}" fill="#62716c"/>`);
      else dot(cx+s*wx*scale,ground-39*scale,39*scale,'#62716c');
    }
-   add(`<rect x="${cx-width}" y="${ground-137*scale}" width="${width*2}" height="${113*scale}" rx="${30*scale}" fill="#dedfd5" stroke="#65726b"/>`);
+   add(`<rect x="${cx-width}" y="${ground-137*scale}" width="${width*2}" height="${113*scale}" rx="${30*scale}" fill="url(#warm)" stroke="#776552"/>`);
  }else{
    const face=z=>[[-bx,-by],[bx,-by],[bx,by],[-bx,by]].map(v=>baseP(...v,z));
    const a=face(24),b=face(137);
    path([a[0],a[1],b[1],b[0]],'#c5cbc1');path([a[0],a[3],b[3],b[0]],'#b2bdb5');path(b,'#e1e4dc');
  }
- // The fixed arc now keys directly into the plinth.
+ // A narrow saddle follows the outer radius without entering the plinth.
+ const saddle=y=>[baseP(-44,y,baseTop),baseP(44,y,baseTop),...arc(t=>{
+    const x=44-88*t;
+    return baseP(x,y,c1-Math.sqrt(R*R-x*x));
+ })];
+ path(hull(saddle(-59).concat(saddle(59))),'#886249','#6b4c37',.7);
+
+ if(skin&&!show&&view!=='parts'){
+   for(const i of M.keys()){
+     const ends=[-9,9].map(u=>arc(t=>{
+       const v=31*cos(t*360),w=31*sin(t*360);
+       return i?P(mid+v,w,c2-u,1):P(-u,w,axis+v);
+     },28));
+     path(hull(ends.flat()),'#ac6039','#6e422b',.65);
+   }
+ }
  if(skin)outlines.forEach(([front,back],i)=>{
    const a=front.map(screen),b=back.map(screen);
-   const fill=['#e8e2d4','#f4dac2','#c9e5e0'][i];
+   const fill=show?['#e8e2d4','#f4dac2','#c9e5e0'][i]:'url(#warm)';
    // Orthographic silhouettes made from both end faces and the extruded rim.
    add('<g opacity=".95">');
    path(b,fill);
@@ -368,36 +439,40 @@ function draw(){
      const q=b[j],r=a[(j+1)%a.length],face=[p,q,b[(j+1)%b.length],r];
      return (q[0]-p[0])*(r[1]-p[1])<(q[1]-p[1])*(r[0]-p[0])?face.reverse():face;
    });
-   add(`<path d="${rim.map(q=>'M'+q.map(pt).join('L')+'Z').join('')}" fill="${['#c8c0af','#dcb79c','#94bfba'][i]}" stroke="none"/>`);
-   path(a,fill,'#3f514d',1.25);
+   add(`<path d="${rim.map(q=>'M'+q.map(pt).join('L')+'Z').join('')}" fill="${show?['#c8c0af','#dcb79c','#94bfba'][i]:'#cdb698'}" stroke="none"/>`);
+   path(a,fill,show?'#3f514d':'#765e46',1.15);
+   if(!show&&view!=='side'){
+     path(a,'url(#flax)','none',0,'opacity=".36"');
+     const [z,start,stop]=[[c1,91,270+extension],[c2,-89,-1],[c2,1,endAngle]][i];
+     const welt=arc(t=>{
+       const [x,h]=polar(z,R-7,start+5+(stop-start-10)*t);
+       return P(x,-halfDepth,h,i);
+     },100);
+     add(`<path d="M${welt.map(pt).join('L')}" fill="none" stroke="#a65328" stroke-width="1.6"/>`);
+   }
    add('</g>');
  });
- if(skin&&(flat||side)){
-   const top=ground-137*scale, bottom=top+inset*scale;
-   add(`<rect x="${cx-125*scale}" y="${top}" width="${250*scale}" height="${inset*scale+1}" fill="#dedfd5" opacity=".72"/>`);
-   line([cx-124*scale,top],[cx+124*scale,top],'#65726b',1);
-   line([cx-54*scale,bottom],[cx+54*scale,bottom],'#9c7248',.8,'3 3');
- }
  if(flat||side){
    if(dims){
      const half=(flat?309:74)*scale;
      dim(cx-half,cx+half,56,flat?'Ø 618':'148');
      if(flat){
-       for(const s of [-1,1])line([cx+s*half,52],[cx+s*half,P(0,0,s===1?385:912)[1]],'#9aa79f',.7,'4 4');
+       for(const s of [-1,1])line([cx+s*half,52],[cx+s*half,P(0,0,s===1?c1:c2)[1]],'#9aa79f',.7,'4 4');
      }
-     vertical(371,P(0,0,shoulderZ)[1],ground,'1 185,5 · épaule');
-     line(P(0,0,shoulderZ),[376,P(0,0,shoulderZ)[1]],'#88988f',.8,'4 4');
+     vertical(371,P(shoulderX,0,shoulderZ)[1],ground,fmt(shoulderZ)+' · épaule');
+     line([side?cx+36:cx+12,P(shoulderX,0,shoulderZ)[1]],[376,P(shoulderX,0,shoulderZ)[1]],'#88988f',.8,'4 4');
      line([27,ground],[376,ground],'#87968b',.8);
      dim(cx-width,cx+width,600,fmt(2*(flat?bx:by)));
      for(const s of [-1,1])line([cx+s*width,ground-56*scale],[cx+s*width,603],'#87968b',.8,'3 3');
    }
-   if(flat){
-     for(const [x,z,id] of [[-262,385,'01'],[183,733,'02'],[172,1072,'03']]){
-       const [u,v]=P(x,0,z);dot(u,v,11,'#fcfbf7','#87948a');txt(u,v+4,id,'num','middle');
-     }
-     txt(193,392,'01  ·  Fixe','num','middle');
-     txt(184,198,'02  ·  Bascule','num');
-     txt(184,217,'03  ·  Rotation','num');
+   if(flat&&dims){
+     const label=(x,y,n,title)=>{
+       txt(x,y,n,'cap','start','#9c4920');
+       txt(x,y+18,title,'num');
+     };
+     label(160,184,'03  /  ÉPAULE',fmt(endAngle-1)+'°');
+     label(160,230,'02  /  ROTATION','88°');
+     label(126,428,'01  /  FIXE',fmt(179+extension)+'°');
    }
  }else{
    txt(20,602,'J1  '+M[0].angle+'°    /    J2  '+M[1].angle+'°','num');
@@ -405,42 +480,43 @@ function draw(){
  }
  if(dims&&M[0].angle===180&&view!=='parts'){
    txt(24,62,'JEUX MINIMAUX  /  REPLI','cap');
-   const labels=['Sections 1 et 2','Sections 2 et 3','Boîtier et encoche','Section 3 et lèvre','Au-dessus du socle'];
+   const labels=['Sections 1 et 2','Sections 2 et 3','Extrémités 1 et 3','Au-dessus du socle','Autres dégagements'];
    Object.values(gaps).forEach((value,i)=>{
      txt(24,89+22*i,labels[i],'fine');
-     txt(362,89+22*i,fmt(value)+' mm','num','end',value>0?'#006e71':'#ab3024');
+     txt(362,89+22*i,'≥ '+fmt(Math.floor(value*10)/10)+' mm','num','end',value>0?'#006e71':'#ab3024');
    });
  }
- if(skin){
-   // Shoulder attachment, 71 x 88 x 65 mm, simplified rounded housing.
-   const box=y=>housing.map(([x,z])=>P(x,y,z,2));
-   const a=box(-housingDepth/2),b=box(housingDepth/2);
-   path(hull(a.concat(b)),'#94bfba','#516962',.8);
-   path(a,'#c9e5e0','#516962',.9);
- }
- const shoulder=P(0,0,shoulderZ,2);
- dot(...shoulder,5,'#fff','#1b3634');dot(...shoulder,2.4,'#1b3634');
- if(flat)txt(238,87,'Épaule','fine');
+ // Recessed transverse pivot. Both caps stay inside the 148 mm depth.
+ const pin=(y,radius)=>arc(t=>P(shoulderX+radius*cos(360*t),y,shoulderZ+radius*sin(360*t),2),48);
+ const front=pin(-halfDepth,pinRadius),back=pin(halfDepth,pinRadius);
+ if(show||!skin||side)path(hull([...front,...back]),'#e4c4a4','#704325',1);
+ const normal=cos(pitch)*(cos(yaw)*cos(M[0].angle)*cos(M[1].angle)-sin(yaw)*sin(M[1].angle))-sin(pitch)*sin(M[0].angle)*cos(M[1].angle);
+ const cap=normal<0?halfDepth:-halfDepth;
+ path(pin(cap,pinRadius),'#ebdbc5','#6a5039',1.2);
+ path(pin(cap,22),'#c99668','#a4643f',.9);
+ path(pin(cap,10),'#8f421f','#854220',.7);
  M.forEach((m,i)=>{
-   const at=(u,v,w)=>i?P(255+v,w,912-u,1):P(-u,w,648.5+v);
+   const at=(u,v,w)=>i?P(mid+v,w,c2-u,1):P(-u,w,axis+v);
    if(show){
      const caps=[0,m.l].map(u=>arc(t=>at(u,m.d/2*cos(360*t),m.d/2*sin(360*t)),32));
      // The convex hull of two projected circular ends is the motor outline.
      path(hull(caps.flat()),m.tone,m.color,1.6);
      path(caps[0],'none',m.color,.8);
    }
-   line(at(-40,0,0),at(m.l+25,0,0),m.color,1,'5 3');
+   if(show)line(at(-40,0,0),at(m.l+25,0,0),m.color,1,'5 3');
    const [x,y]=at(0,0,0);
-   dot(x,y,4,m.color,'white');
+   if(show)dot(x,y,4,m.color,'white');
+   if(show){
    const dx=x<70?34:x>315?-34:i?-34:34,dy=y<64?28:i?-21:-26;
    line([x,y],[x+dx,y+dy],m.color);
    txt(x+dx+(dx<0?-3:3),y+dy-2,'J'+(i+1),'strong',dx<0?'end':'start',m.color);
+   }
    if(view==='parts')line([x,y],P(...m.origin,i+1),m.color,1,'4 4');
-   detail(m,i,!notch);
+   detail(m,i,!pivotInfo);
  });
- if(!notch)txt(419,605,'¹ Vertical lorsque J1 est à 0°.','fine');
+ if(!pivotInfo)txt(419,605,'¹ Vertical lorsque J1 est à 0°.','fine');
  svg.innerHTML=markup;
- $('#status').textContent='Repli du S seul · Jeu minimal calculé de '+fmt(Math.min(...Object.values(gaps)))+' mm entre les enveloppes. Bras, câbles et fixations exclus.';
+ $('#status').textContent='Repli du S seul · Jeu minimal calculé de '+fmt(Math.floor(Math.min(...Object.values(gaps))*10)/10)+' mm entre les enveloppes. Bras, câbles et fixations exclus.';
 }
 function stop(){
  cancelAnimationFrame(animation);
@@ -468,16 +544,18 @@ $('#fold').onclick=()=>{
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{stop();view=b.dataset.view;draw()});
 document.querySelectorAll('select').forEach((el,i)=>el.onchange=()=>{
  stop();
- $('#notch').checked=false;
+ $('#pivotInfo').checked=false;$('#motors').checked=true;
  const opt=models[+el.value];
  if(opt.d){$('#p'+i+'d').value=opt.d;$('#p'+i+'l').value=opt.l??M[i].len}
  draw();
 });
 document.querySelectorAll('input').forEach(input=>input.oninput=()=>{
  stop();
+ if(input.id==='extend')$('#pivotInfo').checked=true;
+ if(input.id==='motors')$('#pivotInfo').checked=!input.checked;
  if(input.id==='p0angle'||input.id==='travel')setPose(input.value,0);
  if(input.id==='p1angle')setPose(0,input.value);
- if(/^p[01][dl]$/.test(input.id)){$('#model'+input.id[1]).value=3;$('#notch').checked=false}
+ if(/^p[01][dl]$/.test(input.id)){$('#model'+input.id[1]).value=3;$('#pivotInfo').checked=false;$('#motors').checked=true}
  if(view==='face'||view==='side'){
    if(input.id==='front')view='face';
    if(input.id==='side')view='side';
