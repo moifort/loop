@@ -42,7 +42,7 @@ p{margin:8px 0}
 </style>
 <main>
 <header>
-<div><h1>Nano · Le S motorisé</h1><small>Étude d’implantation 01 &nbsp; / &nbsp; Cotes en mm</small></div>
+<div><h1>Nano · Le S motorisé</h1><small>Étude d’implantation 02 &nbsp; / &nbsp; Cotes en mm</small></div>
 <nav aria-label="Projection"><button data-view="face">Face</button><button data-view="side">Profil</button><button data-view="iso">3/4</button><button data-view="parts">Éclaté</button></nav>
 </header>
 <div class="sheet"><svg viewBox="0 0 720 618" role="img" aria-label="Projection du S, axes J1 et J2 et deux coupes longitudinales des moteurs"></svg></div>
@@ -52,12 +52,20 @@ p{margin:8px 0}
 <label><input id="skin" type="checkbox" checked>Enveloppe</label>
 <button id="reset" style="margin-left:auto">Réinitialiser</button>
 </div>
+<section class="motor" style="--t:var(--ink)">
+<div class="row"><b>Socle · Débord de chaque côté</b><output id="footprint" for="front side"></output></div>
+<div class="controls" style="grid-template-columns:1fr 1fr">
+<label>Face · S de 618 mm<output id="frontValue" for="front"></output><input id="front" type="range" min="-45" max="60" value="16"></label>
+<label>Profil · S de 148 mm<output id="sideValue" for="side"></output><input id="side" type="range" min="-8" max="60" value="16"></label>
+</div>
+<small>Une valeur négative place le socle en retrait. Les roues restent à leur position initiale.</small>
+</section>
 <div id="settings"></div>
 <footer>
 <strong id="status"></strong>
 <p>Les deux coupes testent des cylindres centrés, à partir de chaque jonction. Le rouge indique ce qui dépasse de la courbe extérieure. La réserve indiquée exclut coque, fixations, câbles et habillage.</p>
 <details><summary>Hypothèses et limites du dessin</summary>
-<p>La silhouette reprend les trois contours du modèle Nano en lin V3, avec la même orientation que la scène de la tasse. Les cotes sont nominales, avant les arrondis. Le socle est un repère fixe. Le bras est représenté par son point de fixation à 1 164 mm.</p>
+<p>La silhouette reprend les trois contours du modèle Nano en lin V3, avec la même orientation que la scène de la tasse. Les cotes sont nominales, avant les arrondis. Le socle est centré sur le S déplié. Pour retrouver le socle d’origine de 528 × 132 mm, régler la face sur −45 mm et le profil sur −8 mm. La stabilité reste à vérifier avec les points de contact des roues. Le bras est représenté par son point de fixation à 1 164 mm.</p>
 <p>J1 fait basculer les sections 2 et 3 autour d’un axe horizontal. J2 fait tourner la section 3 autour de son axe local, vertical au repos. Les curseurs explorent des angles théoriques. Les projections se superposent sans détection de collision. L’éclaté sépare les pièces pour les lire.</p>
 <p>Les coupes idéalisent les arcs avant les congés et ignorent le jeu entre les pièces. Pour un rayon extérieur R de 309 mm, un axe à distance a du centre et un moteur de longueur L et diamètre D, la réserve radiale au bout vaut √(R² − L²) − a − D/2. Les distances a valent 263,5 mm pour J1 et 255 mm pour J2. Une réserve positive vérifie uniquement ce bord.</p>
 <p>Les volumes initiaux viennent du plan D60. Aucun moteur commercial, couple, frein, palier ni maintien en charge n’est validé. Ce document sert à choisir une implantation avant la conception mécanique en 3D.</p>
@@ -135,6 +143,12 @@ function pose([x,y,z],part){
 }
 function draw(){
  const dims=$('#dims').checked,show=$('#motors').checked,skin=$('#skin').checked;
+ const frontOffset=+$('#front').value, sideOffset=+$('#side').value;
+ const bx=309+frontOffset, by=74+sideOffset;
+ const signed=n=>(n>0?'+':'')+fmt(n)+' mm';
+ $('#frontValue').textContent=signed(frontOffset);
+ $('#sideValue').textContent=signed(sideOffset);
+ $('#footprint').textContent=fmt(2*bx)+' × '+fmt(2*by)+' mm';
  M.forEach((m,i)=>inputs.forEach(([key,,, ,unit])=>{
    m[key]=+$('#p'+i+key).value;$('#v'+i+key).textContent=fmt(m[key])+unit;
  }));
@@ -142,7 +156,7 @@ function draw(){
  const is3d=view==='iso'||view==='parts', yaw=is3d?34:view==='side'?90:0, pitch=is3d?16:0;
  const project=([x,y,z])=>[-x*cos(yaw)+y*sin(yaw),z*cos(pitch)+(x*sin(yaw)+y*cos(yaw))*sin(pitch)];
  const outlines=contours.map((points,i)=>[-74,74].map(y=>points.map(([x,z])=>project(pose([x,y,z],i)))));
- const all=outlines.flat(2).concat([[-264,0],[264,0]],[-264,264].flatMap(x=>[-66,66].map(y=>project([x,y,24]))));
+ const all=outlines.flat(2).concat([0,24,137].flatMap(z=>[-bx,bx].flatMap(x=>[-by,by].map(y=>project([x,y,z])))));
  const low=Math.min(is3d?-52:0,...all.map(p=>p[1])),high=Math.max(1221,...all.map(p=>p[1]));
  const maxX=Math.max(...all.map(p=>p[0])),minX=Math.min(...all.map(p=>p[0]));
  const scale=Math.min(510/(high-low),332/(maxX-minX));
@@ -155,14 +169,17 @@ function draw(){
  txt(20,25,'A  /  '+({face:'FACE',side:'PROFIL',iso:'VUE OBLIQUE',parts:'ÉCLATÉ'})[view],'cap');
  txt(374,25,'NANO   D60','cap','end');
  txt(419,25,'B  /  COUPES AXIALES','cap');
- // Fixed plinth as a reference only.
- const width=(264*cos(yaw)+66*sin(yaw))*scale;
+ // Adjust the outer shell independently of the wheel contact points.
+ const width=(bx*cos(yaw)+by*sin(yaw))*scale;
  const [cx,ground]=P(0,0,0);
  if(!is3d){
-   for(const s of [-1,1]) dot(cx+s*(side||view==='side'?48:197)*scale,ground-39*scale,39*scale,'#62716c');
+   for(const s of [-1,1]){
+     if(view==='side')add(`<rect x="${cx+(s*48-13.5)*scale}" y="${ground-78*scale}" width="${27*scale}" height="${78*scale}" rx="${6*scale}" fill="#62716c"/>`);
+     else dot(cx+s*197*scale,ground-39*scale,39*scale,'#62716c');
+   }
    add(`<rect x="${cx-width}" y="${ground-137*scale}" width="${width*2}" height="${113*scale}" rx="${30*scale}" fill="#dedfd5" stroke="#65726b"/>`);
  }else{
-   const face=z=>[[-264,-66],[264,-66],[264,66],[-264,66]].map(v=>P(...v,z));
+   const face=z=>[[-bx,-by],[bx,-by],[bx,by],[-bx,by]].map(v=>P(...v,z));
    const a=face(24),b=face(137);
    path([a[0],a[1],b[1],b[0]],'#c5cbc1');path([a[0],a[3],b[3],b[0]],'#b2bdb5');path(b,'#e1e4dc');
  }
@@ -191,7 +208,8 @@ function draw(){
      vertical(371,P(0,0,1164)[1],ground,'1 164 · épaule');
      line(P(-23,0,1164),[376,P(0,0,1164)[1]],'#88988f',.8,'4 4');
      line([27,ground],[376,ground],'#87968b',.8);
-     dim(cx-width,cx+width,600,flat?'528':'132');
+     dim(cx-width,cx+width,600,fmt(2*(flat?bx:by)));
+     for(const s of [-1,1])line([cx+s*width,ground-56*scale],[cx+s*width,603],'#87968b',.8,'3 3');
    }
    if(flat){
      for(const [x,z,id] of [[-262,385,'01'],[183,733,'02'],[173,1095,'03']]){
@@ -254,6 +272,10 @@ function draw(){
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.view;draw()});
 document.querySelectorAll('input').forEach(input=>input.oninput=()=>{
  if(input.id.endsWith('angle')&&view==='face')view='iso';
+ if(view==='face'||view==='side'){
+   if(input.id==='front')view='face';
+   if(input.id==='side')view='side';
+ }
  draw();
 });
 $('#reset').onclick=()=>{
