@@ -30,6 +30,27 @@ Pour le canapé, **Bascule inverse** sélectionne −150° au lieu de +150°. La
 
 Le calcul utilise les longueurs de 380 et 340 mm et le maillage des doigts pour déterminer le point de contact. Un contrôle sur 141 poses par trajectoire a vérifié les distances entre le robot et le mobilier modélisé et entre les principaux maillages du bras, hors liaisons. Environ 21 mm séparent au minimum l’avant-bras du canapé dans les deux sens de bascule testés. Ce contrôle ne garantit pas les positions intermédiaires. Le contact des doigts et la tenue du verre sont imposés. Les limites articulaires, les efforts, l’adhérence et la stabilité restent à vérifier.
 
+## Centre de gravité et stabilité statique
+
+Ouvrir [Stabilité](nano-s.html#stabilite). La scène est en pause au minimum de marge du scénario sous le canapé. Cliquer sur la courbe pour changer d’instant ou sur un mouvement du tableau pour examiner son minimum. **Manuel** reprend les angles affichés, arrondis au dixième de degré. On peut aussi ouvrir [une pose libre](nano-s.html#manuel), puis activer **Stabilité**. Le calcul porte alors uniquement sur la pose affichée. La charge en pince se règle indépendamment du décor. Le code de pose contient les angles et les deux déplacements du socle. Les masses se règlent séparément.
+
+Le point G représente le barycentre des masses. Le rectangle bleu relie les quatre contacts supposés des roues, espacés de 500 × 134 mm. Pour chaque position, la marge vaut `min(250 − |X|, 67 − |Y|)` en millimètres depuis le centre du socle. Une valeur négative indique que la projection de G dépasse un bord. La [méthode de la marge statique](https://projects.csail.mit.edu/stair/papers/tedrake_byl_pratt_stability_june2006.pdf#page=2) suppose ici un sol horizontal et des positions successives à l’arrêt. La trajectoire reste affichée même après une perte d’équilibre.
+
+### Résultats avec les masses de départ
+
+Le modèle pèse **12,248 kg à vide** par hypothèse. Les arcs ont une densité uniforme. Les autres composants sont ramenés à des masses ponctuelles. Pour remplacer les estimations par des pesées, ouvrir **Masses des composants**. Le calcul parcourt chaque cycle de 14 s par pas de 20 ms et ajoute une position juste avant la dépose du verre.
+
+| Mouvement | Marge minimale | Observation |
+|---|---:|---|
+| Dépliement et repliement | −25,7 mm | J1 passe près de 90° avec le bras rangé. |
+| Sous le canapé, bascule inverse | −25,7 mm | Premier échantillon hors appuis à 1,14 s. Minimum à 1,74 s. À 9,52 s, bras déployé, la marge revient à +8,6 mm. |
+| Table et vitre | +67 mm | J1 et J2 restent à 0°. Le petit côté du rectangle limite la marge. |
+| Lave-vaisselle | +67 mm | Le verre de 150 g est porté jusqu’à 7,70 s. L’accélération du socle est ignorée. |
+
+Sous le canapé à 9,52 s, la marge tombe à **+1,6 mm avec 250 g** au bout de la pince et à **−5,1 mm avec 500 g**. Ces essais utilisent une charge à 145 mm du poignet. Ils ne simulent ni la saisie ni le retour avec l’objet. Pendant la bascule à vide, le couple de maintien de J1 atteint environ 11,1 N·m. La masse de lest centrée qui ramènerait le minimum à zéro est estimée à 4,69 kg. Ce seuil ne laisse aucune réserve.
+
+Avant tout essai physique, relever les masses, leurs positions et les contacts réels des galets. Vérifier séparément les efforts de nettoyage, les accélérations, le freinage, les butées et les couples disponibles. Une marge statique positive ne valide pas le mouvement réel.
+
 ## À quoi servent les petits cylindres ?
 
 Une roue classique roule facilement vers l’avant et résiste au déplacement de côté. Une roue Mecanum porte une série de petits cylindres appelés **galets**. Leur axe est incliné à 45° par rapport à celui de la roue.
