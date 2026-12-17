@@ -55,6 +55,14 @@ a{color:inherit;text-underline-offset:2px}
 #scene.axisLine::after{content:"";position:absolute;left:50%;top:3%;bottom:4%;border-left:1px dashed #14726699;pointer-events:none}
 #sim .variants button{font-size:clamp(11px,2.1vw,13px)}
 #fitNote{color:var(--ink)}
+#jointCut{border-block:1px solid var(--line);margin-block:12px;padding-block:12px 4px}
+#jointCut .row{justify-content:space-between}
+.sectionBar{display:grid;grid-template-columns:19.5fr 7fr 59fr 7fr 19.5fr;text-align:center;margin:10px 0}
+.sectionBar span{padding:9px 0;background:#dfc7a8;color:#513f30;font:600 12px ui-monospace,monospace}
+.sectionBar span:nth-child(even){background:#f5f2ea;color:#526862}
+.sectionBar span:nth-child(3){background:#b6dbd0;color:#154e43;border-radius:4px}
+.sectionBar span:first-child{border-radius:6px 0 0 6px}
+.sectionBar span:last-child{border-radius:0 6px 6px 0}
 #stage{display:grid;grid-template-columns: minmax(0,1.88fr) minmax(210px,1fr);background:#f6f4ed;color:#263936;border-radius:14px;overflow:hidden}
 #scene{position:relative;min-width:0;background:#f6f4ed}
 #scene canvas{cursor:grab;touch-action:none;width:100%;height:100%;position:absolute;inset:0;display:block}
@@ -105,16 +113,17 @@ a{color:inherit;text-underline-offset:2px}
 <section id="sim">
 <header>
 <div><h1>Nano · Position de l’épaule</h1><small>Simulation cinématique 3D &nbsp; / &nbsp; J2 au neutre</small></div>
-<nav aria-label="Angle de vue du cycle"><button data-cam="0">Face</button><button data-cam="32" aria-pressed="true">3/4</button><button data-cam="90">Profil</button><button id="plans">Plan initial ↗</button></nav>
+<nav aria-label="Angle de vue du cycle"><button data-cam="0">Face</button><button data-cam="32" aria-pressed="true">3/4</button><button data-cam="90">Profil</button><button id="focus" aria-pressed="false">Épaule</button><button id="plans">Plan initial ↗</button></nav>
 </header>
-<div class="variants" role="group" aria-label="Comparer les deux implantations au même instant">
-<button id="compact" aria-pressed="true">Axe centré · 65 × 20 cm</button>
+<div class="variants" role="group" aria-label="Comparer les implantations au même instant">
+<button id="fork" aria-pressed="true">Bras centré · 65 × 20 cm</button>
+<button id="compact" aria-pressed="false">Bras latéral · 65 × 20 cm</button>
 <button id="original" aria-pressed="false">Axe décalé · 65 × 26 cm</button>
 </div>
 <div id="stage">
 <div id="scene">
 <canvas id="model" aria-label="Nano en mouvement. Faire glisser pour tourner la vue."></canvas>
-<div id="stamp">AXE CENTRÉ</div>
+<div id="stamp">BRAS CENTRÉ</div>
 <div id="orbitHint">Glisser pour tourner</div>
 </div>
 <div id="readout">
@@ -133,6 +142,13 @@ a{color:inherit;text-underline-offset:2px}
 <footer>
 <strong id="sweepSummary"></strong>
 <p id="fitNote"></p>
+<div id="jointCut">
+<div class="row"><strong>Coupe de l’épaule · 112 mm</strong><small>Vue de dessus</small></div>
+<div class="sectionBar" aria-label="De gauche à droite, joue de 19,5 mm, jeu de 7 mm, bras de 59 mm, jeu de 7 mm et joue de 19,5 mm">
+<span>19,5</span><span>7</span><span>Bras · 59</span><span>7</span><span>19,5</span>
+</div>
+<p>Les deux joues portent l’axe. Le moteur WHJ30 de 86,5 mm ne tient pas dans une joue. Une transmission depuis un moteur déporté dans la section 3 reste à concevoir.</p>
+</div>
 <p>Le cycle de 14 s illustre la trajectoire à vitesse réglable. Les deux segments du bras gardent leurs longueurs de 380 et 340 mm. Le coude doit pouvoir parcourir 196,5°. Le poignet est représenté sans pince.</p>
 <details><summary>Hypothèses et limites de la simulation</summary>
 <p><span id="layoutNote"></span> Les réglages du plan coté restent indépendants. Les angles mesurent le déplacement depuis la position rangée. Le débord correspond aux volumes géométriques avant ajout d’une marge de sécurité.</p>
@@ -787,7 +803,13 @@ $('#reset').onclick=()=>{
 };
 draw();
 // Fixed reference cycle. Use the same dimensional model as the editable drawing.
-function setupCycle(compact=true,previous=null){
+function setupCycle(variant='fork',previous=null){
+ const fork=variant==='fork',compact=variant!=='original';
+ const upperY=fork?0:-halfDepth-7-upperRadius;
+ const foreY=upperY+(fork?-1:1)*(upperRadius+8+foreRadius);
+ const slot=upperRadius+7,cheek=halfDepth-slot;
+ const elbowLo=Math.min(upperY-upperRadius,foreY-foreRadius);
+ const elbowHi=Math.max(upperY+upperRadius,foreY+foreRadius);
  const canvas=$('#model'),gl=canvas.getContext('webgl2',{alpha:false,antialias:true});
  if(!gl){$('#sim').hidden=true;$('#engineering').hidden=false;$('#cycle').hidden=true;return}
  // Moving the tip past vertical brings the pivot to X = 0. Shift the
@@ -803,11 +825,13 @@ function setupCycle(compact=true,previous=null){
  closed.elbow=raised(closed.elbow);
  closed.wrist=raised(closed.wrist);
  makeRings(saved);
- $('#compact').setAttribute('aria-pressed',String(compact));
+ $('#jointCut').hidden=!fork;
+ $('#fork').setAttribute('aria-pressed',String(fork));
+ $('#compact').setAttribute('aria-pressed',String(variant==='compact'));
  $('#original').setAttribute('aria-pressed',String(!compact));
- $('#stamp').textContent=compact?'AXE CENTRÉ':'DÉCALAGE 153,4 MM';
- $('#fitNote').textContent=compact?'Le socle mesure 65 cm de face et 20 cm de profondeur. Une fois rangé, le bras dépasse de 22 mm à l’arrière, soit 22,2 cm de profondeur totale.':'Les contacts des roues sont espacés de 54 cm de face. La batterie initiale dépasse de 75 mm en hauteur.';
- $('#layoutNote').textContent=compact?'Le pivot est à la verticale du centre du socle, à 1 245 mm du sol en position ouverte. Le S est relevé de 12 mm. Un appui décalé sous la section 1 dégage la zone de fermeture. Les contacts des roues forment un rectangle de 540 × 152 mm. La batterie initiale reste trop haute de 75 mm.':'La version initiale utilise un socle de 650 × 260 mm et un retour de 22°.';
+ $('#stamp').textContent=fork?'BRAS CENTRÉ':compact?'BRAS LATÉRAL':'DÉCALAGE 153,4 MM';
+ $('#fitNote').textContent=fork?'L’épaule est centrée de face et de profil. Au repos, le bras et l’avant-bras restent dans les 20 cm de profondeur du socle. Le coude relie les deux plans décalés de 64,5 mm.':compact?'Le socle mesure 65 cm de face et 20 cm de profondeur. Une fois rangé, le bras dépasse de 22 mm à l’arrière, soit 22,2 cm de profondeur totale.':'Les contacts des roues sont espacés de 54 cm de face. La batterie initiale dépasse de 75 mm en hauteur.';
+ $('#layoutNote').textContent=fork?'Le pivot est à 1 245 mm du sol en position ouverte. La section 3 se termine par une fourche de 73 mm d’ouverture. L’axe de 24 mm est un gabarit. Les roulements, les fixations, le moteur et la transmission sont exclus du contrôle.':compact?'Le pivot est à la verticale du centre du socle, à 1 245 mm du sol en position ouverte. Le S est relevé de 12 mm. Un appui décalé sous la section 1 dégage la zone de fermeture. Les contacts des roues forment un rectangle de 540 × 152 mm. La batterie initiale reste trop haute de 75 mm.':'La version initiale utilise un socle de 650 × 260 mm et un retour de 22°.';
  // Capture the reference angles so the plan sliders never change this animation.
  const vector=(p,y)=>[p[0],y,p[1]];
  const at=(p,angle,length)=>[p[0]+length*cos(angle),p[1]+length*sin(angle)];
@@ -822,13 +846,12 @@ function setupCycle(compact=true,previous=null){
    const left=Math.max(R,-elbow[0]+pinRadius,-wrist[0]+foreRadius);
    // Minimum Y of the rotating shells, transverse bosses and round links.
    const s=sin(tilt),c=cos(tilt);
-   const boss=p=>(p[1]+pinRadius-axis)*s+Math.max(122*c,-c);
+   const boss=(p,lo,hi)=>(p[1]+pinRadius-axis)*s+Math.max(-lo*c,-hi*c);
    const fore=(Math.max(elbow[1],wrist[1])-axis)*s-foreY*c+foreRadius;
    const upper=(Math.max(elbow[1],closed.shoulder[1])-axis)*s-upperY*c+upperRadius;
-   const reach=Math.max((maxZ-axis)*s+halfDepth*Math.abs(c),boss(elbow),boss(closed.shoulder),fore,upper);
-   // The shoulder and elbow change sides during the tilt. Track rear
-   // protrusion separately, even with the arm fully nested in the ring.
-   const rear=Math.max(-122*c-(elbow[1]-pinRadius-axis)*s,
+   const reach=Math.max((maxZ-axis)*s+halfDepth*Math.abs(c),boss(elbow,elbowLo,elbowHi),
+     boss(closed.shoulder,fork?-halfDepth:upperY-upperRadius,halfDepth),fore,upper);
+   const rear=Math.max(-elbowLo*c-(elbow[1]-pinRadius-axis)*s,
      upperY*c-(Math.min(elbow[1],closed.shoulder[1])-axis)*s+upperRadius);
    return [Math.max(0,reach-by),Math.max(0,left-bx),Math.max(0,rear-by)];
  }
@@ -838,7 +861,7 @@ function setupCycle(compact=true,previous=null){
    for(let i=0;i<2;i++)sweep[i]=Math.max(sweep[i],p[i],q[i]);
  }
  $('#sweepSummary').textContent='Débord maximal estimé au-delà du socle · '+Math.ceil(sweep[0])+' mm vers l’avant et '+Math.ceil(sweep[1])+' mm du côté du bras.';
- $('#checkSummary').textContent=(compact?'Le contrôle porte sur l’enveloppe extérieure et le support décalé. L’électronique et les fixations internes ne sont pas incluses. ':'Sur les enveloppes du plan, le calcul donne au moins '+fmt(Math.floor(minimum*10)/10)+' mm entre la section 3 et le socle pendant la bascule. ')+'Hors articulations, le bras passe à 7 mm du flanc et les deux tubes sont séparés de 8 mm en profondeur. Les débords sont échantillonnés sur 1 001 positions par phase.';
+ $('#checkSummary').textContent=(fork?'Le contrôle porte sur les deux joues, les arcs, le bras, l’avant-bras et le support décalé. ':compact?'Le contrôle porte sur l’enveloppe extérieure et le support décalé. L’électronique et les fixations internes ne sont pas incluses. ':'Sur les enveloppes du plan, le calcul donne au moins '+fmt(Math.floor(minimum*10)/10)+' mm entre la section 3 et le socle pendant la bascule. ')+'Hors articulations, le bras passe à 7 mm du flanc et les deux tubes sont séparés de 8 mm en profondeur. Les débords sont échantillonnés sur 1 001 positions par phase.';
  // Orthographic camera. All mesh coordinates and joint origins are in mm.
  function shader(kind,source){
    const sh=gl.createShader(kind);gl.shaderSource(sh,source);gl.compileShader(sh);
@@ -850,7 +873,7 @@ function setupCycle(compact=true,previous=null){
  layout(location=1) in vec3 normal;
  layout(location=2) in vec3 color;
  uniform vec4 eye;
- uniform vec2 tilt,turn,scale;
+ uniform vec2 tilt,turn,scale,target;
  uniform vec3 start;
  uniform float height;
  out vec3 world,n,base,local;
@@ -867,7 +890,7 @@ function setupCycle(compact=true,previous=null){
    float d=-world.x*eye.y-world.y*eye.x;
    float u=-world.x*eye.x+world.y*eye.y;
    float v=world.z*eye.z-d*eye.w;
-   gl_Position=vec4((vec2(u,v)-vec2(0.,613.))*scale,-(d*eye.z+world.z*eye.w)/6000.,1.);
+   gl_Position=vec4((vec2(u,v)-target)*scale,-(d*eye.z+world.z*eye.w)/6000.,1.);
  }`);
  const fs=shader(gl.FRAGMENT_SHADER,`#version 300 es
  precision highp float;
@@ -900,7 +923,7 @@ function setupCycle(compact=true,previous=null){
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);
  const uniform=name=>gl.getUniformLocation(program,name);
- const eye=uniform('eye'),tilt=uniform('tilt'),turn=uniform('turn'),scale=uniform('scale'),start=uniform('start');
+ const target=uniform('target'),eye=uniform('eye'),tilt=uniform('tilt'),turn=uniform('turn'),scale=uniform('scale'),start=uniform('start');
  gl.uniform1f(uniform('height'),axis);gl.uniform2f(uniform('wheel'),wx,wy);
  const linen=[.89,.792,.66],warm=[.85,.734,.60],brass=[.77,.407,.205],dark=[.30,.234,.19],rubber=[.20,.236,.23];
  const vertices=[],groups=[];
@@ -929,7 +952,7 @@ function setupCycle(compact=true,previous=null){
      p.splice(i,1);
    }
  }
- function shell(outline,depth,bevel,col){
+ function shell(outline,depth,bevel,col,centerY=0){
    const p=outline.filter((q,i)=>Math.hypot(...diff(q,outline.at(i-1)))>.001);
    if(p.reduce((a,[x,z],i)=>a+x*p[(i+1)%p.length][1]-z*p[(i+1)%p.length][0],0)<0)p.reverse();
    const normals=p.map((q,i)=>{
@@ -938,7 +961,7 @@ function setupCycle(compact=true,previous=null){
    });
    const row=(s,a)=>p.map((q,i)=>{
      const [x,z]=normals[i],f=-bevel*(1-cos(a));
-     return [vector(shift(q,normals[i],f),s*(depth-bevel+bevel*sin(a))),[x*cos(a),s*sin(a),z*cos(a)]];
+     return [vector(shift(q,normals[i],f),centerY+s*(depth-bevel+bevel*sin(a))),[x*cos(a),s*sin(a),z*cos(a)]];
    });
    strip(row(-1,0),row(1,0),col);
    for(const s of [-1,1]){
@@ -946,7 +969,7 @@ function setupCycle(compact=true,previous=null){
      for(const a of [15,30,45,58,66,79,90]){
        const next=row(s,a);strip(last,next,a===66?brass:col);last=next;
      }
-     cap(last.map(([v])=>[v[0],v[2]]),s*depth,s,col);
+     cap(last.map(([v])=>[v[0],v[2]]),centerY+s*depth,s,col);
    }
  }
  function cylinder(from,to,radius,bevel,col){
@@ -967,10 +990,10 @@ function setupCycle(compact=true,previous=null){
    const first=vertices.length/9;build();groups.push([first,vertices.length/9-first]);
  }
  const axle=(p,lo,hi,r,b,color)=>cylinder(vector(p,lo),vector(p,hi),r,b,color);
- function hinge(p,hi){
-   axle(p,-121,hi,pinRadius,4,warm);
-   axle(p,-121.5,-120,26,0.6,brass);
-   axle(p,-122,-121,22,.45,linen);
+ function hinge(p,lo,hi){
+   axle(p,lo+1,hi,pinRadius,4,warm);
+   axle(p,lo+.5,lo+2,26,.6,brass);
+   axle(p,lo,lo+1,22,.45,linen);
  }
  group(()=>{
    for(const [x,y] of [[-4000,-4000],[4000,-4000],[4000,4000],[4000,4000],[-4000,4000],[-4000,-4000]])vertex([x,y,-.2],[0,0,1],[-1,0,0]);
@@ -985,27 +1008,37 @@ function setupCycle(compact=true,previous=null){
    cylinder([-10,0,axis],[10,0,axis],31,1,brass);
  });
  group(()=>{
-   shell(body[1],halfDepth,13,linen);shell(body[2],halfDepth,13,linen);
+   shell(body[1],halfDepth,13,linen);
+   if(fork){
+     // The end of arc 3 is a clevis. Its open slot faces the arm sweep.
+     shell(ring(c2,seamAngle,65),slot,5,linen);
+     for(const side of [-1,1])shell(body[2],cheek/2,5,linen,side*(slot+cheek/2));
+   }else shell(body[2],halfDepth,13,linen);
    cylinder([mid,0,c2-9],[mid,0,c2+9],31,1,brass);
-   hinge(closed.shoulder,-halfDepth);
+   if(fork){
+     axle(closed.shoulder,-halfDepth,halfDepth,12,1,dark);
+     axle(closed.shoulder,-56.12,-55,26,.4,brass);
+     axle(closed.shoulder,-56.24,-56.13,21,.04,warm);
+   }else hinge(closed.shoulder,upperY-upperRadius,-halfDepth);
    // Flush cosmetic discs, offset by a fraction of a millimetre for depth testing.
    axle(closed.shoulder,55,56.12,26,.4,brass);
    axle(closed.shoulder,56.13,56.24,21,.04,warm);
  });
  group(()=>{
    cylinder([0,upperY,0],[upperLength,upperY,0],upperRadius,5,linen);
-   hinge([upperLength,0],foreY+foreRadius);
+   hinge([upperLength,0],elbowLo,elbowHi);
+   if(fork)axle([0,0],-upperRadius,upperRadius,pinRadius,4,warm);
  });
  group(()=>{
    cylinder([0,foreY,0],[foreLength,foreY,0],foreRadius,6,linen);
-   axle([foreLength,0],-55,-1,foreRadius,6,warm);
-   axle([foreLength,0],-55.1,-54,16,.5,brass);
-   axle([foreLength,0],-55.2,-55,10,.05,dark);
+   axle([foreLength,0],foreY-foreRadius,foreY+foreRadius,foreRadius,6,warm);
+   axle([foreLength,0],foreY-foreRadius-.1,foreY-foreRadius+1,16,.5,brass);
+   axle([foreLength,0],foreY-foreRadius-.2,foreY-foreRadius,10,.05,dark);
  });
  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
  vertices.length=0;
  for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,36,i*12)}
- let yaw=previous?.yaw??0,pitch=previous?.pitch??0;
+ let yaw=previous?.yaw??54,pitch=previous?.pitch??27,focus=previous?.focus??true;
  function render(angle,state){
    const dpr=Math.max(1.5,Math.min(2.5,window.devicePixelRatio||1));
    const w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);
@@ -1013,7 +1046,12 @@ function setupCycle(compact=true,previous=null){
    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
    gl.viewport(0,0,w,h);gl.clearColor(.965,.957,.929,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    gl.uniform4f(eye,cos(yaw),sin(yaw),cos(pitch),sin(pitch));
-   const k=Math.min(w/(compact?1280:1170),h/(1520+Math.max(0,pitch-17)*6));
+   const k=focus?Math.min(w/420,h/350):Math.min(w/(compact?1280:1170),h/(1520+Math.max(0,pitch-17)*6));
+   // Follow the shoulder in the same camera projection as the vertex shader.
+   const [x,z]=closed.shoulder,y=-(z-axis)*sin(angle);
+   const u=-x*cos(yaw)+y*sin(yaw);
+   const v=(axis+(z-axis)*cos(angle))*cos(pitch)+(x*sin(yaw)+y*cos(yaw))*sin(pitch);
+   gl.uniform2f(target,focus?u:0,focus?v:613);
    gl.uniform2f(scale,2*k/w,2*k/h);
    function drawGroup(i,rotation=0,origin=[0,0]){
      gl.uniform2f(tilt,i?cos(angle):1,i?sin(angle):0);
@@ -1075,31 +1113,34 @@ function setupCycle(compact=true,previous=null){
  $('#rewind').onclick=()=>seek(0);
  $('#seek').oninput=()=>seek(Number($('#seek').value));
  document.querySelectorAll('#steps button').forEach(b=>b.onclick=()=>seek(Number(b.dataset.ms)));
- function camera(a,b){
-   yaw=a;pitch=b;
-   $('#scene').classList.toggle('axisLine',yaw===0&&pitch===0);
-   document.querySelectorAll('[data-cam]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.cam)===yaw)));
+ function camera(a,b,zoom=false){
+   yaw=a;pitch=b;focus=zoom;
+   $('#focus').setAttribute('aria-pressed',String(focus));
+   $('#scene').classList.toggle('axisLine',!focus&&pitch===0&&(yaw===0||yaw===90));
+   document.querySelectorAll('[data-cam]').forEach(button=>button.setAttribute('aria-pressed',String(!focus&&Number(button.dataset.cam)===yaw)));
    present(time);
  }
  document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>camera(+b.dataset.cam,+b.dataset.cam===32?13:0));
+ $('#focus').onclick=()=>focus?camera(32,13):camera(54,27,true);
  let drag;
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]};
- canvas.onpointermove=e=>{if(drag)camera(drag[2]+(e.clientX-drag[0])*.55,Math.max(0,Math.min(42,drag[3]+(e.clientY-drag[1])*.28)))};
+ canvas.onpointermove=e=>{if(drag)camera(drag[2]+(e.clientX-drag[0])*.55,Math.max(0,Math.min(42,drag[3]+(e.clientY-drag[1])*.28)),focus)};
  canvas.onlostpointercapture=()=>drag=null;
  $('#plans').onclick=()=>{play(false);$('#sim').hidden=true;$('#engineering').hidden=false;draw()};
  $('#cycle').onclick=()=>{stop();draw();$('#engineering').hidden=true;$('#sim').hidden=false;present(time)};
  const observer=new ResizeObserver(()=>present(time));observer.observe(canvas);
  function switchModel(next){
-   if(next===compact)return;
-   const state={time,yaw,pitch,playing};
+   if(next===variant)return;
+   const state={time,yaw,pitch,playing,focus};
    play(false);observer.disconnect();
    gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);
    setupCycle(next,state);
  }
- $('#compact').onclick=()=>switchModel(true);
- $('#original').onclick=()=>switchModel(false);
+ $('#fork').onclick=()=>switchModel('fork');
+ $('#compact').onclick=()=>switchModel('compact');
+ $('#original').onclick=()=>switchModel('original');
  time=previous?.time??7000;
- camera(yaw,pitch);
+ camera(yaw,pitch,focus);
  play(previous?.playing??false);
 }
 setupCycle();
