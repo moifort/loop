@@ -13,6 +13,21 @@ Ouvrir [la simulation 3D de Nano](nano-s.html) dans un navigateur compatible Web
 
 Sous les commandes du socle, ouvrir **Pourquoi les roues ont-elles des galets ?** pour comparer les poussées. Le schéma place l’avant en haut. Dans la vue 3D, l’axe d’avance longe le grand côté du socle.
 
+## Quatre scénarios à la maison
+
+Ouvrir les [scénarios 3D](nano-s.html#scenarios) ou sélectionner **Scénarios** dans la simulation. Chaque séquence dure 14 secondes. Utiliser **Détail** pour voir le contact, déplacer le curseur pour inspecter une pose et faire glisser la scène pour tourner autour du robot.
+
+| Scène | Mouvement simulé | Hypothèses |
+|---|---|---|
+| Sous le canapé | Le socle avance de 32 cm, se décale de 11 cm et recule. La tête passe jusqu’à 28 cm sous l’assise. | Vide de 12 cm. Tête de 435 × 130 × 25 mm sur manche. La vue de détail masque la moitié proche du canapé. |
+| Table | Le patin descend et balaie trois bandes de 25,5 cm de course, espacées de 12 cm. | Plateau à 75 cm. Patin de 110 × 140 mm. |
+| Vitre | Le bras monte, descend puis remonte. Le socle se décale de 13 cm entre les passes. | Patin de 155 × 100 mm. Bande verticale accessible de 99 à 150 cm du sol dans cette pose. |
+| Lave-vaisselle | Nano transporte un petit verre retourné, le descend dans le panier supérieur et retire la pince. | Verre de 44 mm de diamètre déjà saisi. Porte ouverte, panier sorti à 85 cm du sol. |
+
+Le S reste vertical. La simulation calcule les angles de l’épaule et du coude à partir de la position du poignet, avec les longueurs de 380 et 340 mm. Les accessoires de nettoyage remplacent la pince et restent à concevoir. Les 36 points de chaque scène de nettoyage disparaissent au passage du patin. Ce compteur mesure les traces traversées, sans mesurer la propreté ni la surface totale couverte.
+
+Un contrôle sur 141 poses par scène a vérifié les distances entre le robot et le mobilier modélisé, ainsi qu’entre les principaux maillages du bras, hors liaisons. Il ne garantit pas les positions intermédiaires. Le contact du patin et la tenue du verre sont imposés. Les limites articulaires, la pression, l’adhérence, la résistance du manche et le risque de basculement restent à vérifier.
+
 ## À quoi servent les petits cylindres ?
 
 Une roue classique roule facilement vers l’avant et résiste au déplacement de côté. Une roue Mecanum porte une série de petits cylindres appelés **galets**. Leur axe est incliné à 45° par rapport à celui de la roue.
