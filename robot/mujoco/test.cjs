@@ -119,18 +119,18 @@ const {pathToFileURL}=require('node:url');
     assert(!await page.locator('#dynamics').isVisible());
     for(const [key,code] of [
       ['n2-side','N2/sofa/-180/90/-25/30.3/-21.1/-180/0/51/138/90'],
-      ['n2-sofa','N2/sofa/-180/-179.2/-25/30.3/-21.1/-180/0/-175/425/-180'],
+      ['n2-sofa','N2/sofa/-180/-179.2/-28/36.4/-24.2/-180/0/-164/425/-180'],
       ['n2-desk','N2/desk/0/47.8/39.4/-24.6/75.2/0/0/108/-26/-88'],
       ['n2-back','N2/sofa/-180/-179.2/-25/30.3/-21.1/-180/0/-210/425/-180']
     ]){
       await page.goto(url+'#'+key);await page.reload();
       assert.equal(await text('#taskPhase'),'Pose N2');
       assert.equal(await page.textContent('#routeCode'),code);
-      assert.equal(await page.locator('#routeNote.risk').count(),Number(key==='n2-sofa'));
+      assert.equal(await page.locator('#routeNote.risk').count(),0);
       assert(await page.locator('#motorPanel').isVisible());
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-      if(key==='n2-side'){
-        assert.equal(await text('#motorPeak'),'Pic de 0,37 mm');
+      if(key==='n2-side'||key==='n2-sofa'){
+        assert.equal(await text('#motorPeak'),key==='n2-side'?'Pic de 0,37 mm':'Pic de 0,12 mm');
         await click('#overhead');
         assert.equal(await page.getAttribute('#overhead','aria-pressed'),'true');
         await click('#taskZoom');
@@ -139,6 +139,15 @@ const {pathToFileURL}=require('node:url');
       }
       await click('#manualToggle');
       assert.equal(await page.inputValue('#poseCode'),code);
+      if(key==='n2-sofa'){
+        await page.fill('#poseCode','N2/sofa/-180/-179.2/-25/30.3/-21.1/-180/0/-175/425/-180');
+        await click('#loadPose');
+        assert(await page.locator('#trialResult.risk').isVisible());
+        assert(await page.locator('#trialReplay').isHidden());
+        await page.fill('#poseCode',code);
+        await click('#loadPose');
+        assert(!(await page.locator('#trialResult.risk').count()));
+      }
       await click('#trialReplay');
       assert.equal(await text('#taskPhase'),'Pose N2');
       await click('#play');
@@ -176,7 +185,12 @@ const {pathToFileURL}=require('node:url');
     assert.equal(await page.locator('#angles .risk').count(),3);
     const audit=await page.evaluate(()=>JSON.parse(document.getElementById('data').textContent));
     const collision=audit.cases.filter(c=>c.minima.room?.[0]===0);
-    assert.deepEqual(collision.map(c=>c.key),['0/n2-sofa','N2/sofa/-180/-179.2/-25/30.3/-21.1/-180/0/-175/425/-180']);
+    assert.deepEqual(collision.map(c=>c.key),[]);
+    for(const key of ['0/n2-sofa','N2/sofa/-180/-179.2/-28/36.4/-24.2/-180/0/-164/425/-180']){
+      const c=audit.cases.find(entry=>entry.key===key);
+      assert(c.minima.room[0]>8 && c.minima.floor[0]>8);
+      assert(c.runs.every(r=>!r.limited && r.ratio<1));
+    }
     for(const c of audit.cases){
       assert(c.minima.self[0]>0 && c.runs.every(r=>r.margin>0));
       if(c.ranges)assert.equal(c.runs.length,6);
