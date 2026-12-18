@@ -1,0 +1,75 @@
+"""Export the engineering tables and an offline copy of the Nano site."""
+import csv
+import io
+import json
+from pathlib import Path
+import re
+from zipfile import ZipFile, ZIP_DEFLATED
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+
+
+def embedded(page, tag):
+    text = (ROOT / page).read_text(encoding="utf-8")
+    return json.loads(text.split(f'<script id="{tag}" type="application/json">')[1].split('</script>')[0])
+
+
+def table(rows):
+    out = io.StringIO()
+    csv.writer(out, delimiter=";", lineterminator='\n').writerows(rows)
+    return out.getvalue().encode("utf-8-sig")
+
+
+def decimal(number):
+    return str(number).replace(".", ",")
+
+
+data = embedded("nano-feetech.html", "results")
+rows, groups, refs = embedded("nano-bom.html", "parts")
+headers = ["Charge (g)", "Montage par axe (g)", "Scénario", "Masse à vide (kg)"]
+headers += [f"J{i} {label} (N·m)" for label in ["référence de calcul", "haut +10 %"] for i in range(1, 6)]
+headers += ["Freinage haut +10 % (mm)", "Roue (tr/min)", "Facteur de durée J1 brut"]
+results = [headers]
+for v in data["variants"]:
+    for c in v["cases"]:
+        numbers = [v["empty"], *c["peak"], *c["stress"], c["margin"], c["wheel"], c["slowdown"]]
+        results.append([v["grams"], v["extra"], c["label"], *map(decimal, numbers)])
+(HERE / "resultats.csv").write_bytes(table(results))
+
+parts = [["Repère", "Pièce", "Qté", "Référence proposée", "Réduction", "Masse unitaire (g)", "État", "Documentation"]]
+for i in [*range(1, 8), 0]:
+    key = f"J{i:02}" if i else "R02"
+    large = 1 <= i <= 4
+    name = next(r[1] for r in rows if r[0] == key)
+    ratio = data["ratio"][i - 1] if 1 <= i <= 3 else 1
+    parts.append([key, name, 1 if i else 4, "ST-3200-C001" if large else "ST-3215-C018",
+                  f"{ratio} pour 1", 210 if large else 55, "À tester",
+                  "nano-feetech.html#" + (key if 1 <= i <= 5 else "motion" if i else "speed")])
+for key, part, count, model, section in [
+    ("C04", "Adaptateur série", 2, "Waveshare Bus Servo Adapter (A)", "power"),
+    ("J01", "Transmission", 1, "24 et 72 dents, courroie", "plan"),
+    ("J02 et J03", "Transmissions", 2, "24 et 48 dents, courroie", "plan"),
+    ("J01 et J02", "Référence de sortie", 2, "Capteur à définir", "software"),
+    ("J01 à J04", "Paliers, retenue sous charge et supports", 1, "Lot à dimensionner", "bench"),
+    ("C01", "Distribution protégée 12 V", 1, "Lot à dimensionner", "power"),
+]:
+    parts.append([key, part, count, model, "", "", "Étude", "nano-feetech.html#" + section])
+(HERE / "bom.csv").write_bytes(table(parts))
+
+base = [["Repère", "Pièce", "Quantité", "Unité", "Cotes", "Masse (g)", "État", "Référence", "Notes", "Source"]]
+base += [[*r[:9], refs[r[9]][1] if r[9] else ""] for r in rows]
+files = ["nano-bom.html", "nano-j3.html", "nano-feetech.html", "nano-s.html",
+         "j3/check.cjs", "j3/README.md", "j3/nano-j3.zip", "j3/shoulder.py",
+         "feetech/fiches/ST-3200-C001.pdf", "feetech/fiches/ST-3215-C018.pdf",
+         "feetech/check.cjs", "feetech/models.py", "feetech/print.cjs", "feetech/package.py",
+         "feetech/README.md", "feetech/bom.csv", "feetech/resultats.csv", "feetech/output/pdf/nano-feetech.pdf"]
+with ZipFile(ROOT / "nano-documentation.zip", "w", ZIP_DEFLATED, compresslevel=9) as archive:
+    for name in files:
+        body = (ROOT / name).read_bytes()
+        if name.endswith(".html"):
+            # Avoid a recursive download link in extracted copies.
+            body = re.sub(rb'<a [^>]*href="nano-documentation.zip"[^>]*>[^<]+</a>', b'', body)
+        archive.writestr(name, body)
+    archive.writestr("nano-bom.csv", table(base))
+print(len(rows), "reference items,", len(results)-1, "variant cases")

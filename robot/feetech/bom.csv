@@ -1,0 +1,15 @@
+﻿Repère;Pièce;Qté;Référence proposée;Réduction;Masse unitaire (g);État;Documentation
+J01;J1 · bascule du S;1;ST-3200-C001;3 pour 1;210;À tester;nano-feetech.html#J01
+J02;J2 · rotation haute;1;ST-3200-C001;2 pour 1;210;À tester;nano-feetech.html#J02
+J03;J3 · épaule centrée;1;ST-3200-C001;2 pour 1;210;À tester;nano-feetech.html#J03
+J04;J4 · coude;1;ST-3200-C001;1 pour 1;210;À tester;nano-feetech.html#J04
+J05;J5 · flexion du poignet;1;ST-3215-C018;1 pour 1;55;À tester;nano-feetech.html#J05
+J06;J6 · roulis de pince;1;ST-3215-C018;1 pour 1;55;À tester;nano-feetech.html#motion
+J07;J7 · serrage;1;ST-3215-C018;1 pour 1;55;À tester;nano-feetech.html#motion
+R02;Servos de traction;4;ST-3215-C018;1 pour 1;55;À tester;nano-feetech.html#speed
+C04;Adaptateur série;2;Waveshare Bus Servo Adapter (A);;;Étude;nano-feetech.html#power
+J01;Transmission;1;24 et 72 dents, courroie;;;Étude;nano-feetech.html#plan
+J02 et J03;Transmissions;2;24 et 48 dents, courroie;;;Étude;nano-feetech.html#plan
+J01 et J02;Référence de sortie;2;Capteur à définir;;;Étude;nano-feetech.html#software
+J01 à J04;Paliers, retenue sous charge et supports;1;Lot à dimensionner;;;Étude;nano-feetech.html#bench
+C01;Distribution protégée 12 V;1;Lot à dimensionner;;;Étude;nano-feetech.html#power
