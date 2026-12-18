@@ -33,6 +33,17 @@ footer{padding-top:16px;border-top:1px solid var(--line)}
 [hidden]{display:none}
 @media(max-width:540px){nav{gap:9px 13px}label{padding-left:0}summary{font-size:14px}.toolbar{gap:6px 12px}#counts{width:100%}}
 @media print{nav,button,footer{display:none}main{width:100%}details{break-inside:avoid}label{font-size:11px;padding:3px 0}}
+#roues{scroll-margin-top:68px}
+#notes{border:0;background:none;cursor:pointer;font:inherit;padding:5px 0;text-decoration:underline;text-underline-offset:3px}
+.task{break-inside:avoid}
+.task label{gap:10px;padding:6px 0;font-weight:500;line-height:1.45}
+.task label:has(:checked),.task label:has(:checked) span{color:var(--ink)}
+.feedback{margin:-2px 0 10px 26px;max-width:76ch}
+.feedback p{margin:0;line-height:1.55}
+.feedback p+p{margin-top:5px}
+.feedback a{color:var(--ink)}
+#groups.compact .feedback{display:none}
+@media print{details{break-inside:auto}.toolbar{display:none}}
 </style>
 </head>
 <body>
@@ -43,15 +54,63 @@ footer{padding-top:16px;border-top:1px solid var(--line)}
 <div class="toolbar">
 <output id="counts" aria-live="polite"></output>
 <button id="filter" aria-pressed="false">À faire uniquement</button>
+<a href="#roues" id="wheel-link">Essais 02.1</a>
+<button id="notes" type="button" aria-expanded="true" aria-controls="groups">Masquer les notes</button>
 <button id="export">Exporter en Markdown</button>
 </div>
 <section id="groups" aria-label="Liste des tâches"></section>
 <footer id="save">Les cases sont enregistrées dans ce navigateur. L’export conserve tes modifications.</footer>
 </main>
-<script id="tasks" type="application/json">"# Nano S · Suivi du prototype\n\nObjectif V0 · Manipuler jusqu’à 500 g avec un socle monobloc de 65 × 27 cm, sans stabilisateur. Cette charge reste à démontrer sur le prototype.\n\nProchaine étape · Tester la communication avec un ST-3200 et un ST-3215 sur le même bus avant de commander les onze moteurs.\n\n## Conception et composants\n\n- [x] Définir le corps en S imprimé en 3D, le socle élargi et le départ du bras centré.\n- [x] Adapter la géométrie du SO-101 avec deux segments de 380 et 340 mm.\n- [x] Intégrer au modèle quatre roues Mecanum de 96 mm sur le principe XLeRobot.\n- [x] Documenter les dimensions, les plans et la nomenclature de référence.\n- [x] Étudier la variante Feetech avec quatre ST-3200 sur J1 à J4 et sept ST-3215 pour le poignet, le roulis, la pince et les roues.\n- [x] Comparer les réductions et retenir pour la simulation 3:1 sur J1, 2:1 sur J2 et J3, puis la prise directe.\n- [x] Étudier l’encombrement de l’épaule WHJ30 en CAO. Les fichiers STEP de cette étude ne conviennent pas au ST-3200.\n\n## Simulateur et mesures\n\n- [x] Afficher le pliage, le dépliage, les pièces du socle et le déplacement omnidirectionnel.\n- [x] Ajouter la commande manuelle des sept axes, le pivot du socle et la sauvegarde des poses N1 et N2.\n- [x] Afficher le centre de gravité, la marge avant basculement et le volume accessible selon la charge.\n- [x] Comparer la largeur du socle, le lest et les masses imprimées. Le modèle Feetech utilise 8 kg de lest.\n- [x] Simuler les onze moteurs dans MuJoCo et comparer la consigne à la position obtenue.\n- [x] Appliquer des butées logicielles provisoires aux commandes, aux poses importées et aux trajectoires.\n- [x] Rejouer 17 trajets à deux cadences et trois charges de 0, 250 et 500 g. Contrôler aussi cinq poses fixes.\n- [x] Publier dans le dossier hors ligne les plans, les fiches, la BOM, les modèles, les tests et les rapports.\n\n## Gestes vérifiés en simulation\n\n- [x] Canapé · Tester les deux sens de bascule et les approches parallèle, opposée et en retrait. La pince atteint 59,2 cm sous l’assise en approche opposée.\n- [x] Table · Balayer 19 cm de face et de côté. Conserver la cible latérale N2 en modifiant l’approche et le retour.\n- [x] Vitre · Effectuer trois passages verticaux de 51 cm.\n- [x] Lave-vaisselle · Déposer un verre déjà en pince dans un panier ouvert.\n- [x] Linge · Saisir une serviette par un pli et la transférer de 80 cm vers le bac.\n- [x] Chaussures · Déplacer deux chaussures de 80 cm chacune, avec retour à vide.\n- [x] Revoir les sept gestes bloqués puis les accélérations et le freinage, à moteurs et butées inchangés.\n\nLes 102 combinaisons passent les contrôles logiciels de couple, de vitesse et de butée au dixième de degré. Sur les traces brutes, J1 atteint −180,046°. Le modèle sans lest peut basculer avec 500 g au canapé. Les essais physiques restent à faire.\n\n## Nano AI Lab\n\n- [x] Entraîner un réseau à viser un point au-dessus de la table. Comparer les mouvements avant et après apprentissage sur 128 cibles inédites dans MuJoCo.\n- [x] Entraîner Nano à rejoindre une position et un cap dans une pièce vide de 5 × 5 m. Vérifier 48 trajets sur trois niveaux d’adhérence.\n- [ ] Varier la pose initiale et perturber les mesures avant de passer au contact avec le plateau.\n- [ ] Ajouter les obstacles intérieurs et tester les détours avec une localisation imparfaite.\n\n## Priorité 1 · Banc moteur et compatibilité\n\n- [ ] Confirmer les références et obtenir un exemplaire de chaque moteur, un adaptateur et un banc d’essai adapté.\n- [ ] Lire les identifiants, les registres et les retours des deux servos. Documenter les écarts avec le pilote LeRobot et Rustypot.\n- [ ] Tester sur banc la commande de position, les limites, la perte de communication et le retour après coupure.\n- [ ] Valider le référencement de J1 et J2 après coupure et la retenue des axes chargés.\n- [ ] Mesurer couple, vitesse, jeu, courant et température sur une articulation représentative avant de figer les achats.\n\n## Priorité 2 · Mécanique et alimentation de la V0\n\n- [ ] Refaire la CAO de J3 pour le ST-3200, puis modéliser J1, J2, les paliers, les courroies, les butées et les câbles.\n- [ ] Imprimer un tronçon du S et peser les pièces, moteurs et fixations. Reporter les masses et centres mesurés dans le simulateur.\n- [ ] Résoudre l’encombrement de la batterie. Le premier modèle mesure 172 mm de haut pour 97 mm utiles dans le socle.\n- [ ] Dimensionner et faire vérifier l’alimentation, les protections, l’arrêt d’urgence et la répartition des deux bus.\n- [ ] Vérifier la répartition des masses dans le socle et le besoin réel de lest avec la batterie retenue.\n- [ ] Figer la nomenclature Feetech, les fournisseurs, le coût et les fichiers de fabrication après les essais.\n\n## Priorité 3 · Intégration et essais réels\n\n- [ ] Construire et tester le socle seul, puis le S et le bras séparément. Mesurer l’adhérence, le freinage et les efforts.\n- [ ] Configurer les sept axes Nano dans LeRobot, étalonner les zéros et mesurer la réserve de course avant les butées physiques, en particulier sur J1.\n- [ ] Simuler les transitions depuis la position rangée jusqu’à chaque geste, puis le retour. Vérifier les câbles et les collisions entre les poses.\n- [ ] Recaler le modèle sur les mesures du prototype. Contrôler la stabilité dynamique, le glissement, les contacts et les déformations.\n- [ ] Valider la tenue des objets et la pression de nettoyage. La simulation suppose la prise et ne calcule pas la réaction du mobilier.\n- [ ] Répéter les six usages à vide, puis à 250 et 500 g quand la tâche s’y prête. Consigner les échecs, les erreurs, les températures et les marges.\n"</script>
+<script id="tasks" type="application/json">"# Nano S · Suivi du prototype\n\nObjectif · Porter 500 g sans basculer. À vérifier sur le vrai robot.\n\nProchaine étape · Tester deux moteurs ensemble avant d’acheter les autres.\n\n## Plans et pièces\n\n- [x] Dessiner Nano\n  - Le bras part du centre d’un socle de 65 × 27 cm.\n- [x] Adapter le bras\n  - Les deux parties du bras mesurent ensemble 72 cm, sans la pince.\n- [x] Choisir les roues\n  - Nano peut rouler de côté sans tourner.\n- [x] Préparer les plans · [Plans](nano-bom.html)\n  - Les dimensions et la liste des pièces sont réunies au même endroit.\n- [x] Choisir les moteurs · [Étude](nano-feetech.html)\n  - On a retenu deux modèles Feetech pour les onze moteurs de Nano.\n- [x] Donner plus de force au bras\n  - Le bras gagne en force mais perd en vitesse.\n- [x] Vérifier la place dans l’épaule\n  - Le nouveau moteur exige un autre support.\n\n## Simulateur\n\n- [x] Voir Nano se replier · [Simulation](nano-s.html#simulation)\n  - La vue 3D montre comment le bras se range.\n- [x] Piloter Nano à la main\n  - On peut enregistrer une position et la rejouer.\n- [x] Repérer le risque de chute\n  - Le simulateur prévient quand Nano risque de basculer.\n- [x] Choisir le poids du socle\n  - Sans le poids ajouté au socle, Nano risque de basculer avec 500 g sous le canapé.\n- [x] Simuler les onze moteurs\n  - On peut comparer le geste demandé au mouvement obtenu.\n- [x] Limiter les mouvements\n  - Le simulateur bloque les angles qui vont trop loin.\n- [x] Tester le bras avec différentes charges · [Rapport](mujoco/validation.html)\n  - Les 102 essais simulés passent, mais une articulation atteint sa limite.\n- [x] Réunir les documents\n  - Les plans et les résultats sont consultables hors ligne.\n\n## Gestes simulés\n\n- [x] Passer sous le canapé\n  - La pince atteint 59 cm sous le canapé en venant du côté opposé.\n- [x] Essuyer la table\n  - Le bras balaie 19 cm de face ou de côté.\n- [x] Nettoyer une vitre\n  - Le bras fait trois passages de 51 cm, sans mesurer la pression sur la vitre.\n- [x] Charger le lave-vaisselle\n  - Nano atteint le panier avec un verre déjà en main.\n- [x] Déposer une serviette dans un bac\n  - Nano transporte la serviette sur 80 cm une fois qu’elle est en main.\n- [x] Déplacer deux chaussures\n  - Nano les déplace une par une sur 80 cm.\n- [x] Corriger les sept gestes bloqués\n  - Les sept passent après avoir changé les mouvements, avec les mêmes moteurs.\n\n## Nano AI Lab · Apprentissage en simulation\n\n- [x] 01A · Viser un point · [Essai](nano-ai.html)\n  - Le bras atteint les 128 cibles quand il connaît leur position.\n- [x] 01B · Trouver une cible avec la caméra · [Essai](nano-ai-vision.html)\n  - En levant le bras pour dégager la vue, Nano passe de 84 à 125 réussites sur 128.\n- [x] 02 · Traverser une pièce vide · [Essai](nano-ai-drive.html)\n  - Nano réussit les 48 trajets sans obstacle.\n- [x] 02.1 · Simuler les roues · [Essais](nano-ai-rollers.html)\n  - On a ajouté les 40 petits rouleaux des roues à la simulation.\n- [x] Vérifier les résultats\n  - On a refait les huit essais avec un calcul plus précis.\n- [ ] Changer la position de départ\n  - Vérifier que le bras atteint encore la cible quand la caméra manque de précision.\n- [ ] Contourner les meubles\n  - Vérifier que Nano fait un détour ou s’arrête si le passage est trop étroit.\n\n## 02.1 · Déplacements simulés\n\nEn simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-rollers.html)\n\n- [x] Avancer tout droit\n  - Après 1,24 m, Nano s’arrête à moins de 1,5 cm de la cible.\n- [x] Rouler de côté\n  - Nano se décale de 76 cm sans tourner.\n- [x] Faire un quart de tour\n  - Nano termine son quart de tour à moins de 5 mm de son point de départ.\n- [x] Rouler sur un sol glissant\n  - Nano atteint la zone visée de justesse, à 1 mm de sa limite.\n- [x] Freiner\n  - Nano avance encore de 1,5 à 1,8 cm après l’ordre d’arrêt.\n- [x] Monter sur un tapis\n  - Nano passe sur un tapis simulé de 4 mm, sans franges.\n- [ ] Franchir un seuil de 5 mm\n  - Selon la position des roues, Nano passe ou se bloque.\n- [ ] Franchir un seuil de 12 mm\n  - Nano reste bloqué de face. Prochain essai en diagonale.\n\n## Priorité 1 · Tester les moteurs\n\n- [ ] Essayer deux moteurs avant l’achat complet\n  - Vérifier qu’une seule carte peut commander les deux modèles.\n- [ ] Lire les informations des moteurs\n  - Vérifier que chaque moteur indique sa position, sa vitesse et sa température.\n- [ ] Tester une perte de connexion\n  - Vérifier que le bras ne bouge pas tout seul quand la connexion revient.\n- [ ] Redémarrer après une coupure\n  - Vérifier que le bras reste en place et retrouve sa position.\n- [ ] Mesurer la force du bras\n  - Déterminer combien de temps le bras tient une charge sans surchauffer.\n\n## Priorité 2 · Préparer la fabrication\n\n- [ ] Adapter les supports des moteurs\n  - Vérifier que les pièces et les câbles ont assez de place quand le bras se plie.\n- [ ] Peser le corps de Nano\n  - Imprimer et peser une partie du corps pour mieux prévoir son équilibre.\n- [ ] Faire entrer la batterie\n  - La première batterie dépasse de 7,5 cm dans le sens prévu.\n- [ ] Vérifier l’alimentation et l’arrêt d’urgence\n  - Tester les protections quand le bras et les roues fonctionnent ensemble.\n- [ ] Alléger le socle\n  - Mesurer combien de poids on peut retirer sans perdre en stabilité.\n- [ ] Finaliser la liste des achats\n  - Confirmer les pièces, les prix et les fournisseurs après les essais.\n\n## Priorité 3 · Tester le robot\n\n- [ ] Assembler Nano par étapes\n  - Tester le socle, le corps et le bras séparément pour repérer les problèmes.\n- [ ] Régler les articulations\n  - Vérifier le sens et les limites de chaque mouvement sur le robot.\n- [ ] Tester le trajet complet de chaque geste\n  - Vérifier que le bras sort et se range sans rien heurter.\n- [ ] Comparer le robot à la simulation\n  - Corriger la simulation avec les mesures du vrai robot.\n- [ ] Tester la pince et le chiffon\n  - Vérifier que les objets ne glissent pas et que le chiffon appuie assez.\n- [ ] Rejouer les six gestes sur le robot\n  - Tester à vide, puis avec 250 g et 500 g quand le geste s’y prête.\n"</script>
 <script>
 const lines=JSON.parse(document.getElementById('tasks').textContent).split('\n');
 const groups=document.querySelector('#groups'),filter=document.querySelector('#filter');
+// Keep progress saved under the original task names.
+const legacyTitles={
+  "Dessiner Nano": "Définir le corps en S imprimé en 3D, le socle élargi et le départ du bras centré.",
+  "Adapter le bras": "Adapter la géométrie du SO-101 avec deux segments de 380 et 340 mm.",
+  "Choisir les roues": "Intégrer au modèle quatre roues Mecanum de 96 mm sur le principe XLeRobot.",
+  "Préparer les plans": "Documenter les dimensions, les plans et la nomenclature de référence.",
+  "Choisir les moteurs": "Étudier la variante Feetech avec quatre ST-3200 sur J1 à J4 et sept ST-3215 pour le poignet, le roulis, la pince et les roues.",
+  "Donner plus de force au bras": "Comparer les réductions et retenir pour la simulation 3:1 sur J1, 2:1 sur J2 et J3, puis la prise directe.",
+  "Vérifier la place dans l’épaule": "Étudier l’encombrement de l’épaule WHJ30 en CAO. Les fichiers STEP de cette étude ne conviennent pas au ST-3200.",
+  "Voir Nano se replier": "Afficher le pliage, le dépliage, les pièces du socle et le déplacement omnidirectionnel.",
+  "Piloter Nano à la main": "Ajouter la commande manuelle des sept axes, le pivot du socle et la sauvegarde des poses N1 et N2.",
+  "Repérer le risque de chute": "Afficher le centre de gravité, la marge avant basculement et le volume accessible selon la charge.",
+  "Choisir le poids du socle": "Comparer la largeur du socle, le lest et les masses imprimées. Le modèle Feetech utilise 8 kg de lest.",
+  "Simuler les onze moteurs": "Simuler les onze moteurs dans MuJoCo et comparer la consigne à la position obtenue.",
+  "Limiter les mouvements": "Appliquer des butées logicielles provisoires aux commandes, aux poses importées et aux trajectoires.",
+  "Tester le bras avec différentes charges": "Rejouer 17 trajets à deux cadences et trois charges de 0, 250 et 500 g. Contrôler aussi cinq poses fixes.",
+  "Réunir les documents": "Publier dans le dossier hors ligne les plans, les fiches, la BOM, les modèles, les tests et les rapports.",
+  "Passer sous le canapé": "Canapé · Tester les deux sens de bascule et les approches parallèle, opposée et en retrait. La pince atteint 59,2 cm sous l’assise en approche opposée.",
+  "Essuyer la table": "Table · Balayer 19 cm de face et de côté. Conserver la cible latérale N2 en modifiant l’approche et le retour.",
+  "Nettoyer une vitre": "Vitre · Effectuer trois passages verticaux de 51 cm.",
+  "Charger le lave-vaisselle": "Lave-vaisselle · Déposer un verre déjà en pince dans un panier ouvert.",
+  "Déposer une serviette dans un bac": "Linge · Saisir une serviette par un pli et la transférer de 80 cm vers le bac.",
+  "Déplacer deux chaussures": "Chaussures · Déplacer deux chaussures de 80 cm chacune, avec retour à vide.",
+  "Corriger les sept gestes bloqués": "Revoir les sept gestes bloqués puis les accélérations et le freinage, à moteurs et butées inchangés.",
+  "01A · Viser un point": "Entraîner un réseau à viser un point au-dessus de la table. Comparer les mouvements avant et après apprentissage sur 128 cibles inédites dans MuJoCo.",
+  "02 · Traverser une pièce vide": "Entraîner Nano à rejoindre une position et un cap dans une pièce vide de 5 × 5 m. Vérifier 48 trajets sur trois niveaux d’adhérence.",
+  "Changer la position de départ": "Varier la pose initiale et perturber les mesures avant de passer au contact avec le plateau.",
+  "Contourner les meubles": "Ajouter les obstacles intérieurs et tester les détours avec une localisation imparfaite.",
+  "Essayer deux moteurs avant l’achat complet": "Confirmer les références et obtenir un exemplaire de chaque moteur, un adaptateur et un banc d’essai adapté.",
+  "Lire les informations des moteurs": "Lire les identifiants, les registres et les retours des deux servos. Documenter les écarts avec le pilote LeRobot et Rustypot.",
+  "Tester une perte de connexion": "Tester sur banc la commande de position, les limites, la perte de communication et le retour après coupure.",
+  "Redémarrer après une coupure": "Valider le référencement de J1 et J2 après coupure et la retenue des axes chargés.",
+  "Mesurer la force du bras": "Mesurer couple, vitesse, jeu, courant et température sur une articulation représentative avant de figer les achats.",
+  "Adapter les supports des moteurs": "Refaire la CAO de J3 pour le ST-3200, puis modéliser J1, J2, les paliers, les courroies, les butées et les câbles.",
+  "Peser le corps de Nano": "Imprimer un tronçon du S et peser les pièces, moteurs et fixations. Reporter les masses et centres mesurés dans le simulateur.",
+  "Faire entrer la batterie": "Résoudre l’encombrement de la batterie. Le premier modèle mesure 172 mm de haut pour 97 mm utiles dans le socle.",
+  "Vérifier l’alimentation et l’arrêt d’urgence": "Dimensionner et faire vérifier l’alimentation, les protections, l’arrêt d’urgence et la répartition des deux bus.",
+  "Alléger le socle": "Vérifier la répartition des masses dans le socle et le besoin réel de lest avec la batterie retenue.",
+  "Finaliser la liste des achats": "Figer la nomenclature Feetech, les fournisseurs, le coût et les fichiers de fabrication après les essais.",
+  "Assembler Nano par étapes": "Construire et tester le socle seul, puis le S et le bras séparément. Mesurer l’adhérence, le freinage et les efforts.",
+  "Régler les articulations": "Configurer les sept axes Nano dans LeRobot, étalonner les zéros et mesurer la réserve de course avant les butées physiques, en particulier sur J1.",
+  "Tester le trajet complet de chaque geste": "Simuler les transitions depuis la position rangée jusqu’à chaque geste, puis le retour. Vérifier les câbles et les collisions entre les poses.",
+  "Comparer le robot à la simulation": "Recaler le modèle sur les mesures du prototype. Contrôler la stabilité dynamique, le glissement, les contacts et les déformations.",
+  "Tester la pince et le chiffon": "Valider la tenue des objets et la pression de nettoyage. La simulation suppose la prise et ne calcule pas la réaction du mobilier.",
+  "Rejouer les six gestes sur le robot": "Répéter les six usages à vide, puis à 250 et 500 g quand la tâche s’y prête. Consigner les échecs, les erreurs, les températures et les marges."
+};
 const entries=[],sections=[];
 let current=document.querySelector('#intro'),opened=false;
 function local(key,value){
@@ -68,25 +127,47 @@ function add(parent,tag,text){
   parent.append(element);
   return element;
 }
+function appendRich(parent,text){
+  let start=0;
+  for(const match of text.matchAll(/\[([^\]]+)\]\(([\w.-]+(?:\/[\w.-]+)*(?:#[\w-]+)?)\)/g)){
+    parent.append(text.slice(start,match.index));
+    add(parent,'a',match[1]).href=match[2];
+    start=match.index+match[0].length;
+  }
+  parent.append(text.slice(start));
+}
 for(const [i,line] of lines.entries()){
   if(!line||line.startsWith('# '))continue;
   if(line.startsWith('## ')){
     current=add(groups,'details');
+    if(line.startsWith('## 02.1 ')){
+      current.id='roues';
+      current.open=true;
+    }
     const summary=add(current,'summary');
     sections.push({element:current,count:add(summary,'small'),items:[]});
     summary.append(line.slice(3));
   }else if(line.startsWith('- [')){
-    const label=add(current,'label'),box=add(label,'input');
-    const title=line.slice(6),key='nano.todo.v1.'+title;
+    const row=add(current,'div'),label=add(row,'label'),box=add(label,'input');
+    const title=line.slice(6),name=title.split(' · [')[0];
+    const key='nano.todo.v1.'+name;
+    const saved=local(key)??(legacyTitles[name]&&local('nano.todo.v1.'+legacyTitles[name]));
     box.type='checkbox';
-    box.checked=(local(key)??line[3])==='x';
-    label.append(title);
+    box.checked=(saved??line[3])==='x';
+    appendRich(add(label,'span'),title);
     if(!opened&&!box.checked)opened=current.open=true;
-    const entry={label,box,i};
+    row.className='task';
+    const feedback=add(row,'div');
+    feedback.className='feedback';
+    feedback.id='feedback-'+i;
+    box.setAttribute('aria-describedby',feedback.id);
+    const entry={row,box,i,feedback};
     entries.push(entry);
     sections.at(-1).items.push(entry);
     box.onchange=()=>{local(key,box.checked?'x':' ');refresh()};
-  }else add(current,'p',line);
+  }else if(line.startsWith('  - ')&&entries.length){
+    appendRich(add(entries.at(-1).feedback,'p'),line.slice(4));
+  }else appendRich(add(current,'p'),line);
 }
 function refresh(){
   const todo=filter.getAttribute('aria-pressed')==='true';
@@ -96,7 +177,7 @@ function refresh(){
     const done=items.filter(item=>item.box.checked).length;
     count.textContent=done+' / '+items.length;
     element.hidden=todo&&done===items.length;
-    for(const {label,box} of items)label.hidden=todo&&box.checked;
+    for(const {row,box} of items)row.hidden=todo&&box.checked;
   }
 }
 filter.onclick=()=>{
@@ -114,6 +195,20 @@ document.querySelector('#export').onclick=()=>{
   a.href=URL.createObjectURL(new Blob([result.join('\n')],{type:'text/markdown;charset=utf-8'}));
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
+const notes=document.querySelector('#notes');
+notes.onclick=()=>{
+  const compact=groups.classList.toggle('compact');
+  notes.setAttribute('aria-expanded',String(!compact));
+  notes.textContent=compact?'Afficher les notes':'Masquer les notes';
+};
+function showWheels(){
+  if(filter.getAttribute('aria-pressed')==='true')filter.click();
+  const wheels=document.querySelector('#roues');
+  wheels.open=true;
+  wheels.scrollIntoView();
+}
+document.querySelector('#wheel-link').onclick=showWheels;
 refresh();
+if(location.hash==='#roues')showWheels();
 </script>
 </body></html>

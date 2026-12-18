@@ -1,71 +1,139 @@
 # Nano S · Suivi du prototype
 
-Objectif V0 · Manipuler jusqu’à 500 g avec un socle monobloc de 65 × 27 cm, sans stabilisateur. Cette charge reste à démontrer sur le prototype.
+Objectif · Porter 500 g sans basculer. À vérifier sur le vrai robot.
 
-Prochaine étape · Tester la communication avec un ST-3200 et un ST-3215 sur le même bus avant de commander les onze moteurs.
+Prochaine étape · Tester deux moteurs ensemble avant d’acheter les autres.
 
-## Conception et composants
+## Plans et pièces
 
-- [x] Définir le corps en S imprimé en 3D, le socle élargi et le départ du bras centré.
-- [x] Adapter la géométrie du SO-101 avec deux segments de 380 et 340 mm.
-- [x] Intégrer au modèle quatre roues Mecanum de 96 mm sur le principe XLeRobot.
-- [x] Documenter les dimensions, les plans et la nomenclature de référence.
-- [x] Étudier la variante Feetech avec quatre ST-3200 sur J1 à J4 et sept ST-3215 pour le poignet, le roulis, la pince et les roues.
-- [x] Comparer les réductions et retenir pour la simulation 3:1 sur J1, 2:1 sur J2 et J3, puis la prise directe.
-- [x] Étudier l’encombrement de l’épaule WHJ30 en CAO. Les fichiers STEP de cette étude ne conviennent pas au ST-3200.
+- [x] Dessiner Nano
+  - Le bras part du centre d’un socle de 65 × 27 cm.
+- [x] Adapter le bras
+  - Les deux parties du bras mesurent ensemble 72 cm, sans la pince.
+- [x] Choisir les roues
+  - Nano peut rouler de côté sans tourner.
+- [x] Préparer les plans · [Plans](nano-bom.html)
+  - Les dimensions et la liste des pièces sont réunies au même endroit.
+- [x] Choisir les moteurs · [Étude](nano-feetech.html)
+  - On a retenu deux modèles Feetech pour les onze moteurs de Nano.
+- [x] Donner plus de force au bras
+  - Le bras gagne en force mais perd en vitesse.
+- [x] Vérifier la place dans l’épaule
+  - Le nouveau moteur exige un autre support.
 
-## Simulateur et mesures
+## Simulateur
 
-- [x] Afficher le pliage, le dépliage, les pièces du socle et le déplacement omnidirectionnel.
-- [x] Ajouter la commande manuelle des sept axes, le pivot du socle et la sauvegarde des poses N1 et N2.
-- [x] Afficher le centre de gravité, la marge avant basculement et le volume accessible selon la charge.
-- [x] Comparer la largeur du socle, le lest et les masses imprimées. Le modèle Feetech utilise 8 kg de lest.
-- [x] Simuler les onze moteurs dans MuJoCo et comparer la consigne à la position obtenue.
-- [x] Appliquer des butées logicielles provisoires aux commandes, aux poses importées et aux trajectoires.
-- [x] Rejouer 17 trajets à deux cadences et trois charges de 0, 250 et 500 g. Contrôler aussi cinq poses fixes.
-- [x] Publier dans le dossier hors ligne les plans, les fiches, la BOM, les modèles, les tests et les rapports.
+- [x] Voir Nano se replier · [Simulation](nano-s.html#simulation)
+  - La vue 3D montre comment le bras se range.
+- [x] Piloter Nano à la main
+  - On peut enregistrer une position et la rejouer.
+- [x] Repérer le risque de chute
+  - Le simulateur prévient quand Nano risque de basculer.
+- [x] Choisir le poids du socle
+  - Sans le poids ajouté au socle, Nano risque de basculer avec 500 g sous le canapé.
+- [x] Simuler les onze moteurs
+  - On peut comparer le geste demandé au mouvement obtenu.
+- [x] Limiter les mouvements
+  - Le simulateur bloque les angles qui vont trop loin.
+- [x] Tester le bras avec différentes charges · [Rapport](mujoco/validation.html)
+  - Les 102 essais simulés passent, mais une articulation atteint sa limite.
+- [x] Réunir les documents
+  - Les plans et les résultats sont consultables hors ligne.
 
-## Gestes vérifiés en simulation
+## Gestes simulés
 
-- [x] Canapé · Tester les deux sens de bascule et les approches parallèle, opposée et en retrait. La pince atteint 59,2 cm sous l’assise en approche opposée.
-- [x] Table · Balayer 19 cm de face et de côté. Conserver la cible latérale N2 en modifiant l’approche et le retour.
-- [x] Vitre · Effectuer trois passages verticaux de 51 cm.
-- [x] Lave-vaisselle · Déposer un verre déjà en pince dans un panier ouvert.
-- [x] Linge · Saisir une serviette par un pli et la transférer de 80 cm vers le bac.
-- [x] Chaussures · Déplacer deux chaussures de 80 cm chacune, avec retour à vide.
-- [x] Revoir les sept gestes bloqués puis les accélérations et le freinage, à moteurs et butées inchangés.
+- [x] Passer sous le canapé
+  - La pince atteint 59 cm sous le canapé en venant du côté opposé.
+- [x] Essuyer la table
+  - Le bras balaie 19 cm de face ou de côté.
+- [x] Nettoyer une vitre
+  - Le bras fait trois passages de 51 cm, sans mesurer la pression sur la vitre.
+- [x] Charger le lave-vaisselle
+  - Nano atteint le panier avec un verre déjà en main.
+- [x] Déposer une serviette dans un bac
+  - Nano transporte la serviette sur 80 cm une fois qu’elle est en main.
+- [x] Déplacer deux chaussures
+  - Nano les déplace une par une sur 80 cm.
+- [x] Corriger les sept gestes bloqués
+  - Les sept passent après avoir changé les mouvements, avec les mêmes moteurs.
 
-Les 102 combinaisons passent les contrôles logiciels de couple, de vitesse et de butée au dixième de degré. Sur les traces brutes, J1 atteint −180,046°. Le modèle sans lest peut basculer avec 500 g au canapé. Les essais physiques restent à faire.
+## Nano AI Lab · Apprentissage en simulation
 
-## Nano AI Lab
+- [x] 01A · Viser un point · [Essai](nano-ai.html)
+  - Le bras atteint les 128 cibles quand il connaît leur position.
+- [x] 01B · Trouver une cible avec la caméra · [Essai](nano-ai-vision.html)
+  - En levant le bras pour dégager la vue, Nano passe de 84 à 125 réussites sur 128.
+- [x] 02 · Traverser une pièce vide · [Essai](nano-ai-drive.html)
+  - Nano réussit les 48 trajets sans obstacle.
+- [x] 02.1 · Simuler les roues · [Essais](nano-ai-rollers.html)
+  - On a ajouté les 40 petits rouleaux des roues à la simulation.
+- [x] Vérifier les résultats
+  - On a refait les huit essais avec un calcul plus précis.
+- [ ] Changer la position de départ
+  - Vérifier que le bras atteint encore la cible quand la caméra manque de précision.
+- [ ] Contourner les meubles
+  - Vérifier que Nano fait un détour ou s’arrête si le passage est trop étroit.
 
-- [x] Entraîner un réseau à viser un point au-dessus de la table. Comparer les mouvements avant et après apprentissage sur 128 cibles inédites dans MuJoCo.
-- [x] Entraîner Nano à rejoindre une position et un cap dans une pièce vide de 5 × 5 m. Vérifier 48 trajets sur trois niveaux d’adhérence.
-- [ ] Varier la pose initiale et perturber les mesures avant de passer au contact avec le plateau.
-- [ ] Ajouter les obstacles intérieurs et tester les détours avec une localisation imparfaite.
+## 02.1 · Déplacements simulés
 
-## Priorité 1 · Banc moteur et compatibilité
+En simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-rollers.html)
 
-- [ ] Confirmer les références et obtenir un exemplaire de chaque moteur, un adaptateur et un banc d’essai adapté.
-- [ ] Lire les identifiants, les registres et les retours des deux servos. Documenter les écarts avec le pilote LeRobot et Rustypot.
-- [ ] Tester sur banc la commande de position, les limites, la perte de communication et le retour après coupure.
-- [ ] Valider le référencement de J1 et J2 après coupure et la retenue des axes chargés.
-- [ ] Mesurer couple, vitesse, jeu, courant et température sur une articulation représentative avant de figer les achats.
+- [x] Avancer tout droit
+  - Après 1,24 m, Nano s’arrête à moins de 1,5 cm de la cible.
+- [x] Rouler de côté
+  - Nano se décale de 76 cm sans tourner.
+- [x] Faire un quart de tour
+  - Nano termine son quart de tour à moins de 5 mm de son point de départ.
+- [x] Rouler sur un sol glissant
+  - Nano atteint la zone visée de justesse, à 1 mm de sa limite.
+- [x] Freiner
+  - Nano avance encore de 1,5 à 1,8 cm après l’ordre d’arrêt.
+- [x] Monter sur un tapis
+  - Nano passe sur un tapis simulé de 4 mm, sans franges.
+- [ ] Franchir un seuil de 5 mm
+  - Selon la position des roues, Nano passe ou se bloque.
+- [ ] Franchir un seuil de 12 mm
+  - Nano reste bloqué de face. Prochain essai en diagonale.
 
-## Priorité 2 · Mécanique et alimentation de la V0
+## Priorité 1 · Tester les moteurs
 
-- [ ] Refaire la CAO de J3 pour le ST-3200, puis modéliser J1, J2, les paliers, les courroies, les butées et les câbles.
-- [ ] Imprimer un tronçon du S et peser les pièces, moteurs et fixations. Reporter les masses et centres mesurés dans le simulateur.
-- [ ] Résoudre l’encombrement de la batterie. Le premier modèle mesure 172 mm de haut pour 97 mm utiles dans le socle.
-- [ ] Dimensionner et faire vérifier l’alimentation, les protections, l’arrêt d’urgence et la répartition des deux bus.
-- [ ] Vérifier la répartition des masses dans le socle et le besoin réel de lest avec la batterie retenue.
-- [ ] Figer la nomenclature Feetech, les fournisseurs, le coût et les fichiers de fabrication après les essais.
+- [ ] Essayer deux moteurs avant l’achat complet
+  - Vérifier qu’une seule carte peut commander les deux modèles.
+- [ ] Lire les informations des moteurs
+  - Vérifier que chaque moteur indique sa position, sa vitesse et sa température.
+- [ ] Tester une perte de connexion
+  - Vérifier que le bras ne bouge pas tout seul quand la connexion revient.
+- [ ] Redémarrer après une coupure
+  - Vérifier que le bras reste en place et retrouve sa position.
+- [ ] Mesurer la force du bras
+  - Déterminer combien de temps le bras tient une charge sans surchauffer.
 
-## Priorité 3 · Intégration et essais réels
+## Priorité 2 · Préparer la fabrication
 
-- [ ] Construire et tester le socle seul, puis le S et le bras séparément. Mesurer l’adhérence, le freinage et les efforts.
-- [ ] Configurer les sept axes Nano dans LeRobot, étalonner les zéros et mesurer la réserve de course avant les butées physiques, en particulier sur J1.
-- [ ] Simuler les transitions depuis la position rangée jusqu’à chaque geste, puis le retour. Vérifier les câbles et les collisions entre les poses.
-- [ ] Recaler le modèle sur les mesures du prototype. Contrôler la stabilité dynamique, le glissement, les contacts et les déformations.
-- [ ] Valider la tenue des objets et la pression de nettoyage. La simulation suppose la prise et ne calcule pas la réaction du mobilier.
-- [ ] Répéter les six usages à vide, puis à 250 et 500 g quand la tâche s’y prête. Consigner les échecs, les erreurs, les températures et les marges.
+- [ ] Adapter les supports des moteurs
+  - Vérifier que les pièces et les câbles ont assez de place quand le bras se plie.
+- [ ] Peser le corps de Nano
+  - Imprimer et peser une partie du corps pour mieux prévoir son équilibre.
+- [ ] Faire entrer la batterie
+  - La première batterie dépasse de 7,5 cm dans le sens prévu.
+- [ ] Vérifier l’alimentation et l’arrêt d’urgence
+  - Tester les protections quand le bras et les roues fonctionnent ensemble.
+- [ ] Alléger le socle
+  - Mesurer combien de poids on peut retirer sans perdre en stabilité.
+- [ ] Finaliser la liste des achats
+  - Confirmer les pièces, les prix et les fournisseurs après les essais.
+
+## Priorité 3 · Tester le robot
+
+- [ ] Assembler Nano par étapes
+  - Tester le socle, le corps et le bras séparément pour repérer les problèmes.
+- [ ] Régler les articulations
+  - Vérifier le sens et les limites de chaque mouvement sur le robot.
+- [ ] Tester le trajet complet de chaque geste
+  - Vérifier que le bras sort et se range sans rien heurter.
+- [ ] Comparer le robot à la simulation
+  - Corriger la simulation avec les mesures du vrai robot.
+- [ ] Tester la pince et le chiffon
+  - Vérifier que les objets ne glissent pas et que le chiffon appuie assez.
+- [ ] Rejouer les six gestes sur le robot
+  - Tester à vide, puis avec 250 g et 500 g quand le geste s’y prête.
