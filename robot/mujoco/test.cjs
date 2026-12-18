@@ -139,6 +139,22 @@ const {pathToFileURL}=require('node:url');
       assert(await page.locator('#routeNote').isHidden());
       assert(await page.locator('#otherSide').isVisible());
     }
+    await page.goto(url+'#vitre');await page.reload();
+    assert(await page.locator('#motorPanel').isVisible());
+    assert.equal(await text('#motorPeak'),'Pic de 1,62 mm');
+    assert.equal(await text('#taskPhase'),'Montée 1');
+    assert.match(await text('#play'),/Simuler/);
+    await click('#play');
+    await page.waitForFunction(()=>+document.getElementById('seek').value<1800);
+    await click('#play');
+    for(const [ms,height] of [[1820,99],[5180,150],[8540,99],[12180,150],[14000,150]]){
+      await page.locator('#seek').evaluate((input,value)=>{
+        input.value=value;input.dispatchEvent(new Event('input'));
+      },ms);
+      assert((await text('#routeNote')).includes(height+' cm du sol'));
+    }
+    await click('[data-task="1"]');
+    assert(await page.locator('#routeNote').isHidden());
     assert.deepEqual(errors,[]);
     console.log('16 trajectories, 3 payloads, 2 timings, transitions and release OK');
   } finally {await browser.close()}

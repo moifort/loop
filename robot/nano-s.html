@@ -678,7 +678,7 @@ main{padding-top:24px;padding-bottom:48px}
 <div class="taskOnly">
 <div id="scenarioTools">
 <nav id="taskViews" aria-label="Tâches domestiques">
-<button data-task="0">Sous le canapé</button><button data-task="1">Table</button><button data-task="2">Vitre</button>
+<button data-task="0">Sous le canapé</button><button data-task="1">Table</button><button data-task="2">Nettoyer la vitre</button>
 <button data-task="3">Lave-vaisselle</button><button data-task="4">Linge au bac</button><button data-task="5">Chaussures</button>
 </nav>
 <div id="taskHeader">
@@ -1643,9 +1643,9 @@ function setupCycle(){
  const elevation=12, c1=baseTop+saddleHeight+R+elevation, axis=c1+mid, c2=axis+mid;
  const bx=325,by=135,wx=250,wy=by-33,period=14000;
  const wheelR=48,wheelWidth=38,shaftDepth=36.5;
- const recordingLinks=['#n2-desk','#n2-sofa','#n2-back'];
- const boardProfile=[...recordingLinks,'#simulation','#mujoco','#moteurs'].includes(location.hash);
- let baseView=[...recordingLinks,'#moteurs','#mujoco','#simulation','#scenarios','#stabilite','#linge','#chaussures','#table'].includes(location.hash)?'tasks':'closed';
+ const motorLinks=['#vitre','#n2-desk','#n2-sofa','#n2-back'];
+ const boardProfile=[...motorLinks,'#simulation','#mujoco','#moteurs'].includes(location.hash);
+ let baseView=[...motorLinks,'#moteurs','#mujoco','#simulation','#scenarios','#stabilite','#linge','#chaussures','#table'].includes(location.hash)?'tasks':'closed';
  let motion='stop',travel=0,driveFrame=0;
  const saved=extension;
  makeRings(-pinInset-jointGap);
@@ -2119,7 +2119,7 @@ function setupCycle(){
    {name:'Vitre',metric:'De 99 à 150 cm',view:[-38,13,340,928,1820,2250],
     offset:[100,0],from:990,to:1500,
     detail:'La vitre est à 78 cm de l’axe du bras. L’épaule et le coude suivent une verticale de 51 cm. Le poignet garde la pince face au verre.',
-    steps:['Approche','Montée','Descente','Montée','Retrait'],times:[.13,.37,.61,.87],stops:[0,.25,.5,.75,1]},
+    steps:['Approche','Montée 1','Descente','Montée 2','Retrait'],times:[.13,.37,.61,.87],stops:[0,.25,.5,.75,1]},
    {name:'Lave-vaisselle',metric:'Panier à 85 cm',view:[-24,18,550,700,2300,1900],offset:[0,0],releases:[7700],
     detail:'Le panier supérieur est déjà tiré. Nano transporte un petit verre retourné de Ø 44 mm déjà saisi, le pose, ouvre la pince puis la relève. La prise initiale et l’ouverture de la porte sont exclues.',
     steps:['Verre saisi','Transport','Descente','Dépose','Retrait'],times:[.04,.37,.55,.67],stops:[0,.25,.46,.61,1]},
@@ -3311,6 +3311,10 @@ function setupCycle(){
      render(p.tilt,p);
      const index=scene.times.filter(at=>t>at).length;
      $('#taskPhase').textContent=scene.steps[index];
+     if(task===2){
+       const height=Math.round((scene.from+(scene.to-scene.from)*ref.progress)/10);
+       $('#routeNote').textContent='Hauteur cible · '+height+' cm du sol · 3 passages de 51 cm · Pression sur la vitre non simulée.';
+     }
      $('#taskStatus').textContent=taskStatus(p,t,scene);
      updateClock(index);
      return;
@@ -3414,7 +3418,7 @@ function setupCycle(){
      btn.setAttribute('aria-pressed',String(btn.dataset.replay===entry?.route));
    }
    const note=$('#routeNote');
-   note.hidden=!entry;
+   note.hidden=!entry&&id!==2;
    note.classList.toggle('risk',!!entry?.collision);
    note.textContent=entry?'Cible · '+entry.note+' Contacts non simulés.':'';
    $('#routeCode').textContent=entry?.key||'';
@@ -3427,6 +3431,7 @@ function setupCycle(){
    $('#taskDetail').textContent=scene.detail;
    let limit='Socle fixe, pince SO-101 seule. Les points indiquent le passage du doigt, sans mesurer le nettoyage.';
    if(id===0)limit='La course de J1 en sens inverse reste à confirmer. '+limit;
+   if(id===2)limit='Socle fixe. Les points indiquent la trajectoire prévue du doigt. Le modèle ne calcule ni la pression sur le verre ni la surface nettoyée.';
    if(id===3)limit='La prise du verre est supposée.';
    $('#pickupMode').hidden=!!entry||(!scene.job&&id!==1);
    $('#floorModes').hidden=!scene.job;
@@ -3454,8 +3459,9 @@ function setupCycle(){
    const stops=scene.stops;
    cycleSteps.forEach((b,i)=>{b.textContent=scene.steps[i];b.dataset.ms=Math.round(stops[i]*duration(id))});
    syncBalance();
-   previewPose=!!entry||id===0;
-   present(entry?duration(id)/2:previewPose?scene.times[2]*duration(id):0);play(false);
+   previewPose=!!entry||id===0||id===2;
+   const start=entry ? .5 :id===0?scene.times[2]:id===2?scene.stops[1]:0;
+   present(start*duration(id));play(false);
  }
  function openRecording(entry){
    leavePose();
@@ -4248,6 +4254,7 @@ function setupCycle(){
  }
  const linked=recordings.find(r=>location.hash==='#'+r.route);
  if(linked)openRecording(linked);
+ if(location.hash==='#vitre'){setDynamics(true);selectTask(2)}
  if(location.hash==='#table')selectTask(1);
  if(location.hash==='#linge')selectTask(4);
  if(location.hash==='#chaussures')selectTask(5);

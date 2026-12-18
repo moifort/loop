@@ -8,6 +8,10 @@ Le bouton MuJoCo active la relecture sur une trajectoire ou le pliage. La premi�
 
 Chaque trajet est indépendant. La durée adaptée est multipliée par 2 pour le cycle et le canapé, par 2,5 pour les transferts et le lave-vaisselle. Table et vitre gardent leur durée. Le facteur s’applique à tout le trajet afin de préserver la synchronisation, y compris les pauses. Les scènes démarrent déjà orientées. Le passage entre deux scénarios reste à tester.
 
+## Nettoyage de vitre
+
+[Simuler le nettoyage de vitre](../nano-s.html#vitre). Le socle reste fixe à 78 cm du verre, distance mesurée depuis l’axe du bras. Nano approche la pince de 35 mm puis effectue trois passages verticaux de 51 cm entre 99 et 150 cm du sol. Après la montée, la descente et la seconde montée, il se retire de 35 mm. Le cycle complet dure 14 s. Les points matérialisent la ligne visée par le doigt. Le modèle exclut la raclette, les efforts de contact, les frottements et la qualité du nettoyage.
+
 ## Mes poses
 
 Les codes N2 enregistrent la consigne à atteindre. Le trajet pour y arriver et le retour sont reconstitués. Le bouton **Simuler** relance le mouvement depuis le départ. **Pose N2** rejoint le milieu du cycle, en pause sur la cible entre 42 % et 58 % du trajet. **Manuel** reprend la consigne de l’instant affiché. Les quatre poses fixes de l’étude de dimensionnement restent inchangées.
