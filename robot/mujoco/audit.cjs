@@ -32,7 +32,8 @@ function audit(){
         loadDynamics();loadMotorRun();
         const {source,frames}=driveRun;
         const {peaks,worst,factor}=timeline;
-        const row={grams,auto,factor,peak:source.peak,limited:source.limited.some(x=>x>0),
+        const limit=inspect(sampleTrajectory(id),false)||inspect(frames,true);
+        const row={grams,stop:limit?.axis||0,auto,factor,peak:source.peak,limited:source.limited.some(x=>x>0),
           axis:dynNames[worst],ratio:peaks[worst].ratio,margin:Infinity};
         for(let i=0;i<frames.length;i++){
           const ms=i*20,t=ms/duration(id);
@@ -82,7 +83,7 @@ function audit(){
       const {margin,torques}=statics(trial.pose,id,0,grams/1000,model);
       const ratios=torques.map((v,i)=>v/traces.capacity[i]);
       const ratio=Math.max(...ratios);
-      return {grams,margin,ratio,axis:dynNames[ratios.indexOf(ratio)]};
+      return {grams,stop:violation(parsePose(trial.key).values)+1,margin,ratio,axis:dynNames[ratios.indexOf(ratio)]};
     });
     cases.push({label:trial.label,key:trial.key,id,room:String(id),offset:tasks[id].offset,runs,poses:[[0,trial.pose]]});
   }

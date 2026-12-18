@@ -15,6 +15,11 @@ const {pathToFileURL}=require('node:url');
     const text=sel=>page.locator(sel).innerText();
     const click=sel=>page.locator(sel).first().click();
     assert.equal(await text('#motorPeak'),'Pic de 0,74 mm');
+    assert.equal(await page.inputValue('#stopProfile'),'reference');
+    await click('[data-factor="1"]');
+    assert(await page.locator('#play').isDisabled());
+    assert.match(await text('#blockedReason'),/Position moteur.*J1/);
+    await page.selectOption('#stopProfile','study');
     await click('[data-factor="1"]');
     await click('#motorPeak');
     assert.equal(await text('#motorError'),'Écart · 210,97 mm');
@@ -108,6 +113,7 @@ const {pathToFileURL}=require('node:url');
       await click('#directMode');
     }
     await page.goto(url+'#moteurs');await page.reload();
+    await page.selectOption('#stopProfile','study');
     assert.equal(await text('#motorError'),'Écart · 210,97 mm');
     await click('#play');
     await page.waitForFunction(()=>+document.getElementById('seek').value>6920);
@@ -124,6 +130,13 @@ const {pathToFileURL}=require('node:url');
       ['n2-back','N2/sofa/-180/-179.2/-25/30.3/-21.1/-180/0/-210/425/-180']
     ]){
       await page.goto(url+'#'+key);await page.reload();
+      const locked=key!=='n2-side';
+      assert.equal(await page.locator('#play').isDisabled(),locked);
+      if(locked){
+        assert.match(await text('#blockedReason'),key==='n2-desk'?/J5/:/J2/);
+        assert(await page.locator('#seek').isDisabled());
+        await page.selectOption('#stopProfile','study');
+      }
       assert.equal(await text('#taskPhase'),'Pose N2');
       assert.equal(await page.textContent('#routeCode'),code);
       assert.equal(await page.locator('#routeNote.risk').count(),0);
@@ -179,6 +192,56 @@ const {pathToFileURL}=require('node:url');
     }
     await click('[data-task="1"]');
     assert(await page.locator('#routeNote').isHidden());
+    await page.goto(url+'#manuel');await page.reload();
+    const field=sel=>page.inputValue(sel);
+    const original=await field('#poseCode');
+    const invalid='N2/sofa/-180/-179.2/-28/36.4/-24.2/-180/0/-164/425/-180';
+    const bounds=[[-180,180],[-110,110],[-80,120],[-140,50],[-95,95],[-180,140],[0,60]];
+    for(const [i,[low,high]] of bounds.entries()){
+      for(const [attr,bound,delta] of [['min',low,-10],['max',high,10]]){
+        const id='#degrees'+i;
+        for(const prefix of ['#slider','#degrees'])assert.equal(await page.getAttribute(prefix+i,attr),String(bound));
+        await page.fill(id,String(bound+delta));await page.press(id,'Tab');
+        assert.equal(await field(id),String(bound));
+        assert.equal(await field('#slider'+i),String(bound));
+        assert.equal((await field('#poseCode')).split('/')[2+i],String(bound));
+        assert((await text('#stopNotice')).includes('J'+(i+1)));
+      }
+    }
+    await click('#poseReset');
+    assert.equal(await field('#poseCode'),original);
+    await page.fill('#poseCode',invalid);await click('#loadPose');
+    assert.match(await text('#poseMessage'),/refusée.*J2/);
+    assert.equal(await field('#degrees1'),'0');
+    await click('#poseBank summary');
+    await page.fill('#batchCodes',original+'\n'+invalid);
+    await click('#importAll');
+    assert.match(await text('#poseMessage'),/annulé.*2.*J2/);
+    assert.equal(await page.locator('#poseList tbody tr').count(),0);
+    await page.selectOption('#stopProfile','study');
+    await click('#loadPose');
+    assert.equal(await field('#degrees1'),'-179.2');
+    await click('#keepPose');
+    await page.selectOption('#stopProfile','reference');
+    assert.match(await text('#stopNotice'),/inchangé.*J2/);
+    assert.equal(await field('#stopProfile'),'study');
+    await page.selectOption('#posePreset','free');
+    await page.selectOption('#stopProfile','reference');
+    await click('#poseList tbody button');
+    assert.match(await text('#poseMessage'),/refusée.*J2/);
+    assert.equal(await field('#degrees1'),'0');
+    await click('#zoneToggle');
+    await page.selectOption('#zoneRoom','desk');
+    await click('#zoneUse');
+    assert.equal(await field('#posePreset'),'desk');
+    await click('[data-base="tasks"]');
+    await click('[data-task="1"]');
+    assert.match(await text('#blockedReason'),/J4/);
+    await click('#deskFront');
+    assert.match(await text('#blockedReason'),/J5/);
+    await click('[data-task="2"]');
+    assert(await page.locator('#play').isEnabled());
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.goto(new URL('mujoco/validation.html',url).href);
     assert.equal(await page.locator('#cases tbody tr').count(),17);
     assert.equal(await page.locator('#fixed tbody tr').count(),5);
@@ -199,9 +262,12 @@ const {pathToFileURL}=require('node:url');
     for(const grams of ['0','250','500']){
       await page.selectOption('#load',grams);
       await page.selectOption('#pace','base');
+      assert.equal(await page.locator('#cases .stop').count(),10);
       assert.equal(await page.locator('#cases td:nth-child(2).risk').count(),9);
       assert.equal(await page.locator('#cases td:last-child.risk').count(),7);
       await page.selectOption('#pace','auto');
+      assert.equal(await page.locator('#cases .stop').count(),7);
+      assert.equal(await page.locator('#fixed .stop').count(),2);
       assert.equal(await page.locator('#cases .risk').count(),0);
     }
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

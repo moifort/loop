@@ -12,6 +12,28 @@ Le [rapport interactif](validation.html) regroupe les 17 trajets et les 5 poses 
 - Les amplitudes cumulées représentent les extrema des consignes avec les zéros actuels. J2 va de −180° en ramassage déployé à +90° à la table ou au canapé de côté. J4 va de −133,2° pour les chaussures de côté à +132,3° pour la table de côté. J5 va de −94° au pliage ou sous le canapé à +109,1° dans l’approche de table N2. Il faut vérifier les butées et le chemin des câbles sur le montage Nano. Les courses SO-101 donnent une référence, sans imposer les limites des réducteurs Nano.
 - À cadence adaptée, les 17 trajectoires passent le filtre moteur. La pose canapé opposée corrigée et sa trajectoire passent sous l’assise aux instants contrôlés. Les deux balayages au sol passent environ 0,2 mm sous le plan de référence. Les contacts sur la table et la vitre demandent un modèle d’effort et un essai instrumenté. Les transferts et le déploiement depuis une posture commune restent à tester.
 
+## Butées logicielles
+
+Ouvrir la [commande manuelle](../nano-s.html#manuel). Le profil **Courses SO-101** est sélectionné à chaque ouverture. Les limites s’appliquent aux curseurs, aux valeurs numériques, aux codes N1 et N2, aux rappels de poses, au volume de travail et aux scénarios. Le pivot du socle reste indépendant de J2.
+
+| Axe | Courses SO-101 dans le repère Nano | Étude Nano |
+|---|---:|---:|
+| J1 · Bascule du S | −180° à +180° | −180° à +180° |
+| J2 · Rotation haute | −110° à +110° | −180° à +110° |
+| J3 · Épaule | −80° à +120° | −80° à +120° |
+| J4 · Coude | −140° à +50° | −140° à +135° |
+| J5 · Poignet | −95° à +95° | −95° à +110° |
+| J6 · Roulis | −180° à +140° | −180° à +140° |
+| J7 · Pince | 0° à 60° | 0° à 60° |
+
+Seules les amplitudes de J2 à J6 proviennent du [MJCF SO-101 de référence](https://github.com/TheRobotStudio/SO-ARM100/blob/141aea7bcac2744d92998e30268c413202a56f96/Simulation/SO101/so101_old_calib.xml). Les origines angulaires sont des hypothèses de montage. J2 et J5 sont centrés sur zéro. J3, J4 et J6 sont décalés pour conserver le pliage, les prises au sol et le retournement de la pince. J1 et J7 gardent les bornes du simulateur de Nano. Les plages d’étude élargissent J2, J4 et J5 pour examiner les trajectoires précédentes. Les deux profils nécessitent une calibration physique avant tout usage matériel.
+
+La saisie manuelle s’arrête à la borne. Une pose hors plage est refusée en entier. Un import contenant un code hors plage est annulé. Les codes déjà mémorisés restent disponibles. Pour resserrer les butées, ramener d’abord les axes concernés dans la plage demandée.
+
+Avant la lecture ou un saut dans le temps, le simulateur vérifie les consignes du trajet complet à la cadence d’échantillonnage de 20 ms de la chronologie initiale. En mode Moteurs actifs, il contrôle aussi les angles enregistrés au dixième de degré. Un dépassement bloque le trajet dès la sélection. Le profil Étude Nano conserve le blocage des consignes et affiche un avertissement pour les dépassements des moteurs. Les calculs MuJoCo d’origine restent accessibles sans modifier les angles mesurés. Ces contrôles ne reproduisent pas une butée physique et ne préviennent ni les collisions ni le basculement.
+
+À cadence adaptée, le profil de référence bloque 7 trajets sur 17. J2 limite les prises avec S déployé et les deux approches opposées du canapé. J4 bloque la table de côté. J5 bloque la table de face et l’approche latérale N2. Une cible fixe peut rester admissible alors que le chemin pour y arriver dépasse les bornes. À la cadence initiale, trois trajets supplémentaires dépassent la limite de J1 en dynamique directe.
+
 ## Lecture
 
 Le bouton MuJoCo active la relecture sur une trajectoire ou le pliage. La première vue montre le transport de chaussures dans la posture retournée, au premier maximum de vitesse des roues. Choisir la cadence initiale ou adaptée, puis la charge de 0, 250 ou 500 g. En mode Trajet imposé, une ligne sélectionne la courbe d’un axe. Le bouton du pic arrête le mouvement à l’instant le plus contraignant. En mode Trajet imposé, la ligne horizontale indique le seuil de 100 %. La commande ×2 ne change que la lecture à l’écran.
@@ -37,7 +59,7 @@ Le contrôle géométrique porte sur les maillages affichés. À 500 g et à cad
 
 ## Moteurs actifs · Dynamique directe
 
-Ouvrir [le cas des chaussures](../nano-s.html#moteurs). La croix orange montre la cible et le point noir la position obtenue. Changer de cadence au même instant du scénario pour observer la différence. Le bouton du pic rejoint le maximum de la configuration affichée. Les 17 trajectoires, les 3 masses et les 2 cadences donnent 102 sélections pour 90 calculs distincts. La table et la vitre conservent leur vitesse initiale.
+Ouvrir [le cas des chaussures](../nano-s.html#moteurs). Choisir « Étude Nano » pour examiner le dépassement de J1 à la cadence initiale. La croix orange montre la cible et le point noir la position obtenue. Changer de cadence au même instant du scénario pour observer la différence. Le bouton du pic rejoint le maximum de la configuration affichée. Les 17 trajectoires, les 3 masses et les 2 cadences donnent 102 sélections pour 90 calculs distincts. La table et la vitre conservent leur vitesse initiale.
 
 ### Résultats à 500 g
 

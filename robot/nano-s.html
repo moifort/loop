@@ -553,6 +553,32 @@ main{padding-top:24px;padding-bottom:48px}
 #dynamics #motorPanel td{padding:4px 0}
 #dynamics #motorPanel table{margin:8px 0}
 #sim.dynamics #poseView{min-width:0}
+#stops{font-size:13px;margin:8px 0 12px;color:var(--soft)}
+#sim.drive:not(.editing) #stops,#sim:not(.blocked) #blockedPanel{display:none}
+#stops .stopRow{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+#stops label{font-weight:550;color:var(--ink)}
+#sim #stops select{font-size:13px;padding:4px 6px;margin-left:4px;color:inherit;background:transparent;border:1px solid var(--line);border-radius:4px}
+#sim #stopInfo{font-size:13px;color:inherit;background:none;border:none;padding:2px 0;text-decoration:underline;text-underline-offset:3px;margin-left:auto}
+#stopList{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:5px;margin:10px 0;color:var(--ink)}
+#stopDetails p{margin:4px 0;max-width:110ch}
+#stopNotice,#stopHint.risk,#sim #joints label.atStop,#sim #joints label.atStop small{color:#a0391f}
+#stopNotice{margin-top:6px;font-weight:550}
+#sim #joints .rangeLabel{display:inline-block;width:auto;white-space:nowrap;margin-left:8px;color:var(--soft);font-size:11px;line-height:1.35;font-weight:400}
+#sim #joints label.atStop input[type=range]{accent-color:#a0391f}
+#sim #joints label.atStop input[type=number]{border-color:#a0391f}
+#sim.blocked #blockedPanel{display:grid;gap:6px;padding:22px 0;border-top:1px solid var(--line);font-size:14px}
+#blockedPanel strong{color:#a0391f}
+#sim.blocked :is(#poseView,#readout,#inversePanel,#motorPanel,#taskNote,#balance,.playbar,#steps,#seek,#dynDuration){display:none!important}
+#sim.blocked #stage{display:block}
+#sim.blocked #dynamics{max-width:440px;padding:12px 0;border:0}
+@media(max-width:680px){
+ #sim #joints .rangeLabel{display:block;width:auto;margin-left:0;font-size:10px}
+ #sim #joints label{align-items:center}
+ #sim #joints label>div{min-width:0}
+ #sim #joints label>span input[type=number]{width:49px}
+}
+@media(max-width:359px){#sim #joints{grid-template-columns:1fr}}
+@media(max-width:600px){#stopHint{order:3;flex-basis:100%}#stops .stopRow{gap:4px 8px}#sim #stopInfo,#sim #stops select,#stops{font-size:12px}}
 @media print{.site-bar{display:none}}
 </style>
 <body>
@@ -736,6 +762,26 @@ main{padding-top:24px;padding-bottom:48px}
 </select>
 <button id="poseReset">Réinitialiser</button>
 </nav>
+</div>
+<div id="stops">
+<div class="stopRow">
+<label>Butées <select id="stopProfile" aria-label="Profil de butées">
+<option value="reference">Courses SO-101</option><option value="study">Étude Nano</option>
+</select></label>
+<span id="stopHint"></span>
+<button id="stopInfo" aria-controls="stopDetails" aria-expanded="false">Limites par axe</button>
+</div>
+<div id="stopDetails" hidden>
+<div id="stopList"></div>
+<p>Les amplitudes de référence de J2 à J6 proviennent du SO-101. Le centrage des plages est provisoire dans le repère de Nano. J1 appartient au S et la pince reste limitée à 60°. Les butées physiques restent à mesurer.</p>
+<p>La lecture contrôle les consignes sur tout le trajet. Le profil de référence bloque aussi les dépassements des moteurs simulés au dixième de degré. « Étude Nano » élargit J2, J4 et J5 et signale les écarts moteur sans masquer les traces. Aucun profil ne contrôle les collisions ou le basculement.</p>
+</div>
+<div id="stopNotice" role="status" aria-live="polite" hidden></div>
+</div>
+<div id="blockedPanel" role="alert">
+<strong>Trajet bloqué</strong>
+<span id="blockedReason"></span>
+<small id="blockedHelp"></small>
 </div>
 <div id="stage">
 <div id="poseView">
@@ -3324,6 +3370,7 @@ function setupCycle(){
    if(dynamics){
      if(powered){loadDynamics();loadMotorRun()}else showDynamics();
    }
+   if(!motionAllowed())return;
    if(manual){const pose=poseState();render(pose.tilt,pose);return}
    if(task>=0){
      const t=time/duration(task),ref=taskPose(task,t),scene=activeScene(task);
@@ -3363,10 +3410,12 @@ function setupCycle(){
    cycleSteps.forEach((b,i)=>b.setAttribute('aria-current',String(step<0?Math.abs(time-Number(b.dataset.ms))<=280:i===step)));
  }
  function play(on){
+   if(on&&blocked)return;
    cancelAnimationFrame(request);playing=on;
    $('#play').textContent=on?'Ⅱ  Pause':previewPose?'▶ Simuler':time>=duration(task)?'▶ Rejouer':task<0&&time===7000?'▶ Replier':time?'▶ Reprendre':'▶ Lire';
    if(!on)return;
    if(previewPose||time>=duration(task)){previewPose=false;present(0)}
+   if(!playing)return;
    last=performance.now();
    request=requestAnimationFrame(tick);
  }
@@ -3374,7 +3423,7 @@ function setupCycle(){
    const next=time+Math.min(100,Math.max(0,now-last))*Number($('#speed').value)/timeScale();
    last=now;
    if(next>=duration(task)&&!$('#repeat').checked){present(duration(task));play(false);return}
-   present(next%duration(task));request=requestAnimationFrame(tick);
+   present(next%duration(task));if(playing)request=requestAnimationFrame(tick);
  }
  function seek(ms){previewPose=false;present(ms);play(false)}
  $('#play').onclick=()=>play(!playing);
@@ -3591,17 +3640,114 @@ function setupCycle(){
    ['J7 · Pince',0,60],['Socle · Avance',-600,600],['Socle · Latéral',-800,800],
    ['Socle · Pivot',-180,180]
  ];
+ // Provisional software stops in Nano coordinates. SO-101 supplies spans, not calibrated zeros.
+ // Nano's tilt and the existing 60° gripper cap apply to both profiles.
+ const profiles={
+   reference:[[-180,180],[-110,110],[-80,120],[-140,50],[-95,95],[-180,140],[0,60]],
+   study:[[-180,180],[-180,110],[-80,120],[-140,135],[-95,110],[-180,140],[0,60]]
+ };
+ const profile=$('#stopProfile'),notice=$('#stopNotice');
+ let bounds=profiles.reference,blocked=false;
+ const degrees=x=>number(x,1)+'°';
+ const interval=i=>bounds[i].map(degrees).join(' à ');
+ const rawAngles=p=>[p.tilt,p.twist??0,p.a+180,p.b-p.a,p.tool-p.b,p.roll??0,p.jaw??0];
+ function violation(values,limits=bounds){
+   return limits.findIndex(([lo,hi],i)=>!Number.isFinite(values[i])||values[i]<lo-1e-8||values[i]>hi+1e-8);
+ }
+ function explain(i,v){
+   return axes[i][0]+' · '+degrees(v)+' hors plage ('+interval(i)+').';
+ }
+ function warn(text=''){
+   if(notice.textContent!==text)notice.textContent=text;
+   notice.hidden=!text;
+ }
+ function rejectPose(values){
+   const i=violation(values);
+   if(i<0)return false;
+   const why='Pose refusée · '+explain(i,values[i]);
+   warn(why);message.textContent=why;
+   return true;
+ }
+ function showStops(){
+   const study=bounds===profiles.study;
+   $('#stopHint').textContent=study?'Étude uniquement · Courses élargies, montage à vérifier.':'Limites provisoires · Repère Nano';
+   $('#stopHint').classList.toggle('risk',study);
+   $('#stopList').replaceChildren();
+   bounds.forEach(([lo,hi],i)=>{
+     const [slider,input]=poseInputs[i];
+     for(const el of [slider,input]){el.min=lo;el.max=hi}
+     $('#span'+i).textContent=interval(i);
+     slider.setAttribute('aria-label',axes[i][0]);
+     const line=document.createElement('span');
+     line.textContent=axes[i][0]+' · '+interval(i);
+     $('#stopList').append(line);
+   });
+ }
+ // Test the entire route before rendering, including seeks and load/pace changes.
+ // Cache by the actual reference and decoded motor arrays, never by scene name alone.
+ const checks=new WeakMap();
+ function inspect(samples,motors){
+   let cache=checks.get(samples);
+   if(!cache){cache=new Map();checks.set(samples,cache)}
+   if(cache.has(bounds))return cache.get(bounds);
+   let failure=null;
+   for(let j=0;j<samples.length;j++){
+     const sample=samples[j];
+     const values=motors?sample.position.slice(2).map(x=>Math.round(x*10)/10):rawAngles(sample[1]);
+     const i=violation(values);
+     if(i!==-1){
+       failure={axis:i+1,ms:motors?j*20:sample[0],why:explain(i,values[i])};
+       break;
+     }
+   }
+   cache.set(bounds,failure);
+   return failure;
+ }
+ function motionAllowed(){
+   const active=!manual&&(baseView==='tasks'||baseView==='whole');
+   const ref=active&&inspect(sampleTrajectory(task),false);
+   const actual=active&&!ref&&dynamics&&powered&&inspect(driveRun.frames,true);
+   const stop=ref||actual;
+   const deny=!!(ref||actual&&bounds===profiles.reference);
+   if(deny!==blocked){
+     blocked=deny;
+     $('#sim').classList.toggle('blocked',deny);
+     for(const el of [$('#play'),$('#seek'),$('#rewind'),...cycleSteps])el.disabled=deny;
+     if(deny)play(false);
+   }
+   if(!manual){
+     const label=ref?'Consigne':actual?'Position moteur':'';
+     const at=stop?number(stop.ms*timeScale()/1000,2):'';
+     const text=stop?label+' à '+at+' s · '+stop.why:'';
+     if(deny){
+       $('#blockedReason').textContent=text;
+       $('#blockedHelp').textContent=ref?'Choisis un autre trajet. Pour examiner la simulation d’origine, sélectionne « Étude Nano ».':'Essaie la cadence adaptée ou consulte le trajet imposé.';
+     }
+     if(!deny&&actual)warn('Étude · '+text);
+     else if(!notice.hidden)warn();
+   }
+   return !deny;
+ }
  const preset=$('#posePreset'),code=$('#poseCode'),message=$('#poseMessage');
  const poseInputs=axes.map(([name,min,max],i)=>{
    const step=i<7?.1:1,unit=i===7||i===8?'mm':'°';
-   $('#joints').insertAdjacentHTML('beforeend',`<label for="slider${i}">${name}<span><input id="degrees${i}" aria-label="${name} en ${unit}" type="number" step="${step}" min="${min}" max="${max}"><small>${unit}</small></span><input type="range" min="${min}" max="${max}" step="${step}" id="slider${i}"></label>`);
+   $('#joints').insertAdjacentHTML('beforeend',`<label for="slider${i}"><div>${name}${i<7?'<small class="rangeLabel" id="span'+i+'"></small>':''}</div><span><input id="degrees${i}" aria-label="${name} en ${unit}" type="number" step="${step}" min="${min}" max="${max}"><small>${unit}</small></span><input type="range" min="${min}" max="${max}" step="${step}" id="slider${i}"></label>`);
    const range=$('#slider'+i),number=$('#degrees'+i);
    function change(v){
-     manual.values[i]=Math.round(Math.max(min,Math.min(max,v))*10)/10;
-     range.value=manual.values[i];refreshPose();
+     const [lo,hi]=bounds[i]||[min,max];
+     const value=Math.round(Math.max(lo,Math.min(hi,v))*10)/10;
+     manual.values[i]=value;
+     range.value=value;refreshPose();
+     if(i<7&&(value===lo||value===hi))warn(name+' · Butée à '+degrees(value)+'.');
    }
    range.oninput=()=>{number.value=range.value;change(+range.value)};
-   number.oninput=()=>{if(number.value!==''&&number.validity.valid)change(+number.value)};
+   number.oninput=()=>{
+     if(number.value==='')return;
+     if(number.validity.valid)change(+number.value);
+     else if(i<7&&(number.validity.rangeUnderflow||number.validity.rangeOverflow)){
+       warn('Saisie hors plage · '+name+' · '+interval(i)+'.');
+     }
+   };
    number.onchange=()=>{
      if(number.value!=='')change(i<7?+number.value:Math.round(+number.value));
      number.value=manual.values[i];
@@ -3609,6 +3755,33 @@ function setupCycle(){
    number.onblur=()=>number.value=manual.values[i];
    return [range,number];
  });
+ showStops();
+ $('#stopInfo').onclick=()=>{
+   const details=$('#stopDetails');
+   details.hidden=!details.hidden;
+   $('#stopInfo').setAttribute('aria-expanded',String(!details.hidden));
+ };
+ profile.onchange=()=>{
+   play(false);
+   const next=profiles[profile.value];
+   if(manual){
+     const i=violation(manual.values,next);
+     if(i>=0){
+       profile.value=bounds===profiles.reference?'reference':'study';
+       warn('Profil inchangé · Ramène '+axes[i][0]+' entre '+next[i].map(degrees).join(' et ')+'.');
+       return;
+     }
+   }
+   bounds=next;warn();showStops();
+   if(manual){
+     // Switching profiles must not discard a pasted code that was just refused.
+     const pending=code.value;
+     refreshPose();
+     code.value=pending;
+     renderSaved();
+     if(zone)rebuildZone();
+   }else present(time);
+ };
  $('#joints').insertAdjacentHTML('beforeend',`<div id="headingSteps" role="group" aria-label="Tourner tout le robot">
    <button data-pivot="90">↶ Gauche 90°</button><button data-pivot="0" aria-label="Remettre le socle à zéro degré">0°</button>
    <button data-pivot="-90">Droite 90° ↷</button></div>`);
@@ -3629,18 +3802,41 @@ function setupCycle(){
    return (values[9] ? ['N2',name,...values] : ['N1',name,...values.slice(0,9)]).join('/');
  }
  function refreshPose(){
+   warn();
+   bounds.forEach(([lo,hi],i)=>{
+     const at=manual.values[i]===lo||manual.values[i]===hi;
+     poseInputs[i][0].closest('label').classList.toggle('atStop',at&&!(i===6&&!manual.values[i]));
+   });
    code.value=encodePose(manual.name,manual.values);
    selectTrial();
    message.textContent='';
    present(time);
  }
  function jointValues(p){
-   const initial=[p.tilt,p.twist||0,p.a+180,p.b-p.a,p.tool-p.b,p.roll,p.jaw,p.depth||0,p.y||0,p.azimuth||0];
+   const initial=[...rawAngles(p),p.depth||0,p.y||0,p.azimuth||0];
    return initial.map((v,i)=>i<7?Math.round(v*10)/10:Math.round(v));
  }
  function choosePose(name,values){
-   if(dynamics)setDynamics(false);
    const [id,ms]=presets[name];
+   const setup=tasks[id]?.job&&values&&[compact,sidePick,extended].find(s=>s.azimuth===values[9]);
+   let initial=values;
+   if(!initial){
+     const savedFloor=floor;
+     floor=sides[name==='sofaPlus'?0:1];
+     const p=id<0?{...(name==='fold'?closed:open),tilt:name==='fold'?180:0}:taskPose(id,ms/duration(id),id===1?desk:pickup);
+     floor=savedFloor;
+     initial=name==='limit'?[-40,0,-15,0,0,0,0,0,0,0]:jointValues(p);
+   }
+   const i=violation(initial);
+   if(i>=0){
+     if(manual){preset.value=manual.name;rejectPose(initial);return false}
+     // Enter a legal manual posture without distorting an imported target.
+     if(name==='free'&&!values)throw Error('Default pose exceeds the joint limits');
+     choosePose('free');
+     warn('Pose hors plage · '+explain(i,initial[i])+' Retour au bras déployé.');
+     return false;
+   }
+   if(dynamics)setDynamics(false);
    manual=null;
    if(id<0)selectView('whole');
    else{
@@ -3648,18 +3844,14 @@ function setupCycle(){
      $('#otherSide').setAttribute('aria-pressed',String(floor.reverse));
      if(task<0)selectView('tasks');
      // Restore the room matching a saved floor pickup, including legacy codes.
-     const savedSetup=tasks[id].job&&values&&[compact,sidePick,extended].find(s=>s.azimuth===values[9]);
-     if(replay||task!==id||savedSetup&&savedSetup!==pickup){
-       if(savedSetup)pickup=savedSetup;
+     if(replay||task!==id||setup&&setup!==pickup){
+       if(setup)pickup=setup;
        selectTask(id);
      }
      taskView();
    }
    seek(ms);
-   const p=id<0?{...(name==='fold'?closed:open),tilt:name==='fold'?180:0}:taskPose(id,ms/duration(id));
-   // This straight-arm example keeps the selected load and ballast.
-   const initial=name==='limit'?[-40,0,-15,0,0,0,0,0,0,0]:jointValues(p);
-   manual={name,values:values||initial,zoom:1};
+   manual={name,values:initial.slice(),zoom:1};
    preset.value=name;
    $('#sim').classList.add('editing');
    $('#scene').classList.remove('axisLine');
@@ -3669,6 +3861,7 @@ function setupCycle(){
    poseInputs.forEach((pair,i)=>pair.forEach(el=>el.value=manual.values[i]));
    yaw=25;pitch=12;focus=false;
    syncBalance();refreshPose();
+   return true;
  }
  function leavePose(){
    if(!manual)return;
@@ -3715,11 +3908,14 @@ function setupCycle(){
  function loadCode(text){
    const pose=parsePose(text);
    if(!pose){
+     const parts=text.trim().split('/');
+     const values=parts.slice(2,9).map(Number);
+     if(['N1','N2'].includes(parts[0])&&values.length===7&&values.every(Number.isFinite)&&rejectPose(values))return;
      message.textContent='Code invalide. Vérifie les angles, les deux distances et le pivot éventuel.';
      return;
    }
-   choosePose(pose.name,pose.values);
-   message.textContent='Pose chargée.';
+   if(rejectPose(pose.values))return;
+   if(choosePose(pose.name,pose.values))message.textContent='Pose chargée.';
  }
  $('#loadPose').onclick=()=>loadCode(code.value);
  code.onkeydown=e=>{if(e.key==='Enter')loadCode(code.value)};
@@ -3782,6 +3978,7 @@ function setupCycle(){
      if(kg===null)button.textContent=trial.label;
      else button.dataset.kg=kg;
      button.onclick=()=>{
+       if(rejectPose(parsePose(trial.key).values))return;
        if(kg!==null){
          const input=$('#kg-load');
          input.value=kg;input.oninput();
@@ -3793,7 +3990,9 @@ function setupCycle(){
    }
  }
  function updateTrials(){
-   for(const {row,pose,label} of trials){
+   for(const {row,pose,label,key} of trials){
+     const axis=violation(parsePose(key).values);
+     row.cells[0].firstChild.textContent=label+(axis<0?'':' · J'+(axis+1)+' bloqué');
      for(const button of row.querySelectorAll('[data-kg]')){
        const kg=Number(button.dataset.kg);
        const {margin}=statics(pose,-1,0,kg);
@@ -3818,6 +4017,7 @@ function setupCycle(){
      const row=tbody.insertRow(),button=document.createElement('button');
      button.textContent=tbody.rows.length+' · '+preset.querySelector('option[value="'+name+'"]').textContent;
      if(values[9])button.textContent+=' · '+values[9]+'°';
+     if(violation(values)>=0)button.textContent+=' · Hors plage';
      button.onclick=()=>loadCode(code);
      row.insertCell().append(button);
      const margin=row.insertCell();
@@ -3831,6 +4031,12 @@ function setupCycle(){
    const poses=text.trim().split(/\s+/).map(parsePose);
    if(poses.includes(null)){
      message.textContent='Import annulé. Vérifie le code nº '+(1+poses.indexOf(null))+'.';
+     return;
+   }
+   const refused=poses.findIndex(p=>violation(p.values)>=0);
+   if(refused>=0){
+     rejectPose(poses[refused].values);
+     message.textContent='Import annulé au code nº '+(refused+1)+'. '+message.textContent;
      return;
    }
    for(const pose of poses)savedPoses.set(pose.code,pose);
@@ -4113,6 +4319,7 @@ function setupCycle(){
      if(blockedBody())continue;
      const far=halton(i,13)<1/6;
      const angles=[tilt,twist,q(5,80),q(7,far?28:135),q(11,far?30:120),0,0,depth,lateral,heading];
+     if(violation(angles)>=0)continue;
      const p=poseState(angles),end=at(p.wrist,p.tool,loadReach);
      // Keep the folded tool clear of the upper arm in its local plane.
      const reach=at(p.wrist,p.tool,167);
@@ -4193,6 +4400,7 @@ function setupCycle(){
      if(d<best){best=d;chosen=p}
    }
    if(!chosen){$('#zoneHint').textContent='Choisis un point coloré';return}
+   if(rejectPose(chosen.angles))return;
    manual.values=chosen.angles.slice();
    poseInputs.forEach((pair,i)=>pair.forEach(el=>el.value=manual.values[i]));
    $('#zoneHint').textContent='Pince · X '+fmt(chosen.x/10)+' · Y '+fmt(chosen.y/10)+' · Z '+fmt(chosen.z/10)+' cm';
@@ -4226,7 +4434,7 @@ function setupCycle(){
      play(false);
      if(motion!=='stop')drive('stop');
      const name=task<0?'desk':[floor.reverse?'sofa':'sofaPlus','desk','pane','rack','laundry','shoes'][task];
-     choosePose(name);
+     choosePose(name,jointValues({...open,tilt:0}));
    }
    zoneRoom.value=['fold','limit'].includes(manual.name)?'free':manual.name==='sofaPlus'?'sofa':manual.name;
    zoneHeight.value=zoneDefaultHeight();
@@ -4254,7 +4462,9 @@ function setupCycle(){
  }
  zoneRoom.onchange=()=>{
    const saved=zone;
-   zone=null;choosePose(zoneRoom.value);zone=saved;
+   zone=null;
+   choosePose(zoneRoom.value,manual.values.slice());
+   zone=saved;
    $('#manualToggle').setAttribute('aria-pressed','false');
    $('#balanceToggle').setAttribute('aria-pressed','false');
    zoneHeight.value=zoneDefaultHeight();
@@ -4302,7 +4512,7 @@ function setupCycle(){
  if(location.hash==='#portee')openZone();
  if(location.hash==='#poses'){
    weighing=true;
-   loadCode(oppositeSofa.key);
+   choosePose('sofa',parsePose(oppositeSofa.key).values);
  }
 }
 // Derived from TheRobotStudio/SO-ARM100, Apache-2.0. See the notice below.
