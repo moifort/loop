@@ -220,12 +220,18 @@ dialog .primary{background:#222;color:white}
  #printMobile{display:inline;margin-left:20px;text-decoration:underline;text-underline-offset:3px}
 }
 @media screen and (max-width:359px){nav{gap:8px}#jump{max-width:88px}}
+@media screen and (max-width:1260px){
+ .tabs{display:none}
+ #jump{display:block;min-width:0;margin-right:auto;border:0;padding:4px 0;color:var(--muted)}
+}
+@media screen and (max-width:480px){nav .detailLink{display:none}}
+@media screen and (min-width:1261px) and (max-width:1360px){nav,.tabs{gap:15px}}
 </style></head>
 <body>
 <header><nav aria-label="Navigation">
 <h1><a href="#overall">Nano S</a></h1>
 <select id="jump" aria-label="Aller à la section"><option value="#overall">Ensemble</option><option value="#chassis">Socle</option><option value="#drive">Roues</option><option value="#body">Corps S</option><option value="#arm">Bras</option><option value="#axes">Moteurs</option><option value="#power">Énergie</option><option value="#mass">Masses</option><option value="#tests">Stabilité</option><option value="#sources">Sources</option><option value="#bom">BOM</option></select><div class="tabs"><a href="#overall">Ensemble</a><a href="#chassis">Socle</a><a href="#drive">Roues</a><a href="#body">Corps S</a><a href="#arm">Bras</a><a href="#axes">Moteurs</a><a href="#power">Énergie</a><a href="#mass">Masses</a><a href="#tests">Stabilité</a><a href="#sources">Sources</a></div>
-<a href="#bom">BOM</a><a href="nano-s.html#simulation">Simulation</a><button id="print">Imprimer</button>
+<a class="detailLink" href="nano-j3.html">Épaule J3</a><a href="#bom">BOM</a><a href="nano-s.html#simulation">Simulation</a><button id="print">Imprimer</button>
 </nav></header>
 <main>
 <section id="overall">
@@ -684,6 +690,7 @@ dialog .primary{background:#222;color:white}
 <path d="M621.25 459L631.25 449" stroke="#666" stroke-width="1.8" stroke-dasharray="none"/>
 <text transform="translate(410.0 445) rotate(0)" font-size="16" fill="#111" stroke="none" font-weight="570" text-anchor="middle">86,5</text></svg>
 <figcaption class="cap"><span>Épaule J3 · Coupe axiale</span><button data-zoom>Agrandir</button></figcaption></figure><p><strong>Écart de 4,5 mm.</strong> Le moteur <button class="link" data-id="J03">J03</button> mesure 86,5 mm pour une ouverture de 82 mm. Centré entre les joues, il dépasse de 2,25 mm de chaque côté, avant les brides et le bras.</p>
+<p><a href="nano-j3.html">Étude de l’épaule J3 · Éclaté, coupe et fichiers STEP</a></p>
 <p>Rayon médian 261 mm, épaisseur 96 mm, profondeur 112 mm. C1 = (0, 462), C2 = (0, 984). Le pont S05 couvre 1° à 65°.</p>
 </div></div>
 <div class="above"><div class="scroll"><table class=""><thead>
@@ -1131,8 +1138,8 @@ https://github.com/TheRobotStudio/SO-ARM100/tree/141aea7bcac2744d92998e30268c413
 ["J05", "J5 · flexion du poignet", "1", "pce", "Gabarit ST · 12 V", "55", "Étude", "Feetech ST-3215-C018", "0,83 N·m estimé pour environ 0,98 nominal. Faible réserve, à éprouver avant choix définitif.", "servo", "28.99", "EUR"],
 ["J06", "J6 · roulis de pince", "1", "pce", "Gabarit ST · 12 V", "55", "Étude", "Feetech ST-3215-C018", "Hypothèse de répartition de la masse de 110 g au poignet. Couple de roulis non évalué.", "servo", "28.99", "EUR"],
 ["J07", "J7 · serrage", "1", "pce", "Gabarit ST · 12 V", "55", "Étude", "Feetech ST-3215-C018", "Hypothèse incluse dans les 120 g de pince du modèle. Mesurer l’effort au doigt et le courant en maintien.", "servo", "28.99", "EUR"],
-["J08", "Brides d’entrée et de sortie J1 à J3", "3", "jeux", "Alésage moteur Ø9", "", "Bloquant", "À concevoir", "Un jeu par module. Les alésages, vis et centrages doivent venir des plans cotés RealMan.", "whj", "", ""],
-["J09", "Pivots et paliers opposés", "1", "lot", "Gabarit d’épaule Ø16 × 112", "", "Étude", "Sur mesure", "Dimensionner la reprise de charge et mesurer le jeu. Le gabarit ne définit pas le diamètre final.", "", "", ""],
+["J08", "Brides d’entrée et de sortie J1 à J3", "3", "jeux", "Alésage moteur Ø9", "", "Bloquant", "À concevoir", "J3 en étude P1. Bride et manchon estimés à 218 g bruts, hors bilan de référence. Confirmer le centrage, les vis, la masse nette et la stabilité.", "whj", "", ""],
+["J09", "Pivots et paliers opposés", "1", "lot", "Gabarit d’épaule Ø16 × 112", "", "Étude", "Sur mesure", "J3 en étude P1 sans axe traversant. Vérifier les efforts admissibles du palier interne avant de retenir un appui opposé.", "", "", ""],
 ["J10", "Disques latéraux d’épaule", "2", "jeux", "Ø52 et Ø42 par face", "", "Plan", "Habillage", "Disques du modèle visuel, à adapter aux brides et aux accès de maintenance.", "", "", ""],
 ["A01", "Bras supérieur", "1", "ensemble", "380 entre axes J3 et J4", "250", "Étude", "SO-101 adapté", "Masse hors actionneurs. Inclut les flasques, le corps allongé et son habillage.", "so", "", ""],
 ["A02", "Avant-bras", "1", "ensemble", "340 entre axes J4 et J5", "220", "Étude", "SO-101 adapté", "Masse hors actionneurs. Vérifier la flexion et l’alignement du poignet.", "so", "", ""],
@@ -1215,13 +1222,14 @@ function render(){
     const value = p ? money(p[0]*q,p[1]) : '—';
     const unit = p ? ' '+(quotes[id]?'Devis':'Prix indicatif')+' de '+money(p[0],p[1])+' par unité.' : '';
     const quantity = ['pce','pces','section'].includes(u) ? q : q+' '+u;
+    const study=['J03','J08','J09','S04','A01'].includes(id) ? ' <a href="nano-j3.html">Étude J3</a>' : '';
     return (newGroup ? '<tr class="group"><td colspan="8">'+groups[id[0]]+'</td></tr>' : '')+
       '<tr data-part="'+id+'" id="p-'+id+'">'+
       '<td class="ref">'+id+'</td><td><button class="name" aria-controls="note-'+id+'" aria-expanded="false">'+name+'</button></td>'+
       '<td>'+quantity+'</td><td>'+ref+'</td><td>'+size+'</td><td>'+(g ? fmt(+g)+' g' : '—')+'</td>'+
       '<td><button class="quote" title="Saisir le prix unitaire" data-quote="'+id+'" '+(p?'':'data-new')+' aria-label="Prix de '+id+' · '+value+'">'+value+'</button></td>'+
       '<td data-s="'+status+'">'+status+'</td></tr>'+
-      '<tr class="extra" id="note-'+id+'" hidden><td colspan="8"><span>'+notes+unit+'</span></td></tr>';
+      '<tr class="extra" id="note-'+id+'" hidden><td colspan="8"><span>'+notes+unit+study+'</span></td></tr>';
   }).join('');
 }
 function toggleNote(row,open){
