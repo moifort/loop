@@ -2,7 +2,7 @@
 <html lang="fr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nano · Base mobile XLeRobot et bras SO-101</title>
+<title>Nano S · Socle monobloc XLeRobot et bras SO-101</title>
 <style>
 :root{color-scheme:light dark;--ink:var(--foreground,light-dark(#20302f,#e2e8e8));--line:var(--border,light-dark(#d5d9d5,#465453));--soft:var(--muted-foreground,light-dark(#536362,#bac5c3));--j1:light-dark(#b44417,#ffa06c);--j2:light-dark(#006f70,#67d3cd)}
 *{box-sizing:border-box}
@@ -267,10 +267,8 @@ a{color:inherit;text-underline-offset:2px}
 #sizing .metrics span{font-size:12px}
 #sizing .pass{color:var(--good)}
 #sizing .fail{color:var(--bad)}
-#proposal{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;margin:10px 0}
-#pickSize{background:var(--good);color:light-dark(white,#122b2a);border:none}
 #sizing .sizingHead{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px}
-#widthPlot{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;margin:12px 0 8px}
+#widthPlot{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:12px 0 8px}
 #widthPlot button,#widthPlot button[aria-pressed=true]{padding:4px 0;background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:flex-end;flex-direction:column;gap:5px;border:1px solid transparent;min-width:0;font-size:12px}
 #widthPlot button:is([aria-pressed=true],:hover){border-color:var(--good)}
 #widthPlot button[aria-pressed=true]{color:var(--good)}
@@ -301,72 +299,13 @@ a{color:inherit;text-underline-offset:2px}
  #widthPlot button,#widthPlot button[aria-pressed=true]{font-size:11px}
  #sizing table{font-size:11px}
 }
-#slim header,#slim .sizingHead{gap:8px}
-#slim h2{margin-bottom:5px}
-#slim .states{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
-#slim article{background:#f6f5ee;color:#233933;padding:14px;border-radius:12px;min-width:0}
-#slim article small{color:#465f5c}
-#slim article strong{font-size:20px;letter-spacing:-.4px}
-#slim .planSize{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600}
-#slim .planSize span{color:#42736b}
-#slim article svg{margin:8px 0}
-#slim article svg text{font-size:12px;font-weight:550}
-#slim .compare{margin:10px 0}
-#slim tr.chosen{background:color-mix(in srgb,var(--good) 9%,transparent)}
-#slim td button{font-size:12px;padding:4px 9px}
-#slim .score{font-weight:550}
-#slim td,#slim th{padding:7px 4px}
-#slim .footnotes{margin:10px 0}
-@media(max-width:600px){
- #slim .states{grid-template-columns:1fr}
- #slim article svg{max-width:350px;margin:auto}
- #slim td,#slim th{padding:5px 2px}
- #slim td button{padding:4px}
-}
+#sizing .compare.testBox{grid-template-columns:repeat(2,minmax(0,1fr))}
 </style>
 <main>
 <section id="sizing" hidden>
-<section id="slim" hidden>
-<header><h1>Nano S · Socle fin</h1><button id="fixedStudy">Comparer les socles fixes</button></header>
-<small>Étude de principe · Coque de 65 × 20 cm · 4 appuis rétractables de 30 mm de diamètre</small>
-<div class="states">
-<article>
-<div class="planSize"><span>01 · DÉPLACEMENT</span><strong>20 cm</strong></div>
-<svg id="slimDrive" viewBox="0 0 360 186" role="img" aria-label="Vue de dessus de la coque et des quatre roues"></svg>
-<b>Sur les quatre roues</b>
-<small>Bras rangé pour le transport. Le scénario du lave-vaisselle, qui exige de rouler, est testé à part.</small>
-</article>
-<article>
-<div class="planSize"><span>02 · MANIPULATION</span><strong id="spanLabel"></strong></div>
-<svg id="slimWork" viewBox="0 0 360 186" role="img" aria-label="Vue de dessus de la coque avec les quatre appuis déployés"></svg>
-<b>À l’arrêt, appuis verrouillés</b>
-<small>Déployer avant de basculer le S. Replier le bras et le S avant de rentrer les appuis.</small>
-</article>
-</div>
-<div class="compare">
-<label for="slimLoad">Objet <output for="slimLoad"></output><input type="range" min="0" max="1000" step="50" value="750" id="slimLoad"></label>
-<label for="slimWidth">Déployé <output for="slimWidth"></output><input type="range" min="24" max="32" step="1" value="30" id="slimWidth"></label>
-<label for="slimBallast">Lest bas <output for="slimBallast"></output><input type="range" min="0" max="22" step=".1" value="1.5" id="slimBallast"></label>
-</div>
-<div id="slimVerdict" role="status" class="score"></div>
-<h2>Marges minimales avec le haut alourdi de 10 %</h2>
-<table><thead><tr><th>Configuration</th><th>À l’arrêt</th><th>Effort horizontal¹</th></tr></thead><tbody id="slimResults"></tbody></table>
-<small class="footnotes">¹ Effort équivalent à 0,5 m/s² dans le sens défavorable. Sur roues, il représente un freinage. Sur appuis, il sert de test de résistance à une perturbation, sans déplacement du socle.</small>
-<div class="sizingHead"><h2>Largeur en position de travail</h2><small>Coque toujours à 20 cm</small></div>
-<table><thead><tr><th>Hors tout</th><th>Par côté</th><th>À l’arrêt</th><th>Effort horizontal</th></tr></thead><tbody id="slimOptions"></tbody></table>
-<p id="slimFixed"></p>
-<p id="slimClearance"></p>
-<small>Objectifs de comparaison · 20 mm à l’arrêt et 10 mm sous effort. La marge mesure la distance au bord des appuis. Une valeur négative indique un dépassement.</small>
-<p>Les appuis sont une piste de conception. Il reste à loger les glissières, vérifier le verrouillage, le contact au sol et le passage près des meubles. La maquette 3D reste inchangée.</p>
-<details><summary>Hypothèses du calcul</summary>
-<p>Les cercles creux montrent les patins rangés. Les traits verts indiquent leur course en vue de dessus. Le jeu est calculé entre chaque disque de 30 mm et le rectangle de la roue de 96 × 38 mm, sans tolérances, parois ni mécanismes. Les points verts représentent les centres des quatre contacts au sol. Leur entraxe longitudinal vaut 460 mm. Les patins sont supposés en contact sur un sol plan. Leur masse et celle de leurs mécanismes restent inconnues et sont exclues.</p>
-<p>Les <span id="slimCount"></span> positions du comparateur sont réparties entre les deux modes. Seul le lave-vaisselle est évalué sur roues pendant sa trajectoire. Le transport est vérifié sur la pose rangée, avec la charge fictive. Les quatre poses manuelles restent des positions isolées. La pose canapé d’origine touche le meuble.</p>
-<p>Le calcul ne valide ni la charge du bras, ni les accélérations articulaires, ni le frottement des outils. La condition de freinage sur roues ne couvre pas la bascule avec les pieds rentrés.</p></details>
-</section>
-
-<div id="fixedStudyPanel">
-<header><div><h1>Nano · Dimensionnement du socle</h1>
-<small id="sampleCount"></small></div><nav><button id="slimStudy">Socle fin</button><button id="returnSim">Retour à la 3D</button></nav></header>
+<header><div><h1>Nano S · Socle monobloc de 65 × 27 cm</h1>
+<small id="sampleCount"></small></div><button id="returnSim">Retour à la 3D</button></header>
+<small>Les quatre roues Mecanum sont les seuls contacts au sol. La largeur reste identique pendant le roulage, la manipulation et le pliage.</small>
 <details id="household">
 <summary>Quels objets Nano doit-il porter ?</summary>
 <p>Sélectionne un objet pour tester son poids maximal arrondi aux 50 g supérieurs. Les barres montrent le poids avant arrondi sur une échelle de 1 kg. Ajoute le poids des accessoires éventuels.</p>
@@ -404,8 +343,7 @@ a{color:inherit;text-underline-offset:2px}
 </details>
 <div class="compare testBox">
 <label for="testObject">Objet <output for="testObject"></output><input type="range" id="testObject" min="0" max="1000" step="50" value="500"></label>
-<label for="testWidth">Petit côté <output for="testWidth"></output><input type="range" id="testWidth" min="20" max="36" step="1" value="32"></label>
-<label for="testMass">Lest centré <output for="testMass"></output><input type="range" id="testMass" min="0" max="22" step=".1" value="1.5"></label>
+<label for="testMass">Lest centré <output for="testMass"></output><input type="range" id="testMass" min="0" max="22" step=".1" value="2"></label>
 </div>
 <div class="sizingHead"><h2>Marges minimales</h2><small id="testDims"></small></div>
 <div class="compare metrics">
@@ -415,28 +353,29 @@ a{color:inherit;text-underline-offset:2px}
 </div>
 <div class="score" id="sizingVerdict" role="status"></div>
 <small id="testWorst"></small>
-<div class="testBox">
-<div class="sizingHead"><h2>Lest minimal par largeur</h2><small>En kg · petit côté en cm</small></div>
-<div id="widthPlot" role="group" aria-label="Choisir la largeur du socle en centimètres"></div>
-<small>Cliquer sur une colonne applique sa largeur et arrondit le lest aux 500 g supérieurs. Les roues s’écartent avec la coque.</small>
-<div id="proposal"><b id="suggestedSize"></b><button id="pickSize">Appliquer le compromis</button></div>
-<small>Le plus petit socle avec 2 kg de lest au maximum, parmi les largeurs testées par pas de 1 cm. Avec le haut alourdi, on vise 20 mm à l’arrêt et 10 mm au freinage.</small>
-</div>
+<div class="row" style="margin-top:10px"><small id="minimumLest"></small><button id="testMinimum"></button></div>
+<p>Objectifs de comparaison avec le haut alourdi de 10 % · 20 mm à l’arrêt et 10 mm au freinage. Une marge négative indique un dépassement des appuis.</p>
 <div class="sizingHead"><h2>Par mouvement et par pose</h2><small>Marges en mm</small></div>
 <table><thead><tr><th>Essai</th><th>À l’arrêt</th><th>+10 %</th><th>Freinage</th></tr></thead><tbody id="sizingRows"></tbody></table>
 <p id="testTorques"></p>
-<small>Étude quasi statique. La 3D reste à 65 × 20 cm. La pose canapé d’origine touche l’assise. La charge admissible et les trajectoires vers les poses manuelles restent à valider.</small>
+<small>Le lest est une hypothèse de calcul. Son implantation reste à vérifier. Les six premières lignes couvrent les trajectoires complètes. Les quatre dernières sont des poses isolées. Une pose finale peut tenir alors que la bascule pour y arriver dépasse les appuis. La pose canapé d’origine touche l’assise.</small>
+<details><summary>Comparaison théorique avec d’autres largeurs</summary>
+<p>Étude séparée, avec la même charge et le même lest. Les roues suivent les flancs. La coque et les résultats du monobloc ci-dessus restent inchangés.</p>
+<label for="testWidth">Largeur à comparer <output for="testWidth"></output><input type="range" id="testWidth" min="20" max="36" step="1" value="27"></label>
+<p id="widthReport"></p>
+<div class="sizingHead"><h2>Lest minimal calculé</h2><small>En kg · petit côté en cm</small></div>
+<div id="widthPlot" role="group" aria-label="Comparer une largeur en centimètres"></div>
+</details>
 <details><summary>Hypothèses et limites</summary>
-<p>Cette étude laisse la maquette 3D à 65 × 20 cm. Elle utilise les masses initiales de Nano, sans reprendre les curseurs du panneau Stabilité. Seuls changent ici la charge, le lest et l’écartement des roues. La coque élargie est supposée de masse constante.</p>
+<p>Cette étude laisse la maquette 3D à 65 × 27 cm. Elle utilise les masses initiales de Nano, sans reprendre les curseurs du panneau Stabilité. Seuls changent la charge et le lest. La comparaison séparée des largeurs suppose une masse de coque constante.</p>
 <p>On suppose la charge présente pendant chaque mouvement, même en position repliée. Dans le lave-vaisselle, elle remplace le verre jusqu’à la dépose. Le lest est centré à 40 mm du sol. Le freinage est un test théorique dans la direction la plus défavorable, appliqué à chaque pose figée.</p>
 <p>Une marge négative indique une sortie des appuis. Les seuils sont des choix d’étude. Ils ne garantissent ni le maintien de la charge ni la stabilité réelle. La pose canapé d’origine touche l’assise. La trajectoire vers les poses manuelles, les efforts du bras en mouvement, les chocs, le glissement et les couples disponibles restent à vérifier.</p>
 </details>
-</div>
 </section>
 
 <section id="sim" class="drive">
 <nav id="mode" aria-label="Vue de Nano">
-<button id="manualToggle" aria-pressed="false">Manuel</button><button data-base="whole">Nano entier</button><button data-base="tasks" aria-pressed="false">Scénarios</button><button id="balanceToggle" aria-pressed="false">Stabilité</button><button data-base="closed">Socle fermé</button><button data-base="open" aria-pressed="true">Socle ouvert</button><button data-base="top">Dessus</button>
+<button id="manualToggle" aria-pressed="false">Manuel</button><button data-base="whole">Nano entier</button><button data-base="tasks" aria-pressed="false">Scénarios</button><button id="balanceToggle" aria-pressed="false">Stabilité</button><button data-base="closed" aria-pressed="true">Socle fermé</button><button data-base="open" aria-pressed="false">Socle ouvert</button><button data-base="top">Dessus</button>
 </nav>
 <div class="taskOnly">
 <div id="taskHeader">
@@ -448,7 +387,7 @@ a{color:inherit;text-underline-offset:2px}
 </nav>
 </div>
 <header class="driveOnly">
-<div><h1>Nano · Base mobile</h1><small>XLeRobot &nbsp; / &nbsp; 4 roues Mecanum &nbsp; / &nbsp; Socle de 650 × 200 mm</small></div>
+<div><h1>Nano S · Socle monobloc</h1><small>XLeRobot &nbsp; / &nbsp; 4 roues Mecanum &nbsp; / &nbsp; Socle de 650 × 270 mm</small></div>
 </header>
 <header class="armOnly">
 <div><h1>Nano · Bras et pince</h1><small>Simulation 3D &nbsp; / &nbsp; Épaule – coude 380 mm &nbsp; / &nbsp; Coude – poignet 340 mm</small></div>
@@ -521,8 +460,8 @@ a{color:inherit;text-underline-offset:2px}
 <div style="--swatch:#27655c"><b>Batterie envisagée</b><small>220 × 140 × 75 mm</small></div>
 <div style="--swatch:#a97141"><b>Électronique</b><small>Calculateur et deux cartes</small></div>
 </div>
-<p><strong>La coque garde sa forme.</strong> Seuls les 24 mm inférieurs des roues dépassent sous le socle. Le plateau est découpé autour des roues. La vue ouverte retire la coque et le S.</p>
-<p><strong>Il reste 8 mm entre les moteurs opposés.</strong> Les moyeux, les paliers, le passage des câbles et la fixation du S restent à concevoir. La batterie de 172 mm du premier plan dépasse les 97 mm utiles au centre. Le bloc vert réserve une place pour une batterie plus plate.</p>
+<p><strong>La coque reste d’un seul tenant.</strong> Seuls les 24 mm inférieurs des roues dépassent sous le socle. Le plateau est découpé autour des roues. La vue ouverte retire la coque et le S.</p>
+<p><strong>Il reste 78 mm entre les moteurs opposés.</strong> Les moyeux, les paliers, le passage des câbles et la fixation du S restent à concevoir. La batterie de 172 mm du premier plan dépasse les 97 mm utiles au centre. Le bloc vert réserve une place pour une batterie plus plate.</p>
 <details id="rollers">
 <summary>Pourquoi les roues ont-elles des galets ?</summary>
 <p>Le moteur entraîne la grande roue. Les petits cylindres inclinés à 45° tournent librement sur leur axe au contact du sol. Chaque roue transmet ainsi une poussée en diagonale. Selon le sens des quatre roues, ces poussées se compensent ou s’additionnent.</p>
@@ -551,7 +490,7 @@ a{color:inherit;text-underline-offset:2px}
 </details>
 <details><summary>Dimensions, essais et pièces à adapter</summary>
 <p>Le montage en X vient de <a href="https://github.com/Vector-Wangel/XLeRobot/blob/main/docs/en/source/hardware/getting_started/assemble_mecanum.md">XLeRobot</a>. Le <a href="https://github.com/Vector-Wangel/XLeRobot/blob/main/software/src/robots/xlerobot_mecanum/xlerobot.py">contrôleur de référence</a> utilise les identifiants 7 à 10. Les <a href="https://www.gobilda.com/96mm-mecanum-wheel-set-70a-durometer-bearing-supported-rollers/">roues goBILDA de Ø 96 × 38 mm</a> sont une option pour Nano. L’adaptateur du projet doit être redessiné pour cette fixation.</p>
-<p>Les axes des roues sont espacés de 500 × 134 mm. Avec une paroi de 8 mm, la marge latérale nominale est de 6 mm par côté au niveau des axes. Les <a href="https://www.feetechrc.com/Data/feetechrc/upload/file/20240507/6385067068652648096680943.pdf">moteurs Feetech</a> occupent chacun 45,23 × 36,5 × 24,73 mm, arbre orienté vers la roue. Le calculateur dispose de 76 × 94 mm, les deux cartes de 70 × 45 mm chacune. Les galets, les supports et les cartes sont schématiques. La distribution électrique reste à placer.</p>
+<p>Les axes des roues sont espacés de 500 × 204 mm. Avec une paroi de 8 mm, la marge latérale nominale est de 6 mm par côté au niveau des axes. Les <a href="https://www.feetechrc.com/Data/feetechrc/upload/file/20240507/6385067068652648096680943.pdf">moteurs Feetech</a> occupent chacun 45,23 × 36,5 × 24,73 mm, arbre orienté vers la roue. Le calculateur dispose de 76 × 94 mm, les deux cartes de 70 × 45 mm chacune. Les galets, les supports et les cartes sont schématiques. La distribution électrique reste à placer.</p>
 <p>Le sol défile sous le châssis. La simulation utilise le rayon et les entraxes de Nano avec des galets à 45°, sans patinage. Les roues tournent dans la simulation. Les galets ne tournent pas sur leur propre axe. L’axe longitudinal suit le grand côté du socle. Les vitesses sont illustratives. Les essais ne valident ni le couple, ni la tenue des fixations, ni l’autonomie, ni la stabilité au freinage avec le bras déployé.</p>
 </details>
 </div>
@@ -565,13 +504,13 @@ a{color:inherit;text-underline-offset:2px}
 <div id="steps"><button data-ms="0">Rangé</button><button data-ms="3500">S ouvert</button><button data-ms="7000">Déployé</button><button data-ms="10500">Bras rangé</button><button data-ms="14000">Rangé</button></div>
 </div>
 <section id="balance" class="balanceOnly" aria-label="Analyse de stabilité">
-<div class="row"><h2>Stabilité statique</h2><button id="showSizing">Comparer les socles</button><small>Masses estimées · Sol horizontal</small></div>
+<div class="row"><h2>Stabilité statique</h2><button id="showSizing">Tester le monobloc</button><small>Masses estimées · Sol horizontal</small></div>
 <div class="balanceStats" id="balanceStats"></div>
 <div id="balancePlots">
 <div>
 <div class="row"><b>Projection au sol</b><strong id="marginNow"></strong></div>
 <svg id="footing" viewBox="0 0 320 134" role="img" aria-label="Vue de dessus de la base, des quatre appuis et du centre de gravité projeté"></svg>
-<small>Appuis bleus · 500 × 134 mm</small>
+<small>Appuis bleus · 500 × 204 mm</small>
 </div>
 <div id="motionPlot">
 <div class="row"><b>Marge sur 14 secondes</b><strong id="marginMin"></strong></div>
@@ -1298,9 +1237,9 @@ function setupCycle(){
  // Moving the tip past vertical brings the pivot to X = 0. Shift the
  // lower seam by the same angle and lift the assembly clear of the roof.
  const elevation=12, c1=baseTop+saddleHeight+R+elevation, axis=c1+mid, c2=axis+mid;
- const bx=325,by=100,wx=250,wy=67,period=14000;
+ const bx=325,by=135,wx=250,wy=by-33,period=14000;
  const wheelR=48,wheelWidth=38,shaftDepth=36.5;
- let baseView=['#scenarios','#stabilite'].includes(location.hash)?'tasks':'open';
+ let baseView=['#scenarios','#stabilite'].includes(location.hash)?'tasks':'closed';
  let motion='stop',travel=0,driveFrame=0;
  const saved=extension;
  makeRings(-pinInset-jointGap);
@@ -1316,7 +1255,7 @@ function setupCycle(){
  Object.assign(open,{a:-160,b:-154});
  $('#stamp').textContent='SO-101   /   XLeRobot';
  $('#minGap').textContent='Jeu minimal échantillonné de 7,3 mm entre le bras et la fourche. Les surfaces de contact des articulations ne sont pas validées.';
- $('#fitNote').textContent='Socle de 65 × 20 cm, épaule centrée. Le poignet tourne de 90° pour ranger la pince fermée dans l’anneau. Les moteurs et la tenue en charge restent à dimensionner.';
+ $('#fitNote').textContent='Socle de 65 × 27 cm, épaule centrée. Le poignet tourne de 90° pour ranger la pince fermée dans l’anneau. Les moteurs et la tenue en charge restent à dimensionner.';
  $('#layoutNote').textContent='La fourche a une ouverture de 82 mm. Les deux joues font 15 mm chacune. L’axe de 16 mm et les servos sont des gabarits. La portée accrue demande un nouveau calcul des couples.';
  // Capture the reference angles so the plan sliders never change this animation.
  const vector=(p,y)=>[p[0],y,p[1]];
@@ -1486,7 +1425,7 @@ function setupCycle(){
      p.splice(i,1);
    }
  }
- function shell(outline,depth,bevel,col,centerY=0){
+ function shell(outline,depth,bevel,col,centerY=0,trim=brass){
    const p=outline.filter((q,i)=>Math.hypot(...diff(q,outline.at(i-1)))>.001);
    if(p.reduce((a,[x,z],i)=>a+x*p[(i+1)%p.length][1]-z*p[(i+1)%p.length][0],0)<0)p.reverse();
    const normals=p.map((q,i)=>{
@@ -1501,7 +1440,7 @@ function setupCycle(){
    for(const s of [-1,1]){
      let last=row(s,0);
      for(const a of [15,30,45,58,66,79,90]){
-       const next=row(s,a);strip(last,next,a===66?brass:col);last=next;
+       const next=row(s,a);strip(last,next,a===66?trim:col);last=next;
      }
      cap(last.map(([v])=>[v[0],v[2]]),centerY+s*depth,s,col);
    }
@@ -1592,16 +1531,17 @@ function setupCycle(){
  }
  function driveTray(){
    // The centre plate and two tongues leave four wheel wells open.
-   block(0,0,24,396,158,8,warm,3);
+   const innerWheel=wy-wheelWidth/2,driveInset=innerWheel-7.5-shaftDepth;
+   block(0,0,24,396,2*(by-21),8,warm,3);
    for(const sx of [-1,1]){
-     block(sx*250,0,24,104,86,8,warm,3);
+     block(sx*wx,0,24,104,2*(innerWheel-5),8,warm,3);
      for(const sy of [-1,1]){
-       const x=sx*wx,y=sy*(4+shaftDepth/2),mx=x-sx*(45.23/2-12.5);
+       const x=sx*wx,y=sy*(driveInset+shaftDepth/2),mx=x-sx*(45.23/2-12.5);
        block(mx,y,32,49,38,3.635,bronze,1);
        block(mx,y,wheelR-24.73/2,45.23,shaftDepth,24.73,graphite,2);
        block(mx,y,60.365,28,13,.4,rubber,.15);
-       axle([x,wheelR],sy*(4+shaftDepth),sy*(wy-wheelWidth/2),12,1,bronze);
-       axle([x,wheelR],sy*(wy-wheelWidth/2),sy*(wy-8),8,1,steel);
+       axle([x,wheelR],sy*(driveInset+shaftDepth),sy*innerWheel,12,1,bronze);
+       axle([x,wheelR],sy*innerWheel,sy*(wy-8),8,1,steel);
      }
    }
    block(0,0,32,220,140,75,teal,7);
@@ -1637,7 +1577,7 @@ function setupCycle(){
    }
    driveTray();
    lidStart=vertices.length/9;
-   shell(plinth(bx),by,21,warm);
+   shell(plinth(bx),by,21,warm,0,warm);
    lidEnd=vertices.length/9;
    // Keep the 88 mm seat under the fixed arc, clear of the centered shoulder.
    const offset=-146;
@@ -1858,11 +1798,11 @@ function setupCycle(){
  const plan=$('#planOverlay');
  function dimensionPlan(width,height,k){
    const x=width/2,y=height/2,dx=wx*k,dy=wy*k;
-   const top=y-100*k-17,right=x+325*k+13;
+   const top=y-by*k-17,right=x+bx*k+13;
    plan.setAttribute('viewBox',`0 0 ${width} ${height}`);
    plan.innerHTML=`
      <g fill="none" stroke="#32665e" stroke-width="1">
-       <rect x="${x-325*k}" y="${y-100*k}" width="${650*k}" height="${200*k}" rx="${21*k}" stroke-dasharray="4 4" opacity=".6"/>
+       <rect x="${x-bx*k}" y="${y-by*k}" width="${2*bx*k}" height="${2*by*k}" rx="${21*k}" stroke-dasharray="4 4" opacity=".6"/>
        <path d="M${x-dx} ${top}h${2*dx} M${x-dx} ${top-4}v10 M${x+dx} ${top-4}v10
                 M${right} ${y-dy}v${2*dy} M${right-6} ${y-dy}h10 M${right-6} ${y+dy}h10"/>
      </g>
@@ -1928,8 +1868,8 @@ function setupCycle(){
      gl.uniform2f(target,u,v);
      gl.uniform2f(scale,2*fit/w,2*fit/h);
    }else if(base){
-     const span=650*Math.abs(sin(a))+200*Math.abs(cos(a));
-     const fit=baseView==='top'?Math.min((w-58*dpr)/650,(h-126*dpr)/200):Math.min(w/740,h/(span*sin(b)+180*cos(b)+96));
+     const span=2*(bx*Math.abs(sin(a))+by*Math.abs(cos(a)));
+     const fit=baseView==='top'?Math.min((w-58*dpr)/(2*bx),(h-126*dpr)/(2*by)):Math.min(w/740,h/(span*sin(b)+180*cos(b)+96));
      if(baseView==='top'&&plan.dataset.size!==w+'x'+h){
        dimensionPlan(w/dpr,h/dpr,fit/dpr);plan.dataset.size=w+'x'+h;
      }
@@ -2121,7 +2061,7 @@ function setupCycle(){
    $('#balanceText').classList.toggle('risk',first!==null);
    $('#ballastNote').hidden=analysis.threshold<.001;
    $('#ballastNote').textContent='Avec ces masses, le seuil théorique de lest centré est de '+number(analysis.threshold)+' kg au total pour ce trajet. À ce seuil, la marge minimale est nulle.';
-   const lo=Math.min(-15,Math.floor(min/10)*10-5),hi=80;
+   const lo=Math.min(-15,Math.floor(min/10)*10-5),hi=wy+10;
    const X=ms=>40+310*ms/period,Y=v=>9+99*(hi-v)/(hi-lo);
    const zero=Y(0);
    const line=series.map(([ms,v])=>X(ms).toFixed(2)+','+Y(v).toFixed(2)).join(' ');
@@ -2170,7 +2110,7 @@ function setupCycle(){
      <circle cx="${P[0]}" cy="${P[1]}" r="5" stroke="white" stroke-width="2" fill="${color}"/>
      <g transform="translate(${G})"><circle r="11" fill="${color}" stroke="white" stroke-width="2"/>
      <text text-anchor="middle" y="4" style="fill:white;font:bold 12px system-ui">G</text></g>`;
-   const scale=Math.min(.46,57/Math.max(112,Math.abs(y)),145/Math.max(bx,Math.abs(x)));
+   const scale=Math.min(.46,57/Math.max(by,Math.abs(y)),145/Math.max(bx,Math.abs(x)));
    const px=160-x*scale,py=67-y*scale,l=wx*scale,breadth=wy*scale;
    $('#footing').innerHTML=`
      <rect x="${160-bx*scale}" y="${67-by*scale}" width="${2*bx*scale}" height="${2*by*scale}" rx="14" fill="#989388" fill-opacity=".10" stroke="#959790" stroke-dasharray="4 4"/>
@@ -2393,7 +2333,7 @@ function setupCycle(){
    }else if(motion!=='stop')drive('stop');
    $('#sim').classList.toggle('drive',base);
    $('#scene').classList.toggle('axisLine',!base&&!demo&&!focus&&pitch===0&&yaw===90);
-   $('#stamp').textContent=base?view==='top'?'ENTRAXES   /   VUE DE DESSUS':view==='closed'?'NANO   /   COQUE EN LIN':'XLeRobot   /   MECANUM':armStamp;
+   $('#stamp').textContent=base?view==='top'?'ENTRAXES   /   VUE DE DESSUS':view==='closed'?'NANO   /   MONOBLOC':'XLeRobot   /   MECANUM':armStamp;
    document.querySelectorAll('[data-base]').forEach(button=>button.setAttribute('aria-pressed',String(view===button.dataset.base)));
    if(demo)selectTask(0);else{syncBalance();present(time)}
  }
@@ -2555,7 +2495,7 @@ function setupCycle(){
    ['Table · origine','N2/desk/0/47.8/39.4/-24.6/75.2/0/0/108/-26/-88',
      'La pince arrive à 0,36 mm au-dessus du plateau et à 9,1 mm du bol. La marge diminue avec la charge.'],
    ['Table · réorienté','N2/desk/0/19.8/39.4/-24.6/75.2/0/0/229/-61/-60',
-     'Socle à −60° et J2 à 19,8°. La pince se décale de 0,44 mm et reste à 0,36 mm du plateau. Le socle passe à 32,3 mm du meuble.']
+     'Socle à −60° et J2 à 19,8°. La pince se décale de 0,44 mm et reste à 0,36 mm du plateau. La coque reste à 94,3 mm de l’enveloppe du pied de table le plus proche.']
  ].map(([label,key,note,collision])=>({label,key,note,collision,pose:poseState(parsePose(key).values)}));
  function selectTrial(){
    const selected=trials.find(t=>t.key===code.value);
@@ -2659,7 +2599,7 @@ function setupCycle(){
  // Compare wheel tracks without altering the reference 3D assembly or manual settings.
  const sizing=$('#sizing'),payloadInput=$('#testObject'),widthInput=$('#testWidth'),ballastInput=$('#testMass');
  const braking=.5/9.81,ballastHeight=40;
- let sizingCases,selectedLoad=null,estimates,recommendation;
+ let sizingCases,selectedLoad=null,estimates;
  function buildSizingCases(){
    const savedSide=floor;
    try{
@@ -2721,39 +2661,38 @@ function setupCycle(){
      return {label,minima,at};
    });
  }
- function setCandidate({width,kg}){
-   widthInput.value=width;ballastInput.value=kg;updateSizing();
+ function compareWidth(){
+   const cm=+widthInput.value,ballast=+ballastInput.value;
+   widthInput.parentElement.querySelector('output').textContent=cm+' cm';
+   const rows=compareMargins(estimates,ballast,wx,halfTrack(cm));
+   const worst=j=>signed(Math.min(...rows.map(r=>r.minima[j])));
+   $('#widthReport').textContent='Haut alourdi · '+worst(1)+' à l’arrêt et '+worst(2)+' au freinage. Lest minimal théorique pour les deux objectifs · '+number(Math.ceil(requiredBallast(cm)*100)/100)+' kg.';
+   for(const btn of document.querySelectorAll('#widthPlot button'))btn.setAttribute('aria-pressed',String(+btn.dataset.cm===cm));
  }
  function updateSizing(){
-   const grams=+payloadInput.value,cm=+widthInput.value,ballast=+ballastInput.value;
+   const grams=+payloadInput.value,ballast=+ballastInput.value;
    if(grams!==selectedLoad){
      selectedLoad=grams;
      estimates=estimateLoads(grams/1000);
-     const candidates=Array.from({length:17},(_,i)=>{
-       const width=i+20,min=requiredBallast(width);
-       return {width,min,kg:Math.ceil(min*2)/2};
-     });
-     recommendation=candidates.find(c=>c.kg<=2);
-     $('#suggestedSize').textContent='Pour '+grams+' g · 65 × '+recommendation.width+' cm et '+number(recommendation.kg)+' kg de lest';
      const plot=$('#widthPlot');
      plot.replaceChildren();
-     const bars=candidates.slice(8);
-     for(const c of bars){
-       const btn=document.createElement('button');
-       btn.dataset.cm=c.width;
-       const amount=number(Math.ceil(c.min*100)/100);
-       btn.setAttribute('aria-label',c.width+' cm, lest minimal '+amount+' kg, appliquer '+number(c.kg)+' kg');
-       btn.innerHTML='<b>'+amount+'</b><i style="height:'+Math.round(87*c.min/bars[0].min)+'px"></i>'+c.width;
-       btn.onclick=()=>setCandidate(c);
+     const scale=87/requiredBallast(27);
+     for(let width=27;width<=36;width++){
+       const btn=document.createElement('button'),min=requiredBallast(width);
+       btn.dataset.cm=width;
+       const amount=number(Math.ceil(min*100)/100);
+       btn.setAttribute('aria-label',width+' cm, lest minimal '+amount+' kg');
+       btn.innerHTML='<b>'+amount+'</b><i style="height:'+Math.round(scale*min)+'px"></i>'+width;
+       btn.onclick=()=>{widthInput.value=width;compareWidth()};
        plot.append(btn);
      }
      const peaks=estimates.map(t=>t.peaks);
      $('#testTorques').textContent='Maxima statiques estimés à masses nominales · J1 '+number(Math.max(...peaks.map(p=>p[0])))+' N·m · Épaule '+number(Math.max(...peaks.map(p=>p[2])))+' N·m. Le lest ne réduit pas ces couples.';
    }
-   for(const btn of document.querySelectorAll('#widthPlot button'))btn.setAttribute('aria-pressed',String(+btn.dataset.cm===cm));
-   for(const [input,text] of [[payloadInput,grams+' g'],[widthInput,cm+' cm'],[ballastInput,number(ballast)+' kg']])
+   compareWidth();
+   for(const [input,text] of [[payloadInput,grams+' g'],[ballastInput,number(ballast)+' kg']])
      input.parentElement.querySelector('output').textContent=text;
-   const rows=compareMargins(estimates,ballast,wx,halfTrack(cm)),minimum=requiredBallast(cm);
+   const rows=compareMargins(estimates,ballast,wx,wy),minimum=requiredBallast(by/5);
    const worst=[0,1,2].map(j=>rows.reduce((a,b)=>a.minima[j]<b.minima[j]?a:b));
    const score=(m,j)=>m>=[20,20,10][j]?'pass':'fail';
    ['#minNominal','#minHeavy','#minBrake'].forEach((id,j)=>{
@@ -2761,99 +2700,17 @@ function setupCycle(){
      $(id).textContent=signed(m);$(id).className=score(m,j);
    });
    const total=estimates[0].samples[0].nominal.m+ballast;
-   $('#testDims').textContent='Appuis 500 × '+2*halfTrack(cm)+' mm · '+number(total)+' kg avec objet';
+   $('#testDims').textContent='Appuis 500 × '+2*wy+' mm · '+number(total)+' kg avec objet';
+   $('#minimumLest').textContent='Lest minimal théorique · '+number(Math.ceil(minimum*100)/100)+' kg';
+   const candidate=Math.ceil(minimum*2)/2;
+   $('#testMinimum').textContent='Tester '+number(candidate)+' kg de lest';
+   $('#testMinimum').onclick=()=>{ballastInput.value=candidate;updateSizing()};
    const verdict=$('#sizingVerdict');
    verdict.className='score '+(ballast>=minimum?'pass':'fail');
-   verdict.textContent=(ballast>=minimum?'Objectifs du modèle atteints':'Objectifs non atteints')+' · Lest minimal estimé à '+cm+' cm · '+number(Math.ceil(minimum*100)/100)+' kg.';
+   verdict.textContent=(ballast>=minimum?'Seuils de marge atteints':'Seuils de marge non atteints')+' · '+rows.filter(r=>r.minima[1]>=20&&r.minima[2]>=10).length+' essais sur '+rows.length+' atteignent les deux seuils.';
    $('#testWorst').textContent='Cas limitant au freinage · '+worst[2].label+' à '+seconds(worst[2].at[2])+'.';
    $('#sizingRows').innerHTML=rows.map(({label,minima})=>'<tr><td>'+label+'</td>'+minima.map((m,j)=>'<td class="'+score(m,j)+'">'+(m>0?'+':'')+fmt(m)+'</td>').join('')+'</tr>').join('');
  }
- // Concept study. The support contacts change, but the original chassis remains unchanged.
- const padRadius=15,stowedX=135,stowedY=73,padX=230;
- const padY=cm=>cm*5-padRadius;
- function padTravel(cm){
-   const dx=padX-stowedX,dy=padY(cm)-stowedY;
-   const length=Math.hypot(dx,dy);
-   // The closest wheel corner projects onto this segment throughout the slider range.
-   const cornerX=wx-wheelR-stowedX,cornerY=wy+wheelWidth/2-stowedY;
-   return {length,gap:(cornerX*dy-cornerY*dx)/length-padRadius};
- }
- const slimLoad=$('#slimLoad'),slimWidth=$('#slimWidth'),slimBallast=$('#slimBallast');
- let slimData,slimGrams;
- function drawSupport(target,width){
-   const work=width!==null,hx=work?padX:wx,hy=work?padY(width):wy;
-   const color=work?'#097464':'#296298';
-   let wheels='',pads='';
-   for(const sx of [-1,1])for(const sy of [-1,1]){
-     const x=sx*wx,y=sy*wy,px=sx*hx,py=sy*hy;
-     wheels+='<rect x="'+(x-48)+'" y="'+(y-19)+'" width="96" height="38" rx="12" fill="#43534e"/>';
-     for(let i=-30;i<=30;i+=15)wheels+='<path d="M'+(x+i-6*sx*sy)+' '+(y-13)+'l'+12*sx*sy+' 26" stroke="#85918d" stroke-width="6"/>';
-     if(work)pads+='<path d="M'+sx*stowedX+' '+sy*stowedY+'L'+px+' '+py+'" stroke="'+color+'" stroke-width="5"/>';
-     pads+='<circle cx="'+sx*stowedX+'" cy="'+sy*stowedY+'" r="'+padRadius+'" fill="#f6f5ee" stroke="#097464" stroke-width="3"/>';
-     pads+='<circle cx="'+px+'" cy="'+py+'" r="'+(work?padRadius:8)+'" fill="'+color+'" stroke="white" stroke-width="2"/>';
-   }
-   const end=work?hy+padRadius:by;
-   target.innerHTML=`<g transform="translate(161 90) scale(.46)">
-     <rect x="-325" y="-100" width="650" height="200" rx="46" fill="#ebdac0" stroke="#aa865f" stroke-width="3"/>
-     ${wheels}<rect x="${-hx}" y="${-hy}" width="${2*hx}" height="${2*hy}" fill="${color}" fill-opacity=".09" stroke="${color}" stroke-width="3" stroke-dasharray="9 6"/>
-     ${pads}<path d="M356 ${-end}h16m-8 0V${end}m-8 0h16" stroke="#4e6663" stroke-width="3"/>
-     </g><text x="161" y="94" text-anchor="middle" style="fill:${color}">Appuis ${hx*2} × ${hy*2} mm</text>
-     <text transform="translate(346 90) rotate(-90)" text-anchor="middle">${end*2} mm</text>`;
- }
- function updateSlim(){
-   const grams=+slimLoad.value,width=+slimWidth.value,lest=+slimBallast.value;
-   if(grams!==slimGrams){
-     slimGrams=grams;slimData=grams===selectedLoad?estimates:estimateLoads(grams/1000);
-     $('#slimCount').textContent=number(slimData.reduce((sum,row)=>sum+row.samples.length,0));
-   }
-   for(const [el,text] of [[slimLoad,grams+' g'],[slimWidth,width+' cm'],[slimBallast,number(lest)+' kg']])
-     el.parentElement.querySelector('output').textContent=text;
-   $('#spanLabel').textContent=width+' cm';
-   drawSupport($('#slimDrive'),null);drawSupport($('#slimWork'),width);
-   const moving=slimData.filter((_,i)=>sizingCases[i][1]===3);
-   const stationary=slimData.filter((_,i)=>sizingCases[i][1]!==3);
-   const parked=[{samples:[slimData[0].samples[0]]}];
-   function limits(data,hx,hy){
-     const rows=compareMargins(data,lest,hx,hy);
-     return [1,2].map(j=>Math.min(...rows.map(r=>r.minima[j])));
-   }
-   const work=w=>limits(stationary,padX,padY(w));
-   const pass=([a,b])=>a>=20&&b>=10;
-   const cells=pair=>pair.map((n,j)=>'<td class="'+(n>=(j?10:20)?'pass':'fail')+'">'+signed(n)+'</td>').join('');
-   const sets=[['Transport · rangé',limits(parked,wx,wy)],['Lave-vaisselle · roues',limits(moving,wx,wy)],['Manipulation · patins',work(width)]];
-   $('#slimResults').innerHTML=sets.map(([title,pair])=>'<tr><td>'+title+'</td>'+cells(pair)+'</tr>').join('');
-   const {gap,length}=padTravel(width);
-   const ok=gap>0&&sets.every(([,pair])=>pass(pair));
-   const clearance=$('#slimClearance');
-   clearance.className=gap<=0?'fail':'';
-   clearance.textContent='Course diagonale de '+fmt(length)+' mm par patin. '+(gap<=0?'Collision avec la roue en vue de dessus.':'Jeu minimal théorique de '+fmt(gap)+' mm entre le patin et la roue en vue de dessus.');
-   const verdict=$('#slimVerdict');
-   verdict.className='score '+(ok?'pass':'fail');
-   verdict.textContent=(ok?'Objectifs du modèle atteints':'Objectifs non atteints')+' · '+fmt((width-20)/2)+' cm de débord par côté en travail.';
-   const options=[...new Set([26,28,29,30,31,32,width])].sort((a,b)=>a-b);
-   $('#slimOptions').innerHTML=options.map(w=>`<tr class="${w===width?'chosen':''}"><td><button data-span="${w}" aria-pressed="${w===width}">${w} cm</button></td><td>+${fmt((w-20)/2)} cm</td>${cells(work(w))}</tr>`).join('');
-   $('#slimFixed').textContent='Avec cette charge et ce lest, la marge minimale à l’arrêt sur les roues seules pendant la manipulation serait de '+signed(limits(stationary,wx,wy)[0])+'.';
- }
- function showSlim(enabled){
-   $('#slim').hidden=!enabled;$('#fixedStudyPanel').hidden=enabled;
-   if(enabled)updateSlim();
-   window.scrollTo(0,0);
- }
- $('#slimOptions').onclick=e=>{
-   const button=e.target.closest('button');
-   if(button){slimWidth.value=button.dataset.span;updateSlim()}
- };
- for(const el of [slimLoad,slimWidth,slimBallast])el.oninput=updateSlim;
- $('#slimStudy').onclick=()=>{
-   slimLoad.value=payloadInput.value;
-   slimBallast.value=ballastInput.value;
-   showSlim(true);
- };
- $('#fixedStudy').onclick=()=>{
-   payloadInput.value=slimLoad.value;ballastInput.value=slimBallast.value;
-   pickExample(null);showSlim(false);updateSizing();
- };
-
  function openSizing(){
    play(false);
    if(motion!=='stop')drive('stop');
@@ -2870,8 +2727,8 @@ function setupCycle(){
    }
  }
  for(const button of exampleButtons)button.onclick=()=>pickExample(button);
- $('#pickSize').onclick=()=>setCandidate(recommendation);
- for(const input of [widthInput,ballastInput])input.oninput=updateSizing;
+ widthInput.oninput=compareWidth;
+ ballastInput.oninput=updateSizing;
  payloadInput.oninput=()=>{pickExample(null);updateSizing()};
  $('#showSizing').onclick=openSizing;
  $('#returnSim').onclick=()=>{
@@ -2887,12 +2744,8 @@ function setupCycle(){
    if(baseView!=='whole')drive('stop');
    play(false);
  }
- if(location.hash==='#fin'){payloadInput.value=slimLoad.value;openSizing();showSlim(true)}
- else if(location.hash==='#charges'){
-   $('#household').open=true;
-   payloadInput.value=750;widthInput.value=33;
-   openSizing();
- }else if(location.hash==='#socles')openSizing();
+ if(location.hash==='#charges')$('#household').open=true;
+ if(['#fin','#socles','#charges','#monobloc'].includes(location.hash))openSizing();
  if(location.hash==='#manuel')enterPose();
  if(location.hash==='#poses'){
    weighing=true;

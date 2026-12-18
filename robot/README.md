@@ -1,13 +1,13 @@
 # Nano · Socle mobile à quatre roues Mecanum
 
-Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-Wangel/XLeRobot/blob/main/docs/en/source/hardware/getting_started/assemble_mecanum.md). On conserve la coque en lin de **65 × 20 cm**, l’épaule centrée et les deux segments de bras de 380 et 340 mm. Les dimensions ci-dessous décrivent une étude d’implantation. La tenue en charge reste à mesurer.
+Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-Wangel/XLeRobot/blob/main/docs/en/source/hardware/getting_started/assemble_mecanum.md). Le socle monobloc de **65 × 27 cm** garde la même emprise dans toutes les configurations. Les quatre roues sont ses seuls appuis. Aucun stabilisateur ni mécanisme latéral. L’épaule reste centrée et les deux segments du bras mesurent 380 et 340 mm. Les dimensions ci-dessous décrivent une étude d’implantation. La tenue en charge reste à mesurer.
 
 ## Explorer le prototype
 
 Ouvrir [la simulation 3D de Nano](nano-s.html) dans un navigateur compatible WebGL 2. Le fichier fonctionne hors ligne, sans serveur.
 
 - **Socle ouvert** montre les quatre moteurs, le plateau découpé, les cartes et le volume réservé à la batterie.
-- **Socle fermé** montre la coque. Les roues dépassent de 24 mm sous le socle.
+- **Socle fermé** est la vue initiale. La coque en lin présente une surface continue. Les roues dépassent de 24 mm sous le socle.
 - **Dessus** indique les distances entre les axes. Le contour pointillé représente la coque.
 - **Nano entier** permet de déplier et de replier le robot. Toutes les vues 3D utilisent le bras SO-101 adapté et le socle XLeRobot à quatre roues Mecanum. Le **Plan initial** est une archive 2D indépendante.
 
@@ -34,7 +34,7 @@ Le calcul utilise les longueurs de 380 et 340 mm et le maillage des doigts pour 
 
 Ouvrir [Stabilité](nano-s.html#stabilite). La scène est en pause au minimum de marge du scénario sous le canapé. Cliquer sur la courbe pour changer d’instant ou sur un mouvement du tableau pour examiner son minimum. **Manuel** reprend les angles affichés, arrondis au dixième de degré. On peut aussi ouvrir [une pose libre](nano-s.html#manuel), puis activer **Stabilité**. Le calcul porte alors uniquement sur la pose affichée. La charge en pince se règle indépendamment du décor. Le code de pose contient les angles et les deux déplacements du socle. Les masses se règlent séparément.
 
-Le point G représente le barycentre des masses. Le rectangle bleu relie les quatre contacts supposés des roues, espacés de 500 × 134 mm. Pour chaque position, la marge vaut `min(250 − |X|, 67 − |Y|)` en millimètres depuis le centre du socle. Une valeur négative indique que la projection de G dépasse un bord. La [méthode de la marge statique](https://projects.csail.mit.edu/stair/papers/tedrake_byl_pratt_stability_june2006.pdf#page=2) suppose ici un sol horizontal et des positions successives à l’arrêt. La trajectoire reste affichée même après une perte d’équilibre.
+Le point G représente le barycentre des masses. Le rectangle bleu relie les quatre contacts supposés des roues, espacés de 500 × 204 mm. Pour chaque position, la marge vaut `min(250 − |X|, 102 − |Y|)` en millimètres depuis le centre du socle. Une valeur négative indique que la projection de G dépasse un bord. La [méthode de la marge statique](https://projects.csail.mit.edu/stair/papers/tedrake_byl_pratt_stability_june2006.pdf#page=2) suppose ici un sol horizontal et des positions successives à l’arrêt. La trajectoire reste affichée même après une perte d’équilibre.
 
 ### Orienter Nano face au meuble
 
@@ -56,17 +56,17 @@ Ouvrir [les essais canapé et table](nano-s.html#poses). Cliquer sur le nom pour
 
 | Pose | Marge à vide | Avec 250 g | Avec 500 g | Couple de maintien J1 / épaule avec 250 g |
 |---|---:|---:|---:|---:|
-| Canapé, origine | +66,0 mm | +65,7 mm | +65,5 mm | 0,16 / 5,71 N·m |
-| Canapé, recul de 35 mm | +66,0 mm | +65,7 mm | +65,5 mm | 0,16 / 5,71 N·m |
-| Table, origine | +18,0 mm | +5,9 mm | −5,7 mm | 7,49 / 4,71 N·m |
-| Table, socle réorienté | +44,6 mm | +39,1 mm | +33,7 mm | 3,43 / 4,71 N·m |
+| Canapé, origine | +101,0 mm | +100,7 mm | +82,6 mm | 0,16 / 5,71 N·m |
+| Canapé, recul de 35 mm | +101,0 mm | +100,7 mm | +82,6 mm | 0,16 / 5,71 N·m |
+| Table, origine | +53,0 mm | +40,9 mm | +29,3 mm | 7,49 / 4,71 N·m |
+| Table, socle réorienté | +79,6 mm | +74,1 mm | +68,7 mm | 3,43 / 4,71 N·m |
 
 Le calcul utilise les masses initiales sans lest. Le contrôle géométrique par FCL compare les triangles de Nano et des meubles aux quatre positions finales. Les distances concernent les maillages nominaux et ignorent le jeu mécanique et les déformations.
 
 - **Canapé** — Dans la pose d’origine, le bras traverse le bord inférieur de l’assise. La projection de G reste dans les appuis mais la pose est incompatible avec ce meuble. Passer l’avance de −175 à −210 mm laisse 10,5 mm de jeu. L’extrémité de la pince passe de 59,2 à 55,7 cm sous l’assise. Le point le plus bas reste à 9,4 mm du sol.
-- **Table** — Dans la pose d’origine, la projection de G atteint le bord des appuis vers 375 g de charge théorique. Orienter le socle à −60°, régler J2 à 19,8° et les déplacements à +229 et −61 mm conserve l’orientation de la pince et décale son extrémité de 0,44 mm. Le doigt reste à 0,36 mm au-dessus du plateau. Cette distance ne laisse quasiment aucune tolérance en hauteur.
+- **Table** — La pose d’origine conserve 29,3 mm de marge statique avec 500 g, hors lest. Orienter le socle à −60°, régler J2 à 19,8° et les déplacements à +229 et −61 mm conserve l’orientation de la pince et décale son extrémité de 0,44 mm. Le doigt reste à 0,36 mm au-dessus du plateau. Cette distance ne laisse quasiment aucune tolérance en hauteur.
 
-La pince est fermée dans les deux codes reçus. Ces essais ne valident ni la prise d’un objet, ni les couples disponibles, ni le trajet pour atteindre ou quitter la pose. En particulier, la bascule automatique de J1 étudiée ci-dessous perd sa marge avant d’atteindre sa position basse.
+La pince est fermée dans les deux codes reçus. Ces essais ne valident ni la prise d’un objet, ni les couples disponibles, ni le trajet pour atteindre ou quitter la pose. En particulier, avec 500 g sans lest, la bascule automatique de J1 dépasse les appuis avant d’atteindre la position basse.
 
 ### Résultats des trajectoires automatiques avec les masses de départ
 
@@ -74,18 +74,18 @@ Le modèle pèse **12,248 kg à vide** par hypothèse. Les arcs ont une densité
 
 | Mouvement | Marge minimale | Observation |
 |---|---:|---|
-| Dépliement et repliement | −25,7 mm | J1 passe près de 90° avec le bras rangé. |
-| Sous le canapé, bascule inverse | −25,7 mm | Premier échantillon hors appuis à 1,14 s. Minimum à 1,74 s. À 9,52 s, bras déployé, la marge revient à +8,6 mm. |
-| Table et vitre | +67 mm | J1 et J2 restent à 0°. Le petit côté du rectangle limite la marge. |
-| Lave-vaisselle | +67 mm | Le verre de 150 g est porté jusqu’à 7,70 s. L’accélération du socle est ignorée. |
+| Dépliement et repliement | +9,3 mm | J1 passe près de 90° avec le bras rangé. |
+| Sous le canapé, bascule inverse | +9,3 mm | Minimum à 1,74 s. À 9,52 s, bras déployé, la marge atteint +43,6 mm. |
+| Table et vitre | +102 mm | J1 et J2 restent à 0°. Le petit côté du rectangle limite la marge. |
+| Lave-vaisselle | +102 mm | Le verre de 150 g est porté jusqu’à 7,70 s. L’accélération du socle est ignorée. |
 
-Sous le canapé à 9,52 s, la marge tombe à **+1,6 mm avec 250 g** au bout de la pince et à **−5,1 mm avec 500 g**. Ces essais utilisent une charge à 145 mm du poignet. Ils ne simulent ni la saisie ni le retour avec l’objet. Pendant la bascule à vide, le couple de maintien de J1 atteint environ 11,1 N·m. La masse de lest centrée qui ramènerait le minimum à zéro est estimée à 4,69 kg. Ce seuil ne laisse aucune réserve.
+Sous le canapé à 9,52 s, la marge atteint **+36,6 mm avec 250 g** et **+29,9 mm avec 500 g**. Le minimum sur la trajectoire complète à 500 g est de **−2,4 mm** pendant la bascule. Ces essais utilisent une charge à 145 mm du poignet. Ils ne simulent ni la saisie ni le retour avec l’objet. Pendant la bascule à vide, le couple de maintien de J1 atteint environ 11,1 N·m.
 
 Avant tout essai physique, relever les masses, leurs positions et les contacts réels des galets. Vérifier séparément les efforts de nettoyage, les accélérations, le freinage, les butées et les couples disponibles. Une marge statique positive ne valide pas le mouvement réel.
 
 ## Charge utile pour les tâches domestiques
 
-**Cible proposée pour Nano S — 750 g en pince**, pour un seul objet à la fois à la portée nécessaire au geste. Commencer les essais à 500 g. Prévoir un essai à 1 kg pour les jeans lourds et les accessoires. Il s’agit d’objectifs de conception. La capacité du bras, la tenue de la pince et les trajectoires de prise au sol restent à mesurer.
+**Cible de travail pour la V1 — 500 g en pince**, pour un seul objet à la fois, accessoires compris. Les objets plus lourds restent des cas de comparaison. La capacité du bras, la tenue de la pince et les trajectoires de prise au sol restent à mesurer.
 
 Ouvrir [la liste interactive des objets](nano-s.html#charges). La colonne « Essai » arrondit le haut de chaque fourchette aux 50 g supérieurs pour le curseur du simulateur. Cet arrondi ne fournit aucune marge de sécurité. Les masses proviennent de modèles ou de guides précis. Les valeurs d’eau ajoutée sont des exemples.
 
@@ -120,61 +120,24 @@ Ouvrir [la liste interactive des objets](nano-s.html#charges). La colonne « Ess
 - **Nettoyage** — La microfibre de 47 g peut absorber 191 g d’eau selon la fiche. Ajouter le support et les fixations. Par exemple, un support de 100 g donne 338 g au total. Mesurer séparément en newtons l’effort d’appui et la traction sur la surface. Le comparateur ne les modélise pas.
 - **Accessoires** — La pince de référence de 120 g est déjà comptée. Ajouter tout accessoire rapporté et son contenu. Si un outil remplace la pince, actualiser la masse et la position de son centre de gravité au lieu de compter les deux. Les essais théoriques utilisent un objet ponctuel à 145 mm du poignet.
 
-### Effet sur le choix d’un socle fixe
+## Socle monobloc de 65 × 27 cm
 
-Avec les hypothèses du comparateur ci-dessous, la cible de **750 g** donne un candidat de **65 × 33 cm avec 1,5 kg de lest**. Pour une cible de **1 kg**, tester **65 × 34 cm avec 1,5 kg**. La maquette et les préréglages historiques restent inchangés. La validation doit couvrir la prise, le levage, le transport, le freinage et la dépose avec des objets pesés, puis les couples continus et l’échauffement des moteurs.
+Ouvrir [le test du monobloc](nano-s.html#monobloc) ou choisir **Stabilité → Tester le monobloc**. Le panneau démarre à 500 g de charge et 2 kg de lest pour montrer le cas limite. Le curseur de largeur de l’étude comparative est indépendant de la géométrie 3D et des résultats du monobloc. Les anciens liens `#fin` et `#socles` mènent au même test.
 
-| Objet | Socle avec 1,5 kg de lest | Marge statique minimale | Marge au freinage avec haut alourdi | Couple maximal de maintien J1 / épaule |
-|---|---|---:|---:|---:|
-| 500 g | 65 × 32 cm | +33,6 mm | +10,7 mm | 13,06 / 7,73 N·m |
-| 750 g | 65 × 32 cm | +28,4 mm | +5,4 mm | 14,02 / 9,74 N·m |
-| 750 g | 65 × 33 cm | +33,4 mm | +10,4 mm | 14,02 / 9,74 N·m |
-| 750 g | 65 × 34 cm | +38,4 mm | +15,4 mm | 14,02 / 9,74 N·m |
-| 1 kg | 65 × 34 cm | +33,4 mm | +10,3 mm | 14,98 / 11,76 N·m |
+Les centres des roues sont à 33 mm des flancs. Chaque roue et son moteur ont été décalés de 35 mm vers l’extérieur par rapport à la coque de 20 cm. Le plateau central mesure 396 × 228 mm et ses deux extensions 104 × 156 mm. La coque et le plateau gardent les masses estimées du premier modèle en attendant la pesée.
 
-Ces valeurs sont les minima de marge et les maxima de couple sur les 4 211 positions existantes. Chaque extrême peut survenir à un instant différent. Changer la charge dans le comparateur ne crée pas une nouvelle trajectoire propre à chaque objet.
+### Effet du lest à 500 g
 
-## Garder un socle fin en déplacement
+| Lest centré à 40 mm du sol | Marge statique minimale | Haut alourdi de 10 % | Haut alourdi et freinage |
+|---|---:|---:|---:|
+| 0 kg | −2,4 mm | −8,3 mm | −27,4 mm |
+| 2 kg | +11,7 mm | +6,3 mm | −10,5 mm |
+| 5,5 kg | +29,1 mm | +24,3 mm | +10,3 mm |
+| 6 kg | +31,0 mm | +26,4 mm | +12,6 mm |
 
-Ouvrir [l’étude du socle fin](nano-s.html#fin) ou choisir **Stabilité → Comparer les socles → Socle fin**. La piste privilégiée conserve la coque de **65 × 20 cm** et les quatre roues aux emplacements actuels. Pour travailler à l’arrêt avec **750 g** en pince et **1,5 kg de lest** centré à 40 mm du sol, quatre patins sortiraient de **5 cm de chaque côté**. L’encombrement total passerait à **65 × 30 cm**. La maquette 3D ne contient pas encore ce mécanisme.
+Le calcul donne **5,45 kg de lest** au minimum pour viser 20 mm à l’arrêt et 10 mm au freinage avec les masses mobiles majorées. Le cas à 5,5 kg donne une masse totale estimée de **18,25 kg avec l’objet** et seulement 0,26 mm au-delà de l’objectif de freinage. Ce sont des hypothèses à tester. Le lest n’est pas intégré au modèle 3D et son volume disponible reste à vérifier. Les objectifs de marge sont des choix d’étude.
 
-Les calculs reprennent les 4 211 positions du comparateur, avec les masses mobiles du haut majorées de 10 %. Les objectifs sont de 20 mm de marge statique et de 10 mm sous un effort horizontal équivalent à 0,5 m/s². Sur les patins, cet effort simule une perturbation à l’arrêt. Les efforts réels du nettoyage et les accélérations du bras restent à mesurer.
-
-| Situation à 750 g | Marge statique minimale | Marge sous effort |
-|---|---:|---:|
-| Transport, pose rangée sur roues | +67,0 mm | +54,7 mm |
-| Lave-vaisselle, trajectoire sur roues | +67,0 mm | +43,4 mm |
-| Autres mouvements et poses, roues seules | −36,9 mm | −54,6 mm |
-| Mêmes mouvements et poses, patins à 28 cm | +21,1 mm | +3,4 mm |
-| Patins à 29 cm | +26,1 mm | +8,4 mm |
-| Patins à 30 cm | +31,1 mm | +13,4 mm |
-
-À 1 kg, la marge sous effort tombe à 8,3 mm à 30 cm et remonte à 13,3 mm à 31 cm. Ces calculs de basculement ne valident pas la capacité du bras. Les 4 poses manuelles restent isolées et la pose canapé d’origine touche le meuble.
-
-**Séquence à prévoir** — Rouler avec le bras et le S rangés. Immobiliser Nano, déployer les quatre patins puis vérifier leur verrouillage et leur contact au sol avant d’autoriser la bascule. Replier le bras et le S avant de rentrer les patins. Le scénario du lave-vaisselle, qui demande de rouler sans basculer le S, est évalué séparément sur roues.
-
-**Implantation à tester** — En vue de dessus, chaque patin de 30 mm de diamètre passerait de (±135, ±73) à (±230, ±135) mm par rapport au centre de la coque, soit 113,4 mm de course diagonale. Le jeu minimal calculé entre le disque et le rectangle de la roue est de 10,7 mm. Le calcul utilise les centres des contacts, espacés de 460 × 270 mm. Il faut encore vérifier en 3D le passage à travers les flancs, la place des glissières et des actionneurs, la descente au sol, les câbles et les collisions avec le mobilier. La masse des mécanismes est inconnue et exclue du calcul.
-
-Sans appuis mobiles, une autre piste à 750 g serait un socle fixe de 28 cm avec 5,5 kg de lest. Elle ajouterait 4 kg de lest par rapport à la proposition ci-dessus, avant prise en compte des mécanismes.
-
-## Comparer la largeur, le lest et la charge
-
-Ouvrir [le comparateur de socles](nano-s.html#socles) ou choisir **Stabilité → Comparer les socles**. La maquette 3D de référence reste à 65 × 20 cm. Le comparateur fait varier son petit côté entre 20 et 36 cm. Les quatre roues se déplacent avec les flancs. Chaque centre de roue reste à 33 mm du bord. Une coque plus large avec les mêmes appuis ne change pas la marge.
-
-**Candidat pour un objet de 500 g** — Socle de 65 × 32 cm, entraxes de 500 × 254 mm et 1,5 kg de lest centré à 40 mm du sol. Le robot pèserait 13,75 kg à vide et 14,25 kg en charge, à masse de coque inchangée. À vérifier sur la balance une fois les supports et les renforts dessinés. Prévoir un lest démontable pour tester aussi 2 kg.
-
-### Résultats à 500 g
-
-| Petit côté | Lest simulé | Marge nominale | Haut alourdi de 10 % | Haut alourdi et freinage |
-|---|---:|---:|---:|---:|
-| 20 cm actuels | 0 kg | −37,4 mm | −43,3 mm | −62,4 mm |
-| 28 cm | 4,5 kg | +29,8 mm | +24,9 mm | +10,2 mm |
-| 30 cm | 3 kg | +32,5 mm | +27,3 mm | +11,3 mm |
-| 32 cm | 1,5 kg | +33,6 mm | +28,1 mm | +10,7 mm |
-| 33 cm | 1 kg | +35,2 mm | +29,6 mm | +11,6 mm |
-| 35 cm | 0 kg | +37,6 mm | +31,7 mm | +12,6 mm |
-
-Le critère retenu privilégie le socle le plus étroit avec au plus 2 kg de lest, par pas de 1 cm et de 500 g. Les objectifs de comparaison sont de 20 mm à l’arrêt et de 10 mm lors du test de freinage, avec un haut alourdi dans les deux cas. Ils ne constituent pas une norme de sécurité. À 31 cm, le calcul demande 2,073 kg de lest. À 32 cm il demande 1,413 kg. Avec le même critère, les candidats pour 250 g, 750 g et 1 kg sont respectivement de 31 cm avec 1,5 kg, 33 cm avec 1,5 kg et 34 cm avec 1,5 kg.
+Les mouvements limitants sont l’ouverture, le repli et les deux bascules vers le canapé. Les trois scènes automatiques avec le S vertical atteignent les objectifs de marge à 500 g avec 2 kg de lest. La pose canapé d’origine reste en collision, même si sa marge est positive.
 
 ### Calcul et limites
 
@@ -182,7 +145,8 @@ Le critère retenu privilégie le socle le plus étroit avec au plus 2 kg de les
 - La charge testée est maintenue à 145 mm du poignet, y compris pendant le repli, pour comparer le même effort de poids à chaque position. Pour le lave-vaisselle, elle remplace le verre à son centre jusqu’à la dépose. Ce test ne vérifie pas qu’un objet puisse rester dans la pince pendant le rangement.
 - Le comparateur part des masses initiales sans lest. Le test de sensibilité ajoute 10 % aux sections 2 et 3, à J2, à l’épaule, aux segments du bras, au coude, au poignet et à la pince. La masse de l’objet ne change pas.
 - Pour chaque axe, avec `D` le demi-entraxe, `m` la masse sans lest, `q` la coordonnée horizontale de G, `z` sa hauteur et `B` le lest, la marge vaut `D − (m × |q| + (m × z + B × 40) × a / 9,81) / (m + B)` en mm. On prend le minimum sur les deux axes et toutes les poses. Le freinage applique une accélération horizontale défavorable de 0,5 m/s² à chaque pose figée. Ce calcul quasi statique ignore les accélérations articulaires, les chocs, le glissement et le déplacement du point de contact des galets.
-- À 32 cm, une vérification séparée des maillages de la coque et des roues élargies a donné environ 13,7 mm de jeu minimal avec les éléments mobiles pendant le cycle de repli. Elle ne valide ni les nouveaux supports de roues, ni la place du lest et des câbles. Les moteurs doivent être repositionnés ou la transmission revue pour la nouvelle voie.
+- Le contrôle FCL de la coque de 27 cm face aux sections mobiles et au bras couvre les six trajectoires tous les 100 ms et les quatre poses fixes. Le plus petit jeu échantillonné vaut 13,8 mm pendant le repli ou l’ouverture. Pour la pose table réorientée, la distance minimale entre la coque et les boîtes englobantes des pieds de table est de 94,3 mm. Ce contrôle exclut les câbles, les fixations, les tolérances et les instants intermédiaires.
+
 - Avec 500 g, les couples de maintien nominaux atteignent 13,06 N·m sur J1 et 7,73 N·m à l’épaule. L’élargissement et le lest ne réduisent pas ces efforts. Mesurer les masses et les réactions aux roues, puis vérifier les couples, la prise et le freinage sur prototype retenu avant d’en déduire une charge admissible. Les [essais du NIST sur un manipulateur mobile](https://www.nist.gov/publications/mobile-manipulator-stability-measurements) illustrent l’effet d’une charge déportée pendant les déplacements.
 
 ## À quoi servent les petits cylindres ?
@@ -218,17 +182,17 @@ En modulant la vitesse des quatre moteurs indépendamment, on peut combiner avan
 
 | Élément | Dimensions ou hypothèses |
 |---|---|
-| Coque | 650 × 200 mm. Hauteur au centre de 113 mm hors roues. |
+| Coque | 650 × 270 mm. Hauteur au centre de 113 mm hors roues. |
 | Roues envisagées | 4 [goBILDA Ø 96 × 38 mm](https://www.gobilda.com/96mm-mecanum-wheel-set-70a-durometer-bearing-supported-rollers/), deux de chaque orientation. |
-| Entraxes | 500 mm dans la longueur et 134 mm dans la profondeur. |
+| Entraxes | 500 mm dans la longueur et 204 mm dans la profondeur. |
 | Moteurs envisagés | 4 [Feetech ST-3215-C018](https://www.feetechrc.com/Data/feetechrc/upload/file/20240507/6385067068652648096680943.pdf) de 12 V. Enveloppe de 45,23 × 36,5 × 24,73 mm, arbre vers la roue. |
-| Jeux nominaux | 8 mm entre moteurs opposés. Avec des parois de 8 mm, il reste 6 mm entre roue et flanc à hauteur d’axe. Les découpes du plateau laissent 4 à 5 mm autour des roues. |
+| Jeux nominaux | 78 mm entre moteurs opposés. Avec des parois de 8 mm, il reste 6 mm entre roue et flanc à hauteur d’axe. Les découpes du plateau laissent 4 à 5 mm autour des roues. |
 | Batterie | 97 mm utiles au centre après retrait de 8 mm de plancher et 8 mm de couvercle. La batterie de 172 mm du premier plan dépasse de 75 mm. Le bloc vert de 220 × 140 × 75 mm est une réservation, sans capacité ni autonomie garanties. |
 | Électronique | 76 × 94 mm pour le calculateur et 70 × 45 mm par carte de commande. La distribution électrique et les câbles restent à placer. |
 
 ### Réutiliser la commande de XLeRobot
 
-Le [contrôleur Mecanum de référence](https://github.com/Vector-Wangel/XLeRobot/blob/main/software/src/robots/xlerobot_mecanum/xlerobot.py) utilise le deuxième bus et les identifiants 7, 8, 9 et 10 dans l’ordre des colonnes du tableau. Pour adapter sa géométrie à Nano, les valeurs nominales en mètres sont `wheel_radius_m = 0.048`, `half_wheelbase_m = 0.250` et `half_track_m = 0.067`. Vérifier l’ordre des moteurs et les signes de `base_wheel_signs` sur le montage réel. La maquette HTML calcule les rotations à l’écran et ne pilote aucun moteur.
+Le [contrôleur Mecanum de référence](https://github.com/Vector-Wangel/XLeRobot/blob/main/software/src/robots/xlerobot_mecanum/xlerobot.py) utilise le deuxième bus et les identifiants 7, 8, 9 et 10 dans l’ordre des colonnes du tableau. Pour adapter sa géométrie à Nano, les valeurs nominales en mètres sont `wheel_radius_m = 0.048`, `half_wheelbase_m = 0.250` et `half_track_m = 0.102`. Vérifier l’ordre des moteurs et les signes de `base_wheel_signs` sur le montage réel. La maquette HTML calcule les rotations à l’écran et ne pilote aucun moteur.
 
 ## Ce que les essais établissent
 
@@ -239,6 +203,6 @@ La simulation montre les roues à 0,10 m/s en translation et le socle à 20°/s 
 ### À vérifier sur le prototype physique
 
 1. Adapter les moyeux et les paliers aux roues choisies. Contrôler les dégagements sur un tour complet avec les fixations, les connecteurs et les câbles en place.
-2. Vérifier la charge sur chaque roue, le couple disponible et la stabilité au freinage, d’abord bras rangé puis avec un déport progressif. Les 134 mm entre les roues dans la profondeur limitent la marge de stabilité.
+2. Vérifier la charge sur chaque roue, le couple disponible et la stabilité au freinage, d’abord bras rangé puis avec un déport progressif. Les 204 mm entre les roues dans la profondeur limitent la marge de stabilité.
 3. Comparer un trajet droit et un déplacement latéral de même longueur. Mesurer la dérive, les vibrations et l’énergie consommée. La [consommation dépend de la direction de déplacement](https://www.mdpi.com/2073-8994/11/11/1372). Le passage d’un galet au suivant peut [provoquer des vibrations](https://www.mdpi.com/2075-1702/10/10/886).
 4. Tester d’abord un sol dur et lisse, puis les tapis et les petits seuils. Vérifier que les galets restent libres et que les cheveux ou la poussière ne bloquent pas leurs axes.
