@@ -68,7 +68,17 @@ Le contrôle géométrique des deux nouvelles postures tous les 100 ms et aux pr
 
 ## Centre de gravité et stabilité statique
 
-Ouvrir [Stabilité](nano-s.html#stabilite). La scène est en pause au minimum de marge du scénario sous le canapé. Cliquer sur la courbe pour changer d’instant ou sur un mouvement du tableau pour examiner son minimum. **Manuel** reprend les angles affichés, arrondis au dixième de degré. On peut aussi ouvrir [une pose libre](nano-s.html#manuel), puis activer **Stabilité**. Le calcul porte alors uniquement sur la pose affichée. La charge en pince se règle indépendamment du décor. Le code de pose contient les angles et les deux déplacements du socle. Les masses se règlent séparément.
+Ouvrir [Stabilité](nano-s.html#stabilite). La scène est en pause au minimum de marge du scénario sous le canapé. Cliquer sur la courbe pour changer d’instant ou sur un mouvement du tableau pour examiner son minimum.
+
+### Centre de gravité en commande manuelle
+
+Ouvrir [Manuel](nano-s.html#manuel) ou choisir **Manuel** pendant un scénario pour reprendre les angles affichés, arrondis au dixième de degré. Le point **G**, sa projection et la vue de dessus des quatre appuis restent visibles pendant les réglages. Le panneau indique la hauteur de G, la masse totale et le bord le plus proche dans les axes du socle. Le bouton **Stabilité** donne accès au lest, aux autres masses et aux couples.
+
+**Charge en pince** se règle de 0 à 2 kg par pas de 10 g. Les boutons proposent 0, 250, 500 et 1 000 g. Le point orange représente la masse à 145 mm du poignet, même si les doigts sont ouverts. La valeur de 500 g reste la cible du prototype. Le réglage est indépendant des objets du décor et s’applique aux poses mémorisées. Les codes de pose conservent les angles et déplacements, les masses restent séparées.
+
+Le panneau est vert pour une marge statique d’au moins 20 mm. Il devient orange entre 0 et 20 mm, puis rouge à la limite des appuis ou au-delà. Le bord concerné est surligné. Seule la pose actuelle est évaluée sur sol horizontal. Le modèle ne simule ni la chute ni la trajectoire nécessaire pour atteindre la pose.
+
+Pour essayer les trois états, choisir **Test de bascule** dans les positions de départ. Avec les masses initiales sans lest, la marge vaut +25,7 mm à vide, +9,8 mm avec 500 g et −4,8 mm avec 1 kg. Cette pose conserve les réglages de masse en cours. **Stabilité** puis **Réinitialiser les masses** rétablit les valeurs initiales.
 
 Le point G représente le barycentre des masses. Le rectangle bleu relie les quatre contacts supposés des roues, espacés de 500 × 204 mm. Pour chaque position, la marge vaut `min(250 − |X|, 102 − |Y|)` en millimètres depuis le centre du socle. Une valeur négative indique que la projection de G dépasse un bord. La [méthode de la marge statique](https://projects.csail.mit.edu/stair/papers/tedrake_byl_pratt_stability_june2006.pdf#page=2) suppose ici un sol horizontal et des positions successives à l’arrêt. La trajectoire reste affichée même après une perte d’équilibre.
 

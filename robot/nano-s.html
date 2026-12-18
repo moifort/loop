@@ -201,7 +201,28 @@ a{color:inherit;text-underline-offset:2px}
 #sim.editing #balancePlots{grid-template-columns:1fr}
 #sim.editing #balancePlots>div:first-child{width:min(100%,390px);margin:auto}
 #sim.editing #stage{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(262px,1fr)}
-#sim.editing #scene{height:auto;min-height:435px}
+#poseView{display:contents}
+#sim.editing #poseView{display:flex;flex-direction:column;min-width:0}
+#sim.editing #scene{flex:1;height:auto;min-height:415px}
+#sim.editing:not(.weigh) #gravity{display:block}
+#sim.editing #liveMargin{display:none}
+#poseAlert{display:grid;grid-template-columns:minmax(0,1fr) 32%;gap:5px;align-items:center;
+  padding:11px 14px;background:#dcefe8;color:#075d4a;border-left:4px solid currentColor;font-variant-numeric:tabular-nums}
+#poseAlert[data-level="warning"]{background:#ffedc8;color:#824707}
+#poseAlert[data-level="danger"]{background:#fce0d9;color:#9e2619}
+#poseAlert strong{display:flex;align-items:center;gap:6px;line-height:1.3;font-size:14px}
+#poseAlert strong:before{content:"✓";display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.5px solid;font-size:12px}
+#poseAlert:not([data-level="ok"]) strong:before{content:"!"}
+#poseMargin{display:block;font-size:13px;font-weight:650;margin:4px 0 2px}
+#stage #poseAlert small{display:block;color:inherit;font-size:11px}
+#poseFooting{width:100%;height:auto;display:block}
+#manualWeight{grid-column:1/-1;border-bottom:1px solid #cbd6cc;padding-bottom:10px;display:grid;gap:6px}
+#manualWeight output{font-size:14px;font-weight:700;color:#0c6158;font-variant-numeric:tabular-nums}
+#weightSteps{display:flex;gap:4px}
+#weightSteps button{flex:auto;font-size:12px;padding:4px 0;background:#fafbf7;color:#174e44;border-color:#cbd6cc}
+#weightSteps button[aria-pressed=true]{color:white;background:#12685e;border-color:#12685e}
+#manualWeight #loadHint{width:auto;font-size:11px}
+#sim.editing #balanceControls{grid-template-columns:1fr}
 #sim.editing #orbitHint{bottom:9px}
 #sim.editing #stamp{background:#f6f4ede0;padding:4px 6px;border-radius:4px;left:8px;top:8px}
 #poseHead{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:10px}
@@ -249,7 +270,12 @@ a{color:inherit;text-underline-offset:2px}
 }
 @media(max-width:680px){
  #sim.editing #stage{display:block;overflow:visible}
- #sim.editing #scene{height:clamp(240px,82vw,345px);min-height:0;position:sticky;top:0;z-index:2;border-radius:12px}
+ #sim.editing #poseView{position:sticky;top:0;z-index:2;border-radius:12px;overflow:hidden}
+ #sim.editing #scene{height:clamp(225px,73vw,310px);min-height:0;flex:none}
+ #poseAlert{padding:8px 10px;grid-template-columns:minmax(0,1fr) 29%}
+ #poseAlert strong{font-size:13px}
+ #poseMargin{font-size:12px}
+ #sim #joints #manualWeight label{font-size:13px}
  #joints{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px;border-radius:0 0 12px 12px;padding:12px 10px}
  #sim #joints label{font-size:11px;gap:5px 2px}
  #joints input[type=number]{width:49px;appearance:textfield;padding:3px 1px}
@@ -447,10 +473,10 @@ a{color:inherit;text-underline-offset:2px}
 <nav aria-label="Angle de vue du cycle"><button data-cam="0">Face</button><button data-cam="32" aria-pressed="true">3/4</button><button data-cam="90">Profil</button><button id="toolView" aria-pressed="false">Pince</button><button id="focus" aria-pressed="false">Épaule</button><button id="plans">Plan initial ↗</button></nav>
 </header>
 <div id="poseHead" class="manualOnly">
-<div><h1>Nano · Commande manuelle</h1><small>SO-101 adapté · XLeRobot · Modèle 3D uniquement</small></div>
+<div><h1>Nano · Commande manuelle</h1><small>G · Centre de gravité estimé · <span id="poseBallast"></span></small></div>
 <nav aria-label="Réglages de pose">
 <select id="posePreset" aria-label="Position de départ">
-<option value="free">Bras déployé</option><option value="fold">Rangé</option>
+<option value="free">Bras déployé</option><option value="limit">Test de bascule</option><option value="fold">Rangé</option>
 <option value="sofa">Canapé · inverse</option><option value="sofaPlus">Canapé · direct</option>
 <option value="desk">Table</option><option value="pane">Vitre</option><option value="rack">Lave-vaisselle</option>
 <option value="laundry">Linge au bac</option><option value="shoes">Chaussures</option>
@@ -459,6 +485,7 @@ a{color:inherit;text-underline-offset:2px}
 </nav>
 </div>
 <div id="stage">
+<div id="poseView">
 <div id="scene">
 <canvas id="model" aria-label="Nano en mouvement. Faire glisser pour tourner la vue."></canvas>
 <svg id="planOverlay" hidden aria-hidden="true"></svg>
@@ -470,7 +497,21 @@ a{color:inherit;text-underline-offset:2px}
 <div id="orbitHint">Glisser pour tourner la vue</div>
 <output class="driveOnly" id="driveStatus"></output>
 </div>
-<div class="manualOnly" id="joints"></div>
+<div class="manualOnly" id="poseAlert" data-level="ok">
+<div><strong id="poseVerdict" role="status" aria-atomic="true"></strong>
+<span id="poseMargin"></span><small id="poseHeight"></small></div>
+<svg id="poseFooting" viewBox="0 0 320 134" role="img" aria-label="Projection de G sur les appuis, vue de dessus du socle"></svg>
+</div>
+</div>
+<div class="manualOnly" id="joints">
+<div id="manualWeight">
+<div id="loadSlot"></div>
+<div id="weightSteps" role="group" aria-label="Charges de référence">
+<button data-grams="0">À vide</button><button data-grams="250">250 g</button><button data-grams="500">500 g</button><button data-grams="1000">1 kg</button>
+</div>
+<small id="loadHint">0 à 2 kg par pas de 10 g · Cible 500 g</small>
+</div>
+</div>
 <div id="readout">
 <div class="phaseText"><div class="kicker" id="stepName"></div><h2 id="movement"></h2><p id="description"></p></div>
 <div id="angles"><div class="kicker">COURSE DEPUIS LE REPLI</div></div>
@@ -493,7 +534,7 @@ a{color:inherit;text-underline-offset:2px}
 <table aria-label="Équilibre statique des poses enregistrées">
 <thead><tr><th>Pose</th><th>Marge</th><th>Hauteur de G</th><th>J1</th><th>Épaule</th></tr></thead>
 <tbody></tbody></table>
-<small>Valeurs estimées à l’arrêt. Une marge négative indique un dépassement des appuis. Active Stabilité pour modifier la charge ou consulter les autres couples.</small>
+<small>Valeurs estimées à l’arrêt. Une marge négative indique un dépassement des appuis. Ajuste la charge au-dessus des moteurs. Stabilité détaille les couples.</small>
 </div>
 <details id="poseBank"><summary>Copier ou importer plusieurs poses</summary>
 <textarea id="batchCodes" rows="4" spellcheck="false" aria-label="Codes des poses" placeholder="Un code N1/… ou N2/… par ligne"></textarea>
@@ -2113,9 +2154,9 @@ function setupCycle(){
      gl.uniform2f(target,u,v);
      gl.uniform2f(scale,2*fit/w,2*fit/h);
    }else if(manual){
-     const fit=Math.min(w/1900,h/1600)*manual.zoom;
+     const fit=Math.min(w/2140,h/1930)*manual.zoom;
      const u=-state.depth*cos(a)-state.y*sin(a);
-     const v=620*cos(b)+(state.depth*sin(a)-state.y*cos(a))*sin(b);
+     const v=710*cos(b)+(state.depth*sin(a)-state.y*cos(a))*sin(b);
      projection={u,v,k:fit/dpr};
      gl.uniform2f(target,u,v);
      gl.uniform2f(scale,2*fit/w,2*fit/h);
@@ -2132,7 +2173,7 @@ function setupCycle(){
      gl.uniform2f(target,projection.u,projection.v);
      gl.uniform2f(scale,2*k/w,2*k/h);
    }
-   if(weighing&&!base)updateBalance(state,time,{a:a+azimuth,b,w:w/dpr,h:h/dpr,...projection});
+   if((manual||weighing)&&!base)updateBalance(state,time,{a:a+azimuth,b,w:w/dpr,h:h/dpr,...projection});
    function drawGroup(i,rotation=0,origin=[0,0]){
      const spin=i>=5?state.roll:0,grip=i===6?state.jaw:0;
      gl.uniform2f(roll,cos(spin),sin(spin));gl.uniform2f(jaw,cos(grip),sin(grip));
@@ -2257,7 +2298,7 @@ function setupCycle(){
    return sections;
  }
  const definitions=[
-   ['load','Charge en pince',0,2,.05],['ballast','Lest centré',0,22,.1],
+   ['load','Charge en pince',0,2,.01],['ballast','Lest centré',0,22,.1],
    ['chassis','Socle et coque',3,8,.05],['battery','Batterie',2,8,.05],
    ['wheels','4 roues',.828,3,.001],['drive','4 moteurs',.22,2,.01],
    ['boards','Électronique',.4,2,.01],['s1','Section 1',1.5,4,.001],
@@ -2270,6 +2311,7 @@ function setupCycle(){
  ];
  const mass=Object.fromEntries(definitions.map(([id,,v])=>[id,v]));
  const midPoint=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+ const loadReach=145; // Millimetres from the wrist along the tool axis
  const gravity=9.81/1000; // kg × mm to N·m
  function statics(p,id,t,load=mass.load,model=mass){
    const s=sin(p.tilt),c=cos(p.tilt),shoulder=closed.shoulder;
@@ -2279,7 +2321,7 @@ function setupCycle(){
    const payload=transfer?(transfer.held?model.pickup:0):held?(glass?model.cup:load):0;
    // Object centers in the tilted, twisted arm frame before J2 and J1.
    const loadPoint=transfer?[transfer.setup.shoulderX-transfer.x,2*axis-transfer.z-tasks[id].job.center]:
-     glass?[-667.81,p.cupZ+43]:at(p.wrist,p.tool,145);
+     glass?[-667.81,p.cupZ+43]:at(p.wrist,p.tool,loadReach);
    // Accumulate distal to proximal so each joint carries only the downstream masses.
    let m=0,mx=0,h=0;
    function add(kg,[x,z]){
@@ -2393,10 +2435,28 @@ function setupCycle(){
      <g id="marginMarker"><path d="M0 9V108" stroke="var(--ink)" opacity=".7"/><circle r="4" fill="var(--ink)" stroke="var(--background,white)"/></g>`;
    analysis.X=X;analysis.Y=Y;
  }
+ // The static warning threshold matches the sizing study. The edge and
+ // coordinates stay chassis-relative when the base or camera rotates.
+ const reserve=20;
+ function manualAlert({x,y,z,m,margin},acrossX){
+   const level=margin<=0?'danger':margin<reserve?'warning':'ok';
+   const verdict=margin<0?'Basculement prévu':margin===0?'Limite de basculement':
+     level==='warning'?'Marge faible':'Équilibre statique';
+   const edge=acrossX?(x<0?'−X':'+X'):(y<0?'−Y':'+Y');
+   $('#poseBallast').textContent=mass.ballast?number(mass.ballast)+' kg de lest':'Sans lest';
+   const panel=$('#poseAlert');
+   if(panel.dataset.level!==level)panel.dataset.level=level;
+   const status=$('#poseVerdict');
+   if(status.textContent!==verdict)status.textContent=verdict;
+   const distance=margin!==0&&Math.abs(margin)<.1?'< 0,1':fmt(Math.abs(margin));
+   $('#poseMargin').textContent=(margin<0?'Dépassement ':'Marge ')+distance+' mm · Bord '+edge;
+   $('#poseHeight').textContent='G à '+fmt(z/10)+' cm du sol · '+number(m)+' kg au total';
+ }
  function updateBalance(p,ms,camera){
    const r=statics(p,manual?-1:task,ms/duration(task));
    const {x,y,z,margin}=r;
-   const risk=margin<=0,color=risk?'#c73d26':'#087b60';
+   const xEdge=wx-Math.abs(x)<wy-Math.abs(y);
+   const risk=margin<=0,color=risk?'#c73d26':manual&&margin<reserve?'#b96508':'#087b60';
    $('#liveMargin').classList.toggle('risk',risk);
    $('#liveMargin').textContent=(margin<0?'Hors appui':risk?'À la limite':'Marge')+' · '+signed(margin);
    $('#marginNow').classList.toggle('risk',risk);
@@ -2405,6 +2465,7 @@ function setupCycle(){
    $('#carried').textContent=p.transfer?(p.transfer.held?'En pince · '+number(r.payload)+' kg':'Pince libre · 0 kg porté'):!manual&&task===3?(ms<7700?'Verre porté · '+number(r.payload)+' kg':'Verre posé · 0 kg porté'):'Charge fictive au bout de la pince';
    $('#axisTorques').innerHTML=r.torques.map((v,i)=>`<span>J${i+1} · ${['Bascule','Rotation','Épaule','Coude','Poignet'][i]}<b>${number(v)} N·m</b></span>`).join('');
    if(manual){
+     manualAlert(r,xEdge);
      $('#balanceText').textContent=(risk?'Limite atteinte ou dépassée. ':'Projection dans les appuis. ')+
        'Seule cette pose est évaluée. La trajectoire pour l’atteindre reste à vérifier.';
      $('#balanceText').classList.toggle('risk',risk);
@@ -2416,10 +2477,31 @@ function setupCycle(){
    const {a,b,k,u,v,w,h}=camera;
    const project=(x,y,z)=>[w/2+k*(-x*cos(a)+y*sin(a)-u),h/2-k*(z*cos(b)+(x*sin(a)+y*cos(a))*sin(b)-v)];
    const G=project(x,y,z),P=project(x,y,0);
+   let weightMark='';
+   if(manual&&r.payload>0){
+     // Project the same point mass used by statics().
+     const [lx,lz]=at(p.wrist,p.tool,loadReach);
+     const side=(lx-mid)*sin(p.twist),height=lz-axis;
+     const [tx,ty]=project(mid+(lx-mid)*cos(p.twist),side*cos(p.tilt)-height*sin(p.tilt),
+       axis+height*cos(p.tilt)+side*sin(p.tilt));
+     const labelX=Math.max(29,Math.min(w-29,tx+(tx>w/2?-37:37)));
+     const labelY=Math.max(52,Math.min(h-30,ty+(ty>h/2?-22:22)));
+     weightMark=`<path d="M${tx} ${ty}L${labelX} ${labelY}" stroke="#865722" stroke-width="1.5"/>
+       <circle cx="${tx}" cy="${ty}" r="5" fill="#d78a29" stroke="white" stroke-width="1.6"/>
+       <g transform="translate(${labelX} ${labelY})"><rect x="-26" y="-10" width="52" height="20" rx="6" fill="#714619"/>
+       <text y="4" text-anchor="middle" style="fill:white;font:600 11px system-ui">${Math.round(r.payload*1000)} g</text></g>`;
+   }
    const corners=[[-wx,-wy],[wx,-wy],[wx,wy],[-wx,wy]].map(([x,y])=>project(x,y,0));
+   let edgeMark='';
+   if(manual&&margin<reserve){
+     const edge=xEdge?(x<0?3:1):(y<0?0:2);
+     edgeMark=`<path d="M${corners[edge]}L${corners[(edge+1)%4]}" stroke="${color}" stroke-width="3"/>`;
+   }
    gravityLayer.setAttribute('viewBox',`0 0 ${w} ${h}`);
    gravityLayer.innerHTML=`
+     ${weightMark}
      <polygon points="${corners.join(' ')}" fill="#2879ca" fill-opacity=".19" stroke="#216bb1" stroke-width="1.7"/>
+     ${edgeMark}
      ${corners.map(([u,v])=>`<circle cx="${u}" cy="${v}" r="3" fill="#155b9c" stroke="white"/>`).join('')}
      <path d="M${G}L${P}" stroke="white" stroke-width="3"/><path d="M${G}L${P}" stroke="${color}" stroke-width="2" stroke-dasharray="4 3"/>
      <circle cx="${P[0]}" cy="${P[1]}" r="5" stroke="white" stroke-width="2" fill="${color}"/>
@@ -2432,14 +2514,32 @@ function setupCycle(){
      <rect x="${160-l}" y="${67-breadth}" width="${2*l}" height="${2*breadth}" stroke="#3689d9" stroke-width="1.7" fill="#2879ca" fill-opacity=".16"/>
      ${[-1,1].flatMap(i=>[-1,1].map(j=>`<circle cx="${160+i*l}" cy="${67+j*breadth}" r="4" fill="#3689d9"/>`)).join('')}
      <path d="M150 67h20M160 57v20" stroke="#858f8b"/>
-     <path d="M${px} ${py}L${wx-Math.abs(x)<wy-Math.abs(y)?[160-(Math.sign(x)||1)*l,py]:[px,67-(Math.sign(y)||1)*breadth]}" stroke="${color}" stroke-width="2.5"/>
+     <path d="M${px} ${py}L${xEdge?[160-(Math.sign(x)||1)*l,py]:[px,67-(Math.sign(y)||1)*breadth]}" stroke="${color}" stroke-width="2.5"/>
      <circle cx="${px}" cy="${py}" r="6" fill="${color}" stroke="white" stroke-width="1.8"/>`;
+   if(manual){
+     const ex=160-(x<0?-l:l),ey=67-(y<0?-breadth:breadth);
+     const line=xEdge?`M${ex} ${67-breadth}v${2*breadth}`:`M${160-l} ${ey}h${2*l}`;
+     $('#poseFooting').innerHTML=$('#footing').innerHTML+
+       `<path d="${line}" stroke="${color}" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="${px}" cy="${py}" r="11" fill="${color}" stroke="white" stroke-width="3"/>`;
+   }
+ }
+ function showMass(id){
+   const grams=Math.round(mass[id]*1000);
+   const inHand=manual&&id==='load';
+   const text=inHand?grams+' g':number(mass[id],3)+' kg';
+   $('#value-'+id).textContent=text;
+   $('#kg-'+id).setAttribute('aria-valuetext',text);
+   if(inHand){
+     for(const button of document.querySelectorAll('#weightSteps button'))
+       button.setAttribute('aria-pressed',String(+button.dataset.grams===grams));
+   }
  }
  function applyMassModel(model){
    mass.centers=model.centers;
    for(const [id] of definitions){
      mass[id]=model[id];$('#kg-'+id).value=model[id];
-     $('#value-'+id).textContent=number(model[id],3)+' kg';
+     showMass(id);
    }
    renderSaved();report();present(time);
  }
@@ -2451,7 +2551,7 @@ function setupCycle(){
      const input=$('#kg-'+id);
      input.oninput=()=>{
        mass[id]=+input.value;
-       $('#value-'+id).textContent=number(mass[id],3)+' kg';
+       showMass(id);
        renderSaved();report();present(time);
      };
    }
@@ -2459,6 +2559,13 @@ function setupCycle(){
      applyMassModel(Object.fromEntries(definitions.map(([id,,v])=>[id,v])));
    }
    $('#defaults').onclick=reset;
+   for(const button of document.querySelectorAll('#weightSteps button')){
+     button.onclick=()=>{
+       const load=$('#kg-load');
+       load.value=+button.dataset.grams/1000;
+       load.oninput();
+     };
+   }
    $('#atWorst').onclick=()=>seek(analysis.when);
    $('#results tbody').onclick=e=>{
      const row=e.target.closest('button');
@@ -2490,13 +2597,15 @@ function setupCycle(){
    const visible=weighing&&(baseView==='whole'||baseView==='tasks');
    $('#sim').classList.toggle('weigh',visible);
    $('#balanceToggle').setAttribute('aria-pressed',String(visible));
-   if(!visible)return;
+   if(!visible&&!manual)return;
    const active=manual?'load':task===3?'cup':tasks[task]?.job?'pickup':'load';
    for(const name of ['load','cup','pickup']){
      const label=$('#label-'+name);
-     if(name===active)$('#balanceControls').prepend(label);
+     if(manual&&name==='load')$('#loadSlot').append(label);
+     else if(name===active)$('#balanceControls').prepend(label);
      else $('#massGrid').append(label);
    }
+   showMass('load');
    report();
  }
  const cycleSteps=[...document.querySelectorAll('#steps button')];
@@ -2742,7 +2851,7 @@ function setupCycle(){
  $('#plans').onclick=()=>{play(false);$('#sim').hidden=true;$('#engineering').hidden=false;draw()};
  $('#cycle').onclick=()=>{stop();draw();$('#engineering').hidden=true;$('#sim').hidden=false;present(time)};
  // Manual joint angles are relative to the preceding link. No motor bus is involved.
- const presets={free:[-1,7000],fold:[-1,0],sofa:[0,9520],sofaPlus:[0,9520],desk:[1,5180],pane:[2,5180],rack:[3,7700],laundry:[4,2800],shoes:[5,2240]};
+ const presets={free:[-1,7000],limit:[-1,7000],fold:[-1,0],sofa:[0,9520],sofaPlus:[0,9520],desk:[1,5180],pane:[2,5180],rack:[3,7700],laundry:[4,2800],shoes:[5,2240]};
  const axes=[
    ['J1 · Bascule',-180,180],['J2 · Rotation haute',-180,180],['J3 · Épaule',-180,180],
    ['J4 · Coude',-180,180],['J5 · Poignet',-180,180],['J6 · Roulis',-180,180],
@@ -2814,7 +2923,9 @@ function setupCycle(){
    }
    seek(ms);
    const p=id<0?{...(name==='fold'?closed:open),tilt:name==='fold'?180:0}:taskPose(id,ms/duration(id));
-   manual={name,values:values||jointValues(p),zoom:1};
+   // This straight-arm example keeps the selected load and ballast.
+   const initial=name==='limit'?[-40,0,-15,0,0,0,0,0,0,0]:jointValues(p);
+   manual={name,values:values||initial,zoom:1};
    preset.value=name;
    $('#sim').classList.add('editing');
    $('#scene').classList.remove('axisLine');
@@ -2828,6 +2939,8 @@ function setupCycle(){
  function leavePose(){
    if(!manual)return;
    manual=null;$('#sim').classList.remove('editing');
+   $('#balanceControls').prepend($('#label-load'));
+   showMass('load');
    $('#manualToggle').setAttribute('aria-pressed','false');
    $('#focus').setAttribute('aria-pressed','false');$('#toolView').setAttribute('aria-pressed','false');
    camera(32,13);
@@ -2839,7 +2952,7 @@ function setupCycle(){
    const name=task<0?(baseView==='whole'&&time===0?'fold':'free'):[floor.reverse?'sofa':'sofaPlus','desk','pane','rack','laundry','shoes'][task];
    // Preserve the inspected instant when switching from a trajectory to manual control.
    const current=task>=0?taskPose(task,time/duration(task)):cyclePose(time);
-   choosePose(name,(weighing||current.transfer||task===1)&&!$('#sim').classList.contains('drive')?jointValues(current):null);
+   choosePose(name,$('#sim').classList.contains('drive')?null:jointValues(current));
  }
  $('#manualToggle').onclick=enterPose;
  preset.onchange=()=>choosePose(preset.value);
