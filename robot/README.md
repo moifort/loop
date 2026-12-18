@@ -70,6 +70,19 @@ Le contrôle géométrique des deux nouvelles postures tous les 100 ms et aux pr
 
 Ouvrir [Stabilité](nano-s.html#stabilite). La scène est en pause au minimum de marge du scénario sous le canapé. Cliquer sur la courbe pour changer d’instant ou sur un mouvement du tableau pour examiner son minimum.
 
+### Portée 3D selon la charge
+
+Ouvrir [Portée 3D](nano-s.html#portee). La vue démarre à la table avec le S en PETG à 10 %, un coude de 405 g, une charge de 500 g et 8 kg de lest. Depuis **Manuel** ou une vue avec **Stabilité** active, elle reprend les masses du simulateur. Le bouton **PETG · 500 g · 8 kg de lest** rappelle les hypothèses de départ.
+
+- Choisir la table, le canapé, la vitre, le lave-vaisselle, le bac à linge, les chaussures ou l’espace libre. Le socle reste à la position de départ de la scène ou de la pose manuelle.
+- Modifier la charge et le lest. Les points verts correspondent à au moins 20 mm de marge statique. Décocher **Points verts seuls** montre aussi les poses avec moins de 20 mm de marge positive en orange et les poses à la limite ou en dehors des appuis en rouge.
+- Pour lire une portée à hauteur de table, choisir **Dessus** puis **Coupe horizontale** à 75 cm. La tranche couvre 70 à 80 cm. Les deux cercles indiquent 50 et 100 cm depuis le centre des appuis.
+- Cliquer sur un point pour afficher la pose, son centre de gravité et les coordonnées de la charge dans le repère du socle. Le panneau évalue la pose affichée, même si les filtres l’excluent. En cas de superposition, le clic sélectionne la projection la plus proche. Faire tourner la vue ou affiner la hauteur. **Ajuster en manuel** reprend les angles et les masses de cet essai.
+
+Le calcul explore 120 000 combinaisons déterministes avec une suite de Halton. J1 et J2 parcourent ±180°, J3 ±80°, J4 ±135° et J5 ±120°. Le roulis et l’ouverture de la pince sont fixés à zéro. Un sixième des échantillons privilégie le bras allongé. La charge ponctuelle est située à 145 mm du poignet. Les filtres écartent des interférences probables en approchant les meubles par des boîtes et les éléments du robot par leurs lignes centrales épaissies. Pour chaque cube de 5 cm, le calcul conserve la pose échantillonnée ayant la meilleure marge pour la charge et le lest choisis.
+
+Dans la vue initiale, 29 196 points atteignent la réserve de 20 mm. La plus grande distance horizontale échantillonnée est de 148,7 cm depuis le centre du socle. Cette distance varie selon la direction et la hauteur. Elle inclut le déport de l’épaule. Les zones vides peuvent provenir des filtres, du pas de calcul ou des limites de portée. Les points retenus décrivent des poses statiques indépendantes. Les collisions fines, la taille de l’objet, les limites réelles des moteurs, la tenue de la pince, les efforts de contact et les mouvements entre les poses restent à valider.
+
 ### Centre de gravité en commande manuelle
 
 Ouvrir [Manuel](nano-s.html#manuel) ou choisir **Manuel** pendant un scénario pour reprendre les angles affichés, arrondis au dixième de degré. Le point **G**, sa projection et la vue de dessus des quatre appuis restent visibles pendant les réglages. Le panneau indique la hauteur de G, la masse totale et le bord le plus proche dans les axes du socle. Le bouton **Stabilité** donne accès au lest, aux autres masses et aux couples.

@@ -346,6 +346,44 @@ a{color:inherit;text-underline-offset:2px}
 #sizing #narrowLest{margin-top:6px}
 #sizing #jointNote{margin:0 0 8px}
 #sizing #applyModel,#printStudy{background:var(--ink);color:light-dark(white,#14211e)}
+#sim:not(.mapping) .zoneOnly,#sim.mapping :is(#joints,#sharePose,#poseHead,#balance,#stamp,#orbitHint){display:none}
+#sim.mapping #stage{display:block}
+#sim.mapping #poseView{position:static}
+#sim.mapping #scene{height:clamp(345px,64vw,590px);min-height:0;flex:none}
+#sim.mapping #poseAlert{grid-template-columns:1fr minmax(100px,19%);padding:9px 16px}
+#sim.mapping #poseFooting{max-height:62px}
+#sim.mapping #gravity{display:block}
+#sim.mapping #model{cursor:crosshair}
+#sim.mapping #model:active{cursor:grabbing}
+#sim.mapping #poseCamera{top:9px}
+#zoneSliders{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+#sim #zoneSliders label,#sim #zonePlane:not([hidden]){display:grid;grid-template-columns:1fr auto;gap:4px;font-size:13px;font-weight:550}
+#sim #zonePlane[hidden]{display:none}
+#sim #zonePlane{margin-bottom:10px}
+#zoneHead output{font-variant-numeric:tabular-nums;color:var(--safe)}
+#zoneHead .row,#zoneInfo .row,#zoneKey{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;margin:11px 0}
+#zoneHead input{accent-color:#147469}
+#zoneHead .row label,#zoneHead button,#zoneInfo button{font-size:12px}
+#zoneHead .row label{gap:4px}
+#zoneInfo{font-size:13px}
+#zoneInfo p{color:var(--soft);font-size:12px;margin:9px 0}
+#zoneKey{font-size:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
+#zoneKey.filtered span:not(:first-child){opacity:.6}
+#zoneKey span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#109885;margin-right:6px}
+#zoneKey span:nth-child(2):before{background:#e69726}
+#zoneKey span:last-child:before{background:#d64e3c}
+#zoneUse{background:var(--active);color:light-dark(white,#182a28)}
+#sim.mapping #zoneHint{position:absolute;left:10px;bottom:9px;font-size:11px;background:#f6f4ede0;color:#315b55;padding:4px 7px;border-radius:5px;pointer-events:none}
+#zoneInfo details{border-top:1px solid var(--line);padding-top:10px}
+#zoneInfo summary{cursor:pointer}
+@media(max-width:540px){
+ #zoneSliders{gap:12px}
+ #sim #zoneSliders label{font-size:12px}
+ #zoneHead nav{width:100%}
+ #zoneHead nav button{flex:1}
+ #zoneKey{justify-content:flex-start;column-gap:13px}
+ #sim.mapping #poseAlert{grid-template-columns:1fr 27%;padding:8px 10px}
+}
 </style>
 <main>
 <section id="sizing" hidden>
@@ -447,7 +485,7 @@ a{color:inherit;text-underline-offset:2px}
 
 <section id="sim" class="drive">
 <nav id="mode" aria-label="Vue de Nano">
-<button id="manualToggle" aria-pressed="false">Manuel</button><button data-base="whole">Nano entier</button><button data-base="tasks" aria-pressed="false">Scénarios</button><button id="balanceToggle" aria-pressed="false">Stabilité</button><button data-base="closed" aria-pressed="true">Socle fermé</button><button data-base="open" aria-pressed="false">Socle ouvert</button><button data-base="top">Dessus</button>
+<button id="zoneToggle" aria-pressed="false">Portée 3D</button><button id="manualToggle" aria-pressed="false">Manuel</button><button data-base="whole">Nano entier</button><button data-base="tasks" aria-pressed="false">Scénarios</button><button id="balanceToggle" aria-pressed="false">Stabilité</button><button data-base="closed" aria-pressed="true">Socle fermé</button><button data-base="open" aria-pressed="false">Socle ouvert</button><button data-base="top">Dessus</button>
 </nav>
 <div class="taskOnly">
 <div id="taskHeader">
@@ -472,6 +510,20 @@ a{color:inherit;text-underline-offset:2px}
 <div><h1>Nano · Bras et pince</h1><small>Simulation 3D &nbsp; / &nbsp; Épaule – coude 380 mm &nbsp; / &nbsp; Coude – poignet 340 mm</small></div>
 <nav aria-label="Angle de vue du cycle"><button data-cam="0">Face</button><button data-cam="32" aria-pressed="true">3/4</button><button data-cam="90">Profil</button><button id="toolView" aria-pressed="false">Pince</button><button id="focus" aria-pressed="false">Épaule</button><button id="plans">Plan initial ↗</button></nav>
 </header>
+<div id="zoneHead" class="zoneOnly">
+<header><div><h1>Volume de travail</h1><small>Socle fixe · Marge statique à la pince</small></div>
+<select id="zoneRoom" aria-label="Environnement">
+<option value="desk">Table</option><option value="sofa">Canapé</option><option value="pane">Vitre</option><option value="rack">Lave-vaisselle</option><option value="laundry">Linge au bac</option><option value="shoes">Chaussures</option><option value="free">Espace libre</option>
+</select></header>
+<div id="zoneSliders">
+<label>Charge en pince <output for="zoneLoad"></output><input type="range" id="zoneLoad" min="0" max="2000" step="10" value="500"></label>
+<label>Lest du socle <output for="zoneBallast"></output><input type="range" id="zoneBallast" min="0" max="22" step=".1" value="8"></label>
+</div>
+<div class="row"><nav aria-label="Perspective du volume"><button id="zoneOrbit">3/4</button><button id="zoneFront">Face</button><button id="zoneTop">Dessus</button></nav>
+<label><input type="checkbox" id="zoneOnlyGood" checked>Points verts seuls</label>
+<label><input type="checkbox" id="zoneCut">Coupe horizontale</label></div>
+<label id="zonePlane" hidden>Hauteur de prise <output for="zoneHeight"></output><input type="range" id="zoneHeight" min="0" max="240" step="5" value="75"></label>
+</div>
 <div id="poseHead" class="manualOnly">
 <div><h1>Nano · Commande manuelle</h1><small>G · Centre de gravité estimé · <span id="poseBallast"></span></small></div>
 <nav aria-label="Réglages de pose">
@@ -494,6 +546,7 @@ a{color:inherit;text-underline-offset:2px}
 <div id="stamp">BRAS CENTRÉ</div>
 <span class="taskOnly" id="taskPhase"></span>
 <div class="manualOnly" id="poseCamera"><button data-magnify=".8" aria-label="Dézoomer">−</button><button id="poseHome">Recentrer</button><button data-magnify="1.25" aria-label="Zoomer">+</button></div>
+<span id="zoneHint" class="zoneOnly">Glisser pour tourner · Cliquer pour tester</span>
 <div id="orbitHint">Glisser pour tourner la vue</div>
 <output class="driveOnly" id="driveStatus"></output>
 </div>
@@ -517,6 +570,17 @@ a{color:inherit;text-underline-offset:2px}
 <div id="angles"><div class="kicker">COURSE DEPUIS LE REPLI</div></div>
 <div id="clearance"><div class="kicker">HORS DU SOCLE</div><div id="occupancy"></div><p id="overhang"></p></div>
 </div>
+</div>
+<div id="zoneInfo" class="zoneOnly">
+<div id="zoneKey"><span>Marge ≥ 20 mm</span><span>Marge entre 0 et 20 mm</span><span>Limite ou basculement</span></div>
+<div class="row"><strong id="zoneResult"></strong><button id="zoneUse">Ajuster en manuel</button></div>
+<p id="zoneStats"></p>
+<div class="row"><small id="zoneMass"></small><button id="zoneStandard">PETG · 500 g · 8 kg de lest</button></div>
+<p>Chaque point représente une pose de la pince. Clique pour tester une pose. Le rayon maximal part du centre du socle et varie selon la direction. Une zone vide peut être hors de portée, occupée ou insuffisamment échantillonnée.</p>
+<details><summary>Calcul et limites du volume</summary>
+<p>Le calcul explore 120 000 combinaisons de J1 à J5 autour du socle immobile. Dans chaque cube de 5 cm, il retient la pose testée avec la plus grande marge statique. La coupe conserve les points à ±5 cm de la hauteur choisie. Les cercles de 50 et 100 cm servent de repères. En cas de superposition, le clic retient le point projeté le plus proche du curseur. Utilise la coupe pour isoler une hauteur. Le panneau sous le robot concerne la pose affichée.</p>
+<p>La charge est ponctuelle, à 14,5 cm du poignet. Les filtres de collision simplifient le corps, le bras et les meubles. Les objets mobiles, le trajet pour atteindre la pose, le freinage, les butées et le couple disponible restent à vérifier. Les points verts ne garantissent pas la sécurité du robot physique.</p>
+</details>
 </div>
 <div class="manualOnly" id="sharePose">
 <section id="trials" aria-label="Comparaison des positions de travail">
@@ -1327,7 +1391,7 @@ draw();
 // Fixed reference cycle. Use the same dimensional model as the editable drawing.
 function setupCycle(){
  const slot=41,cheek=halfDepth-slot;
- const canvas=$('#model'),gl=canvas.getContext('webgl2',{alpha:false,antialias:true});
+ const canvas=$('#model'),gl=canvas.getContext('webgl2',{alpha:false,antialias:true,stencil:true});
  if(!gl){$('#sim').hidden=true;$('#engineering').hidden=false;$('#cycle').hidden=true;return}
  // Moving the tip past vertical brings the pivot to X = 0. Shift the
  // lower seam by the same angle and lift the assembly clear of the roof.
@@ -1433,7 +1497,7 @@ function setupCycle(){
    vec2 q=p.yz-offset;
    return vec3(p.x,offset+vec2(q.x*roll.x-q.y*roll.y,q.x*roll.y+q.y*roll.x));
  }
- uniform float height;
+ uniform float height,cloudSize;
  out vec3 world,n,base,local;
  vec3 spin(vec3 p){
    return vec3(turn.x*p.x-turn.y*p.z,p.y,turn.y*p.x+turn.x*p.z);
@@ -1442,6 +1506,7 @@ function setupCycle(){
    return vec3(p.x,tilt.x*p.y-tilt.y*p.z,tilt.y*p.y+tilt.x*p.z);
  }
  void main(){
+   gl_PointSize=cloudSize;
    vec3 center=vec3(0.,0.,height);
    world=fold(upperPose(spin(toolPose(point,1.))+start,1.)-center)+center;
    local=point;n=fold(upperPose(spin(toolPose(normal,0.)),0.));base=color;
@@ -1458,6 +1523,7 @@ function setupCycle(){
  const fs=shader(gl.FRAGMENT_SHADER,`#version 300 es
  precision highp float;
  in vec3 world,n,base,local;
+ uniform float cloudSize,cloudAlpha;
  uniform vec2 wheel;
  uniform vec4 floorPose;
  uniform vec4 itemShade[2];
@@ -1466,6 +1532,12 @@ function setupCycle(){
  out vec4 pixel;
  float shadow(vec2 p,vec2 size){vec2 q=p/size;return exp(-dot(q,q));}
  void main(){
+   if(cloudSize>0.){
+     float r=length(gl_PointCoord-.5);
+     if(r>.5)discard;
+     pixel=vec4(base,(1.-smoothstep(.24,.5,r))*cloudAlpha);
+     return;
+   }
    if(base.r<0.){
      vec2 q=world.xy;
      vec2 tile=mat2(floorPose.z,floorPose.w,-floorPose.w,floorPose.z)*q+floorPose.xy;
@@ -1944,7 +2016,11 @@ function setupCycle(){
  function makeProps(id){
    const fabric=[.38,.54,.52],wood=[.66,.405,.23],ash=[.88,.69,.49],metal=[.49,.56,.58];
    const blue=[.49,.76,.84];
-   const box=(d,y,z,w,h,l,col,b)=>block(-d,y,z,w,h,l,col,b);
+   const obstacles=[];
+   const box=(d,y,z,w,h,l,col,b)=>{
+     obstacles.push([-d-w/2,y-h/2,z,-d+w/2,y+h/2,z+l]);
+     block(-d,y,z,w,h,l,col,b);
+   };
    const rod=(a,b,r,col)=>cylinder(a,b,r,.5,col,12);
    function batch(build){
      const start=vertices.length/9;build();return [start,vertices.length/9-start];
@@ -2051,7 +2127,19 @@ function setupCycle(){
    if(props)gl.deleteBuffer(props.buffer);
    const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);vertices.length=0;
-   return {room,nearHalf,item,spots,marks,buffer};
+   if(id===1)obstacles.push([-1099,209,750,-981,327,792]);
+   if(id===3)obstacles.push([-945,-250,840,-540,250,935]);
+   if(tasks[id].job&&pickup===sidePick)obstacles.push([-110,-1030,0,200,580,329]);
+   if(id===4){
+     const x=laundry.xs[0],y=laundry.travel/2;
+     for(const side of [-1,1]){
+       obstacles.push([x+side*175-17,y-204,0,x+side*175+17,y+204,190]);
+       obstacles.push([x-192,y+side*187-17,0,x+192,y+side*187+17,190]);
+     }
+     obstacles.push([x-158,y-170,0,x+158,y+170,12]);
+   }
+   if(id===5)obstacles.push([810,222,0,1210,578,5]);
+   return {room,nearHalf,item,spots,marks,buffer,obstacles};
  }
  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
  vertices.length=0;
@@ -2087,7 +2175,13 @@ function setupCycle(){
    const w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);
    if(!w||!h)return;
    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-   gl.viewport(0,0,w,h);gl.clearColor(.965,.957,.929,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   gl.viewport(0,0,w,h);gl.clearColor(.965,.957,.929,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
+   // Keep the robot readable through the volume. In a thin slice, show
+   // every visible sample, including points above the arm.
+   if(zone&&!zoneCut.checked){
+     gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.ALWAYS,1,255);
+     gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE);
+   }
    const demo=task>=0,base=!demo&&baseView!=='whole';
    const a=demo?taskYaw:base?baseYaw:yaw,b=demo?taskPitch:base?basePitch:pitch;
    gl.uniform4f(eye,cos(a),sin(a),cos(b),sin(b));
@@ -2114,7 +2208,12 @@ function setupCycle(){
    const u=-x*cos(yaw)+y*sin(yaw);
    const v=(axis+(z-axis)*cos(angle))*cos(pitch)+(x*sin(yaw)+y*cos(yaw))*sin(pitch);
    let projection;
-   if(demo){
+   if(zone){
+     const fit=Math.min(w/3150,h/(b===90?3100:2860))*manual.zoom;
+     projection={u:0,v:955*cos(b),k:fit/dpr};
+     gl.uniform2f(target,0,projection.v);
+     gl.uniform2f(scale,2*fit/w,2*fit/h);
+   }else if(demo){
      // The robot is the moving origin. Compensate in the camera and room transforms.
      let [,,d,h0,sw,sh]=tasks[task].view;
      let roomY=0;
@@ -2199,7 +2298,9 @@ function setupCycle(){
        gl.drawArrays(gl.TRIANGLES,first,count);
      }
      gl.uniform2f(turn,1,0);gl.uniform3f(start,0,0,0);
+     if(zone)gl.stencilFunc(gl.ALWAYS,0,255);
      gl.drawArrays(gl.TRIANGLES,0,6);
+     if(zone)gl.stencilFunc(gl.ALWAYS,1,255);
      const end=wheels.at(-1),tray=end.first+end.count;
      gl.drawArrays(gl.TRIANGLES,tray,lidStart-tray);
      if(!base||baseView==='closed'){
@@ -2215,6 +2316,7 @@ function setupCycle(){
    if(demo){
      gl.uniform3f(swivel,1,0,0);
      gl.uniform2f(heading,1,0);
+     if(zone)gl.stencilFunc(gl.ALWAYS,0,255);
      useMesh(props.buffer);
      gl.uniform2f(roll,1,0);gl.uniform2f(jaw,1,0);gl.uniform2f(turn,1,0);gl.uniform2f(tilt,1,0);
      const [mx,my]=tasks[task].offset;
@@ -2236,6 +2338,7 @@ function setupCycle(){
      }
      useMesh(buffer);
    }
+   if(zone)drawZone(a+azimuth,b,projection,w/dpr,h/dpr,dpr);
  }
  // Static mass model. The link centroids are expressed in the same XZ plane as the meshes.
  function centroid(poly){
@@ -2447,13 +2550,15 @@ function setupCycle(){
    const panel=$('#poseAlert');
    if(panel.dataset.level!==level)panel.dataset.level=level;
    const status=$('#poseVerdict');
-   if(status.textContent!==verdict)status.textContent=verdict;
+   const caption=zone?'Pose affichée · '+verdict:verdict;
+   if(status.textContent!==caption)status.textContent=caption;
    const distance=margin!==0&&Math.abs(margin)<.1?'< 0,1':fmt(Math.abs(margin));
    $('#poseMargin').textContent=(margin<0?'Dépassement ':'Marge ')+distance+' mm · Bord '+edge;
    $('#poseHeight').textContent='G à '+fmt(z/10)+' cm du sol · '+number(m)+' kg au total';
  }
  function updateBalance(p,ms,camera){
-   const r=statics(p,manual?-1:task,ms/duration(task));
+   const model=zone?.model||mass;
+   const r=statics(p,manual?-1:task,ms/duration(task),model.load,model);
    const {x,y,z,margin}=r;
    const xEdge=wx-Math.abs(x)<wy-Math.abs(y);
    const risk=margin<=0,color=risk?'#c73d26':manual&&margin<reserve?'#b96508':'#087b60';
@@ -2477,6 +2582,16 @@ function setupCycle(){
    const {a,b,k,u,v,w,h}=camera;
    const project=(x,y,z)=>[w/2+k*(-x*cos(a)+y*sin(a)-u),h/2-k*(z*cos(b)+(x*sin(a)+y*cos(a))*sin(b)-v)];
    const G=project(x,y,z),P=project(x,y,0);
+   let guides='';
+   if(zone){
+     const center=project(0,0,zoneCut.checked?+zoneHeight.value*10:0);
+     for(const radius of [500,1000]){
+       const rx=radius*k,ry=rx*sin(b);
+       if(ry<5)continue;
+       guides+=`<ellipse cx="${center[0]}" cy="${center[1]}" rx="${rx}" ry="${ry}" fill="none" stroke="#315756" stroke-opacity=".46" stroke-dasharray="4 5"/>
+         <text x="${center[0]-rx+2}" y="${center[1]-5}" style="font:600 10px system-ui;paint-order:stroke;stroke:#f6f4ed;stroke-width:3px;fill:#335953">${radius/10} cm</text>`;
+     }
+   }
    let weightMark='';
    if(manual&&r.payload>0){
      // Project the same point mass used by statics().
@@ -2484,7 +2599,9 @@ function setupCycle(){
      const side=(lx-mid)*sin(p.twist),height=lz-axis;
      const [tx,ty]=project(mid+(lx-mid)*cos(p.twist),side*cos(p.tilt)-height*sin(p.tilt),
        axis+height*cos(p.tilt)+side*sin(p.tilt));
-     const labelX=Math.max(29,Math.min(w-29,tx+(tx>w/2?-37:37)));
+     const inward=tx>w/2?-1:1;
+     const direction=Math.abs(tx+inward*37-G[0])<43?-inward:inward;
+     const labelX=Math.max(29,Math.min(w-29,tx+direction*37));
      const labelY=Math.max(52,Math.min(h-30,ty+(ty>h/2?-22:22)));
      weightMark=`<path d="M${tx} ${ty}L${labelX} ${labelY}" stroke="#865722" stroke-width="1.5"/>
        <circle cx="${tx}" cy="${ty}" r="5" fill="#d78a29" stroke="white" stroke-width="1.6"/>
@@ -2499,6 +2616,7 @@ function setupCycle(){
    }
    gravityLayer.setAttribute('viewBox',`0 0 ${w} ${h}`);
    gravityLayer.innerHTML=`
+     ${guides}
      ${weightMark}
      <polygon points="${corners.join(' ')}" fill="#2879ca" fill-opacity=".19" stroke="#216bb1" stroke-width="1.7"/>
      ${edgeMark}
@@ -2585,6 +2703,7 @@ function setupCycle(){
      seek(Math.round((x-40)/310*duration(task)));
    };
    $('#balanceToggle').onclick=()=>{
+     if(zone){weighing=true;closeZone(true);return}
      if(baseView!=='whole'&&baseView!=='tasks'){
        weighing=true;selectView('tasks');seek(analysis.when);
      }else{
@@ -2836,8 +2955,11 @@ function setupCycle(){
  };
  canvas.onpointermove=e=>{
    if(!drag)return;
+   if(zone&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<4)return;
    const a=drag[2]+(e.clientX-drag[0])*.55,b=drag[3]+(e.clientY-drag[1])*.28;
-   if(task>=0){
+   if(zone){
+     drag[4]=true;setZoneCamera(a,Math.max(0,Math.min(90,b)));
+   }else if(task>=0){
      if(taskPitch===90)setZoom(false);
      taskYaw=a;taskPitch=Math.max(0,Math.min(85,b));present(time);
    }
@@ -2846,6 +2968,10 @@ function setupCycle(){
      if(baseView==='top')selectView('open');
      baseYaw=a;basePitch=Math.max(0,Math.min(90,b));present(time);
    }
+ };
+ canvas.onpointerup=e=>{
+   if(zone&&drag&&!drag[4])pickZone(e);
+   drag=null;
  };
  canvas.onlostpointercapture=()=>drag=null;
  $('#plans').onclick=()=>{play(false);$('#sim').hidden=true;$('#engineering').hidden=false;draw()};
@@ -2938,6 +3064,7 @@ function setupCycle(){
  }
  function leavePose(){
    if(!manual)return;
+   if(zone)closeZone(false);
    manual=null;$('#sim').classList.remove('editing');
    $('#balanceControls').prepend($('#label-load'));
    showMass('load');
@@ -2954,10 +3081,11 @@ function setupCycle(){
    const current=task>=0?taskPose(task,time/duration(task)):cyclePose(time);
    choosePose(name,$('#sim').classList.contains('drive')?null:jointValues(current));
  }
- $('#manualToggle').onclick=enterPose;
+ $('#manualToggle').onclick=()=>zone?closeZone(true):enterPose();
  preset.onchange=()=>choosePose(preset.value);
  $('#poseReset').onclick=()=>choosePose(manual.name);
  $('#poseHome').onclick=()=>{
+   if(zone)return zoneView('orbit');
    manual.zoom=1;
    if(task>=0)taskView();else{yaw=25;pitch=12}
    present(time);
@@ -3128,12 +3256,12 @@ function setupCycle(){
    }finally{floor=savedSide}
  }
  const printProfile=$('#printProfile'),elbowMass=$('#elbowMass');
- function sizingModel(kg){
+ function sizingModel(kg,profile=printProfile.value,elbow=+elbowMass.value){
    const basic=Object.fromEntries(definitions.map(([id,,v])=>[id,v]));
    basic.load=kg;basic.cup=kg;basic.pickup=kg;
-   basic.elbow=+elbowMass.value/1000;
-   if(printProfile.value!=='legacy'){
-     const sections=printedBody(printProfile.value);
+   basic.elbow=elbow/1000;
+   if(profile!=='legacy'){
+     const sections=printedBody(profile);
      sections.forEach((section,i)=>basic['s'+(i+1)]=section.kg);
      basic.centers=sections.map(p=>p.center);
    }
@@ -3279,6 +3407,232 @@ function setupCycle(){
  $('#returnSim').onclick=()=>{
    sizing.hidden=true;$('#sim').hidden=false;present(time);window.scrollTo(0,0);
  };
+ // A workspace point is the center of the held object, in the wheel frame.
+ // Retain a real joint vector per occupied cell, never interpolate the holes.
+ let zone=null;
+ const cloudSize=uniform('cloudSize'),cloudAlpha=uniform('cloudAlpha'),zoneBuffer=gl.createBuffer();
+ const zoneLoad=$('#zoneLoad'),zoneBallast=$('#zoneBallast'),zoneRoom=$('#zoneRoom');
+ const zoneHeight=$('#zoneHeight'),zoneCut=$('#zoneCut'),zoneOnlyGood=$('#zoneOnlyGood');
+ const zoneColors=[[.025,.51,.445],[.94,.53,.055],[.85,.22,.15]];
+ const zoneTrials=120000;
+ function halton(n,base){
+   let u=0,q=1;
+   while(n){q/=base;u+=(n%base)*q;n=Math.floor(n/base)}
+   return u;
+ }
+ function zoneSamples(){
+   const [depth,lateral,heading]=manual.values.slice(7);
+   const ch=cos(heading),sh=sin(heading);
+   const basic={...zone.model,ballast:0,load:0};
+   const boxes=task<0?[]:props.obstacles;
+   const [ox,oy]=tasks[task]?.offset||[0,0];
+   const points=[];
+   // Screen the moving body and links against furniture in the room frame.
+   // Expanded boxes and sampled centrelines are a coarse clearance filter.
+   function blocked(x,y,z,radius){
+     if(z<radius||z<baseTop+radius&&Math.abs(x)<bx+radius&&Math.abs(y)<by+radius)return true;
+     if(!boxes.length)return false;
+     const u=x*ch-y*sh-depth-ox,v=x*sh+y*ch+lateral-oy;
+     for(const box of boxes){
+       if(u>box[0]-radius&&v>box[1]-radius&&z>box[2]-radius&&
+          u<box[3]+radius&&v<box[4]+radius&&z<box[5]+radius)return true;
+     }
+     return false;
+   }
+   function nearArc(x,y,z,radius){
+     if(Math.abs(y)>halfDepth+radius)return false;
+     const rad2=x*x+z*z;
+     return rad2<(R+radius)**2&&rad2>(r-radius)**2;
+   }
+   const arcSteps=Array.from({length:9},(_,i)=>[mid*cos(i*11.25),mid*sin(i*11.25)]);
+   let ct,st,cs,ss;
+   function blockedBody(){
+     for(const [x,z] of arcSteps){
+       const h=mid-z;
+       if(blocked(x,-ss*h,axis+cs*h,51))return true;
+       const side=(x-mid)*st,k=mid+z;
+       const X=mid+(x-mid)*ct,Y=cs*side-ss*k,Z=axis+cs*k+ss*side;
+       if(blocked(X,Y,Z,51)||X<51&&nearArc(X,Y,Z-c1,51))return true;
+     }
+     return false;
+   }
+   function blockedLink(a,b,n,radius){
+     for(let j=1;j<=n;j++){
+       const x=a[0]+(b[0]-a[0])*j/n,z=a[1]+(b[1]-a[1])*j/n;
+       const X=mid+(x-mid)*ct,side=(x-mid)*st;
+       const Y=cs*side-ss*(z-axis),Z=axis+cs*(z-axis)+ss*side;
+       if(blocked(X,Y,Z,radius)||X<radius&&nearArc(X,Y,Z-c1,radius))return true;
+       if(X>-radius&&z<c2+radius&&nearArc(X,side,z-c2,radius))return true;
+       // The proximal link exits through the open shoulder clevis.
+       if(a!==closed.shoulder&&x>-radius&&z>c2-radius&&nearArc(x,0,z-c2,radius))return true;
+     }
+     return false;
+   }
+   for(let i=1;i<=zoneTrials;i++){
+     // Tenths of a degree match the manual controls. Bias one in six
+     // samples towards extension to resolve the edge of the volume.
+     const q=(base,span)=>Math.round((halton(i,base)*2-1)*span*10)/10;
+     const tilt=q(2,180),twist=q(3,180);
+     cs=cos(tilt);ss=sin(tilt);ct=cos(twist);st=sin(twist);
+     if(blockedBody())continue;
+     const far=halton(i,13)<1/6;
+     const angles=[tilt,twist,q(5,80),q(7,far?28:135),q(11,far?30:120),0,0,depth,lateral,heading];
+     const p=poseState(angles),end=at(p.wrist,p.tool,loadReach);
+     // Keep the folded tool clear of the upper arm in its local plane.
+     const reach=at(p.wrist,p.tool,167);
+     const alongX=(p.elbow[0]-closed.shoulder[0])/upperLength;
+     const alongZ=(p.elbow[1]-closed.shoulder[1])/upperLength;
+     const rx=reach[0]-closed.shoulder[0],rz=reach[1]-closed.shoulder[1];
+     const along=Math.min(upperLength,Math.max(0,rx*alongX+rz*alongZ));
+     if((rx-along*alongX)**2+(rz-along*alongZ)**2<60**2)continue;
+     if(blockedLink(closed.shoulder,p.elbow,9,36)||blockedLink(p.elbow,p.wrist,8,33)||
+        blockedLink(p.wrist,reach,5,24))continue;
+     const x=mid+(end[0]-mid)*ct,side=(end[0]-mid)*st;
+     const y=cs*side-ss*(end[1]-axis),z=axis+cs*(end[1]-axis)+ss*side;
+     const r=statics(p,-1,0,0,basic);
+     const key=(Math.floor(x/50)+64)*16384+(Math.floor(y/50)+64)*128+Math.floor(z/50);
+     points.push({x,y,z,angles,key,m:r.m,mx:r.x*r.m,my:r.y*r.m});
+   }
+   zone.points=points;
+ }
+ function classifyZone(){
+   const {model,points}=zone,kg=model.load;
+   const cells=new Map(),height=+zoneHeight.value*10;
+   // Existing centered ballast has zero horizontal first moments. Only
+   // the hand contributes additional horizontal moments when mass changes.
+   for(const p of points){
+     if(zoneCut.checked&&Math.abs(p.z-height)>50)continue;
+     const total=p.m+model.ballast+kg;
+     p.margin=Math.min(wx-Math.abs(p.mx+kg*p.x)/total,wy-Math.abs(p.my+kg*p.y)/total);
+     const last=cells.get(p.key);
+     if(!last||p.margin>last.margin)cells.set(p.key,p);
+   }
+   const positions=[],shown=[];
+   let good=0,low=0,bad=0,maxRadius=0,maxZ=0,minZ=Infinity;
+   for(const p of cells.values()){
+     const level=p.margin>=reserve?0:p.margin>0?1:2;
+     if(level===0){
+       good++;maxRadius=Math.max(maxRadius,Math.hypot(p.x,p.y));
+       maxZ=Math.max(maxZ,p.z);minZ=Math.min(minZ,p.z);
+     }else if(level===1)low++;else bad++;
+     if(level&&zoneOnlyGood.checked)continue;
+     shown.push(p);
+     positions.push(p.x,p.y,p.z,0,0,1,...zoneColors[level]);
+   }
+   zone.shown=shown;
+   gl.bindBuffer(gl.ARRAY_BUFFER,zoneBuffer);
+   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(positions),gl.DYNAMIC_DRAW);
+   $('#zoneStats').textContent=number(good)+' points verts · '+number(low)+' à faible marge · '+number(bad)+' à la limite ou hors appuis';
+   $('#zoneResult').textContent=good?'Points verts · Rayon max. '+fmt(maxRadius/10)+' cm · Hauteur '+fmt(minZ/10)+' à '+fmt(maxZ/10)+' cm':'Aucune pose testée avec 20 mm de marge';
+   $('#zoneMass').textContent=zone.standard?'S en PETG 10 % · Coude de 405 g':'Masses reprises du simulateur';
+   $('#zonePlane').hidden=!zoneCut.checked;
+   $('#zoneHint').textContent=shown.length?'Glisser pour tourner · Cliquer pour tester':'Aucun point avec ces filtres';
+   $('#zoneKey').classList.toggle('filtered',zoneOnlyGood.checked);
+   zoneHeight.previousElementSibling.textContent=zoneHeight.value+' cm ± 5 cm';
+   zoneLoad.previousElementSibling.textContent=zoneLoad.value+' g';
+   zoneBallast.previousElementSibling.textContent=fmt(+zoneBallast.value)+' kg';
+   present(time);
+ }
+ function drawZone(a,b,projection,w,h,dpr){
+   zone.camera={a,b,...projection,w,h};
+   gl.uniform3f(swivel,1,0,0);
+   gl.uniform2f(heading,cos(manual.values[9]),sin(manual.values[9]));
+   gl.uniform2f(turn,1,0);gl.uniform2f(tilt,1,0);
+   gl.uniform2f(roll,1,0);gl.uniform2f(jaw,1,0);gl.uniform3f(start,0,0,0);
+   gl.uniform1f(cloudSize,dpr*Math.max(zoneCut.checked?2.8:1.55,projection.k*(zoneCut.checked?32:16)));
+   gl.uniform1f(cloudAlpha,zoneCut.checked ? .79 : Math.min(.5,.26*projection.k/.14));
+   gl.stencilFunc(gl.EQUAL,0,255);
+   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+   useMesh(zoneBuffer);gl.drawArrays(gl.POINTS,0,zone.shown.length);
+   gl.depthMask(true);gl.disable(gl.STENCIL_TEST);gl.disable(gl.BLEND);gl.uniform1f(cloudSize,0);useMesh(buffer);
+ }
+ function pickZone(e){
+   if(!zone.camera)return;
+   const {a,b,k,u,v,w,h}=zone.camera,rect=canvas.getBoundingClientRect();
+   const ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b);
+   let chosen=null,best=13**2;
+   for(const p of zone.shown){
+     const x=w/2+k*(-p.x*ca+p.y*sa-u),y=h/2-k*(p.z*cb+(p.x*sa+p.y*ca)*sb-v);
+     const d=(x+rect.left-e.clientX)**2+(y+rect.top-e.clientY)**2;
+     if(d<best){best=d;chosen=p}
+   }
+   if(!chosen){$('#zoneHint').textContent='Choisis un point coloré';return}
+   manual.values=chosen.angles.slice();
+   poseInputs.forEach((pair,i)=>pair.forEach(el=>el.value=manual.values[i]));
+   $('#zoneHint').textContent='Pince · X '+fmt(chosen.x/10)+' · Y '+fmt(chosen.y/10)+' · Z '+fmt(chosen.z/10)+' cm';
+   refreshPose();
+ }
+ function setZoneCamera(a,b){
+   if(task>=0){taskYaw=a;taskPitch=b}else{yaw=a;pitch=b}
+   for(const id of ['orbit','front','top']){
+     $('#zone'+id[0].toUpperCase()+id.slice(1)).setAttribute('aria-pressed',String(id===(b===90?'top':b===0?'front':b===20?'orbit':'')));
+   }
+   present(time);
+ }
+ function zoneView(view){
+   manual.zoom=1;
+   const a=task>=0?tasks[task].view[0]:25;
+   setZoneCamera(view==='orbit'?a:0,view==='top'?90:view==='front'?0:20);
+ }
+ function rebuildZone(){
+   zoneLoad.value=Math.round(zone.model.load*1000);zoneBallast.value=zone.model.ballast;
+   zoneSamples();classifyZone();zoneView('orbit');
+ }
+ function useStandard(){
+   zone.standard=true;
+   zone.model=sizingModel(.5,'standard',405);
+   zone.model.ballast=8;rebuildZone();
+ }
+ function openZone(){
+   if(zone){closeZone(true);return}
+   const wasManual=!!manual;
+   if(!manual){
+     play(false);
+     if(motion!=='stop')drive('stop');
+     const name=task<0?'desk':[floor.reverse?'sofa':'sofaPlus','desk','pane','rack','laundry','shoes'][task];
+     choosePose(name);
+   }
+   zoneRoom.value=['fold','limit'].includes(manual.name)?'free':manual.name==='sofaPlus'?'sofa':manual.name;
+   zoneHeight.value=zoneDefaultHeight();
+   zone={model:{...mass},standard:false,shown:[]};
+   $('#sim').classList.add('mapping');
+   $('#zoneToggle').setAttribute('aria-pressed','true');
+   $('#manualToggle').setAttribute('aria-pressed','false');
+   $('#balanceToggle').setAttribute('aria-pressed','false');
+   if(wasManual||weighing)rebuildZone();else useStandard();
+ }
+ function closeZone(apply){
+   const model=zone.model;
+   zone=null;
+   $('#sim').classList.remove('mapping');
+   $('#zoneToggle').setAttribute('aria-pressed','false');
+   $('#manualToggle').setAttribute('aria-pressed','true');
+   if(apply)applyMassModel(model);
+   syncBalance();present(time);
+ }
+ $('#zoneToggle').onclick=openZone;
+ $('#zoneUse').onclick=()=>closeZone(true);
+ $('#zoneStandard').onclick=useStandard;
+ function zoneDefaultHeight(){
+   return ({desk:75,pane:120,sofa:5,laundry:5,shoes:10,rack:90})[zoneRoom.value]||75;
+ }
+ zoneRoom.onchange=()=>{
+   const saved=zone;
+   zone=null;choosePose(zoneRoom.value);zone=saved;
+   $('#manualToggle').setAttribute('aria-pressed','false');
+   $('#balanceToggle').setAttribute('aria-pressed','false');
+   zoneHeight.value=zoneDefaultHeight();
+   rebuildZone();
+ };
+ zoneLoad.oninput=zoneBallast.oninput=()=>{
+   zone.model.load=+zoneLoad.value/1000;zone.model.ballast=+zoneBallast.value;
+   classifyZone();
+ };
+ zoneCut.onchange=zoneOnlyGood.onchange=zoneHeight.oninput=classifyZone;
+ $('#zoneOrbit').onclick=()=>zoneView('orbit');
+ $('#zoneFront').onclick=()=>zoneView('front');
+ $('#zoneTop').onclick=()=>zoneView('top');
+
  const observer=new ResizeObserver(()=>present(time));observer.observe(canvas);
  time=7000;
  setupMassControls();
@@ -3296,6 +3650,7 @@ function setupCycle(){
  if(location.hash==='#charges')$('#household').open=true;
  if(['#fin','#socles','#charges','#monobloc'].includes(location.hash))openSizing();
  if(location.hash==='#manuel')enterPose();
+ if(location.hash==='#portee')openZone();
  if(location.hash==='#poses'){
    weighing=true;
    loadCode(trials[0].key);
