@@ -108,6 +108,11 @@ def build(data, names):
     return ET.tostring(root, encoding="unicode") + "\n"
 
 
+def pace(scene_id):
+    # A stationary base can produce tiny nonzero speeds after differentiation.
+    return 2 if scene_id in (-1,0) else 2.5 if scene_id>=3 else 1
+
+
 def evaluate(model, scene, geometry, matrix):
     samples = scene["samples"]
     assert len({s['az'] for s in samples}) == 1
@@ -159,7 +164,7 @@ def evaluate(model, scene, geometry, matrix):
     # Store signed millinewton metres and hundredths of an rpm, little endian.
     packed = np.rint(values * ([1000]*20+[100]*6+[1]))
     assert np.isfinite(packed).all() and np.abs(packed).max()<32768
-    factor = 2 if scene["id"] in (-1,0) else 2.5 if wheel.max()>0 else 1
+    factor = pace(scene["id"])
     summary = []
     for scale in [1,factor]:
         torques = abs(values[:,:5]+values[:,5:10]+(values[:,10:15]+values[:,15:20])/scale**2)

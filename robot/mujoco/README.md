@@ -1,14 +1,41 @@
 # Nano S · Relecture MuJoCo
 
-Ouvrir [Simulation](../nano-s.html#mujoco) dans un navigateur WebGL 2. Tout le calcul nécessaire est embarqué dans la page. Les fichiers XML et Python permettent de reproduire l’étude. Aucun servo physique ne reçoit de consigne.
+Ouvrir [Simulation](../nano-s.html#mujoco) dans un navigateur WebGL 2. Les résultats des calculs MuJoCo sont embarqués dans la page pour une relecture hors ligne. Les fichiers XML et Python permettent de reproduire l’étude. Aucun servo physique ne reçoit de consigne.
 
 ## Lecture
 
-Le bouton MuJoCo active la relecture sur une trajectoire ou le pliage. La première vue montre le transport de chaussures dans la posture retournée, au premier maximum de vitesse des roues. Choisir la cadence initiale ou adaptée, puis la charge de 0, 250 ou 500 g. Une ligne sélectionne la courbe d’un axe. Le bouton du pic arrête le mouvement à l’instant le plus contraignant. La ligne horizontale indique le seuil de 100 %. La commande ×2 ne change que la lecture à l’écran.
+Le bouton MuJoCo active la relecture sur une trajectoire ou le pliage. La première vue montre le transport de chaussures dans la posture retournée, au premier maximum de vitesse des roues. Choisir la cadence initiale ou adaptée, puis la charge de 0, 250 ou 500 g. En mode Trajet imposé, une ligne sélectionne la courbe d’un axe. Le bouton du pic arrête le mouvement à l’instant le plus contraignant. En mode Trajet imposé, la ligne horizontale indique le seuil de 100 %. La commande ×2 ne change que la lecture à l’écran.
 
 Chaque trajet est indépendant. La durée adaptée est multipliée par 2 pour le cycle et le canapé, par 2,5 pour les transferts et le lave-vaisselle. Table et vitre gardent leur durée. Le facteur s’applique à tout le trajet afin de préserver la synchronisation, y compris les pauses. Les scènes démarrent déjà orientées. Le passage entre deux scénarios reste à tester.
 
-## Modèle
+## Moteurs actifs · Dynamique directe
+
+Ouvrir [le cas des chaussures](../nano-s.html#moteurs). La croix orange montre la cible et le point noir la position obtenue. Changer de cadence au même instant du scénario pour observer la différence. Le bouton du pic rejoint le maximum de la configuration affichée. Les 13 trajectoires, les 3 masses et les 2 cadences donnent 78 sélections pour 69 calculs distincts. La table et la vitre conservent leur vitesse initiale.
+
+### Résultats à 500 g
+
+Les valeurs sont les distances 3D maximales entre la cible et le point situé 145 mm après le poignet, dans le repère du sol. L'erreur de déplacement du socle est donc incluse. Ces valeurs sont des prédictions de modèle.
+
+| Cas | Durée initiale | Écart maximal | Durée adaptée | Écart maximal |
+|---|---:|---:|---:|---:|
+| Pliage complet | 14 s | 234,93 mm | 28 s | 0,76 mm |
+| Chaussures, S retourné | 28 s | 210,97 mm | 70 s | 0,74 mm |
+| Linge, S retourné | 14 s | 114,61 mm | 35 s | 0,42 mm |
+| Chaussures, de côté | 28 s | 95,07 mm | 70 s | 0,53 mm |
+| Vitre | 14 s | 1,62 mm | 14 s | 1,62 mm |
+
+[Résultats complets en CSV](tracking.csv). La colonne de limitation donne, pour chaque actionneur, le temps cumulé durant lequel le régulateur demandait plus que le couple disponible. Les quatre roues sont calculées séparément. La vue 3D affiche le maximum des quatre par colonne.
+
+### Calcul
+
+- Le [modèle motorisé](nano-motors.xml) est construit à partir du MJCF réduit. Sept charnières et deux translations représentent Nano. Quatre actionneurs de couple agissent sur les translations via des transmissions linéaires MuJoCo, avec la matrice XLeRobot et le rayon des roues de 48 mm. Chaque ligne donne une position angulaire équivalente de roue. Sa transposée transforme les couples en forces. Le cap est constant, sans roulis, tangage, glissement ni perte de contact.
+- Une seule initialisation de la position au début du scénario, départ au repos. À chaque pas de 2 ms, [mj_step1 et mj_step2](https://mujoco.readthedocs.io/en/stable/APIreference/APIfunctions.html#mj-step1) encadrent la commande de couple. Le régulateur utilise les erreurs de position et de vitesse, avec une compensation idéale des termes de gravité et de vitesse. Les gains, les inerties réfléchies et la répartition des masses J6 et J7 sont des hypothèses explicites du [script](forward.py). Aucun recalage sur la cible pendant le mouvement.
+- Le couple en sortie est limité au nominal et, dans le sens moteur, par une courbe linéaire entre blocage et vitesse à vide. Le freinage reste limité au nominal. Une vitesse peut dépasser momentanément la valeur à vide par inertie. Les réductions de J1 à J3 et leur rendement reprennent [l’étude Feetech](../nano-feetech.html). Cette commande idéale ne reproduit pas le firmware Feetech.
+- La prise et la dépose commutent entre deux modèles de même structure. La charge, de masse choisie, est solidaire de la pince pendant le transport, avec la position de son centre de masse déduite du scénario. L’état mécanique est conservé. Les chocs, le glissement, les efforts de serrage et les prises manquées ne sont pas modélisés. Les objets affichés suivent le décalage de la pince. Les traces de nettoyage décrivent le parcours programmé.
+- Le navigateur relit des positions absolues simulées, interpolées entre les mesures enregistrées tous les 20 ms de la chronologie initiale, soit 20, 40 ou 50 ms de temps physique. La résolution des positions enregistrées est de 0,1 mm pour les translations et 0,0001 rad pour les angles. L'écart est calculé avant cet arrondi. Le pas d’intégration est distinct de la cadence d’affichage.
+- [Contrôles numériques](check_forward.py). À 1 ms au lieu de 2 ms, le pic du pliage initial passe de 234,93 à 234,94 mm, celui des chaussures retournées de 210,97 à 211,00 mm. Un essai sans commande vérifie la dérive sous l’effet de la pesanteur. Ce contrôle vérifie la simulation, sans valider le matériel.
+
+## Trajet imposé · Dynamique inverse
 
 - [SO-101 de TheRobotStudio](https://github.com/TheRobotStudio/SO-ARM100/blob/141aea7bcac2744d92998e30268c413202a56f96/Simulation/SO101/so101_old_calib.xml). La chaîne, les noms et les courses de référence proviennent du MJCF d’origine. Les axes et longueurs sont adaptés au repère de Nano. La bascule J1 s’ajoute à la chaîne. Le couple de J6 et le serrage de J7 sont exclus. Le poignet et la pince sont des masses équivalentes. Les amplitudes des trajectoires sont comparées aux courses d’origine sans supposer des zéros identiques. Les graphismes sont ceux du simulateur de référence.
 - [XLeRobot à quatre roues](https://github.com/Vector-Wangel/XLeRobot/blob/7af6d56384391a04f5e9ec4978639eb59c0bf113/software/src/robots/xlerobot_mecanum/xlerobot.py). La matrice des roues est lue dans le code amont. Le calcul utilise un rayon de 48 mm et les demi-entraxe et demi-voie de 250 et 102 mm. Seule la vitesse absolue la plus élevée est affichée, sans inversion de signe électrique. Aucun modèle de contact ou d’adhérence.
@@ -23,6 +50,8 @@ Depuis robot, utiliser Chrome, Node.js avec playwright-core accessible, curl et 
 
 ```sh
 uv run --no-project --python 3.12 mujoco/compute.py
+uv run --no-project --python 3.12 mujoco/forward.py
+uv run --no-project --python 3.12 mujoco/check_forward.py
 node mujoco/test.cjs
 node feetech/check.cjs
 python3 feetech/package.py
