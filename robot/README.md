@@ -30,11 +30,11 @@ Pendant les trois essais de nettoyage, le socle reste fixe. La pince SO-101 rest
 
 Pour le canapé, **Bascule inverse** sélectionne −150° au lieu de +150°. La simulation compare deux mises en place indépendantes, avec le canapé aligné sur la trajectoire du doigt pour chaque côté. Le changement de côté ne simule pas le déplacement entre ces positions. La course négative de J1, les butées et le passage des câbles restent à confirmer.
 
-Pour la **Table**, Nano démarre **De côté**. Le socle est parallèle au bord du plateau, à 9 cm en projection horizontale. Le pivot du socle à −90° et la rotation de J2 à +90° orientent le bras vers la table. Le coude reste haut pour éviter la section 2. La coque passe à 10,8 cm du pied le plus proche. **De face** reprend le geste initial. Passer d’une posture à l’autre conserve l’instant et la ligne de contact. **Vue du dessus** permet de comparer les emprises. Le socle reste fixe pendant le geste et la mise en place est exclue.
+Pour la **Table**, Nano démarre **De côté**. Le socle reste parallèle à 44,5 cm du bord du plateau. Le pivot du socle à −90° et la rotation de J2 à +90° orientent le bras vers la table. Le coude passe en bas. La pince reste inclinée de 14° dans les deux orientations. [De face](nano-s.html#table-face) reprend la même ligne de 19 cm avec le socle à 7,5 cm du bord. Le socle reste fixe pendant le geste et la mise en place est exclue.
 
-Avec le S imprimé en PETG à 10 %, le coude de 405 g, 8 kg de lest et 500 g en pince, la marge minimale au freinage simulé atteint +30,9 mm de côté et +84,7 mm de face. Le modèle suppose un haut alourdi de 10 % et une décélération de 0,5 m/s². Il ne comprend pas l’effort appliqué sur le plateau.
+Avec le S imprimé en PETG à 10 %, le coude de 405 g, 8 kg de lest et 500 g en pince, la marge minimale au freinage simulé atteint +25,0 mm de côté et +84,7 mm de face. Le modèle suppose un haut alourdi de 10 % et une décélération de 0,5 m/s². Il ne comprend pas l’effort appliqué sur le plateau.
 
-Pour les quatre premières scènes, le calcul utilise les longueurs de 380 et 340 mm et le maillage des doigts pour déterminer le point de contact. Un contrôle sur 141 poses par trajectoire a vérifié les distances entre le robot et le mobilier modélisé et entre les principaux maillages du bras, hors liaisons. Environ 21 mm séparent au minimum l’avant-bras du canapé dans les deux sens de bascule testés. Ce contrôle ne garantit pas les positions intermédiaires. Le contact des doigts et la tenue du verre sont imposés. Les limites articulaires, les efforts, l’adhérence et la stabilité restent à vérifier.
+Le [rapport de simulation](mujoco/validation.html) détaille les jeux mesurés sur les maillages avec le modèle Feetech. Les longueurs des deux segments sont de 380 et 340 mm. Les mesures par échantillonnage ne couvrent pas les positions intermédiaires. Le contact, les déformations et la tenue des objets restent à vérifier.
 
 ### Prise au sol et rangement
 
@@ -44,7 +44,7 @@ Les scènes **Linge au bac** et **Chaussures** s’ouvrent de côté. Sélection
 |---|---:|---:|---|
 | De côté | −90° | 90° | Nano longe un meuble bas. Le socle garde 5 cm de jeu en projection horizontale dans un passage de 105 cm. |
 | S retourné | −25° | 155° | La dernière section revient vers le socle. Le décalage évite la section fixe. Le socle garde 5 cm de jeu à gauche dans un passage de 120 cm. |
-| S déployé | −180° | 0° | Dans le même passage de 120 cm, le socle dépasse de 37,5 cm à gauche. Cette posture sert de référence en espace ouvert. |
+| S déployé | −105° | 75° | Le socle se place en biais, son centre à 30 cm du repère de la scène. |
 
 Le S est déjà abaissé avec J1 à −180°. L’épaule est à 201 mm du sol. Le socle avance de 80 cm dans la pièce pendant le transport. Le poignet suit la même cible dans les trois configurations. Les objets restent immobiles avant la prise et après la dépose. Le pointillé au sol sert de repère sans collision. Les largeurs indiquées décrivent les scènes testées, sans recherche de largeur minimale. La mise en place, le passage entre les postures et le retour à la verticale restent à vérifier.
 
@@ -62,9 +62,9 @@ Avec le S imprimé en PETG à 10 %, le coude de 405 g, 8 kg de lest et 500 g par
 |---|---:|---:|
 | De côté | +39,3 mm | +34,6 mm |
 | S retourné | +66,2 mm | +64,0 mm |
-| S déployé | +92,2 mm | +92,3 mm |
+| S déployé | +40,2 mm | +35,6 mm |
 
-Le contrôle géométrique des deux nouvelles postures tous les 100 ms et aux prises et déposes donne au moins 54,9 mm entre le bras et le bac et 65 mm entre la serviette et le bord pendant le passage. À J2 = 0°, l’avant-bras rencontre la section fixe. À −25°, la distance minimale échantillonnée entre la partie fixe du S et la partie supérieure atteint 35,8 mm. Le modèle suppose une prise sur une zone de 16 mm et un objet rigide. Il ne valide pas le froissement du tissu, le glissement, le serrage, les lacets, les butées ou l’accès à cette posture avec le nouveau moteur de coude.
+Le contrôle du modèle Feetech à 500 g et à cadence adaptée donne au moins 54,8 mm entre la pince et le bac. Les distances concernent les poses échantillonnées. Les objets suivent la pince par hypothèse.
 
 ## Centre de gravité et stabilité statique
 
@@ -111,18 +111,19 @@ Les codes restent dans le stockage local du navigateur si celui-ci l’autorise.
 
 ### Deux poses de travail et leurs variantes
 
-Ouvrir [les essais canapé et table](nano-s.html#poses). Cliquer sur le nom pour rappeler une pose, ou sur une marge pour afficher la pose avec la charge indiquée. Les deux positions d’origine sont intégrées au fichier et restent disponibles même sans stockage local. Les variantes sont des mises en place indépendantes.
+Ouvrir [les essais canapé et table](nano-s.html#poses). Cliquer sur un nom pour rappeler une pose, ou sur une marge pour choisir la charge. Les cinq poses de travail sont distinctes des quatre références historiques du dimensionnement. Les marges ci-dessous correspondent aux masses initiales sans lest.
 
 | Pose | Marge à vide | Avec 250 g | Avec 500 g | Couple de maintien J1 / épaule avec 250 g |
 |---|---:|---:|---:|---:|
-| Canapé, origine | +101,0 mm | +100,7 mm | +82,6 mm | 0,16 / 5,71 N·m |
-| Canapé, recul de 35 mm | +101,0 mm | +100,7 mm | +82,6 mm | 0,16 / 5,71 N·m |
+| Canapé, opposé | +34,6 mm | +15,2 mm | −3,4 mm | 10,64 / 5,61 N·m |
+| Canapé, de côté | +31,6 mm | +11,4 mm | −8,1 mm | 11,11 / 5,71 N·m |
+| Canapé, recul de 35 mm | +34,6 mm | +15,2 mm | −3,4 mm | 10,64 / 5,61 N·m |
 | Table, origine | +53,0 mm | +40,9 mm | +29,3 mm | 7,49 / 4,71 N·m |
 | Table, socle réorienté | +79,6 mm | +74,1 mm | +68,7 mm | 3,43 / 4,71 N·m |
 
-Le calcul utilise les masses initiales sans lest. Le contrôle géométrique par FCL compare les triangles de Nano et des meubles aux quatre positions finales. Les distances concernent les maillages nominaux et ignorent le jeu mécanique et les déformations.
+Les marges négatives indiquent une sortie des appuis. Le [modèle motorisé](mujoco/README.md) utilise le S imprimé, les moteurs Feetech et 8 kg de lest. Ses résultats diffèrent de cette configuration sans lest.
 
-- **Canapé** — Dans la pose d’origine, le bras traverse le bord inférieur de l’assise. La projection de G reste dans les appuis mais la pose est incompatible avec ce meuble. Passer l’avance de −175 à −210 mm laisse 10,5 mm de jeu. L’extrémité de la pince passe de 59,2 à 55,7 cm sous l’assise. Le point le plus bas reste à 9,4 mm du sol.
+- **Canapé** — Le socle et J2 se placent à −105°. La pince atteint 59,2 cm sous le canapé ou 55,7 cm avec 35 mm de recul. La pose historique à −179,2° dépasse la butée de J2 et reste exclue de la lecture de référence.
 - **Table** — La pose d’origine conserve 29,3 mm de marge statique avec 500 g, hors lest. Orienter le socle à −60°, régler J2 à 19,8° et les déplacements à +229 et −61 mm conserve l’orientation de la pince et décale son extrémité de 0,44 mm. Le doigt reste à 0,36 mm au-dessus du plateau. Cette distance ne laisse quasiment aucune tolérance en hauteur.
 
 La pince est fermée dans les deux codes reçus. Ces essais ne valident ni la prise d’un objet, ni les couples disponibles, ni le trajet pour atteindre ou quitter la pose. En particulier, avec 500 g sans lest, la bascule automatique de J1 dépasse les appuis avant d’atteindre la position basse.
@@ -135,7 +136,7 @@ Le modèle pèse **12,248 kg à vide** par hypothèse. Les arcs ont une densité
 |---|---:|---|
 | Dépliement et repliement | +9,3 mm | J1 passe près de 90° avec le bras rangé. |
 | Sous le canapé, bascule inverse | +9,3 mm | Minimum à 1,74 s. À 9,52 s, bras déployé, la marge atteint +43,6 mm. |
-| Table de côté | +45,3 mm | Socle parallèle au bord, J2 à +90°, pince à vide. |
+| Table de côté | +43,1 mm | Socle parallèle au bord, J2 à +90°, pince à vide. |
 | Table de face et vitre | +102 mm | J1 et J2 restent à 0°. Le petit côté du rectangle limite la marge. |
 | Lave-vaisselle | +102 mm | Le verre de 150 g est porté jusqu’à 7,70 s. L’accélération du socle est ignorée. |
 | Linge au bac, de côté | +25,6 mm | Serviette de 500 g portée pendant la translation. |

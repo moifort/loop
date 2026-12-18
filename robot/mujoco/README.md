@@ -7,9 +7,9 @@ Ouvrir [Simulation](../nano-s.html#mujoco) dans un navigateur WebGL 2. Les résu
 Le [rapport interactif](validation.html) regroupe les 17 trajets et les 5 poses manuelles intégrés au site. Les positions ajoutées dans le stockage local d’un autre navigateur ne sont pas incluses. Le CSV du rapport reprend les 102 sélections de trajet et les 15 calculs statiques. Les 90 intégrations distinctes sont dans [tracking.csv](tracking.csv).
 
 - Les deux cadences et les trois charges sont comparées sur chaque trajectoire. Les seuils de vitesse et couple proviennent de la dynamique inverse. La saturation correspond à un écrêtage de la commande de couple en dynamique directe. La marge de stabilité repose sur les positions simulées à chaque image enregistrée. Elle est statique, avec 8 kg de lest, des ensembles J1 à J4 de 360 g et un châssis de 650 × 270 mm. La charge varie avec les phases de prise et dépose.
-- Les distances utilisent les triangles de la vue 3D et python-fcl. À 500 g et à cadence adaptée, on contrôle une image sur sept, soit 101 instants par trajet et 201 pour les chaussures. Les cinq poses fixes sont contrôlées directement. Les intervalles entre deux images restent inconnus. Le test ignore les marquages au sol, la rotation des roues et les interférences internes aux articulations voisines. Zéro indique une intersection ou un contact, sans mesure de pression. Le point le plus bas des maillages mobiles est comparé au sol.
+- Les distances utilisent les triangles de la vue 3D et python-fcl. À 500 g et à cadence adaptée, on contrôle les 701 positions de chaque trajet de table. Pour les autres gestes, on contrôle une image sur sept, soit 201 instants pour les chaussures et 101 pour les autres trajets. Les cinq poses fixes sont contrôlées directement. Les intervalles entre deux images restent inconnus. Le test ignore les marquages au sol, la rotation des roues et les interférences internes aux articulations voisines. Zéro indique une intersection ou un contact, sans mesure de pression. Le point le plus bas des maillages mobiles est comparé au sol.
 - Les objets suivent la pince par hypothèse. Les écarts entre les doigts et les objets restent sous la résolution des traces. Le test entre objet et mobilier en transit exclut les 5 premiers millimètres au-dessus de la hauteur de dépose, ainsi que la prise et la dépose elles-mêmes. Il ne valide ni le serrage, ni le glissement, ni la libération de l’objet.
-- Les amplitudes cumulées représentent les extrema des consignes avec les zéros actuels. J2 va de −180° en ramassage déployé à +90° à la table ou au canapé de côté. J4 va de −133,2° pour les chaussures de côté à +132,3° pour la table de côté. J5 va de −94° au pliage ou sous le canapé à +109,1° dans l’approche de table N2. Il faut vérifier les butées et le chemin des câbles sur le montage Nano. Les courses SO-101 donnent une référence, sans imposer les limites des réducteurs Nano.
+- Sur les 17 gestes, les consignes vont de −105° à +90° pour J2, de −133,2° à +37,4° pour J4 et de −94° à +91,1° pour J5. Ces amplitudes respectent les courses de référence. Les zéros, les butées et le chemin des câbles restent à vérifier sur le montage Nano.
 - À cadence adaptée, les 17 trajectoires passent le filtre moteur. La pose canapé opposée corrigée et sa trajectoire passent sous l’assise aux instants contrôlés. Les deux balayages au sol passent environ 0,2 mm sous le plan de référence. Les contacts sur la table et la vitre demandent un modèle d’effort et un essai instrumenté. Les transferts et le déploiement depuis une posture commune restent à tester.
 
 ## Butées logicielles
@@ -32,7 +32,14 @@ La saisie manuelle s’arrête à la borne. Une pose hors plage est refusée en 
 
 Avant la lecture ou un saut dans le temps, le simulateur vérifie les consignes du trajet complet à la cadence d’échantillonnage de 20 ms de la chronologie initiale. En mode Moteurs actifs, il contrôle aussi les angles enregistrés au dixième de degré. Un dépassement bloque le trajet dès la sélection. Le profil Étude Nano conserve le blocage des consignes et affiche un avertissement pour les dépassements des moteurs. Les calculs MuJoCo d’origine restent accessibles sans modifier les angles mesurés. Ces contrôles ne reproduisent pas une butée physique et ne préviennent ni les collisions ni le basculement.
 
-À cadence adaptée, le profil de référence bloque 7 trajets sur 17. J2 limite les prises avec S déployé et les deux approches opposées du canapé. J4 bloque la table de côté. J5 bloque la table de face et l’approche latérale N2. Une cible fixe peut rester admissible alors que le chemin pour y arriver dépasse les bornes. À la cadence initiale, trois trajets supplémentaires dépassent la limite de J1 en dynamique directe.
+À cadence adaptée, les 17 gestes et les 5 poses manuelles respectent les limites logicielles à 0, 250 et 500 g. À la cadence initiale, J1 dépasse sa limite en dynamique directe au pliage et lors des deux transferts avec le S retourné. Les profils de butées, les moteurs, leurs réductions et les cadences sont inchangés.
+
+## Sept gestes repris à moteurs constants
+
+- [Table de face](../nano-s.html#table-face) et [table de côté](../nano-s.html#table). La pince est inclinée de 14° par rapport à la verticale. La cinématique inverse utilise le point le plus bas du maillage dans cette orientation. Le doigt balaie la même ligne de 19 cm à 75 cm de hauteur. De côté, le socle parallèle se place à 44,5 cm du bord au lieu de 9 cm pour laisser passer le coude bas. J4 reste entre −107,2° et −67,3°. Le maximum de J5 atteint 90,3° de côté et 89,6° de face.
+- [Table latérale N2](../nano-s.html#n2-desk). Le geste conserve la pose cible et la trajectoire du poignet. L’inclinaison de la pince varie à l’approche et au retour. J5 culmine à 91,1°.
+- [Linge](../nano-s.html#linge) et [chaussures](../nano-s.html#chaussures), option **S déployé**. Le socle est déjà à 75° et J2 à −105°. La pince reste orientée vers le bas. Les emplacements de prise et de dépose et la translation de 80 cm sont conservés.
+- Les deux trajets opposés sous le canapé adoptent un départ en biais. Les anciens codes restent dans l’étude de dimensionnement historique. Le simulateur ne modifie pas les poses personnelles sauvegardées dans le navigateur.
 
 ## Lecture
 
@@ -48,14 +55,14 @@ Chaque trajet est indépendant. La durée adaptée est multipliée par 2 pour le
 
 Les codes N2 enregistrent la consigne à atteindre. Le trajet pour y arriver et le retour sont reconstitués. Le bouton **Simuler** relance le mouvement depuis le départ. **Pose N2** rejoint le milieu du cycle, en pause sur la cible entre 42 % et 58 % du trajet. **Manuel** reprend la consigne de l’instant affiché. Les quatre poses fixes de l’étude de dimensionnement restent inchangées.
 
-- [Table de côté](../nano-s.html#n2-desk) · `N2/desk/0/47.8/39.4/-24.6/75.2/0/0/108/-26/-88`. Socle fixe à −88°, J2 à +47,8°. Le poignet avance de 130 mm et descend de 100 mm, à orientation constante. À la cible, le doigt passe à 0,36 mm au-dessus du plateau. Cette marge laisse très peu de place aux erreurs de montage.
+- [Table de côté](../nano-s.html#n2-desk) · `N2/desk/0/47.8/39.4/-24.6/75.2/0/0/108/-26/-88`. Socle fixe à −88°, J2 à +47,8°. Le poignet avance de 130 mm et descend de 100 mm. La pince se redresse de 18° puis retrouve son inclinaison au retour. À la cible, le doigt passe à 0,36 mm au-dessus du plateau. Cette marge laisse très peu de place aux erreurs de montage.
 - [Canapé de côté](../nano-s.html#n2-side) · `N2/sofa/-180/90/-25/30.3/-21.1/-180/0/51/138/90`. Le grand côté du socle reste parallèle à l’assise. J1 est déjà abaissé à −180° et J2 oriente la dernière section à +90°. Les roues Mecanum déplacent le socle latéralement de 600 mm, de −549 à +51 mm sur la commande d’avance du repère de la pièce. La pince part à l’extérieur du canapé et pénètre de 55,7 cm sous l’assise. **Vue du dessus** rend l’assise transparente. **Détail** montre le passage de profil. La transition depuis la posture verticale reste à vérifier.
-- [Canapé opposé](../nano-s.html#n2-sofa) · `N2/sofa/-180/-179.2/-28/36.4/-24.2/-180/0/-164/425/-180`. Socle et J1 à −180°, J2 à −179,2°. J3 passe à −28°, J4 à +36,4° et J5 à −24,2°. Le coude descend et la pince garde son inclinaison. Le socle se rapproche de 11 mm par rapport à la pose d’origine. Le bras est déjà engagé quand le socle avance de 360 mm. La profondeur reste de 59,2 cm. La pose d’origine `N2/sofa/-180/-179.2/-25/30.3/-21.1/-180/0/-175/425/-180` est conservée dans l’étude de dimensionnement et signalée en collision si elle est rechargée manuellement.
-- [Canapé avec recul](../nano-s.html#n2-back) · Variante décalée de 35 mm par rapport à la pose d’origine, avec les anciens angles. La profondeur du socle à la cible passe de −175 à −210 mm. La pince atteint 55,7 cm, à 9,4 mm du sol. Le bras passe à 10,5 mm de l’assise à la cible.
+- [Canapé opposé](../nano-s.html#n2-sofa) · `N2/sofa/-180/-105/-28/36.4/-24.2/-180/0/29/685/-105`. J1 est abaissé à −180°. Le socle et J2 restent à −105° pour conserver le bras perpendiculaire au bord. La translation de 36 cm porte la pince à 59,2 cm sous le canapé.
+- [Canapé avec recul](../nano-s.html#n2-back) · `N2/sofa/-180/-105/-28/36.4/-24.2/-180/0/-6/685/-105`. Les angles restent identiques. Le socle recule de 35 mm par rapport à la variante opposée. La pince atteint 55,7 cm.
 
 Pour la pose de côté, à 500 g et à cadence adaptée, les 101 échantillons de la simulation motorisée donnent au minimum 10,4 mm entre le bras et l’assise et 9,4 mm entre la pince et le sol. La marge statique minimale sur les 701 positions simulées est de 31,5 mm avec le modèle moteur, le S imprimé standard et 8 kg de lest. Elle mesure la distance entre la projection du centre de gravité et le bord des appuis. Elle exclut les accélérations, les efforts de contact et le glissement des roues.
 
-Le contrôle géométrique porte sur les maillages affichés. À 500 g et à cadence adaptée, sur 101 instants par cycle, le jeu minimal observé est de 0,32 mm à la table et de 10,4 mm sous l’assise avec recul. La trajectoire opposée corrigée a aussi été contrôlée sur 701 positions par combinaison de charge et de cadence, soit 4 206 positions. Pour le bras et la pince, les minima observés sur ces six essais sont de 8,06 mm sous l’assise et 8,39 mm au-dessus du sol. MuJoCo ne modélise pas la réaction du mobilier. Le mouvement continue même en cas d’intersection. Ces distances échantillonnées ne garantissent pas le passage réel.
+À 500 g et à cadence adaptée, les 101 positions de chaque approche opposée donnent un jeu minimal de 8,45 mm avec l’assise, ou 16,49 mm avec recul. L’avant-bras reste à 8,40 mm du sol. Sur 701 positions par trajet de table, la pince N2 conserve 0,32 mm au-dessus du plateau. Pendant les deux balayages, les doigts passent jusqu’à 0,18 mm sous le plan théorique. MuJoCo ne modélise pas la réaction du mobilier. Ces distances échantillonnées ne garantissent ni le passage réel ni la pression de nettoyage.
 
 ## Moteurs actifs · Dynamique directe
 
@@ -72,9 +79,13 @@ Les valeurs sont les distances 3D maximales entre la cible et le point situé 14
 | Linge, S retourné | 14 s | 114,61 mm | 35 s | 0,42 mm |
 | Chaussures, de côté | 28 s | 95,07 mm | 70 s | 0,53 mm |
 | Vitre | 14 s | 1,62 mm | 14 s | 1,62 mm |
-| Table de côté N2 | 14 s | 0,07 mm | 14 s | 0,07 mm |
+| Linge, S déployé | 14 s | 73,99 mm | 35 s | 0,32 mm |
+| Chaussures, S déployé | 28 s | 162,78 mm | 70 s | 0,55 mm |
+| Table de côté | 14 s | 0,35 mm | 14 s | 0,35 mm |
+| Table de face | 14 s | 0,44 mm | 14 s | 0,44 mm |
+| Table de côté N2 | 14 s | 0,05 mm | 14 s | 0,05 mm |
 | Canapé de côté N2 | 14 s | 1,42 mm | 28 s | 0,37 mm |
-| Canapé opposé N2 corrigé et variante avec recul | 14 s | 0,48 mm | 28 s | 0,12 mm |
+| Canapé opposé N2 corrigé et variante avec recul | 14 s | 0,82 mm | 28 s | 0,21 mm |
 
 [Résultats complets en CSV](tracking.csv). La colonne de limitation donne, pour chaque actionneur, le temps cumulé durant lequel le régulateur demandait plus que le couple disponible. Les quatre roues sont calculées séparément. La vue 3D affiche le maximum des quatre par colonne.
 

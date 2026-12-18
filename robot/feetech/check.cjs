@@ -93,7 +93,8 @@ function study(){
     const selected=data.variants[5];
     assert.deepEqual(selected.peak.map(x=>x.toFixed(2)),['12.18','6.87','8.44','3.63','0.83']);
     assert.equal(selected.cases.filter(c=>c.wheel>45).length,6);
-    assert.deepEqual(data.range.slice(0,2),[[-180,180],[-180,90]]);
+    // The four historical static poses still include the old -179.2° sofa code.
+    assert.deepEqual(data.range.slice(0,2),[[-180,180],[-179.2,90]]);
     assert(!json.includes('null'));
     const output=path.join(__dirname,'../nano-feetech.html');
     const pageSource=fs.readFileSync(output,'utf8');

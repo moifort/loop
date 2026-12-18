@@ -42,7 +42,8 @@ function audit(){
           const score=statics(p,id,t,grams/1000,model);
           row.margin=Math.min(row.margin,score.margin);
           if(Math.abs(score.payload-(timeline.frames.find(f=>f.ms===ms).held ? grams/1000:0))>1e-6)throw Error('Payload mismatch');
-          if(auto&&grams===500&&i%7===0){
+          // Check every saved frame near the tabletop, including the N2 approach.
+          if(auto&&grams===500&&(id===1||i%7===0)){
             if(id>=3){
               time=ms;
               const actual=motorPose(ref);
