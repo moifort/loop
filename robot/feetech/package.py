@@ -59,14 +59,14 @@ for key, part, count, model, section in [
 
 base = [["Repère", "Pièce", "Quantité", "Unité", "Cotes", "Masse (g)", "État", "Référence", "Notes", "Source"]]
 base += [[*r[:9], refs[r[9]][1] if r[9] else ""] for r in rows]
-# Keep the offline checklist in sync with its editable Markdown source.
+# Keep the offline checklist homepage in sync with the editable Markdown source.
 checklist = ROOT / "nano-todo.html"
 source = json.dumps((ROOT / "TODO.md").read_text(), ensure_ascii=False).replace("<", r"\u003c")
 page, count = re.subn(r'(<script id="tasks" type="application/json">).*?(</script>)',
                       lambda m: m[1]+source+m[2], checklist.read_text())
 assert count == 1
 checklist.write_text(page)
-files = ["TODO.md", "nano-todo.html", "nano-bom.html", "nano-j3.html", "nano-feetech.html", "nano-s.html",
+files = ["index.html", "TODO.md", "nano-todo.html", "nano-bom.html", "nano-feetech.html", "nano-s.html",
          "nano-ai.html", "ai/README.md", "ai/reach.py", "ai/check.py", "ai/test.cjs",
          "ai/results.js", "ai/policy.json", "ai/lab.css", "ai/tips.js",
          "nano-ai-vision.html", "ai/vision.py", "ai/vision-data.js", "ai/vision.js",
@@ -78,7 +78,6 @@ files = ["TODO.md", "nano-todo.html", "nano-bom.html", "nano-j3.html", "nano-fee
          "mujoco/audit.cjs", "mujoco/clearance.py", "mujoco/validation.html",
          "mujoco/nano-motors.xml", "mujoco/forward.py", "mujoco/check_forward.py", "mujoco/tracking.csv",
          "mujoco/nano.xml", "mujoco/compute.py", "mujoco/poses.cjs", "mujoco/README.md", "mujoco/test.cjs",
-         "j3/check.cjs", "j3/README.md", "j3/nano-j3.zip", "j3/shoulder.py",
          "feetech/fiches/ST-3200-C001.pdf", "feetech/fiches/ST-3215-C018.pdf",
          "feetech/check.cjs", "feetech/models.py", "feetech/print.cjs", "feetech/package.py",
          "feetech/README.md", "feetech/bom.csv", "feetech/resultats.csv", "feetech/output/pdf/nano-feetech.pdf"]

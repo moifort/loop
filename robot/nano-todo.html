@@ -7,103 +7,208 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nano S · Suivi du prototype</title>
 <style>
-:root{color-scheme:only light;--ink:var(--foreground,CanvasText);--soft:color-mix(in srgb,var(--ink) 70%,transparent);--line:color-mix(in srgb,var(--ink) 16%,transparent)}
+:root{color-scheme:only light;--ink:#171717;--soft:#595959;--line:#dedede;--paper:#f6f7f7;font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
 *{box-sizing:border-box}
-body{margin:0;color:var(--ink);font:15px/1.5 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
-main{width:min(870px,92%);margin:0 auto 3rem}
-nav,.toolbar{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;font-size:13px}
-nav{border-bottom:1px solid var(--line);padding:16px 0}
-a,button{color:inherit;text-underline-offset:3px}
-nav a:first-child{margin-right:auto;font-size:16px;font-weight:650;text-decoration:none}
-h1{font-size:clamp(22px,4vw,30px);letter-spacing:-.03em;line-height:1.18;margin:28px 0 12px}
-p{margin:8px 0;max-width:83ch}
-.toolbar{padding:18px 0 10px}
-button{background:none;border:0;cursor:pointer;padding:5px 0;font:inherit;text-decoration:underline;text-underline-offset:4px}
-#counts{margin-right:auto;font-weight:600}
-details{border-top:1px solid var(--line)}
-summary{cursor:pointer;padding:15px 0;font-weight:600}
-summary small{float:right;color:var(--soft);font-size:13px;font-weight:450;margin-left:12px}
-label{display:flex;gap:12px;align-items:baseline;padding:7px 0 7px 16px;cursor:pointer;font-size:14px}
-label:has(:checked){color:var(--soft)}
-input{margin:0;align-self:flex-start;flex:none;width:16px;height:16px;accent-color:var(--ink);transform:translateY(3px)}
-section p,details p,footer{font-size:13px;color:var(--soft)}
-details p{margin:10px 0 12px 16px}
-details[open]{padding-bottom:10px}
-footer{padding-top:16px;border-top:1px solid var(--line)}
-[hidden]{display:none}
-@media(max-width:540px){nav{gap:9px 13px}label{padding-left:0}summary{font-size:14px}.toolbar{gap:6px 12px}#counts{width:100%}}
-@media print{nav,button,footer{display:none}main{width:100%}details{break-inside:avoid}label{font-size:11px;padding:3px 0}}
+body,h1,h2,h3,p,dl,dd{margin:0}
+body{background:#fff}
+a,button{color:inherit;font:inherit;text-underline-offset:3px;text-decoration-color:#999}
+a:hover,button:hover{color:#000;text-decoration:underline}
+:focus-visible{outline:2px solid #222;outline-offset:3px}
+header.site-header{position:sticky;top:0;background:#fff;z-index:20;border-bottom:1px solid var(--line)}
+.site-nav,main{max-width:1280px;margin:auto;padding:0 clamp(16px,4vw,56px)}
+.site-nav{display:flex;align-items:center;gap:22px;height:54px;font-size:14px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.site-nav a{text-decoration:none;color:var(--soft);padding:16px 0 14px;border-bottom:2px solid transparent;line-height:22px;font-weight:450}
+.site-nav a:hover{color:var(--ink);text-decoration:none}
+.site-nav .brand{font-size:20px;font-weight:650;letter-spacing:-.7px;margin-right:auto;color:var(--ink);padding:0;border:0}
+.site-nav .cur,.site-nav [aria-current=page]{color:var(--ink);border-bottom-color:#111;font-weight:600}
+main{padding-bottom:48px}
+.hero{padding:28px 0 24px;border-bottom:1px solid var(--line)}
+.hero-top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 24px}
+h1{font-size:clamp(26px,3vw,34px);font-weight:650;letter-spacing:-.035em;line-height:1.15}
+.subtitle{margin-top:8px;max-width:74ch;font-size:15.5px;color:var(--soft)}
+.specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 20px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.specs dt{font-size:12.5px;color:var(--soft)}
+.specs dd{font-size:16px;font-weight:600;letter-spacing:-.02em;margin-top:2px}
+.specs dd small{font-size:12.5px;font-weight:400;color:var(--soft)}
+.next-step{margin-top:18px;padding:12px 16px;background:var(--paper);border-left:3px solid #171717;border-radius:0 6px 6px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 18px;font-size:14px}
+.next-step strong{font-weight:600}
+.next-step a{font-weight:550;white-space:nowrap}
+.guide{padding:24px 0;border-bottom:1px solid var(--line)}
+.section-label{font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin-bottom:12px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:5px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#fff;transition:border-color .15s,background .15s}
+.card:hover{border-color:#222;background:#fafafa;text-decoration:none}
+.card strong{font-size:15px;font-weight:620;letter-spacing:-.015em;display:flex;justify-content:space-between;align-items:center}
+.card strong span{color:var(--soft);font-weight:400}
+.card p{font-size:13px;color:var(--soft);line-height:1.42}
+.checklist-head{padding-top:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 18px}
+.checklist-head h2{font-size:21px;font-weight:620;letter-spacing:-.025em}
+.progress-wrap{display:flex;align-items:center;gap:12px;font-size:13.5px}
+.progress-bar{width:130px;height:6px;background:#e8e8e8;border-radius:99px;overflow:hidden}
+.progress-bar i{display:block;height:100%;background:#171717;border-radius:99px}
+#counts{font-weight:600}
+.toolbar{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:14px 0 18px;font-size:13.5px}
+.tabs{display:inline-flex;gap:3px;border:1px solid #c8c8c8;border-radius:6px;padding:2px;background:var(--paper)}
+.tabs button{border:0;background:none;cursor:pointer;padding:4px 12px;border-radius:4px;font-size:13px;color:var(--soft)}
+.tabs button:hover{color:var(--ink);text-decoration:none}
+.tabs button[aria-pressed=true]{background:#171717;color:#fff;font-weight:550;text-decoration:none}
+.toolbar-end{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#export{border:1px solid #c8c8c8;border-radius:6px;background:#fff;padding:5px 11px;cursor:pointer;font-size:13px}
+#export:hover{background:var(--paper);border-color:#888;text-decoration:none}
+.phases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px;align-items:start}
+.phase h3{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin-bottom:10px}
+details{border-top:1px solid var(--line);padding:11px 0 4px}
+summary{cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-size:15px;letter-spacing:-.015em;padding-bottom:6px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'▸';display:inline-block;width:16px;color:var(--soft);font-size:12px;transition:transform .12s}
+details[open]>summary::before{transform:rotate(90deg)}
+summary .sum-title{margin-right:auto}
+summary small{color:var(--soft);font-size:12.5px;font-weight:500;margin-left:12px;padding:1px 7px;border-radius:99px;background:var(--paper)}
+summary small.done{background:#eaf4ec;color:#1d6b34}
+label{display:flex;gap:10px;align-items:baseline;padding:5.5px 0;cursor:pointer;font-size:14px}
+label input{margin:0;flex:none;width:15px;height:15px;accent-color:#171717;transform:translateY(2px)}
+label span{min-width:0}
+label a{white-space:nowrap;font-weight:500}
+details>p{font-size:13px;color:var(--soft);margin:4px 0 8px 16px}
+footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px 20px}
+.foot-links{display:flex;gap:18px;flex-wrap:wrap}
+[hidden]{display:none!important}
 #roues{scroll-margin-top:68px}
-#notes{border:0;background:none;cursor:pointer;font:inherit;padding:5px 0;text-decoration:underline;text-underline-offset:3px}
-.task{break-inside:avoid}
-.task label{gap:10px;padding:6px 0;font-weight:500;line-height:1.45}
-.task label:has(:checked),.task label:has(:checked) span{color:var(--ink)}
-.feedback{margin:-2px 0 10px 26px;max-width:76ch}
-.feedback p{margin:0;line-height:1.55}
-.feedback p+p{margin-top:5px}
+#notes{border:0;background:none;cursor:pointer;font:inherit;padding:4px 0;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+#notes:hover{color:var(--ink)}
+.task{break-inside:avoid;padding-left:16px}
+.task label{gap:10px;padding:6px 0;font-weight:500;line-height:1.42}
+.task label:has(:checked) span{color:var(--soft)}
+.task label:has(:checked) a{color:var(--ink)}
+.feedback{margin:-2px 0 9px 25px;max-width:72ch}
+.feedback p{margin:0;font-size:13px;color:var(--soft);line-height:1.5}
+.feedback p+p{margin-top:4px}
 .feedback a{color:var(--ink)}
-#groups.compact .feedback{display:none}
-@media print{details{break-inside:auto}.toolbar{display:none}}
+.phases.compact .feedback{display:none}
+@media(max-width:960px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.specs{grid-template-columns:repeat(2,minmax(0,1fr))}.phases{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.site-nav{gap:14px;font-size:13px}.site-nav .brand{font-size:18px}.hero{padding:20px 0 18px}.cards{grid-template-columns:minmax(0,1fr)}.toolbar-end{margin-left:0;width:100%;justify-content:space-between}}
+@media print{header.site-header,.guide,.toolbar,footer{display:none}main{max-width:none;padding:0}.phases{grid-template-columns:1fr}details{break-inside:auto}label{font-size:11px;padding:3px 0}}
 </style>
 </head>
 <body>
+<header class="site-header"><nav class="site-nav" aria-label="Navigation principale">
+<a class="brand" href="index.html">Nano S</a>
+<a class="cur" href="index.html" aria-current="page">Suivi</a>
+<a href="nano-bom.html">Plans &amp; BOM</a>
+<a href="nano-s.html#simulation">Simulateur</a>
+<a href="nano-feetech.html">Essais</a>
+<a href="nano-ai.html">AI Lab</a>
+</nav></header>
 <main>
-<nav><a href="nano-bom.html">Nano S</a><a href="nano-bom.html#bom">BOM</a><a href="nano-feetech.html">Feetech</a><a href="nano-s.html#simulation">Simulation</a><a href="nano-ai.html">AI Lab</a><a href="mujoco/validation.html">Rapport</a></nav>
-<h1>Suivi du prototype</h1>
-<div id="intro"></div>
-<div class="toolbar">
-<output id="counts" aria-live="polite"></output>
-<button id="filter" aria-pressed="false">À faire uniquement</button>
-<a href="#roues" id="wheel-link">Essais 02.1</a>
-<button id="notes" type="button" aria-expanded="true" aria-controls="groups">Masquer les notes</button>
-<button id="export">Exporter en Markdown</button>
+<section class="hero">
+<div class="hero-top">
+<h1>Nano S</h1>
 </div>
-<section id="groups" aria-label="Liste des tâches"></section>
-<footer id="save">Les cases sont enregistrées dans ce navigateur. L’export conserve tes modifications.</footer>
+<p class="subtitle" id="goalLine">Prototype de robot mobile à bras repliable, conçu pour porter 500 g sans basculer.</p>
+<dl class="specs">
+<div><dt>Socle monobloc</dt><dd>65 × 27 cm <small>4 roues Mecanum</small></dd></div>
+<div><dt>Masse estimée</dt><dd>20,0 kg <small>dont 8 kg de lest</small></dd></div>
+<div><dt>Charge cible</dt><dd>500 g <small>à 145 mm du poignet</small></dd></div>
+<div><dt>Motorisation</dt><dd>11 servos 12 V <small>100 % Feetech</small></dd></div>
+</dl>
+<div class="next-step">
+<span id="nextLine"><strong>Prochaine étape ·</strong> Tester deux moteurs ensemble avant d’acheter les autres.</span>
+<a href="nano-feetech.html#bench">Voir l’ordre des essais →</a>
+</div>
+</section>
+
+<section class="guide" aria-label="Sections du site">
+<div class="section-label">Où trouver quoi</div>
+<div class="cards">
+<a class="card" href="nano-bom.html">
+<strong>Plans &amp; BOM <span>→</span></strong>
+<p>Dimensions du socle, du corps et du bras, architecture et liste des 28 pièces.</p>
+</a>
+<a class="card" href="nano-s.html#simulation">
+<strong>Simulateur 3D <span>→</span></strong>
+<p>Rejouer les 6 gestes domestiques, piloter le bras et vérifier l’équilibre.</p>
+</a>
+<a class="card" href="nano-feetech.html">
+<strong>Essais &amp; Moteurs <span>→</span></strong>
+<p>Étude 100 % Feetech, couples, mécanique et rapport de vérification MuJoCo.</p>
+</a>
+<a class="card" href="nano-ai.html">
+<strong>AI Lab <span>→</span></strong>
+<p>4 exercices d’apprentissage : viser, caméra RGB-D, navigation et roues.</p>
+</a>
+</div>
+</section>
+
+<section aria-label="Suivi du prototype">
+<div class="checklist-head">
+<h2>Avancement du prototype</h2>
+<div class="progress-wrap">
+<span class="progress-bar" aria-hidden="true"><i id="bar"></i></span>
+<output id="counts" aria-live="polite"></output>
+</div>
+</div>
+<div class="toolbar">
+<div class="tabs" role="group" aria-label="Filtrer les tâches"><button type="button" data-filter="all" aria-pressed="true">Tout</button><button type="button" data-filter="open" aria-pressed="false">À faire</button><button type="button" data-filter="done" aria-pressed="false">Fait</button></div>
+<div class="toolbar-end">
+<button id="notes" type="button" aria-expanded="true" aria-controls="groups">Masquer les notes</button>
+<button id="export" type="button">Exporter (.md)</button>
+</div>
+</div>
+<div id="groups" class="phases">
+<div class="phase" id="phaseTodo"><h3>À faire · Prototype physique</h3></div>
+<div class="phase" id="phaseDone"><h3>Fait · Études et simulation</h3></div>
+</div>
+</section>
+<footer>
+<span id="save">Les cases sont enregistrées dans ce navigateur. L’export conserve tes modifications.</span>
+<div class="foot-links">
+<a href="nano-documentation.zip" download>Dossier hors ligne · ZIP</a>
+<a href="TODO.md" download>Source · TODO.md</a>
+</div>
+</footer>
 </main>
-<script id="tasks" type="application/json">"# Nano S · Suivi du prototype\n\nObjectif · Porter 500 g sans basculer. À vérifier sur le vrai robot.\n\nProchaine étape · Tester deux moteurs ensemble avant d’acheter les autres.\n\n## Plans et pièces\n\n- [x] Dessiner Nano\n  - Le bras part du centre d’un socle de 65 × 27 cm.\n- [x] Adapter le bras\n  - Les deux parties du bras mesurent ensemble 72 cm, sans la pince.\n- [x] Choisir les roues\n  - Nano peut rouler de côté sans tourner.\n- [x] Préparer les plans · [Plans](nano-bom.html)\n  - Les dimensions et la liste des pièces sont réunies au même endroit.\n- [x] Choisir les moteurs · [Étude](nano-feetech.html)\n  - On a retenu deux modèles Feetech pour les onze moteurs de Nano.\n- [x] Donner plus de force au bras\n  - Le bras gagne en force mais perd en vitesse.\n- [x] Vérifier la place dans l’épaule\n  - Le nouveau moteur exige un autre support.\n\n## Simulateur\n\n- [x] Voir Nano se replier · [Simulation](nano-s.html#simulation)\n  - La vue 3D montre comment le bras se range.\n- [x] Piloter Nano à la main\n  - On peut enregistrer une position et la rejouer.\n- [x] Repérer le risque de chute\n  - Le simulateur prévient quand Nano risque de basculer.\n- [x] Choisir le poids du socle\n  - Sans le poids ajouté au socle, Nano risque de basculer avec 500 g sous le canapé.\n- [x] Simuler les onze moteurs\n  - On peut comparer le geste demandé au mouvement obtenu.\n- [x] Limiter les mouvements\n  - Le simulateur bloque les angles qui vont trop loin.\n- [x] Tester le bras avec différentes charges · [Rapport](mujoco/validation.html)\n  - Les 102 essais simulés passent, mais une articulation atteint sa limite.\n- [x] Réunir les documents\n  - Les plans et les résultats sont consultables hors ligne.\n\n## Gestes simulés\n\n- [x] Passer sous le canapé\n  - La pince atteint 59 cm sous le canapé en venant du côté opposé.\n- [x] Essuyer la table\n  - Le bras balaie 19 cm de face ou de côté.\n- [x] Nettoyer une vitre\n  - Le bras fait trois passages de 51 cm, sans mesurer la pression sur la vitre.\n- [x] Charger le lave-vaisselle\n  - Nano atteint le panier avec un verre déjà en main.\n- [x] Déposer une serviette dans un bac\n  - Nano transporte la serviette sur 80 cm une fois qu’elle est en main.\n- [x] Déplacer deux chaussures\n  - Nano les déplace une par une sur 80 cm.\n- [x] Corriger les sept gestes bloqués\n  - Les sept passent après avoir changé les mouvements, avec les mêmes moteurs.\n\n## Nano AI Lab · Apprentissage en simulation\n\n- [x] 01A · Viser un point · [Essai](nano-ai.html)\n  - Le bras atteint les 128 cibles quand il connaît leur position.\n- [x] 01B · Trouver une cible avec la caméra · [Essai](nano-ai-vision.html)\n  - En levant le bras pour dégager la vue, Nano passe de 84 à 125 réussites sur 128.\n- [x] 02 · Traverser une pièce vide · [Essai](nano-ai-drive.html)\n  - Nano réussit les 48 trajets sans obstacle.\n- [x] 02.1 · Simuler les roues · [Essais](nano-ai-rollers.html)\n  - On a ajouté les 40 petits rouleaux des roues à la simulation.\n- [x] Vérifier les résultats\n  - On a refait les huit essais avec un calcul plus précis.\n- [ ] Changer la position de départ\n  - Vérifier que le bras atteint encore la cible quand la caméra manque de précision.\n- [ ] Contourner les meubles\n  - Vérifier que Nano fait un détour ou s’arrête si le passage est trop étroit.\n\n## 02.1 · Déplacements simulés\n\nEn simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-rollers.html)\n\n- [x] Avancer tout droit\n  - Après 1,24 m, Nano s’arrête à moins de 1,5 cm de la cible.\n- [x] Rouler de côté\n  - Nano se décale de 76 cm sans tourner.\n- [x] Faire un quart de tour\n  - Nano termine son quart de tour à moins de 5 mm de son point de départ.\n- [x] Rouler sur un sol glissant\n  - Nano atteint la zone visée de justesse, à 1 mm de sa limite.\n- [x] Freiner\n  - Nano avance encore de 1,5 à 1,8 cm après l’ordre d’arrêt.\n- [x] Monter sur un tapis\n  - Nano passe sur un tapis simulé de 4 mm, sans franges.\n- [ ] Franchir un seuil de 5 mm\n  - Selon la position des roues, Nano passe ou se bloque.\n- [ ] Franchir un seuil de 12 mm\n  - Nano reste bloqué de face. Prochain essai en diagonale.\n\n## Priorité 1 · Tester les moteurs\n\n- [ ] Essayer deux moteurs avant l’achat complet\n  - Vérifier qu’une seule carte peut commander les deux modèles.\n- [ ] Lire les informations des moteurs\n  - Vérifier que chaque moteur indique sa position, sa vitesse et sa température.\n- [ ] Tester une perte de connexion\n  - Vérifier que le bras ne bouge pas tout seul quand la connexion revient.\n- [ ] Redémarrer après une coupure\n  - Vérifier que le bras reste en place et retrouve sa position.\n- [ ] Mesurer la force du bras\n  - Déterminer combien de temps le bras tient une charge sans surchauffer.\n\n## Priorité 2 · Préparer la fabrication\n\n- [ ] Adapter les supports des moteurs\n  - Vérifier que les pièces et les câbles ont assez de place quand le bras se plie.\n- [ ] Peser le corps de Nano\n  - Imprimer et peser une partie du corps pour mieux prévoir son équilibre.\n- [ ] Faire entrer la batterie\n  - La première batterie dépasse de 7,5 cm dans le sens prévu.\n- [ ] Vérifier l’alimentation et l’arrêt d’urgence\n  - Tester les protections quand le bras et les roues fonctionnent ensemble.\n- [ ] Alléger le socle\n  - Mesurer combien de poids on peut retirer sans perdre en stabilité.\n- [ ] Finaliser la liste des achats\n  - Confirmer les pièces, les prix et les fournisseurs après les essais.\n\n## Priorité 3 · Tester le robot\n\n- [ ] Assembler Nano par étapes\n  - Tester le socle, le corps et le bras séparément pour repérer les problèmes.\n- [ ] Régler les articulations\n  - Vérifier le sens et les limites de chaque mouvement sur le robot.\n- [ ] Tester le trajet complet de chaque geste\n  - Vérifier que le bras sort et se range sans rien heurter.\n- [ ] Comparer le robot à la simulation\n  - Corriger la simulation avec les mesures du vrai robot.\n- [ ] Tester la pince et le chiffon\n  - Vérifier que les objets ne glissent pas et que le chiffon appuie assez.\n- [ ] Rejouer les six gestes sur le robot\n  - Tester à vide, puis avec 250 g et 500 g quand le geste s’y prête.\n"</script>
+<script id="tasks" type="application/json">"# Nano S · Suivi du prototype\n\nObjectif · Porter 500 g sans basculer. À vérifier sur le vrai robot.\n\nProchaine étape · Tester deux moteurs ensemble avant d’acheter les autres.\n\n## Plans et pièces\n\n- [x] Dessiner Nano · [Plans](nano-bom.html#plans)\n  - Le bras part du centre d’un socle de 65 × 27 cm.\n- [x] Adapter le bras · [Plan du bras](nano-bom.html#arm)\n  - Les deux parties du bras mesurent ensemble 72 cm, sans la pince.\n- [x] Choisir les roues · [Coupe roues](nano-bom.html#drive) · [Simulateur](nano-s.html)\n  - Nano peut rouler de côté sans tourner.\n- [x] Choisir les moteurs · [Étude Feetech](nano-feetech.html)\n  - On a retenu deux modèles Feetech pour les onze moteurs de Nano.\n- [x] Préparer les plans · [BOM](nano-bom.html#bom)\n  - Les dimensions et la liste des pièces sont réunies au même endroit.\n\n## Simulateur\n\n- [x] Voir Nano se replier · [Simulateur 3D](nano-s.html)\n  - La vue 3D montre comment le bras se range.\n- [x] Piloter Nano à la main · [Manuel](nano-s.html#manuel)\n  - On peut enregistrer une position et la rejouer.\n- [x] Repérer le risque de chute · [Stabilité](nano-s.html#stabilite) · [Portée 3D](nano-s.html#portee)\n  - Le simulateur prévient quand Nano risque de basculer.\n- [x] Choisir le poids du socle · [Monobloc](nano-s.html#monobloc) · [S imprimé](nano-s.html#impression)\n  - Sans le poids ajouté au socle, Nano risque de basculer avec 500 g sous le canapé.\n- [x] Simuler les onze moteurs · [MuJoCo 3D](nano-s.html#mujoco) · [Moteurs](nano-s.html#moteurs)\n  - On peut comparer le geste demandé au mouvement obtenu.\n- [x] Limiter les mouvements · [Manuel](nano-s.html#manuel) · [Méthode](mujoco/README.md)\n  - Le simulateur bloque les angles qui vont trop loin.\n- [x] Tester le bras avec différentes charges · [Rapport MuJoCo](mujoco/validation.html)\n  - Les 102 essais simulés passent, mais une articulation atteint sa limite.\n- [x] Réunir les documents · [Dossier ZIP](nano-documentation.zip)\n  - Les plans et les résultats sont consultables hors ligne.\n\n## Gestes simulés\n\n- [x] Passer sous le canapé · [Opposé](nano-s.html#n2-sofa) · [De côté](nano-s.html#n2-side)\n  - La pince atteint 59 cm sous le canapé en venant du côté opposé.\n- [x] Essuyer la table · [De côté](nano-s.html#table) · [De face](nano-s.html#table-face) · [Pose N2](nano-s.html#n2-desk)\n  - Le bras balaie 19 cm de face ou de côté.\n- [x] Nettoyer une vitre · [Vitre](nano-s.html#vitre)\n  - Le bras fait trois passages de 51 cm, sans mesurer la pression sur la vitre.\n- [x] Charger le lave-vaisselle · [Scénarios](nano-s.html#scenarios)\n  - Nano atteint le panier avec un verre déjà en main.\n- [x] Déposer une serviette dans un bac · [Linge](nano-s.html#linge)\n  - Nano transporte la serviette sur 80 cm une fois qu’elle est en main.\n- [x] Déplacer deux chaussures · [Chaussures](nano-s.html#chaussures)\n  - Nano les déplace une par une sur 80 cm.\n- [x] Corriger les sept gestes bloqués · [Rapport MuJoCo](mujoco/validation.html)\n  - Les sept passent après avoir changé les mouvements, avec les mêmes moteurs.\n\n## Nano AI Lab · Apprentissage en simulation\n\n- [x] 01A · Viser un point · [01A · Cibler](nano-ai.html)\n  - Le bras atteint les 128 cibles quand il connaît leur position.\n- [x] 01B · Trouver une cible avec la caméra · [01B · Caméra RGB-D](nano-ai-vision.html)\n  - En levant le bras pour dégager la vue, Nano passe de 84 à 125 réussites sur 128.\n- [x] 02 · Traverser une pièce vide · [02 · Se déplacer](nano-ai-drive.html)\n  - Nano réussit les 48 trajets sans obstacle.\n- [x] 02.1 · Simuler les roues\n  - On a ajouté les 40 petits rouleaux des roues à la simulation.\n- [x] Vérifier les résultats\n  - On a refait les huit essais avec un calcul plus précis.\n- [ ] Changer la position de départ\n  - Vérifier que le bras atteint encore la cible quand la caméra manque de précision.\n- [ ] Contourner les meubles\n  - Vérifier que Nano fait un détour ou s’arrête si le passage est trop étroit.\n\n## 02.1 · Déplacements simulés\n\nEn simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-rollers.html)\n\n- [x] Avancer tout droit\n  - Après 1,24 m, Nano s’arrête à moins de 1,5 cm de la cible.\n- [x] Rouler de côté\n  - Nano se décale de 76 cm sans tourner.\n- [x] Faire un quart de tour\n  - Nano termine son quart de tour à moins de 5 mm de son point de départ.\n- [x] Rouler sur un sol glissant\n  - Nano atteint la zone visée de justesse, à 1 mm de sa limite.\n- [x] Freiner\n  - Nano avance encore de 1,5 à 1,8 cm après l’ordre d’arrêt.\n- [x] Monter sur un tapis\n  - Nano passe sur un tapis simulé de 4 mm, sans franges.\n- [ ] Franchir un seuil de 5 mm\n  - Selon la position des roues, Nano passe ou se bloque.\n- [ ] Franchir un seuil de 12 mm\n  - Nano reste bloqué de face. Prochain essai en diagonale.\n\n## Priorité 1 · Tester les moteurs\n\n- [ ] Essayer deux moteurs avant l’achat complet · [Ordre des essais](nano-feetech.html#bench)\n  - Vérifier qu’une seule carte peut commander les deux modèles.\n- [ ] Lire les informations des moteurs · [Logiciel](nano-feetech.html#software)\n  - Vérifier que chaque moteur indique sa position, sa vitesse et sa température.\n- [ ] Tester une perte de connexion\n  - Vérifier que le bras ne bouge pas tout seul quand la connexion revient.\n- [ ] Redémarrer après une coupure\n  - Vérifier que le bras reste en place et retrouve sa position.\n- [ ] Mesurer la force du bras\n  - Déterminer combien de temps le bras tient une charge sans surchauffer.\n\n## Priorité 2 · Préparer la fabrication\n\n- [ ] Adapter les supports des moteurs · [Implantation](nano-feetech.html#plan)\n  - Vérifier que les pièces et les câbles ont assez de place quand le bras se plie.\n- [ ] Peser le corps de Nano\n  - Imprimer et peser une partie du corps pour mieux prévoir son équilibre.\n- [ ] Faire entrer la batterie · [Coupe batterie](nano-bom.html#drive)\n  - La première batterie dépasse de 7,5 cm dans le sens prévu.\n- [ ] Vérifier l’alimentation et l’arrêt d’urgence · [Énergie](nano-feetech.html#power)\n  - Tester les protections quand le bras et les roues fonctionnent ensemble.\n- [ ] Alléger le socle\n  - Mesurer combien de poids on peut retirer sans perdre en stabilité.\n- [ ] Finaliser la liste des achats · [BOM](nano-bom.html#bom)\n  - Confirmer les pièces, les prix et les fournisseurs après les essais.\n\n## Priorité 3 · Tester le robot\n\n- [ ] Assembler Nano par étapes\n  - Tester le socle, le corps et le bras séparément pour repérer les problèmes.\n- [ ] Régler les articulations\n  - Vérifier le sens et les limites de chaque mouvement sur le robot.\n- [ ] Tester le trajet complet de chaque geste\n  - Vérifier que le bras sort et se range sans rien heurter.\n- [ ] Comparer le robot à la simulation\n  - Corriger la simulation avec les mesures du vrai robot.\n- [ ] Tester la pince et le chiffon\n  - Vérifier que les objets ne glissent pas et que le chiffon appuie assez.\n- [ ] Rejouer les six gestes sur le robot\n  - Tester à vide, puis avec 250 g et 500 g quand le geste s’y prête.\n"</script>
 <script>
 const lines=JSON.parse(document.getElementById('tasks').textContent).split('\n');
-const groups=document.querySelector('#groups'),filter=document.querySelector('#filter');
+const groups=document.querySelector('#groups');
 // Keep progress saved under the original task names.
 const legacyTitles={
-  "Dessiner Nano": "Définir le corps en S imprimé en 3D, le socle élargi et le départ du bras centré.",
-  "Adapter le bras": "Adapter la géométrie du SO-101 avec deux segments de 380 et 340 mm.",
-  "Choisir les roues": "Intégrer au modèle quatre roues Mecanum de 96 mm sur le principe XLeRobot.",
-  "Préparer les plans": "Documenter les dimensions, les plans et la nomenclature de référence.",
-  "Choisir les moteurs": "Étudier la variante Feetech avec quatre ST-3200 sur J1 à J4 et sept ST-3215 pour le poignet, le roulis, la pince et les roues.",
-  "Donner plus de force au bras": "Comparer les réductions et retenir pour la simulation 3:1 sur J1, 2:1 sur J2 et J3, puis la prise directe.",
-  "Vérifier la place dans l’épaule": "Étudier l’encombrement de l’épaule WHJ30 en CAO. Les fichiers STEP de cette étude ne conviennent pas au ST-3200.",
-  "Voir Nano se replier": "Afficher le pliage, le dépliage, les pièces du socle et le déplacement omnidirectionnel.",
-  "Piloter Nano à la main": "Ajouter la commande manuelle des sept axes, le pivot du socle et la sauvegarde des poses N1 et N2.",
-  "Repérer le risque de chute": "Afficher le centre de gravité, la marge avant basculement et le volume accessible selon la charge.",
-  "Choisir le poids du socle": "Comparer la largeur du socle, le lest et les masses imprimées. Le modèle Feetech utilise 8 kg de lest.",
-  "Simuler les onze moteurs": "Simuler les onze moteurs dans MuJoCo et comparer la consigne à la position obtenue.",
-  "Limiter les mouvements": "Appliquer des butées logicielles provisoires aux commandes, aux poses importées et aux trajectoires.",
-  "Tester le bras avec différentes charges": "Rejouer 17 trajets à deux cadences et trois charges de 0, 250 et 500 g. Contrôler aussi cinq poses fixes.",
-  "Réunir les documents": "Publier dans le dossier hors ligne les plans, les fiches, la BOM, les modèles, les tests et les rapports.",
-  "Passer sous le canapé": "Canapé · Tester les deux sens de bascule et les approches parallèle, opposée et en retrait. La pince atteint 59,2 cm sous l’assise en approche opposée.",
-  "Essuyer la table": "Table · Balayer 19 cm de face et de côté. Conserver la cible latérale N2 en modifiant l’approche et le retour.",
-  "Nettoyer une vitre": "Vitre · Effectuer trois passages verticaux de 51 cm.",
-  "Charger le lave-vaisselle": "Lave-vaisselle · Déposer un verre déjà en pince dans un panier ouvert.",
-  "Déposer une serviette dans un bac": "Linge · Saisir une serviette par un pli et la transférer de 80 cm vers le bac.",
-  "Déplacer deux chaussures": "Chaussures · Déplacer deux chaussures de 80 cm chacune, avec retour à vide.",
-  "Corriger les sept gestes bloqués": "Revoir les sept gestes bloqués puis les accélérations et le freinage, à moteurs et butées inchangés.",
-  "01A · Viser un point": "Entraîner un réseau à viser un point au-dessus de la table. Comparer les mouvements avant et après apprentissage sur 128 cibles inédites dans MuJoCo.",
-  "02 · Traverser une pièce vide": "Entraîner Nano à rejoindre une position et un cap dans une pièce vide de 5 × 5 m. Vérifier 48 trajets sur trois niveaux d’adhérence.",
+  "Dessiner Nano": "Définir le corps en S imprimé en 3D, le socle élargi (65 × 27 cm) et le départ du bras centré",
+  "Adapter le bras": "Adapter la géométrie du SO-101 avec deux segments de 380 et 340 mm",
+  "Choisir les roues": "Intégrer au modèle quatre roues Mecanum de 96 mm sur le principe XLeRobot",
+  "Choisir les moteurs": "Retenir la motorisation 100 % Feetech 12 V : quatre ST-3200 (J1 3:1, J2 et J3 2:1, J4 direct) et sept ST-3215 (J5 à J7 et roues)",
+  "Préparer les plans": "Aligner les plans, la BOM simplifiée (28 lignes) et les fiches techniques sur l’architecture 100 % Feetech",
+  "Voir Nano se replier": "Afficher le pliage, le dépliage, les pièces du socle et le déplacement omnidirectionnel",
+  "Piloter Nano à la main": "Ajouter la commande manuelle des sept axes, le pivot du socle et la sauvegarde des poses N1 et N2",
+  "Repérer le risque de chute": "Afficher le centre de gravité, la marge avant basculement et le volume accessible selon la charge",
+  "Choisir le poids du socle": "Comparer la largeur du socle, le lest (8 kg) et les masses imprimées en PETG HF",
+  "Simuler les onze moteurs": "Simuler les onze moteurs dans MuJoCo et comparer la consigne à la position obtenue",
+  "Limiter les mouvements": "Appliquer des butées logicielles provisoires (courses SO-101) aux commandes, aux poses et aux trajectoires",
+  "Tester le bras avec différentes charges": "Rejouer 17 trajets à deux cadences et trois charges (0, 250 et 500 g) et contrôler cinq poses fixes",
+  "Réunir les documents": "Publier dans le dossier hors ligne les plans, les fiches, la BOM, les modèles, les tests et les rapports",
+  "Passer sous le canapé": "Canapé · Deux sens de bascule et approches parallèle, opposée et en retrait (59,2 cm sous l’assise)",
+  "Essuyer la table": "Table · Balayer 19 cm de face et de côté, conserver la cible latérale N2",
+  "Nettoyer une vitre": "Vitre · Effectuer trois passages verticaux de 51 cm",
+  "Charger le lave-vaisselle": "Lave-vaisselle · Déposer un verre déjà en pince dans un panier ouvert",
+  "Déposer une serviette dans un bac": "Linge · Saisir une serviette par un pli et la transférer de 80 cm vers le bac",
+  "Déplacer deux chaussures": "Chaussures · Déplacer deux chaussures de 80 cm chacune, avec retour à vide",
+  "Corriger les sept gestes bloqués": "Revoir les sept gestes bloqués puis lisser les accélérations et le freinage à moteurs et butées inchangés",
+  "01A · Viser un point": "01A · Entraîner un réseau à viser un point au-dessus de la table sur 128 cibles inédites dans MuJoCo",
+  "01B · Trouver une cible avec la caméra": "01B · Guider le bras avec une caméra RGB-D simulée pour repérer et viser un disque sur la table",
+  "02 · Traverser une pièce vide": "02 · Entraîner Nano à rejoindre une position et un cap dans une pièce de 5 × 5 m sur trois niveaux d’adhérence",
   "Changer la position de départ": "Varier la pose initiale et perturber les mesures avant de passer au contact avec le plateau.",
   "Contourner les meubles": "Ajouter les obstacles intérieurs et tester les détours avec une localisation imparfaite.",
-  "Essayer deux moteurs avant l’achat complet": "Confirmer les références et obtenir un exemplaire de chaque moteur, un adaptateur et un banc d’essai adapté.",
-  "Lire les informations des moteurs": "Lire les identifiants, les registres et les retours des deux servos. Documenter les écarts avec le pilote LeRobot et Rustypot.",
+  "Essayer deux moteurs avant l’achat complet": "Confirmer les références et obtenir un exemplaire de chaque moteur, un adaptateur et un banc d’essai adapté",
+  "Lire les informations des moteurs": "Lire les identifiants, les registres et les retours des deux servos. Documenter les écarts avec le pilote LeRobot et Rustypot",
   "Tester une perte de connexion": "Tester sur banc la commande de position, les limites, la perte de communication et le retour après coupure.",
   "Redémarrer après une coupure": "Valider le référencement de J1 et J2 après coupure et la retenue des axes chargés.",
   "Mesurer la force du bras": "Mesurer couple, vitesse, jeu, courant et température sur une articulation représentative avant de figer les achats.",
-  "Adapter les supports des moteurs": "Refaire la CAO de J3 pour le ST-3200, puis modéliser J1, J2, les paliers, les courroies, les butées et les câbles.",
+  "Adapter les supports des moteurs": "Modéliser en CAO J1 à J4 (ST-3200), les paliers, les courroies, les butées et les câbles",
   "Peser le corps de Nano": "Imprimer un tronçon du S et peser les pièces, moteurs et fixations. Reporter les masses et centres mesurés dans le simulateur.",
-  "Faire entrer la batterie": "Résoudre l’encombrement de la batterie. Le premier modèle mesure 172 mm de haut pour 97 mm utiles dans le socle.",
-  "Vérifier l’alimentation et l’arrêt d’urgence": "Dimensionner et faire vérifier l’alimentation, les protections, l’arrêt d’urgence et la répartition des deux bus.",
+  "Faire entrer la batterie": "Résoudre l’encombrement de la batterie (97 mm utiles dans le socle)",
+  "Vérifier l’alimentation et l’arrêt d’urgence": "Dimensionner et faire vérifier l’alimentation 12 V régulée, les protections, l’arrêt d’urgence et les deux bus",
   "Alléger le socle": "Vérifier la répartition des masses dans le socle et le besoin réel de lest avec la batterie retenue.",
-  "Finaliser la liste des achats": "Figer la nomenclature Feetech, les fournisseurs, le coût et les fichiers de fabrication après les essais.",
+  "Finaliser la liste des achats": "Figer la BOM, les fournisseurs, le coût et les fichiers de fabrication après les essais",
   "Assembler Nano par étapes": "Construire et tester le socle seul, puis le S et le bras séparément. Mesurer l’adhérence, le freinage et les efforts.",
   "Régler les articulations": "Configurer les sept axes Nano dans LeRobot, étalonner les zéros et mesurer la réserve de course avant les butées physiques, en particulier sur J1.",
   "Tester le trajet complet de chaque geste": "Simuler les transitions depuis la position rangée jusqu’à chaque geste, puis le retour. Vérifier les câbles et les collisions entre les poses.",
@@ -112,7 +217,8 @@ const legacyTitles={
   "Rejouer les six gestes sur le robot": "Répéter les six usages à vide, puis à 250 et 500 g quand la tâche s’y prête. Consigner les échecs, les erreurs, les températures et les marges."
 };
 const entries=[],sections=[];
-let current=document.querySelector('#intro'),opened=false;
+const phaseTodo=document.querySelector('#phaseTodo'),phaseDone=document.querySelector('#phaseDone');
+let current=null,mode='all';
 function local(key,value){
   try{
     if(value===undefined)return localStorage.getItem(key);
@@ -128,34 +234,40 @@ function add(parent,tag,text){
   return element;
 }
 function appendRich(parent,text){
-  let start=0;
-  for(const match of text.matchAll(/\[([^\]]+)\]\(([\w.-]+(?:\/[\w.-]+)*(?:#[\w-]+)?)\)/g)){
-    parent.append(text.slice(start,match.index));
-    add(parent,'a',match[1]).href=match[2];
-    start=match.index+match[0].length;
+  const re=/\[([^\]]+)\]\(([^)]+)\)/g;
+  let last=0,m;
+  while((m=re.exec(text))){
+    if(m.index>last)parent.append(text.slice(last,m.index));
+    const a=document.createElement('a');
+    a.textContent=m[1];a.href=m[2];
+    if(m[2].endsWith('.zip'))a.download='';
+    a.onclick=e=>e.stopPropagation();
+    parent.append(a);
+    last=re.lastIndex;
   }
-  parent.append(text.slice(start));
+  if(last<text.length)parent.append(text.slice(last));
 }
 for(const [i,line] of lines.entries()){
   if(!line||line.startsWith('# '))continue;
   if(line.startsWith('## ')){
-    current=add(groups,'details');
-    if(line.startsWith('## 02.1 ')){
-      current.id='roues';
-      current.open=true;
-    }
+    const heading=line.slice(3);
+    const isTodo=heading.startsWith('Priorité ');
+    current=add(isTodo?phaseTodo:phaseDone,'details');
+    if(line.startsWith('## 02.1 '))current.id='roues';
     const summary=add(current,'summary');
-    sections.push({element:current,count:add(summary,'small'),items:[]});
-    summary.append(line.slice(3));
+    add(summary,'span',heading).className='sum-title';
+    sections.push({element:current,count:add(summary,'small'),items:[],isTodo});
+  }else if(!current){
+    if(line.startsWith('Objectif · '))document.querySelector('#goalLine').textContent=line.slice(11);
+    else if(line.startsWith('Prochaine étape · '))document.querySelector('#nextLine').innerHTML='<strong>Prochaine étape · </strong>'+line.slice(18);
   }else if(line.startsWith('- [')){
-    const row=add(current,'div'),label=add(row,'label'),box=add(label,'input');
+    const row=add(current,'div'),label=add(row,'label'),box=add(label,'input'),body=add(label,'span');
     const title=line.slice(6),name=title.split(' · [')[0];
     const key='nano.todo.v1.'+name;
     const saved=local(key)??(legacyTitles[name]&&local('nano.todo.v1.'+legacyTitles[name]));
     box.type='checkbox';
     box.checked=(saved??line[3])==='x';
-    appendRich(add(label,'span'),title);
-    if(!opened&&!box.checked)opened=current.open=true;
+    appendRich(body,title);
     row.className='task';
     const feedback=add(row,'div');
     feedback.className='feedback';
@@ -169,24 +281,36 @@ for(const [i,line] of lines.entries()){
     appendRich(add(entries.at(-1).feedback,'p'),line.slice(4));
   }else appendRich(add(current,'p'),line);
 }
+for(const {element,isTodo} of sections){
+  if(isTodo)element.open=true;
+}
 function refresh(){
-  const todo=filter.getAttribute('aria-pressed')==='true';
-  const remaining=entries.filter(item=>!item.box.checked).length;
-  document.querySelector('#counts').textContent=(entries.length-remaining)+' terminées · '+remaining+' à faire';
+  const doneAll=entries.filter(item=>item.box.checked).length;
+  const pct=entries.length?Math.round(doneAll/entries.length*100):0;
+  document.querySelector('#bar').style.width=pct+'%';
+  document.querySelector('#counts').textContent=doneAll+' / '+entries.length+' faites · '+(entries.length-doneAll)+' à faire';
   for(const {element,count,items} of sections){
     const done=items.filter(item=>item.box.checked).length;
     count.textContent=done+' / '+items.length;
-    element.hidden=todo&&done===items.length;
-    for(const {row,box} of items)row.hidden=todo&&box.checked;
+    count.classList.toggle('done',done===items.length&&items.length>0);
+    let shown=0;
+    for(const {row,box} of items){
+      const hide=(mode==='done'&&!box.checked)||(mode==='open'&&box.checked);
+      row.hidden=hide;
+      if(!hide)shown++;
+    }
+    element.hidden=shown===0;
+    if(mode!=='all'&&shown>0)element.open=true;
+  }
+  for(const phase of [phaseTodo,phaseDone]){
+    phase.hidden=![...phase.querySelectorAll('details')].some(d=>!d.hidden);
   }
 }
-filter.onclick=()=>{
-  const todo=filter.getAttribute('aria-pressed')!=='true';
-  filter.setAttribute('aria-pressed',String(todo));
-  filter.textContent=todo?'Tout afficher':'À faire uniquement';
-  if(todo)for(const {element} of sections)element.open=true;
+document.querySelectorAll('[data-filter]').forEach(btn=>btn.onclick=()=>{
+  mode=btn.dataset.filter;
+  document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
   refresh();
-};
+});
 document.querySelector('#export').onclick=()=>{
   const result=lines.slice();
   for(const {i,box} of entries)result[i]='- ['+(box.checked?'x':' ')+'] '+lines[i].slice(6);
@@ -202,13 +326,14 @@ notes.onclick=()=>{
   notes.textContent=compact?'Afficher les notes':'Masquer les notes';
 };
 function showWheels(){
-  if(filter.getAttribute('aria-pressed')==='true')filter.click();
+  if(mode!=='all')document.querySelector('[data-filter="all"]').click();
   const wheels=document.querySelector('#roues');
+  if(!wheels)return;
   wheels.open=true;
   wheels.scrollIntoView();
 }
-document.querySelector('#wheel-link').onclick=showWheels;
 refresh();
 if(location.hash==='#roues')showWheels();
 </script>
-</body></html>
+</body>
+</html>

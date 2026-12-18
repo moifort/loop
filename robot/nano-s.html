@@ -389,42 +389,53 @@ a{color:inherit;text-underline-offset:2px}
 /* Shared visual language with the dimensioned drawings. */
 :root{color-scheme:only light;--ink:#171717;--soft:#595959;--line:#dedede;--radius:4px;--chart-1:#333;--chart-2:#777;--chart-3:#aaa}
 body{max-width:none;color:var(--ink);background:white;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
-main,.site-nav{max-width:1390px;padding-inline:clamp(16px,4vw,60px);margin:0 auto}
-main{padding-top:24px;padding-bottom:48px}
-.site-bar{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;background:white}
-.site-nav{display:flex;flex-wrap:nowrap;gap:26px;height:55px;align-items:center;font-size:14px}
-.site-nav a,.site-nav span{line-height:22px;text-decoration:none;padding:16px 0 14px;color:inherit;border-bottom:2px solid transparent;white-space:nowrap}
-.site-nav .brand{font-size:21px;font-weight:650;letter-spacing:-.8px}
-.site-nav a:nth-child(2){color:var(--soft);margin-right:auto}
-.site-nav a:nth-child(3),.site-nav span{font-weight:600}
-.site-nav span{border-color:currentColor}
-.site-nav a:hover{text-decoration:underline;text-underline-offset:4px}
+main,.site-nav{max-width:1280px;padding-inline:clamp(16px,4vw,56px);margin:0 auto}
+main{padding-top:18px;padding-bottom:48px}
+.site-bar{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;background:#fff}
+.site-nav{display:flex;flex-wrap:nowrap;gap:22px;height:54px;align-items:center;font-size:14px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.site-nav a,.site-nav span{line-height:22px;text-decoration:none;padding:16px 0 14px;color:var(--soft);border-bottom:2px solid transparent;white-space:nowrap;font-weight:450}
+.site-nav .brand{font-size:20px;font-weight:650;letter-spacing:-.7px;margin-right:auto;color:var(--ink);padding:0;border:0}
+.site-nav .cur,.site-nav [aria-current=page]{color:var(--ink);border-bottom-color:#111;font-weight:600}
+.site-nav a:hover{color:var(--ink);text-decoration:none}
 #sim{--active:#191919}
-#sim button,#sizing button,select{border-radius:4px;font-weight:500;line-height:1.35}
+#sim button,#sizing button,select{border-radius:6px;font-weight:500;line-height:1.35}
 #sim input,#sim #joints input[type=range],#sizing input{accent-color:#222}
 #manualWeight output,#zoneHead output{color:var(--ink)}
 #sim.mapping #zoneHint{background:transparent;color:var(--soft)}
-#sim #mode{display:flex;align-items:center;gap:8px 22px;margin:0 0 18px;border-bottom:1px solid var(--line)}
-#sim #mode button{flex:none;padding:7px 0 12px;color:#555;font-size:14px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent}
-#sim #mode button[aria-pressed=true]{color:#111;border-color:currentColor;font-weight:600}
-#sim #mode button:hover,#sim #taskViews button:hover{text-decoration:underline;text-underline-offset:4px}
-#mode #balanceToggle{margin-left:auto}
-#mode #balanceToggle:before{content:'';display:inline-block;width:8px;height:8px;vertical-align:1px;border-radius:50%;margin-right:7px;border:1px solid #444}
-#balanceToggle[aria-pressed=true]:before{background:#222}
-#scenarioTools{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-bottom:12px}
-#sim #taskViews{margin:0;display:flex;flex-wrap:wrap;gap:5px}
-#sim #taskViews button{padding:7px 11px;font-size:14px;border-color:transparent}
-#sim #taskViews button[aria-pressed=true]{background:#222;color:white}
-#taskHeader nav{flex-wrap:wrap}
-#sim #savedRoutes{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}
-#savedRoutes span{color:var(--soft);font-size:13px;margin-right:6px}
-#sim #savedRoutes button{padding:5px 9px;font-size:13px}
-#sim #savedRoutes button[aria-pressed=true]{color:white;background:#222;border-color:#222}
-#routeNote{font-size:13px;margin:6px 0 10px;color:var(--soft)}
+#sim #mode{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#sim #mode .mode-primary{display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap}
+#sim #mode .mode-primary button{flex:none;padding:6px 0 8px;color:var(--soft);font-size:14px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent}
+#sim #mode .mode-primary button[aria-pressed=true]{color:var(--ink);border-color:#111;font-weight:600}
+#sim #mode .mode-primary button:hover{color:var(--ink)}
+#sim #mode .mode-base{display:inline-flex;align-items:center;gap:2px;background:#f3f4f4;border:1px solid var(--line);border-radius:7px;padding:2px}
+#sim #mode .mode-base span{font-size:12px;color:var(--soft);padding:0 7px 0 6px;font-weight:500}
+#sim #mode .mode-base button{flex:none;border:0;background:transparent;color:var(--soft);font-size:13px;padding:4px 9px;border-radius:5px}
+#sim #mode .mode-base button:hover{color:var(--ink)}
+#sim #mode .mode-base button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px #0001}
+#sim #mode .mode-overlays{margin-left:auto;display:flex;align-items:center;gap:8px}
+#sim #mode .mode-overlays button{flex:none;padding:5px 11px;font-size:13px;border:1px solid #c8c8c8;border-radius:99px;background:#fff;color:var(--ink)}
+#sim #mode .mode-overlays button:hover{border-color:#888;background:#f6f7f7}
+#sim #mode .mode-overlays button:before{content:'';display:inline-block;width:7px;height:7px;vertical-align:1px;border-radius:50%;margin-right:7px;border:1px solid #555}
+#sim #mode .mode-overlays button[aria-pressed=true]{background:#171717;color:#fff;border-color:#171717;font-weight:550}
+#sim #mode .mode-overlays button[aria-pressed=true]:before{background:#fff;border-color:#fff}
+.task-panel{background:#f8f9f9;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:12px}
+#scenarioTools{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+#sim #taskViews{margin:0;display:flex;flex-wrap:wrap;gap:4px}
+#sim #taskViews button{padding:6px 11px;font-size:13.5px;border:1px solid transparent;background:transparent;color:var(--ink)}
+#sim #taskViews button:hover{background:#eceeee}
+#sim #taskViews button[aria-pressed=true]{background:#171717;color:#fff;border-color:#171717}
+#taskHeader nav{flex-wrap:wrap;gap:4px}
+#taskHeader nav button{padding:5px 10px;font-size:13px;background:#fff}
+#taskHeader nav button[aria-pressed=true]{background:#171717;color:#fff;border-color:#171717}
+#sim #savedRoutes{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 0;padding-top:10px;border-top:1px solid #e4e6e6}
+#savedRoutes span{color:var(--soft);font-size:12.5px;font-weight:550;margin-right:4px}
+#sim #savedRoutes button{padding:4px 9px;font-size:12.5px;background:#fff}
+#sim #savedRoutes button[aria-pressed=true]{color:#fff;background:#171717;border-color:#171717}
+#routeNote{font-size:13px;margin:8px 0 0;color:var(--soft)}
 #routeNote.risk{color:#ac3220}
 #routeCode{overflow-wrap:anywhere;font-size:12px}
-@media(max-width:540px){#savedRoutes span{width:100%}#sim #savedRoutes button{font-size:12px;padding:5px 6px}}
-#pickupMode{margin:8px 0 12px}
+@media(max-width:540px){#savedRoutes span{width:100%}#sim #savedRoutes button{font-size:12px;padding:4px 7px}}
+#pickupMode{margin:10px 0 0;padding-top:10px;border-top:1px solid #e4e6e6}
 #taskNote p{margin:6px 0 0}
 #taskNote summary{font-size:13px;color:var(--ink);cursor:pointer}
 #taskNote details{margin-top:8px;max-width:95ch}
@@ -463,28 +474,29 @@ main{padding-top:24px;padding-bottom:48px}
 #unavailable{max-width:60ch;margin-block:30px}
 #unavailable a{color:inherit}
 @media(max-width:1060px){
- #sim #mode{gap:4px 16px}
- #sim #mode button{font-size:13px}
- #sim #taskViews{gap:5px 10px}
- #sim #taskViews button{font-size:13px;padding:7px}
+ #sim #mode{gap:8px 12px}
+ #sim #mode .mode-primary{gap:4px 14px}
+ #sim #taskViews{gap:4px}
+ #sim #taskViews button{font-size:13px;padding:6px 8px}
 }
 @media(max-width:820px){
- #sim #mode{display:grid;grid-template-columns:repeat(4,1fr);gap:2px 6px;padding-bottom:7px;margin-bottom:12px}
- #sim #mode button{padding:7px 0;letter-spacing:-.2px;margin:0}
- #sim #mode #balanceToggle:before{display:none}
- #scenarioTools{gap:10px}
+ #sim #mode{gap:8px 10px;padding-bottom:10px;margin-bottom:12px}
+ #sim #mode .mode-primary{width:100%;justify-content:space-between;gap:4px 10px}
+ #sim #mode .mode-overlays{margin-left:0}
+ #scenarioTools{gap:8px}
  #sim #taskViews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%}
  #taskHeader nav,#pickupMode{gap:6px}
  #taskHeader button,#pickupMode button{font-size:12px;padding:5px 8px}
- .site-nav{gap:18px}
  main{padding-top:12px}
  #readout,#joints{padding-inline:10px}
 }
 @media(max-width:570px){
  .site-nav{font-size:13px;gap:14px}
  .site-nav .brand{font-size:18px}
- #sim #mode button{font-size:12px;line-height:1.1;min-height:33px}
- #sim #taskViews button{font-size:12px;padding:6px 1px}
+ #sim #mode .mode-primary button{font-size:13px;padding:5px 0 7px}
+ #sim #mode .mode-base button,#sim #mode .mode-overlays button{font-size:12px;padding:4px 8px}
+ .task-panel{padding:8px 10px}
+ #sim #taskViews button{font-size:12px;padding:6px 3px}
  #sim #steps button{font-size:11px;overflow-wrap:anywhere}
  #sim #play{min-width:0;padding:7px 10px}
  #sim #rewind{padding:3px 6px}
@@ -496,14 +508,10 @@ main{padding-top:24px;padding-bottom:48px}
  #taskHeader nav{gap:4px}
  #sim #taskNote,#sim #taskNote summary{font-size:13px}
  #sim :is(#results,#trials,#balanceControls){font-size:12px}
- #sim #mode{gap:1px 5px}
  #steps{gap:4px}
  #sim #joints{padding:10px 0}
  #sim #poseHead select{max-width:55vw}
 }
-.site-nav #dynToggle{font:inherit;color:var(--ink);background:none;border:0;border-bottom:2px solid transparent;padding:16px 0 14px;line-height:22px;border-radius:0}
-.site-nav #dynToggle[aria-pressed=true]{border-bottom-color:currentColor;font-weight:600}
-.site-nav:has(#dynToggle[aria-pressed=true]) span{border-color:transparent;font-weight:400;cursor:pointer}
 #dynamics,#dynInfo,#sim.dynamics #readout{display:none}
 #sim.dynamics #stage{display:grid;grid-template-columns:minmax(0,1fr) 334px;align-items:center}
 #sim.dynamics #scene{height:clamp(360px,min(47vw,55vh),550px);min-height:0}
@@ -537,10 +545,9 @@ main{padding-top:24px;padding-bottom:48px}
  #sim.dynamics #poseView{border-block:1px solid var(--line)}
  #sim.dynamics #stage+.armOnly{order:1}
  #sim.dynamics #dynamics{order:2}
- #sim.dynamics #dynInfo,#sim.dynamics #balance,#sim.dynamics #balance~*{order:3}
+ #sim.dynamics #dynInfo,#sim.dynamics #stops,#sim.dynamics #balance,#sim.dynamics #balance~*{order:3}
  #sim.dynamics[hidden]{display:none}
 }
-@media(max-width:520px){.site-nav{gap:10px}.site-nav a:nth-child(2){display:none}.site-nav .brand{margin-right:auto}}
 #sim.powered #inversePanel,#sim:not(.powered) #motorPanel,#tracking[hidden]{display:none}
 #tracking{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #dynamics #solver{gap:4px;margin-top:12px}
@@ -555,7 +562,7 @@ main{padding-top:24px;padding-bottom:48px}
 #dynamics #motorPanel td{padding:4px 0}
 #dynamics #motorPanel table{margin:8px 0}
 #sim.dynamics #poseView{min-width:0}
-#stops{font-size:13px;margin:8px 0 12px;color:var(--soft)}
+#stops{font-size:13px;margin:12px 0;padding-top:10px;border-top:1px solid var(--line);color:var(--soft)}
 #sim.drive:not(.editing) #stops,#sim:not(.blocked) #blockedPanel{display:none}
 #stops .stopRow{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
 #stops label{font-weight:550;color:var(--ink)}
@@ -584,21 +591,19 @@ main{padding-top:24px;padding-bottom:48px}
 @media print{.site-bar{display:none}}
 </style>
 <style>
-@media(max-width:410px){.site-nav{gap:8px;font-size:12px}.site-nav .brand{font-size:16px}}
-@media(max-width:355px){.site-nav a:nth-child(3){display:none}}
 body.lab-view{overflow:hidden;background:transparent}
 .lab-view> :not(#scene),.lab-view #scene> :not(canvas,#tracking){display:none!important}
 .lab-view #scene{position:fixed;inset:0;height:auto}
 </style>
 <body>
 <div class="site-bar">
-<nav class="site-nav" aria-label="Navigation">
-<a class="brand" href="nano-bom.html">Nano S</a>
-<a href="nano-bom.html#overall">Plans</a>
-<a href="nano-bom.html#bom">BOM</a>
-<span aria-current="page" id="referenceMode">Simulation</span>
+<nav class="site-nav" aria-label="Navigation principale">
+<a class="brand" href="index.html">Nano S</a>
+<a href="index.html">Suivi</a>
+<a href="nano-bom.html">Plans &amp; BOM</a>
+<span class="cur" aria-current="page" id="referenceMode">Simulateur</span>
+<a href="nano-feetech.html">Essais</a>
 <a href="nano-ai.html">AI Lab</a>
-<button id="dynToggle" aria-pressed="false">MuJoCo</button>
 </nav>
 </div>
 <main>
@@ -702,16 +707,24 @@ body.lab-view{overflow:hidden;background:transparent}
 
 <section id="sim" class="drive">
 <nav id="mode" aria-label="Vue de Nano">
+<div class="mode-primary">
 <button data-base="tasks" aria-pressed="false">Scénarios</button>
 <button data-base="whole">Pliage</button>
 <button id="manualToggle" aria-pressed="false">Manuel</button>
 <button id="zoneToggle" aria-pressed="false">Portée 3D</button>
-<button data-base="closed" aria-pressed="true">Socle fermé</button>
-<button data-base="open" aria-pressed="false">Socle ouvert</button>
+</div>
+<div class="mode-base" role="group" aria-label="Vues du socle">
+<span>Socle</span>
+<button data-base="closed" aria-pressed="true">Fermé</button>
+<button data-base="open" aria-pressed="false">Ouvert</button>
 <button data-base="top">Dessus</button>
+</div>
+<div class="mode-overlays" role="group" aria-label="Panneaux d’analyse">
 <button id="balanceToggle" aria-pressed="false">Stabilité</button>
+<button id="dynToggle" aria-pressed="false">MuJoCo</button>
+</div>
 </nav>
-<div class="taskOnly">
+<div class="taskOnly task-panel">
 <div id="scenarioTools">
 <nav id="taskViews" aria-label="Tâches domestiques">
 <button data-task="0">Sous le canapé</button><button data-task="1">Table</button><button data-task="2">Nettoyer la vitre</button>
@@ -772,21 +785,6 @@ body.lab-view{overflow:hidden;background:transparent}
 </select>
 <button id="poseReset">Réinitialiser</button>
 </nav>
-</div>
-<div id="stops">
-<div class="stopRow">
-<label>Butées <select id="stopProfile" aria-label="Profil de butées">
-<option value="reference">Courses SO-101</option><option value="study">Étude Nano</option>
-</select></label>
-<span id="stopHint"></span>
-<button id="stopInfo" aria-controls="stopDetails" aria-expanded="false">Limites par axe</button>
-</div>
-<div id="stopDetails" hidden>
-<div id="stopList"></div>
-<p>Les amplitudes de référence de J2 à J6 proviennent du SO-101. Le centrage des plages est provisoire dans le repère de Nano. J1 appartient au S et la pince reste limitée à 60°. Les butées physiques restent à mesurer.</p>
-<p>La lecture contrôle les consignes sur tout le trajet. Le profil de référence bloque aussi les dépassements des moteurs simulés au dixième de degré. « Étude Nano » élargit J2, J4 et J5 et signale les écarts moteur sans masquer les traces. Aucun profil ne contrôle les collisions ou le basculement.</p>
-</div>
-<div id="stopNotice" role="status" aria-live="polite" hidden></div>
 </div>
 <div id="blockedPanel" role="alert">
 <strong>Trajet bloqué</strong>
@@ -948,6 +946,21 @@ body.lab-view{overflow:hidden;background:transparent}
 </div>
 <input type="range" min="0" max="14000" step="1" value="0" id="seek" aria-label="Position dans le cycle">
 <div id="steps"><button data-ms="0">Rangé</button><button data-ms="4600">S ouvert</button><button data-ms="7000">Déployé</button><button data-ms="9400">Bras rangé</button><button data-ms="14000">Rangé</button></div>
+</div>
+<div id="stops">
+<div class="stopRow">
+<label>Butées <select id="stopProfile" aria-label="Profil de butées">
+<option value="reference">Courses SO-101</option><option value="study">Étude Nano</option>
+</select></label>
+<span id="stopHint"></span>
+<button id="stopInfo" aria-controls="stopDetails" aria-expanded="false">Limites par axe</button>
+</div>
+<div id="stopDetails" hidden>
+<div id="stopList"></div>
+<p>Les amplitudes de référence de J2 à J6 proviennent du SO-101. Le centrage des plages est provisoire dans le repère de Nano. J1 appartient au S et la pince reste limitée à 60°. Les butées physiques restent à mesurer.</p>
+<p>La lecture contrôle les consignes sur tout le trajet. Le profil de référence bloque aussi les dépassements des moteurs simulés au dixième de degré. « Étude Nano » élargit J2, J4 et J5 et signale les écarts moteur sans masquer les traces. Aucun profil ne contrôle les collisions ou le basculement.</p>
+</div>
+<div id="stopNotice" role="status" aria-live="polite" hidden></div>
 </div>
 <details id="dynInfo"><summary>MuJoCo · Modèle, limites et fichiers</summary>
 <p><b>Moteurs actifs.</b> MuJoCo intègre les déplacements toutes les 2 ms sous l’effet de onze commandes de couple. Le point noir suit la pince simulée à 145 mm du poignet. La croix orange représente la consigne. Le pic correspond au plus grand écart 3D échantillonné. Cliquer sur le pic pour arrêter la lecture à cet instant.</p>

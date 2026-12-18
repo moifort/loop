@@ -1,13 +1,12 @@
-# Nano S · Faisabilité Feetech
+# Nano S · Motorisation 100 % Feetech
 
-Ouvrir [les plans et la BOM](../nano-bom.html) ou [la variante Feetech](../nano-feetech.html) après extraction du ZIP. Les libellés de moteurs soulignés ouvrent l’étude. Les pièces du dessin ouvrent les lignes de référence. Les deux fiches Feetech sont incluses. Les liens vers les sites des fabricants nécessitent une connexion. La simulation 3D de référence demande WebGL 2.
+Ouvrir [l’accueil / suivi](../index.html), [les plans et la BOM](../nano-bom.html) ou [l’étude Feetech](../nano-feetech.html) après extraction du ZIP. Les libellés de moteurs soulignés ouvrent l’étude. Les pièces du dessin ouvrent leur ligne dans la BOM. Les deux fiches Feetech sont incluses. Les liens vers les sites des fabricants nécessitent une connexion. La simulation 3D demande WebGL 2.
 
 ## Ce que contient le dossier
 
-- [Rapport à 500 g](output/pdf/nano-feetech.pdf), avec 150 g supplémentaires sur chacun des quatre axes, sans modification de la géométrie 3D.
-- [Résultats](resultats.csv) des 17 cas pour chaque couple charge et masse de montage. Le calcul inclut les poses historiques, y compris celle du canapé qui touche l’assise.
-- [Variante de nomenclature](bom.csv) à rapprocher de la BOM de référence. Aucun devis local du navigateur n’est inclus.
-- [Étude d’épaule antérieure](../nano-j3.html) et [fichiers CAO](../j3/nano-j3.zip) pour le WHJ30 uniquement. Ces pièces ne conviennent pas au ST-3200.
+- [Rapport à 500 g](output/pdf/nano-feetech.pdf), avec 150 g de montage par axe sur J1 à J4.
+- [Résultats](resultats.csv) des 17 cas pour chaque couple charge et masse de montage.
+- [Extrait motorisation](bom.csv) synchronisé avec la BOM principale. Aucun devis local du navigateur n’est inclus.
 - Les fiches [ST-3200-C001](fiches/ST-3200-C001.pdf) et [ST-3215-C018](fiches/ST-3215-C018.pdf) sont les originaux de Shenzhen Feetech RC Model. Les liens vers les sources sont dans la section Documents de la page Feetech.
 
 ## Reproduire les calculs

@@ -6,66 +6,62 @@ Prochaine étape · Tester deux moteurs ensemble avant d’acheter les autres.
 
 ## Plans et pièces
 
-- [x] Dessiner Nano
+- [x] Dessiner Nano · [Plans](nano-bom.html#plans)
   - Le bras part du centre d’un socle de 65 × 27 cm.
-- [x] Adapter le bras
+- [x] Adapter le bras · [Plan du bras](nano-bom.html#arm)
   - Les deux parties du bras mesurent ensemble 72 cm, sans la pince.
-- [x] Choisir les roues
+- [x] Choisir les roues · [Coupe roues](nano-bom.html#drive) · [Simulateur](nano-s.html)
   - Nano peut rouler de côté sans tourner.
-- [x] Préparer les plans · [Plans](nano-bom.html)
-  - Les dimensions et la liste des pièces sont réunies au même endroit.
-- [x] Choisir les moteurs · [Étude](nano-feetech.html)
+- [x] Choisir les moteurs · [Étude Feetech](nano-feetech.html)
   - On a retenu deux modèles Feetech pour les onze moteurs de Nano.
-- [x] Donner plus de force au bras
-  - Le bras gagne en force mais perd en vitesse.
-- [x] Vérifier la place dans l’épaule
-  - Le nouveau moteur exige un autre support.
+- [x] Préparer les plans · [BOM](nano-bom.html#bom)
+  - Les dimensions et la liste des pièces sont réunies au même endroit.
 
 ## Simulateur
 
-- [x] Voir Nano se replier · [Simulation](nano-s.html#simulation)
+- [x] Voir Nano se replier · [Simulateur 3D](nano-s.html)
   - La vue 3D montre comment le bras se range.
-- [x] Piloter Nano à la main
+- [x] Piloter Nano à la main · [Manuel](nano-s.html#manuel)
   - On peut enregistrer une position et la rejouer.
-- [x] Repérer le risque de chute
+- [x] Repérer le risque de chute · [Stabilité](nano-s.html#stabilite) · [Portée 3D](nano-s.html#portee)
   - Le simulateur prévient quand Nano risque de basculer.
-- [x] Choisir le poids du socle
+- [x] Choisir le poids du socle · [Monobloc](nano-s.html#monobloc) · [S imprimé](nano-s.html#impression)
   - Sans le poids ajouté au socle, Nano risque de basculer avec 500 g sous le canapé.
-- [x] Simuler les onze moteurs
+- [x] Simuler les onze moteurs · [MuJoCo 3D](nano-s.html#mujoco) · [Moteurs](nano-s.html#moteurs)
   - On peut comparer le geste demandé au mouvement obtenu.
-- [x] Limiter les mouvements
+- [x] Limiter les mouvements · [Manuel](nano-s.html#manuel) · [Méthode](mujoco/README.md)
   - Le simulateur bloque les angles qui vont trop loin.
-- [x] Tester le bras avec différentes charges · [Rapport](mujoco/validation.html)
+- [x] Tester le bras avec différentes charges · [Rapport MuJoCo](mujoco/validation.html)
   - Les 102 essais simulés passent, mais une articulation atteint sa limite.
-- [x] Réunir les documents
+- [x] Réunir les documents · [Dossier ZIP](nano-documentation.zip)
   - Les plans et les résultats sont consultables hors ligne.
 
 ## Gestes simulés
 
-- [x] Passer sous le canapé
+- [x] Passer sous le canapé · [Opposé](nano-s.html#n2-sofa) · [De côté](nano-s.html#n2-side)
   - La pince atteint 59 cm sous le canapé en venant du côté opposé.
-- [x] Essuyer la table
+- [x] Essuyer la table · [De côté](nano-s.html#table) · [De face](nano-s.html#table-face) · [Pose N2](nano-s.html#n2-desk)
   - Le bras balaie 19 cm de face ou de côté.
-- [x] Nettoyer une vitre
+- [x] Nettoyer une vitre · [Vitre](nano-s.html#vitre)
   - Le bras fait trois passages de 51 cm, sans mesurer la pression sur la vitre.
-- [x] Charger le lave-vaisselle
+- [x] Charger le lave-vaisselle · [Scénarios](nano-s.html#scenarios)
   - Nano atteint le panier avec un verre déjà en main.
-- [x] Déposer une serviette dans un bac
+- [x] Déposer une serviette dans un bac · [Linge](nano-s.html#linge)
   - Nano transporte la serviette sur 80 cm une fois qu’elle est en main.
-- [x] Déplacer deux chaussures
+- [x] Déplacer deux chaussures · [Chaussures](nano-s.html#chaussures)
   - Nano les déplace une par une sur 80 cm.
-- [x] Corriger les sept gestes bloqués
+- [x] Corriger les sept gestes bloqués · [Rapport MuJoCo](mujoco/validation.html)
   - Les sept passent après avoir changé les mouvements, avec les mêmes moteurs.
 
 ## Nano AI Lab · Apprentissage en simulation
 
-- [x] 01A · Viser un point · [Essai](nano-ai.html)
+- [x] 01A · Viser un point · [01A · Cibler](nano-ai.html)
   - Le bras atteint les 128 cibles quand il connaît leur position.
-- [x] 01B · Trouver une cible avec la caméra · [Essai](nano-ai-vision.html)
+- [x] 01B · Trouver une cible avec la caméra · [01B · Caméra RGB-D](nano-ai-vision.html)
   - En levant le bras pour dégager la vue, Nano passe de 84 à 125 réussites sur 128.
-- [x] 02 · Traverser une pièce vide · [Essai](nano-ai-drive.html)
+- [x] 02 · Traverser une pièce vide · [02 · Se déplacer](nano-ai-drive.html)
   - Nano réussit les 48 trajets sans obstacle.
-- [x] 02.1 · Simuler les roues · [Essais](nano-ai-rollers.html)
+- [x] 02.1 · Simuler les roues
   - On a ajouté les 40 petits rouleaux des roues à la simulation.
 - [x] Vérifier les résultats
   - On a refait les huit essais avec un calcul plus précis.
@@ -97,9 +93,9 @@ En simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-r
 
 ## Priorité 1 · Tester les moteurs
 
-- [ ] Essayer deux moteurs avant l’achat complet
+- [ ] Essayer deux moteurs avant l’achat complet · [Ordre des essais](nano-feetech.html#bench)
   - Vérifier qu’une seule carte peut commander les deux modèles.
-- [ ] Lire les informations des moteurs
+- [ ] Lire les informations des moteurs · [Logiciel](nano-feetech.html#software)
   - Vérifier que chaque moteur indique sa position, sa vitesse et sa température.
 - [ ] Tester une perte de connexion
   - Vérifier que le bras ne bouge pas tout seul quand la connexion revient.
@@ -110,17 +106,17 @@ En simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-r
 
 ## Priorité 2 · Préparer la fabrication
 
-- [ ] Adapter les supports des moteurs
+- [ ] Adapter les supports des moteurs · [Implantation](nano-feetech.html#plan)
   - Vérifier que les pièces et les câbles ont assez de place quand le bras se plie.
 - [ ] Peser le corps de Nano
   - Imprimer et peser une partie du corps pour mieux prévoir son équilibre.
-- [ ] Faire entrer la batterie
+- [ ] Faire entrer la batterie · [Coupe batterie](nano-bom.html#drive)
   - La première batterie dépasse de 7,5 cm dans le sens prévu.
-- [ ] Vérifier l’alimentation et l’arrêt d’urgence
+- [ ] Vérifier l’alimentation et l’arrêt d’urgence · [Énergie](nano-feetech.html#power)
   - Tester les protections quand le bras et les roues fonctionnent ensemble.
 - [ ] Alléger le socle
   - Mesurer combien de poids on peut retirer sans perdre en stabilité.
-- [ ] Finaliser la liste des achats
+- [ ] Finaliser la liste des achats · [BOM](nano-bom.html#bom)
   - Confirmer les pièces, les prix et les fournisseurs après les essais.
 
 ## Priorité 3 · Tester le robot

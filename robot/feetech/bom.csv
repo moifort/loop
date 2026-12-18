@@ -5,7 +5,7 @@ J03;J3 · épaule centrée;1;ST-3200-C001;2 pour 1;210;À tester;nano-feetech.ht
 J04;J4 · coude;1;ST-3200-C001;1 pour 1;210;À tester;nano-feetech.html#J04
 J05;J5 · flexion du poignet;1;ST-3215-C018;1 pour 1;55;À tester;nano-feetech.html#J05
 J06;J6 · roulis de pince;1;ST-3215-C018;1 pour 1;55;À tester;nano-feetech.html#motion
-J07;J7 · serrage;1;ST-3215-C018;1 pour 1;55;À tester;nano-feetech.html#motion
+J07;J7 · serrage pince;1;ST-3215-C018;1 pour 1;55;À tester;nano-feetech.html#motion
 R02;Servos de traction;4;ST-3215-C018;1 pour 1;55;À tester;nano-feetech.html#speed
 C04;Adaptateur série;2;Waveshare Bus Servo Adapter (A);;;Étude;nano-feetech.html#power
 J01;Transmission;1;24 et 72 dents, courroie;;;Étude;nano-feetech.html#plan

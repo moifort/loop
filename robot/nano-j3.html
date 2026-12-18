@@ -8,15 +8,15 @@
 :root{color-scheme:only light;--text:#171717;--muted:#595959;--line:#dedede;font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:var(--text)}
 *{box-sizing:border-box}
 body,h1,h2,h3,p,figure{margin:0}
-main,nav{max-width:1390px;margin:auto;padding:0 clamp(16px,4vw,60px)}
-header{border-bottom:1px solid var(--line)}
-nav,.tabs,.tools,.title,.cap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
-nav{height:55px;gap:26px;font-size:14px;white-space:nowrap;flex-wrap:nowrap}
+main,.site-nav{max-width:1280px;margin:auto;padding:0 clamp(16px,4vw,56px)}
+header.site-header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.site-nav,.tabs,.tools,.title,.cap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.site-nav{height:54px;gap:22px;font-size:14px;white-space:nowrap;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 a,button{font:inherit;color:inherit;text-underline-offset:3px;text-decoration-color:#999}
-nav a{text-decoration:none}
-nav a:first-child{font-size:21px;font-weight:650;letter-spacing:-.8px}
-nav a:nth-child(2){margin-right:auto;color:var(--muted)}
-nav span{padding:17px 0 15px;border-bottom:2px solid;font-weight:600}
+.site-nav a{text-decoration:none;color:var(--muted);padding:16px 0 14px;border-bottom:2px solid transparent;line-height:22px;font-weight:450}
+.site-nav a:hover{color:var(--text);text-decoration:none}
+.site-nav .brand{font-size:20px;font-weight:650;letter-spacing:-.7px;margin-right:auto;color:var(--text);padding:0;border:0}
+.site-nav .cur,.site-nav [aria-current=page]{color:var(--text);border-bottom-color:#111;font-weight:600}
 button{border:0;background:none;cursor:pointer;padding:0}
 a:hover,button:hover,summary:hover{text-decoration:underline;text-underline-offset:4px}
 h1,h2{font-weight:600;letter-spacing:-.04em;line-height:1.2}
@@ -81,8 +81,8 @@ dialog button{display:block;margin-left:auto}
  .cap{font-size:12px}
 }
 @media(max-width:570px){
- nav{gap:12px;font-size:13px}
- nav a:first-child{font-size:17px}
+ .site-nav{gap:14px;font-size:13px}
+ .site-nav .brand{font-size:18px}
  .tools{font-size:13px}
  .title{margin-top:18px;gap:10px}
  table{font-size:13px}
@@ -92,9 +92,7 @@ dialog button{display:block;margin-left:auto}
  .mark text{font-size:27px}
  .mark circle:last-of-type{r:23px}
  .tabs{gap:17px}
- nav span{padding:16px 0}
 }
-@media(max-width:370px){nav{gap:9px;font-size:12px}}
 @page{size:A3 landscape;margin:14mm}
 @media print{
  header,.tools,.tabs,.cap button,dialog{display:none!important}
@@ -109,7 +107,7 @@ dialog button{display:block;margin-left:auto}
 }
 </style></head>
 <body>
-<header><nav aria-label="Navigation"><a href="nano-bom.html">Nano S</a><a href="nano-bom.html#body">Plans</a><a href="nano-bom.html#bom">BOM</a><span>Épaule J3</span><a href="nano-s.html#simulation">Simulation</a></nav></header>
+<header class="site-header"><nav class="site-nav" aria-label="Navigation principale"><a class="brand" href="index.html">Nano S</a><a href="index.html">Suivi</a><a class="cur" href="nano-bom.html">Plans &amp; BOM</a><a href="nano-s.html#simulation">Simulateur</a><a href="nano-feetech.html">Essais</a><a href="nano-ai.html">AI Lab</a></nav></header>
 <main>
 <div class="title"><h1>Épaule J3</h1><div class="tools"><a download href="j3/nano-j3.zip">Télécharger la CAO · STEP</a><button id="print">Imprimer</button></div></div>
 <p>L’arrière du moteur entre dans la joue porteuse. Une bride coudée ramène le bras au centre du S, sans élargir les 112 mm. <strong>Montage à l’étude.</strong> Le passage des câbles et la tenue mécanique restent à vérifier.</p>
