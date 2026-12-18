@@ -190,7 +190,7 @@ def generate(data):
                                 *r['limited']])
         records[key] = runs
         print(key,case['label'],[runs[f'500/{s}']['peak'] for s in (1,factor)],flush=True)
-    assert len(records)==13
+    assert len(records)==16
     (HERE/'nano-motors.xml').write_text(xml)
     with (HERE/'tracking.csv').open('w',encoding='utf-8-sig',newline='') as f:
         csv.writer(f,delimiter=';',lineterminator='\n').writerows([

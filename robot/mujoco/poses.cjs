@@ -6,7 +6,14 @@ function extract(){
   const model=sizingModel(.5,'standard',360);
   model.j1=model.j2=model.j3=.36;
   model.ballast=8;
-  const cases=buildSizingCases().filter(([, ,poses])=>poses.length>1).map(([label,id,poses])=>{
+  const routes=buildSizingCases().filter(([, ,poses])=>poses.length>1);
+  for(const entry of recordings){
+    const poses=sampleTrajectory(entry.id,entry);
+    const target=jointValues(poses.find(([ms])=>ms===duration(entry.id)/2)[1]);
+    if(target.some((x,i)=>Math.abs(x-parsePose(entry.key).values[i])>1e-8))throw Error(entry.key);
+    routes.push([entry.name,entry.id,poses,entry.route]);
+  }
+  const cases=routes.map(([label,id,poses,key])=>{
     const samples=poses.map(([ms,p])=>{
       const r=statics(p,id,ms/duration(id),.5,model);
       const az=p.azimuth||0, dx=-(p.depth||0),dy=p.y||0;
@@ -16,7 +23,7 @@ function extract(){
     });
     const first=samples[0];
     const variant=id===0?Math.sign(samples.at(-1).angles[0]):first.angles[1];
-    return {label,id,variant,samples};
+    return {label,id,variant:key||variant,samples};
   });
   return {model,cases,axis,c2,mid,shoulder:closed.shoulder,upperLength,foreLength,wx,wy,wheelR};
 }
