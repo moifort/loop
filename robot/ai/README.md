@@ -1,4 +1,8 @@
-# Nano AI Lab · Atteindre une cible
+# Nano AI Lab
+
+[01 · Atteindre une cible](../nano-ai.html) · [02 · Se déplacer](../nano-ai-drive.html)
+
+## 01 · Atteindre une cible
 
 Ouvrir [Nano AI Lab](../nano-ai.html) avec le dossier extrait au complet. La page rejoue les gestes de MuJoCo hors ligne. Faire glisser la scène pour tourner la vue. Choisir **Écart maximal** pour inspecter le cas le moins précis de la série sélectionnée. Basculer entre **Avant** et **Après** conserve la cible et l’instant du geste. L’export CSV contient les deux mesures par cible.
 
@@ -32,3 +36,43 @@ Le JSON contient les bornes en mètres, les moyennes et écarts types de sortie 
 Le modèle de 20,024 kg à vide conserve le socle XLeRobot de 65 × 27 cm, le bras SO-101 adapté, les transmissions et les limites logicielles de référence. La marge mesure la distance de la projection du centre de masse au bord du rectangle d’appui de 500 × 204 mm. Les roues ne glissent pas, le cap reste fixe et le modèle ne peut pas se renverser physiquement.
 
 Seules les quatre capsules du bras et de la pince interagissent avec le plateau. Les pieds, le bol, l’autocollision, les câbles, les jeux, les incertitudes de vision et la charge ne sont pas testés. Les coordonnées sont connues et la distribution du test est la même qu’à l’entraînement. Les résultats caractérisent cet exercice virtuel, sans garantie de précision sur le prototype. La prochaine expérience fera varier le départ et les erreurs de mesure.
+
+## 02 · Se déplacer dans une pièce
+
+Ouvrir [Se déplacer](../nano-ai-drive.html). Choisir **Départ** ou **Cible**, puis cliquer dans le plan ou utiliser les touches fléchées par pas de 5 cm. Régler le cap du point sélectionné. Zéro pointe vers la droite, +90° vers le haut. Les coordonnées sont en mètres depuis le centre de la pièce. Pour que le rectangle du socle puisse pivoter, les deux points sont limités à ±2,14 m sur chaque axe. La trajectoire reste libre et tout contact avec un mur fait échouer l’essai.
+
+**Lire** lance la relecture. Le réglage ×4 accélère uniquement l’affichage. La flèche noire suit le cap du robot, la flèche orange indique celui de la cible. La ligne pointillée relie les deux centres et le trait plein suit le trajet calculé. **Trace CSV** exporte le parcours affiché. **Exporter en CSV** fournit les 96 résultats des 48 tests de référence, avant et après apprentissage.
+
+### Apprentissage et test
+
+Le réseau PyTorch apprend par imitation une commande de déplacement omnidirectionnel. Le professeur applique la cinématique inverse des quatre roues à l’erreur locale, puis limite la vitesse demandée à 4 rad/s. Le réseau utilise deux couches de 32 neurones avec tanh, sans biais pour conserver une commande nulle à l’équilibre. Il observe deux écarts de position et le plus court écart de cap. L’angle en radians est multiplié par 0,352 m. Le vecteur est divisé par la racine de sa norme au carré plus 0,15². Les quatre sorties sont ramenées à une amplitude maximale de 4 rad/s en conservant leurs proportions.
+
+L’entraînement utilise 8 192 exemples, 1 024 autres pour la validation et 100 époques. Les graines 201 à 204 séparent l’entraînement, la validation, les trajets de test et l’initialisation PyTorch. Les 48 couples départ / arrivée sont tirés indépendamment dans le carré central de 4 m de côté, avec au moins 50 cm de déplacement et des caps entre −180° et +180°. Chaque niveau d’adhérence reçoit 16 trajets différents. Le changement de sol dans la page permet de tester un même trajet sur plusieurs sols.
+
+Le réseau observe la pose exacte toutes les 50 ms et redemande quatre vitesses. Un trajet est réussi si, pendant 0,5 s, le centre reste à 5 cm ou moins de la cible, l’erreur de cap à 3° ou moins, la vitesse à 1 cm/s ou moins et la rotation à 2°/s ou moins. Le calcul vérifie ces critères toutes les 2 ms et termine à la fin du cycle de commande correspondant. Le délai maximal est de 65 s. La distance au mur tient compte de l’orientation du socle.
+
+### Modèle mécanique
+
+Le socle de 650 × 270 mm et le bras replié forment un corps rigide centré de 20,024 kg. Le moment d’inertie autour de l’axe vertical est calculé à partir du modèle Nano replié. MuJoCo intègre les deux translations, le cap et quatre rotations de roues indépendantes. Les quatre coordonnées de rotation représentent les inerties équivalentes des arbres. Les masses auxiliaires des rotors sont découplées de la translation. La masse de Nano inclut déjà ses roues. Le couplage se fait par les forces de contact et leur réaction sur chaque arbre.
+
+Les quatre ST-3215 reprennent les plafonds de couple et de vitesse du modèle Feetech. Les valeurs de 0,003 kg·m² d’inertie par roue et de 0,12 N·m par rad/s d’erreur de vitesse sont des hypothèses. Le rayon est de 48 mm et les demi-entraxe et demi-voie de 250 et 102 mm. Pour chaque roue, le glissement est l’écart entre vitesse périphérique et vitesse projetée du châssis, divisé par √2 pour les galets à 45°. La réaction est proportionnelle au glissement et plafonnée par le frottement sous un quart du poids. Le modèle ajoute une résistance linéaire de 2 N par m/s en translation et 0,08 N·m par rad/s en rotation.
+
+| Adhérence supposée | Coefficient de frottement | Force par m/s de glissement |
+|---|---:|---:|
+| Normale | 0,65 | 230 N |
+| Réduite | 0,24 | 65 N |
+| Très faible | 0,09 | 22 N |
+
+La simulation ne modélise ni les galets un par un, ni les chocs contre les murs, ni le basculement ou les variations de charge entre roues. Les paramètres de contact restent à mesurer. La pièce est vide et la pose exacte est fournie au réseau. La perception, la cartographie et l’évitement d’obstacles restent à développer.
+
+### Reproduire l’exercice 02
+
+Depuis le dossier Nano avec uv, puis Node, Chrome et playwright-core pour le dernier contrôle, lancer les commandes suivantes.
+
+```sh
+uv run --no-project --python 3.12 ai/drive.py
+uv run --no-project --python 3.12 ai/check_drive.py
+node ai/test_drive.cjs
+```
+
+La première commande régénère [les poids et les résultats](drive-data.js). La deuxième contrôle l’environnement Gymnasium, les sens de rotation, l’arrêt au mur et les 96 simulations MuJoCo. La troisième vérifie que [le calcul local](drive.js) reproduit les indicateurs MuJoCo à 10⁻⁷ près, puis teste l’interface hors ligne. Aucun logiciel de cet exercice n’envoie de commande matérielle.

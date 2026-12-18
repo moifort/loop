@@ -40,7 +40,9 @@ Les 102 combinaisons passent les contrôles logiciels de couple, de vitesse et d
 ## Nano AI Lab
 
 - [x] Entraîner un réseau à viser un point au-dessus de la table. Comparer les mouvements avant et après apprentissage sur 128 cibles inédites dans MuJoCo.
+- [x] Entraîner Nano à rejoindre une position et un cap dans une pièce vide de 5 × 5 m. Vérifier 48 trajets sur trois niveaux d’adhérence.
 - [ ] Varier la pose initiale et perturber les mesures avant de passer au contact avec le plateau.
+- [ ] Ajouter les obstacles intérieurs et tester les détours avec une localisation imparfaite.
 
 ## Priorité 1 · Banc moteur et compatibilité
 

@@ -6,7 +6,11 @@ Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-
 
 ## Nano AI Lab
 
-[Exercice 1 · Atteindre une cible](nano-ai.html) permet de rejouer les essais MuJoCo avant et après apprentissage. [Protocole, modèle et réentraînement local](ai/README.md).
+[Exercice 1 · Atteindre une cible](nano-ai.html) permet de rejouer les essais MuJoCo avant et après apprentissage.
+
+[Exercice 02 · Se déplacer](nano-ai-drive.html) permet de poser un départ et une cible dans une pièce vide de 5 × 5 m. Le réseau ajuste les quatre vitesses de roue selon la position et le cap. Les 48 trajets de référence sont testés sous MuJoCo. La page recalcule les trajets personnalisés en local avec les mêmes équations planes.
+
+[Protocoles, modèles et réentraînement local](ai/README.md).
 
 ## Explorer le prototype
 
@@ -289,7 +293,7 @@ Le [contrôleur Mecanum de référence](https://github.com/Vector-Wangel/XLeRobo
 
 Le contrôle géométrique de la version `5c7ef96` a porté sur 301 positions du bras et du S, hors surfaces de liaison. Aucun contact n’a été détecté entre les pièces testées. Le plus petit jeu mesuré est de **7,3 mm entre le bras et la fourche**. Ce résultat porte sur les positions échantillonnées et ne valide pas les mécanismes internes du socle.
 
-La simulation montre les roues à 0,10 m/s en translation et le socle à 20°/s en rotation. Le sol défile sous le châssis. Le modèle suppose un sol plan sans patinage et n’anime pas la rotation individuelle des galets.
+La démonstration du socle dans la page Simulation montre les roues à 0,10 m/s en translation et le socle à 20°/s en rotation. Le sol défile sous le châssis. Le modèle suppose un sol plan sans patinage et n’anime pas la rotation individuelle des galets.
 
 ### À vérifier sur le prototype physique
 

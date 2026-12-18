@@ -2560,6 +2560,10 @@ function setupCycle(){
      projection={u:0,v:955*cos(b),k:fit/dpr};
      gl.uniform2f(target,0,projection.v);
      gl.uniform2f(scale,2*fit/w,2*fit/h);
+   }else if(state.wheelAngles){
+     // The room overlay uses the same orthographic projection and mirrors X.
+     gl.uniform2f(target,dx,-dy*sin(b)+(b===90?0:250));
+     gl.uniform2f(scale,2/5500,2/5500);
    }else if(demo){
      // The robot is the moving origin. Compensate in the camera and room transforms.
      let [,,d,h0,sw,sh]=tasks[task].view;
@@ -2626,7 +2630,7 @@ function setupCycle(){
      gl.uniform2f(target,projection.u,projection.v);
      gl.uniform2f(scale,2*k/w,2*k/h);
    }
-   drawTarget(state,a,b,projection,w/dpr,h/dpr);
+   if(!state.wheelAngles)drawTarget(state,a,b,projection,w/dpr,h/dpr);
    if((manual||weighing)&&!base)updateBalance(state,time,{a:a+azimuth,b,w:w/dpr,h:h/dpr,...projection});
    function drawGroup(i,rotation=0,origin=[0,0]){
      const spin=i>=5?state.roll:0,grip=i===6?state.jaw:0;
@@ -2646,7 +2650,8 @@ function setupCycle(){
      const lateral=dy*Math.cos(theta)-dx*Math.sin(theta);
      for(const {sx,sy,first,count} of wheels){
        // Physical rolling distances before the motor mounting sign correction.
-       const spin=-(forward-sx*sy*lateral-sy*(wx+wy)*theta)/wheelR;
+       const spin=state.wheelAngles ? -state.wheelAngles[(sx<0?2:0)+(sy<0?1:0)]
+         : -(forward-sx*sy*lateral-sy*(wx+wy)*theta)/wheelR;
        const c=Math.cos(spin),s=Math.sin(spin),x=sx*wx;
        gl.uniform2f(turn,c,s);
        gl.uniform3f(start,x*(1-c)+wheelR*s,0,wheelR*(1-c)-x*s);
@@ -2668,7 +2673,7 @@ function setupCycle(){
    }
    drawGroup(1);drawGroup(2,state.a,closed.shoulder);drawGroup(3,state.b,state.elbow);
    for(let i=4;i<=6;i++)drawGroup(i,state.tool,state.wrist);
-   if(demo){
+   if(demo&&!state.wheelAngles){
      gl.uniform3f(swivel,1,0,0);
      gl.uniform2f(heading,1,0);
      if(zone)gl.stencilFunc(gl.ALWAYS,0,255);
@@ -3399,6 +3404,7 @@ function setupCycle(){
  function timeScale(){return dynamics?timeline.factor:1}
  function present(ms){
    if(labPose){render(labPose.tilt,labPose);return}
+   if(location.hash==='#ai-drive'&&parent!==window)return;
    time=Math.max(0,Math.min(ms,duration(task)));
    if(dynamics){
      if(powered){loadDynamics();loadMotorRun()}else showDynamics();
@@ -4516,6 +4522,23 @@ function setupCycle(){
  $('#zoneTop').onclick=()=>zoneView('top');
 
  const observer=new ResizeObserver(()=>present(time));observer.observe(canvas);
+ if(location.hash==='#ai-drive'&&parent!==window){
+   document.body.classList.add('lab-view');
+   document.body.append($('#scene'));
+   task=1;taskYaw=0;taskPitch=90;
+   window.addEventListener('message',event=>{
+     if(event.source!==parent||event.data?.type!=='nano-drive')return;
+     const {pose,spin,tilted}=event.data;
+     if(!Array.isArray(pose)||pose.length!==10||!Array.isArray(spin)||spin.length!==4||
+        ![...pose,...spin].every(Number.isFinite))return;
+     taskPitch=tilted?58:90;
+     labPose=poseState(pose);
+     labPose.wheelAngles=spin;
+     present(0);
+   });
+   parent.postMessage('nano-drive-ready','*');
+   return;
+ }
  if(location.hash==='#ai-render'&&parent!==window){
    // Share the original mesh, camera controls and TCP overlay with the offline lab.
    document.body.classList.add('lab-view');

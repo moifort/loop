@@ -68,7 +68,9 @@ assert count == 1
 checklist.write_text(page)
 files = ["TODO.md", "nano-todo.html", "nano-bom.html", "nano-j3.html", "nano-feetech.html", "nano-s.html",
          "nano-ai.html", "ai/README.md", "ai/reach.py", "ai/check.py", "ai/test.cjs",
-         "ai/results.js", "ai/policy.json",
+         "ai/results.js", "ai/policy.json", "ai/lab.css",
+         "nano-ai-drive.html", "ai/drive.py", "ai/check_drive.py", "ai/drive-data.js",
+         "ai/drive.js", "ai/room.js", "ai/test_drive.cjs",
          "mujoco/audit.cjs", "mujoco/clearance.py", "mujoco/validation.html",
          "mujoco/nano-motors.xml", "mujoco/forward.py", "mujoco/check_forward.py", "mujoco/tracking.csv",
          "mujoco/nano.xml", "mujoco/compute.py", "mujoco/poses.cjs", "mujoco/README.md", "mujoco/test.cjs",
