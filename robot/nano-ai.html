@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nano AI Lab · Atteindre une cible</title>
+<style>
+:root{--ink:#191a1c;--soft:#595e64;--line:#dcdedf;--paper:#f6f7f7}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+nav,main{max-width:1220px;margin:auto;padding-inline:clamp(16px,4vw,60px)}
+header{border-bottom:1px solid var(--line)}
+nav,.row,footer{display:flex;align-items:center;gap:12px}
+nav{height:55px;gap:24px}
+nav a{text-decoration:none}
+nav a:first-child{margin-right:auto;font-size:21px;font-weight:650;letter-spacing:-.8px}
+nav strong{line-height:53px;border-bottom:2px solid}
+main{padding-bottom:36px}
+a,button,select{color:inherit;text-underline-offset:3px}
+a:hover{text-decoration:underline}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.2;letter-spacing:-.045em;font-weight:620}
+h2{font-size:18px;letter-spacing:-.025em;font-weight:600}
+p,small,dt,th,footer{color:var(--soft)}
+small,footer,dt,th{font-size:13px;font-weight:400}
+.intro{margin:28px 0 20px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.intro p{margin-top:7px}
+button,select{border:1px solid #cfd2d4;border-radius:6px;background:white;font:inherit;cursor:pointer;padding:7px 12px;min-height:36px}
+button:hover,select:hover{background:var(--paper);border-color:#888}
+button[aria-pressed=true],#play{background:var(--ink);color:white;border-color:var(--ink)}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid;outline-offset:3px}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 325px;border-block:1px solid var(--line)}
+.viewer{min-width:0;display:flex;flex-direction:column;padding:16px 24px 16px 0}
+#scene{position:relative;flex:1;min-height:355px}
+iframe{position:absolute;width:100%;height:100%;border:0;inset:0}
+.legend{justify-content:space-between;font-size:13px;color:var(--soft);flex-wrap:wrap;gap:4px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend b{color:#ad481b;font-size:19px;line-height:1}
+.legend i{border-radius:50%;background:#222;width:8px;height:8px;margin-left:10px}
+#detail,#worst,#csv{border:0;background:none;text-decoration:underline;padding:0;min-height:30px}
+#detail{color:inherit}
+#play{min-width:88px}
+input{flex:1;accent-color:var(--ink);min-width:0;cursor:pointer}
+#time{font-size:13px}
+aside{border-left:1px solid var(--line);padding:24px 0 22px 24px}
+aside .row,dt,.pair{justify-content:space-between}
+.choose{display:flex;gap:8px;margin:12px 0}
+select{flex:1;min-width:0}
+#coords{font-size:13px}
+.pair{display:flex;gap:3px;background:#eff0f1;border-radius:8px;padding:3px;margin:24px 0 18px}
+.pair button{flex:1;padding-inline:4px;font-size:13px;border:0;background:transparent}
+.pair [aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 1px 3px #0002;font-weight:600}
+dl,dd{margin:0}
+dl div{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
+dd{font-weight:550}
+#distance{font-size:31px;letter-spacing:-.045em;line-height:1.1}
+#verdict{margin-top:12px;font-weight:600}
+#reason{font-size:13px;margin-top:3px}
+.summary{display:grid;grid-template-columns:1.25fr 1fr;gap:5%;padding:25px 0}
+.summary .row{justify-content:space-between}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:8px 0}
+th:first-child,td:first-child{text-align:left}
+tbody tr:last-child{font-weight:600}
+.summary p,details{font-size:13px}
+#chart{display:block;width:100%;height:auto;margin:8px 0 2px}
+details,footer{border-top:1px solid var(--line)}
+summary{cursor:pointer;font-size:15px;font-weight:550;padding:16px 0}
+details p{max-width:94ch;margin-bottom:12px}
+code{display:block;width:fit-content;max-width:100%;background:var(--paper);padding:10px 14px;overflow-wrap:anywhere;margin-bottom:16px}
+footer{padding-top:16px;flex-wrap:wrap;gap:8px 22px}
+#fallback{position:absolute;inset:25% 0 auto;text-align:center;padding:20px}
+@media(max-width:840px){
+.lab{grid-template-columns:minmax(0,1fr) 278px}.viewer{padding-right:14px}aside{padding-left:14px}
+.summary{grid-template-columns:1fr;gap:24px}#chart{max-width:520px}
+}
+@media(max-width:690px){
+nav{gap:14px;font-size:13px}nav a:first-child{font-size:18px}
+.lab{display:block}.viewer{padding:8px 0 14px}#scene{min-height:clamp(245px,68vw,355px)}
+aside{border:0;border-top:1px solid var(--line);padding:14px 0 18px}.intro{margin:19px 0 12px}
+.pair{margin:12px 0}.choose{margin:6px 0}dl div{padding:6px 0}#distance{font-size:24px}
+#play{min-width:74px;padding-inline:8px}.summary{padding:18px 0}#time{font-size:12px}
+}
+@media(max-width:420px){nav{gap:10px}nav a:nth-child(2){display:none}.legend{font-size:12px}.row{gap:7px}th,td{font-size:12px}}
+</style>
+</head>
+<body>
+<header><nav aria-label="Navigation"><a href="nano-bom.html">Nano S</a><a href="nano-bom.html#overall">Plans</a><a href="nano-bom.html#bom">BOM</a><a href="nano-s.html#simulation">Simulation</a><strong aria-current="page">AI Lab</strong></nav></header>
+<main>
+<div class="intro row">
+<div><h1>Nano AI Lab</h1><p>01 · Atteindre une cible au-dessus de la table et rester à moins de 5 mm pendant 0,2 s.</p></div>
+<small>Relecture MuJoCo · Pince à vide</small>
+</div>
+<section class="lab" aria-label="Relecture du geste">
+<div class="viewer">
+<div class="row legend"><span><b>⊕</b> Cible <i></i> Centre de la pince</span><button id="detail">Voir la pince</button></div>
+<div id="scene">
+<iframe id="robot" title="Nano S en 3D. Faire glisser pour tourner la vue."></iframe>
+<p id="fallback">Chargement du robot…</p>
+</div>
+<div class="row">
+<button id="play">Lire</button>
+<input id="seek" aria-label="Temps du geste" type="range" min="0" max="2500" step="1" value="0">
+<output id="time"></output>
+</div>
+</div>
+<aside>
+<div class="row"><h2 id="trial">Cible</h2><button id="worst">Écart maximal</button></div>
+<div class="choose">
+<button id="prev" aria-label="Cible précédente">←</button>
+<select id="pick" aria-label="Numéro de la cible"></select>
+<button id="next" aria-label="Cible suivante">→</button>
+</div>
+<p id="coords"></p>
+<div class="pair" role="group" aria-label="État du réseau">
+<button id="before" aria-pressed="false">Avant entraînement</button>
+<button id="after" aria-pressed="true">Après entraînement</button>
+</div>
+<dl>
+<div><dt>Distance à la cible</dt><dd id="distance"></dd></div>
+<div><dt>Écart maximal au maintien</dt><dd id="error"></dd></div>
+<div><dt>Pic de couple / nominal</dt><dd id="peak"></dd></div>
+<div><dt>Marge statique minimale</dt><dd id="margin"></dd></div>
+</dl>
+<div id="verdict" aria-live="polite"></div><p id="reason"></p>
+</aside>
+</section>
+<section class="summary">
+<div>
+<div class="row"><h2 id="testTitle">Test</h2><button id="csv">Exporter en CSV</button></div>
+<table><thead><tr><th>Réseau</th><th>Réussites</th><th>Médiane</th><th>95ᵉ centile</th></tr></thead><tbody id="metrics"></tbody></table>
+<p>Chaque écart correspond à la plus grande distance mesurée pendant les 200 dernières millisecondes. Le robot part toujours de la même pose.</p>
+</div>
+<div>
+<div class="row"><h2>Apprentissage</h2><small id="epochs"></small></div>
+<svg id="chart" viewBox="0 0 440 118" role="img" aria-label="Erreur angulaire sur les cibles de validation, échelle logarithmique"></svg>
+<p id="validation"></p>
+</div>
+</section>
+<details>
+<summary>Ce que Nano a appris et comment le vérifier</summary>
+<p>Le réseau reçoit les coordonnées exactes de la cible. Il apprend par imitation à choisir les angles J2 à J5. Le contrôleur corrige ensuite les efforts des onze moteurs toutes les 2 ms. La vue 3D rejoue les positions calculées par MuJoCo, avec une mesure enregistrée toutes les 50 ms.</p>
+<p>Le point suivi se situe à 145 mm du poignet. Les cibles sont à 8–21,5 cm au-dessus du plateau. Les contacts entre le plateau et quatre formes simplifiées du bras sont surveillés, ainsi que les butées, vitesses, couples et la marge statique. La simulation ne valide ni la saisie, ni la vision, ni la stabilité dynamique du robot réel.</p>
+<p>Pour reproduire l’entraînement sur CPU, extraire le dossier Nano, ouvrir un terminal à sa racine et lancer cette commande avec uv. Elle régénère les poids et les relectures. Recharger ensuite cette page.</p>
+<code>uv run --no-project --python 3.12 ai/reach.py</code>
+</details>
+<footer><a href="ai/README.md" download>Protocole</a><a href="ai/policy.json" download>Poids du réseau · JSON</a><a href="ai/reach.py" download>Entraînement · Python</a><a href="nano-documentation.zip" download>Dossier Nano · ZIP</a><a href="nano-todo.html">Suivi du prototype</a></footer>
+</main>
+<script src="ai/results.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const {runs,history:curve,duration,examples,validation,tolerance}=reachResults;
+const fmt=(x,n=2)=>x.toLocaleString('fr-FR',{minimumFractionDigits:n,maximumFractionDigits:n});
+const mm=x=>fmt(x)+' mm';
+const robot=$('robot'),seek=$('seek');
+const issues={torque:'couple saturé',speed:'vitesse dépassée',limit:'butée dépassée',contact:'contact avec la table',balance:'marge statique insuffisante'};
+let index=0,mode='after',detail=false,ready=false,playing=false,request,start;
+seek.max=duration*1000;
+const current=()=>runs[index][mode];
+function show(ms){
+  seek.value=ms;
+  const {goal}=runs[index], {trace}=current(), t=seek.value/seek.max*(trace.length-1);
+  const i=Math.floor(t),a=trace[i],b=trace[i+1]||a;
+  const frame=a.map((v,j)=>v+(b[j]-v)*(t-i));
+  $('distance').textContent=mm(Math.hypot(...goal.map((v,j)=>v-frame[9+j])));
+  $('time').textContent=fmt(seek.value/1000)+' / '+fmt(duration)+' s';
+  if(ready)robot.contentWindow.postMessage({type:'nano-reach',frame,goal,detail},'*');
+}
+function pause(){
+  cancelAnimationFrame(request);playing=false;
+  $('play').textContent=seek.value===seek.max?'Rejouer':'Lire';
+}
+function tick(now){
+  show(Math.min(now-start,+seek.max));
+  if(seek.value===seek.max)pause();
+  else request=requestAnimationFrame(tick);
+}
+$('play').onclick=()=>{
+  if(playing)return pause();
+  if(seek.value===seek.max)show(0);
+  playing=true;start=performance.now()-seek.value;
+  $('play').textContent='Pause';request=requestAnimationFrame(tick);
+};
+seek.oninput=()=>{pause();show(+seek.value)};
+$('detail').onclick=()=>{
+  detail=!detail;
+  $('detail').textContent=detail?'Voir Nano entier':'Voir la pince';
+  show(+seek.value);
+};
+function select(n,keep=false){
+  index=(n+runs.length)%runs.length;
+  $('pick').value=index;
+  $('coords').textContent=runs[index].goal.map((v,j)=>'XYZ'[j]+' '+fmt(v,0)).join('  ·  ')+' mm';
+  for(const key of ['before','after'])$(key).setAttribute('aria-pressed',String(mode===key));
+  const run=current();
+  $('error').textContent=mm(run.error);
+  $('peak').textContent=fmt(run.peak,1)+' %';
+  $('margin').textContent=mm(run.margin);
+  $('verdict').textContent=run.ok?'Résultat final · Réussi':'Résultat final · Échoué';
+  $('reason').textContent=run.flags.length?run.flags.map(f=>issues[f]).join(' · '):
+    run.ok?'Cible tenue sans contact ni dépassement.':'La pince sort de la tolérance de '+tolerance+' mm.';
+  show(keep?+seek.value:0);pause();
+}
+runs.forEach((r,i)=>$('pick').add(new Option('Essai '+(i+1)+' / '+runs.length,i)));
+$('pick').onchange=()=>select(+$('pick').value);
+$('prev').onclick=()=>select(index-1);
+$('next').onclick=()=>select(index+1);
+$('worst').onclick=()=>select(runs.reduce((worst,r,i)=>r[mode].error>runs[worst][mode].error?i:worst,0));
+for(const key of ['before','after']){
+  $(key).onclick=()=>{mode=key;select(index,true)};
+  const values=runs.map(r=>r[key].error).sort((a,b)=>a-b);
+  function percentile(p){
+    const t=p*(values.length-1),i=Math.floor(t);
+    return values[i]+(values[Math.ceil(t)]-values[i])*(t-i);
+  }
+  const row=$('metrics').insertRow();
+  for(const text of [key==='before'?'Avant':'Après',runs.filter(r=>r[key].ok).length+' / '+runs.length,mm(percentile(.5)),mm(percentile(.95))])row.insertCell().textContent=text;
+}
+$('testTitle').textContent=runs.length+' cibles inédites';
+const epochs=curve.at(-1)[0],y=v=>11+30*(1-Math.log10(v));
+$('epochs').textContent=epochs+' époques';
+$('chart').innerHTML=[10,1,.1].map(v=>'<path stroke="#dcdedf" d="M37 '+y(v)+'H432"/><text x="0" y="'+(y(v)+4)+'" font-size="12">'+fmt(v,v<1?1:0)+'°</text>').join('')+
+  '<polyline fill="none" stroke="#191a1c" stroke-width="2" points="'+curve.map(([e,v])=>[37+395*e/epochs,y(v)].join(',')).join(' ')+'"/>'+
+  [0,epochs/2,epochs].map(e=>'<text text-anchor="middle" x="'+(37+395*e/epochs-(e===epochs?6:0))+'" y="111" font-size="12">'+e+'</text>').join('');
+$('validation').textContent=fmt(examples,0)+' exemples. Sur les '+validation+' cibles de validation, l’erreur angulaire (RMSE) passe de '+fmt(curve[0][1])+'° à '+fmt(curve.at(-1)[1],3)+'° (échelle logarithmique).';
+$('csv').onclick=()=>{
+  const data=[['Essai','X mm','Y mm','Z mm','Réseau','Réussite','Écart maximal au maintien mm','Pic nominal %','Marge statique mm','Alertes']];
+  runs.forEach((r,i)=>['before','after'].forEach(key=>{
+    const v=r[key];
+    data.push([i+1,...r.goal,key==='before'?'Avant':'Après',v.ok?'Oui':'Non',v.error,v.peak,v.margin,v.flags.map(f=>issues[f]).join(' / ')]);
+  }));
+  const csv=data.map(row=>row.map(v=>String(v).replace('.',',')).join(';')).join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
+  a.download='nano-ai-01.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+window.addEventListener('message',e=>{
+  if(e.source!==robot.contentWindow||e.data!=='nano-reach-ready')return;
+  ready=true;$('fallback').hidden=true;show(+seek.value);
+});
+robot.onload=()=>{
+  if(!ready)$('fallback').textContent='Vue 3D indisponible. Vérifie que WebGL 2 est activé et que le fichier nano-s.html est présent.';
+};
+select(0);
+robot.src='nano-s.html#ai-render';
+</script>
+</body>
+</html>

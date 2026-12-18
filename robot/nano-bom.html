@@ -232,13 +232,16 @@ dialog .primary{background:#222;color:white}
 @media screen and (max-width:1390px){.tabs{display:none}#jump{display:block;min-width:0;margin-right:auto;border:0;padding:4px 0;color:var(--muted)}}
 @media screen and (max-width:565px){nav .detailLink{display:none}nav{gap:10px}#jump{max-width:92px}}
 @media screen and (max-width:390px){nav{gap:7px}#jump{max-width:70px}}
+@media screen and (max-width:650px){nav .detailLink{display:none}}
+@media screen and (max-width:480px){nav{gap:7px;font-size:12px}nav #jump{max-width:70px}}
+@media screen and (max-width:385px){nav .feetech{display:none}}
 @media print{.docs,#lines .variant,nav .feetech{display:none}}
 </style></head>
 <body>
 <header><nav aria-label="Navigation">
 <h1><a href="#overall">Nano S</a></h1>
 <select id="jump" aria-label="Aller à la section"><option value="#overall">Ensemble</option><option value="#chassis">Socle</option><option value="#drive">Roues</option><option value="#body">Corps S</option><option value="#arm">Bras</option><option value="#axes">Moteurs</option><option value="#power">Énergie</option><option value="#mass">Masses</option><option value="#tests">Stabilité</option><option value="#sources">Sources</option><option value="#bom">BOM</option></select><div class="tabs"><a href="#overall">Ensemble</a><a href="#chassis">Socle</a><a href="#drive">Roues</a><a href="#body">Corps S</a><a href="#arm">Bras</a><a href="#axes">Moteurs</a><a href="#power">Énergie</a><a href="#mass">Masses</a><a href="#tests">Stabilité</a><a href="#sources">Sources</a></div>
-<a class="detailLink" href="nano-j3.html">Épaule J3</a><a class="feetech" href="nano-feetech.html">Feetech</a><a href="#bom">BOM</a><a href="nano-s.html#simulation">Simulation</a><button id="print">Imprimer</button>
+<a class="detailLink" href="nano-j3.html">Épaule J3</a><a class="feetech" href="nano-feetech.html">Feetech</a><a href="#bom">BOM</a><a href="nano-s.html#simulation">Simulation</a><a href="nano-ai.html">AI Lab</a><button id="print">Imprimer</button>
 </nav></header>
 <main>
 <section id="overall">
@@ -893,7 +896,7 @@ dialog .primary{background:#222;color:white}
 </section>
 
 <section id="sources">
-<div class="docs"><a href="nano-todo.html">Suivi du prototype</a><a href="nano-feetech.html#docs">Documentation Feetech</a><a href="nano-documentation.zip" download>Télécharger le dossier Nano · ZIP</a></div>
+<div class="docs"><a href="nano-todo.html">Suivi du prototype</a><a href="nano-ai.html">Nano AI Lab</a><a href="nano-feetech.html#docs">Documentation Feetech</a><a href="nano-documentation.zip" download>Télécharger le dossier Nano · ZIP</a></div>
 <div class="bar"><h2>Sources</h2><span>Nano S · 9d184b8 · 18 décembre 2026</span></div>
 <ul><li><a target="_blank" rel="noopener" href="https://github.com/TheRobotStudio/SO-ARM100/tree/141aea7bcac2744d92998e30268c413202a56f96/Simulation/SO101">TheRobotStudio · SO-101, géométrie d’origine ↗</a></li><li><a target="_blank" rel="noopener" href="https://github.com/Vector-Wangel/XLeRobot/blob/main/docs/en/source/hardware/getting_started/assemble_mecanum.md">XLeRobot · assemblage des quatre Mecanum ↗</a></li><li><a target="_blank" rel="noopener" href="https://www.gobilda.com/96mm-mecanum-wheel-set-70a-durometer-bearing-supported-rollers/">goBILDA · train de roues 96 mm ↗</a></li><li><a target="_blank" rel="noopener" href="https://develop.realman-robotics.com/en/joints/parameter/WHJ30/">RealMan · WHJ30, plan et caractéristiques ↗</a></li><li><a target="_blank" rel="noopener" href="https://robstride.com/products/robStride02">RobStride · module 02 ↗</a></li><li><a target="_blank" rel="noopener" href="https://openelab.io/fr/products/robstride02-qdd-17n-m-joint-motor-module-dual-encoders">OpenELAB · RobStride 02, intégration CAN ↗</a></li><li><a target="_blank" rel="noopener" href="https://www.feetechrc.com/Data/feetechrc/upload/file/20240428/6384991403763545451893182.pdf#page=3">Feetech · ST-3215-C018, fiche moteur p. 3 ↗</a></li><li><a target="_blank" rel="noopener" href="https://eu.robotshop.com/fr/products/feetech-servo-codage-magnetique-sts3215-12v-30kgcm">RobotShop · Feetech STS3215, 12 V ↗</a></li><li><a target="_blank" rel="noopener" href="https://www.waveshare.com/product/modules/bus-servo-adapter-a.htm">Waveshare · Bus Servo Adapter (A) ↗</a></li><li><a target="_blank" rel="noopener" href="https://www.raspberrypi.com/documentation/computers/sbcs.html">Raspberry Pi · documentation des cartes ↗</a></li><li><a target="_blank" rel="noopener" href="https://www.3djake.fr/bambu-lab/petg-hf-white">3DJake · PETG HF blanc, bobine de 1 kg ↗</a></li><li><a target="_blank" rel="noopener" href="https://steelconstruction.info/upload/Wiki-Files/6/64/Bauforumstahl_EPD_2018.pdf#page=3">Bauforumstahl · masse volumique de l’acier, p. 3 ↗</a></li></ul><p>Vues 3D issues du simulateur de Nano. Base XLeRobot adaptée, bras SO-101 allongé. Les dimensions et les prix restent à confirmer avant achat.</p>
 

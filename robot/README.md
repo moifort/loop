@@ -4,6 +4,10 @@ Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-
 
 [Suivi du prototype](nano-todo.html) · [Liste des tâches en Markdown](TODO.md) · [Rapport de simulation](mujoco/validation.html)
 
+## Nano AI Lab
+
+[Exercice 1 · Atteindre une cible](nano-ai.html) permet de rejouer les essais MuJoCo avant et après apprentissage. [Protocole, modèle et réentraînement local](ai/README.md).
+
 ## Explorer le prototype
 
 Ouvrir [la simulation 3D de Nano](nano-s.html) dans un navigateur compatible WebGL 2. Le fichier fonctionne hors ligne, sans serveur.

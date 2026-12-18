@@ -37,6 +37,11 @@ Prochaine étape · Tester la communication avec un ST-3200 et un ST-3215 sur le
 
 Les 102 combinaisons passent les contrôles logiciels de couple, de vitesse et de butée au dixième de degré. Sur les traces brutes, J1 atteint −180,046°. Le modèle sans lest peut basculer avec 500 g au canapé. Les essais physiques restent à faire.
 
+## Nano AI Lab
+
+- [x] Entraîner un réseau à viser un point au-dessus de la table. Comparer les mouvements avant et après apprentissage sur 128 cibles inédites dans MuJoCo.
+- [ ] Varier la pose initiale et perturber les mesures avant de passer au contact avec le plateau.
+
 ## Priorité 1 · Banc moteur et compatibilité
 
 - [ ] Confirmer les références et obtenir un exemplaire de chaque moteur, un adaptateur et un banc d’essai adapté.

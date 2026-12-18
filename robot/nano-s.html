@@ -581,6 +581,13 @@ main{padding-top:24px;padding-bottom:48px}
 @media(max-width:600px){#stopHint{order:3;flex-basis:100%}#stops .stopRow{gap:4px 8px}#sim #stopInfo,#sim #stops select,#stops{font-size:12px}}
 @media print{.site-bar{display:none}}
 </style>
+<style>
+@media(max-width:410px){.site-nav{gap:8px;font-size:12px}.site-nav .brand{font-size:16px}}
+@media(max-width:355px){.site-nav a:nth-child(3){display:none}}
+body.lab-view{overflow:hidden;background:transparent}
+.lab-view> :not(#scene),.lab-view #scene> :not(canvas,#tracking){display:none!important}
+.lab-view #scene{position:fixed;inset:0;height:auto}
+</style>
 <body>
 <div class="site-bar">
 <nav class="site-nav" aria-label="Navigation">
@@ -588,6 +595,7 @@ main{padding-top:24px;padding-bottom:48px}
 <a href="nano-bom.html#overall">Plans</a>
 <a href="nano-bom.html#bom">BOM</a>
 <span aria-current="page" id="referenceMode">Simulation</span>
+<a href="nano-ai.html">AI Lab</a>
 <button id="dynToggle" aria-pressed="false">MuJoCo</button>
 </nav>
 </div>
@@ -2195,6 +2203,7 @@ function setupCycle(){
 
  ];
  const duration=id=>tasks[id]?.duration||period;
+ let labPose=null;
  let task=-1,props=null,taskYaw=0,taskPitch=0,closeUp=false;
  // A saved N2 code fixes the target, not its approach or return.
  function savedPath(route,t){
@@ -2579,6 +2588,10 @@ function setupCycle(){
      if(closeUp&&tasks[task].job){
        d=-1010;h0=215;sw=1390;sh=1150;roomY=0;
      }
+     if(labPose){
+       d=closeUp?600:330;h0=closeUp?930:625;
+       sw=closeUp?840:1650;sh=closeUp?670:1570;
+     }
      const cx=state.depth-d,cy=-state.y+(task===0?floor.lane*(closeUp?1:replay?.id===0&&taskPitch===90 ? .8 : .5):roomY);
      let u=-cx*cos(a)+cy*sin(a);
      const v=h0*cos(b)+(cx*sin(a)+cy*cos(a))*sin(b);
@@ -2691,7 +2704,7 @@ function setupCycle(){
          manual||time/duration(task)>.67?-60-state.y:0;
        gl.uniform3f(start,-667.81+state.depth+sx,cy+sy,state.cupZ+sz);
        gl.drawArrays(gl.TRIANGLES,...props.item);
-     }else if(!replay){
+     }else if(!replay&&!labPose){
        const [first,count]=props.marks;
        const offset=manual?0:swept(state)*count/props.spots.length;
        gl.drawArrays(gl.TRIANGLES,first+offset,count-offset);
@@ -3385,6 +3398,7 @@ function setupCycle(){
  };
  function timeScale(){return dynamics?timeline.factor:1}
  function present(ms){
+   if(labPose){render(labPose.tilt,labPose);return}
    time=Math.max(0,Math.min(ms,duration(task)));
    if(dynamics){
      if(powered){loadDynamics();loadMotorRun()}else showDynamics();
@@ -4502,6 +4516,27 @@ function setupCycle(){
  $('#zoneTop').onclick=()=>zoneView('top');
 
  const observer=new ResizeObserver(()=>present(time));observer.observe(canvas);
+ if(location.hash==='#ai-render'&&parent!==window){
+   // Share the original mesh, camera controls and TCP overlay with the offline lab.
+   document.body.classList.add('lab-view');
+   document.body.append($('#scene'));
+   task=1;desk=deskFront;props=makeProps(1);
+   taskYaw=-30;taskPitch=19;
+   window.addEventListener('message',event=>{
+     if(event.source!==parent||event.data?.type!=='nano-reach')return;
+     const {frame,goal,detail}=event.data;
+     if(!Array.isArray(frame)||frame.length!==12||!Array.isArray(goal)||goal.length!==3||
+        ![...frame,...goal].every(Number.isFinite))return;
+     const [x,y]=frame;
+     labPose=poseState([...frame.slice(2,9),-x,y,0]);
+     const local=([u,v,z])=>[u-x,v-y,z];
+     labPose.tracking={goal:local(goal),grip:local(frame.slice(9))};
+     closeUp=!!detail;
+     present(0);
+   });
+   parent.postMessage('nano-reach-ready','*');
+   return;
+ }
  time=7000;
  if(boardProfile){
    printProfile.value='standard';elbowMass.value='405';

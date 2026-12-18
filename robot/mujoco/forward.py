@@ -101,6 +101,23 @@ def reference_points(empty, samples, held, positions, geometry):
     return np.array(tcp),offsets[0]
 
 
+def drive_control(d, drive_inv, target, velocity, command, motor_speed, disabled=False):
+    """Apply the shared Feetech limits after mj_step1. Return a saturation mask."""
+    wanted = KP*(target-d.qpos) + KD*(velocity-d.qvel) + d.qfrc_bias
+    command[:4] = drive_inv@wanted[:2]
+    command[4:] = wanted[2:]
+    motor_speed[:4] = d.actuator_velocity[:4]
+    motor_speed[4:] = d.qvel[2:]*GEARS
+    # The straight-line limit applies in the motoring direction. Braking
+    # stays nominal-limited. Never clamp the resulting position or speed.
+    v = motor_speed/MAX_SPEED
+    pos = np.minimum(LIMIT, np.maximum(0., STALL*(1-v)))
+    neg = np.minimum(LIMIT, np.maximum(0., STALL*(1+v)))
+    d.ctrl[:] = 0 if disabled else np.clip(command,-neg,pos)
+    saturated = np.abs(command-d.ctrl)>1e-8
+    return saturated
+
+
 def simulate(models, drive_inv, held, positions, tcp, scale, disabled=False):
     # The only assignment to simulated positions is the initial placement.
     d = mj.MjData(models[0])
@@ -123,18 +140,7 @@ def simulate(models, drive_inv, held, positions, tcp, scale, disabled=False):
         # The two compiled models share state layout. Switching load never resets q or v.
         m = models[int(held[j])]
         mj.mj_step1(m,d)
-        wanted = KP*(target[k]-d.qpos) + KD*(velocity[k]-d.qvel) + d.qfrc_bias
-        command[:4] = drive_inv@wanted[:2]
-        command[4:] = wanted[2:]
-        motor_speed[:4] = d.actuator_velocity[:4]
-        motor_speed[4:] = d.qvel[2:]*GEARS
-        # The straight-line limit applies in the motoring direction. Braking
-        # stays nominal-limited. Never clamp the resulting position or speed.
-        v = motor_speed/MAX_SPEED
-        pos = np.minimum(LIMIT, np.maximum(0., STALL*(1-v)))
-        neg = np.minimum(LIMIT, np.maximum(0., STALL*(1+v)))
-        d.ctrl[:] = 0 if disabled else np.clip(command,-neg,pos)
-        saturated = np.abs(command-d.ctrl)>1e-8
+        saturated = drive_control(d, drive_inv, target[k], velocity[k], command, motor_speed, disabled)
         if k+1<count:
             bound += saturated
         max_util = np.maximum(max_util,np.abs(d.ctrl)/LIMIT)
