@@ -186,7 +186,7 @@ def main():
     xml = build(data,names)
     model = mj.MjModel.from_xml_string(xml)
     rows = {f"{s['id']}/{s['variant']}":evaluate(model,s,data,matrix) for s in data["cases"]}
-    assert len(rows)==16
+    assert len(rows)==17
     all_angles = np.array([s["angles"][1:] for scene in data["cases"] for s in scene["samples"]])
     output = dict(capacity=CAP.tolist(), spans=spans, sweep=np.ptp(all_angles,axis=0).round(2).tolist(), rows=rows)
     (HERE/"nano.xml").write_text(xml)

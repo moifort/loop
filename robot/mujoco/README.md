@@ -17,14 +17,17 @@ Chaque trajet est indépendant. La durée adaptée est multipliée par 2 pour le
 Les codes N2 enregistrent la consigne à atteindre. Le trajet pour y arriver et le retour sont reconstitués. Le bouton **Simuler** relance le mouvement depuis le départ. **Pose N2** rejoint le milieu du cycle, en pause sur la cible entre 42 % et 58 % du trajet. **Manuel** reprend la consigne de l’instant affiché. Les quatre poses fixes de l’étude de dimensionnement restent inchangées.
 
 - [Table de côté](../nano-s.html#n2-desk) · `N2/desk/0/47.8/39.4/-24.6/75.2/0/0/108/-26/-88`. Socle fixe à −88°, J2 à +47,8°. Le poignet avance de 130 mm et descend de 100 mm, à orientation constante. À la cible, le doigt passe à 0,36 mm au-dessus du plateau. Cette marge laisse très peu de place aux erreurs de montage.
+- [Canapé de côté](../nano-s.html#n2-side) · `N2/sofa/-180/90/-25/30.3/-21.1/-180/0/51/138/90`. Le grand côté du socle reste parallèle à l’assise. J1 est déjà abaissé à −180° et J2 oriente la dernière section à +90°. Les roues Mecanum déplacent le socle latéralement de 600 mm, de −549 à +51 mm sur la commande d’avance du repère de la pièce. La pince part à l’extérieur du canapé et pénètre de 55,7 cm sous l’assise. **Vue du dessus** rend l’assise transparente. **Détail** montre le passage de profil. La transition depuis la posture verticale reste à vérifier.
 - [Canapé opposé](../nano-s.html#n2-sofa) · `N2/sofa/-180/-179.2/-25/30.3/-21.1/-180/0/-175/425/-180`. Socle et J1 à −180°, J2 à −179,2°. Le bras est déjà abaissé quand le socle avance de 360 mm. La pince atteint 59,2 cm sous l’assise, mais le bras heurte le bord inférieur avant la fin de l’approche.
 - [Canapé avec recul](../nano-s.html#n2-back) · Même mouvement décalé de 35 mm. La profondeur du socle à la cible passe de −175 à −210 mm. La pince atteint 55,7 cm, à 9,4 mm du sol. Le bras passe à 10,5 mm de l’assise à la cible.
+
+Pour la pose de côté, à 500 g et à cadence adaptée, les 101 échantillons de la simulation motorisée donnent au minimum 10,4 mm entre le bras et l’assise et 9,4 mm entre la pince et le sol. La marge statique minimale sur les 701 positions simulées est de 31,5 mm avec le modèle moteur, le S imprimé standard et 8 kg de lest. Elle mesure la distance entre la projection du centre de gravité et le bord des appuis. Elle exclut les accélérations, les efforts de contact et le glissement des roues.
 
 Le contrôle géométrique porte sur les maillages affichés. À 500 g et à cadence adaptée, sur 101 instants par cycle, le jeu minimal observé est de 0,32 mm à la table et de 10,4 mm sous l’assise avec recul. La pose opposée d’origine présente une intersection dès l’échantillon à 39 % du cycle. MuJoCo ne modélise pas la réaction du mobilier. Le mouvement continue même en cas d’intersection. Ces distances échantillonnées ne garantissent pas le passage réel.
 
 ## Moteurs actifs · Dynamique directe
 
-Ouvrir [le cas des chaussures](../nano-s.html#moteurs). La croix orange montre la cible et le point noir la position obtenue. Changer de cadence au même instant du scénario pour observer la différence. Le bouton du pic rejoint le maximum de la configuration affichée. Les 16 trajectoires, les 3 masses et les 2 cadences donnent 96 sélections pour 84 calculs distincts. La table et la vitre conservent leur vitesse initiale.
+Ouvrir [le cas des chaussures](../nano-s.html#moteurs). La croix orange montre la cible et le point noir la position obtenue. Changer de cadence au même instant du scénario pour observer la différence. Le bouton du pic rejoint le maximum de la configuration affichée. Les 17 trajectoires, les 3 masses et les 2 cadences donnent 102 sélections pour 90 calculs distincts. La table et la vitre conservent leur vitesse initiale.
 
 ### Résultats à 500 g
 
@@ -38,6 +41,7 @@ Les valeurs sont les distances 3D maximales entre la cible et le point situé 14
 | Chaussures, de côté | 28 s | 95,07 mm | 70 s | 0,53 mm |
 | Vitre | 14 s | 1,62 mm | 14 s | 1,62 mm |
 | Table de côté N2 | 14 s | 0,07 mm | 14 s | 0,07 mm |
+| Canapé de côté N2 | 14 s | 1,42 mm | 28 s | 0,37 mm |
 | Canapé opposé N2, avec ou sans recul | 14 s | 0,48 mm | 28 s | 0,12 mm |
 
 [Résultats complets en CSV](tracking.csv). La colonne de limitation donne, pour chaque actionneur, le temps cumulé durant lequel le régulateur demandait plus que le couple disponible. Les quatre roues sont calculées séparément. La vue 3D affiche le maximum des quatre par colonne.

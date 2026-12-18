@@ -1,4 +1,4 @@
-// Exercise all sixteen routes in the actual offline viewer, without a robot.
+// Exercise all seventeen routes in the actual offline viewer, without a robot.
 const {chromium}=require('playwright-core');
 const path=require('node:path');
 const assert=require('node:assert/strict');
@@ -74,12 +74,12 @@ const {pathToFileURL}=require('node:url');
         else if(id>=4){for(const mode of ['#tight','#sidePick','#long']){press(mode);test()}}
         else test();
       }
-      for(const key of ['n2-desk','n2-sofa','n2-back']){
+      for(const key of ['n2-desk','n2-sofa','n2-back','n2-side']){
         press('[data-replay="'+key+'"]');test();
       }
       return routes;
     });
-    assert.equal(report.length,32);
+    assert.equal(report.length,34);
     console.log('Over threshold, original / adapted',...['1','auto'].map(pace=>report.filter(([p,s])=>pace===p && s.includes('dépassé')).length));
     assert(report.filter(([p])=>p==='auto').every(([,s])=>s.includes('Sous')));
     await click('#manualToggle');
@@ -118,6 +118,7 @@ const {pathToFileURL}=require('node:url');
     await page.goto(url+'#simulation');await page.reload();
     assert(!await page.locator('#dynamics').isVisible());
     for(const [key,code] of [
+      ['n2-side','N2/sofa/-180/90/-25/30.3/-21.1/-180/0/51/138/90'],
       ['n2-sofa','N2/sofa/-180/-179.2/-25/30.3/-21.1/-180/0/-175/425/-180'],
       ['n2-desk','N2/desk/0/47.8/39.4/-24.6/75.2/0/0/108/-26/-88'],
       ['n2-back','N2/sofa/-180/-179.2/-25/30.3/-21.1/-180/0/-210/425/-180']
@@ -128,6 +129,14 @@ const {pathToFileURL}=require('node:url');
       assert.equal(await page.locator('#routeNote.risk').count(),Number(key==='n2-sofa'));
       assert(await page.locator('#motorPanel').isVisible());
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      if(key==='n2-side'){
+        assert.equal(await text('#motorPeak'),'Pic de 0,37 mm');
+        await click('#overhead');
+        assert.equal(await page.getAttribute('#overhead','aria-pressed'),'true');
+        await click('#taskZoom');
+        assert.equal(await page.getAttribute('#overhead','aria-pressed'),'false');
+        await click('#taskFull');
+      }
       await click('#manualToggle');
       assert.equal(await page.inputValue('#poseCode'),code);
       await click('#trialReplay');
@@ -135,6 +144,12 @@ const {pathToFileURL}=require('node:url');
       await click('#play');
       await page.waitForFunction(()=>+document.getElementById('seek').value<3500);
       await click('#play');
+      if(key==='n2-side'){
+        await click('#rewind');
+        await click('#manualToggle');
+        assert.equal(await page.inputValue('#poseCode'),'N2/sofa/-180/90/-24/31.3/-23.1/-180/0/-549/138/90');
+        await click('[data-base="tasks"]');
+      }
       await click('[data-task="0"]');
       assert(await page.locator('#routeNote').isHidden());
       assert(await page.locator('#otherSide').isVisible());
@@ -156,6 +171,6 @@ const {pathToFileURL}=require('node:url');
     await click('[data-task="1"]');
     assert(await page.locator('#routeNote').isHidden());
     assert.deepEqual(errors,[]);
-    console.log('16 trajectories, 3 payloads, 2 timings, transitions and release OK');
+    console.log('17 trajectories, 3 payloads, 2 timings, transitions and release OK');
   } finally {await browser.close()}
 })();
