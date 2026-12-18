@@ -28,7 +28,7 @@ console.log('96 browser rollouts match the MuJoCo report');
     page.on('requestfailed',req=>errors.push(req.url()));
     page.setDefaultTimeout(10000);
     await page.goto(pathToFileURL(path.resolve(__dirname,'../nano-ai.html')).href);
-    await page.locator('.exercises a').last().click();
+    await page.locator('.exercises a[href="nano-ai-drive.html"]').click();
     await page.waitForSelector('#backup',{state:'hidden'});
     const frame=page.frameLocator('#robot');
     await frame.locator('#model').waitFor();

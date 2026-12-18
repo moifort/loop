@@ -1800,6 +1800,11 @@ function setupCycle(){
    return vec3(p.x,offset+vec2(q.x*roll.x-q.y*roll.y,q.x*roll.y+q.y*roll.x));
  }
  uniform float height,cloudSize;
+ uniform vec4 bodyQ,rollerQ;
+ uniform vec3 bodyOffset,rollerOrigin;
+ vec3 rotateQ(vec3 v,vec4 q){
+   return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);
+ }
  out vec3 world,n,base,local;
  vec3 spin(vec3 p){
    return vec3(turn.x*p.x-turn.y*p.z,p.y,turn.y*p.x+turn.x*p.z);
@@ -1810,17 +1815,20 @@ function setupCycle(){
  void main(){
    gl_PointSize=cloudSize;
    vec3 center=vec3(0.,0.,height);
-   world=fold(upperPose(spin(toolPose(point,1.))+start,1.)-center)+center;
-   local=point;n=fold(upperPose(spin(toolPose(normal,0.)),0.));base=color;
+   vec3 p=rotateQ(point-rollerOrigin,rollerQ)+rollerOrigin;
+   world=fold(upperPose(spin(toolPose(p,1.))+start,1.)-center)+center;
+   local=point;n=fold(upperPose(spin(toolPose(rotateQ(normal,rollerQ),0.)),0.));base=color;
    // Rotate the complete assembly about the wheel rectangle center. Keep
    // world in chassis coordinates for the wheel wells and ground shadows.
    mat2 pivot=mat2(heading.x,heading.y,-heading.y,heading.x);
-   vec2 room=pivot*world.xy;
+   vec3 moved=rotateQ(world,bodyQ)+bodyOffset;
+   n=rotateQ(n,bodyQ);
+   vec2 room=pivot*moved.xy;
    n.xy=pivot*n.xy;
    float d=-room.x*eye.y-room.y*eye.x;
    float u=-room.x*eye.x+room.y*eye.y;
-   float v=world.z*eye.z-d*eye.w;
-   gl_Position=vec4((vec2(u,v)-target)*scale,-(d*eye.z+world.z*eye.w)/6000.,1.);
+   float v=moved.z*eye.z-d*eye.w;
+   gl_Position=vec4((vec2(u,v)-target)*scale,-(d*eye.z+moved.z*eye.w)/6000.,1.);
  }`);
  const fs=shader(gl.FRAGMENT_SHADER,`#version 300 es
  precision highp float;
@@ -1971,6 +1979,10 @@ function setupCycle(){
  const axle=(p,lo,hi,r,b,color)=>cylinder(vector(p,lo),vector(p,hi),r,b,color);
  // Wheel-local geometry. Opposite diagonals share the same roller handedness.
  const bronze=[.73,.46,.25],steel=[.61,.64,.59],teal=[.15,.39,.35];
+ const rigView=location.hash==='#ai-rollers'&&parent!==window;
+ const bodyQ=uniform('bodyQ'),bodyOffset=uniform('bodyOffset');
+ const rollerQ=uniform('rollerQ'),rollerOrigin=uniform('rollerOrigin');
+ const bearings=[];
  function mecanum(hand){
    const disc=(y,r,b,c)=>axle([0,0],-y,y,r,b,c);
    disc(3,32,1,graphite);
@@ -1981,6 +1993,7 @@ function setupCycle(){
      const a=i*45,x=16*cos(a),z=16*sin(a);
      cylinder([x,-6.6,z],[x,6.6,z],2,.35,rubber,10);
    }
+   if(rigView)return;
    for(let i=0;i<10;i++){
      const a=i*36,radial=[sin(a),0,cos(a)],tangent=[cos(a),0,-sin(a)];
      const dir=unit([tangent[0],hand,tangent[2]]),side=cross(dir,radial);
@@ -2203,7 +2216,94 @@ function setupCycle(){
 
  ];
  const duration=id=>tasks[id]?.duration||period;
- let labPose=null;
+ let labPose=null,course=null;
+ // Render the measured roller profile once, then rotate the 40 independent
+ // mesh ranges with the hub and bearing coordinates from MuJoCo.
+ function buildCourse(profile){
+   const spans={};
+   function batch(build){
+     const first=vertices.length/9;build();return [first,vertices.length/9-first];
+   }
+   for(const {sx,sy} of wheels){
+     for(let i=0;i<10;i++){
+       const a=i*36,out=[sin(a),0,-cos(a)];
+       const axis=unit([cos(a),-sx*sy,sin(a)]),side=cross(axis,out);
+       const center=shift([sx*wx,sy*wy,wheelR],out,39.944);
+       const pins=batch(()=>{
+         for(const sign of [-1,1]){
+           const tip=shift(center,axis,sign*22);
+           cylinder(shift(tip,out,-12),tip,2.4,.6,bronze,12);
+           cylinder(shift(center,axis,sign*19),tip,2,.4,steel,10);
+         }
+       });
+       const barrel=batch(()=>{
+         let last;
+         for(const [h,r] of profile){
+           const row=Array.from({length:32},(_,k)=>{
+             const n=shift(out.map(x=>x*cos(k*11.25)),side,sin(k*11.25));
+             return [shift(shift(center,axis,h*1000),n,r*1000),unit(shift(n,axis,h*10))];
+           });
+           if(last){
+             strip(last,row,rubber);
+             // A narrow longitudinal paint mark reveals free spin.
+             for(const v of [last[0],last[1],row[0],row[0],last[1],row[1]])
+               vertex(shift(v[0],v[1],.035),v[1],ivory);
+           }
+           last=row;
+         }
+       });
+       bearings.push({center,axis,pins,barrel});
+     }
+   }
+   spans.grid=batch(()=>{
+     for(let i=-12;i<=12;i++){
+       block(i*100,0,-.8,1,2400,.8,[.84,.85,.85],.2);
+       block(0,i*100,-.8,2400,1,.8,[.84,.85,.85],.2);
+     }
+   });
+   for(const h of [4,5,12]){
+     spans[h]=batch(()=>block(0,0,0,h===4?480:80,2300,h,h===4?[.42,.58,.56]:[.78,.57,.34],.3));
+   }
+   spans.buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,spans.buffer);
+   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);vertices.length=0;
+   return spans;
+ }
+ function renderCourse(state,w,h,a,b){
+   const f=state.rig,[x,y,z,qw,qx,qy,qz]=f;
+   const near=state.inspect>=0;
+   let cx=x,cy=y,cz=355;
+   if(near){
+     const {sx,sy}=wheels[state.inspect];
+     const p=[sx*wx,sy*wy,wheelR],q=[qx,qy,qz],t=cross(q,p);
+     const pt=shift(shift(p,t,2*qw),cross(q,t),2);
+     cx+=pt[0];cy+=pt[1];cz=z+pt[2];
+   }
+   const fit=near?Math.min(w/205,h/165):Math.min(w/1300,h/1080);
+   gl.uniform2f(target,-cx*cos(a)+cy*sin(a),cz*cos(b)+(cx*sin(a)+cy*cos(a))*sin(b));
+   gl.uniform2f(scale,2*fit/w,2*fit/h);
+   gl.uniform4f(bodyQ,0,0,0,1);gl.uniform3f(bodyOffset,0,0,0);
+   gl.uniform2f(turn,1,0);gl.uniform3f(start,0,0,0);
+   gl.uniform2f(roll,1,0);gl.uniform2f(jaw,1,0);gl.uniform2f(tilt,1,0);
+   useMesh(course.buffer);
+   gl.drawArrays(gl.TRIANGLES,...course.grid);
+   if(state.step)gl.drawArrays(gl.TRIANGLES,...course[state.step]);
+   useMesh(buffer);
+   gl.uniform4f(bodyQ,qx,qy,qz,qw);gl.uniform3f(bodyOffset,x,y,z);
+ }
+ function drawBearings(state,index){
+   useMesh(course.buffer);
+   for(let i=0;i<10;i++){
+     const {axis,center,pins,barrel}=bearings[index*10+i];
+     gl.drawArrays(gl.TRIANGLES,...pins);
+     const half=state.rig[8+11*index+i]/2;
+     gl.uniform3f(rollerOrigin,...center);
+     gl.uniform4f(rollerQ,...axis.map(v=>v*Math.sin(half)),Math.cos(half));
+     gl.drawArrays(gl.TRIANGLES,...barrel);
+     gl.uniform4f(rollerQ,0,0,0,1);
+   }
+   gl.uniform3f(rollerOrigin,0,0,0);
+   useMesh(buffer);
+ }
  let task=-1,props=null,taskYaw=0,taskPitch=0,closeUp=false;
  // A saved N2 code fixes the target, not its approach or return.
  function savedPath(route,t){
@@ -2565,6 +2665,8 @@ function setupCycle(){
      projection={u:0,v:955*cos(b),k:fit/dpr};
      gl.uniform2f(target,0,projection.v);
      gl.uniform2f(scale,2*fit/w,2*fit/h);
+   }else if(state.rig){
+     renderCourse(state,w,h,a,b);
    }else if(state.wheelAngles){
      // The room overlay uses the same orthographic projection and mirrors X.
      gl.uniform2f(target,dx,-dy*sin(b)+(b===90?0:250));
@@ -2658,6 +2760,8 @@ function setupCycle(){
      const forward=dx*Math.cos(theta)+dy*Math.sin(theta);
      const lateral=dy*Math.cos(theta)-dx*Math.sin(theta);
      for(const {sx,sy,first,count} of wheels){
+       const idx=(sx<0?2:0)+(sy<0?1:0);
+       if(state.rig&&state.inspect>=0&&state.inspect!==idx)continue;
        // Physical rolling distances before the motor mounting sign correction.
        const spin=state.wheelAngles ? -state.wheelAngles[(sx<0?2:0)+(sy<0?1:0)]
          : -(forward-sx*sy*lateral-sy*(wx+wy)*theta)/wheelR;
@@ -2665,7 +2769,9 @@ function setupCycle(){
        gl.uniform2f(turn,c,s);
        gl.uniform3f(start,x*(1-c)+wheelR*s,0,wheelR*(1-c)-x*s);
        gl.drawArrays(gl.TRIANGLES,first,count);
+       if(state.rig)drawBearings(state,idx);
      }
+     if(state.rig&&state.inspect>=0)return;
      gl.uniform2f(turn,1,0);gl.uniform3f(start,0,0,0);
      if(zone)gl.stencilFunc(gl.ALWAYS,0,255);
      gl.drawArrays(gl.TRIANGLES,0,6);
@@ -3413,7 +3519,7 @@ function setupCycle(){
  function timeScale(){return dynamics?timeline.factor:1}
  function present(ms){
    if(labPose){render(labPose.tilt,labPose);return}
-   if(location.hash==='#ai-drive'&&parent!==window)return;
+   if(rigView||(location.hash==='#ai-drive'&&parent!==window))return;
    time=Math.max(0,Math.min(ms,duration(task)));
    if(dynamics){
      if(powered){loadDynamics();loadMotorRun()}else showDynamics();
@@ -4531,6 +4637,30 @@ function setupCycle(){
  $('#zoneTop').onclick=()=>zoneView('top');
 
  const observer=new ResizeObserver(()=>present(time));observer.observe(canvas);
+ if(rigView){
+   document.body.classList.add('lab-view');
+   document.body.append($('#scene'));
+   task=1;taskYaw=24;taskPitch=15;
+   window.addEventListener('message',event=>{
+     if(event.source!==parent||event.data?.type!=='nano-rollers')return;
+     const {frame,inspect,step,profile,folded}=event.data;
+     if(!Array.isArray(frame)||frame.length!==64||!frame.every(Number.isFinite)||
+        !Array.isArray(folded)||folded.length!==7||!folded.every(Number.isFinite)||
+        ![-1,0,1,2,3].includes(inspect)||![0,4,5,12].includes(step))return;
+     if(!course){
+       if(!Array.isArray(profile)||profile.length!==21||!profile.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)))return;
+       course=buildCourse(profile);
+     }
+     if(labPose?.inspect!==inspect){
+       taskYaw=inspect<0?24:inspect%2?26:154;taskPitch=inspect<0?15:11;
+     }
+     labPose=poseState([...folded,0,0,0]);
+     Object.assign(labPose,{rig:frame,step,inspect,wheelAngles:wheels.map((_,i)=>frame[7+11*i])});
+     present(0);
+   });
+   parent.postMessage('nano-rollers-ready','*');
+   return;
+ }
  if(location.hash==='#ai-drive'&&parent!==window){
    document.body.classList.add('lab-view');
    document.body.append($('#scene'));

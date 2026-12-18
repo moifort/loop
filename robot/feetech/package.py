@@ -73,6 +73,8 @@ files = ["TODO.md", "nano-todo.html", "nano-bom.html", "nano-j3.html", "nano-fee
          "ai/check_vision.py", "ai/test_vision.cjs",
          "nano-ai-drive.html", "ai/drive.py", "ai/check_drive.py", "ai/drive-data.js",
          "ai/drive.js", "ai/room.js", "ai/test_drive.cjs",
+         "nano-ai-rollers.html", "ai/rollers.md", "ai/rollers.xml", "ai/rollers.py",
+         "ai/rollers.js", "ai/rollers-data.js", "ai/check_rollers.py", "ai/test_rollers.cjs",
          "mujoco/audit.cjs", "mujoco/clearance.py", "mujoco/validation.html",
          "mujoco/nano-motors.xml", "mujoco/forward.py", "mujoco/check_forward.py", "mujoco/tracking.csv",
          "mujoco/nano.xml", "mujoco/compute.py", "mujoco/poses.cjs", "mujoco/README.md", "mujoco/test.cjs",

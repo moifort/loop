@@ -1,6 +1,6 @@
 # Nano AI Lab
 
-[01A · Atteindre une cible](../nano-ai.html) · [01B · Caméra RGB-D](../nano-ai-vision.html) · [02 · Se déplacer](../nano-ai-drive.html)
+[01A · Atteindre une cible](../nano-ai.html) · [01B · Caméra RGB-D](../nano-ai-vision.html) · [02 · Se déplacer](../nano-ai-drive.html) · [02.1 · Roues et contacts](../nano-ai-rollers.html) · [Protocole des essais de roues](rollers.md)
 
 ## 01A · Atteindre une cible
 

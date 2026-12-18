@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nano AI Lab · Roues et contacts</title>
+<link rel="stylesheet" href="ai/lab.css">
+<style>
+.lab{grid-template-columns:minmax(0,1fr) 370px}
+.intro{margin:18px 0}
+#scene{min-height:360px}
+#scene iframe{transform:scaleX(-1)}
+#rate{flex:0 0 auto;padding-inline:5px}
+#play{min-width:76px}
+aside{padding-block:18px}
+.pair{margin:12px 0 15px}
+#view{max-width:185px;font-size:13px}
+#legend{color:var(--soft);font-size:13px}
+#measure td,#measure th{padding:7px 0;font-size:13px}
+#measure tbody button,.jump{border:0;border-radius:0;min-height:24px;padding:0;text-decoration:underline;background:none;color:inherit;text-align:left}
+#measure tbody button[aria-pressed=true],.jump[aria-current=true]{font-weight:650;text-decoration-thickness:2px}
+#measure tr:last-child,#tests tr:last-child{font-weight:400}
+#measure td:last-child{position:relative}
+#measure i{position:absolute;bottom:1px;left:8%;height:2px;background:#4b5051}
+#measure{margin-bottom:5px}
+dl div{padding:6px 0}
+#reason{min-height:38px}
+#hint{font-size:13px;color:var(--soft);margin-top:10px}
+.resolution{display:flex;align-items:center;justify-content:space-between;font-size:13px}
+.resolution select{flex:none;padding:4px 8px;min-height:30px}
+#sensitivity{margin-top:5px;color:#953a19;font-size:13px}
+#summary p+p{margin-top:6px}
+#summary{padding-block:22px}
+#summary>.row{justify-content:space-between}
+#summary p,#protocol{font-size:13px}
+#trend{height:60px;width:100%;margin-bottom:6px;cursor:pointer;touch-action:pan-y}
+#trend path{stroke:#444;stroke-width:1.6;vector-effect:non-scaling-stroke;fill:none}
+#trend line{stroke:#a84620;stroke-width:1.8;vector-effect:non-scaling-stroke}
+#tests td,#tests th{padding:7px 0 7px 8px;white-space:nowrap}
+#tests :is(th,td):first-child{padding-left:0}
+#tests tr.selected{background:#f4f5f5}
+#tests .failure{color:#9e3f20}
+.scroll{overflow:auto}
+details a{color:inherit}
+@media(max-width:920px){.lab{grid-template-columns:minmax(0,1fr) 306px}aside{padding-left:14px}.viewer{padding-right:14px}#legend{flex-wrap:wrap}#time{font-size:12px}#measure td,#measure th{font-size:12px}}
+@media(max-width:760px){.lab{display:block}.viewer{padding:8px 0 15px}aside{border:0;border-top:1px solid var(--line);padding:14px 0}#scene{min-height:clamp(240px,64vw,355px)}#legend{gap:4px}#legend small{font-size:12px}#view{max-width:153px}#hint{font-size:12px}#trend{height:40px}.intro{margin:12px 0}#play{min-width:64px}#time{font-size:11px}}
+@media(max-width:480px){#tests :is(th,td):nth-child(4),#tests :is(th,td):nth-child(5){display:none}#tests button{font-size:12px}#rate{font-size:12px}#legend small{max-width:130px}}
+</style>
+</head>
+<body>
+<header><nav aria-label="Navigation"><a href="nano-bom.html">Nano S</a><a href="nano-bom.html#overall">Plans</a><a href="nano-bom.html#bom">BOM</a><a href="nano-s.html#simulation">Simulation</a><strong aria-current="page">AI Lab</strong></nav></header>
+<main>
+<div class="exercises"><a href="nano-ai.html">01A · Cibler avec la pince</a><a href="nano-ai-vision.html">01B · Caméra RGB-D</a><a href="nano-ai-drive.html">02 · Se déplacer</a><a href="nano-ai-rollers.html" aria-current="page">02.1 · Roues et contacts</a></div>
+<div class="intro row">
+<div><h1>Nano AI Lab</h1><p>Observer les appuis, le freinage et le franchissement d’un obstacle.</p></div>
+<small>Relecture MuJoCo · 4 moteurs · 40 galets libres</small>
+</div>
+<section class="lab" aria-label="Banc virtuel des roues">
+<div class="viewer">
+<div class="row" id="legend"><select id="view" aria-label="Vue 3D"><option value="-1">Robot entier</option><option value="0">Roue avant gauche</option><option value="1">Roue avant droite</option><option value="2">Roue arrière gauche</option><option value="3">Roue arrière droite</option></select><small>Glisser pour tourner la vue</small></div>
+<div id="scene"><iframe id="robot" title="Relecture du déplacement de Nano en 3D"></iframe><p id="fallback">Chargement de la vue 3D…</p></div>
+<div class="row" style="justify-content:space-between"><span><small id="plotLabel">Charge verticale</small></span><button class="jump" id="peak">Voir le pic</button></div>
+<svg id="trend" viewBox="0 0 620 60" preserveAspectRatio="none" role="img" aria-label="Évolution de la charge verticale de la roue sélectionnée"><path/><line y1="0" y2="60"/></svg>
+<div class="row"><button id="play">Lire</button><input id="seek" aria-label="Temps du trajet" type="range" min="0" value="0" step="1"><output id="time"></output><select id="rate" aria-label="Vitesse de lecture"><option value=".25">×0,25</option><option value="1" selected>×1</option><option value="2">×2</option><option value="4">×4</option></select></div>
+</div>
+<aside>
+<h2>Essai</h2>
+<div class="choose"><button id="prev" aria-label="Essai précédent">←</button><select id="pick" aria-label="Choisir un essai"></select><button id="next" aria-label="Essai suivant">→</button></div>
+<div class="pair"><button id="before" aria-pressed="false">Contrôleur 02</button><button id="after" aria-pressed="true">Contrôleur 02.1</button></div>
+<label class="resolution">Pas de calcul MuJoCo<select id="resolution"><option value="base">1 ms</option><option value="fine">0,5 ms</option></select></label>
+<table id="measure"><thead><tr><th>Roue</th><th>tr/min</th><th>Galet n°</th><th>Appui (N)</th></tr></thead><tbody></tbody></table>
+<p id="hint">Sélectionne une roue pour voir les galets. Le trait clair montre leur rotation.</p>
+<dl>
+<div><dt>Inclinaison du socle</dt><dd id="tilt"></dd></div>
+<div><dt>Glissement au contact</dt><dd id="slip"></dd></div>
+<div><dt id="distanceLabel">Distance à la cible</dt><dd id="gap"></dd></div>
+<div><dt>Pic de vitesse sur l’essai</dt><dd id="rpm"></dd></div>
+</dl>
+<div id="verdict" aria-live="polite"></div><p id="reason"></p><p id="sensitivity"></p>
+</aside>
+</section>
+<section id="summary">
+<div class="row"><h2 id="reportTitle">Résultats des essais</h2><button id="csv">Exporter en CSV</button></div>
+<div class="scroll"><table id="tests"><thead><tr><th>Trajet</th><th>02</th><th>02.1</th><th>Durée 02.1</th><th>Inclinaison max.</th><th>Écart final¹</th></tr></thead><tbody></tbody></table></div>
+<p>¹ Pour le freinage, la dernière colonne indique la distance maximale parcourue après la commande d’arrêt. Les pics de vitesse sont calculés à chaque pas de simulation.</p>
+<p id="phases"></p>
+</section>
+<details id="protocol"><summary>Comment lire les essais</summary>
+<p>Le même robot de 20,024 kg est simulé avec deux commandes. Le réseau 02.1 apprend à partir de mouvements produits dans MuJoCo et tient compte de la vitesse. Une correction aide le pivot à faible vitesse. Sur les seuils connus, le contrôleur ralentit à la descente de chaque essieu.</p>
+<p>La cible doit être tenue pendant 0,5 s à 5 cm et 3° près, avant 17 s. Le test de freinage demande une consigne nulle après 3 s. Une vitesse dépassant 45 tr/min est signalée même si Nano arrive à destination. C’est une limite de l’étude fondée sur la vitesse à vide. Le modèle autorise la roue à être entraînée par le sol.</p>
+<p>Chaque galet tourne librement sur son axe. Le tableau montre le galet portant la plus grande charge verticale à l’instant échantillonné. Les charges et le glissement sont moyennés sur 50 ms. Les résultats restent sensibles à la phase de départ des roues, aux frottements et aux hypothèses sur la rigidité des contacts.</p>
+<p>La forme des galets vient du <a href="https://www.gobilda.com/96mm-mecanum-wheel-set-70a-durometer-bearing-supported-rollers/">STEP goBILDA</a>. La loi couple-vitesse est interpolée à partir des <a href="feetech/fiches/ST-3215-C018.pdf">données Feetech à 12 V</a>. Le tapis est une surface surélevée à contact souple. Le caoutchouc, les fibres et l’électronique restent à caractériser sur banc.</p>
+<code>uv run --no-project --python 3.12 ai/rollers.py</code>
+</details>
+<footer><a href="ai/rollers.md" download>Protocole</a><a href="ai/rollers.xml" download>Modèle MuJoCo</a><a href="ai/rollers.py" download>Entraînement</a><a href="ai/rollers-data.js" download>Poids et traces</a><a href="nano-documentation.zip" download>Dossier Nano · ZIP</a></footer>
+</main>
+<script src="ai/rollers-data.js"></script>
+<script src="ai/rollers.js"></script>
+</body>
+</html>
