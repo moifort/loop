@@ -25,7 +25,7 @@ Pendant les trois essais de nettoyage, le socle reste fixe. La pince SO-101 rest
 | Table | Le doigt descend sur le plateau puis suit une ligne de 19 cm en aller-retour. | S vertical, plateau à 75 cm de hauteur. |
 | Vitre | Le poignet garde la pince face au verre. Le doigt parcourt 51 cm verticalement, de 99 à 150 cm du sol. | S vertical, vitre à 78 cm de l’axe de l’épaule. |
 | Lave-vaisselle | Le socle se déplace avec le bras. Nano transporte un petit verre retourné, le descend dans le panier supérieur et retire la pince. | Verre de 44 mm de diamètre déjà saisi. Porte ouverte, panier sorti à 85 cm du sol. |
-| [Linge au bac](nano-s.html#linge) | Nano pince un pli du vêtement au sol, le soulève, se décale de 80 cm et le dépose dans le bac. | Bac ouvert de 19 cm de haut. Le dessous du vêtement passe à 25,5 cm du sol. |
+| [Linge au bac](nano-s.html#linge) | Nano pince un pli de la serviette au sol, la soulève, avance de 80 cm et la dépose dans le bac. | Bac ouvert de 19 cm de haut. Le dessous de la serviette passe à 25,5 cm du sol. |
 | [Chaussures](nano-s.html#chaussures) | Nano déplace les chaussures une par une sur un tapis à 80 cm, avec un retour à vide. | Prise par une languette accessible. Les deux chaussures reposent côte à côte sur le tapis de 5 mm. |
 
 Pour le canapé, **Bascule inverse** sélectionne −150° au lieu de +150°. La simulation compare deux mises en place indépendantes, avec le canapé aligné sur la trajectoire du doigt pour chaque côté. Le changement de côté ne simule pas le déplacement entre ces positions. La course négative de J1, les butées et le passage des câbles restent à confirmer.
@@ -34,19 +34,33 @@ Pour les quatre premières scènes, le calcul utilise les longueurs de 380 et 34
 
 ### Prise au sol et rangement
 
-Les deux scènes partent du S déjà abaissé avec J1 et J2 à −180°. L’épaule est à 201 mm du sol. La descente initiale du S et le retour en position verticale sont hors séquence. Le bras vise le pli ou la languette par le dessus. Après fermeture de la pince, le socle utilise ses roues Mecanum pour la translation latérale. Les objets restent immobiles dans la pièce avant la prise et après la dépose.
+Les scènes **Linge au bac** et **Chaussures** s’ouvrent de côté. Sélectionner **Vue du dessus** pour examiner le passage. Changer de posture met la simulation en pause et conserve l’instant, les positions des objets et la destination. Le meuble est présent uniquement pour la prise de côté.
+
+| Posture | J2 | Pivot du socle | Implantation |
+|---|---:|---:|---|
+| De côté | −90° | 90° | Nano longe un meuble bas. Le socle garde 5 cm de jeu en projection horizontale dans un passage de 105 cm. |
+| S retourné | −25° | 155° | La dernière section revient vers le socle. Le décalage évite la section fixe. Le socle garde 5 cm de jeu à gauche dans un passage de 120 cm. |
+| S déployé | −180° | 0° | Dans le même passage de 120 cm, le socle dépasse de 37,5 cm à gauche. Cette posture sert de référence en espace ouvert. |
+
+Le S est déjà abaissé avec J1 à −180°. L’épaule est à 201 mm du sol. Le socle avance de 80 cm dans la pièce pendant le transport. Le poignet suit la même cible dans les trois configurations. Les objets restent immobiles avant la prise et après la dépose. Le pointillé au sol sert de repère sans collision. Les largeurs indiquées décrivent les scènes testées, sans recherche de largeur minimale. La mise en place, le passage entre les postures et le retour à la verticale restent à vérifier.
 
 Le curseur **Objet au sol** du panneau **Stabilité** vaut 500 g par défaut. La charge passe à zéro quand la pince est libre. En mode manuel, la charge est réglée séparément et la prise n’est pas automatisée.
 
 | Objet | Prise | Dépose | Centre de masse supposé au-dessus du dessous de l’objet |
 |---|---:|---:|---:|
-| Vêtement | 2,80 s | 11,20 s | 29 mm |
+| Serviette | 2,80 s | 11,20 s | 29 mm |
 | Première chaussure | 2,24 s | 8,96 s | 46 mm |
 | Deuxième chaussure | 19,04 s | 25,76 s | 46 mm |
 
-Avec le S imprimé en PETG à 10 %, le coude de 405 g, 5,5 kg de lest et 500 g par objet, les deux trajets ont une marge statique minimale de +102 mm. Sous le freinage simulé et avec le haut alourdi de 10 %, la marge minimale vaut +91,2 mm pour le linge et +91,4 mm pour les chaussures. Ces résultats concernent la posture abaissée. La bascule du S reste limitante.
+Avec le S imprimé en PETG à 10 %, le coude de 405 g, 8 kg de lest et 500 g par objet, les trois variantes atteignent les objectifs de marge dans ces deux scènes. Le calcul du freinage applique 0,5 m/s² aux poses figées avec un haut alourdi de 10 %.
 
-Le contrôle géométrique des deux trajets tous les 100 ms et aux prises et déposes donne au moins 54,9 mm entre le bras et le bac et 65 mm entre le vêtement et le bord pendant le passage. Le modèle suppose une prise sur une zone de 16 mm et un objet rigide. Il ne valide pas le froissement du tissu, le glissement, le serrage, les lacets, les butées ou l’accès à cette posture avec le nouveau moteur de coude.
+| Posture | Marge minimale au freinage, serviette | Marge minimale au freinage, chaussures |
+|---|---:|---:|
+| De côté | +39,3 mm | +34,6 mm |
+| S retourné | +66,2 mm | +64,0 mm |
+| S déployé | +92,2 mm | +92,3 mm |
+
+Le contrôle géométrique des deux nouvelles postures tous les 100 ms et aux prises et déposes donne au moins 54,9 mm entre le bras et le bac et 65 mm entre la serviette et le bord pendant le passage. À J2 = 0°, l’avant-bras rencontre la section fixe. À −25°, la distance minimale échantillonnée entre la partie fixe du S et la partie supérieure atteint 35,8 mm. Le modèle suppose une prise sur une zone de 16 mm et un objet rigide. Il ne valide pas le froissement du tissu, le glissement, le serrage, les lacets, les butées ou l’accès à cette posture avec le nouveau moteur de coude.
 
 ## Centre de gravité et stabilité statique
 
@@ -96,8 +110,8 @@ Le modèle pèse **12,248 kg à vide** par hypothèse. Les arcs ont une densité
 | Sous le canapé, bascule inverse | +9,3 mm | Minimum à 1,74 s. À 9,52 s, bras déployé, la marge atteint +43,6 mm. |
 | Table et vitre | +102 mm | J1 et J2 restent à 0°. Le petit côté du rectangle limite la marge. |
 | Lave-vaisselle | +102 mm | Le verre de 150 g est porté jusqu’à 7,70 s. L’accélération du socle est ignorée. |
-| Linge au bac | +102 mm | Vêtement de 500 g porté pendant la translation. |
-| Chaussures | +98,4 mm | Une chaussure de 500 g à la fois. Minimum lors de la deuxième prise. |
+| Linge au bac, de côté | +25,6 mm | Serviette de 500 g portée pendant la translation. |
+| Chaussures, de côté | +18,1 mm | Une chaussure de 500 g à la fois. Minimum lors de la deuxième prise. |
 
 Sous le canapé à 9,52 s, la marge atteint **+36,6 mm avec 250 g** et **+29,9 mm avec 500 g**. Le minimum sur la trajectoire complète à 500 g est de **−2,4 mm** pendant la bascule. Ces essais utilisent une charge à 145 mm du poignet. Ils ne simulent ni la saisie ni le retour avec l’objet. Pendant la bascule à vide, le couple de maintien de J1 atteint environ 11,1 N·m.
 
@@ -158,7 +172,7 @@ La simulation estime la masse du S à partir des contours et des arrondis de la 
 | 1,6 mm et 10 % | 1 579 g | 852 g | 1 005 g | 3,436 kg | 4,462 kg | 7,52 kg | 13,72 kg |
 | 2 mm et 15 % | 2 186 g | 1 176 g | 1 327 g | 4,689 kg | 5,108 kg | 8,63 kg | 15,53 kg |
 
-Ces résultats utilisent les 6 316 positions, un objet de 500 g et le coude de 405 g. Les minima de lest sont arrondis au centième de kg supérieur. S1 reste sur le châssis. Le haut mobile inclut S2, S3, J2, J3 et le bras. Les centres des roues sont à 33 mm des flancs dans les deux largeurs. Seule la coque de 27 cm est dessinée en 3D.
+Ces résultats utilisent les 10 526 positions, un objet de 500 g et le coude de 405 g. Les minima de lest sont arrondis au centième de kg supérieur. S1 reste sur le châssis. Le haut mobile inclut S2, S3, J2, J3 et le bras. Les centres des roues sont à 33 mm des flancs dans les deux largeurs. Seule la coque de 27 cm est dessinée en 3D.
 
 **Résultat avec 1,6 mm et 10 % à 27 cm** — Avec le lest précédent de 5,5 kg, la masse totale atteint 19,239 kg avec l’objet. La marge minimale est de +21,2 mm à l’arrêt, +16,1 mm en alourdissant le haut de 10 % et +0,8 mm avec le freinage simulé. Le cycle de pliage et les deux bascules canapé manquent les objectifs. Les scénarios table, vitre, lave-vaisselle, linge et chaussures les atteignent. Avec 8 kg de lest, les trois marges passent à +30,5, +25,8 et +12,0 mm pour 21,739 kg au total. Ces chiffres ne valident pas la faisabilité du lest à 40 mm du sol.
 
@@ -183,11 +197,11 @@ Les mouvements limitants sont l’ouverture, le repli et les deux bascules vers 
 
 ### Calcul et limites
 
-- Les 6 316 positions comprennent huit trajectoires échantillonnées tous les 20 ms, quatre instants juste avant les déposes et quatre poses fixes. Les trajectoires couvrent le cycle de pliage, les deux sens de bascule sous le canapé, la table, la vitre, le lave-vaisselle, le linge et les chaussures. Les quatre poses sont les deux codes reçus et leurs variantes. La pose canapé d’origine reste en collision avec l’assise. Les trajets vers les poses fixes ne sont pas inclus.
+- Les 10 526 positions comprennent douze trajectoires échantillonnées tous les 20 ms, dix instants juste avant les déposes et quatre poses fixes. Les trajectoires couvrent le cycle de pliage, les deux sens de bascule sous le canapé, la table, la vitre, le lave-vaisselle et les trois postures pour le linge et pour les chaussures. Les quatre poses sont les deux codes reçus et leurs variantes. La pose canapé d’origine reste en collision avec l’assise. Les trajets vers les poses fixes ne sont pas inclus.
 - Pour le linge et les chaussures, la charge correspond à un seul objet et ne compte que de la prise à la dépose. Pour le pliage, le nettoyage et les quatre poses fixes, elle est placée à 145 mm du poignet. Pour le lave-vaisselle, elle remplace le verre à son centre jusqu’à la dépose. Ce test ne vérifie pas qu’un objet puisse rester dans la pince pendant le rangement.
 - Le comparateur part des masses initiales sans lest. Le test de sensibilité ajoute 10 % aux sections 2 et 3, à J2, à l’épaule, aux segments du bras, au coude, au poignet et à la pince. La masse de l’objet ne change pas.
 - Pour chaque axe, avec `D` le demi-entraxe, `m` la masse sans lest, `q` la coordonnée horizontale de G, `z` sa hauteur et `B` le lest, la marge vaut `D − (m × |q| + (m × z + B × 40) × a / 9,81) / (m + B)` en mm. On prend le minimum sur les deux axes et toutes les poses. Le freinage applique une accélération horizontale défavorable de 0,5 m/s² à chaque pose figée. Ce calcul quasi statique ignore les accélérations articulaires, les chocs, le glissement et le déplacement du point de contact des galets.
-- Le contrôle FCL de la coque de 27 cm face aux sections mobiles et au bras couvre les huit trajectoires tous les 100 ms et les quatre poses fixes. Le plus petit jeu échantillonné vaut 13,8 mm pendant le repli ou l’ouverture. Pour la pose table réorientée, la distance minimale entre la coque et les boîtes englobantes des pieds de table est de 94,3 mm. Ce contrôle exclut les câbles, les fixations, les tolérances et les instants intermédiaires.
+- Le contrôle FCL de la coque de 27 cm face aux sections mobiles et au bras couvre les douze trajectoires tous les 100 ms et les quatre poses fixes. Le plus petit jeu échantillonné vaut 13,8 mm pendant le repli ou l’ouverture. Pour la pose table réorientée, la distance minimale entre la coque et les boîtes englobantes des pieds de table est de 94,3 mm. Ce contrôle exclut les câbles, les fixations, les tolérances et les instants intermédiaires.
 
 - Avec 500 g, les couples de maintien nominaux atteignent 13,06 N·m sur J1 et 7,73 N·m à l’épaule. L’élargissement et le lest ne réduisent pas ces efforts. Mesurer les masses et les réactions aux roues, puis vérifier les couples, la prise et le freinage sur prototype retenu avant d’en déduire une charge admissible. Les [essais du NIST sur un manipulateur mobile](https://www.nist.gov/publications/mobile-manipulator-stability-measurements) illustrent l’effet d’une charge déportée pendant les déplacements.
 

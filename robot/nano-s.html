@@ -139,6 +139,10 @@ a{color:inherit;text-underline-offset:2px}
 #sim.demo #stamp{font-size:11px}
 #taskViews{margin:8px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 #taskViews button[aria-pressed=true]{background:var(--active);border-color:var(--active)}
+#pickupMode{margin:8px 0 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#pickupMode[hidden]{display:none}
+#pickupMode small{margin-left:auto}
+#pickupMode button{font-size:12px;padding:6px 9px}
 #taskHeader{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}
 #taskNote{font-size:13px;border-top:1px solid var(--line);padding-top:10px}
 #taskNote p{color:var(--soft)}
@@ -400,7 +404,7 @@ a{color:inherit;text-underline-offset:2px}
 <div class="sizingHead" style="margin-top:14px"><h2>Par mouvement et par pose</h2><small>Marges en mm</small></div>
 <table><thead><tr><th>Essai</th><th>À l’arrêt</th><th>+10 %</th><th>Freinage</th></tr></thead><tbody id="sizingRows"></tbody></table>
 <p id="testTorques"></p><small id="jointNote"></small>
-<small>Le lest est une hypothèse de calcul. Son implantation reste à vérifier. Les huit premières lignes couvrent les trajectoires complètes. Les quatre dernières sont des poses isolées. Une pose finale peut tenir alors que la bascule pour y arriver dépasse les appuis. La pose canapé d’origine touche l’assise.</small>
+<small>Le lest est une hypothèse de calcul. Son implantation reste à vérifier. Les douze premières lignes couvrent les trajectoires complètes. Les quatre dernières sont des poses isolées. Une pose finale peut tenir alors que la bascule pour y arriver dépasse les appuis. La pose canapé d’origine touche l’assise.</small>
 <details><summary>Comparaison théorique avec d’autres largeurs</summary>
 <p>Étude séparée, avec la même charge et le même lest. Les roues suivent les flancs. La coque et les résultats du monobloc ci-dessus restent inchangés.</p>
 <label for="testWidth">Largeur à comparer <output for="testWidth"></output><input type="range" id="testWidth" min="20" max="36" step="1" value="27"></label>
@@ -428,6 +432,11 @@ a{color:inherit;text-underline-offset:2px}
 <button data-task="0">Sous le canapé</button><button data-task="1">Table</button><button data-task="2">Vitre</button><button data-task="3">Lave-vaisselle</button>
 <button data-task="4">Linge au bac</button><button data-task="5">Chaussures</button>
 </nav>
+<div id="pickupMode" hidden>
+<nav aria-label="Posture de ramassage"><button id="sidePick">De côté</button><button id="tight">S retourné</button><button id="long">S déployé</button></nav>
+<button id="overhead" aria-pressed="false">Vue du dessus</button>
+<small id="laneNote"></small>
+</div>
 </div>
 <header class="driveOnly">
 <div><h1>Nano S · Socle monobloc</h1><small>XLeRobot &nbsp; / &nbsp; 4 roues Mecanum &nbsp; / &nbsp; Socle de 650 × 270 mm</small></div><button id="printStudy">S imprimé · 500 g</button>
@@ -1424,10 +1433,11 @@ function setupCycle(){
      float ao=.21*shadow(q,vec2(wheel.x+60.,wheel.y+24.))+.11*shadow(q+vec2(wheel.x*.35,-wheel.y*.5),vec2(wheel.x+60.,wheel.y+58.));
      ao+=.35*shadow(abs(q)-wheel,vec2(46.,24.));
      if(destinationShade.z>0.){
-       ao+=.3*shadow(q-destinationShade.xy,vec2(186.,183.));
+       vec2 relative=tile-floorPose.xy;
+       ao+=.3*shadow(relative-destinationShade.xy,vec2(186.,183.));
        for(int i=0;i<2;i++){
          vec4 item=itemShade[i];
-         ao+=.34*exp(-item.z/155.)*shadow(q-item.xy,vec2(item.w,113.));
+         ao+=.34*exp(-item.z/155.)*shadow(relative-item.xy,vec2(item.w,113.));
        }
      }
      pixel=vec4(vec3(.965,.957,.929)-g-ao*vec3(.94,.92,.84),1.);
@@ -1691,11 +1701,18 @@ function setupCycle(){
  }
  const sides=[floorSetup(150),floorSetup(-150)];
  let floor=sides[1];
- // The S starts in the lowered, reversed pose. Both half turns map the
- // shoulder to (+522,0,201), with the tool pointing vertically down.
+ // J1 stays at -180°. Set the chassis heading so the three J2 postures
+ // share the same world-space gripper orientation and object trajectories.
+ // The 25° offset clears S1. Both setups start already positioned.
+ function pickupSetup(twist,baseX){
+   const azimuth=180+twist;
+   return {twist,azimuth,baseX,shoulderX:baseX+mid*(1+cos(azimuth)),shoulderY:mid*sin(azimuth)};
+ }
+ const compact=pickupSetup(-25,445),sidePick=pickupSetup(-90,385),extended=pickupSetup(-180,0);
+ let pickup=sidePick;
  const laundry={xs:[985],grip:69,center:29,lift:255,landing:12,travel:800};
  const shoes={xs:[930,1090],grip:117,center:46,lift:164,landing:5,travel:800};
- function transferState(job,t){
+ function transferState(job,t,setup=pickup){
    const pair=job.xs.length===2,second=pair&&t>=.6;
    const index=Number(second),phase=pair?Math.min(1,(t-index*.6)/.4):t;
    function step(a,b,t){
@@ -1719,7 +1736,7 @@ function setupCycle(){
    });
    // Offset the wrist by the fixed finger's 0.35 mm asymmetry at contact.
    const wristX=x-4+3.65*close;
-   return {x,y,z,items,index,held,released,wristX,returning:pair&&t>=.4&&t<.6,
+   return {x,y,z,items,index,held,released,wristX,setup,returning:pair&&t>=.4&&t<.6,
      jaw:34-33.44*close,wristZ:z+job.grip+153+clearance};
  }
  const tasks=[
@@ -1738,8 +1755,8 @@ function setupCycle(){
    {name:'Lave-vaisselle',metric:'Panier à 85 cm',view:[-24,18,550,700,2300,1900],offset:[0,0],releases:[7700],
     detail:'Le panier supérieur est déjà tiré. Nano transporte un petit verre retourné de Ø 44 mm déjà saisi, le pose, ouvre la pince puis la relève. La prise initiale et l’ouverture de la porte sont exclues.',
     steps:['Verre saisi','Transport','Descente','Dépose','Retrait'],times:[.04,.37,.55,.67],stops:[0,.25,.46,.61,1]},
-   {name:'Linge au bac',metric:'Un vêtement · 80 cm',view:[218,31,-490,318,2110,1620],offset:[0,0],job:laundry,releases:[11200],
-    detail:'Nano pince un pli du vêtement au sol, le lève au-dessus du bord du bac puis se décale de 80 cm. Il descend le linge au fond, ouvre la pince et la retire.',
+   {name:'Linge au bac',metric:'Une serviette · 80 cm',view:[218,31,-490,318,2110,1620],offset:[0,0],job:laundry,releases:[11200],
+    detail:'Nano pince un pli de la serviette au sol, le lève au-dessus du bord du bac puis se décale de 80 cm. Il descend le linge au fond, ouvre la pince et la retire.',
     steps:['Approche','Prise','Transport','Dépose','Retrait'],times:[.14,.20,.68,.86],stops:[0,.20,.50,.84,1]},
    {name:'Chaussures',metric:'Deux chaussures · 80 cm chacune',view:[218,31,-490,318,2110,1620],offset:[0,0],job:shoes,duration:28000,releases:[8960,25760],
     detail:'Nano saisit une chaussure par la languette, la déplace de 80 cm et la pose sur le tapis. Il revient à vide et range la seconde à côté de la première.',
@@ -1748,14 +1765,14 @@ function setupCycle(){
  ];
  const duration=id=>tasks[id]?.duration||period;
  let task=-1,props=null,taskYaw=0,taskPitch=0,closeUp=false;
- function taskPose(id,t){
+ function taskPose(id,t,setup=pickup){
    const ramp=(a,b)=>{const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u)};
    const scene=tasks[id];
    let d,z,y=0,tool=-90,jaw=0,cupZ=0,tilt=0,roll=0,progress=0;
-   const transfer=scene.job?transferState(scene.job,t):null;
+   const transfer=scene.job?transferState(scene.job,t,setup):null;
    if(transfer){
-     tilt=-180;tool=-270;jaw=transfer.jaw;y=transfer.y;
-     d=transfer.wristX-2*mid;z=2*axis-transfer.wristZ;
+     tilt=-180;tool=-270;jaw=transfer.jaw;y=transfer.y-setup.shoulderY;
+     d=transfer.wristX-setup.shoulderX;z=2*axis-transfer.wristZ;
    }else if(id===0){
      tilt=floor.tilt*ramp(0,.22);
      roll=-90;tool=lowTool;
@@ -1795,7 +1812,8 @@ function setupCycle(){
      tool=closed.tool+(tool-closed.tool)*reach;
    }
    const elbow=at(closed.shoulder,a,l),wrist=at(elbow,b,m);
-   return {tilt,twist:transfer?-180:0,depth:0,y,cupZ,tool,jaw,a,b,elbow,wrist,roll,progress,transfer};
+   return {tilt,twist:transfer?setup.twist:0,depth:transfer?-setup.baseX:0,azimuth:transfer?setup.azimuth:0,
+     y,cupZ,tool,jaw,a,b,elbow,wrist,roll,progress,transfer};
  }
  // Rounded horizontal cross-sections form a continuous rim, a folded
  // cloth and the uppers of the shoes. Dimensions are in millimetres.
@@ -1847,15 +1865,8 @@ function setupCycle(){
    }
    loft([fold(32,192,218),fold(39,180,185),fold(47,64,94),fold(54,16,56),fold(76,16,36),fold(80,10,26)],
      [blue,blue,light,blue,light]);
-   // Collar and contrasting stitching around the folded neckline.
-   const neck=(size,z)=>contour(0,83,z,78*size,36*size,2);
-   loft([neck(1,38),neck(1,45),neck(.83,46),neck(.78,43)],[light,mist,edge]);
-   for(const s of [-1,1]){
-     for(let i=0;i<2;i++){
-       const y=76+i*10;
-       cylinder([s*42,y,43],[s*87,y-17,41],1.6,.4,mist,8);
-     }
-   }
+   // Two woven bands on the visible edge of the folded towel.
+   for(const y of [75,83])cylinder([-57,y,39],[57,y,39],2,.5,mist,10);
  }
  function sneaker(){
    const amber=[.84,.39,.16],navy=[.13,.22,.33],suede=[.28,.40,.55],cream=[.96,.89,.76];
@@ -1886,6 +1897,23 @@ function setupCycle(){
      const start=vertices.length/9;build();return [start,vertices.length/9-start];
    }
    const room=batch(()=>{
+     if(tasks[id].job){
+       // A low cabinet defines the left edge of the side approach.
+       // Its top overhang ends at X=200, leaving 50 mm to the chassis.
+       if(pickup===sidePick){
+         block(42,-225,0,260,1550,38,wood,5);
+         block(42,-225,38,292,1590,266,[.75,.65,.51],8);
+         for(let j=0;j<4;j++){
+           const y=-825+400*j;
+           block(190,y,45,11,390,250,ash,4);
+           block(196,y,238,6,104,10,wood,2);
+         }
+         block(45,-225,304,310,1610,25,[.83,.72,.56],6);
+       }
+       // Dashed reference lines are floor markings, not walls.
+       for(const x of pickup===sidePick?[1250]:[50,1250])for(let y=-700;y<=700;y+=100)
+         block(x,y,0,7,71,.6,deepMint,.2);
+     }
      if(id===0){
        for(const d of [988,1560])box(d,445,0,50,45,120,wood,6);
        box(1280,302,120,720,496,162,fabric,28);
@@ -2012,14 +2040,14 @@ function setupCycle(){
    gl.uniform4f(eye,cos(a),sin(a),cos(b),sin(b));
    gl.uniform3f(swivel,1,0,0);
    const dx=manual||demo?-state.depth:motion==='forward'?travel:0,dy=manual||demo?state.y:motion==='side'?travel:0;
-   const azimuth=manual?state.azimuth:0;
+   const azimuth=state.azimuth||0;
    gl.uniform2f(heading,cos(azimuth),sin(azimuth));
-   const theta=manual?rad(azimuth):motion==='pivot'?travel/(wx+wy):0;
+   const theta=manual||demo?rad(azimuth):motion==='pivot'?travel/(wx+wy):0;
    gl.uniform4f(floorPose,dx,dy,Math.cos(theta),Math.sin(theta));
    const job=tasks[task]?.job;
    const placement=job?(state.transfer||transferState(job,time/duration(task))):null;
    if(placement){
-     gl.uniform3f(destinationShade,job.xs[0]+state.depth,job.travel/2-state.y,1);
+     gl.uniform3f(destinationShade,(job.xs[0]+job.xs.at(-1))/2+state.depth,job.travel/2-state.y,1);
      for(const [i,location] of itemShade.entries()){
        const item=placement.items[i];
        if(item)gl.uniform4f(location,item[0]+state.depth,item[1]-state.y,item[2],job===laundry?98:51);
@@ -2036,6 +2064,7 @@ function setupCycle(){
    if(demo){
      // The robot is the moving origin. Compensate in the camera and room transforms.
      let [,,d,h0,sw,sh]=tasks[task].view;
+     let roomY=0;
      if(task===0){
        const lift=Math.max(0,cos(angle));
        h0+=200*lift;sh+=350*lift;
@@ -2044,10 +2073,16 @@ function setupCycle(){
        d=[560,520,740,685][task];h0=[156,840,1230,990][task];
        sw=[1260,1040,1030,1040][task];sh=[840,845,940,840][task];
      }
-     if(closeUp&&tasks[task].job){
-       d=-1010;h0=215;sw=1390;sh=1150;
+     if(tasks[task].job&&pickup!==extended){
+       d=-600;h0=320;sw=2160;sh=1800;roomY=-125;
      }
-     const cx=state.depth-d,cy=-state.y+(task===0?floor.lane*(closeUp?1:.5):0);
+     if(taskPitch===90&&tasks[task].job){
+       d=pickup===extended?-460:-600;sw=1840;sh=1930;roomY=-140;
+     }
+     if(closeUp&&tasks[task].job){
+       d=-1010;h0=215;sw=1390;sh=1150;roomY=0;
+     }
+     const cx=state.depth-d,cy=-state.y+(task===0?floor.lane*(closeUp?1:.5):roomY);
      let u=-cx*cos(a)+cy*sin(a);
      const v=h0*cos(b)+(cx*sin(a)+cy*cos(a))*sin(b);
      if(manual){
@@ -2096,9 +2131,11 @@ function setupCycle(){
    }
    {
      gl.uniform2f(roll,1,0);gl.uniform2f(jaw,1,0);gl.uniform2f(tilt,1,0);
+     const forward=dx*Math.cos(theta)+dy*Math.sin(theta);
+     const lateral=dy*Math.cos(theta)-dx*Math.sin(theta);
      for(const {sx,sy,first,count} of wheels){
        // Physical rolling distances before the motor mounting sign correction.
-       const spin=-(dx-sx*sy*dy-sy*(wx+wy)*theta)/wheelR;
+       const spin=-(forward-sx*sy*lateral-sy*(wx+wy)*theta)/wheelR;
        const c=Math.cos(spin),s=Math.sin(spin),x=sx*wx;
        gl.uniform2f(turn,c,s);
        gl.uniform3f(start,x*(1-c)+wheelR*s,0,wheelR*(1-c)-x*s);
@@ -2225,7 +2262,7 @@ function setupCycle(){
    const transfer=p.transfer;
    const payload=transfer?(transfer.held?model.pickup:0):held?(glass?model.cup:load):0;
    // Object centers in the tilted, twisted arm frame before J2 and J1.
-   const loadPoint=transfer?[2*mid-transfer.x,2*axis-transfer.z-tasks[id].job.center]:
+   const loadPoint=transfer?[transfer.setup.shoulderX-transfer.x,2*axis-transfer.z-tasks[id].job.center]:
      glass?[-667.81,p.cupZ+43]:at(p.wrist,p.tool,145);
    // Accumulate distal to proximal so each joint carries only the downstream masses.
    let m=0,mx=0,h=0;
@@ -2279,14 +2316,14 @@ function setupCycle(){
  const gravityLayer=$('#gravity'),chart=$('#history');
  let weighing=location.hash==='#stabilite',analysis=null;
  const poseCache=new Map();
- function sampleTrajectory(id){
-   const key=id===0?floor.tilt:id;
+ function sampleTrajectory(id,setup=pickup){
+   const key=id===0?floor.tilt:tasks[id]?.job?id+'/'+setup.twist:id;
    if(!poseCache.has(key)){
      const poses=[];
      const releases=tasks[id]?.releases||[];
      for(let ms=0;ms<=duration(id);ms+=20){
-       if(releases.includes(ms))poses.push([ms-1,taskPose(id,(ms-1)/duration(id))]);
-       poses.push([ms,id<0?cyclePose(ms):taskPose(id,ms/duration(id))]);
+       if(releases.includes(ms))poses.push([ms-1,taskPose(id,(ms-1)/duration(id),setup)]);
+       poses.push([ms,id<0?cyclePose(ms):taskPose(id,ms/duration(id),setup)]);
      }
      poseCache.set(key,poses);
    }
@@ -2559,6 +2596,7 @@ function setupCycle(){
  }
  function setZoom(on){
    closeUp=on;
+   $('#overhead').setAttribute('aria-pressed','false');
    $('#taskFull').setAttribute('aria-pressed',String(!on));
    $('#taskZoom').setAttribute('aria-pressed',String(on));
  }
@@ -2581,7 +2619,17 @@ function setupCycle(){
    let limit='Socle fixe, pince SO-101 seule. Les points indiquent le passage du doigt, sans mesurer le nettoyage.';
    if(id===0)limit='La course de J1 en sens inverse reste à confirmer. '+limit;
    if(id===3)limit='La prise du verre est supposée.';
-   if(scene.job)limit='Départ en posture basse, J1 et J2 à −180°. Prise supposée sur une zone pincée de 16 mm. Les objets sont rigides et le glissement est exclu.';
+   $('#pickupMode').hidden=!scene.job;
+   if(scene.job){
+     $('#tight').setAttribute('aria-pressed',String(pickup===compact));
+     $('#sidePick').setAttribute('aria-pressed',String(pickup===sidePick));
+     $('#long').setAttribute('aria-pressed',String(pickup===extended));
+     $('#laneNote').textContent=pickup===sidePick?'Passage de 105 cm · 5 cm du meuble':
+       'Passage de 120 cm · '+(pickup===extended?'Dépassement de 37,5 cm':'5 cm du bord');
+     const context=pickup===sidePick?'Nano longe le meuble et travaille sur le côté. Le pointillé marque la limite opposée. ':
+       'Sans meuble, les pointillés délimitent le passage. ';
+     limit='Départ déjà abaissé, J1 à −180°, J2 à −'+fmt(-pickup.twist)+'° et socle à '+fmt(pickup.azimuth)+'°. '+context+'Prise supposée sur un pli ou une languette de 16 mm, sans glissement.';
+   }
    $('#taskLimit').textContent=limit+' Simulation géométrique de '+duration(id)/1000+' s. Les efforts réels, les limites articulaires et la stabilité en mouvement restent à valider.';
    document.querySelectorAll('[data-task]').forEach(btn=>btn.setAttribute('aria-pressed',String(+btn.dataset.task===id)));
    const stops=scene.stops;
@@ -2590,6 +2638,28 @@ function setupCycle(){
    previewPose=id===0;
    present(previewPose?scene.times[2]*duration(id):0);play(false);
  }
+ function changePickup(setup){
+   if(setup===pickup)return;
+   const ms=time,yaw=taskYaw,pitch=taskPitch,detail=closeUp;
+   pickup=setup;
+   selectTask(task);
+   if(pitch===90)showOverhead();
+   else{setZoom(detail);taskYaw=yaw;taskPitch=pitch}
+   seek(ms);
+ }
+ function showOverhead(){
+   setZoom(false);taskYaw=180;taskPitch=90;
+   $('#taskFull').setAttribute('aria-pressed','false');
+   $('#overhead').setAttribute('aria-pressed','true');
+   present(time);
+ }
+ $('#tight').onclick=()=>changePickup(compact);
+ $('#sidePick').onclick=()=>changePickup(sidePick);
+ $('#long').onclick=()=>changePickup(extended);
+ $('#overhead').onclick=()=>{
+   if(taskPitch===90){setZoom(false);taskView();present(time)}
+   else showOverhead();
+ };
  $('#otherSide').onclick=()=>{
    floor=floor.reverse?sides[0]:sides[1];
    $('#otherSide').setAttribute('aria-pressed',String(floor.reverse));
@@ -2631,7 +2701,10 @@ function setupCycle(){
  canvas.onpointermove=e=>{
    if(!drag)return;
    const a=drag[2]+(e.clientX-drag[0])*.55,b=drag[3]+(e.clientY-drag[1])*.28;
-   if(task>=0){taskYaw=a;taskPitch=Math.max(0,Math.min(70,b));present(time)}
+   if(task>=0){
+     if(taskPitch===90)setZoom(false);
+     taskYaw=a;taskPitch=Math.max(0,Math.min(85,b));present(time);
+   }
    else if(baseView==='whole')camera(a,Math.max(0,Math.min(42,b)),focus);
    else{
      if(baseView==='top')selectView('open');
@@ -2646,7 +2719,7 @@ function setupCycle(){
  const axes=[
    ['J1 · Bascule',-180,180],['J2 · Rotation haute',-180,180],['J3 · Épaule',-180,180],
    ['J4 · Coude',-180,180],['J5 · Poignet',-180,180],['J6 · Roulis',-180,180],
-   ['J7 · Pince',0,60],['Socle · Avance',-600,600],['Socle · Latéral',-600,600],
+   ['J7 · Pince',0,60],['Socle · Avance',-600,600],['Socle · Latéral',-800,800],
    ['Socle · Pivot',-180,180]
  ];
  const preset=$('#posePreset'),code=$('#poseCode'),message=$('#poseMessage');
@@ -2704,7 +2777,12 @@ function setupCycle(){
      floor=sides[name==='sofaPlus'?0:1];
      $('#otherSide').setAttribute('aria-pressed',String(floor.reverse));
      if(task<0)selectView('tasks');
-     if(task!==id)selectTask(id);
+     // Restore the room matching a saved floor pickup, including legacy codes.
+     const savedSetup=tasks[id].job&&values&&[compact,sidePick,extended].find(s=>s.azimuth===values[9]);
+     if(task!==id||savedSetup&&savedSetup!==pickup){
+       if(savedSetup)pickup=savedSetup;
+       selectTask(id);
+     }
      taskView();
    }
    seek(ms);
@@ -2892,10 +2970,17 @@ function setupCycle(){
        floor=side;
        cases.push(['Canapé · '+side.tilt+'°',0,sampleTrajectory(0)]);
      }
-     for(let id=1;id<tasks.length;id++)cases.push([tasks[id].name,id,sampleTrajectory(id)]);
+     for(let id=1;id<tasks.length;id++){
+       const scene=tasks[id];
+       if(scene.job){
+         cases.push([scene.name+' · S retourné',id,sampleTrajectory(id,compact)]);
+         cases.push([scene.name+' · De côté',id,sampleTrajectory(id,sidePick)]);
+         cases.push([scene.name+' · S déployé',id,sampleTrajectory(id,extended)]);
+       }else cases.push([scene.name,id,sampleTrajectory(id)]);
+     }
      for(const t of trials)cases.push([t.label,-1,[[0,t.pose]]]);
      const count=cases.reduce((sum,c)=>sum+c[2].length,0);
-     $('#sampleCount').textContent=number(count)+' positions · 8 trajectoires · 4 poses fixes';
+     $('#sampleCount').textContent=number(count)+' positions · '+(cases.length-trials.length)+' trajectoires · 4 poses fixes';
      return cases;
    }finally{floor=savedSide}
  }
