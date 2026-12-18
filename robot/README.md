@@ -126,7 +126,29 @@ Ouvrir [le test du monobloc](nano-s.html#monobloc) ou choisir **Stabilité → T
 
 Les centres des roues sont à 33 mm des flancs. Chaque roue et son moteur ont été décalés de 35 mm vers l’extérieur par rapport à la coque de 20 cm. Le plateau central mesure 396 × 228 mm et ses deux extensions 104 × 156 mm. La coque et le plateau gardent les masses estimées du premier modèle en attendant la pesée.
 
-### Effet du lest à 500 g
+### Simulation du S imprimé avec 500 g en pince
+
+Ouvrir [S imprimé · 500 g](nano-s.html#impression) ou utiliser le bouton du même nom sur la vue du socle. Choisir le profil d’impression et le coude, puis **Voir ces masses en 3D** pour examiner la bascule à sa marge statique minimale. Les réglages s’appliquent aux trajectoires et aux poses enregistrées. **Réinitialiser les masses** rétablit les hypothèses initiales, à vide et sans lest. Le comparateur reste indépendant des curseurs manuels.
+
+La simulation estime la masse du S à partir des contours et des arrondis de la maquette. Elle suppose du [PETG HF à 1,28 g/cm³](https://apple-tree.co.jp/wp/wp-content/themes/appletree/uploads/bambulab/datasheet/Bambu_PETG_HF_TDS_EN.pdf#page=2). Pour chaque section, on calcule le volume extérieur et celui du noyau après retrait de l’épaisseur de paroi sur toutes les faces. La matière occupe la paroi et la fraction du noyau donnée par le remplissage. Le même calcul sur les moments des volumes donne le centre de masse. S3 comprend un pont central de 82 mm et deux joues de 15 mm, chacun avec ses propres parois.
+
+| Paroi et remplissage | S1 fixe | S2 | S3 | S complet | Haut mobile hors objet | Lest minimal à 27 cm | Lest minimal à 23 cm |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1,2 mm et 5 % | 956 g | 519 g | 666 g | 2,141 kg | 3,790 kg | 6,33 kg | 11,80 kg |
+| 1,6 mm et 10 % | 1 579 g | 852 g | 1 005 g | 3,436 kg | 4,462 kg | 7,52 kg | 13,72 kg |
+| 2 mm et 15 % | 2 186 g | 1 176 g | 1 327 g | 4,689 kg | 5,108 kg | 8,63 kg | 15,53 kg |
+
+Ces résultats utilisent les 4 211 positions, un objet de 500 g et le coude de 405 g. Les minima de lest sont arrondis au centième de kg supérieur. S1 reste sur le châssis. Le haut mobile inclut S2, S3, J2, J3 et le bras. Les centres des roues sont à 33 mm des flancs dans les deux largeurs. Seule la coque de 27 cm est dessinée en 3D.
+
+**Résultat avec 1,6 mm et 10 % à 27 cm** — Avec le lest précédent de 5,5 kg, la masse totale atteint 19,239 kg avec l’objet. La marge minimale est de +21,2 mm à l’arrêt, +16,1 mm en alourdissant le haut de 10 % et +0,8 mm avec le freinage simulé. Le cycle de pliage et les deux bascules canapé manquent les objectifs. Les scénarios table, vitre et lave-vaisselle les atteignent. Avec 8 kg de lest, les trois marges passent à +30,5, +25,8 et +12,0 mm pour 21,739 kg au total. Ces chiffres ne valident pas la faisabilité du lest à 40 mm du sol.
+
+**Motorisation étudiée** — Les trois premiers axes conservent le gabarit [WHJ30 de 750 g](https://develop.realman-robotics.com/en/joints/parameter/WHJ30/). Au coude, le [RobStride 02 de 405 g](https://robstride.com/products/robStride02) fournit une hypothèse de masse avec 6 N·m nominaux. Le moteur de 78,5 × 78,5 × 45,5 mm et ses fixations restent à intégrer. L’alternative de 150 g conserve l’ancienne estimation du coude. Elle donne 7,16 kg de lest minimal avec le même S imprimé à 10 % et la même base de 27 cm. Les deux moteurs de poignet et roulis représentent 110 g et la pince motorisée 120 g au total.
+
+Les maxima de maintien du profil central atteignent 15,25 N·m à J1, 7,51 à J2, 8,59 à l’épaule, 3,63 au coude et 0,83 au poignet. Le [Feetech ST-3215-C018 de 12 V](https://www.feetechrc.com/Data/feetechrc/upload/file/20240428/6384991403763545451893182.pdf#page=3) est donné pour environ 0,98 N·m nominaux et 2,94 N·m au blocage. Il manque de couple au coude du bras allongé et il reste peu de marge au poignet. Le serrage, le roulis, les accélérations et l’échauffement ne sont pas évalués.
+
+Il s’agit d’une estimation géométrique avant tranchage. Les logements de moteurs, la découpe des pièces pour le plateau d’impression, les raccords, les renforts et les câbles modifieront les masses et leurs centres. Comparer les résultats au trancheur puis aux pesées. La rigidité, les liaisons et la tenue des couches sous charge restent à tester. Les résultats de collision de la maquette initiale ne couvrent pas le nouveau moteur de coude.
+
+### Effet du lest à 500 g avec les masses initiales
 
 | Lest centré à 40 mm du sol | Marge statique minimale | Haut alourdi de 10 % | Haut alourdi et freinage |
 |---|---:|---:|---:|

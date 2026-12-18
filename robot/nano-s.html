@@ -300,12 +300,52 @@ a{color:inherit;text-underline-offset:2px}
  #sizing table{font-size:11px}
 }
 #sizing .compare.testBox{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sizing #printSetup label{display:flex;flex-direction:column;align-items:stretch}
+#printSetup select{width:100%;font-size:13px;background:var(--background,transparent);text-overflow:ellipsis}
+#sectionMass{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;gap:14px}
+#sectionMass svg{height:120px}
+#partLabels span:before{content:"";display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:2px;background:var(--chart-1,#5389b5)}
+#partLabels span:nth-child(2):before{background:var(--chart-2,#3a9787)}
+#partLabels span:nth-child(3):before{background:var(--chart-3,#cc9251)}
+@media(max-width:480px){#sectionMass{grid-template-columns:52px minmax(0,1fr);gap:8px}#partLabels{flex-wrap:wrap}#sectionMass h2{font-size:14px}}
+#partBar,#partLabels{display:flex;gap:4px;justify-content:space-between;margin:6px 0}
+#partBar i{height:12px;border-radius:3px;background:var(--chart-1,#5389b5)}
+#partBar i:nth-child(2){background:var(--chart-2,#3a9787)}
+#partBar i:nth-child(3){background:var(--chart-3,#cc9251)}
+#partLabels{font-size:12px;font-weight:600}
+#sizing #narrowLest{margin-top:6px}
+#sizing #jointNote{margin:0 0 8px}
+#sizing #applyModel,#printStudy{background:var(--ink);color:light-dark(white,#14211e)}
 </style>
 <main>
 <section id="sizing" hidden>
 <header><div><h1>Nano S · Socle monobloc de 65 × 27 cm</h1>
 <small id="sampleCount"></small></div><button id="returnSim">Retour à la 3D</button></header>
 <small>Les quatre roues Mecanum sont les seuls contacts au sol. La largeur reste identique pendant le roulage, la manipulation et le pliage.</small>
+<div id="printSetup">
+<div class="compare testBox">
+<label>Corps du S<select id="printProfile">
+<option value="legacy">Masses initiales</option>
+<option value="light">PETG · 1,2 mm · 5 %</option>
+<option value="standard">PETG · 1,6 mm · 10 %</option>
+<option value="dense">PETG · 2 mm · 15 %</option>
+</select></label>
+<label>Coude J4<select id="elbowMass">
+<option value="150">Hypothèse initiale · 150 g</option>
+<option value="405">RobStride 02 · 405 g</option>
+</select></label>
+</div>
+<div id="sectionMass">
+<svg viewBox="-355 -1340 710 1220" role="img" aria-label="Les trois sections du S vues de face, de S1 en bas à S3 en haut"></svg>
+<div><div class="sizingHead"><h2>Masse des trois sections</h2><strong id="bodyKg"></strong></div>
+<div id="partBar" aria-hidden="true"></div>
+<div id="partLabels"></div>
+<small id="movingKg"></small></div></div>
+<details><summary>Impression et motorisation</summary>
+<p>Estimation par volume des coques arrondies. Les profils PETG HF supposent une densité de 1,28 g/cm³, une épaisseur uniforme sur toutes les faces et le remplissage indiqué dans le noyau. La fourche est décomposée en deux joues et un pont central. Les logements de moteurs, les renforts, les raccords et les câbles restent à modéliser. Une pesée des pièces assemblées sera nécessaire.</p>
+<p>J1 à J3 · 750 g chacun. Pour J4, le RobStride 02 est un candidat de 405 g, sans adaptation de son support. Poignet et roulis · 110 g au total. Pince motorisée · 120 g. Les dimensions et les débattements des moteurs restent à vérifier.</p>
+</details>
+</div>
 <details id="household">
 <summary>Quels objets Nano doit-il porter ?</summary>
 <p>Sélectionne un objet pour tester son poids maximal arrondi aux 50 g supérieurs. Les barres montrent le poids avant arrondi sur une échelle de 1 kg. Ajoute le poids des accessoires éventuels.</p>
@@ -354,10 +394,12 @@ a{color:inherit;text-underline-offset:2px}
 <div class="score" id="sizingVerdict" role="status"></div>
 <small id="testWorst"></small>
 <div class="row" style="margin-top:10px"><small id="minimumLest"></small><button id="testMinimum"></button></div>
+<small id="narrowLest"></small>
 <p>Objectifs de comparaison avec le haut alourdi de 10 % · 20 mm à l’arrêt et 10 mm au freinage. Une marge négative indique un dépassement des appuis.</p>
-<div class="sizingHead"><h2>Par mouvement et par pose</h2><small>Marges en mm</small></div>
+<button id="applyModel">Voir ces masses en 3D · bascule canapé</button>
+<div class="sizingHead" style="margin-top:14px"><h2>Par mouvement et par pose</h2><small>Marges en mm</small></div>
 <table><thead><tr><th>Essai</th><th>À l’arrêt</th><th>+10 %</th><th>Freinage</th></tr></thead><tbody id="sizingRows"></tbody></table>
-<p id="testTorques"></p>
+<p id="testTorques"></p><small id="jointNote"></small>
 <small>Le lest est une hypothèse de calcul. Son implantation reste à vérifier. Les six premières lignes couvrent les trajectoires complètes. Les quatre dernières sont des poses isolées. Une pose finale peut tenir alors que la bascule pour y arriver dépasse les appuis. La pose canapé d’origine touche l’assise.</small>
 <details><summary>Comparaison théorique avec d’autres largeurs</summary>
 <p>Étude séparée, avec la même charge et le même lest. Les roues suivent les flancs. La coque et les résultats du monobloc ci-dessus restent inchangés.</p>
@@ -367,7 +409,7 @@ a{color:inherit;text-underline-offset:2px}
 <div id="widthPlot" role="group" aria-label="Comparer une largeur en centimètres"></div>
 </details>
 <details><summary>Hypothèses et limites</summary>
-<p>Cette étude laisse la maquette 3D à 65 × 27 cm. Elle utilise les masses initiales de Nano, sans reprendre les curseurs du panneau Stabilité. Seuls changent la charge et le lest. La comparaison séparée des largeurs suppose une masse de coque constante.</p>
+<p>Cette étude laisse la maquette 3D à 65 × 27 cm. Elle utilise les masses initiales de Nano, sans reprendre les curseurs du panneau Stabilité. Le profil du S, la masse du coude, la charge et le lest sont réglables ici. La comparaison séparée des largeurs suppose une masse de coque constante. Les valeurs de lest minimal sont arrondies au centième de kg supérieur.</p>
 <p>On suppose la charge présente pendant chaque mouvement, même en position repliée. Dans le lave-vaisselle, elle remplace le verre jusqu’à la dépose. Le lest est centré à 40 mm du sol. Le freinage est un test théorique dans la direction la plus défavorable, appliqué à chaque pose figée.</p>
 <p>Une marge négative indique une sortie des appuis. Les seuils sont des choix d’étude. Ils ne garantissent ni le maintien de la charge ni la stabilité réelle. La pose canapé d’origine touche l’assise. La trajectoire vers les poses manuelles, les efforts du bras en mouvement, les chocs, le glissement et les couples disponibles restent à vérifier.</p>
 </details>
@@ -387,7 +429,7 @@ a{color:inherit;text-underline-offset:2px}
 </nav>
 </div>
 <header class="driveOnly">
-<div><h1>Nano S · Socle monobloc</h1><small>XLeRobot &nbsp; / &nbsp; 4 roues Mecanum &nbsp; / &nbsp; Socle de 650 × 270 mm</small></div>
+<div><h1>Nano S · Socle monobloc</h1><small>XLeRobot &nbsp; / &nbsp; 4 roues Mecanum &nbsp; / &nbsp; Socle de 650 × 270 mm</small></div><button id="printStudy">S imprimé · 500 g</button>
 </header>
 <header class="armOnly">
 <div><h1>Nano · Bras et pince</h1><small>Simulation 3D &nbsp; / &nbsp; Épaule – coude 380 mm &nbsp; / &nbsp; Coude – poignet 340 mm</small></div>
@@ -535,7 +577,7 @@ a{color:inherit;text-underline-offset:2px}
 <details><summary>Méthode et limites</summary>
 <p>G est le centre de gravité estimé. La vue de dessus reste liée au socle pendant son pivot. +X pointe à gauche et +Y vers le haut. Le trait en pointillés rejoint sa projection au sol. Une marge négative indique que cette projection sort du rectangle des contacts supposés. La simulation impose la trajectoire, même si le robot ne peut plus tenir cette pose sur ses seules roues.</p>
 <p>Le calcul suppose quatre roues en contact sur sol horizontal, sans accélération ni appui sur le mobilier. Les galets, le patinage, les chocs, les câbles et la pression de nettoyage ne sont pas modélisés. Une marge positive ne garantit pas la stabilité en mouvement.</p>
-<p>Les positions sont échantillonnées toutes les 20 ms. Les arcs sont homogènes et les composants sont représentés par des masses ponctuelles. La charge fictive agit à 145 mm du poignet. En mode manuel, la charge est réglée indépendamment du décor. Dans le scénario automatique du lave-vaisselle, seul le poids du verre est ajouté jusqu’à la dépose. Les valeurs de départ sont des hypothèses à remplacer par des pesées, notamment pour la batterie et les articulations.</p>
+<p>Les positions sont échantillonnées toutes les 20 ms. Le modèle initial suppose les arcs homogènes. Pour le S imprimé, les centres tiennent compte des parois et du remplissage. Les autres composants sont des masses ponctuelles. La charge fictive agit à 145 mm du poignet. En mode manuel, la charge est réglée indépendamment du décor. Dans le scénario automatique du lave-vaisselle, seul le poids du verre est ajouté jusqu’à la dépose. Les valeurs de départ sont des hypothèses à remplacer par des pesées, notamment pour la batterie et les articulations.</p>
 <p>Références de masse envisagées · <a href="https://www.gobilda.com/96mm-mecanum-wheel-set-70a-durometer-bearing-supported-rollers/">roue de 207 g</a>, <a href="https://www.feetechrc.com/Data/feetechrc/upload/file/20230218/%E4%BA%A7%E5%93%81%E6%89%8B%E5%86%8C20230217.pdf#page=12">servo de 55 g</a>, <a href="https://develop.realman-robotics.com/en/joints/parameter/WHJ30/">gabarit d’articulation de 750 g</a>. Leur intégration mécanique reste à confirmer.</p>
 </details>
 </section>
@@ -1244,7 +1286,7 @@ function setupCycle(){
  const saved=extension;
  makeRings(-pinInset-jointGap);
  const raised=([x,z])=>[x,z+elevation];
- const body=contours.map(outline=>outline.map(raised));
+ const body=contours.map(outline=>outline.map(raised)),bridge=ring(c2,seamAngle,65);
  const closed=armPose(1),open=armPose(0),minimum=gaps.floor;
  closed.shoulder=raised(closed.shoulder);
  closed.elbow=raised(closed.elbow);
@@ -1425,13 +1467,18 @@ function setupCycle(){
      p.splice(i,1);
    }
  }
- function shell(outline,depth,bevel,col,centerY=0,trim=brass){
+ const bevelAngles=[15,30,45,58,66,79,90];
+ function shellProfile(outline){
    const p=outline.filter((q,i)=>Math.hypot(...diff(q,outline.at(i-1)))>.001);
    if(p.reduce((a,[x,z],i)=>a+x*p[(i+1)%p.length][1]-z*p[(i+1)%p.length][0],0)<0)p.reverse();
    const normals=p.map((q,i)=>{
      const [a,b]=unit(diff(q,p.at(i-1))),[c,d]=unit(diff(p[(i+1)%p.length],q));
      return unit([b+d,-a-c]);
    });
+   return {p,normals};
+ }
+ function shell(outline,depth,bevel,col,centerY=0,trim=brass){
+   const {p,normals}=shellProfile(outline);
    const row=(s,a)=>p.map((q,i)=>{
      const [x,z]=normals[i],f=-bevel*(1-cos(a));
      return [vector(shift(q,normals[i],f),centerY+s*(depth-bevel+bevel*sin(a))),[x*cos(a),s*sin(a),z*cos(a)]];
@@ -1439,7 +1486,7 @@ function setupCycle(){
    strip(row(-1,0),row(1,0),col);
    for(const s of [-1,1]){
      let last=row(s,0);
-     for(const a of [15,30,45,58,66,79,90]){
+     for(const a of bevelAngles){
        const next=row(s,a);strip(last,next,a===66?trim:col);last=next;
      }
      cap(last.map(([v])=>[v[0],v[2]]),centerY+s*depth,s,col);
@@ -1591,7 +1638,7 @@ function setupCycle(){
    shell(body[1],halfDepth,13,linen);
    upperStart=vertices.length/9;
    // The end of arc 3 is a clevis. Its open slot faces the arm sweep.
-   shell(ring(c2,seamAngle,65),slot,5,linen);
+   shell(bridge,slot,5,linen);
    for(const side of [-1,1])shell(body[2],cheek/2,5,linen,side*(slot+cheek/2));
    cylinder([mid,0,c2-9],[mid,0,c2+9],31,1,brass);
    axle(closed.shoulder,-halfDepth,halfDepth,8,1,dark);
@@ -1947,15 +1994,65 @@ function setupCycle(){
    return [x/(3*area),z/(3*area)];
  }
  const arcs=body.map(centroid);
+ // Integrate the same rounded profiles as the WebGL shell. Each cross-section
+ // varies linearly between bevel rings, so Simpson integrates its area and
+ // first moments exactly for the piecewise-linear profile.
+ function solidMoments(outline,depth,bevel,wall){
+   const {p,normals}=shellProfile(outline);
+   function slice(offset){
+     let a=0,mx=0,mz=0;
+     const q=p.map(([x,z],i)=>[x-offset*normals[i][0],z-offset*normals[i][1]]);
+     for(let i=0;i<q.length;i++){
+       const [x,z]=q[i],[u,v]=q[(i+1)%q.length],cross=x*v-u*z;
+       a+=cross;mx+=cross*(x+u);mz+=cross*(z+v);
+     }
+     return [a/2,mx/6,mz/6];
+   }
+   const result=slice(wall).map(n=>n*2*(depth-bevel));
+   let lastY=0,lastOffset=wall,prev=slice(wall);
+   for(const angle of bevelAngles){
+     const y=(bevel-wall)*sin(angle),offset=bevel-(bevel-wall)*cos(angle);
+     const mid=slice((lastOffset+offset)/2),next=slice(offset);
+     for(let j=0;j<3;j++)result[j]+=(y-lastY)*(prev[j]+4*mid[j]+next[j])/3;
+     lastY=y;lastOffset=offset;prev=next;
+   }
+   return result;
+ }
+ $('#sectionMass svg').innerHTML=body.map((outline,i)=>{
+   const points=outline.map(([x,z])=>Math.round(-x)+','+Math.round(-z)).join(' ');
+   const color=['#5389b5','#3a9787','#cc9251'][i];
+   return `<polygon points="${points}" style="fill:var(--chart-${i+1},${color})"/>`;
+ }).join('');
+ const printProfiles={light:[1.2,.05],standard:[1.6,.1],dense:[2,.15]};
+ const printedParts=new Map();
+ function printedBody(profile){
+   if(printedParts.has(profile))return printedParts.get(profile);
+   const [wall,fill]=printProfiles[profile],density=1.28e-6; // kg/mm³
+   // Section 3 consists of a short central bridge and two identical cheeks.
+   const parts=[[[body[0],halfDepth,13,1]],[[body[1],halfDepth,13,1]],
+     [[bridge,slot,5,1],[body[2],cheek/2,5,2]]];
+   const sections=parts.map(pieces=>{
+     const moments=[0,0,0];
+     for(const [outline,depth,bevel,count] of pieces){
+       const outer=solidMoments(outline,depth,bevel,0);
+       const core=solidMoments(outline,depth,bevel,wall);
+       for(let j=0;j<3;j++)moments[j]+=count*(outer[j]-(1-fill)*core[j]);
+     }
+     const [volume,mx,mz]=moments;
+     return {kg:Math.round(volume*density*1000)/1000,center:[mx/volume,mz/volume]};
+   });
+   printedParts.set(profile,sections);
+   return sections;
+ }
  const definitions=[
-   ['load','Charge en pince',0,2,.05],['ballast','Lest centré',0,18,.1],
+   ['load','Charge en pince',0,2,.05],['ballast','Lest centré',0,22,.1],
    ['chassis','Socle et coque',3,8,.05],['battery','Batterie',2,8,.05],
    ['wheels','4 roues',.828,3,.001],['drive','4 moteurs',.22,2,.01],
-   ['boards','Électronique',.4,2,.01],['s1','Section 1',1.5,4,.05],
-   ['s2','Section 2',.6,3,.05],['s3','Section 3',.6,3,.05],
+   ['boards','Électronique',.4,2,.01],['s1','Section 1',1.5,4,.001],
+   ['s2','Section 2',.6,3,.001],['s3','Section 3',.6,3,.001],
    ['j1','J1 · Bascule',.75,2,.01],['j2','J2 · Rotation',.75,2,.01],
    ['j3','J3 · Épaule',.75,2,.01],['upper','Bras',.25,2,.01],
-   ['elbow','J4 · Coude',.15,2,.01],['fore','Avant-bras',.22,2,.01],
+   ['elbow','J4 · Coude',.15,2,.005],['fore','Avant-bras',.22,2,.01],
    ['wrist','J5 · Poignet',.11,1,.01],['grip','Pince complète',.12,1,.01],
    ['cup','Verre seul',.15,2,.01]
  ];
@@ -1964,6 +2061,7 @@ function setupCycle(){
  const gravity=9.81/1000; // kg × mm to N·m
  function statics(p,id,t,load=mass.load,model=mass){
    const s=sin(p.tilt),c=cos(p.tilt),shoulder=closed.shoulder;
+   const centers=model.centers||arcs;
    const glass=id===3,held=!glass||t<.55;
    const payload=held?(glass?model.cup:load):0;
    const loadPoint=glass?[-667.81,p.cupZ+43]:at(p.wrist,p.tool,145);
@@ -1987,17 +2085,17 @@ function setupCycle(){
    add(model.upper,midPoint(shoulder,p.elbow));
    const j3=pitchTorque(shoulder);
    add(model.j3,shoulder);
-   add(model.s3,arcs[2]);
+   add(model.s3,centers[2]);
    // Rotate the upper first moments about J2 before applying J1.
    const offset=mx-m*mid,side=offset*st;
    const j2=gravity*Math.abs(offset*s*ct);
    mx+=offset*(ct-1);
    add(model.j2,[mid,c2]);
-   add(model.s2,arcs[1]);
+   add(model.s2,centers[1]);
    const my=c*side-s*h,j1=gravity*Math.abs(my);
    h=c*h+s*side;
    add(model.j1,[0,axis]);
-   add(model.s1,arcs[0]);
+   add(model.s1,centers[0]);
    add(model.chassis,[0,75]);
    add(model.battery,[0,69.5]);
    add(model.boards,[0,43]);
@@ -2120,6 +2218,14 @@ function setupCycle(){
      <path d="M${px} ${py}L${wx-Math.abs(x)<wy-Math.abs(y)?[160-(Math.sign(x)||1)*l,py]:[px,67-(Math.sign(y)||1)*breadth]}" stroke="${color}" stroke-width="2.5"/>
      <circle cx="${px}" cy="${py}" r="6" fill="${color}" stroke="white" stroke-width="1.8"/>`;
  }
+ function applyMassModel(model){
+   mass.centers=model.centers;
+   for(const [id] of definitions){
+     mass[id]=model[id];$('#kg-'+id).value=model[id];
+     $('#value-'+id).textContent=number(model[id],3)+' kg';
+   }
+   renderSaved();report();present(time);
+ }
  function setupMassControls(){
    for(const [id,title,value,max,step] of definitions){
      const root=$(id==='ballast'||id==='load'?'#balanceControls':'#massGrid');
@@ -2133,11 +2239,7 @@ function setupCycle(){
      };
    }
    function reset(){
-     for(const [id,,value] of definitions){
-       mass[id]=value;$('#kg-'+id).value=value;
-       $('#value-'+id).textContent=number(value,3)+' kg';
-     }
-     renderSaved();report();present(time);
+     applyMassModel(Object.fromEntries(definitions.map(([id,,v])=>[id,v])));
    }
    $('#defaults').onclick=reset;
    $('#atWorst').onclick=()=>seek(analysis.when);
@@ -2615,9 +2717,20 @@ function setupCycle(){
      return cases;
    }finally{floor=savedSide}
  }
- function estimateLoads(kg){
+ const printProfile=$('#printProfile'),elbowMass=$('#elbowMass');
+ function sizingModel(kg){
    const basic=Object.fromEntries(definitions.map(([id,,v])=>[id,v]));
    basic.load=kg;basic.cup=kg;
+   basic.elbow=+elbowMass.value/1000;
+   if(printProfile.value!=='legacy'){
+     const sections=printedBody(printProfile.value);
+     sections.forEach((section,i)=>basic['s'+(i+1)]=section.kg);
+     basic.centers=sections.map(p=>p.center);
+   }
+   return basic;
+ }
+ function estimateLoads(kg){
+   const basic=sizingModel(kg);
    const heavy={...basic};
    for(const id of ['s2','s3','j2','j3','upper','elbow','fore','wrist','grip'])heavy[id]*=1.1;
    return sizingCases.map(([label,id,poses])=>{
@@ -2674,9 +2787,15 @@ function setupCycle(){
    if(grams!==selectedLoad){
      selectedLoad=grams;
      estimates=estimateLoads(grams/1000);
+     const m=sizingModel(grams/1000),parts=[m.s1,m.s2,m.s3];
+     const moving=m.s2+m.s3+m.j2+m.j3+m.upper+m.elbow+m.fore+m.wrist+m.grip;
+     $('#bodyKg').textContent=number(m.s1+m.s2+m.s3,3)+' kg';
+     $('#partBar').innerHTML=parts.map(kg=>`<i style="flex:${kg}"></i>`).join('');
+     $('#partLabels').innerHTML=parts.map((kg,i)=>`<span>S${i+1} · ${number(kg*1000,0)} g</span>`).join('');
+     $('#movingKg').textContent='S1 reste fixe. Au-dessus de J1, bras compris · '+number(moving,3)+' kg à vide et '+number(moving+m.load,3)+' kg avec l’objet.';
      const plot=$('#widthPlot');
      plot.replaceChildren();
-     const scale=87/requiredBallast(27);
+     const scale=87/Math.max(.01,requiredBallast(27));
      for(let width=27;width<=36;width++){
        const btn=document.createElement('button'),min=requiredBallast(width);
        btn.dataset.cm=width;
@@ -2686,13 +2805,15 @@ function setupCycle(){
        btn.onclick=()=>{widthInput.value=width;compareWidth()};
        plot.append(btn);
      }
-     const peaks=estimates.map(t=>t.peaks);
-     $('#testTorques').textContent='Maxima statiques estimés à masses nominales · J1 '+number(Math.max(...peaks.map(p=>p[0])))+' N·m · Épaule '+number(Math.max(...peaks.map(p=>p[2])))+' N·m. Le lest ne réduit pas ces couples.';
+     const peak=axis=>Math.max(...estimates.map(t=>t.peaks[axis]));
+     $('#testTorques').textContent='Couples de maintien maximaux estimés · '+['J1','J2','Épaule','Coude','Poignet'].map((name,i)=>name+' '+number(peak(i))).join(' · ')+' N·m. Le lest ne réduit pas ces couples.';
+     $('#jointNote').textContent=(m.elbow===.405?'Coude RobStride 02 · 6 N·m nominaux. ':'Coude de 150 g · moteur à définir. ')+'Poignet · 0,98 N·m nominaux pour le servo 12 V envisagé. Les pics dynamiques, la température et la tenue de la pince ne sont pas validés.';
    }
    compareWidth();
    for(const [input,text] of [[payloadInput,grams+' g'],[ballastInput,number(ballast)+' kg']])
      input.parentElement.querySelector('output').textContent=text;
    const rows=compareMargins(estimates,ballast,wx,wy),minimum=requiredBallast(by/5);
+   $('#narrowLest').textContent='À 23 cm, pour la même charge · '+number(Math.ceil(requiredBallast(23)*100)/100)+' kg de lest au minimum selon le modèle.';
    const worst=[0,1,2].map(j=>rows.reduce((a,b)=>a.minima[j]<b.minima[j]?a:b));
    const score=(m,j)=>m>=[20,20,10][j]?'pass':'fail';
    ['#minNominal','#minHeavy','#minBrake'].forEach((id,j)=>{
@@ -2727,9 +2848,23 @@ function setupCycle(){
    }
  }
  for(const button of exampleButtons)button.onclick=()=>pickExample(button);
+ for(const input of [printProfile,elbowMass])input.onchange=()=>{selectedLoad=null;updateSizing()};
  widthInput.oninput=compareWidth;
  ballastInput.oninput=updateSizing;
  payloadInput.oninput=()=>{pickExample(null);updateSizing()};
+ function openPrint(){
+   printProfile.value='standard';elbowMass.value='405';
+   payloadInput.value=500;ballastInput.value=5.5;
+   selectedLoad=null;pickExample(null);openSizing();
+ }
+ $('#printStudy').onclick=openPrint;
+ $('#applyModel').onclick=()=>{
+   const model=sizingModel(+payloadInput.value/1000);
+   model.ballast=+ballastInput.value;
+   sizing.hidden=true;$('#sim').hidden=false;
+   leavePose();weighing=true;selectView('tasks');
+   applyMassModel(model);seek(analysis.when);window.scrollTo(0,0);
+ };
  $('#showSizing').onclick=openSizing;
  $('#returnSim').onclick=()=>{
    sizing.hidden=true;$('#sim').hidden=false;present(time);window.scrollTo(0,0);
@@ -2744,6 +2879,7 @@ function setupCycle(){
    if(baseView!=='whole')drive('stop');
    play(false);
  }
+ if(location.hash==='#impression')openPrint();
  if(location.hash==='#charges')$('#household').open=true;
  if(['#fin','#socles','#charges','#monobloc'].includes(location.hash))openSizing();
  if(location.hash==='#manuel')enterPose();
