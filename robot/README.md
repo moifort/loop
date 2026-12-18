@@ -120,7 +120,7 @@ Ouvrir [la liste interactive des objets](nano-s.html#charges). La colonne « Ess
 - **Nettoyage** — La microfibre de 47 g peut absorber 191 g d’eau selon la fiche. Ajouter le support et les fixations. Par exemple, un support de 100 g donne 338 g au total. Mesurer séparément en newtons l’effort d’appui et la traction sur la surface. Le comparateur ne les modélise pas.
 - **Accessoires** — La pince de référence de 120 g est déjà comptée. Ajouter tout accessoire rapporté et son contenu. Si un outil remplace la pince, actualiser la masse et la position de son centre de gravité au lieu de compter les deux. Les essais théoriques utilisent un objet ponctuel à 145 mm du poignet.
 
-### Effet sur le choix du socle
+### Effet sur le choix d’un socle fixe
 
 Avec les hypothèses du comparateur ci-dessous, la cible de **750 g** donne un candidat de **65 × 33 cm avec 1,5 kg de lest**. Pour une cible de **1 kg**, tester **65 × 34 cm avec 1,5 kg**. La maquette et les préréglages historiques restent inchangés. La validation doit couvrir la prise, le levage, le transport, le freinage et la dépose avec des objets pesés, puis les couples continus et l’échauffement des moteurs.
 
@@ -133,6 +133,29 @@ Avec les hypothèses du comparateur ci-dessous, la cible de **750 g** donne un c
 | 1 kg | 65 × 34 cm | +33,4 mm | +10,3 mm | 14,98 / 11,76 N·m |
 
 Ces valeurs sont les minima de marge et les maxima de couple sur les 4 211 positions existantes. Chaque extrême peut survenir à un instant différent. Changer la charge dans le comparateur ne crée pas une nouvelle trajectoire propre à chaque objet.
+
+## Garder un socle fin en déplacement
+
+Ouvrir [l’étude du socle fin](nano-s.html#fin) ou choisir **Stabilité → Comparer les socles → Socle fin**. La piste privilégiée conserve la coque de **65 × 20 cm** et les quatre roues aux emplacements actuels. Pour travailler à l’arrêt avec **750 g** en pince et **1,5 kg de lest** centré à 40 mm du sol, quatre patins sortiraient de **5 cm de chaque côté**. L’encombrement total passerait à **65 × 30 cm**. La maquette 3D ne contient pas encore ce mécanisme.
+
+Les calculs reprennent les 4 211 positions du comparateur, avec les masses mobiles du haut majorées de 10 %. Les objectifs sont de 20 mm de marge statique et de 10 mm sous un effort horizontal équivalent à 0,5 m/s². Sur les patins, cet effort simule une perturbation à l’arrêt. Les efforts réels du nettoyage et les accélérations du bras restent à mesurer.
+
+| Situation à 750 g | Marge statique minimale | Marge sous effort |
+|---|---:|---:|
+| Transport, pose rangée sur roues | +67,0 mm | +54,7 mm |
+| Lave-vaisselle, trajectoire sur roues | +67,0 mm | +43,4 mm |
+| Autres mouvements et poses, roues seules | −36,9 mm | −54,6 mm |
+| Mêmes mouvements et poses, patins à 28 cm | +21,1 mm | +3,4 mm |
+| Patins à 29 cm | +26,1 mm | +8,4 mm |
+| Patins à 30 cm | +31,1 mm | +13,4 mm |
+
+À 1 kg, la marge sous effort tombe à 8,3 mm à 30 cm et remonte à 13,3 mm à 31 cm. Ces calculs de basculement ne valident pas la capacité du bras. Les 4 poses manuelles restent isolées et la pose canapé d’origine touche le meuble.
+
+**Séquence à prévoir** — Rouler avec le bras et le S rangés. Immobiliser Nano, déployer les quatre patins puis vérifier leur verrouillage et leur contact au sol avant d’autoriser la bascule. Replier le bras et le S avant de rentrer les patins. Le scénario du lave-vaisselle, qui demande de rouler sans basculer le S, est évalué séparément sur roues.
+
+**Implantation à tester** — En vue de dessus, chaque patin de 30 mm de diamètre passerait de (±135, ±73) à (±230, ±135) mm par rapport au centre de la coque, soit 113,4 mm de course diagonale. Le jeu minimal calculé entre le disque et le rectangle de la roue est de 10,7 mm. Le calcul utilise les centres des contacts, espacés de 460 × 270 mm. Il faut encore vérifier en 3D le passage à travers les flancs, la place des glissières et des actionneurs, la descente au sol, les câbles et les collisions avec le mobilier. La masse des mécanismes est inconnue et exclue du calcul.
+
+Sans appuis mobiles, une autre piste à 750 g serait un socle fixe de 28 cm avec 5,5 kg de lest. Elle ajouterait 4 kg de lest par rapport à la proposition ci-dessus, avant prise en compte des mécanismes.
 
 ## Comparer la largeur, le lest et la charge
 

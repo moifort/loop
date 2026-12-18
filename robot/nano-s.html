@@ -301,11 +301,72 @@ a{color:inherit;text-underline-offset:2px}
  #widthPlot button,#widthPlot button[aria-pressed=true]{font-size:11px}
  #sizing table{font-size:11px}
 }
+#slim header,#slim .sizingHead{gap:8px}
+#slim h2{margin-bottom:5px}
+#slim .states{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+#slim article{background:#f6f5ee;color:#233933;padding:14px;border-radius:12px;min-width:0}
+#slim article small{color:#465f5c}
+#slim article strong{font-size:20px;letter-spacing:-.4px}
+#slim .planSize{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600}
+#slim .planSize span{color:#42736b}
+#slim article svg{margin:8px 0}
+#slim article svg text{font-size:12px;font-weight:550}
+#slim .compare{margin:10px 0}
+#slim tr.chosen{background:color-mix(in srgb,var(--good) 9%,transparent)}
+#slim td button{font-size:12px;padding:4px 9px}
+#slim .score{font-weight:550}
+#slim td,#slim th{padding:7px 4px}
+#slim .footnotes{margin:10px 0}
+@media(max-width:600px){
+ #slim .states{grid-template-columns:1fr}
+ #slim article svg{max-width:350px;margin:auto}
+ #slim td,#slim th{padding:5px 2px}
+ #slim td button{padding:4px}
+}
 </style>
 <main>
 <section id="sizing" hidden>
+<section id="slim" hidden>
+<header><h1>Nano S · Socle fin</h1><button id="fixedStudy">Comparer les socles fixes</button></header>
+<small>Étude de principe · Coque de 65 × 20 cm · 4 appuis rétractables de 30 mm de diamètre</small>
+<div class="states">
+<article>
+<div class="planSize"><span>01 · DÉPLACEMENT</span><strong>20 cm</strong></div>
+<svg id="slimDrive" viewBox="0 0 360 186" role="img" aria-label="Vue de dessus de la coque et des quatre roues"></svg>
+<b>Sur les quatre roues</b>
+<small>Bras rangé pour le transport. Le scénario du lave-vaisselle, qui exige de rouler, est testé à part.</small>
+</article>
+<article>
+<div class="planSize"><span>02 · MANIPULATION</span><strong id="spanLabel"></strong></div>
+<svg id="slimWork" viewBox="0 0 360 186" role="img" aria-label="Vue de dessus de la coque avec les quatre appuis déployés"></svg>
+<b>À l’arrêt, appuis verrouillés</b>
+<small>Déployer avant de basculer le S. Replier le bras et le S avant de rentrer les appuis.</small>
+</article>
+</div>
+<div class="compare">
+<label for="slimLoad">Objet <output for="slimLoad"></output><input type="range" min="0" max="1000" step="50" value="750" id="slimLoad"></label>
+<label for="slimWidth">Déployé <output for="slimWidth"></output><input type="range" min="24" max="32" step="1" value="30" id="slimWidth"></label>
+<label for="slimBallast">Lest bas <output for="slimBallast"></output><input type="range" min="0" max="22" step=".1" value="1.5" id="slimBallast"></label>
+</div>
+<div id="slimVerdict" role="status" class="score"></div>
+<h2>Marges minimales avec le haut alourdi de 10 %</h2>
+<table><thead><tr><th>Configuration</th><th>À l’arrêt</th><th>Effort horizontal¹</th></tr></thead><tbody id="slimResults"></tbody></table>
+<small class="footnotes">¹ Effort équivalent à 0,5 m/s² dans le sens défavorable. Sur roues, il représente un freinage. Sur appuis, il sert de test de résistance à une perturbation, sans déplacement du socle.</small>
+<div class="sizingHead"><h2>Largeur en position de travail</h2><small>Coque toujours à 20 cm</small></div>
+<table><thead><tr><th>Hors tout</th><th>Par côté</th><th>À l’arrêt</th><th>Effort horizontal</th></tr></thead><tbody id="slimOptions"></tbody></table>
+<p id="slimFixed"></p>
+<p id="slimClearance"></p>
+<small>Objectifs de comparaison · 20 mm à l’arrêt et 10 mm sous effort. La marge mesure la distance au bord des appuis. Une valeur négative indique un dépassement.</small>
+<p>Les appuis sont une piste de conception. Il reste à loger les glissières, vérifier le verrouillage, le contact au sol et le passage près des meubles. La maquette 3D reste inchangée.</p>
+<details><summary>Hypothèses du calcul</summary>
+<p>Les cercles creux montrent les patins rangés. Les traits verts indiquent leur course en vue de dessus. Le jeu est calculé entre chaque disque de 30 mm et le rectangle de la roue de 96 × 38 mm, sans tolérances, parois ni mécanismes. Les points verts représentent les centres des quatre contacts au sol. Leur entraxe longitudinal vaut 460 mm. Les patins sont supposés en contact sur un sol plan. Leur masse et celle de leurs mécanismes restent inconnues et sont exclues.</p>
+<p>Les <span id="slimCount"></span> positions du comparateur sont réparties entre les deux modes. Seul le lave-vaisselle est évalué sur roues pendant sa trajectoire. Le transport est vérifié sur la pose rangée, avec la charge fictive. Les quatre poses manuelles restent des positions isolées. La pose canapé d’origine touche le meuble.</p>
+<p>Le calcul ne valide ni la charge du bras, ni les accélérations articulaires, ni le frottement des outils. La condition de freinage sur roues ne couvre pas la bascule avec les pieds rentrés.</p></details>
+</section>
+
+<div id="fixedStudyPanel">
 <header><div><h1>Nano · Dimensionnement du socle</h1>
-<small id="sampleCount"></small></div><button id="returnSim">Retour à la 3D</button></header>
+<small id="sampleCount"></small></div><nav><button id="slimStudy">Socle fin</button><button id="returnSim">Retour à la 3D</button></nav></header>
 <details id="household">
 <summary>Quels objets Nano doit-il porter ?</summary>
 <p>Sélectionne un objet pour tester son poids maximal arrondi aux 50 g supérieurs. Les barres montrent le poids avant arrondi sur une échelle de 1 kg. Ajoute le poids des accessoires éventuels.</p>
@@ -370,6 +431,7 @@ a{color:inherit;text-underline-offset:2px}
 <p>On suppose la charge présente pendant chaque mouvement, même en position repliée. Dans le lave-vaisselle, elle remplace le verre jusqu’à la dépose. Le lest est centré à 40 mm du sol. Le freinage est un test théorique dans la direction la plus défavorable, appliqué à chaque pose figée.</p>
 <p>Une marge négative indique une sortie des appuis. Les seuils sont des choix d’étude. Ils ne garantissent ni le maintien de la charge ni la stabilité réelle. La pose canapé d’origine touche l’assise. La trajectoire vers les poses manuelles, les efforts du bras en mouvement, les chocs, le glissement et les couples disponibles restent à vérifier.</p>
 </details>
+</div>
 </section>
 
 <section id="sim" class="drive">
@@ -2644,14 +2706,13 @@ function setupCycle(){
    }
    return needed;
  }
- function compareMargins(cm,ballast){
-   const half=halfTrack(cm);
+ function compareMargins(data,ballast,halfLength,halfWidth){
    function margin(r,accel){
      const total=r.m+ballast,scale=r.m/total;
      const shift=accel*(r.z*r.m+ballast*ballastHeight)/total;
-     return Math.min(wx-Math.abs(r.x)*scale,half-Math.abs(r.y)*scale)-shift;
+     return Math.min(halfLength-Math.abs(r.x)*scale,halfWidth-Math.abs(r.y)*scale)-shift;
    }
-   return estimates.map(({samples,label})=>{
+   return data.map(({samples,label})=>{
      const minima=[Infinity,Infinity,Infinity],at=[0,0,0];
      for(const {ms,nominal,heavy} of samples){
        const values=[margin(nominal,0),margin(heavy,0),margin(heavy,braking)];
@@ -2692,7 +2753,7 @@ function setupCycle(){
    for(const btn of document.querySelectorAll('#widthPlot button'))btn.setAttribute('aria-pressed',String(+btn.dataset.cm===cm));
    for(const [input,text] of [[payloadInput,grams+' g'],[widthInput,cm+' cm'],[ballastInput,number(ballast)+' kg']])
      input.parentElement.querySelector('output').textContent=text;
-   const rows=compareMargins(cm,ballast),minimum=requiredBallast(cm);
+   const rows=compareMargins(estimates,ballast,wx,halfTrack(cm)),minimum=requiredBallast(cm);
    const worst=[0,1,2].map(j=>rows.reduce((a,b)=>a.minima[j]<b.minima[j]?a:b));
    const score=(m,j)=>m>=[20,20,10][j]?'pass':'fail';
    ['#minNominal','#minHeavy','#minBrake'].forEach((id,j)=>{
@@ -2703,10 +2764,96 @@ function setupCycle(){
    $('#testDims').textContent='Appuis 500 × '+2*halfTrack(cm)+' mm · '+number(total)+' kg avec objet';
    const verdict=$('#sizingVerdict');
    verdict.className='score '+(ballast>=minimum?'pass':'fail');
-   verdict.textContent=(ballast>=minimum?'Objectifs atteints':'Objectifs non atteints')+' · Lest minimal estimé à '+cm+' cm · '+number(Math.ceil(minimum*100)/100)+' kg.';
+   verdict.textContent=(ballast>=minimum?'Objectifs du modèle atteints':'Objectifs non atteints')+' · Lest minimal estimé à '+cm+' cm · '+number(Math.ceil(minimum*100)/100)+' kg.';
    $('#testWorst').textContent='Cas limitant au freinage · '+worst[2].label+' à '+seconds(worst[2].at[2])+'.';
    $('#sizingRows').innerHTML=rows.map(({label,minima})=>'<tr><td>'+label+'</td>'+minima.map((m,j)=>'<td class="'+score(m,j)+'">'+(m>0?'+':'')+fmt(m)+'</td>').join('')+'</tr>').join('');
  }
+ // Concept study. The support contacts change, but the original chassis remains unchanged.
+ const padRadius=15,stowedX=135,stowedY=73,padX=230;
+ const padY=cm=>cm*5-padRadius;
+ function padTravel(cm){
+   const dx=padX-stowedX,dy=padY(cm)-stowedY;
+   const length=Math.hypot(dx,dy);
+   // The closest wheel corner projects onto this segment throughout the slider range.
+   const cornerX=wx-wheelR-stowedX,cornerY=wy+wheelWidth/2-stowedY;
+   return {length,gap:(cornerX*dy-cornerY*dx)/length-padRadius};
+ }
+ const slimLoad=$('#slimLoad'),slimWidth=$('#slimWidth'),slimBallast=$('#slimBallast');
+ let slimData,slimGrams;
+ function drawSupport(target,width){
+   const work=width!==null,hx=work?padX:wx,hy=work?padY(width):wy;
+   const color=work?'#097464':'#296298';
+   let wheels='',pads='';
+   for(const sx of [-1,1])for(const sy of [-1,1]){
+     const x=sx*wx,y=sy*wy,px=sx*hx,py=sy*hy;
+     wheels+='<rect x="'+(x-48)+'" y="'+(y-19)+'" width="96" height="38" rx="12" fill="#43534e"/>';
+     for(let i=-30;i<=30;i+=15)wheels+='<path d="M'+(x+i-6*sx*sy)+' '+(y-13)+'l'+12*sx*sy+' 26" stroke="#85918d" stroke-width="6"/>';
+     if(work)pads+='<path d="M'+sx*stowedX+' '+sy*stowedY+'L'+px+' '+py+'" stroke="'+color+'" stroke-width="5"/>';
+     pads+='<circle cx="'+sx*stowedX+'" cy="'+sy*stowedY+'" r="'+padRadius+'" fill="#f6f5ee" stroke="#097464" stroke-width="3"/>';
+     pads+='<circle cx="'+px+'" cy="'+py+'" r="'+(work?padRadius:8)+'" fill="'+color+'" stroke="white" stroke-width="2"/>';
+   }
+   const end=work?hy+padRadius:by;
+   target.innerHTML=`<g transform="translate(161 90) scale(.46)">
+     <rect x="-325" y="-100" width="650" height="200" rx="46" fill="#ebdac0" stroke="#aa865f" stroke-width="3"/>
+     ${wheels}<rect x="${-hx}" y="${-hy}" width="${2*hx}" height="${2*hy}" fill="${color}" fill-opacity=".09" stroke="${color}" stroke-width="3" stroke-dasharray="9 6"/>
+     ${pads}<path d="M356 ${-end}h16m-8 0V${end}m-8 0h16" stroke="#4e6663" stroke-width="3"/>
+     </g><text x="161" y="94" text-anchor="middle" style="fill:${color}">Appuis ${hx*2} × ${hy*2} mm</text>
+     <text transform="translate(346 90) rotate(-90)" text-anchor="middle">${end*2} mm</text>`;
+ }
+ function updateSlim(){
+   const grams=+slimLoad.value,width=+slimWidth.value,lest=+slimBallast.value;
+   if(grams!==slimGrams){
+     slimGrams=grams;slimData=grams===selectedLoad?estimates:estimateLoads(grams/1000);
+     $('#slimCount').textContent=number(slimData.reduce((sum,row)=>sum+row.samples.length,0));
+   }
+   for(const [el,text] of [[slimLoad,grams+' g'],[slimWidth,width+' cm'],[slimBallast,number(lest)+' kg']])
+     el.parentElement.querySelector('output').textContent=text;
+   $('#spanLabel').textContent=width+' cm';
+   drawSupport($('#slimDrive'),null);drawSupport($('#slimWork'),width);
+   const moving=slimData.filter((_,i)=>sizingCases[i][1]===3);
+   const stationary=slimData.filter((_,i)=>sizingCases[i][1]!==3);
+   const parked=[{samples:[slimData[0].samples[0]]}];
+   function limits(data,hx,hy){
+     const rows=compareMargins(data,lest,hx,hy);
+     return [1,2].map(j=>Math.min(...rows.map(r=>r.minima[j])));
+   }
+   const work=w=>limits(stationary,padX,padY(w));
+   const pass=([a,b])=>a>=20&&b>=10;
+   const cells=pair=>pair.map((n,j)=>'<td class="'+(n>=(j?10:20)?'pass':'fail')+'">'+signed(n)+'</td>').join('');
+   const sets=[['Transport · rangé',limits(parked,wx,wy)],['Lave-vaisselle · roues',limits(moving,wx,wy)],['Manipulation · patins',work(width)]];
+   $('#slimResults').innerHTML=sets.map(([title,pair])=>'<tr><td>'+title+'</td>'+cells(pair)+'</tr>').join('');
+   const {gap,length}=padTravel(width);
+   const ok=gap>0&&sets.every(([,pair])=>pass(pair));
+   const clearance=$('#slimClearance');
+   clearance.className=gap<=0?'fail':'';
+   clearance.textContent='Course diagonale de '+fmt(length)+' mm par patin. '+(gap<=0?'Collision avec la roue en vue de dessus.':'Jeu minimal théorique de '+fmt(gap)+' mm entre le patin et la roue en vue de dessus.');
+   const verdict=$('#slimVerdict');
+   verdict.className='score '+(ok?'pass':'fail');
+   verdict.textContent=(ok?'Objectifs du modèle atteints':'Objectifs non atteints')+' · '+fmt((width-20)/2)+' cm de débord par côté en travail.';
+   const options=[...new Set([26,28,29,30,31,32,width])].sort((a,b)=>a-b);
+   $('#slimOptions').innerHTML=options.map(w=>`<tr class="${w===width?'chosen':''}"><td><button data-span="${w}" aria-pressed="${w===width}">${w} cm</button></td><td>+${fmt((w-20)/2)} cm</td>${cells(work(w))}</tr>`).join('');
+   $('#slimFixed').textContent='Avec cette charge et ce lest, la marge minimale à l’arrêt sur les roues seules pendant la manipulation serait de '+signed(limits(stationary,wx,wy)[0])+'.';
+ }
+ function showSlim(enabled){
+   $('#slim').hidden=!enabled;$('#fixedStudyPanel').hidden=enabled;
+   if(enabled)updateSlim();
+   window.scrollTo(0,0);
+ }
+ $('#slimOptions').onclick=e=>{
+   const button=e.target.closest('button');
+   if(button){slimWidth.value=button.dataset.span;updateSlim()}
+ };
+ for(const el of [slimLoad,slimWidth,slimBallast])el.oninput=updateSlim;
+ $('#slimStudy').onclick=()=>{
+   slimLoad.value=payloadInput.value;
+   slimBallast.value=ballastInput.value;
+   showSlim(true);
+ };
+ $('#fixedStudy').onclick=()=>{
+   payloadInput.value=slimLoad.value;ballastInput.value=slimBallast.value;
+   pickExample(null);showSlim(false);updateSizing();
+ };
+
  function openSizing(){
    play(false);
    if(motion!=='stop')drive('stop');
@@ -2740,7 +2887,8 @@ function setupCycle(){
    if(baseView!=='whole')drive('stop');
    play(false);
  }
- if(location.hash==='#charges'){
+ if(location.hash==='#fin'){payloadInput.value=slimLoad.value;openSizing();showSlim(true)}
+ else if(location.hash==='#charges'){
    $('#household').open=true;
    payloadInput.value=750;widthInput.value=33;
    openSizing();
