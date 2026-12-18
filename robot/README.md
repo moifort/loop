@@ -52,9 +52,9 @@ Le curseur **Objet au sol** du panneau **Stabilité** vaut 500 g par défaut. La
 
 | Objet | Prise | Dépose | Centre de masse supposé au-dessus du dessous de l’objet |
 |---|---:|---:|---:|
-| Serviette | 2,80 s | 11,20 s | 29 mm |
-| Première chaussure | 2,24 s | 8,96 s | 46 mm |
-| Deuxième chaussure | 19,04 s | 25,76 s | 46 mm |
+| Serviette | 2,20 s | 11,80 s | 29 mm |
+| Première chaussure | 1,12 s | 9,88 s | 46 mm |
+| Deuxième chaussure | 18,12 s | 26,88 s | 46 mm |
 
 Avec le S imprimé en PETG à 10 %, le coude de 405 g, 8 kg de lest et 500 g par objet, les trois variantes atteignent les objectifs de marge dans ces deux scènes. Le calcul du freinage applique 0,5 m/s² aux poses figées avec un haut alourdi de 10 %.
 
@@ -135,7 +135,7 @@ Le modèle pèse **12,248 kg à vide** par hypothèse. Les arcs ont une densité
 | Mouvement | Marge minimale | Observation |
 |---|---:|---|
 | Dépliement et repliement | +9,3 mm | J1 passe près de 90° avec le bras rangé. |
-| Sous le canapé, bascule inverse | +9,3 mm | Minimum à 1,74 s. À 9,52 s, bras déployé, la marge atteint +43,6 mm. |
+| Sous le canapé, bascule inverse | +9,3 mm | Minimum pendant la bascule. À 9,52 s, bras déployé, la marge atteint +43,6 mm. |
 | Table de côté | +43,1 mm | Socle parallèle au bord, J2 à +90°, pince à vide. |
 | Table de face et vitre | +102 mm | J1 et J2 restent à 0°. Le petit côté du rectangle limite la marge. |
 | Lave-vaisselle | +102 mm | Le verre de 150 g est porté jusqu’à 7,70 s. L’accélération du socle est ignorée. |

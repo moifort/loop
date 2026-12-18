@@ -14,32 +14,31 @@ const {pathToFileURL}=require('node:url');
     await page.goto(url+'#mujoco');
     const text=sel=>page.locator(sel).innerText();
     const click=sel=>page.locator(sel).first().click();
-    assert.equal(await text('#motorPeak'),'Pic de 0,74 mm');
+    assert.equal(await text('#motorPeak'),'Pic de 0,52 mm');
     assert.equal(await page.inputValue('#stopProfile'),'reference');
     await click('[data-factor="1"]');
-    assert(await page.locator('#play').isDisabled());
-    assert.match(await text('#blockedReason'),/Position moteur.*J1/);
-    await page.selectOption('#stopProfile','study');
-    await click('[data-factor="1"]');
+    assert(await page.locator('#play').isEnabled());
     await click('#motorPeak');
-    assert.equal(await text('#motorError'),'Écart · 210,97 mm');
-    assert.equal(await text('#motorState'),'Limitation · roues');
+    assert.equal(await text('#motorError'),'Écart · 3,28 mm');
+    assert.equal(await text('#motorState'),'Sans saturation');
     assert(await page.locator('#tracking').isVisible());
     const gap=await page.locator('#targetLine').evaluate(line=>line.getTotalLength());
-    assert(gap>25);
+    assert(gap<4);
     await click('[data-factor="auto"]');
     assert(await page.locator('#targetLine').evaluate(line=>line.getTotalLength()<1));
     await click('#inverseMode');
     assert(!await page.locator('#tracking').isVisible());
     await page.locator('#seek').evaluate(input=>{input.value=5600;input.dispatchEvent(new Event('input'))});
     const wheel='#dynRows tr:last-child td:nth-child(3)';
-    assert.equal(await text(wheel),'31,5');
+    assert.equal(await text(wheel),'17,1');
     await click('[data-factor="1"]');
-    assert.equal(await text(wheel),'78,7');
-    assert.match(await text('#dynStatus'),/dépassé/);
+    assert.equal(await text(wheel),'42,7');
+    assert.match(await text('#dynStatus'),/Sous/);
     await click('#dynPeak');
-    assert.match(await text('#simTime'),/5,6 \/ 28/);
+    assert.match(await text('#simTime'),/12,2 \/ 28/);
     await click('#dynRows tr:nth-child(3) button');
+    // The highest wheel speed now occurs during the empty return.
+    await page.locator('#seek').evaluate(input=>{input.value=5600;input.dispatchEvent(new Event('input'))});
     const loaded=await text('#dynRows tr:nth-child(3) td:nth-child(2)');
     await page.selectOption('#dynLoad','0');
     assert.notEqual(await text('#dynRows tr:nth-child(3) td:nth-child(2)'),loaded);
@@ -62,12 +61,12 @@ const {pathToFileURL}=require('node:url');
             const error=document.querySelector('#motorError').textContent.split(' · ')[1];
             if(error!==document.querySelector('#motorPeak').textContent.slice(7))throw Error(error);
             if(!document.querySelector('#motorPanel').offsetWidth)throw Error('Missing motors');
-            if(grams===500&&pace==='auto'&&document.querySelector('#motorState').classList.contains('excess'))throw Error('Saturation');
+            if(document.querySelector('#motorState').classList.contains('excess'))throw Error('Saturation');
             press('#inverseMode');
             press('#dynPeak');
             const result=document.querySelector('#dynRows').innerText;
             if(/NaN|undefined|Infinity/.test(result))throw Error(result);
-            if(grams===500)routes.push([pace,document.querySelector('#dynStatus').innerText]);
+            routes.push([pace,document.querySelector('#dynStatus').innerText]);
           }
         }
       }
@@ -84,9 +83,9 @@ const {pathToFileURL}=require('node:url');
       }
       return routes;
     });
-    assert.equal(report.length,34);
+    assert.equal(report.length,102);
     console.log('Over threshold, original / adapted',...['1','auto'].map(pace=>report.filter(([p,s])=>pace===p && s.includes('dépassé')).length));
-    assert(report.filter(([p])=>p==='auto').every(([,s])=>s.includes('Sous')));
+    assert(report.every(([,s])=>s.includes('Sous')));
     await click('#manualToggle');
     assert(!await page.locator('#dynamics').isVisible());
     await click('#dynToggle');
@@ -102,25 +101,29 @@ const {pathToFileURL}=require('node:url');
     assert(await page.locator('#dynamics').isVisible());
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.reload();
-    await click('[data-task="3"]');
-    for(const [ms,held] of [[7699,500],[7700,0]]){
-      await page.locator('#seek').evaluate((input,value)=>{
-        input.value=value;input.dispatchEvent(new Event('input'));
-      },ms);
-      assert.equal(await text('#motorLoad'),held?'500 g portés':'Pince libre');
-      await click('#inverseMode');
-      assert((await text('#dynCaption')).endsWith(held+' g portés'));
-      await click('#directMode');
+    for(const [id,drops] of [[3,[7700]],[4,[11800]],[5,[9880,26880]]]){
+      await click('[data-task="'+id+'"]');
+      for(const drop of drops){
+        for(const [ms,held] of [[drop-1,500],[drop,0]]){
+          await page.locator('#seek').evaluate((input,value)=>{
+            input.value=value;input.dispatchEvent(new Event('input'));
+          },ms);
+          assert.equal(await text('#motorLoad'),held?'500 g portés':'Pince libre');
+          await click('#inverseMode');
+          assert((await text('#dynCaption')).endsWith(held+' g portés'));
+          await click('#directMode');
+        }
+      }
     }
     await page.goto(url+'#moteurs');await page.reload();
-    await page.selectOption('#stopProfile','study');
-    assert.equal(await text('#motorError'),'Écart · 210,97 mm');
+    assert.equal(await page.inputValue('#stopProfile'),'reference');
+    assert.equal(await text('#motorError'),'Écart · 3,28 mm');
     await click('#play');
-    await page.waitForFunction(()=>+document.getElementById('seek').value>6920);
+    await page.waitForFunction(()=>+document.getElementById('seek').value>25120);
     await click('#play');
     await click('[data-base="whole"]');
     await click('#motorPeak');
-    assert.equal(await text('#motorError'),'Écart · 234,93 mm');
+    assert.equal(await text('#motorError'),'Écart · 2,76 mm');
     await page.goto(url+'#table-face');await page.reload();
     assert.equal(await page.inputValue('#stopProfile'),'reference');
     assert.equal(await page.getAttribute('#deskFront','aria-pressed'),'true');
@@ -267,21 +270,29 @@ const {pathToFileURL}=require('node:url');
     for(const c of audit.cases){
       assert(c.minima.self[0]>0 && c.runs.every(r=>r.margin>0));
       if(c.ranges)assert.equal(c.runs.length,6);
-      assert(c.runs.filter(r=>r.auto||!c.ranges).every(r=>!r.stop && !r.limited && r.ratio<1),c.key);
+      assert(c.runs.every(r=>!r.stop && !r.limited && r.ratio<1),c.key);
       if(c.hold)assert(c.minima.transit[0]>0 && c.minima.object[0]>0);
     }
     for(const grams of ['0','250','500']){
       await page.selectOption('#load',grams);
       await page.selectOption('#pace','base');
-      assert.equal(await page.locator('#cases .stop').count(),3);
-      assert.equal(await page.locator('#cases td:nth-child(2).risk').count(),9);
-      assert.equal(await page.locator('#cases td:last-child.risk').count(),7);
+      assert.equal(await page.locator('#cases .stop').count(),0);
+      assert.equal(await page.locator('#cases td:nth-child(2).risk').count(),0);
+      assert.equal(await page.locator('#cases td:last-child.risk').count(),0);
       await page.selectOption('#pace','auto');
       assert.equal(await page.locator('#cases .stop').count(),0);
       assert.equal(await page.locator('#fixed .stop').count(),0);
       assert.equal(await page.locator('#cases .risk').count(),0);
     }
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    // A deliberately invalid recorded J1 sample must still stop playback.
+    const fault=await browser.newPage();
+    await fault.setContent(require('node:fs').readFileSync(path.resolve(__dirname,'../nano-s.html'),'utf8')
+      .replaceAll('location.hash',"'#mujoco'")
+      .replace('driveRun={source,frames}', 'frames[10].position[2]=-181;driveRun={source,frames}'));
+    assert(await fault.locator('#play').isDisabled());
+    assert.match(await fault.locator('#blockedReason').innerText(),/Position moteur.*J1/);
+    await fault.close();
     assert.deepEqual(errors,[]);
     console.log('17 trajectories, 3 payloads, 2 timings, transitions and release OK');
   } finally {await browser.close()}

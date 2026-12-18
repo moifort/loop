@@ -31,8 +31,8 @@ def check(geometry):
             runs = [fw.simulate(models,inverse,held,q,tcp,s) for s in (1,factor)]
             peaks.append([r['peak'] for r in runs])
             print(dt,peaks[-1])
-            assert max(runs[0]['limited'])>0 and max(runs[1]['limited'])==0
-            assert runs[0]['peak']>150 and runs[1]['peak']<2
+            assert all(not any(r['limited']) for r in runs)
+            assert runs[0]['peak']<4 and runs[1]['peak']<1
             if idx==0 and dt==.002:
                 n=16
                 free=fw.simulate(models,inverse,held[:n],q[:n],tcp[:n],factor,disabled=True)

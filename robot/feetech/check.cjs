@@ -87,12 +87,12 @@ function study(){
       assert(Math.abs(v.empty-(19.424+4*v.extra/1000))<1e-6);
       assert(v.margins[2]>10 && v.margins[1]>20);
       assert(v.stress.every((x,i)=>x>=v.peak[i]-1e-8 && x<data.capacity[i]));
-      assert(v.slowdown[0]<2 && v.rpm[0]>38);
-      assert(v.cases.every(c=>c.wheel/2.5<45));
+      assert(v.slowdown[0]<1 && v.rpm[0]<38);
+      assert(v.cases.every(c=>c.wheel<45));
     }
     const selected=data.variants[5];
     assert.deepEqual(selected.peak.map(x=>x.toFixed(2)),['12.18','6.87','8.44','3.63','0.83']);
-    assert.equal(selected.cases.filter(c=>c.wheel>45).length,6);
+    assert(Math.max(...selected.cases.map(c=>c.wheel))>43);
     // The four historical static poses still include the old -179.2° sofa code.
     assert.deepEqual(data.range.slice(0,2),[[-180,180],[-179.2,90]]);
     assert(!json.includes('null'));
