@@ -2,6 +2,16 @@
 
 Ouvrir [Simulation](../nano-s.html#mujoco) dans un navigateur WebGL 2. Les résultats des calculs MuJoCo sont embarqués dans la page pour une relecture hors ligne. Les fichiers XML et Python permettent de reproduire l’étude. Aucun servo physique ne reçoit de consigne.
 
+## Vérification des scénarios
+
+Le [rapport interactif](validation.html) regroupe les 17 trajets et les 5 poses manuelles intégrés au site. Les positions ajoutées dans le stockage local d’un autre navigateur ne sont pas incluses. Le CSV du rapport reprend les 102 sélections de trajet et les 15 calculs statiques. Les 90 intégrations distinctes sont dans [tracking.csv](tracking.csv).
+
+- Les deux cadences et les trois charges sont comparées sur chaque trajectoire. Les seuils de vitesse et couple proviennent de la dynamique inverse. La saturation correspond à un écrêtage de la commande de couple en dynamique directe. La marge de stabilité repose sur les positions simulées à chaque image enregistrée. Elle est statique, avec 8 kg de lest, des ensembles J1 à J4 de 360 g et un châssis de 650 × 270 mm. La charge varie avec les phases de prise et dépose.
+- Les distances utilisent les triangles de la vue 3D et python-fcl. À 500 g et à cadence adaptée, on contrôle une image sur sept, soit 101 instants par trajet et 201 pour les chaussures. Les cinq poses fixes sont contrôlées directement. Les intervalles entre deux images restent inconnus. Le test ignore les marquages au sol, la rotation des roues et les interférences internes aux articulations voisines. Zéro indique une intersection ou un contact, sans mesure de pression. Le point le plus bas des maillages mobiles est comparé au sol.
+- Les objets suivent la pince par hypothèse. Les écarts entre les doigts et les objets restent sous la résolution des traces. Le test entre objet et mobilier en transit exclut les 5 premiers millimètres au-dessus de la hauteur de dépose, ainsi que la prise et la dépose elles-mêmes. Il ne valide ni le serrage, ni le glissement, ni la libération de l’objet.
+- Les amplitudes cumulées représentent les extrema des consignes avec les zéros actuels. J2 va de −180° en ramassage déployé à +90° à la table ou au canapé de côté. J4 va de −133,2° pour les chaussures de côté à +132,3° pour la table de côté. J5 va de −94° au pliage ou sous le canapé à +109,1° dans l’approche de table N2. Il faut vérifier les butées et le chemin des câbles sur le montage Nano. Les courses SO-101 donnent une référence, sans imposer les limites des réducteurs Nano.
+- À cadence adaptée, les 17 trajectoires passent le filtre moteur. La pose canapé opposée d’origine reste en collision, y compris sa cible fixe. Les deux balayages au sol passent environ 0,2 mm sous le plan de référence. Les contacts sur la table et la vitre demandent un modèle d’effort et un essai instrumenté. Les transferts et le déploiement depuis une posture commune restent à tester.
+
 ## Lecture
 
 Le bouton MuJoCo active la relecture sur une trajectoire ou le pliage. La première vue montre le transport de chaussures dans la posture retournée, au premier maximum de vitesse des roues. Choisir la cadence initiale ou adaptée, puis la charge de 0, 250 ou 500 g. En mode Trajet imposé, une ligne sélectionne la courbe d’un axe. Le bouton du pic arrête le mouvement à l’instant le plus contraignant. En mode Trajet imposé, la ligne horizontale indique le seuil de 100 %. La commande ×2 ne change que la lecture à l’écran.
@@ -72,6 +82,9 @@ Depuis robot, utiliser Chrome, Node.js avec playwright-core accessible, curl et 
 uv run --no-project --python 3.12 mujoco/compute.py
 uv run --no-project --python 3.12 mujoco/forward.py
 uv run --no-project --python 3.12 mujoco/check_forward.py
+audit_dir=$(mktemp -d)
+node mujoco/audit.cjs "$audit_dir/meshes.json"
+uv run --no-project --python 3.12 mujoco/clearance.py "$audit_dir/meshes.json" "$audit_dir/result.json"
 node mujoco/test.cjs
 node feetech/check.cjs
 python3 feetech/package.py

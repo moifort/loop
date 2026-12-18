@@ -60,6 +60,7 @@ for key, part, count, model, section in [
 base = [["Repère", "Pièce", "Quantité", "Unité", "Cotes", "Masse (g)", "État", "Référence", "Notes", "Source"]]
 base += [[*r[:9], refs[r[9]][1] if r[9] else ""] for r in rows]
 files = ["nano-bom.html", "nano-j3.html", "nano-feetech.html", "nano-s.html",
+         "mujoco/audit.cjs", "mujoco/clearance.py", "mujoco/validation.html",
          "mujoco/nano-motors.xml", "mujoco/forward.py", "mujoco/check_forward.py", "mujoco/tracking.csv",
          "mujoco/nano.xml", "mujoco/compute.py", "mujoco/poses.cjs", "mujoco/README.md", "mujoco/test.cjs",
          "j3/check.cjs", "j3/README.md", "j3/nano-j3.zip", "j3/shoulder.py",

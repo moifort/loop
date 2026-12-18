@@ -170,6 +170,27 @@ const {pathToFileURL}=require('node:url');
     }
     await click('[data-task="1"]');
     assert(await page.locator('#routeNote').isHidden());
+    await page.goto(new URL('mujoco/validation.html',url).href);
+    assert.equal(await page.locator('#cases tbody tr').count(),17);
+    assert.equal(await page.locator('#fixed tbody tr').count(),5);
+    assert.equal(await page.locator('#angles .risk').count(),3);
+    const audit=await page.evaluate(()=>JSON.parse(document.getElementById('data').textContent));
+    const collision=audit.cases.filter(c=>c.minima.room?.[0]===0);
+    assert.deepEqual(collision.map(c=>c.key),['0/n2-sofa','N2/sofa/-180/-179.2/-25/30.3/-21.1/-180/0/-175/425/-180']);
+    for(const c of audit.cases){
+      assert(c.minima.self[0]>0 && c.runs.every(r=>r.margin>0));
+      if(c.ranges)assert.equal(c.runs.length,6);
+      if(c.hold)assert(c.minima.transit[0]>0 && c.minima.object[0]>0);
+    }
+    for(const grams of ['0','250','500']){
+      await page.selectOption('#load',grams);
+      await page.selectOption('#pace','base');
+      assert.equal(await page.locator('#cases td:nth-child(2).risk').count(),9);
+      assert.equal(await page.locator('#cases td:last-child.risk').count(),7);
+      await page.selectOption('#pace','auto');
+      assert.equal(await page.locator('#cases .risk').count(),0);
+    }
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.deepEqual(errors,[]);
     console.log('17 trajectories, 3 payloads, 2 timings, transitions and release OK');
   } finally {await browser.close()}
