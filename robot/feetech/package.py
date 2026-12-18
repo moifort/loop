@@ -69,6 +69,8 @@ checklist.write_text(page)
 files = ["TODO.md", "nano-todo.html", "nano-bom.html", "nano-j3.html", "nano-feetech.html", "nano-s.html",
          "nano-ai.html", "ai/README.md", "ai/reach.py", "ai/check.py", "ai/test.cjs",
          "ai/results.js", "ai/policy.json", "ai/lab.css",
+         "nano-ai-vision.html", "ai/vision.py", "ai/vision-data.js", "ai/vision.js",
+         "ai/check_vision.py", "ai/test_vision.cjs",
          "nano-ai-drive.html", "ai/drive.py", "ai/check_drive.py", "ai/drive-data.js",
          "ai/drive.js", "ai/room.js", "ai/test_drive.cjs",
          "mujoco/audit.cjs", "mujoco/clearance.py", "mujoco/validation.html",

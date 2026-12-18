@@ -50,7 +50,7 @@ def expert(xyz):
 HOME = np.r_[0.0, 0.0, 0.0, expert([-0.47, 0.0, 1.04]), 0.0, np.deg2rad(8.0)]
 
 
-def scene():
+def scene(props=()):
     # Keep the original inertias. Only the four arm capsules interact with the tabletop.
     root = ET.fromstring(fw.model_xml(DRIVE))
     for link in ("upper_arm", "lower_arm", "wrist", "finger"):
@@ -65,6 +65,7 @@ def scene():
         contype="0",
         conaffinity="1",
     )
+    root.find("worldbody").extend(props)
     m = mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
     assert m.nu == 11 and np.isclose(m.body_mass.sum(), 20.024)
     return m
@@ -73,8 +74,9 @@ def scene():
 class Reach(gym.Env):
     """One action per reach. The simulated servo loop runs at 500 Hz."""
 
-    def __init__(self):
-        self.model = scene()
+    def __init__(self, props=(), home=HOME):
+        self.home = np.array(home, copy=True)
+        self.model = scene(props)
         self.data = mj.MjData(self.model)
         self.observation_space = gym.spaces.Box(LOW, HIGH, dtype=np.float64)
         self.action_space = gym.spaces.Box(*LIMITS[1:5].T, dtype=np.float64)
@@ -95,7 +97,7 @@ class Reach(gym.Env):
         if not self.observation_space.contains(self.goal):
             raise ValueError("Target outside the exercise")
         mj.mj_resetData(self.model, self.data)
-        self.data.qpos[:] = HOME
+        self.data.qpos[:] = self.home
         return self.goal.copy(), {}
 
     def step(self, action):
@@ -103,8 +105,8 @@ class Reach(gym.Env):
             raise ValueError("Invalid joint command")
         m, d = self.model, self.data
         delta = np.zeros(9)
-        delta[3:7] = action - HOME[3:7]
-        targets, velocities = HOME + self.blend * delta, self.rate * delta
+        delta[3:7] = action - self.home[3:7]
+        targets, velocities = self.home + self.blend * delta, self.rate * delta
         command, speed = np.empty(11), np.empty(11)
         trace, flags = [], set()
         max_error, peak, margin = 0.0, 0.0, np.inf

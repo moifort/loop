@@ -2360,7 +2360,7 @@ function setupCycle(){
    block(0,0,118,16.3,36,5,cream,2);
  }
  // Furniture and tools use a separate buffer. Build only the selected scene.
- function makeProps(id){
+ function makeProps(id,marker=null){
    const fabric=[.38,.54,.52],wood=[.66,.405,.23],ash=[.88,.69,.49],metal=[.49,.56,.58];
    const blue=[.49,.76,.84];
    const obstacles=[];
@@ -2401,6 +2401,11 @@ function setupCycle(){
        for(const d of [622,1095])for(const y of [-338,338])box(d,y,0,48,48,705,wood,6);
        box(867.5,0,705,575,800,45,ash,10);
        box(867.5,0,680,530,680,25,wood,5);
+       if(marker){
+         const [x,y,z]=marker,base=[x-180,y,750];
+         cylinder(base,[x-180,y,z-1],26,1,metal);
+         cylinder([x-180,y,z-1],[x-180,y,z],26,.2,[.87,.15,.11]);
+       }
        // A small bowl away from the three wipe lanes.
        cylinder([-1040,268,750],[-1040,268,791],59,13,teal);
        cylinder([-1040,268,790],[-1040,268,792],46,.8,dark);
@@ -2595,6 +2600,10 @@ function setupCycle(){
      if(labPose){
        d=closeUp?600:330;h0=closeUp?930:625;
        sw=closeUp?840:1650;sh=closeUp?670:1570;
+       if(labPose.vision){
+         h0=closeUp?1140:770;
+         sh=closeUp?1000:1850;
+       }
      }
      const cx=state.depth-d,cy=-state.y+(task===0?floor.lane*(closeUp?1:replay?.id===0&&taskPitch===90 ? .8 : .5):roomY);
      let u=-cx*cos(a)+cy*sin(a);
@@ -4544,15 +4553,24 @@ function setupCycle(){
    document.body.classList.add('lab-view');
    document.body.append($('#scene'));
    task=1;desk=deskFront;props=makeProps(1);
+   let markerKey="";
    taskYaw=-30;taskPitch=19;
    window.addEventListener('message',event=>{
      if(event.source!==parent||event.data?.type!=='nano-reach')return;
-     const {frame,goal,detail}=event.data;
+     const {frame,goal,detail,marker}=event.data;
      if(!Array.isArray(frame)||frame.length!==12||!Array.isArray(goal)||goal.length!==3||
         ![...frame,...goal].every(Number.isFinite))return;
      const [x,y]=frame;
+     if(marker!==undefined){
+       if(!Array.isArray(marker)||marker.length!==3||!marker.every(Number.isFinite)||marker[2]<755)return;
+       if(marker.join()!==markerKey){
+         markerKey=marker.join();
+         props=makeProps(1,marker);
+       }
+     }
      labPose=poseState([...frame.slice(2,9),-x,y,0]);
      const local=([u,v,z])=>[u-x,v-y,z];
+     labPose.vision=!!marker;
      labPose.tracking={goal:local(goal),grip:local(frame.slice(9))};
      closeUp=!!detail;
      present(0);

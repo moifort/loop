@@ -1,8 +1,8 @@
 # Nano AI Lab
 
-[01 · Atteindre une cible](../nano-ai.html) · [02 · Se déplacer](../nano-ai-drive.html)
+[01A · Atteindre une cible](../nano-ai.html) · [01B · Caméra RGB-D](../nano-ai-vision.html) · [02 · Se déplacer](../nano-ai-drive.html)
 
-## 01 · Atteindre une cible
+## 01A · Atteindre une cible
 
 Ouvrir [Nano AI Lab](../nano-ai.html) avec le dossier extrait au complet. La page rejoue les gestes de MuJoCo hors ligne. Faire glisser la scène pour tourner la vue. Choisir **Écart maximal** pour inspecter le cas le moins précis de la série sélectionnée. Basculer entre **Avant** et **Après** conserve la cible et l’instant du geste. L’export CSV contient les deux mesures par cible.
 
@@ -36,6 +36,33 @@ Le JSON contient les bornes en mètres, les moyennes et écarts types de sortie 
 Le modèle de 20,024 kg à vide conserve le socle XLeRobot de 65 × 27 cm, le bras SO-101 adapté, les transmissions et les limites logicielles de référence. La marge mesure la distance de la projection du centre de masse au bord du rectangle d’appui de 500 × 204 mm. Les roues ne glissent pas, le cap reste fixe et le modèle ne peut pas se renverser physiquement.
 
 Seules les quatre capsules du bras et de la pince interagissent avec le plateau. Les pieds, le bol, l’autocollision, les câbles, les jeux, les incertitudes de vision et la charge ne sont pas testés. Les coordonnées sont connues et la distribution du test est la même qu’à l’entraînement. Les résultats caractérisent cet exercice virtuel, sans garantie de précision sur le prototype. La prochaine expérience fera varier le départ et les erreurs de mesure.
+
+## 01B · Localiser avec une caméra RGB-D
+
+[Ouvrir la caméra](../nano-ai-vision.html). Sur la cible 1, choisir **Bras devant**, puis **Bras relevé**. Les deux photos correspondent à l’instant précédant le geste. Cliquer sur une image pour l’agrandir. Le disque rouge mesure 52 mm de diamètre. La croix dans la scène 3D marque la cible de contrôle, à 55 mm au-dessus du disque.
+
+### De l’image à la consigne
+
+- La caméra virtuelle se trouve près du haut du S à (−60, 110, 1 290) mm par rapport au centre du socle au sol. Elle vise (−610, 0, 850) mm. Projection sténopé, 320 × 240 pixels, champ horizontal de 68°. La fixation reste à concevoir.
+- MuJoCo lance un rayon par pixel pour déterminer la première surface visible. Les matériaux sont simplifiés. Le modèle produit une couleur et la profondeur sur l’axe optique. Il fait varier la luminosité et ajoute une erreur de translation de 1 mm par axe, un biais de profondeur de 1,5 mm par image et un bruit de 2 mm par pixel (écarts types). La profondeur est arrondie au millimètre. Environ 2,5 % des retours manquent. La plage utile va de 20 cm à 1,80 m. Les images du site utilisent une échelle de gris pour la lecture.
+- Le détecteur classique ne reçoit que les pixels couleur et les profondeurs en millimètres. Il isole le rouge et reconstruit les points par projection inverse. Il exige au moins 50 pixels valides et 70 % de retours sur le masque. Il contrôle la dispersion des points et la planéité. Il estime le centre horizontal en compensant la perspective, puis ajoute 55 mm à la hauteur médiane.
+- Si la détection échoue ou si la cible estimée sort du volume du 01A, le bras ne reçoit aucune commande. Sinon les poids du 01A calculent les quatre consignes. Aucune nouvelle couche de vision n’est entraînée. La position exacte sert à construire la scène, à dessiner la croix et à noter le geste. Elle n’entre ni dans le détecteur ni dans la prédiction des angles.
+- Les deux postures utilisent les mêmes 128 cibles du 01A et la même graine de bruit pour chaque paire. Le bras relevé commence à J3 = 0°, J4 = −65°, J5 = 80°. J1 et J2 restent à zéro. La posture a été choisie après observation des occlusions. Cette comparaison ne mesure pas la généralisation sur un autre environnement.
+- Les contacts avec la table, le cylindre et le bol sont surveillés sur les formes simplifiées. L’erreur de vision mesure la distance entre cible estimée et cible exacte. L’erreur au maintien est le maximum de la distance entre le centre outil simulé et la cible exacte pendant les 200 dernières millisecondes. Les refus restent dans le dénominateur des réussites.
+
+Le simulateur ne vérifie pas le passage entre les poses, la fixation physique de la caméra, la saisie, le suivi visuel en mouvement ou le LiDAR. La couleur et la taille du repère sont connues. Une tasse ou une chaussure quelconque demanderait un autre détecteur.
+
+### Reproduire le 01B
+
+Depuis la racine du dossier Nano avec uv, puis Node, Chrome et playwright-core pour le dernier contrôle.
+
+```sh
+uv run --no-project --python 3.12 ai/vision.py
+uv run --no-project --python 3.12 ai/check_vision.py
+node ai/test_vision.cjs
+```
+
+[Le générateur](vision.py) reconstruit les deux séries de photos et les trajectoires dans [les données du site](vision-data.js). [Le test](check_vision.py) rejoue les 256 cas. Il vérifie également le refus sans profondeur ou sans couleur et la sensibilité de la mesure à une modification de la profondeur seule.
 
 ## 02 · Se déplacer dans une pièce
 
