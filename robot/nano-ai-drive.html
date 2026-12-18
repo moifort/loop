@@ -95,16 +95,16 @@ h3{font-size:14px;margin:14px 0 6px;font-weight:600}
 <div class="row"><label for="angle" id="angleLabel">Cap cible</label><input id="angle" type="range" min="-180" max="180" step="1"><output id="degrees"></output></div>
 <div class="pair" role="group" aria-label="État du réseau"><button id="before" aria-pressed="false">Avant entraînement</button><button id="after" aria-pressed="true">Après entraînement</button></div>
 <dl><div><dt>Distance à la cible</dt><dd id="distance"></dd></div>
-<div><dt>Écart de cap</dt><dd id="yaw"></dd></div>
+<div><dt>Écart de cap<button class="tip" aria-label="Écart de cap" data-tip="Différence d’orientation entre le robot et la flèche de la cible. L’essai réussit sous 3°.">i</button></dt><dd id="yaw"></dd></div>
 <div><dt>Distance minimale au mur</dt><dd id="gap"></dd></div></dl>
-<h3>Roues · tr/min</h3>
+<h3>Roues · tr/min<button class="tip" aria-label="Lire les vitesses des roues" data-tip="Vitesse de chaque roue à l’instant lu. La barre part du trait central : à droite la roue avance, à gauche elle recule. Le bout de la barre correspond à 45 tr/min, la limite de l’étude.">i</button></h3>
 <div class="speed"><span>Avant G<b></b><i><em></em></i></span><span>Avant D<b></b><i><em></em></i></span><span>Arrière G<b></b><i><em></em></i></span><span>Arrière D<b></b><i><em></em></i></span></div>
 <div id="verdict" aria-live="polite"></div><p id="reason"></p>
 </aside>
 </section>
 <section class="summary">
 <div><div class="row"><h2>Tests MuJoCo</h2><button id="csv">Exporter en CSV</button></div>
-<table><thead><tr><th>Adhérence</th><th>Avant</th><th>Après</th><th>Écart final max.</th></tr></thead><tbody id="metrics"></tbody></table>
+<table><thead><tr><th>Adhérence</th><th>Avant</th><th>Après</th><th>Écart final max.<button class="tip" aria-label="Écart final max." data-tip="La plus grande distance à la cible à l’arrivée, sur tous les trajets de la ligne.">i</button></th></tr></thead><tbody id="metrics"></tbody></table>
 <p>Trajets inédits dans une pièce vide. Le robot doit rester arrêté 0,5 s dans la tolérance. Un mur touché, une survitesse ou un délai de 65 s dépassé invalide le trajet.</p>
 </div>
 <div><div class="row"><h2>Mesures du trajet</h2><button class="quick" id="save">Trace CSV</button></div>
@@ -121,5 +121,6 @@ h3{font-size:14px;margin:14px 0 6px;font-weight:600}
 <script src="ai/drive-data.js"></script>
 <script src="ai/drive.js"></script>
 <script src="ai/room.js"></script>
+<script src="ai/tips.js"></script>
 </body>
 </html>

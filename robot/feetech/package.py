@@ -68,7 +68,7 @@ assert count == 1
 checklist.write_text(page)
 files = ["TODO.md", "nano-todo.html", "nano-bom.html", "nano-j3.html", "nano-feetech.html", "nano-s.html",
          "nano-ai.html", "ai/README.md", "ai/reach.py", "ai/check.py", "ai/test.cjs",
-         "ai/results.js", "ai/policy.json", "ai/lab.css",
+         "ai/results.js", "ai/policy.json", "ai/lab.css", "ai/tips.js",
          "nano-ai-vision.html", "ai/vision.py", "ai/vision-data.js", "ai/vision.js",
          "ai/check_vision.py", "ai/test_vision.cjs",
          "nano-ai-drive.html", "ai/drive.py", "ai/check_drive.py", "ai/drive-data.js",

@@ -812,7 +812,7 @@ body.lab-view{overflow:hidden;background:transparent}
 </div>
 <div class="manualOnly" id="poseAlert" data-level="ok">
 <div><strong id="poseVerdict" role="status" aria-atomic="true"></strong>
-<span id="poseMargin"></span><small id="poseHeight"></small></div>
+<span id="poseMargin"></span><small id="poseHeight"></small><button class="tip" aria-label="Lire la marge de la pose" data-tip="Le schéma montre le socle vu de dessus. Le rectangle bleu relie les quatre roues, le point G est le centre de gravité ramené au sol. La marge est la distance entre G et le bord le plus proche. Négative, le robot bascule.">i</button></div>
 <svg id="poseFooting" viewBox="0 0 320 134" role="img" aria-label="Projection de G sur les appuis, vue de dessus du socle"></svg>
 </div>
 </div>
@@ -831,17 +831,17 @@ body.lab-view{overflow:hidden;background:transparent}
 <div class="row" id="timing"><button data-factor="1">Cadence initiale</button><button data-factor="auto" aria-pressed="true">Adaptée</button></div>
 <small id="dynDuration"></small>
 <div id="motorPanel">
-<div class="row"><strong id="motorError"></strong><button id="motorPeak"></button></div>
+<div class="row"><span><strong id="motorError"></strong><button class="tip" aria-label="Lire la courbe d’écart" data-tip="La courbe montre la distance entre la pince simulée et sa cible pendant le trajet. Plus elle monte, plus la pince s’écarte. Le haut du graphe correspond au pic, l’écart le plus grand du trajet. Le bouton « Pic » arrête la lecture à cet instant. Le trait vertical suit la lecture.">i</button></span><button id="motorPeak"></button></div>
 <svg id="motorPlot" viewBox="0 0 300 50" role="img" aria-label="Écart de la pince à sa cible au fil du mouvement">
 <path id="motorPath" fill="none" stroke="currentColor" stroke-width="1.5"/><path id="motorCursor" stroke="currentColor" stroke-width="1.3"/>
 </svg>
 <div class="row"><label><input id="showTarget" type="checkbox" checked> Cible de la pince</label><small id="motorLoad"></small></div>
-<table><thead><tr><th>Axe</th><th>N·m</th><th>tr/min</th><th title="Durée cumulée de limitation de la commande sur le trajet">Limité</th></tr></thead><tbody id="motorRows"></tbody></table>
+<table><thead><tr><th>Axe</th><th>N·m</th><th>tr/min</th><th>Limité<button class="tip" aria-label="Colonne Limité" data-tip="Durée totale pendant laquelle le moteur n’a pas pu fournir le couple demandé. 0 s : la commande n’a jamais saturé.">i</button></th></tr></thead><tbody id="motorRows"></tbody></table>
 <small id="motorState"></small>
 </div>
 <div id="inversePanel">
-<table><thead><tr><th>Axe</th><th>N·m</th><th>tr/min</th><th>Pic¹</th></tr></thead><tbody id="dynRows"></tbody></table>
-<div class="row"><strong id="dynStatus"></strong><button id="dynPeak">Voir le pic</button></div>
+<table><thead><tr><th>Axe</th><th>N·m</th><th>tr/min</th><th>Pic¹<button class="tip" aria-label="Colonne Pic" data-tip="Le moment le plus chargé de l’axe sur le trajet. 100 % : le moteur atteint son couple nominal ou sa vitesse disponible. Au-dessus, la case passe en rouge et le moteur est trop juste.">i</button></th></tr></thead><tbody id="dynRows"></tbody></table>
+<div class="row"><span><strong id="dynStatus"></strong><button class="tip" aria-label="Lire la courbe de sollicitation" data-tip="La courbe montre la sollicitation de l’axe choisi pendant le trajet, en part de sa capacité. Le pointillé gris marque 100 %. Si la courbe passe au-dessus, le moteur est trop juste à cet instant. Cliquer sur un axe du tableau pour changer de courbe. Le bouton du pic arrête la lecture au moment le plus chargé.">i</button></span><button id="dynPeak">Voir le pic</button></div>
 <svg id="dynPlot" viewBox="0 0 300 60" aria-label="Sollicitation relative pendant le trajet" role="img">
 <path id="dynPath" stroke="currentColor" fill="none" stroke-width="1.5"/>
 <path id="dynLimit" stroke="#888" stroke-dasharray="3 3"/>
@@ -869,7 +869,7 @@ body.lab-view{overflow:hidden;background:transparent}
 </div>
 <div class="manualOnly" id="sharePose">
 <section id="trials" aria-label="Comparaison des positions de travail">
-<b>Marge statique selon la charge</b>
+<b>Marge statique selon la charge<button class="tip" aria-label="Marge statique" data-tip="Distance entre le centre de gravité ramené au sol et le bord des appuis, robot à l’arrêt. Plus elle est grande, plus le robot est stable. Une valeur négative signifie un basculement.">i</button></b>
 <table><thead><tr><th>Position</th><th>À vide</th><th>250 g</th><th>500 g</th></tr></thead><tbody></tbody></table>
 <p id="trialResult" hidden></p><button id="trialReplay" hidden>Simuler cette pose</button>
 <small>Choisis une marge pour afficher la pose avec cette charge. Les colonnes utilisent les masses et le lest du réglage actuel. Une marge négative indique un dépassement des appuis.</small>
@@ -964,12 +964,12 @@ body.lab-view{overflow:hidden;background:transparent}
 <div class="balanceStats" id="balanceStats"></div>
 <div id="balancePlots">
 <div>
-<div class="row"><b>Projection au sol</b><strong id="marginNow"></strong></div>
+<div class="row"><b>Projection au sol<button class="tip" aria-label="Lire la projection au sol" data-tip="Vue de dessus du socle. Le rectangle bleu relie les quatre roues. G est le centre de gravité du robot, ramené au sol. Le trait part de G vers le bord le plus proche : sa longueur est la marge. Tant que G reste dans le rectangle, le robot tient. S’il en sort, il bascule. Le pointillé gris montre le contour du socle.">i</button></b><strong id="marginNow"></strong></div>
 <svg id="footing" viewBox="0 0 320 134" role="img" aria-label="Vue de dessus de la base, des quatre appuis et du centre de gravité projeté"></svg>
 <small>Appuis · 500 × 204 mm</small>
 </div>
 <div id="motionPlot">
-<div class="row"><b id="historyDuration">Marge sur 14 secondes</b><strong id="marginMin"></strong></div>
+<div class="row"><span><b id="historyDuration">Marge sur 14 secondes</b><button class="tip" aria-label="Lire la courbe de marge" data-tip="La courbe suit la marge de stabilité pendant le mouvement, en mm. Zone verte au-dessus de 0 : G reste dans les appuis. Zone rouge sous 0 : le robot basculerait. Le pointillé vertical marque le minimum, le point noir suit la lecture. Cliquer dans le graphe pour aller à un instant.">i</button></span><strong id="marginMin"></strong></div>
 <svg id="history" viewBox="0 0 360 134" role="img" aria-label="Marge de stabilité pendant le mouvement, en millimètres"></svg>
 <div class="row"><small id="worstTime"></small><button id="atWorst">Voir le minimum</button></div>
 </div>
@@ -4964,5 +4964,6 @@ https://github.com/TheRobotStudio/SO-ARM100/tree/141aea7bcac2744d92998e30268c413
    See the License for the specific language governing permissions and
    limitations under the License.
 -->
+<script src="ai/tips.js"></script>
 </body>
 </html>

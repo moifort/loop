@@ -59,7 +59,7 @@ details a{color:inherit}
 <div class="viewer">
 <div class="row" id="legend"><select id="view" aria-label="Vue 3D"><option value="-1">Robot entier</option><option value="0">Roue avant gauche</option><option value="1">Roue avant droite</option><option value="2">Roue arrière gauche</option><option value="3">Roue arrière droite</option></select><small>Glisser pour tourner la vue</small></div>
 <div id="scene"><iframe id="robot" title="Relecture du déplacement de Nano en 3D"></iframe><p id="fallback">Chargement de la vue 3D…</p></div>
-<div class="row" style="justify-content:space-between"><span><small id="plotLabel">Charge verticale</small></span><button class="jump" id="peak">Voir le pic</button></div>
+<div class="row" style="justify-content:space-between"><span><small id="plotLabel">Charge verticale</small><button class="tip" aria-label="Lire la courbe de charge" data-tip="La courbe montre le poids porté par la roue choisie pendant l’essai, en newtons. Le haut du graphe correspond à l’appui maximal. Un creux signale une roue qui se décharge, par exemple au passage d’un seuil. « Voir le pic » arrête la lecture à l’appui maximal. Cliquer sur la courbe pour aller à un instant.">i</button></span><button class="jump" id="peak">Voir le pic</button></div>
 <svg id="trend" viewBox="0 0 620 60" preserveAspectRatio="none" role="img" aria-label="Évolution de la charge verticale de la roue sélectionnée"><path/><line y1="0" y2="60"/></svg>
 <div class="row"><button id="play">Lire</button><input id="seek" aria-label="Temps du trajet" type="range" min="0" value="0" step="1"><output id="time"></output><select id="rate" aria-label="Vitesse de lecture"><option value=".25">×0,25</option><option value="1" selected>×1</option><option value="2">×2</option><option value="4">×4</option></select></div>
 </div>
@@ -68,13 +68,13 @@ details a{color:inherit}
 <div class="choose"><button id="prev" aria-label="Essai précédent">←</button><select id="pick" aria-label="Choisir un essai"></select><button id="next" aria-label="Essai suivant">→</button></div>
 <div class="pair"><button id="before" aria-pressed="false">Contrôleur 02</button><button id="after" aria-pressed="true">Contrôleur 02.1</button></div>
 <label class="resolution">Pas de calcul MuJoCo<select id="resolution"><option value="base">1 ms</option><option value="fine">0,5 ms</option></select></label>
-<table id="measure"><thead><tr><th>Roue</th><th>tr/min</th><th>Galet n°</th><th>Appui (N)</th></tr></thead><tbody></tbody></table>
+<table id="measure"><thead><tr><th>Roue</th><th>tr/min</th><th>Galet n°<button class="tip" aria-label="Colonne Galet" data-tip="Numéro du galet qui porte le plus de charge sur cette roue au moment de la mesure.">i</button></th><th>Appui (N)</th></tr></thead><tbody></tbody></table>
 <p id="hint">Sélectionne une roue pour voir les galets. Le trait clair montre leur rotation.</p>
 <dl>
 <div><dt>Inclinaison du socle</dt><dd id="tilt"></dd></div>
-<div><dt>Glissement au contact</dt><dd id="slip"></dd></div>
+<div><dt>Glissement au contact<button class="tip" aria-label="Glissement au contact" data-tip="Vitesse à laquelle les galets frottent sur le sol au lieu de rouler. Proche de 0, les roues ne patinent pas.">i</button></dt><dd id="slip"></dd></div>
 <div><dt id="distanceLabel">Distance à la cible</dt><dd id="gap"></dd></div>
-<div><dt>Pic de vitesse sur l’essai</dt><dd id="rpm"></dd></div>
+<div><dt>Pic de vitesse sur l’essai<button class="tip" aria-label="Pic de vitesse" data-tip="La vitesse de roue la plus haute atteinte pendant l’essai. Au-delà de 45 tr/min, l’essai est signalé : c’est la limite fixée par l’étude.">i</button></dt><dd id="rpm"></dd></div>
 </dl>
 <div id="verdict" aria-live="polite"></div><p id="reason"></p><p id="sensitivity"></p>
 </aside>
@@ -96,5 +96,6 @@ details a{color:inherit}
 </main>
 <script src="ai/rollers-data.js"></script>
 <script src="ai/rollers.js"></script>
+<script src="ai/tips.js"></script>
 </body>
 </html>

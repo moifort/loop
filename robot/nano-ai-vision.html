@@ -72,8 +72,8 @@ dialog .row{justify-content:space-between;margin-bottom:12px}
 </div>
 <p id="xyz"></p>
 <dl>
-<div><dt>Erreur de vision</dt><dd id="vision"></dd></div>
-<div><dt>Écart pendant le maintien</dt><dd id="error"></dd></div>
+<div><dt>Erreur de vision<button class="tip" aria-label="Erreur de vision" data-tip="Distance entre la position du disque estimée par la caméra et sa position réelle. Elle vient du bruit de la profondeur et des parties du disque masquées.">i</button></dt><dd id="vision"></dd></div>
+<div><dt>Écart pendant le maintien<button class="tip" aria-label="Écart pendant le maintien" data-tip="La plus grande distance entre la pince et la cible réelle pendant les 0,2 dernières secondes. L’essai réussit sous 5 mm.">i</button></dt><dd id="error"></dd></div>
 <div><dt>Distance à la cible</dt><dd id="distance"></dd></div>
 </dl>
 <div id="verdict" aria-live="polite"></div><p id="reason"></p>
@@ -82,7 +82,7 @@ dialog .row{justify-content:space-between;margin-bottom:12px}
 <section class="summary">
 <div>
 <div class="row"><h2 id="testTitle"></h2><button id="csv">Exporter en CSV</button></div>
-<table><thead><tr><th>Départ</th><th>Refus</th><th>Réussites</th><th>Vision¹</th><th>Maintien¹</th></tr></thead><tbody id="metrics"></tbody></table>
+<table><thead><tr><th>Départ</th><th>Refus<button class="tip" aria-label="Refus" data-tip="Essais où la caméra voit trop mal le disque. Le bras ne bouge pas plutôt que de viser une mauvaise position.">i</button></th><th>Réussites</th><th>Vision¹</th><th>Maintien¹</th></tr></thead><tbody id="metrics"></tbody></table>
 <p>¹ Erreurs médianes sur les gestes exécutés. Les refus comptent dans le total des essais.</p>
 </div>
 <div>
@@ -104,5 +104,6 @@ dialog .row{justify-content:space-between;margin-bottom:12px}
 <dialog id="photo"><div class="row"><strong id="caption"></strong><button id="close">Fermer</button></div><img id="zoom" alt=""></dialog>
 <script src="ai/vision-data.js"></script>
 <script src="ai/vision.js"></script>
+<script src="ai/tips.js"></script>
 </body>
 </html>

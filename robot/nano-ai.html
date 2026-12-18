@@ -41,9 +41,9 @@
 </div>
 <dl>
 <div><dt>Distance à la cible</dt><dd id="distance"></dd></div>
-<div><dt>Écart maximal au maintien</dt><dd id="error"></dd></div>
-<div><dt>Pic de couple / nominal</dt><dd id="peak"></dd></div>
-<div><dt>Marge statique minimale</dt><dd id="margin"></dd></div>
+<div><dt>Écart maximal au maintien<button class="tip" aria-label="Écart maximal au maintien" data-tip="La plus grande distance entre la pince et la cible pendant les 0,2 dernières secondes. L’essai réussit sous 5 mm.">i</button></dt><dd id="error"></dd></div>
+<div><dt>Pic de couple / nominal<button class="tip" aria-label="Pic de couple" data-tip="L’effort le plus élevé demandé à un moteur pendant le geste, en part de son couple nominal. Au-dessus de 100 %, le moteur force au-delà de sa valeur de service.">i</button></dt><dd id="peak"></dd></div>
+<div><dt>Marge statique minimale<button class="tip" aria-label="Marge statique minimale" data-tip="La plus petite distance entre le centre de gravité ramené au sol et le bord des appuis pendant le geste. Négative, le robot bascule.">i</button></dt><dd id="margin"></dd></div>
 </dl>
 <div id="verdict" aria-live="polite"></div><p id="reason"></p>
 </aside>
@@ -51,11 +51,11 @@
 <section class="summary">
 <div>
 <div class="row"><h2 id="testTitle">Test</h2><button id="csv">Exporter en CSV</button></div>
-<table><thead><tr><th>Réseau</th><th>Réussites</th><th>Médiane</th><th>95ᵉ centile</th></tr></thead><tbody id="metrics"></tbody></table>
+<table><thead><tr><th>Réseau</th><th>Réussites</th><th>Médiane</th><th>95ᵉ centile<button class="tip" aria-label="Médiane et 95ᵉ centile" data-tip="Médiane : la moitié des cibles font mieux que cet écart. 95ᵉ centile : 95 % des cibles font mieux. Il montre les pires cas, sans compter les 5 % extrêmes.">i</button></th></tr></thead><tbody id="metrics"></tbody></table>
 <p>Chaque écart correspond à la plus grande distance mesurée pendant les 200 dernières millisecondes. Le robot part toujours de la même pose.</p>
 </div>
 <div>
-<div class="row"><h2>Apprentissage</h2><small id="epochs"></small></div>
+<div class="row"><h2>Apprentissage<button class="tip" aria-label="Lire la courbe d’apprentissage" data-tip="Chaque époque est un passage sur tous les exemples d’entraînement. La courbe montre l’erreur moyenne des angles proposés par le réseau sur 512 cibles qu’il n’a jamais vues. L’échelle est logarithmique : d’une ligne à l’autre, l’erreur est divisée par 10. Plus la courbe descend, plus le réseau vise juste.">i</button></h2><small id="epochs"></small></div>
 <svg id="chart" viewBox="0 0 440 118" role="img" aria-label="Erreur angulaire sur les cibles de validation, échelle logarithmique"></svg>
 <p id="validation"></p>
 </div>
@@ -167,5 +167,6 @@ robot.onload=()=>{
 select(0);
 robot.src='nano-s.html#ai-render';
 </script>
+<script src="ai/tips.js"></script>
 </body>
 </html>
