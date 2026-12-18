@@ -2,6 +2,8 @@
 
 Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-Wangel/XLeRobot/blob/main/docs/en/source/hardware/getting_started/assemble_mecanum.md). Le socle monobloc de **65 × 27 cm** garde la même emprise dans toutes les configurations. Les quatre roues sont ses seuls appuis. Aucun stabilisateur ni mécanisme latéral. L’épaule reste centrée et les deux segments du bras mesurent 380 et 340 mm. Les dimensions ci-dessous décrivent une étude d’implantation. La tenue en charge reste à mesurer.
 
+[Suivi du prototype](nano-todo.html) · [Liste des tâches en Markdown](TODO.md) · [Rapport de simulation](mujoco/validation.html)
+
 ## Explorer le prototype
 
 Ouvrir [la simulation 3D de Nano](nano-s.html) dans un navigateur compatible WebGL 2. Le fichier fonctionne hors ligne, sans serveur.

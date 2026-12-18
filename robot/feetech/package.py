@@ -59,7 +59,14 @@ for key, part, count, model, section in [
 
 base = [["Repère", "Pièce", "Quantité", "Unité", "Cotes", "Masse (g)", "État", "Référence", "Notes", "Source"]]
 base += [[*r[:9], refs[r[9]][1] if r[9] else ""] for r in rows]
-files = ["nano-bom.html", "nano-j3.html", "nano-feetech.html", "nano-s.html",
+# Keep the offline checklist in sync with its editable Markdown source.
+checklist = ROOT / "nano-todo.html"
+source = json.dumps((ROOT / "TODO.md").read_text(), ensure_ascii=False).replace("<", r"\u003c")
+page, count = re.subn(r'(<script id="tasks" type="application/json">).*?(</script>)',
+                      lambda m: m[1]+source+m[2], checklist.read_text())
+assert count == 1
+checklist.write_text(page)
+files = ["TODO.md", "nano-todo.html", "nano-bom.html", "nano-j3.html", "nano-feetech.html", "nano-s.html",
          "mujoco/audit.cjs", "mujoco/clearance.py", "mujoco/validation.html",
          "mujoco/nano-motors.xml", "mujoco/forward.py", "mujoco/check_forward.py", "mujoco/tracking.csv",
          "mujoco/nano.xml", "mujoco/compute.py", "mujoco/poses.cjs", "mujoco/README.md", "mujoco/test.cjs",
