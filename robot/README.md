@@ -83,6 +83,57 @@ Sous le canapé à 9,52 s, la marge tombe à **+1,6 mm avec 250 g** au bout de l
 
 Avant tout essai physique, relever les masses, leurs positions et les contacts réels des galets. Vérifier séparément les efforts de nettoyage, les accélérations, le freinage, les butées et les couples disponibles. Une marge statique positive ne valide pas le mouvement réel.
 
+## Charge utile pour les tâches domestiques
+
+**Cible proposée pour Nano S — 750 g en pince**, pour un seul objet à la fois à la portée nécessaire au geste. Commencer les essais à 500 g. Prévoir un essai à 1 kg pour les jeans lourds et les accessoires. Il s’agit d’objectifs de conception. La capacité du bras, la tenue de la pince et les trajectoires de prise au sol restent à mesurer.
+
+Ouvrir [la liste interactive des objets](nano-s.html#charges). La colonne « Essai » arrondit le haut de chaque fourchette aux 50 g supérieurs pour le curseur du simulateur. Cet arrondi ne fournit aucune marge de sécurité. Les masses proviennent de modèles ou de guides précis. Les valeurs d’eau ajoutée sont des exemples.
+
+| Tâche | Objet | Masse indicative | Essai | Repères |
+|---|---|---:|---:|---|
+| Linge sec | Paire de chaussettes | 20–50 g | 50 g | [Sadler](https://www.sadler-athome.com/fr/bon-a-savoir.html) · [Electro Dépôt](https://www.electrodepot.fr/conseils/comment-savoir-la-quantite-de-linge-dans-une-machine-a-laver) |
+| Linge sec | T-shirt | 125–200 g | 200 g | [Beko, p. 18](https://www.beko.fr/sites/default/files/Notice_SLC09W2.pdf#page=18) · [Electro Dépôt](https://www.electrodepot.fr/conseils/comment-savoir-la-quantite-de-linge-dans-une-machine-a-laver) |
+| Linge sec | Chemise | 250–300 g | 300 g | [Beko, p. 18](https://www.beko.fr/sites/default/files/Notice_SLC09W2.pdf#page=18) |
+| Linge sec | Serviette de bain | 500–700 g | 700 g | [Electro Dépôt](https://www.electrodepot.fr/conseils/comment-savoir-la-quantite-de-linge-dans-une-machine-a-laver) · [Beko, p. 18](https://www.beko.fr/sites/default/files/Notice_SLC09W2.pdf#page=18) |
+| Linge sec | Jean courant | 600–700 g | 700 g | [Electro Dépôt](https://www.electrodepot.fr/conseils/comment-savoir-la-quantite-de-linge-dans-une-machine-a-laver) · [Beko, p. 18](https://www.beko.fr/sites/default/files/Notice_SLC09W2.pdf#page=18) |
+| Linge sec | Jean épais | 800–1 000 g | 1 000 g | [Sadler](https://www.sadler-athome.com/fr/bon-a-savoir.html) |
+| Tasses et vaisselle | Tasse à expresso | 150 g | 150 g | [Le Creuset, 100 ml](https://www.lecreuset.fr/fr_FR/p/tasse-a-espresso-en-ceramique/SW030510.html?dwvar_SW030510_color=blackOnyx&dwvar_SW030510_size=l0-1) |
+| Tasses et vaisselle | Tasse à cappuccino | 210 g | 250 g | [Le Creuset, 200 ml](https://www.lecreuset.fr/fr_FR/p/tasse-a-cappuccino-en-ceramique/70303205410099.html) |
+| Tasses et vaisselle | Mug vide | 290–380 g | 400 g | [Cocon](https://www.lecreuset.fr/fr_FR/p/mug-cocon-en-ceramique/80324327170099.html) · [Étoile de Noël](https://www.lecreuset.fr/fr_FR/p/mug-l-etoile-de-noel-en-ceramique/80064350980003.html) |
+| Tasses et vaisselle | Bol vide | 440 g | 450 g | [Le Creuset, 650 ml](https://www.lecreuset.fr/fr_FR/p/bol-en-ceramique/70117162207080.html) |
+| Tasses et vaisselle | Mug + 250 ml d’eau | 540–630 g | 650 g | [Cocon](https://www.lecreuset.fr/fr_FR/p/mug-cocon-en-ceramique/80324327170099.html) · [Étoile de Noël](https://www.lecreuset.fr/fr_FR/p/mug-l-etoile-de-noel-en-ceramique/80064350980003.html) |
+| Tasses et vaisselle | Grande tasse + 350 ml d’eau | 770 g | 800 g | [Le Creuset, 400 ml](https://www.lecreuset.fr/fr_FR/p/tasse-a-cafe-latte-en-ceramique/70317402000099.html) |
+| Chaussures à l’unité | Basket de course | 300 g | 300 g | [Nike Pegasus 42](https://www.nike.com/fr/t/chaussure-de-running-sur-route-nike-pegasus-42-pour-homme-3KFbYkUA/IW2349-001) |
+| Chaussures à l’unité | Chaussure de basket | 436 g | 450 g | [adidas Harden 10](https://www.adidas.fr/chaussure-harden-volume-10/KI1605.html) |
+| Chaussures à l’unité | Randonnée MH500 | 445 g | 450 g | [Decathlon MH500](https://www.decathlon.fr/p/chaussures-de-randonnee-montagne-impermeables-homme-mh500-noires/330812/c381c274m8851583) |
+| Chaussures à l’unité | Randonnée robuste | 583–600 g | 600 g | [Salomon Quest 5](https://www.salomon.com/fr-fr/product/quest-5-gore-tex-li8737) · [Salomon XT-Quest](https://www.salomon.com/fr-fr/product/xt-quest-gore-tex-li5622/L49171800) |
+| Nettoyage | Microfibre sèche | 47 g | 50 g | [Textiles Essuyages](https://www.textiles-essuyages.com/essuyage-des-surfaces/866-chiffon-microfibre-multicolore-luxe-multi-usage-40-x-40-cm.html) |
+| Nettoyage | Raclette à vitre de 25 cm | 180–195 g | 200 g | [Aligne](https://www.aligne.fr/shop/vitres-surfaces-materiel-vitres-raclettes-vitres-162/2103-raclette-vitres-inox-complete-eco-25cm-3718) · [2PCI](https://www.2pci.fr/brosserie-lavage-accessoires-essuyage/969-1314-raclette-vitres-inox-25-cm.html) |
+| Nettoyage | Microfibre imbibée | 238 g | 250 g | [Textiles Essuyages](https://www.textiles-essuyages.com/essuyage-des-surfaces/866-chiffon-microfibre-multicolore-luxe-multi-usage-40-x-40-cm.html) |
+| Nettoyage | Nettoyeur de vitres à batterie | 600 g | 600 g | [Kärcher WV 2](https://www.kaercher.com/fr/home-garden/nettoyeurs-de-vitres/wv-2-universal-precision-16336720.html?bvstate=pg%3A3%2Fct%3Ar) |
+
+### Ce qu’il faut compter dans la charge
+
+- **Linge** — Peser à sec et après essorage. Par exemple, une serviette de 700 g qui retient 300 g d’eau atteint 1 kg. Une prise qui accroche plusieurs vêtements ou tire sur un tissu coincé demande un essai distinct.
+- **Vaisselle** — Les exemples utilisent environ 1 g par ml d’eau. Le mug de 380 g avec 250 ml atteint 630 g. La grande tasse de 420 g avec 350 ml atteint 770 g. Commencer avec des récipients vides, puis tester le ballottement avec de l’eau froide.
+- **Chaussures** — Prendre une chaussure par trajet. Deux chaussures de 600 g dépassent le kilogramme. Tester aussi le passage de la pince dans l’ouverture et le risque d’accrocher un lacet.
+- **Nettoyage** — La microfibre de 47 g peut absorber 191 g d’eau selon la fiche. Ajouter le support et les fixations. Par exemple, un support de 100 g donne 338 g au total. Mesurer séparément en newtons l’effort d’appui et la traction sur la surface. Le comparateur ne les modélise pas.
+- **Accessoires** — La pince de référence de 120 g est déjà comptée. Ajouter tout accessoire rapporté et son contenu. Si un outil remplace la pince, actualiser la masse et la position de son centre de gravité au lieu de compter les deux. Les essais théoriques utilisent un objet ponctuel à 145 mm du poignet.
+
+### Effet sur le choix du socle
+
+Avec les hypothèses du comparateur ci-dessous, la cible de **750 g** donne un candidat de **65 × 33 cm avec 1,5 kg de lest**. Pour une cible de **1 kg**, tester **65 × 34 cm avec 1,5 kg**. La maquette et les préréglages historiques restent inchangés. La validation doit couvrir la prise, le levage, le transport, le freinage et la dépose avec des objets pesés, puis les couples continus et l’échauffement des moteurs.
+
+| Objet | Socle avec 1,5 kg de lest | Marge statique minimale | Marge au freinage avec haut alourdi | Couple maximal de maintien J1 / épaule |
+|---|---|---:|---:|---:|
+| 500 g | 65 × 32 cm | +33,6 mm | +10,7 mm | 13,06 / 7,73 N·m |
+| 750 g | 65 × 32 cm | +28,4 mm | +5,4 mm | 14,02 / 9,74 N·m |
+| 750 g | 65 × 33 cm | +33,4 mm | +10,4 mm | 14,02 / 9,74 N·m |
+| 750 g | 65 × 34 cm | +38,4 mm | +15,4 mm | 14,02 / 9,74 N·m |
+| 1 kg | 65 × 34 cm | +33,4 mm | +10,3 mm | 14,98 / 11,76 N·m |
+
+Ces valeurs sont les minima de marge et les maxima de couple sur les 4 211 positions existantes. Chaque extrême peut survenir à un instant différent. Changer la charge dans le comparateur ne crée pas une nouvelle trajectoire propre à chaque objet.
+
 ## Comparer la largeur, le lest et la charge
 
 Ouvrir [le comparateur de socles](nano-s.html#socles) ou choisir **Stabilité → Comparer les socles**. La maquette 3D de référence reste à 65 × 20 cm. Le comparateur fait varier son petit côté entre 20 et 36 cm. Les quatre roues se déplacent avec les flancs. Chaque centre de roue reste à 33 mm du bord. Une coque plus large avec les mêmes appuis ne change pas la marge.

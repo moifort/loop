@@ -278,6 +278,15 @@ a{color:inherit;text-underline-offset:2px}
 #widthPlot button[aria-pressed=true] i{background:var(--good)}
 #sizing details{padding:10px 0;border-top:1px solid var(--line);margin-top:12px;font-size:13px}
 #sizing summary{color:var(--ink);font-size:13px}
+#sizing #household{padding-bottom:0}
+#loadExamples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:12px 0}
+#loadExamples h3{margin:0 0 4px;font-size:14px}
+#loadExamples button{position:relative;width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;border:0;border-radius:4px;padding:7px 5px 9px;font-size:12px;text-align:left;isolation:isolate}
+#loadExamples i{position:absolute;height:3px;bottom:2px;left:0;background:var(--bar);border-radius:4px}
+#loadExamples b{white-space:nowrap;font-weight:600}
+#loadExamples button:is(:hover,[aria-pressed=true]){background:color-mix(in srgb,var(--good) 10%,transparent);color:var(--good)}
+#loadExamples button:is(:hover,[aria-pressed=true]) i{background:var(--good)}
+@media(max-width:620px){#loadExamples{grid-template-columns:1fr}}
 #sizing table{width:100%;border-collapse:collapse;font-size:12px}
 #sizing :is(th,td){text-align:right;padding:6px 0;border-bottom:1px solid var(--line)}
 #sizing :is(th,td):first-child{text-align:left}
@@ -297,6 +306,41 @@ a{color:inherit;text-underline-offset:2px}
 <section id="sizing" hidden>
 <header><div><h1>Nano · Dimensionnement du socle</h1>
 <small id="sampleCount"></small></div><button id="returnSim">Retour à la 3D</button></header>
+<details id="household">
+<summary>Quels objets Nano doit-il porter ?</summary>
+<p>Sélectionne un objet pour tester son poids maximal arrondi aux 50 g supérieurs. Les barres montrent le poids avant arrondi sur une échelle de 1 kg. Ajoute le poids des accessoires éventuels.</p>
+<div id="loadExamples">
+<div><h3>Linge sec</h3>
+<button data-grams="50" aria-pressed="false"><span>Paire de chaussettes</span><b>20–50 g</b><i style="width:5%"></i></button>
+<button data-grams="200" aria-pressed="false"><span>T-shirt</span><b>125–200 g</b><i style="width:20%"></i></button>
+<button data-grams="300" aria-pressed="false"><span>Chemise</span><b>250–300 g</b><i style="width:30%"></i></button>
+<button data-grams="700" aria-pressed="false"><span>Serviette de bain</span><b>500–700 g</b><i style="width:70%"></i></button>
+<button data-grams="700" aria-pressed="false"><span>Jean courant</span><b>600–700 g</b><i style="width:70%"></i></button>
+<button data-grams="1000" aria-pressed="false"><span>Jean épais</span><b>800–1 000 g</b><i style="width:100%"></i></button>
+</div>
+<div><h3>Tasses et vaisselle</h3>
+<button data-grams="150" aria-pressed="false"><span>Tasse à expresso</span><b>150 g</b><i style="width:15%"></i></button>
+<button data-grams="250" aria-pressed="false"><span>Tasse à cappuccino</span><b>210 g</b><i style="width:21%"></i></button>
+<button data-grams="400" aria-pressed="false"><span>Mug vide</span><b>290–380 g</b><i style="width:38%"></i></button>
+<button data-grams="450" aria-pressed="false"><span>Bol vide</span><b>440 g</b><i style="width:44%"></i></button>
+<button data-grams="650" aria-pressed="false"><span>Mug + 250 ml d’eau</span><b>540–630 g</b><i style="width:63%"></i></button>
+<button data-grams="800" aria-pressed="false"><span>Grande tasse + 350 ml d’eau</span><b>770 g</b><i style="width:77%"></i></button>
+</div>
+<div><h3>Chaussures à l’unité</h3>
+<button data-grams="300" aria-pressed="false"><span>Basket de course</span><b>300 g</b><i style="width:30%"></i></button>
+<button data-grams="450" aria-pressed="false"><span>Chaussure de basket</span><b>436 g</b><i style="width:43.6%"></i></button>
+<button data-grams="450" aria-pressed="false"><span>Randonnée MH500</span><b>445 g</b><i style="width:44.5%"></i></button>
+<button data-grams="600" aria-pressed="false"><span>Randonnée robuste</span><b>583–600 g</b><i style="width:60%"></i></button>
+</div>
+<div><h3>Nettoyage</h3>
+<button data-grams="50" aria-pressed="false"><span>Microfibre sèche</span><b>47 g</b><i style="width:4.7%"></i></button>
+<button data-grams="200" aria-pressed="false"><span>Raclette à vitre de 25 cm</span><b>180–195 g</b><i style="width:19.5%"></i></button>
+<button data-grams="250" aria-pressed="false"><span>Microfibre imbibée</span><b>238 g</b><i style="width:23.8%"></i></button>
+<button data-grams="600" aria-pressed="false"><span>Nettoyeur de vitres à batterie</span><b>600 g</b><i style="width:60%"></i></button>
+</div>
+</div>
+<small>Les tasses sont vides sauf mention contraire. Le chiffon imbibé contient 191 g d’eau. Les poids varient selon le modèle, la taille et l’humidité. Les efforts de frottement et la géométrie des objets ne sont pas simulés.</small>
+</details>
 <div class="compare testBox">
 <label for="testObject">Objet <output for="testObject"></output><input type="range" id="testObject" min="0" max="1000" step="50" value="500"></label>
 <label for="testWidth">Petit côté <output for="testWidth"></output><input type="range" id="testWidth" min="20" max="36" step="1" value="32"></label>
@@ -2670,8 +2714,18 @@ function setupCycle(){
    updateSizing();$('#sim').hidden=true;sizing.hidden=false;
    window.scrollTo(0,0);
  }
+ const exampleButtons=document.querySelectorAll('#loadExamples button');
+ function pickExample(button){
+   for(const other of exampleButtons)other.setAttribute('aria-pressed',String(other===button));
+   if(button){
+     payloadInput.value=button.dataset.grams;
+     updateSizing();
+   }
+ }
+ for(const button of exampleButtons)button.onclick=()=>pickExample(button);
  $('#pickSize').onclick=()=>setCandidate(recommendation);
- for(const input of [payloadInput,widthInput,ballastInput])input.oninput=updateSizing;
+ for(const input of [widthInput,ballastInput])input.oninput=updateSizing;
+ payloadInput.oninput=()=>{pickExample(null);updateSizing()};
  $('#showSizing').onclick=openSizing;
  $('#returnSim').onclick=()=>{
    sizing.hidden=true;$('#sim').hidden=false;present(time);window.scrollTo(0,0);
@@ -2686,7 +2740,11 @@ function setupCycle(){
    if(baseView!=='whole')drive('stop');
    play(false);
  }
- if(location.hash==='#socles')openSizing();
+ if(location.hash==='#charges'){
+   $('#household').open=true;
+   payloadInput.value=750;widthInput.value=33;
+   openSizing();
+ }else if(location.hash==='#socles')openSizing();
  if(location.hash==='#manuel')enterPose();
  if(location.hash==='#poses'){
    weighing=true;
