@@ -1,0 +1,99 @@
+<mujoco model="Nano S - Feetech">
+  <compiler angle="radian" />
+  <option gravity="0 0 -9.81" />
+  <worldbody>
+    <light pos="0 0 3" />
+    <body name="base" pos="0 0 0">
+      <inertial pos="0 0 0" mass="16.387" diaginertia="0.13027665 0.607684583333 0.676509983333" />
+      <joint name="forward" axis="1 0 0" type="slide" />
+      <joint name="lateral" axis="0 1 0" type="slide" />
+      <geom type="box" size=".325 .135 .072" pos="0 0 .096" contype="0" conaffinity="0" />
+      <body name="s2" pos="0 0 0.723">
+        <inertial pos="0.168457835546 0 0.0925421644542" mass="0.852" diaginertia="0.006457024 0.0111328 0.006457024" />
+        <joint name="tilt" type="hinge" axis="1 0 0" />
+        <body name="pan_drive" pos="0.261 0 0.261">
+          <inertial pos="0 0 0" mass="0.36" diaginertia="0.00015375 0.0002340312 0.0001342812" />
+        </body>
+        <body name="s3" pos="0.261 0 0.261">
+          <inertial pos="-0.0826883624502 0 0.158141439161" mass="1.005" diaginertia="0.00761656 0.014614375 0.009098935" />
+          <joint name="shoulder_pan" type="hinge" axis="0 0 1" />
+          <body name="shoulder_drive" pos="-0.261 0 0.261">
+            <inertial pos="0 0 0" mass="0.36" diaginertia="0.00015375 0.0002340312 0.0001342812" />
+          </body>
+          <geom type="capsule" fromto="0 0 0 -0.00137431377954 0 0.0267488888471" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+          <geom type="capsule" fromto="-0.00137431377954 0 0.0267488888471 -0.00548278202725 0 0.053216081399" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+          <geom type="capsule" fromto="-0.00548278202725 0 0.053216081399 -0.0122821378885 0 0.0791228479435" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+          <geom type="capsule" fromto="-0.0122821378885 0 0.0791228479435 -0.0217007763944 0 0.104196360693" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+          <geom type="capsule" fromto="-0.0217007763944 0 0.104196360693 -0.0336395085434 0 0.128172566974" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+          <geom type="capsule" fromto="-0.0336395085434 0 0.128172566974 -0.047972605875 0 0.150798969998" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+          <geom type="capsule" fromto="-0.047972605875 0 0.150798969998 -0.0645491245336 0 0.171837287946" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+          <geom type="capsule" fromto="-0.0645491245336 0 0.171837287946 -0.0831944948792 0 0.191065963344" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+          <geom type="capsule" fromto="-0.0831944948792 0 0.191065963344 -0.103712359905 0 0.20828249632" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+          <geom type="capsule" fromto="-0.103712359905 0 0.20828249632 -0.1258866431 0 0.223305577152" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+          <geom type="capsule" fromto="-0.1258866431 0 0.223305577152 -0.149483823983 0 0.235976995672" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+          <geom type="capsule" fromto="-0.149483823983 0 0.235976995672 -0.174255397336 0 0.246163307397" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+          <geom type="capsule" fromto="-0.174255397336 0 0.246163307397 -0.19994049025 0 0.253757238851" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+          <geom type="capsule" fromto="-0.19994049025 0 0.253757238851 -0.226268609414 0 0.258678817277" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+          <geom type="capsule" fromto="-0.226268609414 0 0.258678817277 -0.252962489717 0 0.260876212845" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+          <geom type="capsule" fromto="-0.252962489717 0 0.260876212845 -0.279741014167 0 0.260326284474" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+          <geom type="capsule" fromto="-0.279741014167 0 0.260326284474 -0.306322174371 0 0.257034823536" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+          <body name="upper_arm" pos="-0.261 0 0.261">
+            <inertial pos="-0.19 0 0" mass="0.25" diaginertia="0.000124083333333 0.00304166666667 0.00309908333333" />
+            <joint name="shoulder_lift" type="hinge" axis="0 -1 0" />
+            <body name="elbow_drive" pos="-0.38 0 0">
+              <inertial pos="0 0 0" mass="0.36" diaginertia="0.00015375 0.0002340312 0.0001342812" />
+            </body>
+            <body name="lower_arm" pos="-0.38 0 0">
+              <inertial pos="-0.17 0 0" mass="0.22" diaginertia="9.10066666667e-05 0.00214866666667 0.00218100666667" />
+              <joint name="elbow_flex" type="hinge" axis="0 -1 0" />
+              <body name="wrist_drive" pos="-0.34 0 0">
+                <inertial pos="0 0 0" mass="0.11" diaginertia="4.69791666667e-05 7.15095333333e-05 4.10303666667e-05" />
+              </body>
+              <body name="wrist" pos="-0.34 0 0">
+                <inertial pos="-0.1 0 0" mass="0.12" diaginertia="4.625e-05 0.00022625 0.0002405" />
+                <joint name="wrist_flex" type="hinge" axis="0 -1 0" />
+                <geom type="capsule" fromto="0 0 0 -0.145 0 0" size="0.024" rgba=".22 .27 .30 1" contype="0" conaffinity="0" />
+              </body>
+              <geom type="capsule" fromto="0 0 0 -0.34 0 0" size="0.024" rgba=".22 .27 .30 1" contype="0" conaffinity="0" />
+            </body>
+            <geom type="capsule" fromto="0 0 0 -0.38 0 0" size="0.024" rgba=".22 .27 .30 1" contype="0" conaffinity="0" />
+          </body>
+        </body>
+        <geom type="capsule" fromto="1.59816407289e-17 0 0 0.0240820418199 0 0.001113379987" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+        <geom type="capsule" fromto="0.0240820418199 0 0.001113379987 0.0479586241501 0 0.0044440209825" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+        <geom type="capsule" fromto="0.0479586241501 0 0.0044440209825 0.0714260404088 0 0.00996350713189" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+        <geom type="capsule" fromto="0.0714260404088 0 0.00996350713189 0.0942840748748 0 0.0176247481255" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+        <geom type="capsule" fromto="0.0942840748748 0 0.0176247481255 0.116337710858 0 0.0273623809563" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+        <geom type="capsule" fromto="0.116337710858 0 0.0273623809563 0.137398794511 0 0.0390933275746" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+        <geom type="capsule" fromto="0.137398794511 0 0.0390933275746 0.157287640095 0 0.0527175036799" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+        <geom type="capsule" fromto="0.157287640095 0 0.0527175036799 0.175834562992 0 0.0681186726054" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+        <geom type="capsule" fromto="0.175834562992 0 0.0681186726054 0.192881327395 0 0.0851654370082" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+        <geom type="capsule" fromto="0.192881327395 0 0.0851654370082 0.20828249632 0 0.103712359905" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+        <geom type="capsule" fromto="0.20828249632 0 0.103712359905 0.221906672425 0 0.123601205489" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+        <geom type="capsule" fromto="0.221906672425 0 0.123601205489 0.233637619044 0 0.144662289142" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+        <geom type="capsule" fromto="0.233637619044 0 0.144662289142 0.243375251875 0 0.166715925125" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+        <geom type="capsule" fromto="0.243375251875 0 0.166715925125 0.251036492868 0 0.189573959591" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+        <geom type="capsule" fromto="0.251036492868 0 0.189573959591 0.256555979017 0 0.21304137585" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+        <geom type="capsule" fromto="0.256555979017 0 0.21304137585 0.259886620013 0 0.23691795818" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+        <geom type="capsule" fromto="0.259886620013 0 0.23691795818 0.261 0 0.261" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+      </body>
+      <geom type="capsule" fromto="1.59816407289e-17 0 0.723 -0.044266241294 0 0.719218778245" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+      <geom type="capsule" fromto="-0.044266241294 0 0.719218778245 -0.0872498735871 0 0.707984673423" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+      <geom type="capsule" fromto="-0.0872498735871 0 0.707984673423 -0.12770545132 0 0.689623192367" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+      <geom type="capsule" fromto="-0.12770545132 0 0.689623192367 -0.164460779008 0 0.664666356774" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+      <geom type="capsule" fromto="-0.164460779008 0 0.664666356774 -0.196450875466 0 0.633837287946" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+      <geom type="capsule" fromto="-0.196450875466 0 0.633837287946 -0.22274883151 0 0.598029254431" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+      <geom type="capsule" fromto="-0.22274883151 0 0.598029254431 -0.242592667035 0 0.558279789681" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+      <geom type="capsule" fromto="-0.242592667035 0 0.558279789681 -0.255407409301 0 0.515740629641" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+      <geom type="capsule" fromto="-0.255407409301 0 0.515740629641 -0.260821752697 0 0.471644341341" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+      <geom type="capsule" fromto="-0.260821752697 0 0.471644341341 -0.258678817277 0 0.427268609414" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+      <geom type="capsule" fromto="-0.258678817277 0 0.427268609414 -0.249040694336 0 0.383899215339" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+      <geom type="capsule" fromto="-0.249040694336 0 0.383899215339 -0.232186647323 0 0.342792782077" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+      <geom type="capsule" fromto="-0.232186647323 0 0.342792782077 -0.208605020216 0 0.305140363572" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+      <geom type="capsule" fromto="-0.208605020216 0 0.305140363572 -0.178979087818 0 0.272032934107" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+      <geom type="capsule" fromto="-0.178979087818 0 0.272032934107 -0.144167257943 0 0.244429777457" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+      <geom type="capsule" fromto="-0.144167257943 0 0.244429777457 -0.105178199163 0 0.223130691756" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+      <geom type="capsule" fromto="-0.105178199163 0 0.223130691756 -0.0631416147515 0 0.208752815442" size="0.048" rgba=".75 .78 .78 1" contype="0" conaffinity="0" />
+    </body>
+  </worldbody>
+</mujoco>

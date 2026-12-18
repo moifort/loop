@@ -1,0 +1,35 @@
+// Extract the exact joint and object trajectories from the offline Nano viewer.
+const {chromium}=require('playwright-core');
+const fs=require('node:fs');
+const path=require('node:path');
+function extract(){
+  const model=sizingModel(.5,'standard',360);
+  model.j1=model.j2=model.j3=.36;
+  model.ballast=8;
+  const cases=buildSizingCases().filter(([, ,poses])=>poses.length>1).map(([label,id,poses])=>{
+    const samples=poses.map(([ms,p])=>{
+      const r=statics(p,id,ms/duration(id),.5,model);
+      const az=p.azimuth||0, dx=-(p.depth||0),dy=p.y||0;
+      const x=dx*cos(az)+dy*sin(az), y=dy*cos(az)-dx*sin(az);
+      return {ms,az,base:[x,y],angles:[p.tilt,p.twist||0,p.a+180,p.b-p.a,p.tool-p.b,p.roll||0,p.jaw||0],
+        held:r.payload>0,point:r.loadPoint,gravity:r.torques};
+    });
+    const first=samples[0];
+    const variant=id===0?Math.sign(samples.at(-1).angles[0]):first.angles[1];
+    return {label,id,variant,samples};
+  });
+  return {model,cases,axis,c2,mid,shoulder:closed.shoulder,upperLength,foreLength,wx,wy,wheelR};
+}
+(async()=>{
+  const browser=await chromium.launch({channel:'chrome',headless:true});
+  try {
+    const page=await browser.newPage();
+    const marker='const observer=new ResizeObserver(()=>present(time));';
+    const html=fs.readFileSync(path.join(__dirname,'../nano-s.html'),'utf8')
+      .replace('return {x,y,z,m,payload,margin,torques:', 'return {loadPoint,x,y,z,m,payload,margin,torques:')
+      .replace(marker,'window.extract='+extract.toString()+';'+marker);
+    await page.setContent(html);
+    const data=await page.evaluate(()=>window.extract());
+    fs.writeFileSync(process.argv[2],JSON.stringify(data));
+  } finally {await browser.close()}
+})();
