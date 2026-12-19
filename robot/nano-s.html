@@ -403,6 +403,7 @@ main{padding-top:18px;padding-bottom:48px}
 #sim #scenarioTabs button:hover{color:var(--ink)}
 #scenarioTools{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
 #scenarioTools{margin:0}
+#scenarioTools[hidden]{display:none}
 #routeNote{font-size:13px;margin:8px 0 0;color:var(--soft)}
 #routeNote.risk{color:#ac3220}
 #routeCode{overflow-wrap:anywhere;font-size:12px}
@@ -728,7 +729,7 @@ body.lab-view{overflow:hidden;background:transparent}
 <button data-replay="n2-back">Recul de 35 mm</button>
 </nav>
 </div>
-<div id="scenarioTools">
+<div id="scenarioTools" hidden>
 <div id="taskHeader">
 <button id="otherSide" class="toggle" aria-pressed="true" hidden>Bascule inverse</button>
 <nav class="seg" aria-label="Cadrage du scénario">

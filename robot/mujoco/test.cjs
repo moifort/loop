@@ -154,9 +154,10 @@ const {pathToFileURL}=require('node:url');
         assert.equal(await text('#motorPeak'),key==='n2-side'?'Pic de 0,33 mm':'Pic de 0,19 mm');
         await click('#overhead');
         assert.equal(await page.getAttribute('#overhead','aria-pressed'),'true');
-        await click('#taskZoom');
+        // The framing buttons are hidden from readers but still reset the overhead view.
+        await page.evaluate(()=>document.getElementById('taskZoom').click());
         assert.equal(await page.getAttribute('#overhead','aria-pressed'),'false');
-        await click('#taskFull');
+        await page.evaluate(()=>document.getElementById('taskFull').click());
       }
       await click('#manualToggle');
       assert.equal(await page.inputValue('#poseCode'),code);
@@ -173,7 +174,7 @@ const {pathToFileURL}=require('node:url');
       }
       await click('[data-task="0"]');
       assert(await page.locator('#routeNote').isHidden());
-      assert(await page.locator('#otherSide').isVisible());
+      assert(await page.locator('#otherSide').isHidden());
     }
     await page.goto(url+'#vitre');await page.reload();
     assert(await page.locator('#motorPanel').isVisible());
