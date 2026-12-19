@@ -1686,18 +1686,21 @@ function openSection(id,dlg=$('#part')){
     +'<div class="wide"><span>Pièce</span><b>'+esc(r[1])+'</b></div>'
     +tile('Dimensions',esc(r[4]))+tile('Masse',fmt(+r[5])+' g')+tile('Matière',esc(r[7]))+tile('Statut',esc(r[6]))
     +'<div class="wide"><span>Mouvement</span><b>'+(joint?'<a href="#" data-open="'+joint[0]+'">'+esc(joint[1])+' · Feetech ST-3200-C001</a>':'Fixe, vissée sur la selle du socle')+'</b></div>'
+    +'<div class="wide"><span>Ajourage</span><b>Deux nervures de 2 mm par tronçon de 35,25° · bords de 3,2 mm · congés R10 · ouvertures sur les 112 mm</b></div>'
+    +'<div class="wide"><span>Impression 3D</span><b>Bambu Lab X2D · buse 0,4 mm · couches de 0,20 mm · 4 parois · gyroïde 10 % · sans supports</b></div>'
     +'<div class="wide"><span>Fichiers source</span><b><a href="nano-essais-ossature.zip" download>Tronçons d’essai · STL et 3MF (ZIP)</a></b></div></div>';
-  const c=cloneFigure(figureByLabel('Sections du corps'),[id]);c.querySelector('figcaption')?.remove();
+  // The part alone, as printed: its outline and windows from the skeleton drawing.
+  const src=figureByLabel('Ossature · Face').querySelector('svg'),part=src.querySelectorAll('path[fill-rule="evenodd"]')[+id[2]-1];
+  const c=document.createElement('figure');c.className='figure section-part';
+  c.innerHTML='<svg role="img" aria-label="'+esc(r[1])+' · pièce imprimée"></svg>';
+  const svg=c.firstChild,shape=part.cloneNode();
+  shape.setAttribute('vector-effect','non-scaling-stroke');shape.setAttribute('stroke-width','1.6');shape.setAttribute('fill','#ffe27a');
+  svg.append(shape);
   body.querySelector('[data-slot="drawing"]').replaceWith(c);
   dlg.showModal();dlg.scrollTo(0,0);
-  // Crop the drawing on the section, with room for its dimensions.
-  const svg=c.querySelector('svg'),inv=svg.getScreenCTM().inverse(),hl=[...svg.querySelectorAll('.hl')].map(n=>{
-    const r=n.getBoundingClientRect(),p=new DOMPoint(r.left,r.top).matrixTransform(inv),q=new DOMPoint(r.right,r.bottom).matrixTransform(inv);
-    return {x:p.x,y:p.y,width:q.x-p.x,height:q.y-p.y};
-  });
-  const x0=Math.min(...hl.map(b=>b.x)),y0=Math.min(...hl.map(b=>b.y)),x1=Math.max(...hl.map(b=>b.x+b.width)),y1=Math.max(...hl.map(b=>b.y+b.height)),m=110;
-  svg.setAttribute('viewBox',[x0-m,y0-m,x1-x0+2*m,y1-y0+2*m].join(' '));
-  svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.style.height='420px';
+  const b=shape.getBBox(),m=Math.max(b.width,b.height)*.06;
+  svg.setAttribute('viewBox',[b.x-m,b.y-m,b.width+2*m,b.height+2*m].join(' '));
+  svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.style.height='440px';
 }
 function openPart(id,dlg=$('#part')){
   if(id[0]==='S')return openSection(id,dlg);
