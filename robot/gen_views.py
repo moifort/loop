@@ -509,7 +509,7 @@ def main():
     )
     assert count == 1
     section = (
-        '<section id="ensemble">\n<div class="bar"><h2>Plan</h2><span>Capot et carters en pointillés · Cotes en mm</span></div>\n'
+        '<section id="ensemble">\n<div class="bar"><h2>Plan</h2></div>\n'
         "<!-- Adapted SO-101 projections from nano-s.html. TheRobotStudio, SO-ARM100, Apache 2.0. See nano-s.html for source and license. -->\n"
         f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><!-- trays:start -->{trays}<!-- trays:end --></defs></svg>\n'
         + deployed
