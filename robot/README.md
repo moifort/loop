@@ -215,7 +215,15 @@ S1 garde son appui plein sur la selle. S2 garde ses deux extrémités pleines c�
 
 Les STL sont des modèles d’étude en millimètres. Vérifier les supports, peser chaque impression et tester la rigidité avant de définir la découpe et les fixations. Les masses et les calculs de stabilité ci-dessous restent ceux de la forme initiale.
 
-`gen_s1.py s1 s2 s3` produit les maillages. Lancer ensuite `gen_s1_plan.py s1 s2 s3` pour tracer les vues et relever les mesures des STL dans les fiches. Les commandes complètes figurent en tête des scripts. Pour régénérer uniquement les deux pièces mobiles, passer `s2 s3` aux deux scripts.
+Bambu Studio estime l’impression sur X2D (buse de 0,4 mm, PETG HF, couches de 0,20 mm, 4 parois, gyroïde à 10 %, sans supports). Aucune section ne tient sur le plateau de 256 mm : chaque arc est coupé en tronçons égaux, imprimés debout, un par plateau.
+
+| Fiche | Découpe | Filament | Impression |
+|---|---:|---:|---:|
+| S1 | 4 pièces | 726 g | 28 h 25 |
+| S2 | 2 pièces | 444 g | 16 h 59 |
+| S3 | 3 pièces | 501 g | 17 h 40 |
+
+`gen_s1.py s1 s2 s3` produit les maillages. Lancer ensuite `gen_s1_plan.py s1 s2 s3` pour tracer les vues et relever les mesures des STL dans les fiches. Les commandes complètes figurent en tête des scripts. Pour régénérer uniquement les deux pièces mobiles, passer `s2 s3` aux deux scripts. `slice_sections.py` refait les estimations d’impression.
 
 ### Simulation du S imprimé avec 500 g en pince
 
