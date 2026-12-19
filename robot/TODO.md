@@ -8,7 +8,7 @@ Prochaine étape · Tester deux moteurs ensemble avant d’acheter les autres.
 
 - [x] Dessiner Nano · [Plans](nano-bom.html#plans)
   - Le bras part du centre d’un socle de 65 × 27 cm.
-- [x] Adapter le bras · [Plan du bras](nano-bom.html#arm)
+- [x] Adapter le bras · [Plan du bras](nano-bom.html#ensemble)
   - Les deux parties du bras mesurent ensemble 72 cm, sans la pince.
 - [x] Choisir les roues · [Coupe roues](nano-bom.html#drive) · [Simulateur](nano-s.html)
   - Nano peut rouler de côté sans tourner.
