@@ -47,6 +47,7 @@ HUB_HALF = {"J01": 62, "J02": 62, "J03": 47, "J04": 40, "J05": 31}
 class Mesh:
     def __init__(self):
         self.v, self.f, self.tag = [], [], []
+        self.parts = {}  # pid -> list of (x, z) outlines in mm
 
     def add(self, pts):
         i = len(self.v)
@@ -104,6 +105,8 @@ def build(half):
             continue
         mm = [to_mm(*p) for p in pts]
         pid, fill = a["data-id"], a["fill"]
+        if fill == "white":
+            mesh.parts.setdefault(pid, []).append(mm)
         if (pid, fill) == ("B01", "white"):
             # Shell rounded in plan: shrink the outline towards the centre near the four corners.
             cx = (min(p[0] for p in mm) + max(p[0] for p in mm)) / 2
@@ -420,12 +423,12 @@ def openings(view, pose):
                 hole = affine_transform(hole, [1, 0, 0, -1, 0, 1446])
             near = affine_transform(hole, [ex[0], ez[0], ex[1], ez[1], *o])
             if view.cam is ISO:
-                view.s.add(paint(near, "#d7e5ef", "#123354", 0.95))
+                view.s.add(paint(near, "#fff", "#111", 0.95))
                 clear = near.intersection(translate(near, *shift))
                 if not clear.is_empty:
-                    view.s.add(paint(clear, "white", "#123354", 0.7))
+                    view.s.add(paint(clear, "white", "#111", 0.7))
             else:
-                view.s.add(paint(near, "#f1f7ff", "#123354", 1.1))
+                view.s.add(paint(near, "#fff", "#111", 1.1))
 
 
 def components(view, J):
@@ -443,8 +446,23 @@ def components(view, J):
             x, y = view.p((0, sign * 102, 48))
             wheel = 1
         view.s.add(
-            f'<use href="#mecanum-{wheel}" data-id="R01" transform="translate({f2(x)} {f2(y)}) scale({sign * K} {K})" stroke-width="1" stroke="#095ec4"/>'
+            f'<use href="#mecanum-{wheel}" data-id="R01" transform="translate({f2(x)} {f2(y)}) scale({sign * K} {K})" stroke-width="1" stroke="#111"/>'
         )
+
+
+SECTIONS = {"S01": "S1", "S02": "S2", "S03": "S3", "B01": "B1"}
+
+
+def anchor(mesh, pid, side):
+    """Point just inside the outer edge of a part, half way up, on the given side (-1 left, +1 right)."""
+    from shapely import LineString
+
+    poly = union_all([Polygon(o).buffer(0) for o in mesh.parts[pid]])
+    x0, z0, x1, z1 = poly.bounds
+    z = (z0 + z1) / 2
+    cut = poly.intersection(LineString([(x0 - 1, z), (x1 + 1, z)]))
+    xs = [c[0] for c in np.array(cut.coords if cut.geom_type == "LineString" else [p for g in cut.geoms for p in g.coords])]
+    return (max(xs) - 10 if side > 0 else min(xs) + 10), z
 
 
 def sheet(pose):
@@ -460,19 +478,19 @@ def sheet(pose):
 
     # Face
     fx0, fx1, _, _ = extent(mesh, FACE)
-    face = View(sh, FACE, 85 - fx0 * K, ground)
+    face = View(sh, FACE, 110 - fx0 * K, ground)
     face.edges(render(mesh, FACE))
     openings(face, pose)
     components(face, J)
-    sh.line((face.ox + (fx0 - 60) * K, ground), (face.ox + (fx1 + 40) * K, ground), "#151515", 1.6)
+    sh.line((face.ox + (fx0 - 130) * K, ground), (face.ox + (fx1 + 40) * K, ground), "#151515", 1.6)
     face.axis((0, 0, -20), (0, 0, zmax + 30))
     for jid, (x, z) in J.items():
         face.centre((x, 0, z))
     face.dim((-325, 0, 0), (325, 0, 0), (0, 0, -75))
     face.dim((-250, 0, 48), (250, 0, 48), (0, 0, -48 - 150))
     xl = min(xmin, -325)
-    face.dim((xl, 0, 0), (xl, 0, zmax), (-90, 0, 0))
-    sh.line(face.p((xl - 4, 0, zmax)), face.p(top_pt), "#999", 0.9)
+    face.dim((xl, 0, 0), (xl, 0, zmax), (-160, 0, 0))
+    sh.line(face.p((xl - 74, 0, zmax)), face.p(top_pt), "#999", 0.9)
     if pose == "deployed":
         face.dim((-325, 0, zmax), (xmax, 0, zmax), (0, 0, 132))
         face.dim((J["J03"][0], 0, J["J03"][1]), (J["J04"][0], 0, J["J04"][1]), (40, 0, 95))
@@ -485,14 +503,19 @@ def sheet(pose):
         face.label((J["J04"][0] + 14, -40, J["J04"][1] - 20), 28, 40, "J4", "J04")
         face.label((J["J05"][0] + 14, -31, J["J05"][1] - 20), 30, 36, "J5", "J05")
         face.label((690, -14, 850), -60, 60, "J6 / J7", "J06")
+        face_s = {"S01": (1, 40, 30), "S02": (-1, -30, 30), "S03": (-1, -30, -30), "B01": (-1, -40, -40)}
     else:
-        face.dim((xmax + 70, 0, 0), (xmax + 70, 0, J["J01"][1]), (0, 0, 0))
+        face.dim((xmax + 200, 0, 0), (xmax + 200, 0, J["J01"][1]), (0, 0, 0))
         face.label((J["J01"][0] + 18, -62, J["J01"][1] + 18), 60, -30, "J1", "J01")
         face.label((J["J02"][0] - 18, -62, J["J02"][1] + 18), -22, -35, "J2", "J02")
         face.label((J["J03"][0] + 18, -47, J["J03"][1] - 18), 70, 20, "J3", "J03")
         face.label((J["J04"][0] - 16, -40, J["J04"][1] + 16), -16, -84, "J4", "J04")
         face.label((J["J05"][0] + 16, -31, J["J05"][1] + 16), 50, -30, "J5", "J05")
-    face_right = face.ox + (fx1 + (230 if pose == "deployed" else 140)) * K
+        face_s = {"S01": (1, 34, 30), "S02": (-1, -30, -30), "S03": (-1, -30, -30), "B01": (-1, -50, 15)}
+    for pid, (side, dx, dy) in face_s.items():
+        x, z = anchor(mesh, pid, side) if pid != "B01" else (-200, 110)
+        face.label((x, -BASE_HALF if pid == "B01" else -56, z), dx, dy, SECTIONS[pid], pid)
+    face_right = face.ox + (fx1 + (230 if pose == "deployed" else 260)) * K
     sh.text(((face.ox + (fx0 + fx1) / 2 * K), ground + 200 * K + 40), "Face", 16)
 
     # Profile, seen from the right
@@ -511,7 +534,10 @@ def sheet(pose):
     zS = 300 if pose == "deployed" else 330
     side.dim((0, -56, zS), (0, 56, zS), (0, 0, 0), text_side=1)
     # Leaders on the right, spread so labels never overlap.
-    marks = sorted(((side.p((0, HUB_HALF[j], J[j][1])), j) for j in J), key=lambda m: -m[0][1])
+    marks = [(side.p((0, HUB_HALF[j], J[j][1])), j) for j in J]
+    marks += [(side.p((0, 56, anchor(mesh, pid, 1)[1])), pid) for pid in ("S01", "S02", "S03")]
+    marks.append((side.p((0, BASE_HALF - 10, 110)), "B01"))
+    marks.sort(key=lambda m: -m[0][1])
     ys = [m[0][1] for m in marks]
     for _ in range(50):
         for i in range(1, len(ys)):
@@ -523,7 +549,7 @@ def sheet(pose):
         sh.add(f'<circle cx="{f2(x)}" cy="{f2(y)}" r="2.6" fill="#111" stroke="none"/>')
         sh.line((x, y), (lx - 14, ly), "#151515", 1)
         sh.line((lx - 14, ly), (lx, ly), "#151515", 1)
-        sh.text((lx + 4, ly + 5), "J" + j[2], 16, "start", pid=j)
+        sh.text((lx + 4, ly + 5), SECTIONS.get(j, "J" + j[2]), 16, "start", pid=j)
     sh.text((side.ox + (sx0 + sx1) / 2 * K, ground + 200 * K + 40), "Profil", 16)
     side_right = side.ox + (sx1 + 260) * K
 
@@ -542,6 +568,13 @@ def sheet(pose):
     for jid, (dx, dy) in labels.items():
         x, z = J[jid]
         iso.label((x, -HUB_HALF[jid], z), dx, dy, "J" + jid[2], jid)
+    iso_s = {
+        "deployed": {"S01": (1, 50, 20), "S02": (-1, -50, 10), "S03": (-1, -50, -10), "B01": (-1, -20, -50)},
+        "folded": {"S01": (1, 50, 20), "S02": (-1, -50, -10), "S03": (-1, -40, 35), "B01": (-1, -50, 10)},
+    }[pose]
+    for pid, (side_, dx, dy) in iso_s.items():
+        x, z = anchor(mesh, pid, side_) if pid != "B01" else (-150, 110)
+        iso.label((x, -BASE_HALF if pid == "B01" else -56, z), dx, dy, SECTIONS[pid], pid)
     sh.text((iso.ox + (ix0 + ix1) / 2 * K, ground + 200 * K + 40), "Trois quarts", 16)
     width = iso.ox + ix1 * K + 60
     height = ground + 200 * K + 60
@@ -553,9 +586,11 @@ def figure(pose, title):
     body = "\n".join(sh.out)
     return (
         f'<figure class="figure inline-zoom">\n<div class="zoombar" role="group" aria-label="Zoom · {title}">'
-        f'<button type="button" data-step="-1" aria-label="Dézoomer">−</button><output>100 %</output>'
         f'<button type="button" data-step="1" aria-label="Zoomer">+</button>'
-        f'<button type="button" data-step="0">Ajuster</button></div>\n<div class="viewport">'
+        f'<button type="button" data-step="-1" aria-label="Dézoomer">−</button>'
+        f'<button type="button" data-step="0" aria-label="Revenir au plan entier" title="Plan entier">'
+        f'<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6">'
+        f'<path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button></div>\n<div class="viewport">'
         f'<svg class="art" role="img" aria-label="{title} · face, profil et 3/4 cotés" '
         f'viewBox="0 0 {f2(w)} {f2(h)}" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#151515" '
         f'stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">\n{body}\n</svg></div>\n</figure>'

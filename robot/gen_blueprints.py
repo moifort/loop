@@ -16,7 +16,7 @@ from shapely.affinity import affine_transform, translate
 from nano_ribs import arc, designs, lattice
 
 HERE = Path(__file__).parent
-BLUE, INK, LIGHT = "#095ec4", "#123354", "#dceeff"
+BLUE, INK, LIGHT = "#111", "#111", "#fff"
 
 
 def wheel_projections(filename):
@@ -177,7 +177,7 @@ def extrude(poly, depth, fill):
                 Polygon([a, b, (b[0] + shift[0], b[1] + shift[1]), (a[0] + shift[0], a[1] + shift[1])])
             )
     shape = union_all([poly, *[s for s in sides if s.is_valid and s.area > 0.0001]])
-    return paint(shape, fill) + paint(poly, "#f7fbff")
+    return paint(shape, fill) + paint(poly, "#fff")
 
 
 def frame():
@@ -230,10 +230,10 @@ def frame():
     iso = ""
     proj = lambda p: affine_transform(p, [0.263, 0, 0.062, -0.306, 175, 422])
     for core in [ribs1, ribs2]:
-        iso += extrude(proj(core), 112, "#86bce9")
-    iso += extrude(translate(proj(fork), 97 * 0.16, -97 * 0.075), 15, "#a4cbee")
-    iso += extrude(translate(proj(bridge), 15 * 0.16, -15 * 0.075), 82, "#75b2e7")
-    iso += extrude(proj(fork), 15, "#a4cbee")
+        iso += extrude(proj(core), 112, "#fff")
+    iso += extrude(translate(proj(fork), 97 * 0.16, -97 * 0.075), 15, "#fff")
+    iso += extrude(translate(proj(bridge), 15 * 0.16, -15 * 0.075), 82, "#fff")
+    iso += extrude(proj(fork), 15, "#fff")
     iso += leader(156, 44, 205, 27, "Fourche")
     iso += leader(245, 287, 194, 269, "Nervure 2")
     iso += leader(210, 371, 175, 385, "Appui")
@@ -299,7 +299,7 @@ def traction():
     # 3 px/mm, with the Nano 38 mm reservation centred over the STEP wheel.
     s = '<use href="#mecanum-1" transform="translate(119 211) scale(3)"/>'
     s += place(servo(False, True), 253.25, 211, 3)
-    s += '<path d="M176 202H198.5V220H176Z" fill="#c5e1fc" stroke="#095ec4" stroke-dasharray="3 3"/>'
+    s += '<path d="M176 202H198.5V220H176Z" fill="#fff" stroke="#111" stroke-dasharray="3 3"/>'
     s += line(34, 211, 343, 211, "axis")
     s += leader(187, 203, 220, 128, "7,5") + dim(198.5, 308, 170, 75, "36,5")
     s += dim(67, 355, 58, 33, "Ø 96", True)
@@ -315,8 +315,8 @@ def arm():
     s = ""
     for code, x, z, a, along in [("A01", 0, 1245, 20, 0), ("A02", 357.1, 1115, 26, 380)]:
         shape = rotate(translate(outline(code), -x, -z), a, origin=(0, 0))
-        s += paint(affine_transform(shape, [1, 0, 0, -1, 125 + along, 152]), "#e4f0fc")
-    s += """<g stroke="#123354" stroke-width="1.4" fill="#f7fcff">
+        s += paint(affine_transform(shape, [1, 0, 0, -1, 125 + along, 152]), "#fff")
+    s += """<g stroke="#111" stroke-width="1.4" fill="#fff">
 <path d="M845 134H913L939 118L1004 133L1011.6 142L1009 146L976 143L932 148L912 173H845Z"/>
 <path d="M922 164L948 169L989 160L1010 159L1011.6 165L947 184L922 182Z"/>
 <circle cx="125" cy="152" r="31"/><circle cx="505" cy="152" r="27"/><circle cx="845" cy="152" r="21"/>
@@ -328,7 +328,7 @@ def arm():
     for x, n in [(69, 24), (125, 48)]:
         r = n * 3 / (2 * math.pi)
         s += f'<circle cx="{x}" cy="152" r="{r}" fill="white" stroke="{INK}" stroke-width="1.3"/><circle cx="{x}" cy="152" r="{r - 2}" stroke="{BLUE}" stroke-width="3" stroke-dasharray="1.4 1.6"/><circle cx="{x}" cy="152" r="5" stroke="{INK}"/>'
-    s += '<path d="M66.65 140.78L120.31 129.56M66.65 163.22L120.31 174.44" stroke="#123354" stroke-width="2"/>'
+    s += '<path d="M66.65 140.78L120.31 129.56M66.65 163.22L120.31 174.44" stroke="#111" stroke-width="2"/>'
     s += line(24, 152, 1050, 152, "axis")
     for x in [125, 505, 845, 990]:
         s += line(x, 86, x, 201, "axis")
@@ -358,7 +358,7 @@ def motors():
 <div><h3>7 × <a href="feetech/fiches/ST-3215-C018.pdf#page=6">ST-3215</a> · 55 g</h3><p>Sortie 25 dents Ø 5,9. La fiche donne 35 mm de hauteur nominale et 36,5 mm hors tout. Trois moteurs commandent la flexion J5, le roulis J6 et le serrage J7. Les quatre autres entraînent les roues.</p></div>
 <div><h3>Jeux à vérifier</h3><p>Il reste 22,2 mm au total dans la fourche de J3 avant la poulie et les vis. Au coude, le moteur dépasse le carter de 58 mm de 1,8 mm. Le dessin le place dans le bras de 66 mm.</p></div>
 </div>
-<details><summary>Repères et limites du montage</summary><p>Le dessin reprend les entraxes et les contours du bras Nano S. La position du moteur déporté à l’épaule, la courroie, les carters du poignet et les doigts sont schématiques. Les profils des servos reprennent les cotes des plans Feetech, page 6. Les trous et connecteurs sont indicatifs. Vérifier les fixations, les paliers, le passage des câbles et le repli en CAO.</p><p><a href="#p-J08">Transmissions</a> · <a href="#p-R04">Moyeux et paliers</a> · <a href="nano-feetech.html#plan">Étude des moteurs</a></p></details>"""
+<details><summary>Repères et limites du montage</summary><p>Le dessin reprend les entraxes et les contours du bras Nano S. La position du moteur déporté à l’épaule, la courroie, les carters du poignet et les doigts sont schématiques. Les profils des servos reprennent les cotes des plans Feetech, page 6. Les trous et connecteurs sont indicatifs. Vérifier les fixations, les paliers, le passage des câbles et le repli en CAO.</p></details>"""
     )
 
 
