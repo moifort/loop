@@ -5,7 +5,7 @@ Ouvrir [l’accueil / suivi](../index.html), [les plans et la BOM](../nano-bom.h
 ## Ce que contient le dossier
 
 - [Rapport à 500 g](output/pdf/nano-feetech.pdf), avec 150 g de montage par axe sur J1 à J4.
-- [Résultats](resultats.csv) des 16 cas pour chaque couple charge et masse de montage.
+- [Résultats](resultats.csv) des 17 cas pour chaque couple charge et masse de montage.
 - [Extrait motorisation](bom.csv) synchronisé avec la BOM principale. Aucun devis local du navigateur n’est inclus.
 - Les fiches [ST-3200-C001](fiches/ST-3200-C001.pdf) et [ST-3215-C018](fiches/ST-3215-C018.pdf) sont les originaux de Shenzhen Feetech RC Model. Les liens vers les sources sont dans la section Documents de la page Feetech.
 

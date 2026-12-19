@@ -32,7 +32,7 @@ Prochaine étape · Tester deux moteurs ensemble avant d’acheter les autres.
 - [x] Limiter les mouvements · [Manuel](nano-s.html#manuel) · [Méthode](mujoco/README.md)
   - Le simulateur bloque les angles qui vont trop loin.
 - [x] Tester le bras avec différentes charges · [Rapport MuJoCo](mujoco/validation.html)
-  - Les 102 essais simulés passent, mais une articulation atteint sa limite.
+  - Les 96 essais simulés jusqu’à 500 g passent, mais une articulation atteint sa limite.
 - [x] Réunir les documents · [Dossier ZIP](nano-documentation.zip)
   - Les plans et les résultats sont consultables hors ligne.
 
@@ -40,8 +40,10 @@ Prochaine étape · Tester deux moteurs ensemble avant d’acheter les autres.
 
 - [x] Passer sous le canapé · [Opposé](nano-s.html#n2-sofa) · [De côté](nano-s.html#n2-side)
   - La pince atteint 59 cm sous le canapé en venant du côté opposé.
-- [x] Porter un verre de la table au comptoir · [Table](nano-s.html#table) · [Pose N2](nano-s.html#n2-desk)
+- [x] Porter un verre de la table au comptoir · [Table](nano-s.html#table)
   - Prise à 75 cm, 1 m de transport, dépose à 90 cm.
+- [x] Porter un mug de la salle à manger à l’évier · [Table de côté](nano-s.html#n2-desk)
+  - Nano lève le mug de 24,5 cm, roule sur 2,40 m et le pose debout au fond de la cuve.
 - [x] Nettoyer une vitre · [Vitre](nano-s.html#vitre)
   - Le doigt monte jusqu’à 2,03 m. Les 27 cm du haut d’une baie de 2,30 m restent hors de portée. La pression sur la vitre n’est pas mesurée.
 - [x] Charger le lave-vaisselle · [Évier vers panier bas](nano-s.html#lave-vaisselle)
@@ -135,5 +137,5 @@ En simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-r
   - Corriger la simulation avec les mesures du vrai robot.
 - [ ] Tester la pince et le chiffon
   - Vérifier que les objets ne glissent pas et que le chiffon appuie assez.
-- [ ] Rejouer les six gestes sur le robot
+- [ ] Rejouer les sept gestes sur le robot
   - Tester à vide, puis avec 250 g et 500 g quand le geste s’y prête.
