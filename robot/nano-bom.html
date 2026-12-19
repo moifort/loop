@@ -1172,11 +1172,12 @@ function show(dlg){if(dlg.showModal){if(!dlg.open)dlg.showModal();dlg.scrollTo(0
 function fixedArc(body,r){
   body.replaceChildren($('#s1-views').content.cloneNode(true));
   body.insertAdjacentHTML('beforeend','<div class="specs motor">'
-    +tile('Matière','PETG HF')+tile('Section','96 × 112 mm')+tile('Rayon médian','261 mm')+tile('Arc','165°')
-    +'<div class="wide"><span>Ossature</span><b>Les nervures arrondies relient les deux faces et les courbures intérieure et extérieure.</b></div>'
+    +tile('Matière','PETG HF')+tile('Encombrement','305 × 112 × 604 mm')+tile('Section','96 × 112 mm')+tile('Rayons','R213 / R261 / R309')
+    +tile('Arc','165°')+tile('Paroi','11 mm')+tile('Ouvertures','59')+tile('Volume','1 430 cm³')
+    +'<div class="wide"><span>Ossature</span><b>Coque creuse ajourée sur les deux faces et les courbures intérieure et extérieure. Les nervures se rejoignent en nœuds arrondis.</b></div>'
     +'<div class="wide"><span>Fixation</span><b>Extrémités et appui sur la selle conservés pleins. Perçages et inserts à définir.</b></div>'
-    +'<div class="wide"><span>Impression 3D</span><b>Tronçon d’essai de 35,25° · 105 × 112 × 187 mm. Supports et découpe de S1 à vérifier au trancheur.</b></div>'
-    +'<div class="wide"><span>Masse</span><b>À mesurer. La simulation utilise encore '+fmt(+r[5])+' g pour la forme initiale.</b></div>'
+    +'<div class="wide"><span>Impression 3D</span><b>Tronçon d’essai de 35,25° · 105 × 112 × 187 mm · 198 cm³. S1 entière dépasse le plateau : découpe et supports à vérifier au trancheur.</b></div>'
+    +'<div class="wide"><span>Masse</span><b>1 830 g en plein, d’après le STL (1 430 cm³ à 1,28 g/cm³). Masse imprimée à relever au trancheur. La simulation utilise encore '+fmt(+r[5])+' g.</b></div>'
     +'<div class="wide"><span>Modèles d’étude · STL</span><b><a href="s1/s1-petg.stl" download>S1 entière</a><a href="s1/s1-essai.stl" download>Tronçon d’essai</a></b></div></div>');
 }
 function openSection(id,dlg=$('#part')){
