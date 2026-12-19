@@ -3972,8 +3972,7 @@ function setupCycle(){
    if(id===0)limit='La course de J1 en sens inverse reste à confirmer. '+limit;
    if(id===2)limit='Socle fixe. Les points indiquent la trajectoire prévue du doigt. Le modèle ne calcule ni la pression sur le verre ni la surface nettoyée.';
    if(scene.carry)limit=(scene.carry.gripOffset?'Le mug':'Le verre')+' suit la pince une fois fermée. Le serrage et le glissement ne sont pas simulés.';
-   $('#pickupMode').hidden=!!entry||!scene.job;
-   $('#scenarioTools').hidden=id!==6;
+   // Posture and framing controls stay in the page for the tests but are never shown.
    $('#floorModes').hidden=!scene.job;
    $('#deskModes').hidden=true;
    if(false){
