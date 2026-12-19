@@ -92,12 +92,17 @@ def measure(index):
                 record('tool' if i >= 7 else 'room', distance(part,room), names[i])
             for k, xyz in enumerate(p.get('items', [])):
                 item = items[case['id']]
-                place(item, np.linalg.inv(world)@translate(*xyz))
+                place(item, np.linalg.inv(world)@translate(*xyz)@rot(p.get('itemYaw',0),[0,0,1]))
                 # Exclude intended contact at pickup and placement from the transit check.
                 if k == p['held']:
                     fingers = [distance(robot[j], item) for j in (7,8)]
                     held.append((ms, *fingers))
-                    if xyz[2] > {1:905,3:855,4:17,5:10}[case['id']]:
+                    if case["id"] == 3:
+                        # Omit only the first and last 5 mm of contact with the sink and rack.
+                        in_transit = xyz[2] > (755 if xyz[0] < -530 else 245)
+                    else:
+                        in_transit = xyz[2] > {1:905,4:17,5:10}[case["id"]]
+                    if in_transit:
                         record('transit', distance(item,room), 'objet / meuble')
                 for i, part in enumerate(robot[:7]):
                     record('object', distance(part,item), names[i])

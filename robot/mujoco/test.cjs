@@ -107,7 +107,7 @@ const {pathToFileURL}=require('node:url');
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.reload();
     await page.evaluate(()=>document.querySelectorAll('#dynMore,#dynInfo').forEach(d=>{d.hidden=false;d.open=true}));
-    for(const [id,drops] of [[1,[13500]],[3,[13500]],[4,[11800]],[5,[9880,26880]]]){
+    for(const [id,drops] of [[1,[13500]],[3,[16300]],[4,[11800]],[5,[9880,26880]]]){
       await click('[data-task="'+id+'"]');
       for(const drop of drops){
         for(const [ms,held] of [[drop-1,500],[drop,0]]){
@@ -121,6 +121,30 @@ const {pathToFileURL}=require('node:url');
         }
       }
     }
+    await page.goto(url+'#lave-vaisselle');await page.reload();
+    assert.equal(await text('#taskStatus'),'Mug dans l’évier');
+    // All ten motor runs stay parked. Each saved frame starts with the
+    // two chassis positions and ends the speed block with the fastest wheel.
+    const runs=await page.evaluate(()=>JSON.parse(document.querySelector('#forwardData').textContent)['3/-30']);
+    assert.equal(Object.keys(runs).length,10);
+    for(const run of Object.values(runs)){
+      const frames=Buffer.from(run.samples,'base64');
+      assert.equal(frames.length,1001*54);
+      for(let offset=0;offset<frames.length;offset+=54){
+        assert.equal(frames.readUInt32LE(offset),frames.readUInt32LE(0));
+        assert.equal(frames.readInt16LE(offset+48),0);
+      }
+    }
+    assert.equal(await text('#motorPeak'),'Pic de 0,31 mm');
+    assert.deepEqual(await page.locator('#steps button').allTextContents(),['Prise','Levée','Rotation','Dépose','Retrait']);
+    await click('#steps button:nth-child(4)');
+    assert.equal(await text('#taskStatus'),'Mug dans le panier du bas');
+    await setLoad(1000);
+    assert.equal(await text('#taskStatus'),'Dépose manquée');
+    assert.match(await text('#routeNote'),/J1 sature/);
+    await setLoad(500);
+    assert.equal(await text('#taskStatus'),'Mug dans le panier du bas');
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.goto(url+'#moteurs');await page.reload();
     assert.equal(await text('#motorError'),'Écart · 3,06 mm');
     await click('#play');
@@ -236,6 +260,10 @@ const {pathToFileURL}=require('node:url');
     assert.deepEqual(collision.map(c=>c.key),[]);
     // 750 g and 1 kg are simulated to show where Nano gives way: only loads up to 500 g must pass.
     const rated=c=>c.runs.filter(r=>r.grams<=500);
+    const kitchen=audit.cases.find(c=>c.key==='3/-30');
+    assert.deepEqual(kitchen.ranges[0],[-90,-30]);
+    assert(kitchen.minima.tool[0]>0 && kitchen.minima.transit[0]>0);
+    assert(kitchen.runs.every(r=>r.limited===(r.grams===1000)));
     for(const key of ['1/0','1/n2-desk']){
       const c=audit.cases.find(entry=>entry.key===key);
       assert(c.ranges[3][0]>=-95 && c.ranges[3][1]<=92);

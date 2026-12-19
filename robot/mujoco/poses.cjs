@@ -22,6 +22,17 @@ function extract(){
         held:r.payload>0,point:r.loadPoint,gravity:r.torques};
     });
     const first=samples[0];
+    if(id===3){
+      const [start,end]=rackJob.travel;
+      const sweep=samples.filter(s=>s.ms>=start&&s.ms<=end);
+      for(const s of samples){
+        if(s.az!==first.az||s.base.some((v,i)=>v!==first.base[i]))throw Error('Dishwasher chassis moved');
+      }
+      for(const s of sweep){
+        if(!s.held||s.angles.some((a,i)=>i!==1&&Math.abs(a-sweep[0].angles[i])>1e-8))
+          throw Error('Only J2 may move while turning with the mug');
+      }
+    }
     const variant=id===0?Math.sign(samples.at(-1).angles[0]):first.angles[1];
     return {label,id,variant:key||variant,samples};
   });

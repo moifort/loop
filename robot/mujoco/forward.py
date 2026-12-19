@@ -118,7 +118,7 @@ def drive_control(d, drive_inv, target, velocity, command, motor_speed, disabled
     return saturated
 
 
-def simulate(models, drive_inv, held, positions, tcp, scale, disabled=False):
+def simulate(models, drive_inv, held, positions, tcp, scale, disabled=False, parked=False):
     # The only assignment to simulated positions is the initial placement.
     d = mj.MjData(models[0])
     d.qpos[:] = positions[0]
@@ -135,12 +135,23 @@ def simulate(models, drive_inv, held, positions, tcp, scale, disabled=False):
     bound = np.zeros(11,dtype=int)
     clipping = []
     max_util = np.zeros(11)
+    if parked:
+        assert not np.ptp(positions[:,:2],axis=0).any()
+        inertia = np.empty((models[0].nv,models[0].nv))
     for k in range(count):
         j = k//steps
         # The two compiled models share state layout. Switching load never resets q or v.
         m = models[int(held[j])]
         mj.mj_step1(m,d)
         saturated = drive_control(d, drive_inv, target[k], velocity[k], command, motor_speed, disabled)
+        if parked and not disabled:
+            # Balance the arm reaction at the wheels without resetting the base.
+            # Solve the joint rows of M qdd + bias = torque with zero base acceleration.
+            mj.mj_fullM(m,d,inertia)
+            qdd = np.linalg.solve(inertia[2:,2:],d.ctrl[4:]-d.qfrc_bias[2:])
+            brake = drive_inv@(inertia[:2,2:]@qdd+d.qfrc_bias[:2])
+            d.ctrl[:4] = np.clip(brake,-LIMIT[:4],LIMIT[:4])
+            saturated[:4] = np.abs(brake-d.ctrl[:4])>1e-8
         if k+1<count:
             bound += saturated
         max_util = np.maximum(max_util,np.abs(d.ctrl)/LIMIT)
@@ -158,6 +169,8 @@ def simulate(models, drive_inv, held, positions, tcp, scale, disabled=False):
         return max(errors)
     assert not any(w.number for w in d.warning)
     q = np.array(qlog)
+    if parked:
+        np.testing.assert_allclose(q[:,:2],positions[:,:2],atol=1e-8,rtol=0)
     torques, rpm = np.abs(ctrl), np.abs(speeds)
     assert np.all(torques<=LIMIT+1e-8)
     # Encode absolute simulated poses, independent of the animation setpoints.
@@ -192,7 +205,7 @@ def generate(data):
             loaded = mj.MjModel.from_xml_string(model_xml(drive,grams/1000,offset))
             assert np.isclose(loaded.body_mass.sum()-empty.body_mass.sum(),grams/1000)
             for scale in sorted({1,factor}):
-                r = simulate([empty,loaded],drive_inv,held,q,tcp,scale)
+                r = simulate([empty,loaded],drive_inv,held,q,tcp,scale,parked=case["id"]==3)
                 runs[f'{grams}/{scale}'] = r
                 summary.append([case['label'],grams,scale,r['peak'],round(r['at']*scale/1000,3),
                                 *r['limited']])

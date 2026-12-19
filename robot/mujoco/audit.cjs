@@ -43,13 +43,14 @@ function audit(){
           row.margin=Math.min(row.margin,score.margin);
           if(Math.abs(score.payload-(timeline.frames.find(f=>f.ms===ms).held ? grams/1000:0))>1e-6)throw Error('Payload mismatch');
           // Check every saved frame near the tabletop, including the N2 approach.
-          if(auto&&grams===500&&(id===1&&entry||i%7===0)){
+          if(auto&&grams===500&&(id===1&&entry||id===3||i%7===0)){
             if(id>=3||tasks[id]?.carry&&!entry){
               time=ms;
               const actual=motorPose(ref);
               if(tasks[id].carry){
                 const job=tasks[id].carry,[x,y,z]=actual.cupShift,phase=placeState(job,t);
-                p.items=[[cupX(job)+x,phase.y+y,actual.cupZ+z]];
+                p.items=[[phase.x+x,phase.y+y,actual.cupZ+z]];
+                p.itemYaw=phase.yaw;
                 p.held=phase.held?0:-1;
               }else{
                 p.items=actual.transfer.items;
