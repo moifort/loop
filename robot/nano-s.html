@@ -399,11 +399,6 @@ main{padding-top:18px;padding-bottom:48px}
 #sim #mode .mode-primary button{flex:none;padding:6px 0 8px;color:var(--soft);font-size:14px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent}
 #sim #mode .mode-primary button[aria-pressed=true]{color:var(--ink);border-color:#111;font-weight:600}
 #sim #mode .mode-primary button:hover{color:var(--ink)}
-#sim #mode .mode-base{display:inline-flex;align-items:center;gap:2px;background:#f3f4f4;border:1px solid var(--line);border-radius:7px;padding:2px}
-#sim #mode .mode-base span{font-size:12px;color:var(--soft);padding:0 7px 0 6px;font-weight:500}
-#sim #mode .mode-base button{flex:none;border:0;background:transparent;color:var(--soft);font-size:13px;padding:4px 9px;border-radius:5px}
-#sim #mode .mode-base button:hover{color:var(--ink)}
-#sim #mode .mode-base button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px #0001}
 #sim #mode .mode-overlays{margin-left:auto;display:flex;align-items:center;gap:8px}
 #sim #mode .mode-overlays button{flex:none;padding:5px 11px;font-size:13px;border:1px solid #c8c8c8;border-radius:99px;background:#fff;color:var(--ink)}
 #sim #mode .mode-overlays button:hover{border-color:#888;background:#f6f7f7}
@@ -491,8 +486,7 @@ main{padding-top:18px;padding-bottom:48px}
  .site-nav{font-size:13px;gap:14px}
  .site-nav .brand{font-size:18px}
  #sim #mode .mode-primary button{font-size:13px;padding:5px 0 7px}
- #sim #mode .mode-base button,#sim #mode .mode-overlays button{font-size:12px;padding:4px 8px}
- .task-panel{padding:8px 10px}
+  .task-panel{padding:8px 10px}
  #sim #taskViews button{font-size:12px;padding:6px 3px}
  #sim #steps button{font-size:11px;overflow-wrap:anywhere}
  #sim #play{min-width:0;padding:7px 10px}
@@ -701,12 +695,6 @@ body.lab-view{overflow:hidden;background:transparent}
 <button data-base="tasks" aria-pressed="false">Scénarios</button>
 <button id="manualToggle" aria-pressed="false">Manuel</button>
 <button id="zoneToggle" aria-pressed="false">Portée 3D</button>
-</div>
-<div class="mode-base" role="group" aria-label="Vues du socle">
-<span>Socle</span>
-<button data-base="closed" aria-pressed="true">Fermé</button>
-<button data-base="open" aria-pressed="false">Ouvert</button>
-<button data-base="top">Dessus</button>
 </div>
 <div class="mode-overlays" role="group" aria-label="Panneaux d’analyse">
 <button id="balanceToggle" aria-pressed="false">Stabilité</button>
@@ -1673,7 +1661,7 @@ function setupCycle(){
  const wheelR=48,wheelWidth=38,shaftDepth=36.5;
  const motorLinks=['#vitre','#table-face','#n2-side','#n2-desk','#n2-sofa','#n2-back'];
  const boardProfile=[...motorLinks,'#simulation','#mujoco','#moteurs'].includes(location.hash);
- let baseView=location.hash==='#simulation'?'whole':[...motorLinks,'#moteurs','#mujoco','#scenarios','#stabilite','#linge','#chaussures','#table'].includes(location.hash)?'tasks':'closed';
+ let baseView=[...motorLinks,'#moteurs','#mujoco','#scenarios','#stabilite','#linge','#chaussures','#table'].includes(location.hash)?'tasks':'whole';
  let motion='stop',travel=0,driveFrame=0;
  const saved=extension;
  makeRings(-pinInset-jointGap);
