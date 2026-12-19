@@ -45,7 +45,7 @@ Prochaine étape · Tester deux moteurs ensemble avant d’acheter les autres.
 - [x] Porter un mug de la salle à manger à l’évier · [Débarrasser la table](nano-s.html#n2-desk)
   - Nano lève le mug de 24,5 cm, roule sur 2,40 m et le pose debout au fond de la cuve.
 - [x] Nettoyer une vitre · [Vitre](nano-s.html#vitre)
-  - Le doigt monte jusqu’à 2,03 m. Les 27 cm du haut d’une baie de 2,30 m restent hors de portée. La pression sur la vitre n’est pas mesurée.
+  - Nano suit le battant gauche d’une fenêtre haussmannienne de 2,71 m. La pince atteint 2,03 m. Les 27 derniers centimètres du vitrage du battant et l’imposte restent hors de portée.
 - [x] Charger le lave-vaisselle · [Évier vers panier bas](nano-s.html#lave-vaisselle)
   - Socle fixe. Nano saisit le mug dans l’évier, tourne le haut du S de 60° vers la gauche et le dépose dans le panier du bas.
 - [ ] Vérifier sur le prototype la tenue du mug mouillé, le maintien du socle et le passage au-dessus du bord de l’évier.
