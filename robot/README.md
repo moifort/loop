@@ -193,9 +193,17 @@ Ouvrir [la liste interactive des objets](nano-s.html#charges). La colonne « Ess
 - **Nettoyage** — La microfibre de 47 g peut absorber 191 g d’eau selon la fiche. Ajouter le support et les fixations. Par exemple, un support de 100 g donne 338 g au total. Mesurer séparément en newtons l’effort d’appui et la traction sur la surface. Le comparateur ne les modélise pas.
 - **Accessoires** — La pince de référence de 120 g est déjà comptée. Ajouter tout accessoire rapporté et son contenu. Si un outil remplace la pince, actualiser la masse et la position de son centre de gravité au lieu de compter les deux. Les essais théoriques utilisent un objet ponctuel à 145 mm du poignet.
 
+## Plans d’ensemble
+
+Les [deux plans](nano-bom.html#ensemble) montrent Nano déployé puis replié, de face, de profil et de trois quarts. Les trois sections viennent des STL ajourés. Le bras et la pince reprennent les dix maillages du SO-101 adapté dans le simulateur. Le capot et les carters en pointillés laissent voir le plateau, la batterie, les cartes, les roues Mecanum et les articulations. Les servos J3 à J5 et la courroie de J3 reprennent l’implantation proposée sur la fiche du bras. Les fixations restent à définir.
+
+Du sol au sommet du S, les maillages donnent 770 mm en position repliée et 1 288 mm en position déployée. Le contour initial montait à 1 293 mm. Les joues arrondies de la fourche S3 expliquent l’écart. L’axe de J3 reste à 1 245 mm en position déployée.
+
+Depuis le dossier `robot`, relancer `gen_views.py` après une modification des STL ou du bras. Les projections du socle sont conservées dans la page. Pour les recalculer, fournir le STEP goBILDA indiqué dans `gen_chassis.py`. Les commandes figurent en tête des scripts.
+
 ## Socle monobloc de 65 × 27 cm
 
-La section Pièces de la page Plans regroupe toutes les fiches, repliées : socle, roues, S1 à S3, J1 à J7 et bras. Le repère B1 des plans d’ensemble ouvre la [fiche du socle](nano-bom.html#chassis) : l’ossature sans capot ni lest vue de trois quarts, puis ses dimensions, ses masses et ses composants. Le repère R01 ouvre les trois projections de la roue. Le moyeu et le palier externe restent à dimensionner.
+La section Pièces de la page Plans regroupe toutes les fiches, repliées : socle, roues, S1 à S3, J1 à J7 et bras. Le repère B1 des plans d’ensemble ouvre la [fiche du socle](nano-bom.html#chassis) : l’ossature sans capot ni lest vue de trois quarts, puis ses dimensions, ses masses et ses composants. Le repère R1 ouvre les trois projections de la roue. Le moyeu et le palier externe restent à dimensionner.
 
 Ouvrir [le test du monobloc](nano-s.html#monobloc) ou choisir **Stabilité → Tester le monobloc**. Le panneau démarre à 500 g de charge et 2 kg de lest pour montrer le cas limite. Le curseur de largeur de l’étude comparative est indépendant de la géométrie 3D et des résultats du monobloc. Les anciens liens `#fin` et `#socles` mènent au même test.
 

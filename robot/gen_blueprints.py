@@ -318,6 +318,16 @@ def traction():
     return panel("Traction", "Roue et moteur", s)
 
 
+def shoulder_drive():
+    # J3 offset and belt routing are illustrative. Draw pitch circles at a 3 mm pitch.
+    s = place(servo(True), 69, 152, 1, 90)
+    for x, n in [(69, 24), (125, 48)]:
+        r = n * 3 / (2 * math.pi)
+        s += f'<circle cx="{x}" cy="152" r="{r}" fill="white" stroke="{INK}" stroke-width="1.3"/><circle cx="{x}" cy="152" r="{r - 2}" stroke="{BLUE}" stroke-width="3" stroke-dasharray="1.4 1.6"/><circle cx="{x}" cy="152" r="5" stroke="{INK}"/>'
+    s += '<path d="M66.65 140.78L120.31 129.56M66.65 163.22L120.31 174.44" stroke="#111" stroke-width="2"/>'
+    return s
+
+
 def arm():
     from shapely.affinity import rotate
 
@@ -333,12 +343,7 @@ def arm():
 </g>"""
     s += place(servo(True), 505, 152) + place(servo(False), 845, 152)
     s += place(servo(False, True), 883, 152, 1, 180) + place(servo(False), 929.5, 173.091, 1, 90)
-    # J3 offset and belt routing are illustrative. Draw pitch circles at a 3 mm pitch.
-    s += place(servo(True), 69, 152, 1, 90)
-    for x, n in [(69, 24), (125, 48)]:
-        r = n * 3 / (2 * math.pi)
-        s += f'<circle cx="{x}" cy="152" r="{r}" fill="white" stroke="{INK}" stroke-width="1.3"/><circle cx="{x}" cy="152" r="{r - 2}" stroke="{BLUE}" stroke-width="3" stroke-dasharray="1.4 1.6"/><circle cx="{x}" cy="152" r="5" stroke="{INK}"/>'
-    s += '<path d="M66.65 140.78L120.31 129.56M66.65 163.22L120.31 174.44" stroke="#111" stroke-width="2"/>'
+    s += shoulder_drive()
     s += line(24, 152, 1050, 152, "axis")
     for x in [125, 505, 845, 990]:
         s += line(x, 86, x, 201, "axis")

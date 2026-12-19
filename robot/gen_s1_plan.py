@@ -11,10 +11,8 @@ import argparse
 import re
 from pathlib import Path
 
-import bpy  # noqa: F401  (provides mathutils)
 import numpy as np
 import trimesh
-from mathutils import Vector
 from shapely import MultiLineString, line_merge
 from skimage.morphology import closing, disk, skeletonize
 
@@ -55,6 +53,9 @@ def depth_buffer(points, faces, width, height):
 
 
 def view(mesh, direction, width, height):
+    import bpy  # noqa: F401  (provides mathutils)
+    from mathutils import Vector
+
     rotation = Vector(direction).to_track_quat("Z", "Y")
     local = mesh.vertices @ np.array(rotation.to_matrix())
     center = (local.min(axis=0) + local.max(axis=0)) / 2
@@ -64,12 +65,18 @@ def view(mesh, direction, width, height):
     )
     z = depth_buffer(p * (PX, PX, 1), mesh.faces, width * PX, height * PX)
     z[~np.isfinite(z)] = z[np.isfinite(z)].min() - 500
+    return trace(z)
+
+
+def trace(z, interior=False):
     # A line wherever the depth jumps between neighbouring pixels: outline, rims and walls seen edge-on.
     # It is drawn on the nearer pixel, so a rim stays on the surface that hides the one behind.
     edge = np.zeros(z.shape, bool)
     for axis in (0, 1):
         d = np.diff(z, axis=axis)
         jump = np.abs(d) > STEP
+        if interior:
+            jump &= np.abs(d) < 1e4  # Assembly silhouettes are drawn separately.
         near_first = jump & (d < 0)
         near_second = jump & (d > 0)
         if axis == 0:

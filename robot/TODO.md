@@ -6,8 +6,8 @@ Prochaine étape · Tester deux moteurs ensemble avant d’acheter les autres.
 
 ## Plans et pièces
 
-- [x] Dessiner Nano · [Plans](nano-bom.html)
-  - Le bras part du centre d’un socle de 65 × 27 cm.
+- [x] Dessiner Nano · [Plans d’ensemble](nano-bom.html#ensemble)
+  - Les six vues montrent les sections ajourées, le bras et le socle de 65 × 27 cm. Le sommet du S est à 770 mm du sol en position repliée et à 1 288 mm en position déployée.
 - [x] Adapter le bras · [Plan du bras](nano-bom.html#ensemble)
   - Les deux parties du bras mesurent ensemble 72 cm, sans la pince.
 - [x] Choisir les roues · [Ossature du socle](nano-bom.html#chassis) · [Simulateur](nano-s.html)
