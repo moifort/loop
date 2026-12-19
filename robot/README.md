@@ -27,22 +27,20 @@ Sous les commandes du socle, ouvrir **Pourquoi les roues ont-elles des galets ?*
 
 Ouvrir les [scénarios 3D](nano-s.html#scenarios) ou sélectionner **Scénarios**. Les scènes s’ouvrent en pause, sans introduction automatique. Chaque séquence dure 14 secondes, sauf les chaussures qui demandent deux trajets en 28 secondes. Cliquer sur **Lire** pour démarrer ou sur **Simuler** pour voir la bascule du canapé depuis la position verticale. **Détail** rapproche la caméra de la zone de travail. Le curseur et les boutons d’étape permettent d’inspecter chaque pose.
 
-Pendant les trois essais de nettoyage, le socle reste fixe. La pince SO-101 reste montée, sans manche, rallonge ni patin. Les points matérialisent la trajectoire d’un doigt. Leur disparition indique que le doigt est passé sur la ligne. Le modèle ne simule ni le frottement ni l’enlèvement des salissures.
+Pendant le nettoyage sous le canapé, le socle reste fixe. Pour la vitre, il recule puis avance de 30 cm. Pour la table et le lave-vaisselle, il roule en portant le verre. La pince SO-101 reste montée, sans manche, rallonge ni patin. Les points matérialisent la trajectoire d’un doigt. Leur disparition indique que le doigt est passé sur la ligne. Le modèle ne simule ni le frottement ni l’enlèvement des salissures.
 
 | Scène | Mouvement simulé | Hypothèses |
 |---|---|---|
 | Sous le canapé | Les sections 2 et 3 basculent ensemble autour de J1. J2 reste à 0°. L’épaule passe de 124,5 à 27,1 cm du sol. Le bras se déploie ensuite et le doigt suit le sol sur 24 cm, dont 15 cm sous l’assise. | Vide de 12 cm. Le bord du canapé est à 60 cm de l’axe médian du socle, dans la direction du bras. |
-| [Table](nano-s.html#table) | Le doigt descend sur le plateau puis suit une ligne de 19 cm en aller-retour. | S vertical, plateau à 75 cm de hauteur. |
-| Vitre | Le poignet garde la pince face au verre. Le doigt parcourt 51 cm verticalement, de 99 à 150 cm du sol. | S vertical, vitre à 78 cm de l’axe de l’épaule. |
-| Lave-vaisselle | Le socle se déplace avec le bras. Nano transporte un petit verre retourné, le descend dans le panier supérieur et retire la pince. | Verre de 44 mm de diamètre déjà saisi. Porte ouverte, panier sorti à 85 cm du sol. |
+| [Table vers comptoir](nano-s.html#table) | Nano saisit un verre au bord de la table, le lève à 1 m, roule de 1 m et le pose sur le comptoir. | S vertical. Table à 75 cm, comptoir à 90 cm. Verre de 44 mm de diamètre. |
+| [Vitre](nano-s.html#vitre) | Le doigt monte le long d’une baie de 2,30 m, de 1 m jusqu’à 2,03 m. Au-dessus de 1,30 m, le poignet relève la pince de 55°. Le socle recule de 30 cm en bas de la course et revient contre la vitre pour monter. | S vertical. Verre à 38 cm de l’axe du bras, 5,5 cm devant le socle. Les 27 cm du haut restent hors de portée. |
+| Lave-vaisselle | Nano saisit un verre retourné sur une table voisine, le lève à 1 m, roule de 94 cm et le pose dans le panier supérieur. | Verre de 44 mm de diamètre. Porte ouverte, panier sorti à 85 cm du sol. |
 | [Linge au bac](nano-s.html#linge) | Nano pince un pli de la serviette au sol, la soulève, avance de 80 cm et la dépose dans le bac. | Bac ouvert de 19 cm de haut. Le dessous de la serviette passe à 25,5 cm du sol. |
 | [Chaussures](nano-s.html#chaussures) | Nano déplace les chaussures une par une sur un tapis à 80 cm, avec un retour à vide. | Prise par une languette accessible. Les deux chaussures reposent côte à côte sur le tapis de 5 mm. |
 
 Pour le canapé, **Bascule inverse** sélectionne −150° au lieu de +150°. La simulation compare deux mises en place indépendantes, avec le canapé aligné sur la trajectoire du doigt pour chaque côté. Le changement de côté ne simule pas le déplacement entre ces positions. La course négative de J1, les butées et le passage des câbles restent à confirmer.
 
-Pour la **Table**, Nano démarre **De côté**. Le socle reste parallèle à 44,5 cm du bord du plateau. Le pivot du socle à −90° et la rotation de J2 à +90° orientent le bras vers la table. Le coude passe en bas. La pince reste inclinée de 14° dans les deux orientations. [De face](nano-s.html#table-face) reprend la même ligne de 19 cm avec le socle à 7,5 cm du bord. Le socle reste fixe pendant le geste et la mise en place est exclue.
-
-Avec le S imprimé en PETG à 10 %, le coude de 405 g, 8 kg de lest et 500 g en pince, la marge minimale au freinage simulé atteint +25,0 mm de côté et +84,7 mm de face. Le modèle suppose un haut alourdi de 10 % et une décélération de 0,5 m/s². Il ne comprend pas l’effort appliqué sur le plateau.
+Pour la **Table** et le **Lave-vaisselle**, la pince descend verticalement sur le verre, à 66 cm de l’axe du bras, le coude en haut. Nano finit de lever le verre avant de rouler et s’arrête avant de le descendre. J1 et J2 restent à 0°. Le geste dure 17 s, ou 42,5 s à cadence adaptée.
 
 Le [rapport de simulation](mujoco/validation.html) détaille les jeux mesurés sur les maillages avec le modèle Feetech. Les longueurs des deux segments sont de 380 et 340 mm. Les mesures par échantillonnage ne couvrent pas les positions intermédiaires. Le contact, les déformations et la tenue des objets restent à vérifier.
 
@@ -146,9 +144,8 @@ Le modèle pèse **12,248 kg à vide** par hypothèse. Les arcs ont une densité
 |---|---:|---|
 | Dépliement et repliement | +9,3 mm | J1 passe près de 90° avec le bras rangé. |
 | Sous le canapé, bascule inverse | +9,3 mm | Minimum pendant la bascule. À 9,52 s, bras déployé, la marge atteint +43,6 mm. |
-| Table de côté | +43,1 mm | Socle parallèle au bord, J2 à +90°, pince à vide. |
-| Table de face et vitre | +102 mm | J1 et J2 restent à 0°. Le petit côté du rectangle limite la marge. |
-| Lave-vaisselle | +102 mm | Le verre de 150 g est porté jusqu’à 7,70 s. L’accélération du socle est ignorée. |
+| Table vers comptoir et lave-vaisselle | +102 mm | J1 et J2 restent à 0°. Le bras reste dans l’axe long du socle : le petit côté du rectangle limite la marge, même avec 1 kg porté. L’accélération du socle est ignorée. |
+| Vitre | +102 mm | Bras tendu jusqu’à 2,03 m dans l’axe long du socle. Le centre de gravité reste dans le rectangle. |
 | Linge au bac, de côté | +25,6 mm | Serviette de 500 g portée pendant la translation. |
 | Chaussures, de côté | +18,1 mm | Une chaussure de 500 g à la fois. Minimum lors de la deuxième prise. |
 

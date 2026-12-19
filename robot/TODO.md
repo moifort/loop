@@ -40,12 +40,12 @@ Prochaine étape · Tester deux moteurs ensemble avant d’acheter les autres.
 
 - [x] Passer sous le canapé · [Opposé](nano-s.html#n2-sofa) · [De côté](nano-s.html#n2-side)
   - La pince atteint 59 cm sous le canapé en venant du côté opposé.
-- [x] Essuyer la table · [De côté](nano-s.html#table) · [De face](nano-s.html#table-face) · [Pose N2](nano-s.html#n2-desk)
-  - Le bras balaie 19 cm de face ou de côté.
+- [x] Porter un verre de la table au comptoir · [Table](nano-s.html#table) · [Pose N2](nano-s.html#n2-desk)
+  - Prise à 75 cm, 1 m de transport, dépose à 90 cm.
 - [x] Nettoyer une vitre · [Vitre](nano-s.html#vitre)
-  - Le bras fait trois passages de 51 cm, sans mesurer la pression sur la vitre.
+  - Le doigt monte jusqu’à 2,03 m. Les 27 cm du haut d’une baie de 2,30 m restent hors de portée. La pression sur la vitre n’est pas mesurée.
 - [x] Charger le lave-vaisselle · [Scénarios](nano-s.html#scenarios)
-  - Nano atteint le panier avec un verre déjà en main.
+  - Nano prend le verre sur une table voisine et roule 94 cm jusqu’au panier.
 - [x] Déposer une serviette dans un bac · [Linge](nano-s.html#linge)
   - Nano transporte la serviette sur 80 cm une fois qu’elle est en main.
 - [x] Déplacer deux chaussures · [Chaussures](nano-s.html#chaussures)

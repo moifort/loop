@@ -4,13 +4,13 @@ Ouvrir [Simulation](../nano-s.html#mujoco) dans un navigateur WebGL 2. Les résu
 
 ## Vérification des scénarios
 
-Le [rapport interactif](validation.html) regroupe les 17 trajets et les 5 poses manuelles intégrés au site. Les positions ajoutées dans le stockage local d’un autre navigateur ne sont pas incluses. Le CSV du rapport reprend les 102 sélections de trajet et les 15 calculs statiques. Les 90 intégrations distinctes sont dans [tracking.csv](tracking.csv).
+Le [rapport interactif](validation.html) regroupe les 16 trajets et les 5 poses manuelles intégrés au site. Les positions ajoutées dans le stockage local d’un autre navigateur ne sont pas incluses. Le CSV du rapport reprend les 96 sélections de trajet et les 15 calculs statiques. Les 160 intégrations distinctes sont dans [tracking.csv](tracking.csv).
 
 - Les deux cadences et les cinq charges, de 0 à 1 kg, sont comparées sur chaque trajectoire. Les seuils de vitesse et couple proviennent de la dynamique inverse. La saturation correspond à un écrêtage de la commande de couple en dynamique directe. La marge de stabilité repose sur les positions simulées à chaque image enregistrée. Elle est statique, avec 8 kg de lest, des ensembles J1 à J4 de 360 g et un châssis de 650 × 270 mm. La charge varie avec les phases de prise et dépose.
-- Les distances utilisent les triangles de la vue 3D et python-fcl. À 500 g et à cadence adaptée, on contrôle les 701 positions de chaque trajet de table. Pour les autres gestes, on contrôle une image sur sept, soit 201 instants pour les chaussures et 101 pour les autres trajets. Les cinq poses fixes sont contrôlées directement. Les intervalles entre deux images restent inconnus. Le test ignore les marquages au sol, la rotation des roues et les interférences internes aux articulations voisines. Zéro indique une intersection ou un contact, sans mesure de pression. Le point le plus bas des maillages mobiles est comparé au sol.
+- Les distances utilisent les triangles de la vue 3D et python-fcl. À 500 g et à cadence adaptée, on contrôle les 701 positions du trajet de table N2. Pour les autres gestes, on contrôle une image sur sept, soit 201 instants pour les chaussures et 101 pour les autres trajets. Les cinq poses fixes sont contrôlées directement. Les intervalles entre deux images restent inconnus. Le test ignore les marquages au sol, la rotation des roues et les interférences internes aux articulations voisines. Zéro indique une intersection ou un contact, sans mesure de pression. Le point le plus bas des maillages mobiles est comparé au sol.
 - Les objets suivent la pince par hypothèse. Les écarts entre les doigts et les objets restent sous la résolution des traces. Le test entre objet et mobilier en transit exclut les 5 premiers millimètres au-dessus de la hauteur de dépose, ainsi que la prise et la dépose elles-mêmes. Il ne valide ni le serrage, ni le glissement, ni la libération de l’objet.
-- Sur les 17 gestes, les consignes vont de −105° à +90° pour J2, de −133,2° à +37,4° pour J4 et de −94° à +91,1° pour J5. Ces amplitudes respectent les courses de référence. Les zéros, les butées et le chemin des câbles restent à vérifier sur le montage Nano.
-- À cadence adaptée, les 17 trajectoires passent le filtre moteur. La pose canapé opposée corrigée et sa trajectoire passent sous l’assise aux instants contrôlés. Les deux balayages au sol passent environ 0,3 mm sous le plan de référence. Les contacts sur la table et la vitre demandent un modèle d’effort et un essai instrumenté. Les transferts et le déploiement depuis une posture commune restent à tester.
+- Sur les 16 gestes, les consignes vont de −105° à +90° pour J2, de −133,2° à +47,1° pour J4 et de −94° à +91,1° pour J5. Ces amplitudes respectent les courses de référence. Les zéros, les butées et le chemin des câbles restent à vérifier sur le montage Nano.
+- À cadence adaptée, les 16 trajectoires passent le filtre moteur. La pose canapé opposée corrigée et sa trajectoire passent sous l’assise aux instants contrôlés. Les deux balayages au sol passent environ 0,3 mm sous le plan de référence. Le contact du doigt sur la vitre demande un modèle d’effort et un essai instrumenté. Les transferts et le déploiement depuis une posture commune restent à tester.
 
 ## Butées logicielles
 
@@ -32,7 +32,7 @@ La saisie manuelle s’arrête à la borne. Une pose hors plage est refusée en 
 
 Avant la lecture ou un saut dans le temps, le simulateur vérifie les consignes du trajet complet à la cadence d’échantillonnage de 20 ms de la chronologie initiale. En mode Moteurs actifs, il contrôle aussi les angles enregistrés au dixième de degré. Un dépassement bloque le trajet dès la sélection. Le profil Étude Nano conserve le blocage des consignes et affiche un avertissement pour les dépassements des moteurs. Les calculs MuJoCo d’origine restent accessibles sans modifier les angles mesurés. Ces contrôles ne reproduisent pas une butée physique et ne préviennent ni les collisions ni le basculement.
 
-Les 17 trajets passent les deux cadences à 0, 250 et 500 g, soit 102 sélections sans blocage logiciel ni saturation simulée. À 750 g et 1 kg, le poignet sature dans plusieurs trajets (voir plus bas). Les 5 poses manuelles intégrées passent aussi ce contrôle angulaire. Le profil de référence reste inchangé. Sur les traces brutes, J1 atteint environ −180,046° pendant le geste des chaussures. L’arrondi à 0,1° accepte cette position. Il reste à conserver une réserve mesurée avant les butées physiques.
+Les 16 trajets passent les deux cadences à 0, 250 et 500 g, soit 96 sélections sans blocage logiciel ni saturation simulée. À 750 g et 1 kg, le poignet sature dans plusieurs trajets (voir plus bas). Les 5 poses manuelles intégrées passent aussi ce contrôle angulaire. Le profil de référence reste inchangé. Sur les traces brutes, J1 atteint environ −180,046° pendant le geste des chaussures. L’arrondi à 0,1° accepte cette position. Il reste à conserver une réserve mesurée avant les butées physiques.
 
 ## Répartition du temps dans les gestes
 
@@ -40,9 +40,9 @@ Les 17 trajets passent les deux cadences à 0, 250 et 500 g, soit 102 sélection
 - Les deux balayages à 150° commencent par une bascule de 3,50 s. Les phases de translation et de bascule accélèrent progressivement, gardent une vitesse de croisière puis freinent.
 - Pour la serviette, la prise se termine à 2,20 s. La translation dure 6,24 s et la dépose a lieu à 11,80 s. Pour les deux chaussures, la translation dure 6,12 s chacune. Les prises ont lieu à 1,12 et 18,12 s et les déposes à 9,88 et 26,88 s. Le retour à vide prend 6 s. Dans les deux scènes, Nano finit de lever l’objet avant de rouler et s’arrête avant de le descendre.
 
-## Sept gestes repris à moteurs constants
+## Gestes repris à moteurs constants
 
-- [Table de face](../nano-s.html#table-face) et [table de côté](../nano-s.html#table). La pince est inclinée de 14° par rapport à la verticale. La cinématique inverse utilise le point le plus bas du maillage dans cette orientation. Le doigt balaie la même ligne de 19 cm à 75 cm de hauteur. De côté, le socle parallèle se place à 44,5 cm du bord au lieu de 9 cm pour laisser passer le coude bas. J4 reste entre −107,2° et −67,3°. Le maximum de J5 atteint 90,3° de côté et 89,6° de face.
+- [Table vers comptoir](../nano-s.html#table) et lave-vaisselle. La pince descend verticalement sur un verre à 66 cm de l’axe du bras, coude en haut. À 64 cm, J4 dépassait +50° avec le verre porté à 1 m. À 66 cm, J4 reste entre +7° et +47° et J5 entre +55° et +70°. Le socle roule de 1 m vers le comptoir et de 94 cm vers le panier.
 - [Table latérale N2](../nano-s.html#n2-desk). Le geste conserve la pose cible et la trajectoire du poignet. L’inclinaison de la pince varie à l’approche et au retour. J5 culmine à 91,1°.
 - [Linge](../nano-s.html#linge) et [chaussures](../nano-s.html#chaussures), option **S déployé**. Le socle est déjà à 75° et J2 à −105°. La pince reste orientée vers le bas. Les emplacements de prise et de dépose et la translation de 80 cm sont conservés.
 - Les deux trajets opposés sous le canapé adoptent un départ en biais. Les anciens codes restent dans l’étude de dimensionnement historique. Le simulateur ne modifie pas les poses personnelles sauvegardées dans le navigateur.
@@ -51,11 +51,11 @@ Les 17 trajets passent les deux cadences à 0, 250 et 500 g, soit 102 sélection
 
 Le panneau **Efforts moteurs** est toujours affiché sous la stabilité statique, au pliage et dans les scénarios. Choisir la cadence initiale ou adaptée, puis la charge en pince : 0, 250, 500, 750 g ou 1 kg. Une alerte rouge nomme le moteur qui dépasse son couple nominal. En mode Trajet imposé, une ligne sélectionne la courbe d’un axe. Le bouton du pic arrête le mouvement à l’instant le plus contraignant. En mode Trajet imposé, la ligne horizontale indique le seuil de 100 %. La commande ×2 ne change que la lecture à l’écran.
 
-Chaque trajet est indépendant. La durée adaptée est multipliée par 2 pour le cycle et le canapé, par 2,5 pour les transferts et le lave-vaisselle. Table et vitre gardent leur durée. Le facteur s’applique à tout le trajet afin de préserver la synchronisation, y compris les pauses. Les scènes démarrent déjà orientées. Le passage entre deux scénarios reste à tester.
+Chaque trajet est indépendant. La durée adaptée est multipliée par 2 pour le cycle, le canapé et la vitre, par 2,5 pour les transferts, la table et le lave-vaisselle. La pose N2 de table garde sa durée. Le facteur s’applique à tout le trajet afin de préserver la synchronisation, y compris les pauses. Les scènes démarrent déjà orientées. Le passage entre deux scénarios reste à tester.
 
 ## Nettoyage de vitre
 
-[Simuler le nettoyage de vitre](../nano-s.html#vitre). Le socle reste fixe à 78 cm du verre, distance mesurée depuis l’axe du bras. Nano approche la pince de 35 mm puis effectue trois passages verticaux de 51 cm entre 99 et 150 cm du sol. Après la montée, la descente et la seconde montée, il se retire de 35 mm. Le cycle complet dure 14 s. Les points matérialisent la ligne visée par le doigt. Le modèle exclut la raclette, les efforts de contact, les frottements et la qualité du nettoyage.
+[Simuler le nettoyage de vitre](../nano-s.html#vitre). La baie vitrée mesure 2,30 m. Le verre est à 38 cm de l’axe du bras, 5,5 cm devant le socle. Nano approche la pince de 35 mm puis fait monter le doigt de 1 m jusqu’à 2,03 m, redescend et remonte. En bas de la course, le socle recule de 30 cm pour que le coude ne se replie pas trop. Il revient contre la vitre pour monter. Au-dessus de 1,30 m, le poignet relève la pince jusqu’à 55° pour gagner de la hauteur. La limite vient de J3 : plus haut, l’épaule sortirait de sa course. Les 27 cm du haut de la baie restent hors de portée. Le cycle complet dure 20 s, ou 40 s à cadence adaptée. Jusqu’à 500 g, J5 monte à 87 % de son couple. À 750 g, le poignet sature et le doigt décroche de 22 cm. Les points matérialisent la ligne visée par le doigt. Le modèle exclut la raclette, les efforts de contact, les frottements et la qualité du nettoyage.
 
 ## Mes poses
 
@@ -68,7 +68,7 @@ Les codes N2 enregistrent la consigne à atteindre. Le trajet pour y arriver et 
 
 Pour la pose de côté, à 500 g et à cadence adaptée, les 101 échantillons de la simulation motorisée donnent au minimum 10,4 mm entre le bras et l’assise et 9,4 mm entre la pince et le sol. La marge statique minimale sur les 701 positions simulées est de 31,5 mm avec le modèle moteur, le S imprimé standard et 8 kg de lest. Elle mesure la distance entre la projection du centre de gravité et le bord des appuis. Elle exclut les accélérations, les efforts de contact et le glissement des roues.
 
-À 500 g et à cadence adaptée, les 101 positions de chaque approche opposée donnent un jeu minimal de 8,45 mm avec l’assise, ou 16,49 mm avec recul. L’avant-bras reste à 8,40 mm du sol. Sur 701 positions par trajet de table, la pince N2 conserve 0,32 mm au-dessus du plateau. Pendant les deux balayages, les doigts passent jusqu’à 0,18 mm sous le plan théorique. MuJoCo ne modélise pas la réaction du mobilier. Ces distances échantillonnées ne garantissent ni le passage réel ni la pression de nettoyage.
+À 500 g et à cadence adaptée, les 101 positions de chaque approche opposée donnent un jeu minimal de 8,45 mm avec l’assise, ou 16,49 mm avec recul. L’avant-bras reste à 8,40 mm du sol. Sur les 701 positions du trajet N2, la pince conserve 0,32 mm au-dessus du plateau. MuJoCo ne modélise pas la réaction du mobilier. Ces distances échantillonnées ne garantissent ni le passage réel ni la pression de nettoyage.
 
 ## Moteurs actifs · Dynamique directe
 
@@ -86,13 +86,12 @@ Les valeurs sont les distances 3D maximales entre la cible et le point situé 14
 | Linge, S retourné | 14 s | 2,59 mm | 35 s | 0,41 mm |
 | Chaussures, de côté | 28 s | 2,29 mm | 70 s | 0,36 mm |
 | Linge, de côté | 14 s | 1,97 mm | 35 s | 0,31 mm |
-| Vitre | 14 s | 1,62 mm | 14 s | 1,62 mm |
-| Lave-vaisselle | 14 s | 4,17 mm | 35 s | 0,71 mm |
+| Vitre | 20 s | 1,73 mm | 40 s | 0,44 mm |
+| Lave-vaisselle | 17 s | 2,90 mm | 42,5 s | 0,52 mm |
 | Linge, S déployé | 14 s | 2,02 mm | 35 s | 0,32 mm |
 | Chaussures, S déployé | 28 s | 2,36 mm | 70 s | 0,37 mm |
-| Table de côté | 14 s | 0,35 mm | 14 s | 0,35 mm |
-| Table de face | 14 s | 0,44 mm | 14 s | 0,44 mm |
-| Table de côté N2 | 14 s | 0,05 mm | 14 s | 0,05 mm |
+| Table vers comptoir | 17 s | 3,09 mm | 42,5 s | 0,52 mm |
+| Table de côté N2 | 14 s | 0,03 mm | 14 s | 0,03 mm |
 | Canapé de côté N2 | 14 s | 1,28 mm | 28 s | 0,33 mm |
 | Canapé opposé N2 corrigé et variante avec recul | 14 s | 0,74 mm | 28 s | 0,19 mm |
 
@@ -100,7 +99,7 @@ Ces valeurs utilisent les masses du plan : S imprimé au trancheur + 15 % (S1 83
 
 ### Au-delà de 500 g
 
-Les charges de 750 g et 1 kg montrent où Nano cède. Le poignet J5, un ST-3215 de 0,98 N·m, sature le premier. À 750 g, il reste limité pendant tout le geste de la vitre (145 mm d’écart) et des trois poses canapé N2 (83 à 86 mm), et 4 s pendant le pliage (287 mm). À 1 kg, J1 et J3 saturent aussi sous le canapé et le bras décroche de 270 à 355 mm. Les tables, le linge, les chaussures et le lave-vaisselle restent sous 4,2 mm jusqu’à 1 kg.
+Les charges de 750 g et 1 kg montrent où Nano cède. Le poignet J5, un ST-3215 de 0,98 N·m, sature le premier. À 750 g, il reste limité pendant la montée de la vitre (227 mm d’écart) et des trois poses canapé N2 (83 à 86 mm), et 4 s pendant le pliage (287 mm). À 1 kg, J1 et J3 saturent aussi sous le canapé et le bras décroche de 270 à 355 mm. La table, le linge, les chaussures et le lave-vaisselle restent sous 4,4 mm jusqu’à 1 kg. Sur la table et le lave-vaisselle, J3 atteint 98 % de son couple à 1 kg.
 
 [Résultats complets en CSV](tracking.csv). La colonne de limitation donne, pour chaque actionneur, le temps cumulé durant lequel le régulateur demandait plus que le couple disponible. Les quatre roues sont calculées séparément. La vue 3D affiche le maximum des quatre par colonne.
 
