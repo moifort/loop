@@ -397,10 +397,6 @@ main{padding-top:18px;padding-bottom:48px}
 /* Scenarios and saved poses share one tab row, styled like the view tabs above. */
 #scenarioTabs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-bottom:2px}
 #scenarioTabs nav{display:contents}
-/* The sofa sub-simulations sit on their own row under the main tabs. */
-#scenarioTabs #savedRoutes{display:flex;flex-basis:100%;gap:4px 16px;flex-wrap:wrap}
-#scenarioTabs #savedRoutes[hidden]{display:none}
-#sim #scenarioTabs #savedRoutes button{font-size:13px;padding:4px 0 6px}
 #sim #scenarioTabs button{flex:none;padding:6px 0 8px;color:var(--soft);font-size:14px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;margin:0}
 #sim #scenarioTabs button[aria-pressed=true]{color:var(--ink);border-color:#111;font-weight:600}
 #sim #scenarioTabs button:hover{color:var(--ink)}
@@ -720,12 +716,6 @@ body.lab-view{overflow:hidden;background:transparent}
 <nav id="taskViews" aria-label="Tâches domestiques">
 <button data-task="0">Canapé</button><button data-task="6">Débarrasser la table</button><button data-task="2">Nettoyer la vitre</button>
 <button data-task="3">Remplir le lave-vaisselle</button><button data-task="4">Vider la machine à laver</button><button data-task="5">Chaussures</button>
-</nav>
-<nav id="savedRoutes" aria-label="Simulations du canapé" hidden>
-<button data-sofa>Sous le canapé</button>
-<button data-replay="n2-side">De côté</button>
-<button data-replay="n2-sofa">Opposé</button>
-<button data-replay="n2-back">Recul de 35 mm</button>
 </nav>
 </div>
 <div id="scenarioTools" hidden>
@@ -3957,9 +3947,6 @@ function setupCycle(){
    play(false);task=id;replay=entry;
    if(entry&&id===0)floor=sides[1];
    const scene=activeScene(id);
-   for(const btn of document.querySelectorAll('[data-replay]')){
-     btn.setAttribute('aria-pressed',String(btn.dataset.replay===entry?.route));
-   }
    $('#routeCode').textContent=entry?.key||'';
    $('#otherSide').setAttribute('aria-pressed',String(floor.reverse));
    props=makeProps(id);
@@ -3996,8 +3983,6 @@ function setupCycle(){
    else if(entry)limit='Seule la pose cible est enregistrée. L’approche et le retour sont reconstitués. Les distances sont géométriques, sans réaction des meubles.';
    $('#taskLimit').textContent=limit+' Durée initiale de '+duration(id)/1000+' s. Les efforts réels, les limites articulaires et la stabilité en mouvement restent à valider.';
    document.querySelectorAll('[data-task]').forEach(btn=>btn.setAttribute('aria-pressed',String(+btn.dataset.task===id)));
-   $('#savedRoutes').hidden=id!==0;
-   $('[data-sofa]').setAttribute('aria-pressed',String(!entry&&id===0));
    const stops=scene.stops;
    cycleSteps.forEach((b,i)=>{b.textContent=scene.steps[i];b.dataset.ms=Math.round(stops[i]*duration(id))});
    syncBalance();
@@ -4010,9 +3995,6 @@ function setupCycle(){
    if(baseView!=='tasks')selectView('tasks');
    if(!dynamics){syncBalance();setDynamics(true);chooseDrive(true)}
    selectTask(entry.id,entry);
- }
- for(const button of document.querySelectorAll('[data-replay]')){
-   button.onclick=()=>openRecording(recordings.find(entry=>entry.route===button.dataset.replay));
  }
  function changeSetup(setup){
    if(setup===setupFor(task))return;
@@ -4032,8 +4014,9 @@ function setupCycle(){
    $('#otherSide').setAttribute('aria-pressed',String(floor.reverse));
    taskView();report();present(time);
  };
- document.querySelectorAll('[data-task]').forEach(btn=>btn.onclick=()=>selectTask(+btn.dataset.task));
- $('[data-sofa]').onclick=()=>selectTask(0);
+ // Canapé keeps a single simulation: the side approach recorded as n2-side.
+ const sofaRoute=()=>recordings.find(entry=>entry.route==='n2-side');
+ document.querySelectorAll('[data-task]').forEach(btn=>btn.onclick=()=>+btn.dataset.task===0?openRecording(sofaRoute()):selectTask(+btn.dataset.task));
  $('#taskFull').onclick=()=>{setZoom(false);taskView();present(time)};
  $('#taskZoom').onclick=()=>{setZoom(true);taskView();present(time)};
  let armTime=7000;
@@ -4059,7 +4042,7 @@ function setupCycle(){
    $('#scene').classList.toggle('axisLine',!base&&!demo&&!focus&&pitch===0&&yaw===90);
    $('#stamp').textContent=base?view==='top'?'ENTRAXES   /   VUE DE DESSUS':view==='closed'?'NANO   /   MONOBLOC':'XLeRobot   /   MECANUM':armStamp;
    document.querySelectorAll('[data-base]').forEach(button=>button.setAttribute('aria-pressed',String(view===button.dataset.base)));
-   if(demo)selectTask(0);else{syncBalance();present(time)}
+   if(demo)selectTask(0,sofaRoute());else{syncBalance();present(time)}
  }
  document.querySelectorAll('[data-base]').forEach(button=>button.onclick=()=>{leavePose();selectView(button.dataset.base)});
  document.querySelectorAll('[data-motion]').forEach(button=>button.onclick=()=>drive(button.dataset.motion));
@@ -4379,13 +4362,13 @@ function setupCycle(){
    const selected=trials.find(t=>t.key===code.value)||referenceTrials.find(t=>t.key===code.value);
    const detail=$('#trialResult');
    detail.hidden=!selected;
-   const entry=recordings.find(r=>r.key===selected?.key);
+   const entry=recordings.find(r=>r.key===selected?.key&&r.route==='n2-side');
    const button=$('#trialReplay');
    button.hidden=!entry;
    button.onclick=()=>{
      if(!entry)return;
      openRecording(entry);
-     $('#savedRoutes').scrollIntoView({block:'start'});
+     $('#scenarioTabs').scrollIntoView({block:'start'});
    };
    detail.textContent=selected?.note||'';
    detail.classList.toggle('risk',!!selected?.collision);
@@ -4990,7 +4973,7 @@ function setupCycle(){
    if(baseView!=='whole')drive('stop');
    play(false);
  }
- const linked=recordings.find(r=>location.hash==='#'+r.route);
+ const linked=['#n2-side','#n2-sofa','#n2-back'].includes(location.hash)&&sofaRoute();
  if(linked)openRecording(linked);
  if(location.hash==='#lave-vaisselle'){setDynamics(true);selectTask(3)}
  if(location.hash==='#vitre'){setDynamics(true);selectTask(2)}

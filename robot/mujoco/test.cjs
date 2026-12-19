@@ -87,12 +87,10 @@ const {pathToFileURL}=require('node:url');
         if(id===4||id===5){for(const mode of ['#tight','#sidePick','#long']){press(mode);test()}}
         else test();
       }
-      for(const key of ['n2-sofa','n2-back','n2-side']){
-        press('[data-replay="'+key+'"]');test();
-      }
+      press('[data-task="0"]');test();
       return routes;
     });
-    assert.equal(report.length,90);
+    assert.equal(report.length,78);
     console.log('Over threshold, original / adapted',...['1','auto'].map(pace=>report.filter(([p,s])=>pace===p && s.includes('dépassé')).length));
     assert(report.every(([,s])=>s.includes('Sous')));
     // The MuJoCo panel always shows in the folding and scenario views, never in the others.
@@ -183,9 +181,7 @@ const {pathToFileURL}=require('node:url');
     await page.goto(url+'#simulation');await page.reload();
     assert(await page.locator('#dynamics').isVisible());
     for(const [key,code] of [
-      ['n2-side','N2/sofa/-180/90/-25/30.3/-21.1/-180/0/51/138/90'],
-      ['n2-sofa','N2/sofa/-180/-105/-28/36.4/-24.2/-180/0/29/685/-105'],
-      ['n2-back','N2/sofa/-180/-105/-28/36.4/-24.2/-180/0/-6/685/-105']
+      ['n2-side','N2/sofa/-180/90/-25/30.3/-21.1/-180/0/51/138/90']
     ]){
       await page.goto(url+'#'+key);await page.reload();
         assert(await page.locator('#play').isEnabled());
@@ -195,13 +191,11 @@ const {pathToFileURL}=require('node:url');
       assert(await page.locator('#pickupMode').isHidden());
       assert(await page.locator('#motorPanel').isVisible());
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-      if(key==='n2-side'||key==='n2-sofa'){
-        assert.equal(await text('#motorPeak'),key==='n2-side'?'Pic de 0,33 mm':'Pic de 0,19 mm');
-      }
+      assert.equal(await text('#motorPeak'),'Pic de 0,33 mm');
       await click('#manualToggle');
       assert.equal(await page.inputValue('#poseCode'),code);
       await click('#trialReplay');
-      assert(await page.locator('[data-replay="'+key+'"][aria-pressed=true]').isVisible());
+      assert(await page.locator('[data-task="0"][aria-pressed=true]').isVisible());
       await click('#play');
       await page.waitForFunction(()=>+document.getElementById('seek').value<3500);
       await click('#play');
@@ -222,11 +216,13 @@ const {pathToFileURL}=require('node:url');
     await page.waitForFunction(()=>+document.getElementById('seek').value<1800);
     await click('#play');
     await click('[data-task="6"]');
-    assert(await page.locator('#savedRoutes').isHidden());
+    // Canapé opens the side approach; the other sofa simulations were removed.
     await click('[data-task="0"]');
-    assert.equal(await page.locator('#savedRoutes button').count(),4);
-    await click('[data-replay="n2-sofa"]');
-    assert(await page.locator('[data-task="0"][aria-pressed=true]').isVisible());
+    assert.equal(await page.textContent('#routeCode'),'N2/sofa/-180/90/-25/30.3/-21.1/-180/0/51/138/90');
+    for(const hash of ['#n2-sofa','#n2-back']){
+      await page.goto(url+hash);await page.reload();
+      assert.equal(await page.textContent('#routeCode'),'N2/sofa/-180/90/-25/30.3/-21.1/-180/0/51/138/90');
+    }
     await page.goto(url+'#manuel');await page.reload();
     const field=sel=>page.inputValue(sel);
     const original=await field('#poseCode');
