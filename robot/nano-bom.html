@@ -128,8 +128,8 @@ dialog .tool{gap:8px;flex-wrap:wrap}
 dialog .primary,.filter .primary{background:#222;color:#fff;border-color:#222}
 #drawing{height:calc(100% - 60px);overflow:auto;margin-top:10px}
 /* J and S marks on the overall plans open the part's sheet */
-#ensemble .art text[data-id^="J"],#ensemble .art text[data-id^="S"]{cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
-#ensemble .art text[data-id^="J"]:hover,#ensemble .art text[data-id^="S"]:hover{fill:#2457d6}
+#ensemble .art text[data-id^="J"],#ensemble .art text[data-id^="S"],#ensemble .art text[data-id="ARM"]{cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+#ensemble .art text[data-id^="J"]:hover,#ensemble .art text[data-id^="S"]:hover,#ensemble .art text[data-id="ARM"]:hover{fill:#2457d6}
 dialog#part{width:min(1000px,94vw);padding:0;overflow:auto}
 #part .line{position:sticky;top:0;z-index:1;background:#fff;padding:16px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
 #part .line h3{margin:0;font-size:20px}
@@ -389,6 +389,9 @@ body.view-bom main>section:not(#bom),body.view-bom .subnav,body.view-bom footer,
 <circle cx="220.5" cy="100.9" r="2.6" fill="#111" stroke="none"/>
 <path d="M220.5 100.9L150.5 104.9" stroke="#151515" stroke-width="1" stroke-dasharray="none"/>
 <text transform="translate(146.5 109.9) rotate(0)" font-size="16" fill="#111" stroke="none" font-weight="570" text-anchor="end" data-id="J03">J3</text>
+<circle cx="292" cy="128" r="2.6" fill="#111" stroke="none"/>
+<path d="M292 128L314 182" stroke="#151515" stroke-width="1" stroke-dasharray="none"/>
+<text transform="translate(316 196) rotate(0)" font-size="16" fill="#111" stroke="none" font-weight="570" text-anchor="start" data-id="ARM">A</text>
 <circle cx="360.6" cy="161.4" r="2.6" fill="#111" stroke="none"/>
 <path d="M360.6 161.4L388.6 201.4" stroke="#151515" stroke-width="1" stroke-dasharray="none"/>
 <text transform="translate(392.6 206.4) rotate(0)" font-size="16" fill="#111" stroke="none" font-weight="570" text-anchor="start" data-id="J04">J4</text>
@@ -1695,9 +1698,24 @@ function openPart(id){
   if(motorFig){const c=cloneFigure(motorFig,[]);c.querySelector('figcaption')?.remove();$('#partBody [data-slot="motor"]').replaceWith(c)}
   $('#part').showModal();$('#part').scrollTo(0,0);
 }
+// The arm's sheet, like a joint's: its drawing over one table.
+function openArm(){
+  const [up,fore,hand]=['A01','A02','A06'].map(i=>rows.find(r=>r[0]===i)),ref=refs.so;
+  $('#partName').textContent='Bras · SO-101 adapté';
+  $('#partBody').innerHTML='<div data-slot="drawing"></div><div class="specs motor">'
+    +'<div class="wide"><span>Modèle</span><b>TheRobotStudio SO-101, adapté au ST-3200 en J3 et J4</b></div>'
+    +tile('Entraxe bras','380 mm')+tile('Entraxe avant-bras','340 mm')+tile('Coquille bras','314 × 66 mm')+tile('Coquille avant-bras','241 × 58 mm')
+    +tile('Masse bras',up[5]+' g')+tile('Masse avant-bras',fore[5]+' g')+tile('Poignet et pince',hand[5]+' g')+tile('Charge','500 g à 145 mm')
+    +'<div class="wide"><span>Moteurs</span><b>J3 et J4 · Feetech ST-3200-C001 — J5, J6 et J7 · Feetech ST-3215-C018</b></div>'
+    +'<div class="wide"><span>Fichiers source</span><b><a href="'+ref[1]+'" target="_blank" rel="noopener">'+esc(ref[0])+' ↗</a></b></div></div>';
+  const c=cloneFigure(figureByLabel('Chaîne du bras à plat'),['A01','A02','A06']);c.querySelector('figcaption')?.remove();
+  $('#partBody [data-slot="drawing"]').replaceWith(c);
+  $('#part').showModal();$('#part').scrollTo(0,0);
+}
 document.addEventListener('click',e=>{
   const mark=e.target.closest('#ensemble .art text[data-id]');
-  if(mark&&/^[JS]/.test(mark.dataset.id))openPart(mark.dataset.id);
+  if(mark&&mark.dataset.id==='ARM')openArm();
+  else if(mark&&/^[JS]/.test(mark.dataset.id))openPart(mark.dataset.id);
 });
 $('#part').addEventListener('click',e=>{if(e.target===$('#part'))$('#part').close()});
 
