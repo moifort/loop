@@ -70,8 +70,6 @@ a{color:inherit;text-underline-offset:2px}
 .angle{display:flex;justify-content:space-between;gap:6px;font-size:13px;margin:10px 0 5px}
 .track{height:4px;background:#d4d8cf;border-radius:9px;overflow:hidden}
 .track i{display:block;height:100%;width:100%;background:#167366;transform-origin:left;border-radius:9px}
-#clearance{border-top:1px solid #d2d7cd;padding-top:15px}
-#occupancy{font-size:23px;margin-top:3px;letter-spacing:-.6px;font-weight:600;color:#126557}
 #sim .playbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:15px 0 10px}
 #play{min-width:105px;background:var(--ink);color:light-dark(white,#1d2827);padding-block:9px}
 #simTime{font:12px ui-monospace,monospace}
@@ -127,9 +125,6 @@ a{color:inherit;text-underline-offset:2px}
  #scene{height:345px}
  #readout{min-height:0;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
  #readout .phaseText{min-height:0}
- #clearance{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding-top:8px}
- #clearance .kicker{display:none}
- #occupancy{white-space:nowrap;font-size:17px}
  #readout .angle{margin:3px 0;font-size:12px}
  #sim .playbar{gap:6px}
  #sim #steps button{font-size:11px}
@@ -402,7 +397,7 @@ main{padding-top:18px;padding-bottom:48px}
 #sim input,#sim #joints input[type=range],#sizing input{accent-color:#222}
 #manualWeight output,#zoneHead output{color:var(--ink)}
 #sim.mapping #zoneHint{background:transparent;color:var(--soft)}
-#sim #mode{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#sim #mode{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin:0 0 14px;padding-bottom:10px}
 #sim #mode .mode-primary{display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap}
 #sim #mode .mode-primary button{flex:none;padding:6px 0 8px;color:var(--soft);font-size:14px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent}
 #sim #mode .mode-primary button[aria-pressed=true]{color:var(--ink);border-color:#111;font-weight:600}
@@ -449,7 +444,7 @@ main{padding-top:18px;padding-bottom:48px}
 #sim #taskPhase{font-size:14px;font-weight:550;top:12px;right:4px;color:var(--ink)}
 #sim #orbitHint{left:4px}
 #readout,#joints{border-left:1px solid var(--line);padding-left:24px}
-#readout :is(.kicker,p),#readout #occupancy,#joints #loadHint,#joints small{color:var(--soft)}
+#readout :is(.kicker,p),#joints #loadHint,#joints small{color:var(--soft)}
 #readout .track{background:#eee}
 #readout .track i{background:#333}
 #readout .track i.risk{background:#c73d26}
@@ -853,8 +848,7 @@ body.lab-view{overflow:hidden;background:transparent}
 </aside>
 <div id="readout">
 <div class="phaseText"><div class="kicker" id="stepName"></div><h2 id="movement"></h2><p id="description"></p></div>
-<div id="angles"><div class="kicker">STABILITÉ · 500 G EN PINCE</div><svg id="cogPlan" viewBox="-345 -150 690 300" role="img" aria-label="Socle vu de dessus et projection du centre de gravité"><rect x="-325" y="-135" width="650" height="270" rx="44" fill="#fff" stroke="#999" stroke-width="3"/><g fill="#e6e6e6" stroke="#999" stroke-width="2"><rect x="-298" y="-121" width="96" height="38" rx="8"/><rect x="-298" y="83" width="96" height="38" rx="8"/><rect x="202" y="-121" width="96" height="38" rx="8"/><rect x="202" y="83" width="96" height="38" rx="8"/></g><rect x="-250" y="-102" width="500" height="204" fill="none" stroke="#333" stroke-width="2.5" stroke-dasharray="12 8"/><path d="M-18 0H18M0 -18V18" stroke="#999" stroke-width="2.5"/><text x="0" y="-112" text-anchor="middle">Appuis 500 × 204</text><g id="cogDot"><circle r="13" fill="#111"/><text x="20" y="-14">G</text></g></svg><div class="angle"><span>Marge au bord</span><b id="cogMargin"></b></div><div class="angle"><span>Centre de gravité</span><b id="cogPlace"></b></div><div class="kicker torqueHead">COUPLE DES MOTEURS · PART DU NOMINAL</div></div>
-<div id="clearance"><div class="kicker">HORS DU SOCLE</div><div id="occupancy"></div><p id="overhang"></p></div>
+<div id="angles"><div class="kicker">STABILITÉ · 500 G EN PINCE</div><svg id="cogPlan" viewBox="-345 -150 690 300" role="img" aria-label="Socle vu de dessus et projection du centre de gravité"><rect x="-325" y="-135" width="650" height="270" rx="44" fill="#fff" stroke="#999" stroke-width="3"/><g fill="#e6e6e6" stroke="#999" stroke-width="2"><rect x="-298" y="-121" width="96" height="38" rx="8"/><rect x="-298" y="83" width="96" height="38" rx="8"/><rect x="202" y="-121" width="96" height="38" rx="8"/><rect x="202" y="83" width="96" height="38" rx="8"/></g><rect x="-250" y="-102" width="500" height="204" fill="none" stroke="#333" stroke-width="2.5" stroke-dasharray="12 8"/><path d="M-18 0H18M0 -18V18" stroke="#999" stroke-width="2.5"/><text x="0" y="-112" text-anchor="middle">Appuis 500 × 204</text><g id="cogDot"><circle r="13" fill="#111"/><text x="20" y="-14">G</text></g></svg><div class="angle"><span>Marge au bord</span><b id="cogMargin"></b></div><div class="kicker torqueHead">COUPLE DES MOTEURS · PART DU NOMINAL</div></div>
 </div>
 </div>
 <div id="zoneInfo" class="zoneOnly">
@@ -3569,17 +3563,12 @@ function setupCycle(){
    // Top view: arm side to the right.
    $('#cogDot').setAttribute('transform','translate('+(-balance.x).toFixed(1)+' '+(-balance.y).toFixed(1)+')');
    $('#cogDot').classList.toggle('risk',balance.margin<=0);
-   $('#cogPlace').textContent='X '+signed(balance.x)+' · '+fmt(balance.z/10)+' cm du sol';
    balance.torques.forEach((torque,i)=>{
      const share=torque/capacity[i];
      $('#course'+i).textContent=fmt(torque)+' N·m · '+Math.round(share*100)+' %';
      $('#bar'+i).style.transform='scaleX('+Math.min(1,share)+')';
      $('#bar'+i).classList.toggle('risk',share>=1);
    });
-   const [front,side,rear]=envelope(angle,state);
-   const maxReach=Math.max(front,side,rear);
-   $('#occupancy').textContent=Math.ceil(maxReach)+' mm';
-   $('#overhang').textContent=!maxReach?'Dans l’emprise du socle.':rear===maxReach?'À l’arrière du socle.':side===maxReach?'Du côté du bras.':'À l’avant du socle.';
    updateClock();
  }
  function updateClock(step=-1){
