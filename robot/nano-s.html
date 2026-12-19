@@ -453,6 +453,9 @@ main{padding-top:18px;padding-bottom:48px}
 #readout :is(.kicker,p),#readout #occupancy,#joints #loadHint,#joints small{color:var(--soft)}
 #readout .track{background:#eee}
 #readout .track i{background:#333}
+#readout .track i.risk{background:#c73d26}
+#readout b.risk{color:#c73d26}
+#readout .torqueHead{margin-top:16px}
 #sim #play,#sim #copyPose,#sim #zoneUse,#sim #printStudy{background:#222;color:white;border:1px solid #222}
 #sim #play{min-width:110px;padding:8px 14px}
 #sim #rewind{font-size:17px;padding:5px 10px}
@@ -848,7 +851,7 @@ body.lab-view{overflow:hidden;background:transparent}
 </aside>
 <div id="readout">
 <div class="phaseText"><div class="kicker" id="stepName"></div><h2 id="movement"></h2><p id="description"></p></div>
-<div id="angles"><div class="kicker">COURSE DEPUIS LE REPLI</div></div>
+<div id="angles"><div class="kicker">STABILITÉ · 500 G EN PINCE</div><div class="angle"><span>Marge au bord</span><b id="cogMargin"></b></div><div class="angle"><span>Centre de gravité</span><b id="cogPlace"></b></div><div class="kicker torqueHead">COUPLE DES MOTEURS · PART DU NOMINAL</div></div>
 <div id="clearance"><div class="kicker">HORS DU SOCLE</div><div id="occupancy"></div><p id="overhang"></p></div>
 </div>
 </div>
@@ -3244,9 +3247,9 @@ function setupCycle(){
    ['Retour du bras','Les deux segments se replient dans des plans décalés.'],
    ['Fermeture du S','Le bras reste dans l’ouverture. J1 ramène le S vers le socle.']
  ];
- const ranges=[180,Math.abs(open.a-closed.a),Math.abs((open.b-open.a)-(closed.b-closed.a))];
- $('#angles').querySelectorAll('.angle,.track').forEach(el=>el.remove());
- $('#angles').insertAdjacentHTML('beforeend',['Bascule','Épaule','Coude'].map((name,i)=>
+ // Static load of each arm motor against its nominal output torque (Feetech sheets, after reduction).
+ const capacity=JSON.parse($('#dynData').textContent).capacity;
+ $('#angles').insertAdjacentHTML('beforeend',['J1 · Bascule','J2 · Rotation','J3 · Épaule','J4 · Coude','J5 · Poignet'].map((name,i)=>
    `<div class="angle"><span>${name}</span><b id="course${i}"></b></div><div class="track"><i id="bar${i}"></i></div>`).join(''));
  let time=0,playing=false,last=0,request=0,previewPose=false;
  const smooth=x=>x*x*(3-2*x);
@@ -3558,9 +3561,15 @@ function setupCycle(){
    $('#stepName').textContent='ÉTAPE  0'+(phase+1)+' / 04';
    $('#movement').textContent=parked?'Anneau fermé':working?'Bras déployé':upright?'S ouvert':phases[phase][0];
    $('#description').textContent=parked?'La pince et le bras sont rangés dans l’anneau.':working?'La pince est ouverte. Les deux segments gardent les longueurs du prototype.':upright?'Le bras est rangé dans la courbe haute du S.':phases[phase][1];
-   ranges.forEach((range,i)=>{
-     const x=i?reach:lift;
-     $('#course'+i).textContent=fmt(x*range)+'°';$('#bar'+i).style.transform='scaleX('+x+')';
+   const balance=statics(state,-1,0);
+   $('#cogMargin').textContent=(balance.margin<0?'Dépassement ':'')+fmt(Math.abs(balance.margin))+' mm';
+   $('#cogMargin').classList.toggle('risk',balance.margin<=0);
+   $('#cogPlace').textContent='X '+signed(balance.x)+' · '+fmt(balance.z/10)+' cm du sol';
+   balance.torques.forEach((torque,i)=>{
+     const share=torque/capacity[i];
+     $('#course'+i).textContent=fmt(torque)+' N·m · '+Math.round(share*100)+' %';
+     $('#bar'+i).style.transform='scaleX('+Math.min(1,share)+')';
+     $('#bar'+i).classList.toggle('risk',share>=1);
    });
    const [front,side,rear]=envelope(angle,state);
    const maxReach=Math.max(front,side,rear);
