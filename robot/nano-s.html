@@ -534,6 +534,7 @@ main{padding-top:18px;padding-bottom:48px}
 #balanceVerdict{margin-bottom:14px}
 #balanceVerdict[hidden],#sim :is(#dynMore,#dynInfo)[hidden]{display:none!important}
 #dynamics #verdictTable{margin:0}
+#dynamics #verdictTable caption{caption-side:bottom;text-align:left;font-size:12px;line-height:1.45;color:var(--soft);padding-top:8px}
 #dynamics #verdictTable .tight{color:#9a5a00;font-weight:600}
 #dynMore{margin-top:20px;border-top:1px solid var(--line);padding-top:10px}
 #dynMore>summary{cursor:pointer;font-size:13px;color:var(--soft)}
@@ -935,7 +936,7 @@ body.lab-view{overflow:hidden;background:transparent}
 <h1 class="balanceTitle">Efforts moteurs<span>MuJoCo</span></h1>
 <div id="dynSummary">
 <div id="dynVerdict" role="status"><strong id="verdictTitle"></strong><p id="verdictText"></p></div>
-<table id="verdictTable"><thead><tr><th>Moteur</th><th>Vitesse prévue</th><th id="verdictSlow"></th></tr></thead><tbody id="verdictRows"></tbody></table>
+<table id="verdictTable"><caption>Chaque pourcentage est l’effort le plus fort demandé au moteur pendant le geste, comparé à ce qu’il tient en continu : son couple nominal, ou sa vitesse maximale si c’est elle qui limite. À 100 %, le moteur est à sa limite. Orange au-delà de 85 %, rouge au-delà de 100 %.</caption><thead><tr><th>Moteur</th><th>Vitesse prévue</th><th id="verdictSlow"></th></tr></thead><tbody id="verdictRows"></tbody></table>
 </div>
 <details id="dynMore" hidden><summary>Détails du calcul</summary>
 <div id="dynGrid">
