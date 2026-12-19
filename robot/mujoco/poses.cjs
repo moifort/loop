@@ -37,13 +37,13 @@ function extract(){
     if(id===6){
       for(const [ms,p] of poses){
         const mug=placeState(mugJob,ms/mugJob.duration);
-        const held=ms>=3400&&ms<21400;
+        const held=ms>=mugJob.close[1]&&ms<mugJob.open[0];
         const tip=marker(p,p,225);
         if(mug.held!==held||p.azimuth!==-90||p.twist!==90||p.tool!==-90)
           throw Error('Incorrect side grasp at '+ms);
         if(held&&Math.hypot(tip[0]-p.depth+mugJob.gripOffset-mug.x,tip[1]+p.y-mug.y,tip[2]-mug.cupZ)>1e-6)
           throw Error('Mug detached from gripper at '+ms);
-        if(ms<=5400?mug.y!==1200:ms>=19400?mug.y!==-1200:mug.cupZ!==995)
+        if(ms<=mugJob.travel[0]?mug.y!==1200:ms>=mugJob.travel[1]?mug.y!==-1200:mug.cupZ!==995)
           throw Error('Base moved during pickup or placement at '+ms);
       }
     }
