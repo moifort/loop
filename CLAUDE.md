@@ -55,20 +55,6 @@ from those pages and the CSV and PDF exports.
 - Before pushing, check the archive is not older than the pages it copies:
   `git log -1 --format=%ci -- robot/nano-documentation.zip` against the same for `robot/*.html`.
 
-## The robot documentation
-
-`robot/` documents Nano: `nano-bom.html` (plans and BOM, the part list in its `<script id="parts">`), `README.md`,
-`TODO.md` / `nano-todo.html`, and the offline archive `nano-documentation.zip` that `robot/feetech/package.py` builds
-from those pages and the CSV and PDF exports.
-
-- **Structure changed, documentation updated before the push.** When a change touches Nano's structure (a part,
-  joint, section, motor, dimension or mass, or a section of a page), every push that carries it also updates the
-  documentation: the part list and texts in `nano-bom.html`, `README.md` and `TODO.md` where they describe it, then
-  `python3 robot/feetech/package.py` to rebuild the CSV exports and `nano-documentation.zip`, committed as
-  `docs(robot): …`.
-- Before pushing, check the archive is not older than the pages it copies:
-  `git log -1 --format=%ci -- robot/nano-documentation.zip` against the same for `robot/*.html`.
-
 ## Writing
 
 Slide copy is in French, written in Thibaut's voice: short declarative sentences, plain words, one idea per line,
