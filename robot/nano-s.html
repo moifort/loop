@@ -172,14 +172,7 @@ a{color:inherit;text-underline-offset:2px}
 #balance output{font-weight:600}
 #balance details{border-top:1px solid var(--line);padding:10px 0 0;margin-top:12px}
 #balance summary{font-size:13px;color:var(--ink)}
-#balanceText{margin:0 0 10px}
-#results{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
-#results td,#results th{text-align:right;border-bottom:1px solid var(--line);padding:6px 0}
-#results :is(td,th):first-child{text-align:left}
-#results th{font-weight:500;color:var(--soft)}
-#axisTorques{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-#axisTorques span{flex:auto;font-size:12px}
-#axisTorques b{display:block;color:var(--ink);font-size:14px}
+#balanceControls .resetRow{grid-column:1/-1;display:flex;justify-content:flex-end}
 #sim.weigh #steps{margin-bottom:8px}
 @media(max-width:600px){
  #balancePlots{grid-template-columns:1fr;gap:10px}
@@ -189,7 +182,7 @@ a{color:inherit;text-underline-offset:2px}
  #liveMargin{font-size:10px;right:6px;bottom:5px}
  #sim #mode button{flex:1 1 28%}
 }
-#sim:not(.editing) .manualOnly,#sim.editing>:is(.driveOnly,.taskOnly,.armOnly),#sim.editing #readout,#sim.editing #taskPhase,#sim.editing :is(#motionPlot,#comparison,#ballastNote){display:none}
+#sim:not(.editing) .manualOnly,#sim.editing>:is(.driveOnly,.taskOnly,.armOnly),#sim.editing #readout,#sim.editing #taskPhase,#sim.editing #motionPlot{display:none}
 #sim.editing #balancePlots{grid-template-columns:1fr}
 #sim.editing #balancePlots>div:first-child{width:min(100%,390px);margin:auto}
 #sim.editing #stage{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(262px,1fr)}
@@ -459,7 +452,7 @@ main{padding-top:18px;padding-bottom:48px}
 #balance,#sharePose,#sizing{font-variant-numeric:tabular-nums}
 #sizing,#sim #balance,#sim #sharePose,#sim #zoneInfo{max-width:1080px;margin-inline:auto}
 #sizing svg,#engineering svg,#rollers svg,#stage #planOverlay,#partBar,#partLabels,#widthPlot,#loadExamples{filter:grayscale(1)}
-#sim :is(#results,#jointNote,#trials,#balanceControls,#taskNote){font-size:14px}
+#sim :is(#jointNote,#trials,#balanceControls,#taskNote){font-size:14px}
 :is(button,a,select,input):focus-visible{outline:2px solid #222;outline-offset:3px}
 #unavailable{max-width:60ch;margin-block:30px}
 #unavailable a{color:inherit}
@@ -496,7 +489,7 @@ main{padding-top:18px;padding-bottom:48px}
  #readout,#joints{border:0;border-top:1px solid var(--line)}
  #taskHeader nav{gap:4px}
  #sim #taskNote,#sim #taskNote summary{font-size:13px}
- #sim :is(#results,#trials,#balanceControls){font-size:12px}
+ #sim :is(#trials,#balanceControls){font-size:12px}
  #steps{gap:4px}
  #sim #joints{padding:10px 0}
  #sim #poseHead select{max-width:55vw}
@@ -943,25 +936,7 @@ body.lab-view{overflow:hidden;background:transparent}
 <div class="row"><span></span><button id="atWorst">Voir le minimum</button></div>
 </div>
 </div>
-<p id="balanceText"></p>
-<p id="ballastNote"></p>
-<div class="row"><small id="carried"></small><button id="defaults">Réinitialiser les masses</button></div>
-<details open id="comparison">
-<summary>Comparer les mouvements</summary>
-<table id="results"><thead><tr><th>Mouvement</th><th>Marge mini.</th><th>Instant</th><th>J1 max.</th></tr></thead><tbody></tbody></table>
-<small>Chaque bouton ouvre la pose de marge minimale. Le couple maximal de J1 peut survenir à un autre instant.</small>
-</details>
-<details><summary>Masses des composants</summary><div id="massGrid"></div>
-<small>Valeurs pour l’ensemble indiqué. Chaque segment exclut les articulations comptées séparément. Le lest est théorique, centré à 40 mm de hauteur. Son encombrement reste à étudier.</small></details>
-<details><summary>Couples de maintien dus au poids</summary>
-<div id="axisTorques"></div>
-<p>Valeurs absolues à cet instant, en N·m sur chaque axe. Sans accélération, frottement, ressort de compensation ni effort de contact. Le roulis de la pince et le serrage des doigts ne sont pas évalués.</p></details>
-<details><summary>Méthode et limites</summary>
-<p>G est le centre de gravité estimé. La vue de dessus reste liée au socle pendant son pivot. +X pointe à gauche et +Y vers le haut. Le trait en pointillés rejoint sa projection au sol. Une marge négative indique que cette projection sort du rectangle des contacts supposés. La simulation impose la trajectoire, même si le robot ne peut plus tenir cette pose sur ses seules roues.</p>
-<p>Le calcul suppose quatre roues en contact sur sol horizontal, sans accélération ni appui sur le mobilier. Les galets, le patinage, les chocs, les câbles et la pression de nettoyage ne sont pas modélisés. Une marge positive ne garantit pas la stabilité en mouvement.</p>
-<p>Les positions sont échantillonnées toutes les 20 ms. Le modèle initial suppose les arcs homogènes. Pour le S imprimé, les centres tiennent compte des parois et du remplissage. Les autres composants sont des masses ponctuelles. En rangement, la charge agit au centre estimé de l’objet entre la prise et la dépose. Pour le pliage et le nettoyage, elle agit à 145 mm du poignet. En mode manuel, la charge est réglée indépendamment du décor. Dans le scénario automatique du lave-vaisselle, seul le poids du verre est ajouté jusqu’à la dépose. Les valeurs de départ sont des hypothèses à remplacer par des pesées, notamment pour la batterie et les articulations.</p>
-<p>Références de masse envisagées · <a href="https://www.gobilda.com/96mm-mecanum-wheel-set-70a-durometer-bearing-supported-rollers/">roue de 207 g</a>, <a href="https://www.feetechrc.com/Data/feetechrc/upload/file/20230218/%E4%BA%A7%E5%93%81%E6%89%8B%E5%86%8C20230217.pdf#page=12">servo de 55 g</a>, <a href="https://develop.realman-robotics.com/en/joints/parameter/WHJ30/">gabarit d’articulation de 750 g</a>. Leur intégration mécanique reste à confirmer.</p>
-</details>
+<div id="massGrid" hidden></div>
 </section>
 <div class="armOnly">
 <div class="taskOnly" id="taskNote">
@@ -2949,16 +2924,8 @@ function setupCycle(){
    const all=[-1,...tasks.keys()].map(scanTrajectory);
    analysis=all[task+1];
    const {series,min,when,first}=analysis;
-   $('#results tbody').innerHTML=all.map(row=>`<tr>
-     <td><button data-worst="${row.id}" data-time="${row.when}" aria-pressed="${row.id===task}">${row.id<0?'Repli et ouverture':activeScene(row.id).name}</button></td>
-     <td class="${row.min<=0?'risk':''}">${signed(row.min)}</td><td>${seconds(row.when)}</td><td>${fmt(row.peak)} N·m</td></tr>`).join('');
    $('#marginMin').textContent='Min. '+signed(min);
    $('#marginMin').classList.toggle('risk',min<=0);
-   $('#balanceText').textContent=first===null?'La projection reste à l’intérieur des appuis sur le trajet échantillonné.':
-     'Limite atteinte à '+seconds(first)+'. La suite du mouvement est imposée, sans simulation de la chute.';
-   $('#balanceText').classList.toggle('risk',first!==null);
-   $('#ballastNote').hidden=analysis.threshold<.001;
-   $('#ballastNote').textContent='Avec ces masses, le seuil théorique de lest centré est de '+number(analysis.threshold)+' kg au total pour ce trajet. À ce seuil, la marge minimale est nulle.';
    const lo=Math.min(-15,Math.floor(min/10)*10-5),hi=wy+10;
    const secondsTotal=duration(task)/1000;
    $('#historyDuration').textContent='Marge sur '+secondsTotal+' secondes';
@@ -3006,13 +2973,8 @@ function setupCycle(){
    $('#liveMargin').textContent=(margin<0?'Hors appui':risk?'À la limite':'Marge')+' · '+signed(margin);
    $('#marginNow').classList.toggle('risk',risk);
    $('#marginNow').textContent=signed(margin);
-   $('#carried').textContent=p.transfer?(p.transfer.held?'En pince · '+number(r.payload)+' kg':'Pince libre · 0 kg porté'):!manual&&task===3?(ms<7700?'Verre porté · '+number(r.payload)+' kg':'Verre posé · 0 kg porté'):'Charge fictive au bout de la pince';
-   $('#axisTorques').innerHTML=r.torques.map((v,i)=>`<span>J${i+1} · ${['Bascule','Rotation','Épaule','Coude','Poignet'][i]}<b>${number(v)} N·m</b></span>`).join('');
    if(manual){
      manualAlert(r,xEdge);
-     $('#balanceText').textContent=(risk?'Limite atteinte ou dépassée. ':'Projection dans les appuis. ')+
-       'Seule cette pose est évaluée. La trajectoire pour l’atteindre reste à vérifier.';
-     $('#balanceText').classList.toggle('risk',risk);
    }else if(analysis&&analysis.id===task){
      const marker=$('#marginMarker');
      marker.setAttribute('transform','translate('+analysis.X(ms)+' 0)');
@@ -3117,6 +3079,7 @@ function setupCycle(){
        applyMassModel({...sizingModel(.5,'standard',405),ballast:8});
      }else applyMassModel(Object.fromEntries(definitions.map(([id,,v])=>[id,v])));
    }
+   $('#balanceControls').insertAdjacentHTML('beforeend','<div class="resetRow"><button id="defaults">Réinitialiser les masses</button></div>');
    $('#defaults').onclick=reset;
    for(const button of document.querySelectorAll('#weightSteps button')){
      button.onclick=()=>{
@@ -3126,18 +3089,6 @@ function setupCycle(){
      };
    }
    $('#atWorst').onclick=()=>seek(analysis.when);
-   $('#results tbody').onclick=e=>{
-     const row=e.target.closest('button');
-     if(!row)return;
-     const id=+row.dataset.worst,instant=+row.dataset.time;
-     if(id===-1)selectView('whole');
-     else{
-       if(task===-1)selectView('tasks');
-       if(id!==task)selectTask(id);
-     }
-     if(id===-1)camera(32,13);else{setZoom(false);taskView()}
-     seek(instant);
-   };
    chart.onclick=e=>{
      const rect=chart.getBoundingClientRect(),width=Math.min(rect.width,rect.height*360/134);
      const x=180+(e.clientX-rect.left-rect.width/2)*360/width;
