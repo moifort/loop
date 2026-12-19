@@ -130,26 +130,28 @@ dialog .primary,.filter .primary{background:#222;color:#fff;border-color:#222}
 /* J and S marks on the overall plans open the part's sheet */
 #ensemble .art text[data-id^="J"],#ensemble .art text[data-id^="S"],#ensemble .art text[data-id="ARM"]{cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 #ensemble .art text[data-id^="J"]:hover,#ensemble .art text[data-id^="S"]:hover,#ensemble .art text[data-id="ARM"]:hover{fill:#2457d6}
-dialog#part{width:min(1000px,94vw);padding:0;overflow:auto}
-#part .line{position:sticky;top:0;z-index:1;background:#fff;padding:16px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
-#part .line h3{margin:0;font-size:20px}
-#part .line button{border:1px solid #bbb;border-radius:4px;padding:5px 12px;font-size:14px}
-#partBody{padding:6px 22px 24px}
-#partBody h4{margin:26px 0 10px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-#partBody .specs+.specs{margin-top:10px}
-#partBody .specs b{white-space:normal;font-size:14px}
-#partBody p{margin-top:10px;font-size:14px;color:#333}
-#partBody .figure{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:4px}
-#partBody .figure svg{max-height:440px}
-#partBody .figure [data-zoom]{display:none}
-#partBody .hl{fill:#ffe27a!important}
-#partBody text.hl{fill:#111!important;font-weight:800}
-#partBody .specs.motor{margin-top:10px}
-#partBody>.figure:first-child{margin-top:16px}
-#partBody .specs .wide{grid-column:1/-1}
-#partBody .specs .half{grid-column:span 2}
-#partBody .specs .wide b{display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:500}
-#partBody .specs .wide a{color:var(--text)}
+dialog.part{width:min(1000px,94vw);padding:0;overflow:auto}
+.part .line{position:sticky;top:0;z-index:1;background:#fff;padding:16px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.part .line h3{margin:0;font-size:20px}
+.part .line button{border:1px solid #bbb;border-radius:4px;padding:5px 12px;font-size:14px}
+.part-body{padding:6px 22px 24px}
+.part-body h4{margin:26px 0 10px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.part-body .specs+.specs{margin-top:10px}
+.part-body .specs b{white-space:normal;font-size:14px}
+.part-body p{margin-top:10px;font-size:14px;color:#333}
+.part-body .figure{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:4px}
+.part-body .figure svg{max-height:440px}
+.part-body .figure [data-zoom]{display:none}
+.part-body .hl{fill:#ffe27a!important}
+.part-body text.hl{fill:#111!important;font-weight:800}
+.part-body .specs.motor{margin-top:10px}
+.part-body>.figure:first-child{margin-top:16px}
+.part-body .specs .wide{grid-column:1/-1}
+.part-body .specs .half{grid-column:span 2}
+.part-body .specs .wide b{display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:500}
+.part-body .specs .wide a{color:var(--text)}
+.part-body text[data-joint]{cursor:pointer;text-decoration:underline;text-underline-offset:3px;pointer-events:all}
+.part-body text[data-joint]:hover{fill:#2457d6}
 #drawing .figure{min-width:740px}
 #drawing .cap{display:none}
 #drawing .figure svg{max-height:none}
@@ -1468,9 +1470,13 @@ https://github.com/TheRobotStudio/SO-ARM100/tree/141aea7bcac2744d92998e30268c413
 <div id="drawing"></div>
 </dialog>
 
-<dialog id="part" aria-labelledby="partName">
-<div class="line"><h3 id="partName"></h3><button data-close>Fermer</button></div>
-<div id="partBody"></div>
+<dialog id="part" class="part" aria-labelledby="partName">
+<div class="line"><h3 id="partName" class="part-name"></h3><button data-close>Fermer</button></div>
+<div class="part-body"></div>
+</dialog>
+<dialog id="part2" class="part" aria-labelledby="part2Name">
+<div class="line"><h3 id="part2Name" class="part-name"></h3><button data-close>Fermer</button></div>
+<div class="part-body"></div>
 </dialog>
 
 <dialog id="edit"><form id="quoteForm"><h3 id="partTitle"></h3><p id="quoteHint"></p>
@@ -1672,11 +1678,12 @@ function partFacts(r){
   const joint=r[0][0]==='J';
   return '<div class="specs">'+tile('Dimensions',esc(r[4]))+tile('Masse',r[5]?fmt(+r[5])+' g':'')+tile(joint?'Moteur':'Matière',esc(r[7]))+tile('Statut',esc(r[6]))+'</div>'+(r[8]?'<p>'+esc(r[8])+'</p>':'');
 }
-function openPart(id){
+function openPart(id,dlg=$('#part')){
+  const body=dlg.querySelector('.part-body');
   const ids=id==='J06'?['J06','J07']:[id];
   const parts=ids.map(i=>rows.find(r=>r[0]===i)).filter(Boolean);
   if(!parts.length)return;
-  $('#partName').textContent=parts.map(r=>r[1]).join(' / ');
+  dlg.querySelector('.part-name').textContent=parts.map(r=>r[1]).join(' / ');
   // A joint's sheet is its motor alone; a section keeps its facts and drawing.
   const joint=id[0]==='J';
   let html=joint?'':parts.map(partFacts).join('')+'<h4>Schéma technique</h4><div data-slot="drawing"></div>';
@@ -1692,32 +1699,39 @@ function openPart(id){
       +'<div class="wide"><span>Fichiers source</span><b><a href="feetech/fiches/'+model+'.pdf" target="_blank">Fiche technique '+model+' · PDF</a>'
       +(ref?'<a href="'+ref[1]+'" target="_blank" rel="noopener">'+esc(ref[0])+' ↗</a>':'')+'</b></div></div>';
   }
-  $('#partBody').innerHTML=html;
-  if(fig)$('#partBody [data-slot="drawing"]').replaceWith(cloneFigure(fig,id==='J06'?ids.concat('A06'):ids));
+  body.innerHTML=html;
+  if(fig)body.querySelector('[data-slot="drawing"]').replaceWith(cloneFigure(fig,id==='J06'?ids.concat('A06'):ids));
   const motorFig=motorRow&&figureByLabel('Feetech · '+motorRow[7].replace('Feetech ',''));
-  if(motorFig){const c=cloneFigure(motorFig,[]);c.querySelector('figcaption')?.remove();$('#partBody [data-slot="motor"]').replaceWith(c)}
-  $('#part').showModal();$('#part').scrollTo(0,0);
+  if(motorFig){const c=cloneFigure(motorFig,[]);c.querySelector('figcaption')?.remove();body.querySelector('[data-slot="motor"]').replaceWith(c)}
+  dlg.showModal();dlg.scrollTo(0,0);
 }
 // The arm's sheet, like a joint's: its drawing over one table.
 function openArm(){
   const [up,fore,hand]=['A01','A02','A06'].map(i=>rows.find(r=>r[0]===i)),ref=refs.so;
-  $('#partName').textContent='Bras · SO-101 adapté';
-  $('#partBody').innerHTML='<div data-slot="drawing"></div><div class="specs motor">'
+  const dlg=$('#part'),body=dlg.querySelector('.part-body');
+  dlg.querySelector('.part-name').textContent='Bras · SO-101 adapté';
+  body.innerHTML='<div data-slot="drawing"></div><div class="specs motor">'
     +'<div class="wide"><span>Modèle</span><b>TheRobotStudio SO-101, adapté au ST-3200 en J3 et J4</b></div>'
     +tile('Entraxe bras','380 mm')+tile('Entraxe avant-bras','340 mm')+tile('Coquille bras','314 × 66 mm')+tile('Coquille avant-bras','241 × 58 mm')
     +tile('Masse bras',up[5]+' g')+tile('Masse avant-bras',fore[5]+' g')+tile('Poignet et pince',hand[5]+' g')+tile('Charge','500 g à 145 mm')
     +'<div class="wide"><span>Moteurs</span><b>J3 et J4 · Feetech ST-3200-C001 — J5, J6 et J7 · Feetech ST-3215-C018</b></div>'
     +'<div class="wide"><span>Fichiers source</span><b><a href="'+ref[1]+'" target="_blank" rel="noopener">'+esc(ref[0])+' ↗</a></b></div></div>';
   const c=cloneFigure(figureByLabel('Bras déployé, axes J3 à J7'),[]);c.querySelector('figcaption')?.remove();
-  $('#partBody [data-slot="drawing"]').replaceWith(c);
-  $('#part').showModal();$('#part').scrollTo(0,0);
+  // Its joint marks open the joint's own sheet over this one.
+  c.querySelectorAll('text').forEach(t=>{if(/^J[3-7]$/.test(t.textContent))t.dataset.joint='J0'+t.textContent[1]});
+  body.querySelector('[data-slot="drawing"]').replaceWith(c);
+  dlg.showModal();dlg.scrollTo(0,0);
 }
 document.addEventListener('click',e=>{
   const mark=e.target.closest('#ensemble .art text[data-id]');
   if(mark&&mark.dataset.id==='ARM')openArm();
   else if(mark&&/^[JS]/.test(mark.dataset.id))openPart(mark.dataset.id);
 });
-$('#part').addEventListener('click',e=>{if(e.target===$('#part'))$('#part').close()});
+for(const d of all('dialog.part'))d.addEventListener('click',e=>{
+  if(e.target===d){d.close();return}
+  const j=e.target.closest('text[data-joint]');
+  if(j)openPart(j.dataset.joint==='J07'?'J06':j.dataset.joint,$('#part2'));
+});
 
 function applyView(){
   const bom=location.hash==='#bom'||location.hash.startsWith('#p-');
