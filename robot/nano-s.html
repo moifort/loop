@@ -1789,6 +1789,25 @@ function setupCycle(){
  uniform vec4 itemShade[2];
  uniform vec3 destinationShade;
  uniform bool cutFloor;
+ uniform vec4 eye;
+ uniform sampler2D rooftops;
+ uniform vec2 windowOrigin;
+ // Chevron parquet in room coordinates. The shadow of the robot follows its
+ // wheels while the light through the two casements stays fixed on the floor.
+ vec3 oak(vec2 p,float ao){
+   float row=floor(p.y/330.);
+   float across=abs(mod(p.y,660.)-330.);
+   float plank=(p.x+across)/124.;
+   float seed=fract(sin(dot(vec2(row,floor(plank)),vec2(12.37,78.91)))*321.53);
+   float grain=sin(plank*55.+sin(across*.036)+seed*13.);
+   vec3 wood=mix(vec3(.64,.45,.30),vec3(.86,.694,.49),seed)+.015*grain;
+   float gap=min(min(across,330.-across),abs(fract(plank+.5)-.5)*87.);
+   wood*=.8+.2*smoothstep(0.,max(fwidth(p.x),2.),gap);
+   float y=abs(p.y-p.x*.28);
+   float light=smoothstep(25.,80.,y)*(1.-smoothstep(650.,740.,y));
+   light*=smoothstep(120.,196.,p.x)*(1.-smoothstep(580.,620.,p.x)+smoothstep(666.,720.,p.x));
+   return wood*(.84+.27*light)*(1.-.4*exp(-p.x/115.))*(1.-ao);
+ }
  out vec4 pixel;
  float shadow(vec2 p,vec2 size){vec2 q=p/size;return exp(-dot(q,q));}
  void main(){
@@ -1796,6 +1815,20 @@ function setupCycle(){
      float r=length(gl_PointCoord-.5);
      if(r>.5)discard;
      pixel=vec4(base,(1.-smoothstep(.24,.5,r))*cloudAlpha);
+     return;
+   }
+   // Negative blue tags the panorama and the glass, which use local
+   // coordinates so the view remains anchored as Nano moves.
+   if(base.b<0.){
+     if(base.b< -1.5){
+       if(eye.y>0.)discard;
+       vec2 uv=base.rg+vec2(.18*(eye.x-.63),.18*(eye.w-.21)-.069);
+       pixel=texture(rooftops,uv);
+     }else{
+       float stripe=local.y-.37*local.z+260.*eye.x;
+       float gleam=1.-smoothstep(15.,128.,abs(stripe+920.));
+       pixel=vec4(.8,.92,1.,eye.y>0. ? .72 : .12+.14*gleam+.14*abs(eye.x));
+     }
      return;
    }
    if(base.r<0.){
@@ -1810,6 +1843,12 @@ function setupCycle(){
          vec4 item=itemShade[i];
          ao+=.34*exp(-item.z/155.)*shadow(relative-item.xy,vec2(item.w,113.));
        }
+     }
+     if(windowOrigin.x<0.){
+       vec2 p=tile-windowOrigin;
+       if(p.x<0.||p.x>1360.||abs(p.y)>1212.)discard;
+       pixel=vec4(oak(p,ao),1.);
+       return;
      }
      // Preserve contact shadows on a transparent ground plane.
      float opacity=clamp(ao*.88-.003,0.,.86);
@@ -2070,10 +2109,10 @@ function setupCycle(){
    return best;
  }
  const lowTool=-204,glassTip=fingerTip(0,-180,0,true);
- // Floor-to-ceiling glass 38 cm in front of the arm axis, 5.5 cm from the chassis.
+ // The left casement is 38 cm in front of the arm axis, 5.5 cm from the chassis.
  // Above tiltFrom the wrist raises the gripper so the fingertip gains height.
  // top is the highest finger contact that keeps J3, J4 and J5 inside their courses.
- const pane={x:380,glass:2300,bottom:1000,tiltFrom:1300,tilt:55,top:2030,back:300,elbowOut:false};
+ const pane={x:380,center:-365,height:2710,glass:2300,bottom:1000,tiltFrom:1300,tilt:55,top:2030,back:300,elbowOut:false};
  const paneTips=[];
  function paneTip(tool){
    const k=Math.floor(tool),f=tool-k,tipAt=i=>paneTips[-i]??=fingerTip(0,i,0,true);
@@ -2243,9 +2282,9 @@ function setupCycle(){
    {name:'Table vers comptoir',metric:'Table à 75 cm · comptoir à 90 cm · 1 m',view:[-35,22,450,760,2300,1900],
     offset:[0,0],...placeSteps(counterJob),
     detail:'Nano saisit un verre au bord de la table, le lève à 1 m du sol puis roule de 1 m vers le comptoir. Il le pose sur le plan de travail à 90 cm, ouvre la pince et se relève. Le S reste vertical.'},
-   {name:'Vitre',get metric(){return 'Baie de 2,30 m · doigt de 100 à '+fmt(pane.top/10)+' cm'},view:[-38,13,240,1260,1900,2850],
+   {name:'Vitre',get metric(){return 'Fenêtre de '+number(pane.height/1000)+' m · doigt de 100 à '+fmt(pane.top/10)+' cm'},view:[-51,12,-135,1460,3100,3800],
     offset:[0,0],get from(){return pane.bottom},get to(){return pane.top},duration:20000,
-    get detail(){return 'Une baie vitrée de 2,30 m de haut, à 38 cm de l’axe du bras. Le socle touche presque la vitre. L’épaule et le coude montent le doigt le long du verre jusqu’au bout de la course de J3. Au-dessus de 1,30 m, le poignet relève la pince de '+pane.tilt+'° pour gagner de la hauteur. Le haut de la baie reste à '+fmt((pane.glass-pane.top)/10)+' cm hors de portée.'},
+    get detail(){return 'Fenêtre haussmannienne à deux battants avec une imposte vitrée. Nano se place devant le battant gauche. Le socle recule de 30 cm puis revient à 5,5 cm du verre. L’épaule et le coude montent le doigt le long du verre jusqu’au bout de la course de J3. Au-dessus de 1,30 m, le poignet relève la pince de '+pane.tilt+'° pour gagner de la hauteur. Les '+fmt((pane.glass-pane.top)/10)+' derniers centimètres du vitrage et l’imposte restent hors de portée.'},
     steps:['Approche','Montée 1','Descente','Montée 2','Retrait'],times:[.13,.37,.61,.87],stops:[0,.25,.5,.75,1]},
    {name:'Lave-vaisselle',title:'Remplir le lave-vaisselle',metric:'Évier à 75 cm · panier bas à 24 cm',view:[-70,43,415,545,2260,2110],offset:[0,0],
     ...placeSteps(rackJob),steps:['Prise','Levée','Rotation','Dépose','Retrait'],
@@ -2509,6 +2548,71 @@ function setupCycle(){
    block(0,0,118,16.3,36,5,cream,2);
  }
  // Furniture and tools use a separate buffer. Build only the selected scene.
+ // A small offline panorama behind the railing. Separate roof lines give the
+ // view depth without putting distant buildings in the robot's collision mesh.
+ let skyline;
+ function parisRoofs(){
+   if(skyline)return;
+   const sheet=document.createElement('canvas');
+   sheet.width=1536;sheet.height=1536;
+   const ctx=sheet.getContext('2d');
+   const rect=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
+   function polygon(color,...pts){
+     ctx.fillStyle=color;ctx.beginPath();
+     for(const [x,y] of pts)ctx.lineTo(x,y);
+     ctx.closePath();ctx.fill();
+   }
+   const sky=ctx.createLinearGradient(0,0,0,835);
+   sky.addColorStop(0,'#83b5d5');sky.addColorStop(.7,'#c7dfeb');sky.addColorStop(1,'#fff5dc');
+   rect(0,0,1536,1536,sky);
+   for(const [x,y,w] of [[420,305,330],[230,374,130],[1140,518,385],[995,454,119],[690,646,250]]){
+     ctx.save();ctx.translate(x,y);ctx.scale(w,w*.17);
+     const mist=ctx.createRadialGradient(0,0,0,0,0,1);
+     mist.addColorStop(0,'rgba(255,255,255,.62)');mist.addColorStop(1,'rgba(255,255,255,0)');
+     rect(-1,-1,2,2,mist);ctx.restore();
+   }
+   function house(x,y,w,h,wall,roof){
+     const n=Math.round(w/108),spacing=w/n;
+     rect(x,y,w,900,wall);
+     rect(x,y-5,w,21,'#b1aca1');
+     rect(x-3,y-6,w+6,10,'#eee4ce');
+     polygon(roof,[x-4,y-6],[x+24,y-h],[x+w-34,y-h],[x+w+4,y-6]);
+     polygon('#8796a2',[x+24,y-h],[x+70,y-h-25],[x+w-68,y-h-25],[x+w-34,y-h]);
+     rect(x+23,y-h,w-54,5,'#c4cbd0');
+     for(let i=0;i<2;i++){
+       const u=x+w*(i ? .76 : .17),v=y-h-48-i*19;
+       rect(u,v,38,64+i*16,'#cdb9a0');rect(u+28,v,10,64+i*16,'#978f87');
+       rect(u-3,v-4,44,7,'#f1e0c3');
+       for(let j=0;j<3;j++)rect(u+j*13,v-18-(j%2)*7,8,15+(j%2)*7,'#a4674e');
+     }
+     for(let i=0;i<n;i++){
+       const u=x+(i+.5)*spacing;
+       rect(u,y-h+5,2,h-12,'#9babb5');
+       polygon('#485c6b',[u-24,y-23],[u-24,y-94],[u+18,y-86],[u+60,y-23]);
+       rect(u-21,y-89,42,66,'#d7d1c5');
+       polygon('#f6f0dc',[u-28,y-89],[u,y-107],[u+28,y-89]);
+       rect(u-15,y-82,30,53,'#536879');rect(u-10,y-80,8,43,'#92a7b3');
+       rect(u-1,y-84,3,56,'#eadfca');rect(u-24,y-26,48,5,'#ede7d8');
+       for(let v=y+45;v<1550;v+=154){
+         rect(u-28,v-6,56,107,'#eee4d0');rect(u-22,v,44,94,'#576a73');
+         rect(u-18,v+9,14,76,'#8e9da1');rect(u-2,v,4,94,wall);rect(u-22,v+26,44,4,wall);
+         rect(u-35,v+96,70,10,'#aaa799');rect(u-35,v+93,70,7,'#f7edd6');
+         rect(u-32,v+61,64,5,'#485963');
+         for(let j=-30;j<=30;j+=6)rect(u+j,v+64,2,29,'#53616a');
+       }
+     }
+   }
+   ctx.globalAlpha=.5;
+   for(let i=0;i<6;i++)house(i*270,875+40*sin(97*i),270,94,'#ece0ce','#a3acb2');
+   ctx.globalAlpha=1;
+   house(-60,1010,530,155,'#e1d6c3','#738592');
+   house(465,954,444,144,'#ecdfc9','#667a8b');
+   house(902,1070,590,183,'#d9c8b3','#576d7e');
+   skyline=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,skyline);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sheet);
+   for(const wrap of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,wrap,gl.CLAMP_TO_EDGE);
+   gl.generateMipmap(gl.TEXTURE_2D);
+ }
  function makeProps(id,marker=null){
    const fabric=[.38,.54,.52],wood=[.66,.405,.23],ash=[.88,.69,.49],metal=[.49,.56,.58];
    const blue=[.49,.76,.84];
@@ -2520,6 +2624,104 @@ function setupCycle(){
    const rod=(a,b,r,col)=>cylinder(a,b,r,.5,col,12);
    function batch(build){
      const start=vertices.length/9;build();return [start,vertices.length/9-start];
+   }
+   // The cleaning line is centred on the left leaf. All depths below are
+   // offsets from the inside surface of the glass, positive into the room.
+   const windowPlane=w=>[[-w,0],[w,0],[w,pane.height],[w,pane.height],[-w,pane.height],[-w,0]];
+   let glazing;
+   function frenchWindow(){
+     const g=pane.x,y=pane.center;
+     const plaster=[.83,.8,.733],paint=[.937,.912,.85],edge=[.71,.68,.61];
+     const relief=[.998,.978,.926],shade=[.46,.45,.405],iron=[.12,.155,.18];
+     const gold=[.72,.47,.19],patina=[.37,.236,.097];
+     const trim=(x,u,z,w,h,d,c,r=2)=>box(g-x+d/2,y+u,z,d,w,h,c,r);
+     const pin=(x,u,z,a,b,h,r,c)=>cylinder([x-g,y+u,z],[a-g,y+b,h],r,Math.min(r*.3,1.5),c,16);
+     // A shallow section of plaster wall, raised panels and stepped cornice.
+     for(const sign of [-1,1]){
+       trim(88,sign*1010,0,404,3020,260,plaster);
+       trim(104,sign*1010,0,404,158,24,paint);
+       trim(114,sign*1010,138,404,22,32,relief,5);
+       trim(109,sign*1010,855,404,58,24,paint);
+       trim(121,sign*1010,900,404,20,36,relief,5);
+       for(const [z,h] of [[222,572],[992,1820]]){
+         for(const u of [980,1154])trim(101,sign*u,z,17,h,16,paint,4);
+         for(const v of [z,z+h-17])trim(101,sign*1067,v,174,17,16,paint,4);
+       }
+       trim(106,sign*848,0,128,2800,56,paint);
+       trim(122,sign*903,0,26,2800,22,relief,5);
+       trim(118,sign*806,0,20,2800,18,edge,4);
+       trim(127,sign*849,0,150,197,35,paint,4);
+     }
+     trim(88,0,2710,1616,310,260,plaster);
+     for(const [x,z,w,h,c] of [[106,2710,1824,96,paint],[123,2710,1824,18,relief],
+       [131,2784,1860,20,edge],[160,2804,1910,37,relief],[109,2900,2424,20,paint],
+       [132,2920,2424,54,paint],[163,2974,2424,46,relief]])trim(x,0,z,w,h,x-78,c,5);
+     // Rebated sash profiles, a solid lower panel and a glazed transom.
+     for(const s of [-1,1]){
+       const u=s*365;
+       trim(48,s*772,0,76,2710,160,paint);
+       trim(39,s*721,0,60,2710,86,paint);
+       // Recess the kick panel so its molding clears the chassis at full reach.
+       trim(16,u,0,670,222,66,paint);
+       trim(22,u,35,568,157,12,edge,4);
+       trim(27,u,45,546,136,18,paint,5);
+       for(const [lo,hi] of [[222,792],[865,pane.glass],[2380,2656]]){
+         for(const side of [-1,1]){
+           trim(15,u+side*318,lo,18,hi-lo,44,edge,3);
+           trim(32,u+side*327,lo,22,hi-lo,48,paint,5);
+           trim(48,u+side*343,lo,17,hi-lo,58,relief,4);
+         }
+         trim(25,u,lo,638,14,42,edge,3);
+         if(hi!==pane.glass)trim(25,u,hi-14,638,14,42,edge,3);
+       }
+       for(const z of [325,1280,2224]){
+         pin(55,s*745,z,55,s*745,z+97,10,patina);
+         for(const v of [z,z+90])pin(55,s*745,v,55,s*745,v+10,12,gold);
+       }
+     }
+     for(const [z,h] of [[792,73],[pane.glass,80],[2656,54]]){
+       trim(42,0,z,1450,h,104,paint);
+       trim(54,0,z+4,1450,12,24,edge,3);
+       trim(58,0,z+h-15,1450,15,28,relief,4);
+     }
+     trim(60,0,0,97,2710,104,paint);
+     for(const u of [-48,48])trim(70,u,0,15,2300,22,relief,4);
+     // Surface-mounted brass espagnolette with keepers and an olive handle.
+     pin(76,0,36,76,0,2288,7,gold);
+     for(const z of [41,525,1060,1470,1860,2210]){
+       trim(76,0,z,52,54,16,patina,4);trim(89,0,z+9,30,36,24,gold,5);
+     }
+     trim(84,0,1150,60,204,26,patina,7);trim(94,0,1164,48,176,24,gold,7);
+     pin(92,0,1255,144,0,1255,15,patina);
+     pin(144,-55,1255,144,55,1255,20,gold);
+     // Wrought iron outside the glazing. Connect successive sections of
+     // each scroll directly instead of generating hundreds of capped rods.
+     const railX=-g-105;
+     for(const z of [230,278,869,925])trim(-88,0,z,1616,z===925?32:17,38,iron);
+     for(let i=-5;i<=5;i++)trim(-92,i*150,234,15,689,26,iron);
+     for(let i=-4.5;i<5;i++){
+       const centre=y+i*150;
+       for(const s of [-1,1]){
+         let prev;
+         for(let j=0;j<=32;j++){
+           const a=j*14,r=1-.7*j/32;
+           const pos=[railX,centre+64*r*sin(a),581+s*(139-139*r*cos(a))];
+           const ring=Array.from({length:6},(_,k)=>{
+             const n=[cos(60*k),sin(60*k)*sin(a),-s*sin(60*k)*cos(a)];
+             return [shift(pos,n,7),n];
+           });
+           if(prev)strip(prev,ring,iron);
+           prev=ring;
+         }
+       }
+     }
+     // Keep the glass last in the room mesh so the clearance audit includes
+     // the exact contact plane and rendering can blend it after the ironwork.
+     obstacles.push([-g-6,y-744,0,-g,y+744,pane.height]);
+     glazing=batch(()=>{
+       for(const [u,z] of windowPlane(744))
+         vertex([-g,y+u,z],[1,0,0],[0,0,-1]);
+     });
    }
    function washer(side){
      const x=laundry.front,z=435;
@@ -2629,16 +2831,7 @@ function setupCycle(){
        cylinder([-1040,268,750],[-1040,268,791],59,13,teal);
        cylinder([-1040,268,790],[-1040,268,792],46,.8,dark);
      }else if(id===2){
-       // A bay window: glass from the floor rail to 2.30 m, frame outside the room.
-       const g=pane.x;
-       box(g+13,0,20,26,1300,pane.glass-20,[.65,.83,.88],3);
-       for(const y of [-680,680])box(g+40,y,0,80,60,pane.glass+60,ivory,6);
-       box(g+40,0,pane.glass,80,1420,60,ivory,5);
-       box(g+40,0,0,80,1420,20,ivory,3);
-       box(g+300,0,pane.glass+60,600,1420,140,[.93,.92,.89],4);
-       for(const y of [-560,560])box(g+33,y,40,2,8,pane.glass-60,[.77,.89,.92],.6);
-       // The highest reachable contact, drawn on the glass.
-       cylinder([-g+1,-640,pane.top],[-g+1,640,pane.top],3,.4,[.87,.15,.11],10);
+       frenchWindow();
      }else if(id===4){
        const target=laundryTarget(pickup);
        laundryBasket(target.x,target.y);
@@ -2747,6 +2940,14 @@ function setupCycle(){
      box(1210,-487,427,600,115,130,fabric,30);
      box(1470,-215,428,98,330,260,[.55,.70,.65],38);
    });
+   // The outside view and the cut edge of the floor are scenery only.
+   const decor=batch(()=>{
+     if(id!==2)return;
+     parisRoofs();
+     for(const [u,z] of windowPlane(808))
+       vertex([-pane.x-164,pane.center+u,z],[1,0,0],[.5-u/2800,1-z/pane.height,-2]);
+     block(224,pane.center,-51,1512,2424,50,[.49,.33,.2],3);
+   });
    const item=batch(()=>{
      if(id===4)foldedLaundry();
      if(id===5)sneaker();
@@ -2796,7 +2997,7 @@ function setupCycle(){
      obstacles.push([x-158,y-170,0,x+158,y+170,12]);
    }
    if(id===5)obstacles.push([810,222,0,1210,578,5]);
-   return {room,nearHalf,item,spots,marks,buffer,obstacles};
+   return {room,nearHalf,glazing,decor,item,spots,marks,buffer,obstacles};
  }
  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
  vertices.length=0;
@@ -2807,6 +3008,7 @@ function setupCycle(){
  useMesh(buffer);
  let yaw=32,pitch=13,focus=false;
  let baseYaw=24,basePitch=38;
+ const windowOrigin=uniform('windowOrigin');
  const floorPose=uniform('floorPose'),cutFloor=uniform('cutFloor'),heading=uniform('heading');
  const itemShade=[uniform('itemShade[0]'),uniform('itemShade[1]')],destinationShade=uniform('destinationShade');
  const plan=$('#planOverlay');
@@ -2841,6 +3043,7 @@ function setupCycle(){
    }
    const demo=task>=0,base=!demo&&baseView!=='whole';
    const a=demo?taskYaw:base?baseYaw:yaw,b=demo?taskPitch:base?basePitch:pitch;
+   gl.uniform2f(windowOrigin,task===2?-pane.x:0,pane.center);
    gl.uniform4f(eye,cos(a),sin(a),cos(b),sin(b));
    gl.uniform3f(swivel,1,0,0);
    const dx=manual||demo||state.tracking?-state.depth:motion==='forward'?travel:0,dy=manual||demo||state.tracking?state.y:motion==='side'?travel:0;
@@ -2882,7 +3085,7 @@ function setupCycle(){
    }else if(demo){
      // The robot is the moving origin. Compensate in the camera and room transforms.
      let [,,d,h0,sw,sh]=tasks[task].view;
-     let roomY=0;
+     let roomY=task===2&&!closeUp?pane.center:0;
      if(task===0){
        const lift=Math.max(0,cos(angle));
        h0+=200*lift;sh+=350*lift;
@@ -3009,7 +3212,14 @@ function setupCycle(){
      gl.uniform2f(roll,1,0);gl.uniform2f(jaw,1,0);gl.uniform2f(turn,1,0);gl.uniform2f(tilt,1,0);
      const [mx,my]=tasks[task].offset;
      gl.uniform3f(start,mx+state.depth,my-state.y,0);
-     if(replay?.id===0&&taskPitch===90){
+     if(task===2){
+       gl.drawArrays(gl.TRIANGLES,...props.decor);
+       gl.drawArrays(gl.TRIANGLES,props.room[0],props.glazing[0]-props.room[0]);
+       gl.enable(gl.BLEND);
+       gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+       gl.drawArrays(gl.TRIANGLES,...props.glazing);
+       gl.disable(gl.BLEND);
+     }else if(replay?.id===0&&taskPitch===90){
        // Reveal the arm through the seat. A depth prepass blends only the front surface.
        const [first,count]=props.room, total=count+props.nearHalf[1];
        gl.colorMask(false,false,false,false);
@@ -3619,8 +3829,8 @@ function setupCycle(){
      h/2-(z*cos(b)+(x*sin(a)+y*cos(a))*sin(b)-projection.v)*projection.k
    ];
    const [x,y]=project(p.tracking.goal),[u,v]=project(p.tracking.grip);
-   // Keep the tracking cross smaller than the mug in the room view.
-   const size=task===6&&!closeUp?' scale(.45)':'';
+   // Keep the tracking cross clear of the mug and the window profiles.
+   const size=task===6&&!closeUp?' scale(.45)':task===2?' scale(.72)':'';
    $('#targetDot').setAttribute('transform','translate('+x+' '+y+')'+size);
    $('#measuredDot').setAttribute('transform','translate('+u+' '+v+')'+size);
    $('#targetLine').setAttribute('d','M'+x+' '+y+'L'+u+' '+v);
@@ -3957,7 +4167,7 @@ function setupCycle(){
    $('#taskDetail').textContent=scene.detail;
    let limit='Socle fixe, pince SO-101 seule. Les points indiquent le passage du doigt, sans mesurer le nettoyage.';
    if(id===0)limit='La course de J1 en sens inverse reste à confirmer. '+limit;
-   if(id===2)limit='Socle fixe. Les points indiquent la trajectoire prévue du doigt. Le modèle ne calcule ni la pression sur le verre ni la surface nettoyée.';
+   if(id===2)limit='Les points indiquent la trajectoire prévue du doigt. Le modèle ne calcule ni la pression sur le verre ni la surface nettoyée.';
    if(scene.carry)limit=(scene.carry.gripOffset?'Le mug':'Le verre')+' suit la pince une fois fermée. Le serrage et le glissement ne sont pas simulés.';
    // Posture and framing controls stay in the page for the tests but are never shown.
    $('#floorModes').hidden=!scene.job;

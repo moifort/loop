@@ -17,6 +17,10 @@ function audit(){
       const [first,n]=props.item;
       if(n)items[id]=window.roomPts.slice(first*3,(first+n)*3);
       rooms[key]=window.roomPts.slice(start*3,(start+count+props.nearHalf[1])*3);
+      if(props.glazing){
+        const [glass,size]=props.glazing;
+        rooms.glass=rooms[key].splice((glass-start)*3,size*3);
+      }
     }
     return key;
   }
@@ -42,8 +46,8 @@ function audit(){
           const score=statics(p,id,t,grams/1000,model);
           row.margin=Math.min(row.margin,score.margin);
           if(Math.abs(score.payload-(timeline.frames.find(f=>f.ms===ms).held ? grams/1000:0))>1e-6)throw Error('Payload mismatch');
-          // Check every saved frame of the mug and laundry transfers.
-          if(auto&&grams===500&&(id===6||id===3||id===4||i%7===0)){
+          // Check every saved frame of the window stroke, mug and laundry transfers.
+          if(auto&&grams===500&&(id===2||id===6||id===3||id===4||i%7===0)){
             if(id>=3||tasks[id]?.carry&&!entry){
               time=ms;
               const actual=motorPose(ref);

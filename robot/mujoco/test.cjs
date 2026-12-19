@@ -211,6 +211,8 @@ const {pathToFileURL}=require('node:url');
     await page.goto(url+'#vitre');await page.reload();
     assert(await page.locator('#motorPanel').isVisible());
     assert.equal(await text('#motorPeak'),'Pic de 0,44 mm');
+    assert.match(await text('#taskMetric'),/Fenêtre de 2,71 m/);
+    assert.equal(await page.locator('#model').evaluate(canvas=>canvas.getContext('webgl2').getError()),0);
     assert.match(await text('#play'),/Simuler/);
     await click('#play');
     await page.waitForFunction(()=>+document.getElementById('seek').value<1800);
@@ -269,6 +271,9 @@ const {pathToFileURL}=require('node:url');
     assert.deepEqual(collision.map(c=>c.key),[]);
     // 750 g and 1 kg are simulated to show where Nano gives way: only loads up to 500 g must pass.
     const rated=c=>c.runs.filter(r=>r.grams<=500);
+    const windowRun=audit.cases.find(c=>c.id===2);
+    assert.equal(windowRun.minima.tool[0],0);
+    assert(windowRun.minima.frame[0]>=27.9 && windowRun.minima.room[0]>0);
     const kitchen=audit.cases.find(c=>c.key==='3/-30');
     assert.deepEqual(kitchen.ranges[0],[-90,-30]);
     assert(kitchen.minima.tool[0]>0 && kitchen.minima.transit[0]>0);

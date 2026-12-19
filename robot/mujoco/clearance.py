@@ -62,6 +62,7 @@ def setup(filename):
 def measure(index):
     case = data['cases'][index]
     room = rooms.get(case['room'])
+    glass = rooms.get('glass') if case['id'] == 2 else None
     minima = {}
     names = ['socle','S1','S2','S3','bras','avant-bras','poignet','doigt fixe','doigt mobile']
 
@@ -87,9 +88,17 @@ def measure(index):
             record('floor', z, names[i])
         if room:
             world = translate(-p['depth'],p['y'],0)@rot(p['azimuth'],[0,0,1])
-            place(room, np.linalg.inv(world)@translate(*case['offset'],0))
+            relative = np.linalg.inv(world)@translate(*case['offset'],0)
+            place(room, relative)
+            if glass:
+                place(glass, relative)
             for i, part in enumerate(robot):
-                record('tool' if i >= 7 else 'room', distance(part,room), names[i])
+                gap = distance(part, room)
+                if glass:
+                    # Only the glass is an intended contact surface.
+                    record('frame', gap, names[i])
+                    gap = min(gap, distance(part, glass))
+                record('tool' if i >= 7 else 'room', gap, names[i])
             for k, xyz in enumerate(p.get('items', [])):
                 item = items[case['id']]
                 place(item, np.linalg.inv(world)@translate(*xyz)@rot(p.get('itemYaw',0),[0,0,1]))
