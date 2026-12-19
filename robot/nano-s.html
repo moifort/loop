@@ -426,9 +426,10 @@ main{padding-top:18px;padding-bottom:48px}
 #readout,#joints{border-left:1px solid var(--line);padding-left:24px}
 #readout :is(.kicker,p),#joints #loadHint,#joints small{color:var(--soft)}
 #readout .track{background:#eee}
-#sim #readout{justify-content:flex-start}
+#sim #readout{justify-content:flex-start;padding-top:0}
+#readout #stabHead{display:none}
 #readout .phaseText{display:none}
-#readout .stabTable{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin-top:10px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#readout .stabTable{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin-top:0;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 #readout .stabTable>div{display:flex;flex-direction:column;gap:4px;padding:10px 12px;background:#fff;min-width:0}
 #readout .stabTable span{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #readout .stabTable b{font-size:14px;font-weight:600;white-space:nowrap}
