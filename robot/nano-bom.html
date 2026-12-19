@@ -1678,7 +1678,29 @@ function partFacts(r){
   const joint=r[0][0]==='J';
   return '<div class="specs">'+tile('Dimensions',esc(r[4]))+tile('Masse',r[5]?fmt(+r[5])+' g':'')+tile(joint?'Moteur':'Matière',esc(r[7]))+tile('Statut',esc(r[6]))+'</div>'+(r[8]?'<p>'+esc(r[8])+'</p>':'');
 }
+// A section's sheet: its drawing cropped on it, over one table.
+function openSection(id,dlg=$('#part')){
+  const r=rows.find(x=>x[0]===id),body=dlg.querySelector('.part-body'),joint=rows.find(x=>x[0]===DRIVEN_BY[id]);
+  dlg.querySelector('.part-name').textContent=r[1];
+  body.innerHTML='<div data-slot="drawing"></div><div class="specs motor">'
+    +'<div class="wide"><span>Pièce</span><b>'+esc(r[1])+'</b></div>'
+    +tile('Dimensions',esc(r[4]))+tile('Masse',fmt(+r[5])+' g')+tile('Matière',esc(r[7]))+tile('Statut',esc(r[6]))
+    +'<div class="wide"><span>Mouvement</span><b>'+(joint?'<a href="#" data-open="'+joint[0]+'">'+esc(joint[1])+' · Feetech ST-3200-C001</a>':'Fixe, vissée sur la selle du socle')+'</b></div>'
+    +'<div class="wide"><span>Fichiers source</span><b><a href="nano-essais-ossature.zip" download>Tronçons d’essai · STL et 3MF (ZIP)</a></b></div></div>';
+  const c=cloneFigure(figureByLabel('Sections du corps'),[id]);c.querySelector('figcaption')?.remove();
+  body.querySelector('[data-slot="drawing"]').replaceWith(c);
+  dlg.showModal();dlg.scrollTo(0,0);
+  // Crop the drawing on the section, with room for its dimensions.
+  const svg=c.querySelector('svg'),inv=svg.getScreenCTM().inverse(),hl=[...svg.querySelectorAll('.hl')].map(n=>{
+    const r=n.getBoundingClientRect(),p=new DOMPoint(r.left,r.top).matrixTransform(inv),q=new DOMPoint(r.right,r.bottom).matrixTransform(inv);
+    return {x:p.x,y:p.y,width:q.x-p.x,height:q.y-p.y};
+  });
+  const x0=Math.min(...hl.map(b=>b.x)),y0=Math.min(...hl.map(b=>b.y)),x1=Math.max(...hl.map(b=>b.x+b.width)),y1=Math.max(...hl.map(b=>b.y+b.height)),m=110;
+  svg.setAttribute('viewBox',[x0-m,y0-m,x1-x0+2*m,y1-y0+2*m].join(' '));
+  svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.style.height='420px';
+}
 function openPart(id,dlg=$('#part')){
+  if(id[0]==='S')return openSection(id,dlg);
   const body=dlg.querySelector('.part-body');
   const ids=id==='J06'?['J06','J07']:[id];
   const parts=ids.map(i=>rows.find(r=>r[0]===i)).filter(Boolean);
@@ -1728,6 +1750,8 @@ document.addEventListener('click',e=>{
 });
 for(const d of all('dialog.part'))d.addEventListener('click',e=>{
   if(e.target===d){d.close();return}
+  const o=e.target.closest('[data-open]');
+  if(o){e.preventDefault();openPart(o.dataset.open,$('#part2'));return}
   const j=e.target.closest('text[data-joint]');
   if(j)openPart(j.dataset.joint==='J07'?'J06':j.dataset.joint,$('#part2'));
 });
