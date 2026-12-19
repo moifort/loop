@@ -43,14 +43,14 @@ function audit(){
           row.margin=Math.min(row.margin,score.margin);
           if(Math.abs(score.payload-(timeline.frames.find(f=>f.ms===ms).held ? grams/1000:0))>1e-6)throw Error('Payload mismatch');
           // Check every saved frame near the tabletop, including the N2 approach.
-          if(auto&&grams===500&&(id===1||i%7===0)){
-            if(id>=3){
+          if(auto&&grams===500&&(id===1&&entry||i%7===0)){
+            if(id>=3||tasks[id]?.carry&&!entry){
               time=ms;
               const actual=motorPose(ref);
-              if(id===3){
-                const [x,y,z]=actual.cupShift;
-                p.items=[[-667.81+x,(t>=.55?-60:ref.y)+y,actual.cupZ+z]];
-                p.held=t<.55?0:-1;
+              if(tasks[id].carry){
+                const job=tasks[id].carry,[x,y,z]=actual.cupShift,phase=placeState(job,t);
+                p.items=[[cupX(job)+x,phase.y+y,actual.cupZ+z]];
+                p.held=phase.held?0:-1;
               }else{
                 p.items=actual.transfer.items;
                 p.held=actual.transfer.held?actual.transfer.index:-1;
@@ -70,8 +70,8 @@ function audit(){
   measure('Pliage et ouverture',-1);
   selectView('tasks');
   for(floor of sides)measure('Canapé · '+floor.tilt+'°',0);
-  for(desk of [deskSide,deskFront])measure(desk===deskSide?'Table · De côté':'Table · De face',1);
-  for(const id of [2,3])measure(tasks[id].name,id);
+  desk=deskFront;
+  for(const id of [1,2,3])measure(tasks[id].name,id);
   for(const id of [4,5])for(pickup of [compact,sidePick,extended]){
     measure(tasks[id].name+' · '+(pickup===sidePick?'De côté':pickup===compact?'S retourné':'S déployé'),id);
   }

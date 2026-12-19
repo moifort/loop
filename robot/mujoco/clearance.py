@@ -97,7 +97,7 @@ def measure(index):
                 if k == p['held']:
                     fingers = [distance(robot[j], item) for j in (7,8)]
                     held.append((ms, *fingers))
-                    if xyz[2] > {3:855,4:17,5:10}[case['id']]:
+                    if xyz[2] > {1:905,3:855,4:17,5:10}[case['id']]:
                         record('transit', distance(item,room), 'objet / meuble')
                 for i, part in enumerate(robot[:7]):
                     record('object', distance(part,item), names[i])

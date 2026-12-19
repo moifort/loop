@@ -1,4 +1,4 @@
-// Exercise all seventeen routes in the actual offline viewer, without a robot.
+// Exercise all sixteen routes in the actual offline viewer, without a robot.
 const {chromium}=require('playwright-core');
 const path=require('node:path');
 const assert=require('node:assert/strict');
@@ -84,8 +84,7 @@ const {pathToFileURL}=require('node:url');
       press('[data-base="tasks"]');test();press('#otherSide');test();
       for(let id=1;id<=5;id++){
         press('[data-task="'+id+'"]');
-        if(id===1){test();press('#deskFront');test()}
-        else if(id>=4){for(const mode of ['#tight','#sidePick','#long']){press(mode);test()}}
+        if(id>=4){for(const mode of ['#tight','#sidePick','#long']){press(mode);test()}}
         else test();
       }
       for(const key of ['n2-desk','n2-sofa','n2-back','n2-side']){
@@ -93,7 +92,7 @@ const {pathToFileURL}=require('node:url');
       }
       return routes;
     });
-    assert.equal(report.length,102);
+    assert.equal(report.length,96);
     console.log('Over threshold, original / adapted',...['1','auto'].map(pace=>report.filter(([p,s])=>pace===p && s.includes('dépassé')).length));
     assert(report.every(([,s])=>s.includes('Sous')));
     // The MuJoCo panel always shows in the folding and scenario views, never in the others.
@@ -108,7 +107,7 @@ const {pathToFileURL}=require('node:url');
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.reload();
     await page.evaluate(()=>document.querySelectorAll('#dynMore,#dynInfo').forEach(d=>{d.hidden=false;d.open=true}));
-    for(const [id,drops] of [[3,[7700]],[4,[11800]],[5,[9880,26880]]]){
+    for(const [id,drops] of [[1,[13500]],[3,[13500]],[4,[11800]],[5,[9880,26880]]]){
       await click('[data-task="'+id+'"]');
       for(const drop of drops){
         for(const [ms,held] of [[drop-1,500],[drop,0]]){
@@ -131,9 +130,8 @@ const {pathToFileURL}=require('node:url');
     await click('#motorPeak');
     assert.equal(await text('#motorError'),'Écart · 2,76 mm');
     await page.goto(url+'#table-face');await page.reload();
-    assert.equal(await page.getAttribute('#deskFront','aria-pressed'),'true');
     assert(await page.locator('#play').isEnabled());
-    assert.equal(await text('#motorPeak'),'Pic de 0,44 mm');
+    assert.equal(await text('#motorPeak'),'Pic de 0,52 mm');
     await page.goto(url+'#simulation');await page.reload();
     assert(await page.locator('#dynamics').isVisible());
     for(const [key,code] of [
@@ -178,13 +176,13 @@ const {pathToFileURL}=require('node:url');
     }
     await page.goto(url+'#vitre');await page.reload();
     assert(await page.locator('#motorPanel').isVisible());
-    assert.equal(await text('#motorPeak'),'Pic de 1,62 mm');
+    assert.equal(await text('#motorPeak'),'Pic de 0,44 mm');
     assert.equal(await text('#taskPhase'),'Montée 1');
     assert.match(await text('#play'),/Simuler/);
     await click('#play');
     await page.waitForFunction(()=>+document.getElementById('seek').value<1800);
     await click('#play');
-    for(const [ms,height] of [[1820,99],[5180,150],[8540,99],[12180,150],[14000,150]]){
+    for(const [ms,height] of [[2600,100],[7400,203],[12200,100],[17400,203],[20000,203]]){
       await page.locator('#seek').evaluate((input,value)=>{
         input.value=value;input.dispatchEvent(new Event('input'));
       },ms);
@@ -225,14 +223,12 @@ const {pathToFileURL}=require('node:url');
     await click('[data-base="tasks"]');
     await click('[data-task="1"]');
     assert(await page.locator('#play').isEnabled());
-    await click('#deskFront');
-    assert(await page.locator('#play').isEnabled());
     assert(await page.locator('#seek').isEnabled());
     await click('[data-task="2"]');
     assert(await page.locator('#play').isEnabled());
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.goto(new URL('mujoco/validation.html',url).href);
-    assert.equal(await page.locator('#cases tbody tr').count(),17);
+    assert.equal(await page.locator('#cases tbody tr').count(),16);
     assert.equal(await page.locator('#fixed tbody tr').count(),5);
     assert.equal(await page.locator('#angles .risk').count(),0);
     const audit=await page.evaluate(()=>JSON.parse(document.getElementById('data').textContent));
@@ -240,10 +236,11 @@ const {pathToFileURL}=require('node:url');
     assert.deepEqual(collision.map(c=>c.key),[]);
     // 750 g and 1 kg are simulated to show where Nano gives way: only loads up to 500 g must pass.
     const rated=c=>c.runs.filter(r=>r.grams<=500);
-    for(const key of ['1/90','1/0','1/n2-desk']){
+    for(const key of ['1/0','1/n2-desk']){
       const c=audit.cases.find(entry=>entry.key===key);
       assert(c.ranges[3][0]>=-95 && c.ranges[3][1]<=92);
-      assert(rated(c).every(r=>!r.stop && !r.limited && r.ratio<1 && r.peak<0.5));
+      // Only the N2 pose touches the tabletop: keep its tracking under 0.5 mm. The carry only needs to stay within the motors.
+      assert(rated(c).every(r=>!r.stop && !r.limited && r.ratio<1 && (key!=='1/n2-desk'||r.peak<0.5)));
       if(key==='1/n2-desk')assert(c.minima.tool[0]>0);
     }
     for(const key of ['0/n2-sofa','0/n2-back','N2/sofa/-180/-105/-28/36.4/-24.2/-180/0/29/685/-105','N2/sofa/-180/-105/-28/36.4/-24.2/-180/0/-6/685/-105']){
@@ -278,6 +275,6 @@ const {pathToFileURL}=require('node:url');
     assert.match(await fault.locator('#blockedReason').innerText(),/Position moteur.*J1/);
     await fault.close();
     assert.deepEqual(errors,[]);
-    console.log('17 trajectories, 3 payloads, 2 timings, transitions and release OK');
+    console.log('16 trajectories, 3 payloads, 2 timings, transitions and release OK');
   } finally {await browser.close()}
 })();

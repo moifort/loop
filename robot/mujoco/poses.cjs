@@ -14,18 +14,6 @@ function extract(){
     routes.push([entry.name,entry.id,poses,entry.route]);
   }
   const cases=routes.map(([label,id,poses,key])=>{
-    if(id===1&&!key){
-      // Check the world-space contact line independently of the IK offsets.
-      const tip=fingerTip(0,poses[0][1].tool,0);
-      for(const [ms,p] of poses){
-        const [x,y,z]=marker(p,{});
-        const surface=ms>=1820 && ms<=12180;
-        const reach=-x+loadReach*cos(p.tool)-tip[0];
-        const height=z-loadReach*sin(p.tool)+tip[2];
-        if(Math.abs(reach-(420+190*p.progress))>1e-6||Math.abs(y)>1e-6||
-           height<750-1e-6||(surface&&Math.abs(height-750)>1e-6))throw Error(label+' '+ms);
-      }
-    }
     const samples=poses.map(([ms,p])=>{
       const r=statics(p,id,ms/duration(id),.5,model);
       const az=p.azimuth||0, dx=-(p.depth||0),dy=p.y||0;
