@@ -151,7 +151,6 @@ a{color:inherit;text-underline-offset:2px}
 }
 #sim{--risk:light-dark(#a33a22,#ff9b80);--safe:light-dark(#12685e,#80d9c1)}
 #sim:not(.weigh) .balanceOnly,#sim.drive .balanceOnly{display:none}
-#balanceToggle[aria-pressed=true]{background:var(--active);border-color:var(--active)}
 #gravity{position:absolute;inset:0;height:100%;pointer-events:none}
 #liveMargin{position:absolute;bottom:9px;right:10px;font-size:12px;padding:5px 9px;border-radius:6px;color:white;background:#096957;pointer-events:none}
 #liveMargin.risk{background:#a93924}
@@ -697,7 +696,6 @@ body.lab-view{overflow:hidden;background:transparent}
 <button id="zoneToggle" aria-pressed="false">Portée 3D</button>
 </div>
 <div class="mode-overlays" role="group" aria-label="Panneaux d’analyse">
-<button id="balanceToggle" aria-pressed="false">Stabilité</button>
 <button id="dynToggle" aria-pressed="false">MuJoCo</button>
 </div>
 </nav>
@@ -2921,7 +2919,7 @@ function setupCycle(){
  const number=(v,n=2)=>v.toLocaleString('fr-FR',{maximumFractionDigits:n});
  const seconds=ms=>number(ms/1000,3)+' s';
  const gravityLayer=$('#gravity'),chart=$('#history');
- let weighing=location.hash==='#stabilite',analysis=null;
+ let weighing=true,analysis=null;
  const poseCache=new Map();
  function sampleTrajectory(id,setup=setupFor(id)){
    const key=setup.route|| (id===0?floor.tilt:(id===1||tasks[id]?.job)?id+'/'+setup.twist:id);
@@ -3150,21 +3148,11 @@ function setupCycle(){
      const x=180+(e.clientX-rect.left-rect.width/2)*360/width;
      seek(Math.round((x-40)/310*duration(task)));
    };
-   $('#balanceToggle').onclick=()=>{
-     if(dynamics)setDynamics(false);
-     if(zone){weighing=true;closeZone(true);return}
-     if(baseView!=='whole'&&baseView!=='tasks'){
-       weighing=true;selectView('tasks');seek(analysis.when);
-     }else{
-       weighing=!weighing;syncBalance();present(time);
-     }
-   };
    reset();
  }
  function syncBalance(){
    const visible=weighing&&(baseView==='whole'||baseView==='tasks');
    $('#sim').classList.toggle('weigh',visible);
-   $('#balanceToggle').setAttribute('aria-pressed',String(visible));
    if(!visible&&!manual)return;
    const active=manual?'load':task===3?'cup':tasks[task]?.job?'pickup':'load';
    for(const name of ['load','cup','pickup']){
@@ -3449,7 +3437,7 @@ function setupCycle(){
  $('#dynToggle').onclick=()=>{
    play(false);
    if(!dynamics){
-     leavePose();weighing=false;syncBalance();
+     leavePose();syncBalance();
      if(!sizing.hidden){sizing.hidden=true;$('#sim').hidden=false}
      $('#engineering').hidden=true;$('#sim').hidden=false;
      if(!['whole','tasks'].includes(baseView))selectView('tasks');
@@ -3644,7 +3632,7 @@ function setupCycle(){
  function openRecording(entry){
    leavePose();
    if(baseView!=='tasks')selectView('tasks');
-   if(!dynamics){weighing=false;syncBalance();setDynamics(true);chooseDrive(true)}
+   if(!dynamics){syncBalance();setDynamics(true);chooseDrive(true)}
    selectTask(entry.id,entry);
  }
  for(const button of document.querySelectorAll('[data-replay]')){
@@ -4514,7 +4502,6 @@ function setupCycle(){
    $('#sim').classList.add('mapping');
    $('#zoneToggle').setAttribute('aria-pressed','true');
    $('#manualToggle').setAttribute('aria-pressed','false');
-   $('#balanceToggle').setAttribute('aria-pressed','false');
    if(wasManual||weighing)rebuildZone();else useStandard();
  }
  function closeZone(apply){
@@ -4538,7 +4525,6 @@ function setupCycle(){
    choosePose(zoneRoom.value,manual.values.slice());
    zone=saved;
    $('#manualToggle').setAttribute('aria-pressed','false');
-   $('#balanceToggle').setAttribute('aria-pressed','false');
    zoneHeight.value=zoneDefaultHeight();
    rebuildZone();
  };
@@ -4637,7 +4623,7 @@ function setupCycle(){
      $('#timing [data-factor="1"]').click();seek(driveRun.source.at);
    }else seek(5600);
  }
- if(weighing)seek(analysis.when);
+ if(location.hash==='#stabilite')seek(analysis.when);
  if(task<0){
    if(baseView!=='whole')drive('stop');
    play(false);
