@@ -142,19 +142,16 @@ a{color:inherit;text-underline-offset:2px}
 #taskViews button[aria-pressed=true]{background:var(--active);border-color:var(--active)}
 #pickupMode{margin:8px 0 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #pickupMode[hidden],#pickupMode nav[hidden]{display:none}
-#pickupMode small{margin-left:auto}
 #pickupMode button{font-size:12px;padding:6px 9px}
 #taskHeader{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #taskNote{font-size:13px;border-top:1px solid var(--line);padding-top:10px}
 #taskNote p{color:var(--soft)}
 #sim.demo #stamp{background:#f6f4ede8;border-radius:4px;padding:3px 6px;left:10px;top:10px}
-#taskPhase{position:absolute;right:10px;top:9px;padding:3px 6px;border-radius:4px;background:#f6f4ede8;color:#0c6158;font-weight:650;font-size:13px;pointer-events:none}
 #taskMetric{font-weight:600;color:var(--active)}
 @media(max-width:570px){
  #sim #mode button{flex:1 1 28%}
  #taskViews{grid-template-columns:1fr 1fr}
  #sim.demo #stamp{letter-spacing:0;font-size:10px}
- #taskPhase{font-size:11px}
 }
 #sim{--risk:light-dark(#a33a22,#ff9b80);--safe:light-dark(#12685e,#80d9c1)}
 #sim:not(.weigh) .balanceOnly,#sim.drive .balanceOnly{display:none}
@@ -187,7 +184,7 @@ a{color:inherit;text-underline-offset:2px}
  #sim #balance label{font-size:11px}
  #sim #mode button{flex:1 1 28%}
 }
-#sim:not(.editing) .manualOnly,#sim.editing>:is(.driveOnly,.taskOnly,.armOnly),#sim.editing #readout,#sim.editing #taskPhase,#sim.editing #motionPlot{display:none}
+#sim:not(.editing) .manualOnly,#sim.editing>:is(.driveOnly,.taskOnly,.armOnly),#sim.editing #readout,#sim.editing #motionPlot{display:none}
 #sim.editing #balancePlots{grid-template-columns:1fr}
 #sim.editing #balancePlots>div:first-child{width:min(100%,390px);margin:auto}
 #sim.editing #stage{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(262px,1fr)}
@@ -395,7 +392,7 @@ main{padding-top:18px;padding-bottom:48px}
 #sim #mode .mode-primary button[aria-pressed=true]{color:var(--ink);border-color:#111;font-weight:600}
 #sim #mode .mode-primary button:hover{color:var(--ink)}
 .task-panel{margin:-4px 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
-.task-panel>:is(#scenarioTabs,#routeNote){flex-basis:100%}
+.task-panel>#scenarioTabs{flex-basis:100%}
 #sim .task-panel>#pickupMode{flex:1;margin:0}
 /* Scenarios and saved poses share one tab row, styled like the view tabs above. */
 #scenarioTabs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-bottom:2px}
@@ -410,8 +407,6 @@ main{padding-top:18px;padding-bottom:48px}
 #scenarioTools{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
 #scenarioTools{margin:0}
 #scenarioTools[hidden]{display:none}
-#routeNote{font-size:13px;margin:8px 0 0;color:var(--soft)}
-#routeNote.risk{color:#ac3220}
 #routeCode{overflow-wrap:anywhere;font-size:12px}
 #taskNote p{margin:6px 0 0}
 #taskNote summary{font-size:13px;color:var(--ink);cursor:pointer}
@@ -421,8 +416,7 @@ main{padding-top:18px;padding-bottom:48px}
 #sim.drive #scene{height:clamp(285px,42vw,520px)}
 #sim:not(.drive,.editing,.demo) #scene{min-height:clamp(370px,45vw,580px)}
 #sim #stamp,#stepName{display:none}
-#sim #taskPhase,#sim #zoneHint,#sim #orbitHint,#sim #driveStatus{background:transparent;color:var(--soft);font-size:12px;font-weight:400;padding:0}
-#sim #taskPhase{font-size:14px;font-weight:550;top:12px;right:4px;color:var(--ink)}
+#sim #zoneHint,#sim #orbitHint,#sim #driveStatus{background:transparent;color:var(--soft);font-size:12px;font-weight:400;padding:0}
 #sim #orbitHint{left:4px}
 #readout,#joints{padding-left:24px}
 #readout :is(.kicker,p),#joints #loadHint,#joints small{color:var(--soft)}
@@ -492,7 +486,6 @@ main{padding-top:18px;padding-bottom:48px}
  #sim #rewind{padding:3px 6px}
  #sim #speed button,#sim .toggle{padding:6px 6px;font-size:11px}
  #sim .playbar label,#simTime{font-size:11px}
- #sim #taskPhase{font-size:12px;top:5px}
  #sim #orbitHint{font-size:10px;bottom:5px}
  #readout,#joints{border:0;border-top:1px solid var(--line)}
  #taskHeader nav{gap:4px}
@@ -744,12 +737,9 @@ body.lab-view{overflow:hidden;background:transparent}
 </nav>
 </div>
 </div>
-<p id="routeNote" hidden></p>
 <div id="pickupMode" hidden>
 <nav id="deskModes" class="seg" aria-label="Position à la table" hidden><button id="deskSide">De côté</button><button id="deskFront">De face</button></nav>
 <nav id="floorModes" class="seg" aria-label="Posture de ramassage"><button id="sidePick">De côté</button><button id="tight">S retourné</button><button id="long">S déployé</button></nav>
-<button id="overhead" class="toggle" aria-pressed="false">Vue du dessus</button>
-<small id="laneNote"></small>
 </div>
 </div>
 <header class="driveOnly">
@@ -798,7 +788,7 @@ body.lab-view{overflow:hidden;background:transparent}
 <svg id="planOverlay" hidden aria-hidden="true"></svg>
 <svg id="gravity" class="balanceOnly" aria-hidden="true"></svg>
 <div id="stamp">BRAS CENTRÉ</div>
-<span class="taskOnly" id="taskPhase"></span>
+
 <div class="manualOnly" id="poseCamera"><button data-magnify=".8" aria-label="Dézoomer">−</button><button id="poseHome">Recentrer</button><button data-magnify="1.25" aria-label="Zoomer">+</button></div>
 <span id="zoneHint" class="zoneOnly">Glisser pour tourner · Cliquer pour tester</span>
 <div id="orbitHint">Glisser pour tourner la vue</div>
@@ -3863,17 +3853,6 @@ function setupCycle(){
      const p=dynamics&&powered?motorPose(ref):ref;
      render(p.tilt,p);
      const index=scene.times.filter(at=>t>at).length;
-     $('#taskPhase').textContent=scene.steps[index];
-     if(task===2){
-       const height=Math.round((scene.from+(scene.to-scene.from)*ref.progress)/10);
-       $('#routeNote').textContent='Doigt à '+height+' cm du sol · plafond de Nano à '+fmt(pane.top/10)+' cm · haut de la baie à '+fmt(pane.glass/10)+' cm.';
-     }
-     if(task===3){
-       const note=$('#routeNote'),miss=p.cupShift&&driveRun.source.limited.some(v=>v>0);
-       note.classList.toggle('risk',!!miss);
-       note.textContent=miss?'J1 sature. La pince manque le panier. Les collisions et la chute du mug ne sont pas simulées.':
-         'Socle fixe · Rotation du S de 60° vers la gauche · Panier du bas à 24 cm du sol';
-     }
      $('#taskStatus').textContent=taskStatus(p,t,scene);
      showReadout(statics(p,task,t),mass[handLoad()]);
      updateClock(index);
@@ -3952,7 +3931,6 @@ function setupCycle(){
  }
  function setZoom(on){
    closeUp=on;
-   $('#overhead').setAttribute('aria-pressed','false');
    $('#taskFull').setAttribute('aria-pressed',String(!on));
    $('#taskZoom').setAttribute('aria-pressed',String(on));
  }
@@ -3982,11 +3960,6 @@ function setupCycle(){
    for(const btn of document.querySelectorAll('[data-replay]')){
      btn.setAttribute('aria-pressed',String(btn.dataset.replay===entry?.route));
    }
-   const note=$('#routeNote');
-   note.hidden=!entry&&id!==2&&id!==3&&id!==4;
-   note.classList.toggle('risk',!!entry?.collision);
-   note.textContent=entry?'Cible · '+entry.note+' Contacts non simulés.':'';
-   if(id===4)note.textContent='Socle fixe · Prise dans le tambour · Rotation du S de 50° vers le bac';
    $('#routeCode').textContent=entry?.key||'';
    $('#otherSide').setAttribute('aria-pressed',String(floor.reverse));
    props=makeProps(id);
@@ -3999,31 +3972,25 @@ function setupCycle(){
    if(id===0)limit='La course de J1 en sens inverse reste à confirmer. '+limit;
    if(id===2)limit='Socle fixe. Les points indiquent la trajectoire prévue du doigt. Le modèle ne calcule ni la pression sur le verre ni la surface nettoyée.';
    if(scene.carry)limit=(scene.carry.gripOffset?'Le mug':'Le verre')+' suit la pince une fois fermée. Le serrage et le glissement ne sont pas simulés.';
-   $('#pickupMode').hidden=entry?id!==0:!scene.job&&id!==6;
+   $('#pickupMode').hidden=!!entry||!scene.job;
    $('#scenarioTools').hidden=id!==6;
-   if(id===6)$('#laneNote').textContent='Salle à manger → cuisine · 2,40 m';
-   if(entry&&id===0)$('#laneNote').textContent=entry.parallel?'Translation latérale de 60 cm':'Aller-retour sur 36 cm';
    $('#floorModes').hidden=!scene.job;
    $('#deskModes').hidden=true;
    if(false){
      const side=desk===deskSide;
      $('#deskSide').setAttribute('aria-pressed',String(side));
      $('#deskFront').setAttribute('aria-pressed',String(!side));
-     $('#laneNote').textContent=(side?'Socle parallèle · 44,5 cm du bord':'Socle de face · 7,5 cm du bord')+' · Pince inclinée de 14°';
      if(side)limit='Le socle reste à −90° et J2 à +90°. Le recul du socle permet de garder le coude bas. '+limit;
    }
    if(scene.job){
      $('#tight').setAttribute('aria-pressed',String(pickup===compact));
      $('#sidePick').setAttribute('aria-pressed',String(pickup===sidePick));
      $('#long').setAttribute('aria-pressed',String(pickup===extended));
-     $('#laneNote').textContent=pickup===sidePick?'Passage de 105 cm · 5 cm du meuble':
-       'Passage de 120 cm · '+(pickup===extended?'Socle en biais à 75°':'5 cm du bord');
      const context=pickup===sidePick?'Nano longe le meuble et travaille sur le côté. Le pointillé marque la limite opposée. ':
        'Sans meuble, les pointillés délimitent le passage. ';
      limit='Départ déjà abaissé, J1 à −180°, J2 à −'+fmt(-pickup.twist)+'° et socle à '+fmt(pickup.azimuth)+'°. '+context+'Prise supposée sur un pli ou une languette de 16 mm, sans glissement.';
    }
    if(scene.job===laundry){
-     $('#laneNote').textContent='Socle fixe · Rotation de 50° vers le bac';
      limit='S déjà abaissé, hublot ouvert. Le modèle suppose un pli accessible de 16 mm et une serviette solidaire de la pince. Il ne reproduit ni la déformation du tissu ni les accrochages.';
    }
    if(entry?.parallel)limit='La trajectoire part du bras déjà orienté et abaissé. Le passage depuis le S vertical reste à vérifier. Les distances concernent la pose cible.';
@@ -4053,25 +4020,14 @@ function setupCycle(){
    const ms=time,yaw=taskYaw,pitch=taskPitch,detail=closeUp;
    if(task===1)desk=setup;else pickup=setup;
    selectTask(task);
-   if(pitch===90)showOverhead();
-   else{setZoom(detail);taskYaw=yaw;taskPitch=pitch}
+   setZoom(detail);taskYaw=yaw;taskPitch=pitch;
    seek(ms);
- }
- function showOverhead(){
-   setZoom(false);taskYaw=task===6?-90:task===1?0:180;taskPitch=90;
-   $('#taskFull').setAttribute('aria-pressed','false');
-   $('#overhead').setAttribute('aria-pressed','true');
-   present(time);
  }
  $('#deskSide').onclick=()=>changeSetup(deskSide);
  $('#deskFront').onclick=()=>changeSetup(deskFront);
  $('#tight').onclick=()=>changeSetup(compact);
  $('#sidePick').onclick=()=>changeSetup(sidePick);
  $('#long').onclick=()=>changeSetup(extended);
- $('#overhead').onclick=()=>{
-   if(taskPitch===90){setZoom(false);taskView();present(time)}
-   else showOverhead();
- };
  $('#otherSide').onclick=()=>{
    floor=floor.reverse?sides[0]:sides[1];
    $('#otherSide').setAttribute('aria-pressed',String(floor.reverse));

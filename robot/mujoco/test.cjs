@@ -130,7 +130,6 @@ const {pathToFileURL}=require('node:url');
     assert.match(await text('#taskStatus'),/Mug en pince · 995 mm/);
     await click('#steps button:nth-child(4)');
     assert.equal(await text('#taskStatus'),'Mug dans l’évier');
-    await click('#overhead');
     await click('#steps button:last-child');
     assert.equal(await text('#taskStatus'),'Mug dans l’évier');
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -165,7 +164,6 @@ const {pathToFileURL}=require('node:url');
     assert.equal(await text('#taskStatus'),'Mug dans le panier du bas');
     await setLoad(1000);
     assert.equal(await text('#taskStatus'),'Dépose manquée');
-    assert.match(await text('#routeNote'),/J1 sature/);
     await setLoad(500);
     assert.equal(await text('#taskStatus'),'Mug dans le panier du bas');
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -191,24 +189,18 @@ const {pathToFileURL}=require('node:url');
       await page.goto(url+'#'+key);await page.reload();
         assert(await page.locator('#play').isEnabled());
       assert(await page.locator('#seek').isEnabled());
-      assert.equal(await text('#taskPhase'),'Pose N2');
       assert.equal(await page.textContent('#routeCode'),code);
-      assert.equal(await page.locator('#routeNote.risk').count(),0);
+      // Notes, top view and phase title were removed: the sofa poses show only the tabs.
+      assert(await page.locator('#pickupMode').isHidden());
       assert(await page.locator('#motorPanel').isVisible());
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       if(key==='n2-side'||key==='n2-sofa'){
         assert.equal(await text('#motorPeak'),key==='n2-side'?'Pic de 0,33 mm':'Pic de 0,19 mm');
-        await click('#overhead');
-        assert.equal(await page.getAttribute('#overhead','aria-pressed'),'true');
-        // The framing buttons are hidden from readers but still reset the overhead view.
-        await page.evaluate(()=>document.getElementById('taskZoom').click());
-        assert.equal(await page.getAttribute('#overhead','aria-pressed'),'false');
-        await page.evaluate(()=>document.getElementById('taskFull').click());
       }
       await click('#manualToggle');
       assert.equal(await page.inputValue('#poseCode'),code);
       await click('#trialReplay');
-      assert.equal(await text('#taskPhase'),'Pose N2');
+      assert(await page.locator('[data-replay="'+key+'"][aria-pressed=true]').isVisible());
       await click('#play');
       await page.waitForFunction(()=>+document.getElementById('seek').value<3500);
       await click('#play');
@@ -219,25 +211,16 @@ const {pathToFileURL}=require('node:url');
         await click('[data-base="tasks"]');
       }
       await click('[data-task="0"]');
-      assert(await page.locator('#routeNote').isHidden());
       assert(await page.locator('#otherSide').isHidden());
     }
     await page.goto(url+'#vitre');await page.reload();
     assert(await page.locator('#motorPanel').isVisible());
     assert.equal(await text('#motorPeak'),'Pic de 0,44 mm');
-    assert.equal(await text('#taskPhase'),'Montée 1');
     assert.match(await text('#play'),/Simuler/);
     await click('#play');
     await page.waitForFunction(()=>+document.getElementById('seek').value<1800);
     await click('#play');
-    for(const [ms,height] of [[2600,100],[7400,203],[12200,100],[17400,203],[20000,203]]){
-      await page.locator('#seek').evaluate((input,value)=>{
-        input.value=value;input.dispatchEvent(new Event('input'));
-      },ms);
-      assert((await text('#routeNote')).includes(height+' cm du sol'));
-    }
     await click('[data-task="6"]');
-    assert(await page.locator('#routeNote').isHidden());
     assert(await page.locator('#savedRoutes').isHidden());
     await click('[data-task="0"]');
     assert.equal(await page.locator('#savedRoutes button').count(),4);
