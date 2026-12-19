@@ -435,6 +435,10 @@ main{padding-top:18px;padding-bottom:48px}
 #readout,#joints{border-left:1px solid var(--line);padding-left:24px}
 #readout :is(.kicker,p),#joints #loadHint,#joints small{color:var(--soft)}
 #readout .track{background:#eee}
+#readout #balanceControls{grid-template-columns:1fr;gap:8px;margin:12px 0 14px;font-size:13px}
+#sim #readout #balanceControls label{display:grid;grid-template-columns:1fr auto;row-gap:2px;font-size:13px}
+#readout #balanceControls output{font-weight:600}
+#readout #balanceControls input{grid-column:1/-1}
 #readout .track i{background:#333}
 #readout .track i.risk{background:#c73d26}
 #readout b.risk{color:#c73d26}
@@ -817,7 +821,7 @@ body.lab-view{overflow:hidden;background:transparent}
 </aside>
 <div id="readout">
 <div class="phaseText"><div class="kicker" id="stepName"></div></div>
-<div id="angles"><div class="kicker">STABILITÉ · 500 G EN PINCE</div><div class="angle"><span>Marge au bord</span><b id="cogMargin"></b></div></div>
+<div id="angles"><div class="kicker" id="stabHead">STABILITÉ · 500 G EN PINCE · LEST 8 KG</div><div class="angle"><span>Marge au bord</span><b id="cogMargin"></b></div></div>
 </div>
 </div>
 <div id="zoneInfo" class="zoneOnly">
@@ -925,6 +929,7 @@ body.lab-view{overflow:hidden;background:transparent}
 <p><a href="nano-todo.html">Suivi du prototype</a> · <a href="mujoco/validation.html">Vérification des 17 trajets et 5 poses</a> · <a href="nano-feetech.html">Étude Feetech</a> · <a href="mujoco/nano.xml" download>Modèle inverse · MJCF</a> · <a href="mujoco/README.md">Méthode</a> · <a href="nano-documentation.zip" download>Dossier complet</a></p>
 </details>
 <section id="balance" class="balanceOnly" aria-label="Analyse de stabilité">
+<div class="row"><h2>Stabilité statique</h2></div>
 <div id="balanceControls"></div>
 <div id="balancePlots">
 <div>
@@ -3151,6 +3156,10 @@ function setupCycle(){
      else $('#massGrid').append(label);
    }
    showMass('load');
+   // In the folding view the load and ballast sliders sit in the readout beside the video.
+   const controls=$('#balanceControls');
+   if(!manual&&task<0&&baseView==='whole')$('#stabHead').after(controls);
+   else $('#balancePlots').before(controls);
    report();
  }
  const cycleSteps=[...document.querySelectorAll('#steps button')];
@@ -3474,6 +3483,7 @@ function setupCycle(){
    const parked=lift===0,working=reach===1,upright=lift===1&&reach===0;
    $('#stepName').textContent='ÉTAPE  0'+(phase+1)+' / 04';
    const balance=statics(state,-1,0);
+   $('#stabHead').textContent=('Stabilité · '+(mass.load<1?Math.round(mass.load*1000)+' g':number(mass.load)+' kg')+' en pince · Lest '+number(mass.ballast)+' kg').toUpperCase();
    $('#cogMargin').textContent=(balance.margin<0?'Dépassement ':'')+fmt(Math.abs(balance.margin))+' mm';
    $('#cogMargin').classList.toggle('risk',balance.margin<=0);
    // Top view: arm side to the right.
