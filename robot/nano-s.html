@@ -155,7 +155,8 @@ a{color:inherit;text-underline-offset:2px}
 #liveMargin{position:absolute;bottom:9px;right:10px;font-size:12px;padding:5px 9px;border-radius:6px;color:white;background:#096957;pointer-events:none}
 #liveMargin.risk{background:#a93924}
 #sim.weigh.demo #scene{height:clamp(290px,49vw,480px)}
-#balance{border-top:1px solid var(--line);padding:12px 0;font-size:13px}
+#balance{padding:12px 0;font-size:13px}
+#balance .balanceTitle{padding-bottom:10px;margin:0 0 14px;border-bottom:1px solid var(--line)}
 #balance h2{font-size:18px;letter-spacing:-.4px;margin:0}
 #balance .row{justify-content:space-between}
 #balancePlots{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.35fr);gap:18px;margin:12px 0 8px}
@@ -929,7 +930,7 @@ body.lab-view{overflow:hidden;background:transparent}
 <p><a href="nano-todo.html">Suivi du prototype</a> · <a href="mujoco/validation.html">Vérification des 17 trajets et 5 poses</a> · <a href="nano-feetech.html">Étude Feetech</a> · <a href="mujoco/nano.xml" download>Modèle inverse · MJCF</a> · <a href="mujoco/README.md">Méthode</a> · <a href="nano-documentation.zip" download>Dossier complet</a></p>
 </details>
 <section id="balance" class="balanceOnly" aria-label="Analyse de stabilité">
-<div class="row"><h2>Stabilité statique</h2></div>
+<h1 class="balanceTitle">Stabilité statique</h1>
 <div id="balanceControls"></div>
 <div id="balancePlots">
 <div>
