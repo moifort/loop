@@ -128,8 +128,8 @@ dialog .tool{gap:8px;flex-wrap:wrap}
 dialog .primary,.filter .primary{background:#222;color:#fff;border-color:#222}
 #drawing{height:calc(100% - 60px);overflow:auto;margin-top:10px}
 /* J and S marks on the overall plans open the part's sheet */
-#ensemble .art text[data-id^="J"],#ensemble .art text[data-id^="S"],#ensemble .art text[data-id="ARM"]{cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
-#ensemble .art text[data-id^="J"]:hover,#ensemble .art text[data-id^="S"]:hover,#ensemble .art text[data-id="ARM"]:hover{fill:#2457d6}
+#ensemble .art text[data-id^="J"],#ensemble .art text[data-id^="S"],#ensemble .art text[data-id="ARM"],#ensemble .art text[data-id="R01"]{cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+#ensemble .art text[data-id^="J"]:hover,#ensemble .art text[data-id^="S"]:hover,#ensemble .art text[data-id="ARM"]:hover,#ensemble .art text[data-id="R01"]:hover{fill:#2457d6}
 dialog.part{width:min(1000px,94vw);padding:0;overflow:auto}
 .part .line{position:sticky;top:0;z-index:1;background:#fff;padding:16px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
 .part .line h3{margin:0;font-size:20px}
@@ -152,6 +152,10 @@ dialog.part{width:min(1000px,94vw);padding:0;overflow:auto}
 .part-body .specs .wide a{color:var(--text)}
 .part-body text[data-joint]{cursor:pointer;text-decoration:underline;text-underline-offset:3px;pointer-events:all}
 .part-body text[data-joint]:hover{fill:#2457d6}
+.part-body .wheel-views{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.part-body .wheel-views .figure{margin:0}
+.part-body .wheel-views .blueprint{background:none}
+.part-body .wheel-views .cap{justify-content:center;border:0;background:none}
 #drawing .figure{min-width:740px;border:0;border-radius:0;background:none}
 #drawing .cap{display:none}
 #drawing .figure svg{max-height:none}
@@ -415,6 +419,9 @@ body.view-bom main>section:not(#bom),body.view-bom .subnav,body.view-bom footer,
 <circle cx="155" cy="516" r="2.6" fill="#111" stroke="none"/>
 <path d="M155 516L115 476" stroke="#151515" stroke-width="1" stroke-dasharray="none"/>
 <text transform="translate(111 473) rotate(0)" font-size="16" fill="#111" stroke="none" font-weight="570" text-anchor="end" data-id="B01">B1</text>
+<circle cx="330" cy="525" r="2.6" fill="#111" stroke="none"/>
+<path d="M330 525L356 491" stroke="#151515" stroke-width="1" stroke-dasharray="none"/>
+<text transform="translate(360 496) rotate(0)" font-size="16" fill="#111" stroke="none" font-weight="570" text-anchor="start" data-id="R01">R1</text>
 <text transform="translate(296.4 667.6) rotate(0)" font-size="16" fill="#111" stroke="none" font-weight="570" text-anchor="middle">Face</text>
 <path d="M655.8 546.9L650.7 546.9L650.7 494.7L650.7 506.2M747.8 506.2L747.9 494.7L747.9 546.9L742.8 546.9M650.7 494.7L732.8 494.7L719.4 494.7M651 546.9L651 546.5M651 495.3L651 494.8M659.1 546.9L739.4 546.9M665.8 494.7L679.2 494.7M669.3 546.9L729.2 546.9M732.8 494.7L747.9 494.7M747.6 546.9L747.6 546.5M747.6 495.3L747.6 494.8M679.1 494.8L679.1 477L679.1 494.8M719.4 494.8L719.4 477L719.4 494.8M679.1 477L719.4 477M679.1 303.8L679.1 308.3L679.1 278.3L679.1 286.9M679.1 494.8L679.1 308.3L679.1 494.8M719.4 494.8L719.4 278.3L719.4 286.9M719.4 303.8L719.4 494.8M679.1 278.3L719.4 278.3M679.1 304.2L679.1 312.2L679.1 304.2M679.1 286.4L679.1 202.8L688.2 202.8M679.1 210.2L679.1 286.4M719.4 304.2L719.4 312.2L719.4 304.2M719.4 210.2L719.4 286.4M719.4 286.4L719.4 202.8L710.4 202.8M688.2 199.9L679.1 199.9L679.1 90.1L679.1 192.4M710.4 199.9L719.4 199.9L719.4 90.1L719.4 192.4M679.1 125L687.5 125M711.1 125L719.4 125M679.1 90.1L719.4 90.1M687.4 145.2L687.4 105.6M687.4 122.4L687.4 145.2M687.4 163.1L687.4 169.7L688.9 169.7M687.4 169.6L687.4 162M709.6 169.7L711.2 169.7L711.2 162M711.2 163.1L711.2 169.6M711.2 122.4L711.2 145.2M711.2 145.2L711.2 105.6M687.4 169.3L688.9 169.3M709.6 169.3L711.2 169.3M688.8 198.9L688.8 151.8M688.8 161.9L688.8 198.9M709.7 161.9L709.7 198.9M709.7 198.9L709.7 151.8M691.4 216.7L691.4 232L691.4 213.6M707.2 216.7L707.2 232L707.2 213.6M691.4 232L694.3 232M704.2 232L707.2 232M691.4 229.4L707.2 229.4M694.2 232L694.2 266.6L694.2 229.2M704.3 232L704.3 266.6L704.3 229.2M694.2 230.1L704.3 230.1M694.2 266.6L704.3 266.6M694.2 266.3L704.3 266.3M694.2 238.2L694.2 235.3L694.2 268.3L694.2 238.2M704.3 239.5L704.3 235.3L704.3 268.3L704.3 239.5M694.2 268.3L704.3 268.3M694.2 268.1L704.3 268.1M655.7 546.9L655.7 555.6L669.4 555.6L669.4 546.9M655.7 547.9L655.7 545.9M729.2 546.9L729.2 555.6L742.8 555.6L742.8 545.8M742.8 546.9L742.8 547.9M679.2 304.3L677 304.3L677 286.3L679.2 286.3M719.4 304.3L721.6 304.3L721.6 286.3L719.4 286.3M679.2 210.3L677 210.3L677 192.3L679.2 192.3M719.4 210.3L721.6 210.3L721.6 192.3L719.4 192.3M687.5 163.2L684.9 163.2L684.9 145.2L713.7 145.2L713.7 163.2L711.1 163.2M691.4 216.8L688.1 216.8L688.1 198.8L710.4 198.8L710.4 216.8L707.1 216.8M650.7 542L650.7 494.7L679.1 494.7L679.1 304.3L677 304.3L677 286.3L679.1 286.3L679.1 210.3L677 210.3L677 192.3L679.1 192.3L679.1 90.1L719.4 90.1L719.4 192.3L721.6 192.3L721.6 210.3L719.4 210.3L719.4 286.3L721.6 286.3L721.6 304.3L719.4 304.3L719.4 494.7L747.9 494.7L747.9 546.9L742.8 546.9L742.8 555.6L729.2 555.6L729.2 546.9L669.4 546.9L669.4 555.6L655.7 555.6L655.7 546.9L650.7 546.9L650.7 542"/>
 <use href="#mecanum-1" data-id="R01" transform="translate(662.6 538.3) scale(-0.36 0.36)" stroke-width="1" stroke="#111"/>
@@ -652,6 +659,9 @@ body.view-bom main>section:not(#bom),body.view-bom .subnav,body.view-bom footer,
 <circle cx="155" cy="341.7" r="2.6" fill="#111" stroke="none"/>
 <path d="M155 341.7L105 356.7" stroke="#151515" stroke-width="1" stroke-dasharray="none"/>
 <text transform="translate(101 361.7) rotate(0)" font-size="16" fill="#111" stroke="none" font-weight="570" text-anchor="end" data-id="B01">B1</text>
+<circle cx="330" cy="351" r="2.6" fill="#111" stroke="none"/>
+<path d="M330 351L356 317" stroke="#151515" stroke-width="1" stroke-dasharray="none"/>
+<text transform="translate(360 322) rotate(0)" font-size="16" fill="#111" stroke="none" font-weight="570" text-anchor="start" data-id="R01">R1</text>
 <text transform="translate(227 493.3) rotate(0)" font-size="16" fill="#111" stroke="none" font-weight="570" text-anchor="middle">Face</text>
 <path d="M527.7 372.7L522.6 372.7L522.6 320.5L522.7 332M619.7 332L619.8 320.5L619.8 372.7L614.7 372.7M522.6 320.5L604.7 320.5L591.3 320.5M522.9 372.6L522.9 372.3M522.9 321L522.9 320.5M531 372.7L611.4 372.7M537.7 320.5L551.1 320.5M541.2 372.7L601.2 372.7M604.7 320.5L619.8 320.5M619.5 372.6L619.5 372.3M619.5 321L619.5 320.5M551 320.5L551 302.7L551 320.5M591.4 320.5L591.4 302.7L591.4 320.5M551 302.7L591.4 302.7M551 129.6L551 134L551 104.1L551 112.5M551 320.5L551 134L551 320.5M591.4 320.5L591.4 104.1L591.4 112.5M591.4 129.6L591.4 320.5M551 104.1L591.4 104.1M551 104.1L551 112.1M551 129.9L551 206M551.1 213.6L551 139.8M551 132.1L551 129.9M551 112.1L551 110.5M591.4 132.1L591.4 129.9M591.4 112.1L591.4 110.5M591.3 213.6L591.4 139.8M591.4 129.9L591.4 206M591.4 104.1L591.4 112.1M551 223.9L551 320.6M551 320.5L551.1 216.4M591.4 320.5L591.3 216.4M591.4 223.9L591.4 320.6M527.6 372.6L527.6 381.3L541.3 381.3L541.3 372.6M527.6 373.6L527.6 371.6M601.1 372.6L601.1 381.3L614.8 381.3L614.8 371.5M614.8 372.6L614.8 373.6M551.1 130L548.9 130L548.9 112L551.1 112M591.3 130L593.5 130L593.5 112L591.3 112M551.1 224L548.9 224L548.9 206L551.1 206M591.3 224L593.5 224L593.5 206L591.3 206M522.6 367.8L522.6 320.5L551 320.5L551 224L548.9 224L548.9 206L551 206L551 130L548.9 130L548.9 112L551 112L551 104.1L591.4 104.1L591.4 112L593.5 112L593.5 130L591.4 130L591.4 206L593.5 206L593.5 224L591.4 224L591.4 320.5L619.8 320.5L619.8 372.7L614.8 372.7L614.8 381.3L601.1 381.3L601.1 372.7L541.3 372.7L541.3 381.3L527.6 381.3L527.6 372.7L522.6 372.7L522.6 367.8"/>
 <use href="#mecanum-1" data-id="R01" transform="translate(534.5 364) scale(-0.36 0.36)" stroke-width="1" stroke="#111"/>
@@ -1706,7 +1716,7 @@ function openSection(id,dlg=$('#part')){
   // Profile: seen from the side, 112 mm deep over the part's full height.
   const px=b.x+b.width+gap;
   svg.append(el('rect',{x:px,y:b.y,width:depth,height:b.height,fill:'#fff',stroke:'#111','stroke-width':1.5,'vector-effect':'non-scaling-stroke'}));
-  // Oblique: the face swept 112 mm back at 35°, drawn back to front; only the two faces are outlined.
+  // Three-quarter: the face swept 112 mm back at 35°, drawn back to front; only the two faces are outlined.
   const ox=px+depth+gap-b.x,ux=depth*.6*Math.cos(Math.PI*35/180),uy=-depth*.6*Math.sin(Math.PI*35/180),N=40;
   for(let i=N;i>=0;i--){const t=i/N;svg.append(face(ox+ux*t,uy*t,i===N||i===0))}
   // Overall dimensions, in mm.
@@ -1726,7 +1736,7 @@ function openSection(id,dlg=$('#part')){
   dim(px,b.y+b.height+off,px+depth,b.y+b.height+off,'112',1);
   dim(px+depth+off,b.y,px+depth+off,b.y+b.height,mm(b.height),1.6);
   const y=b.y+b.height+off+size*.12;
-  svg.append(label(b.x+b.width/2,y,'Face'),label(px+depth/2,y,'Profil'),label(ox+b.x+(b.width+ux)/2,y,'Biais'));
+  svg.append(label(b.x+b.width/2,y,'Face'),label(px+depth/2,y,'Profil'),label(ox+b.x+(b.width+ux)/2,y,'Trois quarts'));
   const m=size*.05,x1=ox+b.x+b.width+ux,x0=b.x-off-fs*1.4;
   svg.setAttribute('viewBox',[x0-m,b.y+uy-m,x1-x0+2*m,y-b.y-uy+2*m].join(' '));
   svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.style.height='440px';
@@ -1775,9 +1785,25 @@ function openArm(){
   body.querySelector('[data-slot="drawing"]').replaceWith(c);
   dlg.showModal();dlg.scrollTo(0,0);
 }
+// The wheels' sheet: the three Mecanum views over one table.
+function openWheel(){
+  const r=rows.find(x=>x[0]==='R01'),ref=refs.wheel,dlg=$('#part'),body=dlg.querySelector('.part-body');
+  dlg.querySelector('.part-name').textContent='Roues Mecanum · goBILDA 96 mm';
+  body.innerHTML='<div class="wheel-views"></div><div class="specs motor">'
+    +'<div class="wide"><span>Modèle</span><b>goBILDA 3606-0000-0096 · jeu 3213-3606-0002, 2 gauches et 2 droites</b></div>'
+    +tile('Diamètre','96 mm')+tile('Largeur','37,2 mm env.')+tile('Masse','207 g par roue')+tile('Entraxes','500 × 204 mm')
+    +tile('Galets','10 à 45°')+tile('Galet','41 × Ø 16,11 mm')+tile('Axes des galets','R 39,94 mm')+tile('Statut',esc(r[6]))
+    +'<div class="wide"><span>Moteur</span><b>Feetech ST-3215-C018 en direct, un par roue · 12 V · 0,98 N·m · 45 tr/min</b></div>'
+    +'<div class="wide"><span>Fichiers source</span><b><a href="https://www.gobilda.com/content/step_files/3213-3606-0002.zip" target="_blank" rel="noopener">Modèle STEP goBILDA ↗</a>'
+    +'<a href="'+ref[1]+'" target="_blank" rel="noopener">'+esc(ref[0])+' ↗</a></b></div></div>';
+  const row=body.querySelector('.wheel-views');
+  for(const v of['Face','Profil','Trois quarts']){row.append(cloneFigure(figureByLabel('Roue Mecanum · '+v),[]))}
+  dlg.showModal();dlg.scrollTo(0,0);
+}
 document.addEventListener('click',e=>{
   const mark=e.target.closest('#ensemble .art text[data-id]');
   if(mark&&mark.dataset.id==='ARM')openArm();
+  else if(mark&&mark.dataset.id==='R01')openWheel();
   else if(mark&&/^[JS]/.test(mark.dataset.id))openPart(mark.dataset.id);
 });
 for(const d of all('dialog.part'))d.addEventListener('click',e=>{
