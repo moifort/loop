@@ -5,7 +5,7 @@
 <meta name="color-scheme" content="only light">
 <style>:root{color-scheme:only light;background:#fff}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nano S · Plans et BOM</title>
+<title>Nano S · Plans</title>
 <style>
 :root{color-scheme:only light;--text:#171717;--muted:#595959;--line:#dedede;--soft:#f6f6f6;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:var(--text);scroll-padding-top:60px}
 *{box-sizing:border-box}
@@ -149,6 +149,7 @@ dialog .primary,.filter .primary{background:#222;color:#fff;border-color:#222}
  .filter input{flex-basis:100%}
 }
 @page{size:A3 landscape;margin:14mm}
+body.view-bom #overall,body.view-bom #plans,body.view-bom #axes,body.view-bom #sources,body.view-bom .subnav,body.view-bom footer,body:not(.view-bom) #bom{display:none}
 @media print{
  header,.subnav,footer,.filter,dialog,.cap button,.portrait .tool,#blockers,#saved,.links{display:none!important}
  main{max-width:none;padding:0}
@@ -170,14 +171,14 @@ dialog .primary,.filter .primary{background:#222;color:#fff;border-color:#222}
 <header class="site-header"><nav class="site-nav" aria-label="Navigation principale">
 <a class="brand" href="index.html">Nano S</a>
 <a href="index.html">Suivi</a>
-<a class="cur" href="nano-bom.html" aria-current="page">Plans &amp; BOM</a>
+<a class="cur" href="nano-bom.html" aria-current="page">Plans</a><a href="nano-bom.html#bom">BOM</a>
 <a href="nano-s.html#simulation">Simulateur</a>
 <a href="nano-feetech.html">Essais</a>
 <a href="nano-ai.html">AI Lab</a>
 </nav></header>
 <main>
 <div class="subnav" aria-label="Sections de la page">
-<div class="tabs"><a href="#overall" class="active">Vue d’ensemble</a><a href="#plans">Plans cotés</a><a href="#axes">Architecture</a><a href="#bom">BOM (28)</a><a href="#sources">Sources</a></div>
+<div class="tabs"><a href="#overall" class="active">Vue d’ensemble</a><a href="#plans">Plans cotés</a><a href="#axes">Architecture</a><a href="#sources">Sources</a></div>
 <button id="print">Imprimer</button>
 </div>
 
@@ -1101,6 +1102,7 @@ document.addEventListener('click',e=>{
   }
   if(d.id){
     if($('#zoom').open)$('#zoom').close();
+    history.pushState(null,'','#p-'+d.id);applyView();
     reset();
     const dest=$('#p-'+d.id);
     if(!dest)return;
@@ -1118,6 +1120,20 @@ document.addEventListener('click',e=>{
     $('#edit').showModal();$('#amount').focus();
   }
 });
+
+function applyView(){
+  const bom=location.hash==='#bom'||location.hash.startsWith('#p-');
+  document.body.classList.toggle('view-bom',bom);
+  for(const a of all('.site-nav a[href^="nano-bom.html"]')){
+    const on=(a.hash==='#bom')===bom;
+    a.classList.toggle('cur',on);
+    if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  }
+  document.title=bom?'Nano S · BOM':'Nano S · Plans';
+  if(location.hash==='#bom')scrollTo(0,0);
+}
+window.addEventListener('hashchange',applyView);
+applyView();
 
 const links=all('.tabs a');
 function syncNav(){
@@ -1140,8 +1156,9 @@ window.addEventListener('hashchange',revealLinkedPart);
 revealLinkedPart();
 
 $('#blockers').onclick=()=>{
+  history.pushState(null,'','#bom');applyView();
   group.value=query.value='';state.value='Bloquant';render();
-  $('.bom-scroll').scrollTo(0,0);$('#bom').scrollIntoView();
+  $('.bom-scroll').scrollTo(0,0);scrollTo(0,0);
 };
 </script>
 </body>
