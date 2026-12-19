@@ -437,9 +437,11 @@ main{padding-top:18px;padding-bottom:48px}
 #sim #readout #balanceControls label{display:grid;grid-template-columns:1fr auto;row-gap:2px;font-size:13px}
 #readout #balanceControls output{font-weight:600}
 #readout #balanceControls input{grid-column:1/-1}
-#sim #label-loadPick{align-items:center}
+#sim #label-loadPick{display:grid;gap:6px;font-size:13px}
 #sim #label-loadPick[hidden]{display:none}
-#loadPick{padding:3px 6px;font-size:13px}
+#loadPick{display:flex;gap:4px}
+#sim #loadPick button{flex:1;padding:6px 3px;font-size:12px}
+#sim #loadPick button[aria-pressed=true]{background:#222;color:white;border-color:#222}
 #readout .track i{background:#333}
 #readout .track i.risk{background:#c73d26}
 #readout b.risk{color:#c73d26}
@@ -3059,6 +3061,8 @@ function setupCycle(){
    const text=inHand?grams+' g':number(mass[id],3)+' kg';
    $('#value-'+id).textContent=text;
    $('#kg-'+id).setAttribute('aria-valuetext',text);
+   if(id==='load')for(const button of document.querySelectorAll('#loadPick button'))
+     button.setAttribute('aria-pressed',String(+button.dataset.grams===grams));
    if(inHand){
      for(const button of document.querySelectorAll('#weightSteps button'))
        button.setAttribute('aria-pressed',String(+button.dataset.grams===grams));
@@ -3090,9 +3094,9 @@ function setupCycle(){
      }else applyMassModel(Object.fromEntries(definitions.map(([id,,v])=>[id,v])));
    }
    // Outside the manual view the gripper load is one of the three loads computed in MuJoCo.
-   $('#balanceControls').insertAdjacentHTML('afterbegin',`<label id="label-loadPick">Charge en pince<select id="loadPick" aria-label="Charge en pince"><option value="0">0 g</option><option value="250">250 g</option><option value="500">500 g</option></select></label>`);
-   $('#loadPick').onchange=()=>{
-     mass.load=+$('#loadPick').value/1000;$('#kg-load').value=mass.load;
+   $('#balanceControls').insertAdjacentHTML('afterbegin',`<div id="label-loadPick"><span>Charge en pince</span><div id="loadPick" role="group" aria-label="Charge en pince"><button data-grams="0">0 g</button><button data-grams="250">250 g</button><button data-grams="500">500 g</button></div></div>`);
+   for(const button of document.querySelectorAll('#loadPick button'))button.onclick=()=>{
+     mass.load=+button.dataset.grams/1000;$('#kg-load').value=mass.load;
      showMass('load');renderSaved();report();present(time);
    };
    $('#balanceControls').insertAdjacentHTML('beforeend',`<label id="label-width">Largeur de la base<output id="value-width" for="baseWidth"></output>
@@ -3141,7 +3145,6 @@ function setupCycle(){
      $('#balanceControls').prepend($('#label-loadPick'));
      const near=[0,.25,.5].reduce((a,b)=>Math.abs(b-mass.load)<Math.abs(a-mass.load)?b:a);
      if(near!==mass.load){mass.load=near;$('#kg-load').value=near}
-     $('#loadPick').value=String(Math.round(near*1000));
    }
    showMass('load');
    // In the folding view the load and ballast sliders sit in the readout beside the video.
