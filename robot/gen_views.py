@@ -608,7 +608,7 @@ def figure(pose, title):
 
 
 section = (
-    '<section id="ensemble">\n<div class="bar"><h2>Plans d’ensemble</h2><span>Cotes en mm · roues vues à travers le capot</span></div>\n'
+    '<section id="ensemble">\n<div class="bar"><h2>Plans d’ensemble</h2></div>\n'
     + figure("deployed", "Déployé")
     + "\n"
     + figure("folded", "Replié")
