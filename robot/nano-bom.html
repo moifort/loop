@@ -1708,7 +1708,7 @@ function openArm(){
     +tile('Masse bras',up[5]+' g')+tile('Masse avant-bras',fore[5]+' g')+tile('Poignet et pince',hand[5]+' g')+tile('Charge','500 g à 145 mm')
     +'<div class="wide"><span>Moteurs</span><b>J3 et J4 · Feetech ST-3200-C001 — J5, J6 et J7 · Feetech ST-3215-C018</b></div>'
     +'<div class="wide"><span>Fichiers source</span><b><a href="'+ref[1]+'" target="_blank" rel="noopener">'+esc(ref[0])+' ↗</a></b></div></div>';
-  const c=cloneFigure(figureByLabel('Chaîne du bras à plat'),['A01','A02','A06']);c.querySelector('figcaption')?.remove();
+  const c=cloneFigure(figureByLabel('Bras déployé, axes J3 à J7'),[]);c.querySelector('figcaption')?.remove();
   $('#partBody [data-slot="drawing"]').replaceWith(c);
   $('#part').showModal();$('#part').scrollTo(0,0);
 }
