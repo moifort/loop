@@ -85,7 +85,8 @@ a{color:inherit;text-underline-offset:2px}
 #steps button{font-size:12px;color:var(--soft);border:none;line-height:1.2;padding:7px 2px}
 #steps button:hover,#steps button[aria-current=true]{color:var(--active);text-decoration:underline;text-underline-offset:4px}
 #steps button:first-child{text-align:left}
-#steps button::after{content:attr(data-time);display:inline-block;width:100%;margin-top:3px;font:400 11px ui-monospace,monospace;color:var(--soft)}
+#steps button::after{content:attr(data-time);display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:#eeeeea;font:500 11px/1.4 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--soft);vertical-align:1px}
+#steps button[aria-current=true]::after{background:#222;color:#fff}
 #steps button:last-child{text-align:right}
 #sim input[type=range]{display:block}
 #stage small{color:#536660}
