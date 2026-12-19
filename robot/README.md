@@ -201,6 +201,12 @@ Ouvrir [le test du monobloc](nano-s.html#monobloc) ou choisir **Stabilité → T
 
 Les centres des roues sont à 33 mm des flancs. Chaque roue et son moteur ont été décalés de 35 mm vers l’extérieur par rapport à la coque de 20 cm. Le plateau central mesure 396 × 228 mm et ses deux extensions 104 × 156 mm. La coque et le plateau gardent les masses estimées du premier modèle en attendant la pesée.
 
+### S1 · Ossature organique en PETG HF
+
+La [fiche S1](nano-bom.html#sheet-S01) présente trois projections du [même modèle STL](s1/s1-petg.stl). Les ajours se prolongent sur les deux faces et sur les courbures intérieure et extérieure. Les extrémités et l’appui sur la selle restent pleins. L’arc de 165° conserve un rayon médian de 261 mm et une section de 96 × 112 mm.
+
+Le [tronçon d’essai](s1/s1-essai.stl) couvre 35,25° au milieu de l’arc. Vérifier les supports, peser l’impression et tester la rigidité avant de définir la découpe et les fixations. Les deux STL sont en millimètres. Le générateur `gen_s1.py` produit les maillages et les vues. Les masses et les calculs de stabilité ci-dessous restent ceux de la forme initiale.
+
 ### Simulation du S imprimé avec 500 g en pince
 
 Ouvrir [S imprimé · 500 g](nano-s.html#impression) ou utiliser le bouton du même nom sur la vue du socle. Choisir le profil d’impression et le coude, puis **Voir ces masses en 3D** pour examiner la bascule à sa marge statique minimale. Les réglages s’appliquent aux trajectoires et aux poses enregistrées. **Réinitialiser les masses** rétablit les hypothèses initiales, à vide et sans lest. Le comparateur reste indépendant des curseurs manuels.

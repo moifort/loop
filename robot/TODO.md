@@ -108,8 +108,9 @@ En simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-r
 
 - [ ] Adapter les supports des moteurs · [Implantation](nano-feetech.html#plan)
   - Vérifier que les pièces et les câbles ont assez de place quand le bras se plie.
-- [ ] Peser le corps de Nano
-  - Imprimer et peser une partie du corps pour mieux prévoir son équilibre.
+- [ ] Peser le corps de Nano · [Ossature S1](nano-bom.html#sheet-S01)
+  - Imprimer le tronçon de 35,25° en PETG HF. Vérifier les supports et la rigidité des nervures.
+  - Définir les jonctions et les fixations. Peser S1 complète avant de recalculer la stabilité.
 - [ ] Faire entrer la batterie · [Fiche du socle](nano-bom.html#chassis)
   - La première batterie dépasse de 7,5 cm dans le sens prévu.
 - [ ] Vérifier l’alimentation et l’arrêt d’urgence · [Énergie](nano-feetech.html#power)
