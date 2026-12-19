@@ -85,6 +85,7 @@ a{color:inherit;text-underline-offset:2px}
 #steps button{font-size:12px;color:var(--soft);border:none;line-height:1.2;padding:7px 2px}
 #steps button:hover,#steps button[aria-current=true]{color:var(--active);text-decoration:underline;text-underline-offset:4px}
 #steps button:first-child{text-align:left}
+#steps button::after{content:attr(data-time);display:inline-block;width:100%;margin-top:3px;font:400 11px ui-monospace,monospace;color:var(--soft)}
 #steps button:last-child{text-align:right}
 #sim input[type=range]{display:block}
 #stage small{color:#536660}
@@ -2976,8 +2977,7 @@ function setupCycle(){
    const {series,min,when,first}=analysis;
    const lo=Math.min(-15,Math.floor(min/10)*10-5),hi=wy+10;
    // Label the time axis with the playback duration, slowed down with MuJoCo's adapted pace.
-   const pace=dynamics&&timeline?timeline.factor:1;
-   const secondsTotal=duration(task)*pace/1000;
+   const pace=timeScale()/playSpeed();
    const X=ms=>40+310*ms/duration(task),Y=v=>9+99*(hi-v)/(hi-lo);
    const zero=Y(0);
    const line=series.map(([ms,v])=>X(ms).toFixed(2)+','+Y(v).toFixed(2)).join(' ');
@@ -2988,11 +2988,12 @@ function setupCycle(){
      <rect x="40" y="${zero}" width="310" height="${108-zero}" fill="#e05b37" opacity=".12"/>
      <path d="M40 ${zero}h310" stroke="#ae7863" stroke-dasharray="4 3"/>
      <text x="34" y="15" text-anchor="end">mm</text><text x="34" y="${zero+4}" text-anchor="end">0</text>
-     <text x="40" y="125">0 s</text><text x="195" y="125" text-anchor="middle">${secondsTotal/2} s</text><text x="350" y="125" text-anchor="end">${secondsTotal} s</text>
+     <text x="40" y="125">0 s</text><text id="axisMid" x="195" y="125" text-anchor="middle"></text><text id="axisEnd" x="350" y="125" text-anchor="end"></text>
      <polyline points="${line}" stroke="url(#marginInk)" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
      <path d="M${X(when)} 9V108" stroke="#a67855" stroke-dasharray="3 4"/>
      <g id="marginMarker"><path d="M0 9V108" stroke="var(--ink)" opacity=".7"/><circle r="4" fill="var(--ink)" stroke="var(--background,white)"/></g>`;
    analysis.X=X;analysis.Y=Y;
+   labelAxis();
    // Red curve: say when Nano tips over and why, in plain words.
    const box=$('#balanceVerdict');
    box.hidden=min>0;
@@ -3460,6 +3461,7 @@ function setupCycle(){
    if(timeline?.row===row && timeline.grams===grams && timeline.factor===factor)return;
    const {frames,peaks,worst}=traceRun(row,grams,factor);
    timeline={row,grams,factor,frames,peaks,worst};
+   labelAxis();
    showVerdict(row,grams);
    selection=worst;
    const limit=peaks[worst].ratio>1;
@@ -3534,6 +3536,7 @@ function setupCycle(){
  }
  for(const button of document.querySelectorAll('#speed button'))button.onclick=()=>{
    for(const b of document.querySelectorAll('#speed button'))b.setAttribute('aria-pressed',String(b===button));
+   report();updateClock();labelAxis();
  };
  $('#repeat').onclick=()=>$('#repeat').setAttribute('aria-pressed',String($('#repeat').getAttribute('aria-pressed')!=='true'));
  for(const button of document.querySelectorAll('#timing button'))button.onclick=()=>{
@@ -3541,7 +3544,17 @@ function setupCycle(){
    for(const b of document.querySelectorAll('#timing button'))b.setAttribute('aria-pressed',String(b===button));
    timeline=null;present(time);
  };
- function timeScale(){return dynamics?timeline.factor:1}
+ function timeScale(){return dynamics&&timeline?timeline.factor:1}
+ function labelAxis(){
+   const mid=$('#axisMid');
+   if(!mid)return;
+   const total=Math.round(shownSeconds(duration(task))*10)/10;
+   mid.textContent=number(Math.round(total*5)/10)+' s';
+   $('#axisEnd').textContent=number(total)+' s';
+ }
+ // Times on screen are what the viewer waits: the scene time, slowed by MuJoCo's pace and sped up by the playback speed.
+ function playSpeed(){return Number($('#speed [aria-pressed=true]').dataset.speed)}
+ function shownSeconds(ms){return ms*timeScale()/playSpeed()/1000}
  function present(ms){
    if(labPose){render(labPose.tilt,labPose);return}
    if(rigView||(location.hash==='#ai-drive'&&parent!==window))return;
@@ -3589,7 +3602,8 @@ function setupCycle(){
    });
  }
  function updateClock(step=-1){
-   $('#simTime').textContent=dynNumber(time*timeScale()/1000)+' / '+duration(task)*timeScale()/1000+' s';
+   $('#simTime').textContent=dynNumber(shownSeconds(time))+' / '+dynNumber(shownSeconds(duration(task)))+' s';
+   for(const b of cycleSteps)b.dataset.time=dynNumber(shownSeconds(Number(b.dataset.ms)))+' s';
    $('#seek').max=duration(task);
    $('#seek').value=Math.round(time);
    cycleSteps.forEach((b,i)=>b.setAttribute('aria-current',String(step<0?Math.abs(time-Number(b.dataset.ms))<=280:i===step)));
