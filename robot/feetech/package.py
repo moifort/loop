@@ -66,7 +66,8 @@ page, count = re.subn(r'(<script id="tasks" type="application/json">).*?(</scrip
                       lambda m: m[1]+source+m[2], checklist.read_text())
 assert count == 1
 checklist.write_text(page)
-files = ["s1/s1-petg.stl", "s1/s1-essai.stl",
+files = [f"{key}/{key}-{part}.stl" for key in ("s1", "s2", "s3") for part in ("petg", "essai")]
+files += [
          "index.html", "nano-essais-ossature.zip", "TODO.md", "nano-todo.html", "nano-bom.html", "nano-feetech.html", "nano-s.html",
          "nano-ai.html", "ai/README.md", "ai/reach.py", "ai/check.py", "ai/test.cjs",
          "ai/results.js", "ai/policy.json", "ai/lab.css", "ai/tips.js",

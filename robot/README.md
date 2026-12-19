@@ -201,11 +201,21 @@ Ouvrir [le test du monobloc](nano-s.html#monobloc) ou choisir **Stabilité → T
 
 Les centres des roues sont à 33 mm des flancs. Chaque roue et son moteur ont été décalés de 35 mm vers l’extérieur par rapport à la coque de 20 cm. Le plateau central mesure 396 × 228 mm et ses deux extensions 104 × 156 mm. La coque et le plateau gardent les masses estimées du premier modèle en attendant la pesée.
 
-### S1 · Ossature organique en PETG HF
+### S1 à S3 · Ossature organique en PETG HF
 
-La [fiche S1](nano-bom.html#sheet-S01) présente le schéma technique de S1 en face, profil et trois quarts, tracé à partir du [modèle STL](s1/s1-petg.stl). Les ajours se prolongent sur les deux faces et sur les courbures intérieure et extérieure. Les extrémités et l’appui sur la selle restent pleins. L’arc de 165° conserve un rayon médian de 261 mm et une section de 96 × 112 mm.
+Chaque fiche présente trois vues cotées du même STL, de face, de profil et de trois quarts. Les trois arcs ont un rayon médian de 261 mm et une section nominale de 96 × 112 mm. Les coques ont une paroi nominale de 11 mm. Les ajours se prolongent sur les deux faces et les deux courbures.
 
-Le [tronçon d’essai](s1/s1-essai.stl) couvre 35,25° au milieu de l’arc. Vérifier les supports, peser l’impression et tester la rigidité avant de définir la découpe et les fixations. Les deux STL sont en millimètres. `gen_s1.py` produit les maillages. `gen_s1_plan.py` en tire les trois vues au trait. Les masses et les calculs de stabilité ci-dessous restent ceux de la forme initiale.
+| Fiche | Arc | Encombrement (mm) | Ajours | Volume du STL | Tronçon d’essai de 35,25° |
+|---|---:|---|---:|---:|---|
+| [S1 · section fixe](nano-bom.html#sheet-S01) | 165° | 305 × 112 × 604 | 59 | [1 430 cm³](s1/s1-petg.stl) | [Milieu de l’arc](s1/s1-essai.stl) |
+| [S2 · section basculante](nano-bom.html#sheet-S02) | 88° | 304 × 112 × 304 | 36 | [894 cm³](s2/s2-petg.stl) | [Milieu de l’arc](s2/s2-essai.stl) |
+| [S3 · fourche](nano-bom.html#sheet-S03) | 99° | 356 × 112 × 300 | 24 | [1 084 cm³](s3/s3-petg.stl) | [Jonction du pont et des joues](s3/s3-essai.stl) |
+
+S1 garde son appui plein sur la selle. S2 garde ses deux extrémités pleines côté J1 et J2. Le pont ajouré de S3 va de 1° à 65°. Les deux joues pleines de 15 mm se prolongent jusqu’à 100° et laissent 82 mm pour J3.
+
+Les STL sont des modèles d’étude en millimètres. Vérifier les supports, peser chaque impression et tester la rigidité avant de définir la découpe et les fixations. Les masses et les calculs de stabilité ci-dessous restent ceux de la forme initiale.
+
+`gen_s1.py s1 s2 s3` produit les maillages. Lancer ensuite `gen_s1_plan.py s1 s2 s3` pour tracer les vues et relever les mesures des STL dans les fiches. Les commandes complètes figurent en tête des scripts. Pour régénérer uniquement les deux pièces mobiles, passer `s2 s3` aux deux scripts.
 
 ### Simulation du S imprimé avec 500 g en pince
 
