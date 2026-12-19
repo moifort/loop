@@ -100,8 +100,10 @@ def measure(index):
                     if case["id"] == 3:
                         # Omit only the first and last 5 mm of contact with the sink and rack.
                         in_transit = xyz[2] > (755 if xyz[0] < -530 else 245)
+                    elif case["id"] == 4:
+                        in_transit = xyz[2] > (275 if xyz[0] > 1020 else 17)
                     else:
-                        in_transit = xyz[2] > {1:905,4:17,5:10}[case["id"]]
+                        in_transit = xyz[2] > {1:905,5:10}[case["id"]]
                     if in_transit:
                         record('transit', distance(item,room), 'objet / meuble')
                 for i, part in enumerate(robot[:7]):

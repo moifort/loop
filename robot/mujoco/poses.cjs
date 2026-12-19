@@ -22,6 +22,18 @@ function extract(){
         held:r.payload>0,point:r.loadPoint,gravity:r.torques};
     });
     const first=samples[0];
+    if(id===4){
+      for(const [i,s] of samples.entries()){
+        if(s.az!==first.az||s.base.some((v,j)=>v!==first.base[j]))throw Error('Washer chassis moved');
+        if(s.held!==(s.ms>=laundry.grasp&&s.ms<laundry.drop))throw Error('Incorrect towel payload timing');
+        if(!s.held)continue;
+        const p=poses[i][1], [x,y,z]=p.transfer.items[0];
+        // The finger centre is 0.35 mm off the fold centre with the jaw closed.
+        const tip=marker(p,p,laundry.grip+153);
+        if(Math.hypot(tip[0]-p.depth-x,tip[1]+p.y-y,tip[2]-z)>.351)
+          throw Error('Towel detached from the gripper at '+s.ms);
+      }
+    }
     if(id===3){
       const [start,end]=rackJob.travel;
       const sweep=samples.filter(s=>s.ms>=start&&s.ms<=end);

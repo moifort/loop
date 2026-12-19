@@ -205,7 +205,7 @@ def generate(data):
             loaded = mj.MjModel.from_xml_string(model_xml(drive,grams/1000,offset))
             assert np.isclose(loaded.body_mass.sum()-empty.body_mass.sum(),grams/1000)
             for scale in sorted({1,factor}):
-                r = simulate([empty,loaded],drive_inv,held,q,tcp,scale,parked=case["id"]==3)
+                r = simulate([empty,loaded],drive_inv,held,q,tcp,scale,parked=case["id"] in (3,4))
                 runs[f'{grams}/{scale}'] = r
                 summary.append([case['label'],grams,scale,r['peak'],round(r['at']*scale/1000,3),
                                 *r['limited']])

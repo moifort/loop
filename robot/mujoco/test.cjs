@@ -121,18 +121,26 @@ const {pathToFileURL}=require('node:url');
         }
       }
     }
+    await page.goto(url+'#linge');await page.reload();
+    assert.equal(await text('#taskStatus'),'Serviette dans le tambour');
+    await click('#steps button:nth-child(3)');
+    assert.match(await text('#taskStatus'),/En pince/);
+    await click('#steps button:last-child');
+    assert.equal(await text('#taskStatus'),'Linge dans le bac');
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.goto(url+'#lave-vaisselle');await page.reload();
     assert.equal(await text('#taskStatus'),'Mug dans l’évier');
-    // All ten motor runs stay parked. Each saved frame starts with the
-    // two chassis positions and ends the speed block with the fastest wheel.
-    const runs=await page.evaluate(()=>JSON.parse(document.querySelector('#forwardData').textContent)['3/-30']);
-    assert.equal(Object.keys(runs).length,10);
-    for(const run of Object.values(runs)){
-      const frames=Buffer.from(run.samples,'base64');
-      assert.equal(frames.length,1001*54);
-      for(let offset=0;offset<frames.length;offset+=54){
-        assert.equal(frames.readUInt32LE(offset),frames.readUInt32LE(0));
-        assert.equal(frames.readInt16LE(offset+48),0);
+    // Check both chassis positions and the fastest wheel in every saved frame.
+    for(const [key,count] of [['3/-30',1001],['4/-25',701],['4/-90',701],['4/-105',701]]){
+      const runs=await page.evaluate(k=>JSON.parse(document.querySelector('#forwardData').textContent)[k],key);
+      assert.equal(Object.keys(runs).length,10);
+      for(const run of Object.values(runs)){
+        const frames=Buffer.from(run.samples,'base64');
+        assert.equal(frames.length,count*54);
+        for(let offset=0;offset<frames.length;offset+=54){
+          assert.equal(frames.readUInt32LE(offset),frames.readUInt32LE(0));
+          assert.equal(frames.readInt16LE(offset+48),0);
+        }
       }
     }
     assert.equal(await text('#motorPeak'),'Pic de 0,31 mm');
@@ -275,6 +283,12 @@ const {pathToFileURL}=require('node:url');
       const c=audit.cases.find(entry=>entry.key===key);
       assert(c.minima.room[0]>8 && c.minima.floor[0]>8);
       assert(rated(c).every(r=>!r.limited && r.ratio<1));
+    }
+    for(const key of ['4/-25','4/-90','4/-105']){
+      const c=audit.cases.find(entry=>entry.key===key);
+      assert.equal(c.hold.frames,430);
+      assert(c.minima.tool[0]>0 && c.minima.room[0]>0 && c.minima.floor[0]>0);
+      assert(c.runs.every(r=>!r.stop && !r.limited && r.margin>0));
     }
     for(const c of audit.cases){
       assert(c.minima.self[0]>0 && rated(c).every(r=>r.margin>0));

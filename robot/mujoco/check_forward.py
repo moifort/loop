@@ -18,7 +18,7 @@ import forward as fw
 def check(geometry):
     drive = fw.X_DRIVE/(geometry['wheelR']*.001)
     inverse = np.linalg.pinv(drive.T)
-    for idx, factor in [(0,2),(10,2.5)]:
+    for idx, factor in [(0,2),(7,2.5),(10,2.5)]:
         scene = geometry['cases'][idx]
         samples, held, q = fw.sample_targets(scene)
         empty = mj.MjModel.from_xml_string(fw.model_xml(drive))
@@ -28,7 +28,7 @@ def check(geometry):
         for dt in [.002,.001]:
             fw.STEP = dt
             models = [mj.MjModel.from_xml_string(fw.model_xml(drive,m,offset)) for m in (0,.5)]
-            runs = [fw.simulate(models,inverse,held,q,tcp,s) for s in (1,factor)]
+            runs = [fw.simulate(models,inverse,held,q,tcp,s,parked=scene["id"] in (3,4)) for s in (1,factor)]
             peaks.append([r['peak'] for r in runs])
             print(dt,peaks[-1])
             assert all(not any(r['limited']) for r in runs)

@@ -11,7 +11,7 @@ function audit(){
   const rooms={},items={},cases=[];
   function room(id){
     if(id<0)return null;
-    const key=id+(tasks[id].job&&pickup===sidePick?'s':'');
+    const key=id+(id===4&&pickup===compact?'c':id===5&&pickup===sidePick?'s':'');
     if(!rooms[key]){
       const [start,count]=props.room;
       const [first,n]=props.item;
@@ -43,7 +43,7 @@ function audit(){
           row.margin=Math.min(row.margin,score.margin);
           if(Math.abs(score.payload-(timeline.frames.find(f=>f.ms===ms).held ? grams/1000:0))>1e-6)throw Error('Payload mismatch');
           // Check every saved frame near the tabletop, including the N2 approach.
-          if(auto&&grams===500&&(id===1&&entry||id===3||i%7===0)){
+          if(auto&&grams===500&&(id===1&&entry||id===3||id===4||i%7===0)){
             if(id>=3||tasks[id]?.carry&&!entry){
               time=ms;
               const actual=motorPose(ref);
@@ -54,6 +54,7 @@ function audit(){
                 p.held=phase.held?0:-1;
               }else{
                 p.items=actual.transfer.items;
+                p.itemYaw=actual.transfer.yaw||0;
                 p.held=actual.transfer.held?actual.transfer.index:-1;
               }
             }
