@@ -440,7 +440,6 @@ main{padding-top:18px;padding-bottom:48px}
 #taskNote summary{font-size:13px;color:var(--ink);cursor:pointer}
 #taskNote details{margin-top:8px;max-width:95ch}
 #stage,#scene,#readout,#joints,#rollers section,.sheet{color:var(--ink);background:transparent;border-radius:0}
-#stage{border-block:1px solid var(--line)}
 #sim.demo:not(.editing) #scene{height:clamp(325px,min(50vw,58vh),600px)}
 #sim.weigh.demo:not(.editing) #scene{height:clamp(300px,min(48vw,48vh),495px)}
 #sim.drive #scene{height:clamp(285px,42vw,520px)}
@@ -456,6 +455,9 @@ main{padding-top:18px;padding-bottom:48px}
 #readout .track i.risk{background:#c73d26}
 #readout b.risk{color:#c73d26}
 #readout .torqueHead{margin-top:16px}
+#cogPlan{display:block;width:100%;max-height:120px;margin:10px 0 6px;overflow:visible}
+#cogPlan text{font:600 22px ui-monospace,monospace;fill:#555}
+#cogPlan #cogDot.risk circle{fill:#c73d26}
 #sim #play,#sim #copyPose,#sim #zoneUse,#sim #printStudy{background:#222;color:white;border:1px solid #222}
 #sim #play{min-width:110px;padding:8px 14px}
 #sim #rewind{font-size:17px;padding:5px 10px}
@@ -851,7 +853,7 @@ body.lab-view{overflow:hidden;background:transparent}
 </aside>
 <div id="readout">
 <div class="phaseText"><div class="kicker" id="stepName"></div><h2 id="movement"></h2><p id="description"></p></div>
-<div id="angles"><div class="kicker">STABILITÉ · 500 G EN PINCE</div><div class="angle"><span>Marge au bord</span><b id="cogMargin"></b></div><div class="angle"><span>Centre de gravité</span><b id="cogPlace"></b></div><div class="kicker torqueHead">COUPLE DES MOTEURS · PART DU NOMINAL</div></div>
+<div id="angles"><div class="kicker">STABILITÉ · 500 G EN PINCE</div><svg id="cogPlan" viewBox="-345 -150 690 300" role="img" aria-label="Socle vu de dessus et projection du centre de gravité"><rect x="-325" y="-135" width="650" height="270" rx="44" fill="#fff" stroke="#999" stroke-width="3"/><g fill="#e6e6e6" stroke="#999" stroke-width="2"><rect x="-298" y="-121" width="96" height="38" rx="8"/><rect x="-298" y="83" width="96" height="38" rx="8"/><rect x="202" y="-121" width="96" height="38" rx="8"/><rect x="202" y="83" width="96" height="38" rx="8"/></g><rect x="-250" y="-102" width="500" height="204" fill="none" stroke="#333" stroke-width="2.5" stroke-dasharray="12 8"/><path d="M-18 0H18M0 -18V18" stroke="#999" stroke-width="2.5"/><text x="0" y="-112" text-anchor="middle">Appuis 500 × 204</text><g id="cogDot"><circle r="13" fill="#111"/><text x="20" y="-14">G</text></g></svg><div class="angle"><span>Marge au bord</span><b id="cogMargin"></b></div><div class="angle"><span>Centre de gravité</span><b id="cogPlace"></b></div><div class="kicker torqueHead">COUPLE DES MOTEURS · PART DU NOMINAL</div></div>
 <div id="clearance"><div class="kicker">HORS DU SOCLE</div><div id="occupancy"></div><p id="overhang"></p></div>
 </div>
 </div>
@@ -3564,6 +3566,9 @@ function setupCycle(){
    const balance=statics(state,-1,0);
    $('#cogMargin').textContent=(balance.margin<0?'Dépassement ':'')+fmt(Math.abs(balance.margin))+' mm';
    $('#cogMargin').classList.toggle('risk',balance.margin<=0);
+   // Top view: arm side to the right.
+   $('#cogDot').setAttribute('transform','translate('+(-balance.x).toFixed(1)+' '+(-balance.y).toFixed(1)+')');
+   $('#cogDot').classList.toggle('risk',balance.margin<=0);
    $('#cogPlace').textContent='X '+signed(balance.x)+' · '+fmt(balance.z/10)+' cm du sol';
    balance.torques.forEach((torque,i)=>{
      const share=torque/capacity[i];
