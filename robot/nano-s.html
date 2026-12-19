@@ -152,8 +152,6 @@ a{color:inherit;text-underline-offset:2px}
 #sim{--risk:light-dark(#a33a22,#ff9b80);--safe:light-dark(#12685e,#80d9c1)}
 #sim:not(.weigh) .balanceOnly,#sim.drive .balanceOnly{display:none}
 #gravity{position:absolute;inset:0;height:100%;pointer-events:none}
-#liveMargin{position:absolute;bottom:9px;right:10px;font-size:12px;padding:5px 9px;border-radius:6px;color:white;background:#096957;pointer-events:none}
-#liveMargin.risk{background:#a93924}
 #sim.weigh.demo #scene{height:clamp(290px,49vw,480px)}
 #balance{padding:12px 0;font-size:13px}
 #balance .balanceTitle{padding-bottom:10px;margin:0 0 14px;border-bottom:1px solid var(--line)}
@@ -180,7 +178,6 @@ a{color:inherit;text-underline-offset:2px}
  #footing,#history{height:105px}
  #balanceControls,#massGrid{gap:10px}
  #sim #balance label{font-size:11px}
- #liveMargin{font-size:10px;right:6px;bottom:5px}
  #sim #mode button{flex:1 1 28%}
 }
 #sim:not(.editing) .manualOnly,#sim.editing>:is(.driveOnly,.taskOnly,.armOnly),#sim.editing #readout,#sim.editing #taskPhase,#sim.editing #motionPlot{display:none}
@@ -191,7 +188,6 @@ a{color:inherit;text-underline-offset:2px}
 #sim.editing #poseView{display:flex;flex-direction:column;min-width:0}
 #sim.editing #scene{flex:1;height:auto;min-height:415px}
 #sim.editing:not(.weigh) #gravity{display:block}
-#sim.editing #liveMargin{display:none}
 #poseAlert{display:grid;grid-template-columns:minmax(0,1fr) 32%;gap:5px;align-items:center;
   padding:11px 14px;background:#dcefe8;color:#075d4a;border-left:4px solid currentColor;font-variant-numeric:tabular-nums}
 #poseAlert[data-level="warning"]{background:#ffedc8;color:#824707}
@@ -459,8 +455,6 @@ main{padding-top:18px;padding-bottom:48px}
 #stage #poseAlert{background:#f8f8f8;color:#222;border-left:3px solid #222}
 #stage #poseAlert[data-level=warning]{color:#834306;border-color:currentColor}
 #stage #poseAlert[data-level=danger]{color:#9e2619;border-color:currentColor}
-#stage #liveMargin{background:#222;color:white;border-radius:3px}
-#stage #liveMargin.risk{background:#a22d1e}
 #balance,#sharePose,#sizing{font-variant-numeric:tabular-nums}
 #sizing,#sim #balance,#sim #sharePose,#sim #zoneInfo{max-width:1080px;margin-inline:auto}
 #sizing svg,#engineering svg,#rollers svg,#stage #planOverlay,#partBar,#partLabels,#widthPlot,#loadExamples{filter:grayscale(1)}
@@ -777,7 +771,6 @@ body.lab-view{overflow:hidden;background:transparent}
 </svg>
 <svg id="planOverlay" hidden aria-hidden="true"></svg>
 <svg id="gravity" class="balanceOnly" aria-hidden="true"></svg>
-<strong id="liveMargin" class="balanceOnly"></strong>
 <div id="stamp">BRAS CENTRÉ</div>
 <span class="taskOnly" id="taskPhase"></span>
 <div class="manualOnly" id="poseCamera"><button data-magnify=".8" aria-label="Dézoomer">−</button><button id="poseHome">Recentrer</button><button data-magnify="1.25" aria-label="Zoomer">+</button></div>
@@ -2978,8 +2971,6 @@ function setupCycle(){
    const {x,y,z,margin}=r;
    const xEdge=wx-Math.abs(x)<wy-Math.abs(y);
    const risk=margin<=0,color=risk?'#c73d26':manual&&margin<reserve?'#b96508':'#087b60';
-   $('#liveMargin').classList.toggle('risk',risk);
-   $('#liveMargin').textContent=(margin<0?'Hors appui':risk?'À la limite':'Marge')+' · '+signed(margin);
    if(manual){
      manualAlert(r,xEdge);
    }else if(analysis&&analysis.id===task){
