@@ -524,13 +524,15 @@ main{padding-top:18px;padding-bottom:48px}
 #dynamics small{display:block;line-height:1.45}
 #dynamics #dynLoadNote{margin-top:6px}
 #dynSummary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 40px;align-items:start}
-#dynVerdict{border-left:4px solid #2f7d4f;padding:4px 0 4px 14px}
-#dynVerdict strong{display:block;font-size:19px;line-height:1.25;font-weight:650}
-#dynVerdict p{margin:6px 0 0;font-size:14px;line-height:1.45}
+#dynVerdict,#balanceVerdict{border-left:4px solid #2f7d4f;padding:4px 0 4px 14px}
+:is(#dynVerdict,#balanceVerdict) strong{display:block;font-size:19px;line-height:1.25;font-weight:650}
+:is(#dynVerdict,#balanceVerdict) p{margin:6px 0 0;font-size:14px;line-height:1.45}
 #dynVerdict.tight{border-color:#c77b12}
 #dynVerdict.tight strong{color:#9a5a00}
-#dynVerdict.over{border-color:#a22d1e;background:#fbecea;padding-right:14px}
-#dynVerdict.over strong{color:#a22d1e}
+:is(#dynVerdict,#balanceVerdict).over{border-color:#a22d1e;background:#fbecea;padding-right:14px}
+:is(#dynVerdict,#balanceVerdict).over strong{color:#a22d1e}
+#balanceVerdict{margin-bottom:14px}
+#balanceVerdict[hidden],#sim :is(#dynMore,#dynInfo)[hidden]{display:none!important}
 #dynamics #verdictTable{margin:0}
 #dynamics #verdictTable .tight{color:#9a5a00;font-weight:600}
 #dynMore{margin-top:20px;border-top:1px solid var(--line);padding-top:10px}
@@ -819,7 +821,7 @@ body.lab-view{overflow:hidden;background:transparent}
 </div>
 <div id="readout">
 <div class="phaseText"><div class="kicker" id="stepName"></div></div>
-<div id="angles"><div class="kicker" id="stabHead">STABILITÉ</div><div class="stabTable" id="stabSpecs"><div><span>Charge en pince</span><b id="specLoad"></b></div><div><span>Lest centré</span><b id="specBallast"></b></div><div><span>Largeur de la base</span><b id="specWidth"></b></div><div><span>Masse totale</span><b id="specMass"></b></div><div class="wide"><span>Marge au bord</span><b id="cogMargin"></b></div></div></div>
+<div id="angles"><div class="kicker" id="stabHead">STABILITÉ</div><div class="stabTable" id="stabSpecs"><div><span>Charge en pince</span><b id="specLoad"></b></div><div><span>Lest centré</span><b id="specBallast"></b></div><div><span>Largeur de la base</span><b id="specWidth"></b></div><div><span>Masse totale</span><b id="specMass"></b></div></div></div>
 </div>
 </div>
 <div id="zoneInfo" class="zoneOnly">
@@ -916,6 +918,7 @@ body.lab-view{overflow:hidden;background:transparent}
 <div id="stopNotice" role="status" aria-live="polite" hidden></div>
 <section id="balance" class="balanceOnly" aria-label="Analyse de stabilité">
 <h1 class="balanceTitle">Stabilité statique</h1>
+<div id="balanceVerdict" class="over" role="status" hidden><strong></strong><p></p></div>
 <div id="balanceControls"></div>
 <div id="balancePlots">
 <div>
@@ -934,7 +937,7 @@ body.lab-view{overflow:hidden;background:transparent}
 <div id="dynVerdict" role="status"><strong id="verdictTitle"></strong><p id="verdictText"></p></div>
 <table id="verdictTable"><thead><tr><th>Moteur</th><th>Vitesse prévue</th><th id="verdictSlow"></th></tr></thead><tbody id="verdictRows"></tbody></table>
 </div>
-<details id="dynMore"><summary>Détails du calcul</summary>
+<details id="dynMore" hidden><summary>Détails du calcul</summary>
 <div id="dynGrid">
 <div id="dynSide">
 <div class="row" id="solver"><button id="directMode" aria-pressed="true">Moteurs actifs</button><button id="inverseMode" aria-pressed="false">Trajet imposé</button></div>
@@ -970,7 +973,7 @@ body.lab-view{overflow:hidden;background:transparent}
 </div>
 </details>
 </aside>
-<details id="dynInfo"><summary>MuJoCo · Modèle, limites et fichiers</summary>
+<details id="dynInfo" hidden><summary>MuJoCo · Modèle, limites et fichiers</summary>
 <p><b>Moteurs actifs.</b> MuJoCo intègre les déplacements toutes les 2 ms sous l’effet de onze commandes de couple. Le point noir suit la pince simulée à 145 mm du poignet. La croix orange représente la consigne. Le pic correspond au plus grand écart 3D échantillonné. Cliquer sur le pic pour arrêter la lecture à cet instant.</p>
 <p>La colonne « Limité » cumule les instants où le couple demandé dépasse la capacité modélisée. Pour les roues, chaque colonne affiche le maximum des quatre moteurs. La simulation suppose un asservissement avec compensation idéale du poids et des effets de vitesse. La prise, la dépose et le cap du socle restent programmés. Les gains sont à mesurer sur banc.</p>
 <p><a href="mujoco/tracking.csv" download>Résultats moteurs · CSV</a> · <a href="mujoco/nano-motors.xml" download>Modèle à 11 moteurs · MJCF</a> · <a href="mujoco/forward.py" download>Calcul des mouvements</a></p>
@@ -2978,7 +2981,9 @@ function setupCycle(){
    analysis=all[task+1];
    const {series,min,when,first}=analysis;
    const lo=Math.min(-15,Math.floor(min/10)*10-5),hi=wy+10;
-   const secondsTotal=duration(task)/1000;
+   // Label the time axis with the playback duration, slowed down with MuJoCo's adapted pace.
+   const pace=dynamics&&timeline?timeline.factor:1;
+   const secondsTotal=duration(task)*pace/1000;
    const X=ms=>40+310*ms/duration(task),Y=v=>9+99*(hi-v)/(hi-lo);
    const zero=Y(0);
    const line=series.map(([ms,v])=>X(ms).toFixed(2)+','+Y(v).toFixed(2)).join(' ');
@@ -2994,6 +2999,18 @@ function setupCycle(){
      <path d="M${X(when)} 9V108" stroke="#a67855" stroke-dasharray="3 4"/>
      <g id="marginMarker"><path d="M0 9V108" stroke="var(--ink)" opacity=".7"/><circle r="4" fill="var(--ink)" stroke="var(--background,white)"/></g>`;
    analysis.X=X;analysis.Y=Y;
+   // Red curve: say when Nano tips over and why, in plain words.
+   const box=$('#balanceVerdict');
+   box.hidden=min>0;
+   if(min<=0){
+     const worst=statics(sampleTrajectory(task).find(([ms])=>ms===when)[1],task,when/duration(task));
+     const at=number(Math.round(when*pace/100)/10)+' s',over=fmt(Math.abs(min));
+     const arm=worst.payload>0?'Le bras porte '+(worst.payload>=1?number(worst.payload)+' kg':Math.round(worst.payload*1000)+' g')+' loin du socle':'Le bras est tendu loin du socle';
+     box.querySelector('strong').textContent='Nano bascule à '+at;
+     box.querySelector('p').textContent='À cet instant, le centre de gravité sort de '+over+' mm du rectangle formé par les quatre roues. '+
+       arm+' : son poids fait pencher Nano plus que '+(mass.ballast?'le socle et le lest ne le retiennent. ':'le socle ne le retient. ')+
+       'Ajouter du lest, élargir la base ou alléger la charge.';
+   }
  }
  // The static warning threshold matches the sizing study. The edge and
  // coordinates stay chassis-relative when the base or camera rotates.
@@ -3564,8 +3581,6 @@ function setupCycle(){
    $('#specBallast').textContent=number(mass.ballast)+' kg';
    $('#specWidth').textContent=fmt(2*(wy+33))+' mm';
    $('#specMass').textContent=number(balance.m)+' kg';
-   $('#cogMargin').textContent=(balance.margin<0?'Dépassement ':'')+fmt(Math.abs(balance.margin))+' mm';
-   $('#cogMargin').classList.toggle('risk',balance.margin<=0);
    // Top view: arm side to the right.
    balance.torques.forEach((torque,i)=>{
      const share=torque/capacity[i];
