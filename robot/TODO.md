@@ -44,8 +44,9 @@ Prochaine étape · Tester deux moteurs ensemble avant d’acheter les autres.
   - Prise à 75 cm, 1 m de transport, dépose à 90 cm.
 - [x] Nettoyer une vitre · [Vitre](nano-s.html#vitre)
   - Le doigt monte jusqu’à 2,03 m. Les 27 cm du haut d’une baie de 2,30 m restent hors de portée. La pression sur la vitre n’est pas mesurée.
-- [x] Charger le lave-vaisselle · [Scénarios](nano-s.html#scenarios)
-  - Nano prend le verre sur une table voisine et roule 94 cm jusqu’au panier.
+- [x] Charger le lave-vaisselle · [Évier vers panier bas](nano-s.html#lave-vaisselle)
+  - Socle fixe. Nano saisit le mug dans l’évier, tourne le haut du S de 60° vers la gauche et le dépose dans le panier du bas.
+- [ ] Vérifier sur le prototype la tenue du mug mouillé, le maintien du socle et le passage au-dessus du bord de l’évier.
 - [x] Déposer une serviette dans un bac · [Linge](nano-s.html#linge)
   - Nano transporte la serviette sur 80 cm une fois qu’elle est en main.
 - [x] Déplacer deux chaussures · [Chaussures](nano-s.html#chaussures)

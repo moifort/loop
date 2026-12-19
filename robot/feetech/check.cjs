@@ -78,23 +78,29 @@ function study(){
     assert(html.includes(marker));
     await page.setContent(html.replace(marker,'window.studyFeetech='+study.toString()+';'+marker));
     const data=await page.evaluate(()=>window.studyFeetech());
-    assert.equal(data.count,11227);
-    assert.deepEqual(data.base.margins.map(v=>v.toFixed(1)),['44.8','42.1','28.9']);
+    assert.equal(data.count,11277);
+    assert.deepEqual(data.base.margins.map(v=>v.toFixed(1)),['19.8','14.9','3.5']);
     const json=JSON.stringify(data,(_,v)=>typeof v==='number'?+v.toFixed(5):v);
     assert.equal(data.variants.length,9);
     for(const v of data.variants){
-      assert.equal(v.cases.length,17);
+      assert.equal(v.cases.length,16);
       assert(Math.abs(v.empty-(17.91+4*v.extra/1000))<1e-6);
-      assert(v.margins[2]>10 && v.margins[1]>20);
-      assert(v.stress.every((x,i)=>x>=v.peak[i]-1e-8 && x<data.capacity[i]));
+      const kitchen=v.cases.find(c=>c.label==='Lave-vaisselle');
+      assert.equal(kitchen.wheel,0);
+      assert(v.cases.filter(c=>c!==kitchen).every(c=>c.margin>10));
+      // The fixed-base reach fails the reserve goals with heavy mounts.
+      const overloaded=v.grams===500 && v.extra===300;
+      assert.equal(v.margins[2]<0,overloaded);
+      assert.equal(v.margins[1]<20,overloaded||v.grams===500&&v.extra===150||v.grams===250&&v.extra===300);
+      assert(v.stress.every((x,i)=>x>=v.peak[i]-1e-8 && (x>data.capacity[i])===(overloaded && i===0)));
       assert(v.slowdown[0]<1 && v.rpm[0]<38);
       assert(v.cases.every(c=>c.wheel<45));
     }
     const selected=data.variants[5];
-    assert.deepEqual(selected.peak.map(x=>x.toFixed(2)),['10.66','6.69','8.44','3.63','0.83']);
+    assert.deepEqual(selected.peak.map(x=>x.toFixed(2)),['15.33','6.69','8.44','3.59','0.83']);
     assert(Math.max(...selected.cases.map(c=>c.wheel))>43);
     // The four historical static poses still include the old -179.2° sofa code.
-    assert.deepEqual(data.range.slice(0,2),[[-180,180],[-179.2,90]]);
+    assert.deepEqual(data.range.slice(0,2),[[-180,180],[-179.2,47.8]]);
     assert(!json.includes('null'));
     const output=path.join(__dirname,'../nano-feetech.html');
     const pageSource=fs.readFileSync(output,'utf8');
