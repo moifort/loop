@@ -519,6 +519,8 @@ main{padding-top:18px;padding-bottom:48px}
 #dynamics :is(td,th):first-child{text-align:left}
 #dynamics th,#dynamics small,#dynInfo{font-size:12px;color:var(--soft);font-weight:400}
 #dynamics small{display:block;line-height:1.45}
+#dynamics #dynLoadNote{margin-top:6px}
+#dynamics #dynLoadNote[hidden]{display:none}
 #dynamics td button,#dynPeak{font-size:13px;background:none;border:0;padding:0;color:inherit}
 #dynamics tr.current button,#dynPeak{text-decoration:underline;text-underline-offset:3px}
 #dynamics .excess,#dynamics .excess button{color:#a22d1e;font-weight:600}
@@ -913,6 +915,7 @@ body.lab-view{overflow:hidden;background:transparent}
 <div id="dynGrid">
 <div id="dynSide">
 <div class="row"><strong>Feetech · MuJoCo</strong><select id="dynLoad" aria-label="Charge étudiée"><option value="0">0 g</option><option value="250">250 g</option><option value="500" selected>500 g</option></select></div>
+<small id="dynLoadNote" hidden></small>
 <div class="row" id="solver"><button id="directMode" aria-pressed="true">Moteurs actifs</button><button id="inverseMode" aria-pressed="false">Trajet imposé</button></div>
 <div class="row" id="timing"><button data-factor="1">Cadence initiale</button><button data-factor="auto" aria-pressed="true">Adaptée</button></div>
 <small id="dynDuration"></small>
@@ -3119,11 +3122,13 @@ function setupCycle(){
    };
    reset();
  }
+ // The hand load is the top slider of the stability panel: the free load, the cup or the picked object.
+ function handLoad(){return manual?'load':task===3?'cup':tasks[task]?.job?'pickup':'load'}
  function syncBalance(){
    const visible=weighing&&(baseView==='whole'||baseView==='tasks');
    $('#sim').classList.toggle('weigh',visible);
    if(!visible&&!manual)return;
-   const active=manual?'load':task===3?'cup':tasks[task]?.job?'pickup':'load';
+   const active=handLoad();
    for(const name of ['load','cup','pickup']){
      const label=$('#label-'+name);
      if(manual&&name==='load')$('#loadSlot').append(label);
@@ -3422,7 +3427,20 @@ function setupCycle(){
    const rect=$('#dynPlot').getBoundingClientRect();
    seek((e.clientX-rect.left)/rect.width*duration(task));
  };
- $('#dynLoad').onchange=()=>present(time);
+ // MuJoCo runs exist for 0, 250 and 500 g: follow the hand load at the nearest computed value.
+ function syncDynLoad(){
+   const grams=Math.round(mass[handLoad()]*1000);
+   const near=[0,250,500].reduce((a,b)=>Math.abs(b-grams)<Math.abs(a-grams)?b:a);
+   $('#dynLoad').value=String(near);
+   const note=$('#dynLoadNote');
+   note.hidden=near===grams;
+   note.textContent='Charge en pince de '+grams+' g · MuJoCo calculé à '+near+' g, la valeur la plus proche';
+ }
+ $('#dynLoad').onchange=()=>{
+   const id=handLoad();
+   mass[id]=+$('#dynLoad').value/1000;$('#kg-'+id).value=mass[id];
+   showMass(id);renderSaved();report();present(time);
+ };
  for(const button of document.querySelectorAll('#timing button'))button.onclick=()=>{
    adapted=button.dataset.factor==='auto';
    for(const b of document.querySelectorAll('#timing button'))b.setAttribute('aria-pressed',String(b===button));
@@ -3434,6 +3452,7 @@ function setupCycle(){
    if(rigView||(location.hash==='#ai-drive'&&parent!==window))return;
    time=Math.max(0,Math.min(ms,duration(task)));
    if(dynamics){
+     syncDynLoad();
      if(powered){loadDynamics();loadMotorRun()}else showDynamics();
    }
    if(!motionAllowed())return;
@@ -3991,7 +4010,6 @@ function setupCycle(){
    button.hidden=!entry;
    button.onclick=()=>{
      if(!entry)return;
-     if([0,.25,.5].includes(mass.load))$('#dynLoad').value=String(1000*mass.load);
      openRecording(entry);
      $('#savedRoutes').scrollIntoView({block:'start'});
    };
