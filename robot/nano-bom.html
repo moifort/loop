@@ -57,9 +57,6 @@ details[open] summary{margin-bottom:10px}
 .cap button,.link,#blockers,.quote{text-decoration:underline;text-decoration-color:#aaa;text-underline-offset:3px}
 .art text{font-family:var(--mono);font-weight:500;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
 .art path,.art text:not([data-id]){pointer-events:none}
-.art [data-id]{cursor:pointer}
-.art [data-id]:hover{stroke:#000;stroke-width:2.5px}
-.art text[data-id]:hover{stroke:#fff;text-decoration:underline}
 .art a[href] text{pointer-events:all;text-decoration:underline;text-underline-offset:3px}
 .poses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,24px);margin-bottom:clamp(20px,3vw,36px)}
 .poses figure{margin:0;min-width:0;text-align:center}
@@ -227,7 +224,7 @@ body.view-bom main>section:not(#bom),body.view-bom .subnav,body.view-bom footer,
 </nav></header>
 <main>
 <div class="subnav" aria-label="Sections de la page">
-<div class="tabs"><a href="#overall" class="active">Vue d’ensemble</a><a href="#vues">Ossature</a><a href="#bras">Bras et moteurs</a><a href="#roues">Roues</a><a href="#ensemble">Ensemble</a><a href="#plans">Détails</a><a href="#axes">Architecture</a><a href="#sources">Sources</a></div>
+<div class="tabs"><a href="#overall" class="active">Vue d’ensemble</a><a href="#vues">Ossature</a><a href="#bras">Bras et moteurs</a><a href="#roues">Roues</a><a href="#ensemble">Ensemble</a><a href="#plans">Détails</a><a href="#sources">Sources</a></div>
 <button id="print">Imprimer</button>
 </div>
 
@@ -243,23 +240,18 @@ body.view-bom main>section:not(#bom),body.view-bom .subnav,body.view-bom footer,
 <div><dt>Hauteur repliée / déployée</dt><dd>770 / 1 293 mm</dd></div>
 <div><dt>Masse à vide (avec 8 kg lest)</dt><dd>20,02 kg</dd></div>
 <div><dt>Charge cible V0</dt><dd>500 g</dd></div>
-<div><dt>Motorisation</dt><dd>4 × ST-3200 + 7 × ST-3215</dd></div>
-<div><dt>Marge min. au freinage</dt><dd>+25,2 mm</dd></div>
-<div><dt>Simulation MuJoCo</dt><dd>17 trajets · 5 poses · OK</dd></div>
 </dl>
 </div>
 <div class="overview-foot">
-<button id="blockers">7 points bloquants avant achat</button>
-<a href="nano-documentation.zip" download>Dossier complet · ZIP</a>
 <details><summary>Coordonnées des axes</summary>
 <div class="scroll"><table><thead><tr><th>Axe</th><th>X</th><th>Z</th><th>Fonction</th></tr></thead><tbody>
-<tr><td><button class="link" data-id="J01">J01</button></td><td>0</td><td>723</td><td>Bascule du S · ±180°</td></tr>
-<tr><td><button class="link" data-id="J02">J02</button></td><td>+261</td><td>984</td><td>Rotation haute · ±110°</td></tr>
-<tr><td><button class="link" data-id="J03">J03</button></td><td>0</td><td>1 245</td><td>Épaule · −80° à +120°</td></tr>
-<tr><td><button class="link" data-id="J04">J04</button></td><td>−357,1</td><td>1 115,0</td><td>Coude · −140° à +50°</td></tr>
-<tr><td><button class="link" data-id="J05">J05</button></td><td>−662,7</td><td>966,0</td><td>Poignet · ±95°</td></tr>
+<tr><td>J01</td><td>0</td><td>723</td><td>Bascule du S</td></tr>
+<tr><td>J02</td><td>+261</td><td>984</td><td>Rotation haute</td></tr>
+<tr><td>J03</td><td>0</td><td>1 245</td><td>Épaule</td></tr>
+<tr><td>J04</td><td>−357,1</td><td>1 115,0</td><td>Coude</td></tr>
+<tr><td>J05</td><td>−662,7</td><td>966,0</td><td>Poignet</td></tr>
 </tbody></table></div>
-<p>Origine au sol, au centre du socle. Au repli (J1 = 180°), l’épaule passe de Z 1 245 à Z 201 mm. Courses logicielles SO-101 actives.</p>
+<p>Origine au sol, au centre du socle. Au repli (J1 = 180°), l’épaule passe de Z 1 245 à Z 201 mm.</p>
 </details>
 </div>
 </section>
@@ -299,7 +291,7 @@ body.view-bom main>section:not(#bom),body.view-bom .subnav,body.view-bom footer,
 <tr><td><!-- light:start --><svg class="sample" viewBox="0 0 192 113" aria-hidden="true"><path d="M31.51,109.00 35.08,107.90 38.68,106.86 40.49,106.36 44.11,105.42 47.75,104.54 51.40,103.72 55.07,102.97 58.75,102.28 62.44,101.66 66.15,101.10 68.00,100.85 71.72,100.39 75.44,99.99 79.17,99.67 81.04,99.53 84.77,99.30 88.51,99.13 92.26,99.03 96.00,99.00 99.74,99.03 101.62,99.07 105.36,99.21 109.10,99.40 112.83,99.67 116.56,99.99 120.28,100.39 124.00,100.85 125.85,101.10 129.56,101.66 133.25,102.28 136.93,102.97 140.60,103.72 144.25,104.54 147.89,105.42 151.51,106.36 155.12,107.37 158.71,108.44 160.49,109.00 189.56,17.50 184.37,15.91 179.15,14.40 173.91,12.98 168.64,11.66 163.35,10.43 158.04,9.29 155.38,8.76 150.04,7.76 144.68,6.86 139.31,6.05 133.93,5.34 131.23,5.01 125.83,4.44 120.42,3.97 115.00,3.58 109.57,3.30 104.15,3.11 101.43,3.05 96.00,3.00 90.57,3.05 85.14,3.19 82.43,3.30 77.00,3.58 71.58,3.97 66.17,4.44 60.77,5.01 58.07,5.34 52.69,6.05 47.32,6.86 41.96,7.76 36.62,8.76 33.96,9.29 28.65,10.43 23.36,11.66 18.09,12.98 12.85,14.40 7.63,15.91 2.44,17.50 31.51,109.00ZM44.18,86.24 43.62,87.07 42.98,87.83 42.27,88.53 41.50,89.15 40.67,89.69 39.78,90.15 38.86,90.51 37.90,90.79 36.92,90.96 35.93,91.04 34.94,91.02 33.95,90.90 32.98,90.69 32.04,90.38 31.13,89.97 30.27,89.48 29.46,88.91 28.71,88.25 28.02,87.53 27.42,86.74 26.89,85.90 26.45,85.01 26.11,84.07 8.56,28.85 8.30,27.87 8.15,26.88 8.09,25.87 8.14,24.87 8.28,23.87 8.53,22.90 8.87,21.95 9.30,21.04 9.83,20.19 10.44,19.38 11.12,18.65 11.88,17.98 12.69,17.40 13.57,16.90 14.49,16.49 15.44,16.17 16.05,16.01 21.35,14.63 26.59,13.36 31.85,12.19 37.04,11.12 39.69,10.62 42.43,10.12 47.65,9.24 50.40,8.81 55.65,8.07 58.41,7.71 63.68,7.11 66.45,6.83 71.73,6.36 74.39,6.16 75.38,6.14 76.37,6.21 77.36,6.39 78.31,6.66 79.24,7.02 80.13,7.47 80.96,8.01 81.74,8.63 82.46,9.33 83.10,10.09 83.66,10.91 84.14,11.79 84.53,12.70 84.82,13.66 85.02,14.63 85.12,15.62 85.12,16.62 85.02,17.61 84.83,18.59 84.53,19.54 84.15,20.46 83.67,21.33 44.18,86.24ZM120.18,6.36 125.55,6.83 131.00,7.40 136.35,8.07 139.02,8.43 144.26,9.22 149.66,10.13 154.96,11.12 160.24,12.21 165.50,13.38 170.73,14.65 175.95,16.01 176.56,16.17 177.51,16.49 178.43,16.90 179.31,17.40 180.12,17.98 180.88,18.65 181.56,19.38 182.17,20.19 182.70,21.04 183.13,21.95 183.47,22.90 183.72,23.87 183.86,24.87 183.91,25.87 183.85,26.88 183.70,27.87 183.44,28.85 165.90,84.06 165.55,84.99 165.11,85.89 164.59,86.73 163.98,87.52 163.30,88.24 162.55,88.90 161.74,89.47 160.87,89.96 159.96,90.37 159.02,90.68 158.05,90.89 157.06,91.01 156.07,91.03 155.08,90.95 154.10,90.77 153.14,90.50 152.22,90.13 151.33,89.68 150.50,89.13 149.73,88.51 149.02,87.82 148.38,87.05 147.82,86.23 108.37,21.33 107.90,20.46 107.51,19.54 107.22,18.59 107.03,17.61 106.93,16.62 106.93,15.62 107.03,14.63 107.23,13.66 107.53,12.71 107.91,11.79 108.39,10.92 108.95,10.09 109.59,9.33 110.31,8.64 111.09,8.02 111.92,7.48 112.81,7.02 113.74,6.66 114.70,6.39 115.68,6.22 116.67,6.14 117.66,6.17 120.18,6.36ZM87.46,18.96 88.00,18.16 88.63,17.41 89.32,16.72 90.08,16.11 90.89,15.57 91.75,15.11 92.65,14.74 93.59,14.46 94.54,14.27 95.51,14.17 96.49,14.17 97.46,14.27 98.41,14.46 99.35,14.74 100.25,15.11 101.11,15.57 101.92,16.11 102.68,16.72 103.37,17.41 104.00,18.16 104.54,18.96 144.73,85.02 145.21,85.89 145.59,86.81 145.88,87.77 146.08,88.75 146.18,89.74 146.17,90.74 146.07,91.73 145.87,92.71 145.57,93.66 145.18,94.58 144.70,95.46 144.14,96.28 143.49,97.04 142.78,97.74 141.99,98.36 141.15,98.89 140.26,99.35 139.33,99.71 138.37,99.97 137.39,100.14 136.39,100.21 135.39,100.18 134.40,100.05 131.75,99.59 128.01,98.99 124.26,98.46 120.51,98.00 118.62,97.79 114.86,97.43 112.97,97.27 111.08,97.13 107.30,96.90 105.41,96.81 101.63,96.67 99.73,96.63 95.95,96.60 92.16,96.63 88.38,96.74 86.49,96.81 82.70,97.01 78.93,97.28 75.16,97.61 71.39,98.01 67.63,98.48 65.76,98.73 62.01,99.30 57.60,100.05 56.61,100.18 55.62,100.21 54.62,100.14 53.64,99.97 52.67,99.71 51.74,99.35 50.85,98.90 50.01,98.36 49.23,97.74 48.51,97.04 47.86,96.28 47.30,95.46 46.82,94.58 46.43,93.67 46.13,92.71 45.93,91.73 45.83,90.74 45.82,89.74 45.92,88.75 46.12,87.77 46.41,86.81 46.79,85.89 47.27,85.02 87.46,18.96Z" fill-rule="evenodd" fill="#dceeff" stroke="#123354" stroke-width="2"/></svg><!-- light:end -->Allégé</td><td>2</td><td>2,4 / 2 mm</td><td>R10</td><td>240 g</td><td>5 h 09</td><td>116</td></tr>
 <tr><td><!-- stiff:start --><svg class="sample" viewBox="0 0 192 113" aria-hidden="true"><path d="M31.51,109.00 35.08,107.90 38.68,106.86 40.49,106.36 44.11,105.42 47.75,104.54 51.40,103.72 55.07,102.97 58.75,102.28 62.44,101.66 66.15,101.10 68.00,100.85 71.72,100.39 75.44,99.99 79.17,99.67 81.04,99.53 84.77,99.30 88.51,99.13 92.26,99.03 96.00,99.00 99.74,99.03 101.62,99.07 105.36,99.21 109.10,99.40 112.83,99.67 116.56,99.99 120.28,100.39 124.00,100.85 125.85,101.10 129.56,101.66 133.25,102.28 136.93,102.97 140.60,103.72 144.25,104.54 147.89,105.42 151.51,106.36 155.12,107.37 158.71,108.44 160.49,109.00 189.56,17.50 184.37,15.91 179.15,14.40 173.91,12.98 168.64,11.66 163.35,10.43 158.04,9.29 155.38,8.76 150.04,7.76 144.68,6.86 139.31,6.05 133.93,5.34 131.23,5.01 125.83,4.44 120.42,3.97 115.00,3.58 109.57,3.30 104.15,3.11 101.43,3.05 96.00,3.00 90.57,3.05 85.14,3.19 82.43,3.30 77.00,3.58 71.58,3.97 66.17,4.44 60.77,5.01 58.07,5.34 52.69,6.05 47.32,6.86 41.96,7.76 36.62,8.76 33.96,9.29 28.65,10.43 23.36,11.66 18.09,12.98 12.85,14.40 7.63,15.91 2.44,17.50 31.51,109.00ZM44.73,85.34 44.17,86.16 43.54,86.92 42.83,87.62 42.05,88.24 41.22,88.78 40.33,89.24 39.41,89.61 38.45,89.88 37.48,90.06 36.49,90.14 35.49,90.12 34.50,90.00 33.53,89.78 32.59,89.47 31.68,89.07 30.82,88.58 30.01,88.00 29.26,87.35 28.58,86.62 27.97,85.84 27.44,84.99 27.01,84.10 26.66,83.17 9.58,29.40 9.32,28.42 9.16,27.42 9.11,26.41 9.15,25.40 9.30,24.40 9.55,23.42 9.90,22.47 10.34,21.56 10.87,20.70 11.49,19.89 12.18,19.16 12.94,18.50 13.77,17.91 14.65,17.42 15.58,17.01 16.54,16.70 18.86,16.09 24.07,14.78 29.30,13.56 32.02,12.97 37.20,11.91 39.92,11.39 45.13,10.46 47.87,10.01 53.10,9.23 55.85,8.85 61.09,8.20 63.76,7.90 66.53,7.62 71.79,7.16 73.87,7.00 74.87,6.98 75.86,7.05 76.84,7.23 77.80,7.50 78.73,7.86 79.62,8.31 80.45,8.85 81.23,9.47 81.95,10.17 82.59,10.93 83.15,11.75 83.63,12.63 84.01,13.55 84.31,14.50 84.51,15.47 84.61,16.46 84.61,17.46 84.51,18.45 84.32,19.43 84.02,20.38 83.64,21.30 83.16,22.17 44.73,85.34ZM120.12,7.15 125.47,7.62 130.82,8.19 136.15,8.85 141.56,9.61 146.87,10.46 152.08,11.39 154.72,11.89 160.07,12.99 165.32,14.16 170.45,15.40 175.46,16.70 176.42,17.01 177.35,17.42 178.23,17.91 179.06,18.50 179.82,19.16 180.51,19.89 181.13,20.70 181.66,21.56 182.10,22.47 182.45,23.42 182.70,24.40 182.85,25.40 182.89,26.41 182.84,27.42 182.68,28.42 182.42,29.40 165.34,83.17 164.99,84.10 164.56,84.99 164.03,85.84 163.42,86.62 162.74,87.35 161.99,88.00 161.18,88.58 160.32,89.07 159.41,89.47 158.47,89.78 157.50,90.00 156.51,90.12 155.51,90.14 154.52,90.06 153.55,89.88 152.59,89.61 151.67,89.24 150.78,88.78 149.95,88.24 149.17,87.62 148.46,86.92 147.83,86.16 147.27,85.34 108.84,22.17 108.36,21.30 107.98,20.38 107.68,19.43 107.49,18.45 107.39,17.46 107.39,16.46 107.49,15.47 107.69,14.50 107.99,13.55 108.37,12.63 108.85,11.75 109.41,10.93 110.05,10.17 110.77,9.47 111.55,8.85 112.38,8.31 113.27,7.86 114.20,7.50 115.16,7.23 116.14,7.05 117.13,6.98 118.13,7.00 120.12,7.15ZM57.17,99.27 56.17,99.30 55.18,99.23 54.19,99.06 53.23,98.79 52.30,98.43 51.41,97.98 50.57,97.44 49.78,96.82 49.07,96.13 48.42,95.37 47.86,94.55 47.37,93.67 46.98,92.75 46.69,91.80 46.48,90.82 46.38,89.83 46.38,88.83 46.48,87.83 46.67,86.85 46.96,85.90 47.35,84.98 47.83,84.10 87.46,18.96 88.00,18.16 88.63,17.41 89.32,16.72 90.08,16.11 90.89,15.57 91.75,15.11 92.65,14.74 93.59,14.46 94.54,14.27 95.51,14.17 96.49,14.17 97.46,14.27 98.41,14.46 99.35,14.74 100.25,15.11 101.11,15.57 101.92,16.11 102.68,16.72 103.37,17.41 104.00,18.16 104.54,18.96 144.17,84.10 144.65,84.98 145.03,85.90 145.33,86.85 145.52,87.83 145.62,88.82 145.62,89.82 145.52,90.81 145.32,91.79 145.02,92.74 144.63,93.65 144.15,94.53 143.59,95.35 142.95,96.11 142.23,96.81 141.45,97.43 140.62,97.97 139.73,98.42 138.80,98.78 137.84,99.05 136.86,99.22 135.86,99.30 134.87,99.27 133.88,99.14 131.88,98.80 128.13,98.20 126.25,97.93 122.48,97.43 118.70,97.00 114.92,96.63 111.13,96.33 107.34,96.10 105.44,96.01 101.64,95.87 99.74,95.83 95.94,95.80 92.14,95.83 88.35,95.94 86.45,96.01 82.65,96.21 80.76,96.34 76.97,96.64 73.19,97.01 69.41,97.44 67.52,97.68 63.76,98.22 60.01,98.82 58.09,99.15 57.17,99.27Z" fill-rule="evenodd" fill="#dceeff" stroke="#123354" stroke-width="2"/></svg><!-- stiff:end --><strong>Retenu pour essai</strong></td><td>2</td><td>3,2 / 2 mm</td><td>R10</td><td>279 g</td><td>5 h 24</td><td>173</td></tr>
 </tbody></table></div>
-<p><strong>Tranchage.</strong> Un tronçon de l’arc fixe, posé à plat sur une face ajourée, sans support. Profil Bambu Lab X2D, buse de 0,4 mm, PETG HF, couches de 0,20 mm, quatre parois, cinq couches en dessous et au-dessus, remplissage gyroïde de 10 %. Les estimations excluent les jonctions et les logements des moteurs. Les masses de la <a href="#p-S01">BOM</a> restent celles du modèle fermé.</p>
+<p><strong>Tranchage.</strong> Un tronçon de l’arc fixe, posé à plat sur une face ajourée, sans support. Profil Bambu Lab X2D, buse de 0,4 mm, PETG HF, couches de 0,20 mm, quatre parois, cinq couches en dessous et au-dessus, remplissage gyroïde de 10 %. Les estimations excluent les jonctions et les logements des moteurs.</p>
 <p><strong>Calcul indicatif.</strong> Éléments finis 2D, une extrémité encastrée, effort radial réparti sur l’autre. Le modèle suppose des parois isotropes sur 1,6 mm et un cœur à 11,5 % de leur rigidité. En abaissant cette hypothèse à 2 %, l’indice de la variante retenue passe de 173 à 111. Ces indices comparent la déformation des tronçons, sans prédire la charge de rupture.</p>
 <p><a href="nano-essais-ossature.zip" download>Télécharger les six tronçons d’essai · STL et 3MF</a> · <a href="#body">Plans des arcs et de la fourche</a></p>
 </details>
@@ -349,7 +341,7 @@ body.view-bom main>section:not(#bom),body.view-bom .subnav,body.view-bom footer,
 <div><h3>7 × <a href="feetech/fiches/ST-3215-C018.pdf#page=6">ST-3215</a> · 55 g</h3><p>Sortie 25 dents Ø 5,9. La fiche donne 35 mm de hauteur nominale et 36,5 mm hors tout. Trois moteurs commandent la flexion J5, le roulis J6 et le serrage J7. Les quatre autres entraînent les roues.</p></div>
 <div><h3>Jeux à vérifier</h3><p>Il reste 22,2 mm au total dans la fourche de J3 avant la poulie et les vis. Au coude, le moteur dépasse le carter de 58 mm de 1,8 mm. Le dessin le place dans le bras de 66 mm.</p></div>
 </div>
-<details><summary>Repères et limites du montage</summary><p>Le dessin reprend les entraxes et les contours du bras Nano S. La position du moteur déporté à l’épaule, la courroie, les carters du poignet et les doigts sont schématiques. Les profils des servos reprennent les cotes des plans Feetech, page 6. Les trous et connecteurs sont indicatifs. Vérifier les fixations, les paliers, le passage des câbles et le repli en CAO.</p><p><a href="#p-J08">Transmissions</a> · <a href="#p-R04">Moyeux et paliers</a> · <a href="nano-feetech.html#plan">Étude des moteurs</a></p></details><!-- motors:end -->
+<details><summary>Repères et limites du montage</summary><p>Le dessin reprend les entraxes et les contours du bras Nano S. La position du moteur déporté à l’épaule, la courroie, les carters du poignet et les doigts sont schématiques. Les profils des servos reprennent les cotes des plans Feetech, page 6. Les trous et connecteurs sont indicatifs. Vérifier les fixations, les paliers, le passage des câbles et le repli en CAO.</p></details><!-- motors:end -->
 </section>
 
 <section id="roues" class="sheet">
@@ -373,8 +365,8 @@ body.view-bom main>section:not(#bom),body.view-bom .subnav,body.view-bom footer,
 <figcaption class="cap"><span>Trois quarts</span><button data-zoom aria-label="Agrandir · Roue Mecanum · Trois quarts">Agrandir</button></figcaption>
 </figure><!-- wheel:end --></div>
 <div class="facts">
-<div><h3>Deux gauches, deux droites</h3><p>Projections du <a href="https://www.gobilda.com/content/step_files/3213-3606-0002.zip">modèle STEP goBILDA</a> 3606-0000-0096. L’autre roue inverse l’inclinaison des galets. <a href="#p-R01">Kit 3213-3606-0002</a>.</p></div>
-<div><h3>Galets à 45°</h3><p>Chaque galet mesure 41 mm de long et Ø 16,11 mm au centre. Les dix axes se trouvent à 39,94 mm du centre de la roue. <a href="nano-ai-rollers.html">Voir le contact au sol</a>.</p></div>
+<div><h3>Deux gauches, deux droites</h3><p>Projections du <a href="https://www.gobilda.com/content/step_files/3213-3606-0002.zip">modèle STEP goBILDA</a> 3606-0000-0096. L’autre roue inverse l’inclinaison des galets.</p></div>
+<div><h3>Galets à 45°</h3><p>Chaque galet mesure 41 mm de long et Ø 16,11 mm au centre. Les dix axes se trouvent à 39,94 mm du centre de la roue.</p></div>
 <div><h3>Entraxes de 500 × 204 mm</h3><p>Le socle réserve 38 mm par roue, pour une largeur mesurée d’environ 37,2 mm. Le jeu nominal entre la roue et la coque est de 6 mm. <a href="#chassis">Voir la coupe du socle</a>.</p></div>
 </div>
 </section>
@@ -799,7 +791,7 @@ body.view-bom main>section:not(#bom),body.view-bom .subnav,body.view-bom footer,
 <!-- views:end -->
 
 <section id="plans">
-<div class="bar"><h2>Détails du montage</h2><span>Cotes en mm · cliquer sur une pièce pour voir la BOM</span></div>
+<div class="bar"><h2>Détails du montage</h2><span>Cotes en mm</span></div>
 
 <div id="chassis" class="two">
 <figure class="figure">
@@ -1114,59 +1106,6 @@ body.view-bom main>section:not(#bom),body.view-bom .subnav,body.view-bom footer,
 </div>
 </section>
 
-<section id="axes">
-<div class="bar"><h2>Architecture et validation</h2><span>100 % Feetech · 500 g en pince · 150 g de montage par axe J1–J4</span></div>
-<div class="scroll"><table class="num"><thead>
-<tr><th>Axe</th><th>Moteur</th><th>Réduction</th><th>Haut +10 % (N·m)</th><th>Nominal sortie</th><th>Utilisé</th><th>Bus</th></tr>
-</thead><tbody>
-<tr><td><button class="link" data-id="J01">J01</button> Bascule</td><td>ST-3200-C001</td><td>3:1</td><td>13,21</td><td>17,66 N·m</td><td>75 %</td><td>TTL B</td></tr>
-<tr><td><button class="link" data-id="J02">J02</button> Rotation</td><td>ST-3200-C001</td><td>2:1</td><td>7,31</td><td>11,77 N·m</td><td>62 %</td><td>TTL B</td></tr>
-<tr><td><button class="link" data-id="J03">J03</button> Épaule</td><td>ST-3200-C001</td><td>2:1</td><td>8,88</td><td>11,77 N·m</td><td>75 %</td><td>TTL B</td></tr>
-<tr><td><button class="link" data-id="J04">J04</button> Coude</td><td>ST-3200-C001</td><td>1:1</td><td>3,75</td><td>6,54 N·m</td><td>57 %</td><td>TTL B</td></tr>
-<tr><td><button class="link" data-id="J05">J05</button> Poignet</td><td>ST-3215-C018</td><td>1:1</td><td>0,84</td><td>0,98 N·m</td><td>86 %</td><td>TTL B</td></tr>
-<tr><td><button class="link" data-id="J06">J06</button> Roulis · <button class="link" data-id="J07">J07</button> Pince</td><td>2 × ST-3215-C018</td><td>1:1</td><td>À mesurer</td><td>0,98 N·m</td><td>—</td><td>TTL B</td></tr>
-<tr><td><button class="link" data-id="R02">R02</button> Traction × 4</td><td>4 × ST-3215-C018</td><td>1:1</td><td>Pic 43,1 tr/min</td><td>45 tr/min vide</td><td>96 %</td><td>TTL A</td></tr>
-</tbody></table></div>
-
-<div class="three">
-<div id="power" class="card">
-<h3>Énergie et commande · 12 V</h3>
-<dl>
-<div><dt>Rail moteurs</dt><dd>12 V régulé (9–12 V)</dd></div>
-<div><dt>Courant nominal / blocage</dt><dd>21,4 A / 64,1 A</dd></div>
-<div><dt>Bus série</dt><dd>2 × TTL (Waveshare A)</dd></div>
-<div><dt>Calculateur</dt><dd>Raspberry Pi 5 · 5 V</dd></div>
-</dl>
-<p>Puissance séparée du signal. Ne pas brancher une 3S chargée (12,6 V) sans régulation. Référencement de sortie requis sur J1 et J2 (perte des tours hors tension).</p>
-</div>
-
-<div id="mass" class="card">
-<h3>Masses estimées · kg</h3>
-<dl>
-<div><dt>Socle, roues, batterie, électro.</dt><dd>6,448</dd></div>
-<div><dt>Corps S (PETG HF 10 %)</dt><dd>3,436</dd></div>
-<div><dt>Articulations + montages (150 g/axe)</dt><dd>1,605</dd></div>
-<div><dt>Bras et pince nus</dt><dd>0,535</dd></div>
-<div><dt>Sans lest / avec lest (8 kg)</dt><dd>12,024 / 20,024</dd></div>
-<div><dt>Total en charge (500 g)</dt><dd>20,524</dd></div>
-</dl>
-</div>
-
-<div id="tests" class="card">
-<h3>Stabilité et MuJoCo</h3>
-<dl>
-<div><dt>Marge statique / haut +10 %</dt><dd>+41,5 / +37,5 mm</dd></div>
-<div><dt>Marge au freinage (0,5 m/s²)</dt><dd>+25,2 mm</dd></div>
-<div><dt>Trajets et poses vérifiés</dt><dd>17 trajets · 5 poses</dd></div>
-<div><dt>Combinaisons OK (0 / 250 / 500 g)</dt><dd>102 / 102</dd></div>
-<div><dt>Écart de suivi (cadence adaptée)</dt><dd>0,05 à 1,62 mm</dd></div>
-<div><dt>Jeu min. sous canapé (59,2 cm)</dt><dd>8,4 mm</dd></div>
-</dl>
-<p>Zéro saturation moteur ni dépassement des courses SO-101. <a href="mujoco/validation.html">Voir le détail MuJoCo</a> · <a href="nano-feetech.html">Étude Feetech</a>.</p>
-</div>
-</div>
-</section>
-
 <section id="bom">
 <div class="bar"><h2>BOM</h2><span><span id="budget" aria-live="polite"></span></span></div>
 <div class="filter">
@@ -1185,14 +1124,12 @@ body.view-bom main>section:not(#bom),body.view-bom .subnav,body.view-bom footer,
 </section>
 
 <section id="sources">
-<div class="bar"><h2>Documents et sources</h2><span>Nano S · 100 % Feetech · 18 décembre 2026</span></div>
+<div class="bar"><h2>Documents et sources</h2><span>Nano S · 18 décembre 2026</span></div>
 <div class="links">
 <a href="feetech/fiches/ST-3200-C001.pdf" download>Fiche ST-3200 · PDF</a>
 <a href="feetech/fiches/ST-3215-C018.pdf" download>Fiche ST-3215 · PDF</a>
-<a href="feetech/output/pdf/nano-feetech.pdf" download>Étude Feetech · PDF</a>
-<a href="nano-documentation.zip" download>Dossier hors ligne · ZIP</a>
 </div>
-<ul><li><a target="_blank" rel="noopener" href="https://www.feetechrc.com/Data/feetechrc/upload/file/20260622/6391772392123604831818655.pdf">Feetech · ST-3200-C001, fiche technique PDF ↗</a></li><li><a target="_blank" rel="noopener" href="https://eu.robotshop.com/fr/products/feetech-servo-codage-magnetique-sts3215-12v-30kgcm">Feetech · ST-3215-C018, fiche / RobotShop ↗</a></li><li><a target="_blank" rel="noopener" href="https://www.gobilda.com/96mm-mecanum-wheel-set-70a-durometer-bearing-supported-rollers/">goBILDA · train de 4 roues Mecanum 96 mm ↗</a></li><li><a target="_blank" rel="noopener" href="https://www.waveshare.com/product/modules/bus-servo-adapter-a.htm">Waveshare · Bus Servo Adapter (A) ↗</a></li><li><a target="_blank" rel="noopener" href="https://www.raspberrypi.com/documentation/computers/sbcs.html">Raspberry Pi · documentation des cartes ↗</a></li><li><a target="_blank" rel="noopener" href="https://www.3djake.fr/bambu-lab/petg-hf-white">3DJake · Bambu Lab PETG HF blanc, 1 kg ↗</a></li><li><a target="_blank" rel="noopener" href="https://steelconstruction.info/upload/Wiki-Files/6/64/Bauforumstahl_EPD_2018.pdf#page=3">Bauforumstahl · masse volumique de l’acier, p. 3 ↗</a></li><li><a target="_blank" rel="noopener" href="https://github.com/TheRobotStudio/SO-ARM100/tree/141aea7bcac2744d92998e30268c413202a56f96/Simulation/SO101">TheRobotStudio · SO-101, géométrie d’origine ↗</a></li><li><a target="_blank" rel="noopener" href="https://github.com/Vector-Wangel/XLeRobot/blob/main/docs/en/source/hardware/getting_started/assemble_mecanum.md">XLeRobot · assemblage des quatre Mecanum ↗</a></li></ul>
+<ul><li><a target="_blank" rel="noopener" href="https://www.feetechrc.com/Data/feetechrc/upload/file/20260622/6391772392123604831818655.pdf">Feetech · ST-3200-C001, fiche technique PDF ↗</a></li><li><a target="_blank" rel="noopener" href="https://eu.robotshop.com/fr/products/feetech-servo-codage-magnetique-sts3215-12v-30kgcm">Feetech · ST-3215-C018, fiche / RobotShop ↗</a></li><li><a target="_blank" rel="noopener" href="https://www.gobilda.com/96mm-mecanum-wheel-set-70a-durometer-bearing-supported-rollers/">goBILDA · train de 4 roues Mecanum 96 mm ↗</a></li><li><a target="_blank" rel="noopener" href="https://www.3djake.fr/bambu-lab/petg-hf-white">3DJake · Bambu Lab PETG HF blanc, 1 kg ↗</a></li><li><a target="_blank" rel="noopener" href="https://steelconstruction.info/upload/Wiki-Files/6/64/Bauforumstahl_EPD_2018.pdf#page=3">Bauforumstahl · masse volumique de l’acier, p. 3 ↗</a></li><li><a target="_blank" rel="noopener" href="https://github.com/TheRobotStudio/SO-ARM100/tree/141aea7bcac2744d92998e30268c413202a56f96/Simulation/SO101">TheRobotStudio · SO-101, géométrie d’origine ↗</a></li><li><a target="_blank" rel="noopener" href="https://github.com/Vector-Wangel/XLeRobot/blob/main/docs/en/source/hardware/getting_started/assemble_mecanum.md">XLeRobot · assemblage des quatre Mecanum ↗</a></li></ul>
 <details><summary>Attribution SO-101 / XLeRobot et licence Apache 2.0</summary><pre>TheRobotStudio / SO-ARM100, SO-101 follower. Revision 141aea7bcac2744d92998e30268c413202a56f96.
 Adapted for Nano. Lengthened upper and lower links, simplified surfaces,
 converted coordinates, materials and mesh encoding. Original source:
@@ -1403,7 +1340,6 @@ https://github.com/TheRobotStudio/SO-ARM100/tree/141aea7bcac2744d92998e30268c413
 
 <footer>
 <a href="#overall">Retour en haut</a>
-<span>Prochaine étape : tester 1 × ST-3200 + 1 × ST-3215 sur le même bus avant commande des 11 moteurs.</span>
 </footer>
 </main>
 
@@ -1574,17 +1510,6 @@ document.addEventListener('click',e=>{
     $('#drawing').replaceChildren(copy);
     $('#zoom').showModal();resize(1);$('#drawing').scrollTo(0,0);
   }
-  if(d.id){
-    if($('#zoom').open)$('#zoom').close();
-    history.pushState(null,'','#p-'+d.id);applyView();
-    reset();
-    const dest=$('#p-'+d.id);
-    if(!dest)return;
-    all('#lines .focus').forEach(x=>x.classList.remove('focus'));
-    toggleNote(dest,true);
-    $('.bom-scroll').scrollLeft=0;
-    dest.classList.add('focus');dest.scrollIntoView({block:'center'});
-  }
   if(d.quote){
     current=rows.find(r=>r[0]===d.quote);
     const p=price(current);
@@ -1629,11 +1554,6 @@ function revealLinkedPart(){
 window.addEventListener('hashchange',revealLinkedPart);
 revealLinkedPart();
 
-$('#blockers').onclick=()=>{
-  history.pushState(null,'','#bom');applyView();
-  group.value=query.value='';state.value='Bloquant';render();
-  $('.bom-scroll').scrollTo(0,0);scrollTo(0,0);
-};
 </script>
 </body>
 </html>
