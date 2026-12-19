@@ -612,7 +612,7 @@ section = (
     + figure("deployed", "Déployé")
     + "\n"
     + figure("folded", "Replié")
-    + "\n<p>Les contours du socle et du bras sont ceux de la maquette. La pince, les moyeux et les interfaces mécaniques sont schématiques.</p></section>"
+    + "\n</section>"
 )
 html = PAGE.read_text()
 block = f"<!-- views:start -->\n{section}\n<!-- views:end -->"
