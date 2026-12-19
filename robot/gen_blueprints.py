@@ -13,7 +13,7 @@ from pathlib import Path
 from shapely import MultiLineString, Polygon, box, line_merge, union_all
 from shapely.affinity import affine_transform, translate
 
-from nano_ribs import arc, designs, lattice
+from nano_ribs import designs, lattice
 
 HERE = Path(__file__).parent
 BLUE, INK, LIGHT = "#111", "#111", "#fff"
@@ -352,13 +352,7 @@ def motors():
         + motor_sheet(True)
         + motor_sheet(False)
         + traction()
-        + """</div>
-<div class="facts">
-<div><h3>4 × <a href="feetech/fiches/ST-3200-C001.pdf#page=6">ST-3200</a> · 210 g</h3><p>Corps de 65 × 30 × 48 mm. Axe de 59,8 mm hors tout, sortie 15 dents Ø 7,6. Réduction par courroie sur J1 (24/72), J2 et J3 (24/48). Entraînement direct sur J4.</p></div>
-<div><h3>7 × <a href="feetech/fiches/ST-3215-C018.pdf#page=6">ST-3215</a> · 55 g</h3><p>Sortie 25 dents Ø 5,9. La fiche donne 35 mm de hauteur nominale et 36,5 mm hors tout. Trois moteurs commandent la flexion J5, le roulis J6 et le serrage J7. Les quatre autres entraînent les roues.</p></div>
-<div><h3>Jeux à vérifier</h3><p>Il reste 22,2 mm au total dans la fourche de J3 avant la poulie et les vis. Au coude, le moteur dépasse le carter de 58 mm de 1,8 mm. Le dessin le place dans le bras de 66 mm.</p></div>
-</div>
-<details><summary>Repères et limites du montage</summary><p>Le dessin reprend les entraxes et les contours du bras Nano S. La position du moteur déporté à l’épaule, la courroie, les carters du poignet et les doigts sont schématiques. Les profils des servos reprennent les cotes des plans Feetech, page 6. Les trous et connecteurs sont indicatifs. Vérifier les fixations, les paliers, le passage des câbles et le repli en CAO.</p></details>"""
+        + "</div>"
     )
 
 
@@ -373,14 +367,6 @@ if __name__ == "__main__":
     assert len(paths) == 3
     frame_svg = frame()
     drawings = {"frame": frame_svg, "motors": motors(), "wheel": wheel(paths)}
-    for name in ["reference", *designs]:
-        sample = arc(-17.625, 17.625) if name == "reference" else lattice(-17.625, 17.625, *designs[name])
-        front = affine_transform(sample, [0, 1, -1, 0, 96, 312])
-        drawings[name] = (
-            '<svg class="sample" viewBox="0 0 192 113" aria-hidden="true">'
-            + paint(front, LIGHT, INK, 2)
-            + "</svg>"
-        )
     for key, value in drawings.items():
         html, n = re.subn(
             f"<!-- {key}:start -->.*?<!-- {key}:end -->",
