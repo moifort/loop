@@ -79,7 +79,7 @@ files += [
          "ai/rollers.js", "ai/rollers-data.js", "ai/check_rollers.py", "ai/test_rollers.cjs",
          "mujoco/audit.cjs", "mujoco/clearance.py", "mujoco/validation.html",
          "mujoco/nano-motors.xml", "mujoco/forward.py", "mujoco/check_forward.py", "mujoco/tracking.csv",
-         "mujoco/nano.xml", "mujoco/compute.py", "mujoco/poses.cjs", "mujoco/README.md", "mujoco/test.cjs",
+         "mujoco/nano.xml", "mujoco/compute.py", "mujoco/salon.py", "mujoco/poses.cjs", "mujoco/README.md", "mujoco/test.cjs",
          "feetech/fiches/ST-3200-C001.pdf", "feetech/fiches/ST-3215-C018.pdf",
          "feetech/check.cjs", "feetech/models.py", "feetech/print.cjs", "feetech/package.py",
          "feetech/README.md", "feetech/bom.csv", "feetech/resultats.csv", "feetech/output/pdf/nano-feetech.pdf"]

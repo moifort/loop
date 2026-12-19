@@ -138,6 +138,7 @@ Depuis robot, utiliser Chrome, Node.js avec playwright-core accessible, curl et 
 uv run --no-project --python 3.12 mujoco/compute.py
 uv run --no-project --python 3.12 mujoco/forward.py
 uv run --no-project --python 3.12 mujoco/check_forward.py
+uv run --no-project --python 3.12 mujoco/salon.py
 audit_dir=$(mktemp -d)
 node mujoco/audit.cjs "$audit_dir/meshes.json"
 uv run --no-project --python 3.12 mujoco/clearance.py "$audit_dir/meshes.json" "$audit_dir/result.json"

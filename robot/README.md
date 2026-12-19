@@ -23,7 +23,7 @@ Ouvrir [la simulation 3D de Nano](nano-s.html) dans un navigateur compatible Web
 
 Sous les commandes du socle, ouvrir **Pourquoi les roues ont-elles des galets ?** pour comparer les poussées. Le schéma place l’avant en haut. Dans la vue 3D, l’axe d’avance longe le grand côté du socle.
 
-## Sept scénarios à la maison
+## Huit scénarios à la maison
 
 Ouvrir les [scénarios 3D](nano-s.html#scenarios) ou sélectionner **Scénarios**. Les scènes s’ouvrent en pause, sans introduction automatique. À la cadence initiale, les séquences durent de 14 à 28 secondes. Cliquer sur **Lire** pour démarrer ou sur **Simuler** pour voir la bascule du canapé depuis la position verticale. L’onglet **Canapé** montre l’approche de côté. Les autres poses du canapé restent dans l’étude, sans simulation. Le curseur et les boutons d’étape permettent d’inspecter chaque pose.
 
@@ -38,6 +38,7 @@ Pendant le nettoyage sous le canapé, le socle reste fixe. Pour la vitre, il rec
 | [Remplir le lave-vaisselle](nano-s.html#lave-vaisselle) | Nano sort un mug retourné de l’évier. La partie haute du S tourne de 60° vers la gauche. Le bras dépose le mug dans le panier du bas. | Socle fixe à 30°. Plan de travail à 90 cm, fond de cuve à 75 cm, panier sorti à 24 cm. Mug de 64 mm de diamètre. |
 | [Vider la machine à laver](nano-s.html#linge) | Nano sort une serviette du lave-linge. Le haut du S pivote de 50° vers le bac. La pince descend et libère la serviette au fond. | Socle fixe, hublot ouvert. Le pli est à 11 cm dans le tambour. Le bac mesure 19 cm de haut. |
 | [Chaussures](nano-s.html#chaussures) | Nano déplace les chaussures une par une sur un tapis à 80 cm, avec un retour à vide. | Prise par une languette accessible. Les deux chaussures reposent côte à côte sur le tapis de 5 mm. |
+| [Cuisine → salon](nano-s.html#salon) | Nano roule bras replié de la cuisine au salon, sur 3,86 m en 28 s. Il contourne l’îlot, passe en diagonale entre la table basse et la plante, puis s’arrête devant le fauteuil. | À vide, 18,5 kg. Sol facile (2 %) ou difficile (6 % de résistance au roulement). Calcul MuJoCo `mujoco/salon.py`. Aucun des 11 moteurs ne sature. Les roues montent à 22,7 % du couple nominal et à 38,8 tr/min sur 45 : la vitesse est la limite, pas le couple. Pic de 2,4 W pour les quatre roues. Passage le plus étroit : 12,5 cm. |
 
 Pour le canapé, le simulateur montre la bascule à +150°. L’étude calcule aussi −150°. La simulation compare deux mises en place indépendantes, avec le canapé aligné sur la trajectoire du doigt pour chaque côté. Le changement de côté ne simule pas le déplacement entre ces positions. La course négative de J1, les butées et le passage des câbles restent à confirmer.
 

@@ -54,6 +54,9 @@ Prochaine étape · Tester deux moteurs ensemble avant d’acheter les autres.
 - [ ] Tester la prise du linge après essorage et mesurer la réserve du poignet à différentes hauteurs de pile.
 - [x] Déplacer deux chaussures · [Chaussures](nano-s.html#chaussures)
   - Nano les déplace une par une sur 80 cm.
+- [x] Rouler de la cuisine au salon · [Cuisine → salon](nano-s.html#salon)
+  - 3,86 m en 28 s, bras replié. Aucun moteur ne sature. Les roues tournent à 38,8 tr/min sur 45 et utilisent 22,7 % de leur couple nominal.
+- [ ] Mesurer sur le prototype la vitesse réelle des roues sur parquet et sur tapis.
 - [x] Corriger les sept gestes bloqués · [Rapport MuJoCo](mujoco/validation.html)
   - Les sept passent après avoir changé les mouvements, avec les mêmes moteurs.
 
