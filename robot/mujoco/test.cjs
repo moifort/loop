@@ -225,6 +225,19 @@ const {pathToFileURL}=require('node:url');
       await page.goto(url+hash);await page.reload();
       assert.equal(await page.textContent('#routeCode'),'N2/sofa/-180/90/-25/30.3/-21.1/-180/0/51/138/90');
     }
+    // Kitchen to living room: wheels only, MuJoCo replay embedded in the page.
+    await page.goto(url+'#salon');await page.reload();
+    assert.equal(await page.getAttribute('[data-task="7"]','aria-pressed'),'true');
+    assert.match(await text('#tripPeak'),/Pic de 1,19 W/);
+    assert.match(await page.locator('body').innerText(),/Aucun des 11 moteurs ne sature/);
+    await page.locator('#tripFloor').selectOption('1');
+    assert.match(await text('#tripPeak'),/Pic de 2,39 W/);
+    await click('#tripView');
+    assert.equal(await text('#tripView'),'Vue d’ensemble');
+    await click('#play');
+    await page.waitForFunction(()=>+document.getElementById('seek').value>500);
+    await click('#play');
+    assert.equal(await page.locator('#model').evaluate(canvas=>canvas.getContext('webgl2').getError()),0);
     await page.goto(url+'#manuel');await page.reload();
     const field=sel=>page.inputValue(sel);
     const original=await field('#poseCode');
