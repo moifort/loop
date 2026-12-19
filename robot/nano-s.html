@@ -927,11 +927,9 @@ body.lab-view{overflow:hidden;background:transparent}
 <div id="balanceControls"></div>
 <div id="balancePlots">
 <div>
-<div class="row"><b>Projection au sol<button class="tip" aria-label="Lire la projection au sol" data-tip="Vue de dessus du socle. Le rectangle bleu relie les quatre roues. G est le centre de gravité du robot, ramené au sol. Le trait part de G vers le bord le plus proche : sa longueur est la marge. Tant que G reste dans le rectangle, le robot tient. S’il en sort, il bascule. Le pointillé gris montre le contour du socle.">i</button></b><strong id="marginNow"></strong></div>
 <svg id="footing" viewBox="0 0 320 134" role="img" aria-label="Vue de dessus de la base, des quatre appuis et du centre de gravité projeté"></svg>
 </div>
 <div id="motionPlot">
-<div class="row"><span><b id="historyDuration">Marge sur 14 secondes</b><button class="tip" aria-label="Lire la courbe de marge" data-tip="La courbe suit la marge de stabilité pendant le mouvement, en mm. Zone verte au-dessus de 0 : G reste dans les appuis. Zone rouge sous 0 : le robot basculerait. Le pointillé vertical marque le minimum, le point noir suit la lecture. Cliquer dans le graphe pour aller à un instant.">i</button></span><strong id="marginMin"></strong></div>
 <svg id="history" viewBox="0 0 360 134" role="img" aria-label="Marge de stabilité pendant le mouvement, en millimètres"></svg>
 <div class="row"><span></span><button id="atWorst">Voir le minimum</button></div>
 </div>
@@ -2924,11 +2922,8 @@ function setupCycle(){
    const all=[-1,...tasks.keys()].map(scanTrajectory);
    analysis=all[task+1];
    const {series,min,when,first}=analysis;
-   $('#marginMin').textContent='Min. '+signed(min);
-   $('#marginMin').classList.toggle('risk',min<=0);
    const lo=Math.min(-15,Math.floor(min/10)*10-5),hi=wy+10;
    const secondsTotal=duration(task)/1000;
-   $('#historyDuration').textContent='Marge sur '+secondsTotal+' secondes';
    const X=ms=>40+310*ms/duration(task),Y=v=>9+99*(hi-v)/(hi-lo);
    const zero=Y(0);
    const line=series.map(([ms,v])=>X(ms).toFixed(2)+','+Y(v).toFixed(2)).join(' ');
@@ -2971,8 +2966,6 @@ function setupCycle(){
    const risk=margin<=0,color=risk?'#c73d26':manual&&margin<reserve?'#b96508':'#087b60';
    $('#liveMargin').classList.toggle('risk',risk);
    $('#liveMargin').textContent=(margin<0?'Hors appui':risk?'À la limite':'Marge')+' · '+signed(margin);
-   $('#marginNow').classList.toggle('risk',risk);
-   $('#marginNow').textContent=signed(margin);
    if(manual){
      manualAlert(r,xEdge);
    }else if(analysis&&analysis.id===task){
