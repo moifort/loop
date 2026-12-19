@@ -6,11 +6,11 @@ Prochaine étape · Tester deux moteurs ensemble avant d’acheter les autres.
 
 ## Plans et pièces
 
-- [x] Dessiner Nano · [Plans](nano-bom.html#plans)
+- [x] Dessiner Nano · [Plans](nano-bom.html)
   - Le bras part du centre d’un socle de 65 × 27 cm.
 - [x] Adapter le bras · [Plan du bras](nano-bom.html#ensemble)
   - Les deux parties du bras mesurent ensemble 72 cm, sans la pince.
-- [x] Choisir les roues · [Ossature du socle](nano-bom.html#chassis) · [Coupe des roues](nano-bom.html#drive) · [Simulateur](nano-s.html)
+- [x] Choisir les roues · [Ossature du socle](nano-bom.html#chassis) · [Simulateur](nano-s.html)
   - Vus du dessus, les galets des quatre roues forment un X. Nano peut rouler de côté sans tourner.
 - [x] Choisir les moteurs · [Étude Feetech](nano-feetech.html)
   - On a retenu deux modèles Feetech pour les onze moteurs de Nano.
@@ -110,7 +110,7 @@ En simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-r
   - Vérifier que les pièces et les câbles ont assez de place quand le bras se plie.
 - [ ] Peser le corps de Nano
   - Imprimer et peser une partie du corps pour mieux prévoir son équilibre.
-- [ ] Faire entrer la batterie · [Coupe batterie](nano-bom.html#drive)
+- [ ] Faire entrer la batterie · [Fiche du socle](nano-bom.html#chassis)
   - La première batterie dépasse de 7,5 cm dans le sens prévu.
 - [ ] Vérifier l’alimentation et l’arrêt d’urgence · [Énergie](nano-feetech.html#power)
   - Tester les protections quand le bras et les roues fonctionnent ensemble.

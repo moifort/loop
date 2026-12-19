@@ -195,7 +195,7 @@ Ouvrir [la liste interactive des objets](nano-s.html#charges). La colonne « Ess
 
 ## Socle monobloc de 65 × 27 cm
 
-Le repère B1 des plans d’ensemble ouvre la [fiche du socle](nano-bom.html#chassis) : l’ossature sans capot ni lest vue de trois quarts, puis ses dimensions, ses masses et ses composants. Le repère R01 ouvre les trois projections de la roue. La [coupe des roues](nano-bom.html#drive) montre les 7,5 mm réservés au moyeu. Le moyeu et le palier externe restent à dimensionner.
+Le repère B1 des plans d’ensemble ouvre la [fiche du socle](nano-bom.html#chassis) : l’ossature sans capot ni lest vue de trois quarts, puis ses dimensions, ses masses et ses composants. Le repère R01 ouvre les trois projections de la roue. Le moyeu et le palier externe restent à dimensionner.
 
 Ouvrir [le test du monobloc](nano-s.html#monobloc) ou choisir **Stabilité → Tester le monobloc**. Le panneau démarre à 500 g de charge et 2 kg de lest pour montrer le cas limite. Le curseur de largeur de l’étude comparative est indépendant de la géométrie 3D et des résultats du monobloc. Les anciens liens `#fin` et `#socles` mènent au même test.
 
