@@ -25,13 +25,13 @@ Sous les commandes du socle, ouvrir **Pourquoi les roues ont-elles des galets ?*
 
 ## Sept scénarios à la maison
 
-Ouvrir les [scénarios 3D](nano-s.html#scenarios) ou sélectionner **Scénarios**. Les scènes s’ouvrent en pause, sans introduction automatique. À la cadence initiale, les séquences durent de 14 à 28 secondes. Cliquer sur **Lire** pour démarrer ou sur **Simuler** pour voir la bascule du canapé depuis la position verticale. L’onglet **Canapé** regroupe quatre sous-simulations : sous le canapé, de côté, opposé et recul de 35 mm. Le curseur et les boutons d’étape permettent d’inspecter chaque pose.
+Ouvrir les [scénarios 3D](nano-s.html#scenarios) ou sélectionner **Scénarios**. Les scènes s’ouvrent en pause, sans introduction automatique. À la cadence initiale, les séquences durent de 14 à 28 secondes. Cliquer sur **Lire** pour démarrer ou sur **Simuler** pour voir la bascule du canapé depuis la position verticale. L’onglet **Canapé** montre l’approche de côté. Les autres poses du canapé restent dans l’étude, sans simulation. Le curseur et les boutons d’étape permettent d’inspecter chaque pose.
 
 Pendant le nettoyage sous le canapé, le socle reste fixe. Pour la vitre, il recule puis avance de 30 cm. Il roule de la table au comptoir ou jusqu’à l’évier. Entre l’évier et le lave-vaisselle, le socle reste fixe. La pince SO-101 reste montée, sans manche, rallonge ni patin. Les points matérialisent la trajectoire d’un doigt. Leur disparition indique que le doigt est passé sur la ligne. Le modèle ne simule ni le frottement ni l’enlèvement des salissures.
 
 | Scène | Mouvement simulé | Hypothèses |
 |---|---|---|
-| Sous le canapé | Les sections 2 et 3 basculent ensemble autour de J1. J2 reste à 0°. L’épaule passe de 124,5 à 27,1 cm du sol. Le bras se déploie ensuite et le doigt suit le sol sur 24 cm, dont 15 cm sous l’assise. | Vide de 12 cm. Le bord du canapé est à 60 cm de l’axe médian du socle, dans la direction du bras. |
+| Sous le canapé (retirée du simulateur) | Les sections 2 et 3 basculent ensemble autour de J1. J2 reste à 0°. L’épaule passe de 124,5 à 27,1 cm du sol. Le bras se déploie ensuite et le doigt suit le sol sur 24 cm, dont 15 cm sous l’assise. | Vide de 12 cm. Le bord du canapé est à 60 cm de l’axe médian du socle, dans la direction du bras. |
 | Table vers comptoir (retirée du simulateur) | Nano saisit un verre au bord de la table, le lève à 1 m, roule de 1 m et le pose sur le comptoir. | S vertical. Table à 75 cm, comptoir à 90 cm. Verre de 44 mm de diamètre. |
 | [Débarrasser la table](nano-s.html#n2-desk) | Nano prend un mug sur la table de la salle à manger, roule sur 2,40 m et le pose debout dans l’évier de la cuisine. | Table et fond de cuve à 75 cm. Mug de 64 mm de diamètre. Passage libre le long des meubles. |
 | [Vitre](nano-s.html#vitre) | Le doigt monte le long d’une baie de 2,30 m, de 1 m jusqu’à 2,03 m. Au-dessus de 1,30 m, le poignet relève la pince de 55°. Le socle recule de 30 cm en bas de la course et revient contre la vitre pour monter. | S vertical. Verre à 38 cm de l’axe du bras, 5,5 cm devant le socle. Les 27 cm du haut restent hors de portée. |

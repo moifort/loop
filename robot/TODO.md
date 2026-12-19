@@ -38,7 +38,7 @@ Prochaine étape · Tester deux moteurs ensemble avant d’acheter les autres.
 
 ## Gestes simulés
 
-- [x] Passer sous le canapé · [Opposé](nano-s.html#n2-sofa) · [De côté](nano-s.html#n2-side)
+- [x] Passer sous le canapé · [De côté](nano-s.html#n2-side)
   - La pince atteint 59 cm sous le canapé en venant du côté opposé.
 - [x] Porter un verre de la table au comptoir · retiré du simulateur
   - Prise à 75 cm, 1 m de transport, dépose à 90 cm.
