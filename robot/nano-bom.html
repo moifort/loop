@@ -1709,10 +1709,26 @@ function openSection(id,dlg=$('#part')){
   // Oblique: the face swept 112 mm back at 35°, drawn back to front; only the two faces are outlined.
   const ox=px+depth+gap-b.x,ux=depth*.6*Math.cos(Math.PI*35/180),uy=-depth*.6*Math.sin(Math.PI*35/180),N=40;
   for(let i=N;i>=0;i--){const t=i/N;svg.append(face(ox+ux*t,uy*t,i===N||i===0))}
-  const y=b.y+b.height+size*.1;
+  // Overall dimensions, in mm.
+  const mm=v=>fmt(Math.round(v/k)),off=size*.07,t=size*.018,fs=size*.042;
+  const dim=(x0,y0,x1,y1,txt,side)=>{               // side: 1 below/right, -1 above/left
+    const v=x0===x1,g=el('g',{stroke:'#111','stroke-width':1,'vector-effect':'non-scaling-stroke'});
+    const L=(a,b2,c,d)=>g.append(el('line',{x1:a,y1:b2,x2:c,y2:d,'vector-effect':'non-scaling-stroke'}));
+    L(x0,y0,x1,y1);L(x0-t,y0+t,x0+t,y0-t);L(x1-t,y1+t,x1+t,y1-t);
+    const n=el('text',{'font-size':fs,'text-anchor':'middle',fill:'#111',stroke:'none','font-family':'ui-monospace,SFMono-Regular,Consolas,monospace'});
+    n.textContent=txt;
+    if(v)n.setAttribute('transform','translate('+(x0+side*fs*.9)+' '+(y0+y1)/2+') rotate(-90)');
+    else{n.setAttribute('x',(x0+x1)/2);n.setAttribute('y',y0+(side>0?fs*1.1:-fs*.4))}
+    g.append(n);svg.append(g);
+  };
+  dim(b.x,b.y+b.height+off,b.x+b.width,b.y+b.height+off,mm(b.width),1);
+  dim(b.x-off,b.y,b.x-off,b.y+b.height,mm(b.height),-1);
+  dim(px,b.y+b.height+off,px+depth,b.y+b.height+off,'112',1);
+  dim(px+depth+off,b.y,px+depth+off,b.y+b.height,mm(b.height),1.6);
+  const y=b.y+b.height+off+size*.12;
   svg.append(label(b.x+b.width/2,y,'Face'),label(px+depth/2,y,'Profil'),label(ox+b.x+(b.width+ux)/2,y,'Biais'));
-  const m=size*.05,x1=ox+b.x+b.width+ux;
-  svg.setAttribute('viewBox',[b.x-m,b.y+uy-m,x1-b.x+2*m,y-b.y-uy+2*m].join(' '));
+  const m=size*.05,x1=ox+b.x+b.width+ux,x0=b.x-off-fs*1.4;
+  svg.setAttribute('viewBox',[x0-m,b.y+uy-m,x1-x0+2*m,y-b.y-uy+2*m].join(' '));
   svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.style.height='440px';
 }
 function openPart(id,dlg=$('#part')){
