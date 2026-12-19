@@ -82,12 +82,12 @@ const {pathToFileURL}=require('node:url');
       }
       press('[data-base="whole"]');test();
       press('[data-base="tasks"]');test();press('#otherSide');test();
-      for(let id=1;id<=5;id++){
+      for(let id=1;id<=6;id++){
         press('[data-task="'+id+'"]');
-        if(id>=4){for(const mode of ['#tight','#sidePick','#long']){press(mode);test()}}
+        if(id===4||id===5){for(const mode of ['#tight','#sidePick','#long']){press(mode);test()}}
         else test();
       }
-      for(const key of ['n2-desk','n2-sofa','n2-back','n2-side']){
+      for(const key of ['n2-sofa','n2-back','n2-side']){
         press('[data-replay="'+key+'"]');test();
       }
       return routes;
@@ -107,7 +107,7 @@ const {pathToFileURL}=require('node:url');
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.reload();
     await page.evaluate(()=>document.querySelectorAll('#dynMore,#dynInfo').forEach(d=>{d.hidden=false;d.open=true}));
-    for(const [id,drops] of [[1,[13500]],[3,[16300]],[4,[11800]],[5,[9880,26880]]]){
+    for(const [id,drops] of [[1,[13500]],[3,[16300]],[4,[11800]],[5,[9880,26880]],[6,[21400]]]){
       await click('[data-task="'+id+'"]');
       for(const drop of drops){
         for(const [ms,held] of [[drop-1,500],[drop,0]]){
@@ -121,6 +121,22 @@ const {pathToFileURL}=require('node:url');
         }
       }
     }
+    await page.goto(url+'#n2-desk');await page.reload();
+    assert.equal(await text('#taskStatus'),'Mug sur la table');
+    assert.equal(await text('#motorPeak'),'Pic de 0,43 mm');
+    assert(await page.locator('[data-task="6"][aria-pressed=true]').isVisible());
+    await click('#taskZoom');
+    await click('#steps button:nth-child(3)');
+    assert.match(await text('#taskStatus'),/Mug en pince · 995 mm/);
+    await click('#steps button:nth-child(4)');
+    assert.equal(await text('#taskStatus'),'Mug dans l’évier');
+    await click('#overhead');
+    await click('#steps button:last-child');
+    assert.equal(await text('#taskStatus'),'Mug dans l’évier');
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await click('#manualToggle');
+    assert.equal(await page.inputValue('#posePreset'),'mug');
+    assert.equal(await page.inputValue('#slider8'),'-939');
     await page.goto(url+'#linge');await page.reload();
     assert.equal(await text('#taskStatus'),'Serviette dans le tambour');
     await click('#steps button:nth-child(3)');
@@ -169,7 +185,6 @@ const {pathToFileURL}=require('node:url');
     for(const [key,code] of [
       ['n2-side','N2/sofa/-180/90/-25/30.3/-21.1/-180/0/51/138/90'],
       ['n2-sofa','N2/sofa/-180/-105/-28/36.4/-24.2/-180/0/29/685/-105'],
-      ['n2-desk','N2/desk/0/47.8/39.4/-24.6/75.2/0/0/108/-26/-88'],
       ['n2-back','N2/sofa/-180/-105/-28/36.4/-24.2/-180/0/-6/685/-105']
     ]){
       await page.goto(url+'#'+key);await page.reload();
@@ -272,13 +287,16 @@ const {pathToFileURL}=require('node:url');
     assert.deepEqual(kitchen.ranges[0],[-90,-30]);
     assert(kitchen.minima.tool[0]>0 && kitchen.minima.transit[0]>0);
     assert(kitchen.runs.every(r=>r.limited===(r.grams===1000)));
-    for(const key of ['1/0','1/n2-desk']){
+    for(const key of ['1/0','6/90']){
       const c=audit.cases.find(entry=>entry.key===key);
       assert(c.ranges[3][0]>=-95 && c.ranges[3][1]<=92);
-      // Only the N2 pose touches the tabletop: keep its tracking under 0.5 mm. The carry only needs to stay within the motors.
-      assert(rated(c).every(r=>!r.stop && !r.limited && r.ratio<1 && (key!=='1/n2-desk'||r.peak<0.5)));
-      if(key==='1/n2-desk')assert(c.minima.tool[0]>0);
+      assert(rated(c).every(r=>!r.stop && !r.limited && r.ratio<1));
     }
+    const mug=audit.cases.find(c=>c.key==='6/90');
+    assert.deepEqual(mug.ranges[0],[90,90]);
+    assert.equal(mug.hold.frames,900);
+    assert(mug.minima.tool[0]>0 && mug.minima.transit[0]>0);
+    assert(mug.runs.every(r=>r.limited===(r.grams===1000&&!r.auto)));
     for(const key of ['0/n2-sofa','0/n2-back','N2/sofa/-180/-105/-28/36.4/-24.2/-180/0/29/685/-105','N2/sofa/-180/-105/-28/36.4/-24.2/-180/0/-6/685/-105']){
       const c=audit.cases.find(entry=>entry.key===key);
       assert(c.minima.room[0]>8 && c.minima.floor[0]>8);

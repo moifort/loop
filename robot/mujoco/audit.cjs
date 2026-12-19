@@ -42,8 +42,8 @@ function audit(){
           const score=statics(p,id,t,grams/1000,model);
           row.margin=Math.min(row.margin,score.margin);
           if(Math.abs(score.payload-(timeline.frames.find(f=>f.ms===ms).held ? grams/1000:0))>1e-6)throw Error('Payload mismatch');
-          // Check every saved frame near the tabletop, including the N2 approach.
-          if(auto&&grams===500&&(id===1&&entry||id===3||id===4||i%7===0)){
+          // Check every saved frame of the mug and laundry transfers.
+          if(auto&&grams===500&&(id===6||id===3||id===4||i%7===0)){
             if(id>=3||tasks[id]?.carry&&!entry){
               time=ms;
               const actual=motorPose(ref);
@@ -73,7 +73,7 @@ function audit(){
   selectView('tasks');
   for(floor of sides)measure('Canapé · '+floor.tilt+'°',0);
   desk=deskFront;
-  for(const id of [1,2,3])measure(tasks[id].name,id);
+  for(const id of [1,2,3,6])measure(tasks[id].name,id);
   for(const id of [4,5])for(pickup of [compact,sidePick,extended]){
     measure(tasks[id].name+' · '+(pickup===sidePick?'De côté':pickup===compact?'S retourné':'S déployé'),id);
   }

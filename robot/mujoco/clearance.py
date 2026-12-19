@@ -103,7 +103,7 @@ def measure(index):
                     elif case["id"] == 4:
                         in_transit = xyz[2] > (275 if xyz[0] > 1020 else 17)
                     else:
-                        in_transit = xyz[2] > {1:905,5:10}[case["id"]]
+                        in_transit = xyz[2] > {1:905,5:10,6:755}[case["id"]]
                     if in_transit:
                         record('transit', distance(item,room), 'objet / meuble')
                 for i, part in enumerate(robot[:7]):
