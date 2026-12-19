@@ -79,6 +79,7 @@ input{min-width:0}
 .filter input{flex:1;min-width:170px}
 .filter select{max-width:100%}
 #budget,#totals,#nothing,#saved,#bom p{font-size:13px;color:var(--muted)}
+#bom p.wip{margin:0 0 12px;padding:10px 14px;border:1px solid #e8c547;border-radius:8px;background:#fff6cc;color:#5c4700}
 #totals{margin-bottom:8px}
 #nothing{padding:18px 0}
 #lines{font-size:13.5px}
@@ -974,6 +975,7 @@ body.view-bom main>section:not(#bom),body.view-bom footer,body:not(.view-bom) #b
 
 <section id="bom">
 <div class="bar"><h2>BOM</h2><span><span id="budget" aria-live="polite"></span></span></div>
+<p class="wip" role="note"><strong>Travail en cours.</strong> Cette liste n’est pas encore vérifiée : quantités, références et prix peuvent être faux.</p>
 <div class="filter">
 <input type="search" id="query" placeholder="Repère, pièce, référence…" aria-label="Rechercher une pièce">
 <select id="group" aria-label="Sous-ensemble"><option value="">Ensembles</option></select>
