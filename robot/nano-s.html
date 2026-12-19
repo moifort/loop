@@ -582,29 +582,46 @@ main{padding-top:18px;padding-bottom:48px}
  #sim #joints label>div{min-width:0}
  #sim #joints label>span input[type=number]{width:49px}
 }
-#sim:not(.trip) :is(#tripPanel,#tripView),#sim.trip :is(#readout,#gravity,#balance,#dynInfo,#dynamics,#taskNote){display:none}
-#sim.trip #stage{grid-template-columns:minmax(0,1.9fr) minmax(345px,1fr);gap:20px;align-items:start}
-#sim.trip #scene{height:clamp(460px,43vw,565px);min-height:0}
+#sim:not(.trip) :is(#tripPanel,#tripView,#tripEfforts),#sim.trip :is(#readout,#gravity,#balance,#dynInfo,#dynamics){display:none}
 #sim.trip #tripView{position:absolute;right:4px;bottom:6px;background:white}
-#tripPanel{font-size:13px;min-width:0;padding:6px 0}
-#tripPanel .tripRow{display:flex;align-items:center;justify-content:space-between;gap:6px}
-#tripPanel p{color:#535957;margin:6px 0 12px}
-#tripPanel select{padding:5px;font-size:12px}
-#tripPanel strong{font-weight:620;font-size:15px}
-#tripPanel #tripWatts{font-size:20px;color:#11675d}
-#tripPanel #tripGraph{height:78px;cursor:crosshair;margin-top:3px}
-#sim #tripPeak{border:0;background:transparent;padding:3px 6px;font-size:12px;text-decoration:underline;text-underline-offset:3px}
-#tripPanel table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0 18px}
-#tripPanel :is(td,th){border-bottom:1px solid var(--line);padding:6px 2px;text-align:right}
-#tripPanel :is(td,th):first-child{text-align:left}
-#tripPanel th{font-weight:500;color:#616662}
-#tripPanel td:nth-child(4),#tripVerdict{color:#10665c;font-weight:600}
-#tripPanel #tripVerdict.risk{color:#a0391f}
-#tripPanel summary{cursor:pointer;color:var(--ink);font-size:13px}
+#tripPanel{min-width:0;padding:0 0 18px 24px;display:flex;flex-direction:column;gap:18px;font-variant-numeric:tabular-nums}
+#tripPanel .stabTable{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#tripPanel .stabTable>div{display:flex;flex-direction:column;gap:4px;padding:10px 12px;background:#fff;min-width:0}
+#tripPanel .stabTable>div>span,#tripPanel .wide>.angle:first-child span{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--soft);white-space:nowrap}
+#tripPanel .stabTable b{font-size:14px;font-weight:600;white-space:nowrap}
+#tripPanel .wide{grid-column:1/-1}
+#tripPanel .angle{margin:6px 0 4px}
+#tripPanel #tripRows .angle span,#tripPanel #tripRows .angle b{font-size:13px}
+#tripPanel .track{background:#eee}
+#tripPanel .track i{background:#333}
+#tripPanel #tripGraph{height:64px;cursor:crosshair}
+#tripPanel small{color:var(--soft);font-size:11px}
+#sim #tripPeak{border:0;background:none;padding:0;font-size:12px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+#tripControls{display:flex;flex-direction:column;gap:6px;margin-top:auto;font-size:13px}
+#tripControls .seg{display:flex}
+#tripControls .seg button{flex:1}
+#tripEfforts{display:block;padding:12px 0;font-size:13px;font-variant-numeric:tabular-nums;max-width:1080px;margin-inline:auto}
+#sim #tripEfforts .balanceTitle{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:10px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+#tripEfforts .balanceTitle span{font-size:15px;font-weight:550;letter-spacing:0;color:var(--soft)}
+#tripEfforts .tripSummary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 40px;align-items:start}
+#tripVerdict{border-left:4px solid #2f7d4f;padding:4px 0 4px 14px}
+#tripVerdict strong{display:block;font-size:19px;line-height:1.25;font-weight:650}
+#tripVerdict p{margin:6px 0 0;font-size:14px;line-height:1.45}
+#tripVerdict.tight{border-color:#c77b12}
+#tripVerdict.tight strong{color:#9a5a00}
+#tripVerdict.over{border-color:#a22d1e;background:#fbecea;padding-right:14px}
+#tripVerdict.over strong{color:#a22d1e}
+#tripTable{width:100%;margin:0;border-collapse:collapse;font-size:13px}
+#tripTable :is(td,th){border-bottom:1px solid var(--line);text-align:right;padding:5px 0}
+#tripTable :is(td,th):first-child{text-align:left}
+#tripTable th{font-size:12px;color:var(--soft);font-weight:400}
+#tripTable caption{caption-side:bottom;text-align:left;font-size:12px;line-height:1.45;color:var(--soft);padding-top:8px}
+#tripTable .tight{color:#9a5a00;font-weight:600}
+#tripTable .excess{color:#a22d1e;font-weight:600}
 @media(max-width:920px){
- #sim.trip #stage{display:contents}
- #sim.trip #tripPanel{order:2}
- #sim.trip #scene{height:clamp(305px,74vw,550px)}
+ #tripPanel{padding:14px 0 0}
+ #tripEfforts .tripSummary{grid-template-columns:1fr}
+}
 }
 @media(max-width:359px){#sim #joints{grid-template-columns:1fr}}
 @media print{.site-bar{display:none}}
@@ -826,23 +843,20 @@ body.lab-view{overflow:hidden;background:transparent}
 </div>
 </div>
 <aside id="tripPanel" aria-label="Déplacement simulé avec MuJoCo">
-<div class="tripRow"><strong>Motorisation · MuJoCo</strong><select id="tripFloor" aria-label="Résistance au roulement"><option value="0">Roulement facile</option><option value="1">Roulement difficile</option></select></div>
-<p id="tripDistance"></p>
-<div class="tripRow"><span>Puissance des quatre roues</span><strong id="tripWatts"></strong></div>
+<div class="stabTable">
+<div><span>Distance</span><b id="tripDistance"></b></div>
+<div><span>Bras</span><b>Replié · à vide</b></div>
+<div><span>Sol</span><b id="tripSoil"></b></div>
+<div><span>Masse totale</span><b id="tripMass"></b></div>
+<div class="wide"><span>Couple des roues · part du nominal</span><div id="tripRows"></div></div>
+<div class="wide"><div class="angle"><span>Puissance des quatre roues</span><b id="tripWatts"></b></div>
 <svg id="tripGraph" viewBox="0 0 360 74" preserveAspectRatio="none" aria-label="Somme des puissances mécaniques absolues des roues sur le trajet">
-<path id="tripArea" fill="#e1f1ed"/><path id="tripLine" stroke="#14685f" stroke-width="1.8" fill="none"/>
-<path id="tripCursor" stroke="#20201f" stroke-width="1.6"/>
+<path id="tripArea" fill="#ececec"/><path id="tripLine" stroke="#333" stroke-width="1.6" fill="none"/>
+<path id="tripCursor" stroke="#c73d26" stroke-width="1.4"/>
 </svg>
-<div class="tripRow"><small>0 s</small><button id="tripPeak"></button><small id="tripEnd"></small></div>
-<table><thead><tr><th>Roue</th><th>N·m</th><th>tr/min</th><th>W</th><th>Pic W</th></tr></thead><tbody></tbody></table>
-<strong id="tripVerdict"></strong>
-<p id="tripLimits"></p>
-<details><summary>Hypothèses et efforts par moteur</summary>
-<p id="tripAssumptions"></p>
-<p id="tripJoints"></p>
-<p>Puissance mécanique en valeur absolue, freinage compris. Le modèle garde le cap fixe et suppose un sol plat sans patinage. La distance aux meubles est calculée au bord du socle. Le courant, les chocs et la chauffe restent à mesurer.</p>
-<a href="mujoco/salon.py" download>Calcul MuJoCo · Python</a>
-</details>
+<div class="angle"><small>0 s</small><button id="tripPeak"></button><small id="tripEnd"></small></div></div>
+</div>
+<div id="tripControls"><span>Sol</span><div id="tripFloor" class="seg" role="group" aria-label="Résistance au roulement"><button data-floor="0" aria-pressed="true">Roulement facile</button><button data-floor="1" aria-pressed="false">Roulement difficile</button></div></div>
 </aside>
 <div id="readout">
 <div class="phaseText"><div class="kicker" id="stepName"></div></div>
@@ -1010,6 +1024,13 @@ body.lab-view{overflow:hidden;background:transparent}
 <p>Les roues suivent la matrice Mecanum de XLeRobot. Les contacts avec les meubles, la chute, le patinage, les chocs, le serrage et les efforts de nettoyage ne sont pas simulés. Les anciens maillages illustrent le mouvement. Les nouveaux moteurs et les transmissions restent à intégrer en CAO.</p>
 <p><a href="nano-todo.html">Suivi du prototype</a> · <a href="mujoco/validation.html">Vérification des 16 trajets et 5 poses</a> · <a href="nano-feetech.html">Étude Feetech</a> · <a href="mujoco/nano.xml" download>Modèle inverse · MJCF</a> · <a href="mujoco/README.md">Méthode</a> · <a href="nano-documentation.zip" download>Dossier complet</a></p>
 </details>
+<aside id="tripEfforts" aria-label="Efforts moteurs MuJoCo du trajet">
+<h1 class="balanceTitle">Efforts moteurs<span>MuJoCo</span></h1>
+<div class="tripSummary">
+<div id="tripVerdict" role="status"><strong></strong><p></p></div>
+<table id="tripTable"><caption>Chaque pourcentage est l’effort le plus fort demandé au moteur pendant le trajet, comparé à ce qu’il tient en continu : son couple nominal, ou sa vitesse maximale si c’est elle qui limite. À 100 %, le moteur est à sa limite. Orange au-delà de 85 %, rouge au-delà de 100 %.</caption><thead><tr><th>Moteur</th><th>Roulement facile</th><th>Roulement difficile</th></tr></thead><tbody></tbody></table>
+</div>
+</aside>
 <div class="armOnly">
 <div class="taskOnly" id="taskNote">
 <div class="row"><strong id="taskMetric"></strong><span id="taskStatus"></span></div>
@@ -2359,6 +2380,7 @@ function setupCycle(){
  let tripRun=trip.runs[0];
  const tripDuration=tripRun.frames.at(-1)[0];
  const tasks=[...armTasks,{name:'Cuisine → salon',view:[-12,54,0,515,0,0],offset:[0,0],duration:tripDuration,
+   metric:'Cuisine → salon · 3,86 m',detail:'',
    steps:['Cuisine','Îlot','Diagonale','Salon','Arrêt'],times:[1000,8000,21000,27000],
    stops:[0,4300,14500,23100,tripDuration].map(ms=>ms/tripDuration)}];
  const duration=id=>tasks[id]?.duration||period;
@@ -4199,28 +4221,48 @@ function setupCycle(){
  function playSpeed(){return Number($('#speed [aria-pressed=true]').dataset.speed)}
  function shownSeconds(ms){return task===TRIP?ms/1000:ms*timeScale()/playSpeed()/1000}
  // Replay the actual base coordinates. The arm is held within 0.1° of its folded pose.
- const tripRows=['Avant gauche','Avant droite','Arrière gauche','Arrière droite'].map(name=>{
-   const row=$('#tripPanel tbody').insertRow();
-   row.insertCell().textContent=name;
-   for(let i=0;i<4;i++)row.insertCell();
-   return row;
+ // Replay the actual base coordinates. The arm is held within 0.1° of its folded pose.
+ const WHEEL_NOMINAL=.98,wheelNames=['Avant gauche','Avant droite','Arrière gauche','Arrière droite'];
+ $('#tripRows').innerHTML=wheelNames.map(name=>'<div class="angle"><span>'+name+'</span><b></b></div><div class="track"><i></i></div>').join('');
+ const tripBars=[...$('#tripRows').querySelectorAll('.angle')].map(row=>({value:row.querySelector('b'),bar:row.nextElementSibling.firstChild}));
+ const tripEffortRows=[...dynNames.slice(0,5),'Roues'].map(name=>{
+   const tr=$('#tripTable tbody').insertRow();
+   tr.insertCell().textContent=name;tr.insertCell();tr.insertCell();
+   return tr;
  });
  const tripPower=f=>2*(f[9]+f[10]);
+ // Same ratio as the other scenes: the larger of torque / nominal and speed / available speed.
+ const tripRatios=r=>[...r.load.slice(4,9).map((v,i)=>Math.max(v,r.speed[4+i])),Math.max(...r.load.slice(0,4),...r.speed.slice(0,4))];
  function setupTrip(){
    const r=tripRun,ms=duration(TRIP),max=Math.max;
-   const path=r.frames.map(f=>numberPoint(f)).join('L');
-   function numberPoint(f){return (360*f[0]/ms).toFixed(2)+' '+(73-68*tripPower(f)/r.peak).toFixed(2)}
+   const path=r.frames.map(f=>(360*f[0]/ms).toFixed(2)+' '+(73-68*tripPower(f)/r.peak).toFixed(2)).join('L');
    $('#tripArea').setAttribute('d','M0 74L'+path+'L360 74Z');
    $('#tripLine').setAttribute('d','M'+path);
    $('#tripEnd').textContent=fmt(ms/1000)+' s';
    $('#tripPeak').textContent='Pic de '+number(r.peak)+' W à '+number(r.peakMs/1000)+' s';
-   const limited=r.limitedMs.some(Boolean)||max(...r.speed)>1;
-   $('#tripVerdict').classList.toggle('risk',limited);
-   $('#tripVerdict').textContent=limited?'Limite moteur atteinte':'Aucun des 11 moteurs ne sature';
-   $('#tripLimits').textContent='Les roues atteignent '+fmt(100*max(...r.load.slice(0,4)))+' % du couple nominal et '+fmt(max(...r.peakRPM))+' tr/min sur 45. Le passage le plus étroit laisse '+fmt(r.minGap/10)+' cm au socle.';
-   $('#tripAssumptions').textContent='Nano à vide, bras replié, '+number(r.mass)+' kg dont 8 kg de lest. Coefficient de résistance au roulement supposé de '+number(r.resistance)+'. Pas de calcul de 2 ms. Couple nominal par roue de 0,98 N·m. Couple efficace maximal de '+number(max(...r.rms),3)+' N·m sur le trajet.';
-   $('#tripJoints').textContent='Pics de couple du bras en part du nominal · '+r.load.slice(4).map((v,i)=>'J'+(i+1)+' '+fmt(100*v)+' %').join(' · ');
-   tripRows.forEach((tr,i)=>tr.cells[4].textContent=dynNumber(r.peakW[i],2));
+   $('#tripSoil').textContent=(r.resistance<.05?'Facile':'Difficile')+' · '+fmt(100*r.resistance)+' %';
+   $('#tripMass').textContent=number(r.mass)+' kg';
+   $('#tripFloor').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(trip.runs[+b.dataset.floor]===r)));
+   const runs=trip.runs.map(tripRatios),mine=tripRatios(r);
+   const pct=v=>dynNumber(v*100,0)+' %',above=v=>Math.round(v*100)>100;
+   tripEffortRows.forEach((tr,i)=>runs.forEach((ratios,j)=>{
+     const cell=tr.cells[j+1],v=ratios[i];
+     cell.textContent=pct(v);
+     cell.classList.toggle('excess',above(v));
+     cell.classList.toggle('tight',v>.85&&!above(v));
+   }));
+   const worst=mine.indexOf(max(...mine)),peak=mine[worst],name=worst===5?'Roues':dynNames[worst];
+   const wheelSpeed=max(...r.speed.slice(0,4))>=max(...r.load.slice(0,4));
+   const what=worst===5&&wheelSpeed?'de leur vitesse disponible ('+dynNumber(max(...r.peakRPM))+' tr/min sur 45)':
+     worst===5?'de leur couple nominal':'de son couple nominal';
+   const level=above(peak)||r.limitedMs.some(Boolean)?'over':peak>.85?'tight':'ok';
+   const box=$('#tripVerdict');
+   box.classList.toggle('tight',level==='tight');
+   box.classList.toggle('over',level==='over');
+   box.querySelector('strong').textContent=level==='over'?'Trop d’effort sur '+name:level==='tight'?'Ça passe à vide, sans marge':'Ça passe à vide';
+   box.querySelector('p').textContent=(worst===5?'Les roues montent':name+' monte')+' à '+pct(peak)+' '+what+'. Le couple reste à '+pct(max(...r.load.slice(0,4)))+' du nominal. Le passage le plus étroit laisse '+fmt(r.minGap/10)+' cm au socle.';
+   $('#taskDetail').textContent='Nano roule bras replié de la cuisine au salon. Il contourne l’îlot, passe en diagonale entre la table basse et la plante, puis s’arrête devant le fauteuil. Le cap reste fixe : les roues Mecanum déplacent le socle de côté sans le tourner. MuJoCo intègre le trajet toutes les 2 ms avec les onze moteurs, '+number(r.mass)+' kg dont 8 kg de lest, et un coefficient de résistance au roulement de '+number(r.resistance)+'. Le couple nominal d’une roue est de 0,98 N·m, sa vitesse maximale de 45 tr/min. Puissance maximale des quatre roues : '+number(r.peak)+' W.';
+   $('#taskLimit').innerHTML='Sol plat, sans patinage ni frottement statique. La distance aux meubles est mesurée au bord du socle. Le courant, les chocs et la chauffe restent à mesurer. <a href="mujoco/salon.py" download>Calcul MuJoCo · Python</a>';
  }
  function showTrip(){
    const frames=tripRun.frames;
@@ -4232,19 +4274,21 @@ function setupCycle(){
    const f=a.map((v,j)=>v+u*(b[j]-v));
    const pose=poseState([...trip.folded,-f[1],f[2],0]);
    render(pose.tilt,pose);
-   $('#tripDistance').textContent=number(f[3]/1000)+' / '+number(tripRun.distance/1000)+' m · Bras replié · À vide';
+   $('#tripDistance').textContent=number(f[3]/1000)+' / '+number(tripRun.distance/1000)+' m';
    $('#tripWatts').textContent=dynNumber(tripPower(f),2)+' W';
    $('#tripCursor').setAttribute('d','M'+360*time/duration(TRIP)+' 0v74');
-   tripRows.forEach((tr,j)=>{
-     const k=j===0||j===3?0:1;
-     tr.cells[1].textContent=dynNumber(f[5+k],3);
-     tr.cells[2].textContent=dynNumber(f[7+k]);
-     tr.cells[3].textContent=dynNumber(f[9+k],2);
+   tripBars.forEach((row,j)=>{
+     const torque=f[5+(j===0||j===3?0:1)],share=torque/WHEEL_NOMINAL;
+     row.value.textContent=dynNumber(torque,2)+' N·m · '+dynNumber(100*share,0)+' %';
+     row.bar.style.transform='scaleX('+Math.min(1,share)+')';
    });
-   updateClock(tasks[TRIP].times.filter(t=>time>=t).length);
+   const step=tasks[TRIP].times.filter(t=>time>=t).length;
+   $('#taskStatus').textContent=tasks[TRIP].steps[step];
+   updateClock(step);
  }
- $('#tripFloor').onchange=()=>{
-   tripRun=trip.runs[+$('#tripFloor').value];props=makeProps(TRIP);setupTrip();present(time);
+ $('#tripFloor').onclick=e=>{
+   const b=e.target.closest('button');if(!b)return;
+   tripRun=trip.runs[+b.dataset.floor];props=makeProps(TRIP);setupTrip();present(time);
  };
  $('#tripPeak').onclick=()=>seek(tripRun.peakMs);
  $('#tripGraph').onclick=e=>{
