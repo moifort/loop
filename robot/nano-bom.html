@@ -127,6 +127,24 @@ dialog label{gap:4px;font-size:14px}
 dialog .tool{gap:8px;flex-wrap:wrap}
 dialog .primary,.filter .primary{background:#222;color:#fff;border-color:#222}
 #drawing{height:calc(100% - 60px);overflow:auto;margin-top:10px}
+/* J and S marks on the overall plans open the part's sheet */
+#ensemble .art text[data-id^="J"],#ensemble .art text[data-id^="S"]{cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+#ensemble .art text[data-id^="J"]:hover,#ensemble .art text[data-id^="S"]:hover{fill:#2457d6}
+dialog#part{width:min(1000px,94vw);padding:0;overflow:auto}
+#part .line{position:sticky;top:0;z-index:1;background:#fff;padding:16px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+#part .line h3{margin:0;font-size:20px}
+#part .line button{border:1px solid #bbb;border-radius:4px;padding:5px 12px;font-size:14px}
+#partBody{padding:6px 22px 24px}
+#partBody h4{margin:26px 0 10px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+#partBody .specs+.specs{margin-top:10px}
+#partBody .specs b{white-space:normal;font-size:14px}
+#partBody p{margin-top:10px;font-size:14px;color:#333}
+#partBody .figure{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:4px}
+#partBody .figure svg{max-height:440px}
+#partBody .figure [data-zoom]{display:none}
+#partBody .hl{fill:#ffe27a!important}
+#partBody text.hl{fill:#111!important;font-weight:800}
+#partBody .links{margin-top:10px}
 #drawing .figure{min-width:740px}
 #drawing .cap{display:none}
 #drawing .figure svg{max-height:none}
@@ -1442,6 +1460,11 @@ https://github.com/TheRobotStudio/SO-ARM100/tree/141aea7bcac2744d92998e30268c413
 <div id="drawing"></div>
 </dialog>
 
+<dialog id="part" aria-labelledby="partName">
+<div class="line"><h3 id="partName"></h3><button data-close>Fermer</button></div>
+<div id="partBody"></div>
+</dialog>
+
 <dialog id="edit"><form id="quoteForm"><h3 id="partTitle"></h3><p id="quoteHint"></p>
 <label>Prix unitaire ou du lot<input id="amount" inputmode="decimal" type="number" step="0.01" min="0" max="9999999" required></label>
 <label>Devise<select id="currency"><option>EUR</option><option>USD</option></select></label>
@@ -1613,6 +1636,58 @@ document.addEventListener('click',e=>{
   }
 });
 
+// Part sheet: a J or S mark on the overall plans opens its facts, its drawing and its motor.
+const PART_FIGURE={S01:'Sections du corps',S02:'Sections du corps',S03:'Sections du corps',J01:'Sections du corps',J02:'Sections du corps',
+  J03:'Coupe axiale du ST-3200',J04:'Chaîne du bras à plat',J05:'Chaîne du bras à plat',J06:'Chaîne du bras à plat',J07:'Chaîne du bras à plat'};
+// A section is moved by the joint at its foot: S2 by J1, S3 by J2. S1 is fixed.
+const DRIVEN_BY={S02:'J01',S03:'J02'};
+function cloneFigure(fig,ids){
+  const copy=fig.cloneNode(true),tag='-part';
+  copy.classList.remove('inline-zoom');copy.querySelector('.zoombar')?.remove();
+  const art=copy.querySelector('.viewport>svg');if(art){art.style.transform='';copy.querySelector('.viewport').replaceWith(art)}
+  copy.querySelectorAll('[id]').forEach(n=>{
+    const old=n.id,ref='url(#'+old+')';n.id=old+tag;
+    copy.querySelectorAll('[fill],[stroke]').forEach(m=>{for(const a of['fill','stroke'])if(m.getAttribute(a)===ref)m.setAttribute(a,'url(#'+old+tag+')')});
+    copy.querySelectorAll('use').forEach(u=>{if(u.getAttribute('href')==='#'+old)u.setAttribute('href','#'+old+tag)});
+  });
+  copy.querySelectorAll('[data-id]').forEach(n=>{if(ids.includes(n.dataset.id))n.classList.add('hl')});
+  return copy;
+}
+const figureByLabel=label=>all('main figure').find(f=>f.querySelector('svg[aria-label]')?.getAttribute('aria-label').startsWith(label));
+const tile=(k,v)=>v?'<div><span>'+k+'</span><b>'+v+'</b></div>':'';
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function partFacts(r){
+  const joint=r[0][0]==='J';
+  return '<div class="specs">'+tile('Dimensions',esc(r[4]))+tile('Masse',r[5]?fmt(+r[5])+' g':'')+tile(joint?'Moteur':'Matière',esc(r[7]))+tile('Statut',esc(r[6]))+'</div>'+(r[8]?'<p>'+esc(r[8])+'</p>':'');
+}
+function openPart(id){
+  const ids=id==='J06'?['J06','J07']:[id];
+  const parts=ids.map(i=>rows.find(r=>r[0]===i)).filter(Boolean);
+  if(!parts.length)return;
+  $('#partName').textContent=parts.map(r=>r[1]).join(' / ');
+  let html=parts.map(partFacts).join('');
+  const fig=figureByLabel(PART_FIGURE[id]);
+  html+='<h4>Schéma technique</h4><div data-slot="drawing"></div>';
+  const motorRow=id[0]==='J'?parts[0]:rows.find(r=>r[0]===DRIVEN_BY[id]);
+  html+='<h4>Moteur</h4>';
+  if(!motorRow)html+='<p>Section fixe, vissée sur la selle du socle : aucun moteur.</p>';
+  else{
+    const model=motorRow[7].replace('Feetech ','');
+    if(id[0]==='S')html+='<p>Mise en mouvement par '+motorRow[1]+'.</p><div class="specs">'+tile('Moteur',esc(motorRow[7]))+tile('Dimensions',esc(motorRow[4]))+tile('Masse',fmt(+motorRow[5])+' g')+tile('Statut',esc(motorRow[6]))+'</div><p>'+esc(motorRow[8])+'</p>';
+    html+='<div class="links"><a href="feetech/fiches/'+model+'.pdf#page=6" target="_blank">Fiche technique '+model+' (PDF)</a>'+(refs[motorRow[9]]?'<a href="'+refs[motorRow[9]][1]+'" target="_blank" rel="noopener">'+esc(refs[motorRow[9]][0])+'</a>':'')+'</div><div data-slot="motor"></div>';
+  }
+  $('#partBody').innerHTML=html;
+  if(fig)$('#partBody [data-slot="drawing"]').replaceWith(cloneFigure(fig,id==='J06'?ids.concat('A06'):ids));
+  const motorFig=motorRow&&figureByLabel('Feetech · '+motorRow[7].replace('Feetech ',''));
+  if(motorFig)$('#partBody [data-slot="motor"]').replaceWith(cloneFigure(motorFig,[]));
+  $('#part').showModal();$('#part').scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+  const mark=e.target.closest('#ensemble .art text[data-id]');
+  if(mark&&/^[JS]/.test(mark.dataset.id))openPart(mark.dataset.id);
+});
+$('#part').addEventListener('click',e=>{if(e.target===$('#part'))$('#part').close()});
+
 function applyView(){
   const bom=location.hash==='#bom'||location.hash.startsWith('#p-');
   document.body.classList.toggle('view-bom',bom);
@@ -1682,7 +1757,7 @@ for(const fig of all('.inline-zoom')){
   // Mouse: hold and drag to move around a zoomed plan, double-click to zoom in.
   let drag=null;
   view.addEventListener('pointerdown',e=>{
-    if(e.pointerType==='touch'||e.button||s<=1)return;
+    if(e.pointerType==='touch'||e.button||s<=1||e.target.closest('text[data-id]'))return;
     drag={x:e.clientX-x,y:e.clientY-y};
     view.setPointerCapture(e.pointerId);fig.classList.add('dragging');
   });
