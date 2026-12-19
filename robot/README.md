@@ -35,7 +35,7 @@ Pendant le nettoyage sous le canapé, le socle reste fixe. Pour la vitre, il rec
 | [Table vers comptoir](nano-s.html#table) | Nano saisit un verre au bord de la table, le lève à 1 m, roule de 1 m et le pose sur le comptoir. | S vertical. Table à 75 cm, comptoir à 90 cm. Verre de 44 mm de diamètre. |
 | [Vitre](nano-s.html#vitre) | Le doigt monte le long d’une baie de 2,30 m, de 1 m jusqu’à 2,03 m. Au-dessus de 1,30 m, le poignet relève la pince de 55°. Le socle recule de 30 cm en bas de la course et revient contre la vitre pour monter. | S vertical. Verre à 38 cm de l’axe du bras, 5,5 cm devant le socle. Les 27 cm du haut restent hors de portée. |
 | [Lave-vaisselle](nano-s.html#lave-vaisselle) | Nano sort un mug retourné de l’évier. La partie haute du S tourne de 60° vers la gauche. Le bras dépose le mug dans le panier du bas. | Socle fixe à 30°. Plan de travail à 90 cm, fond de cuve à 75 cm, panier sorti à 24 cm. Mug de 64 mm de diamètre. |
-| [Linge au bac](nano-s.html#linge) | Nano pince un pli de la serviette au sol, la soulève, avance de 80 cm et la dépose dans le bac. | Bac ouvert de 19 cm de haut. Le dessous de la serviette passe à 25,5 cm du sol. |
+| [Linge au bac](nano-s.html#linge) | Nano sort une serviette du lave-linge. Le haut du S pivote de 50° vers le bac. La pince descend et libère la serviette au fond. | Socle fixe, hublot ouvert. Le pli est à 11 cm dans le tambour. Le bac mesure 19 cm de haut. |
 | [Chaussures](nano-s.html#chaussures) | Nano déplace les chaussures une par une sur un tapis à 80 cm, avec un retour à vide. | Prise par une languette accessible. Les deux chaussures reposent côte à côte sur le tapis de 5 mm. |
 
 Pour le canapé, **Bascule inverse** sélectionne −150° au lieu de +150°. La simulation compare deux mises en place indépendantes, avec le canapé aligné sur la trajectoire du doigt pour chaque côté. Le changement de côté ne simule pas le déplacement entre ces positions. La course négative de J1, les butées et le passage des câbles restent à confirmer.
@@ -46,35 +46,43 @@ Pour le **Lave-vaisselle**, le socle garde la même position et le même cap pen
 
 Le [rapport de simulation](mujoco/validation.html) détaille les jeux mesurés sur les maillages avec le modèle Feetech. Les longueurs des deux segments sont de 380 et 340 mm. Les mesures par échantillonnage ne couvrent pas les positions intermédiaires. Le contact, les déformations et la tenue des objets restent à vérifier.
 
-### Prise au sol et rangement
+### Du lave-linge au bac
 
-Les scènes **Linge au bac** et **Chaussures** s’ouvrent de côté. Sélectionner **Vue du dessus** pour examiner le passage. Changer de posture met la simulation en pause et conserve l’instant, les positions des objets et la destination. Le meuble est présent uniquement pour la prise de côté.
+Le S est déjà abaissé à −180°. Nano saisit un pli de 16 mm sur la serviette posée en haut de la pile. Il la soulève de 37 mm et la tire de 29 cm pour dégager le joint du hublot. J2 tourne ensuite vers le bac, du côté opposé à la porte. La pince descend jusqu’au fond, s’ouvre et remonte. Le socle garde la même position et le même cap pendant les 14 s du geste, ou 35 s à cadence adaptée.
+
+| Posture | Orientation du socle | J2 de la prise à la dépose | Marge statique minimale |
+|---|---:|---:|---:|
+| De côté | 90° | −90° à −40° | +41,9 mm |
+| S retourné | 155° | −25° à −75° | +52,5 mm |
+| S déployé | 75° | −105° à −55° | +44,0 mm |
+
+Ces mesures utilisent le modèle Feetech à cadence adaptée, avec 8 kg de lest et 500 g en pince. En **S retourné**, le bac et la charnière changent de côté pour conserver la course de J2. Le jeu entre les doigts et le décor reste supérieur à 54,8 mm sur les 701 positions contrôlées par posture. À l’approche, J5 atteint −94,7° pour une limite de −95°. La hauteur de la pile et la position du pli sont donc à vérifier sur le prototype. La simulation suppose que la serviette suit la pince sans se déformer ni glisser.
+
+### Chaussures et prise au sol
+
+La scène **Chaussures** démarre de côté avec le S abaissé et l’épaule à 201 mm du sol. Le socle avance de 80 cm avec chaque chaussure et revient à vide entre les deux prises. Utiliser **Vue du dessus** pour examiner le passage. Le changement de posture conserve l’instant et les emplacements des chaussures. La mise en place et le retour à la verticale restent à vérifier.
 
 | Posture | J2 | Pivot du socle | Implantation |
 |---|---:|---:|---|
 | De côté | −90° | 90° | Nano longe un meuble bas. Le socle garde 5 cm de jeu en projection horizontale dans un passage de 105 cm. |
-| S retourné | −25° | 155° | La dernière section revient vers le socle. Le décalage évite la section fixe. Le socle garde 5 cm de jeu à gauche dans un passage de 120 cm. |
+| S retourné | −25° | 155° | La dernière section revient vers le socle. Le socle garde 5 cm de jeu à gauche dans un passage de 120 cm. |
 | S déployé | −105° | 75° | Le socle se place en biais, son centre à 30 cm du repère de la scène. |
 
-Le S est déjà abaissé avec J1 à −180°. L’épaule est à 201 mm du sol. Le socle avance de 80 cm dans la pièce pendant le transport. Le poignet suit la même cible dans les trois configurations. Les objets restent immobiles avant la prise et après la dépose. Le pointillé au sol sert de repère sans collision. Les largeurs indiquées décrivent les scènes testées, sans recherche de largeur minimale. La mise en place, le passage entre les postures et le retour à la verticale restent à vérifier.
-
-Le curseur **Objet au sol** du panneau **Stabilité** vaut 500 g par défaut. La charge passe à zéro quand la pince est libre. En mode manuel, la charge est réglée séparément et la prise n’est pas automatisée.
+Le curseur **Linge ou chaussure** du panneau **Stabilité** vaut 500 g par défaut. La charge passe à zéro quand la pince est libre. En mode manuel, la charge est réglée séparément et la prise n’est pas automatisée.
 
 | Objet | Prise | Dépose | Centre de masse supposé au-dessus du dessous de l’objet |
 |---|---:|---:|---:|
-| Serviette | 2,20 s | 11,80 s | 29 mm |
+| Serviette | 3,20 s | 11,80 s | 29 mm |
 | Première chaussure | 1,12 s | 9,88 s | 46 mm |
 | Deuxième chaussure | 18,12 s | 26,88 s | 46 mm |
 
-Avec le S imprimé en PETG à 10 %, le coude de 405 g, 8 kg de lest et 500 g par objet, les trois variantes atteignent les objectifs de marge dans ces deux scènes. Le calcul du freinage applique 0,5 m/s² aux poses figées avec un haut alourdi de 10 %.
+Le [calcul Feetech](nano-feetech.html) applique aussi une décélération théorique de 0,5 m/s² aux poses figées, avec un haut alourdi de 10 %, 8 kg de lest et 500 g par objet. Pour la serviette, le socle reste à l’arrêt pendant tout le geste.
 
-| Posture | Marge minimale au freinage, serviette | Marge minimale au freinage, chaussures |
+| Posture | Marge avec décélération théorique, serviette | Marge avec décélération théorique, chaussures |
 |---|---:|---:|
-| De côté | +39,3 mm | +34,6 mm |
-| S retourné | +66,2 mm | +64,0 mm |
-| S déployé | +40,2 mm | +35,6 mm |
-
-Le contrôle du modèle Feetech à 500 g et à cadence adaptée donne au moins 54,8 mm entre la pince et le bac. Les distances concernent les poses échantillonnées. Les objets suivent la pince par hypothèse.
+| De côté | +31,3 mm | +37,0 mm |
+| S retourné | +42,8 mm | +65,7 mm |
+| S déployé | +33,4 mm | +37,9 mm |
 
 ## Centre de gravité et stabilité statique
 
@@ -148,7 +156,7 @@ Le modèle pèse **12,248 kg à vide** par hypothèse. Les arcs ont une densité
 | Sous le canapé, bascule inverse | +9,3 mm | Minimum pendant la bascule. À 9,52 s, bras déployé, la marge atteint +43,6 mm. |
 | Table vers comptoir | +102 mm | J1 et J2 restent à 0°. Le bras reste dans l’axe long du socle : le petit côté du rectangle limite la marge, même avec 1 kg porté. L’accélération du socle est ignorée. |
 | Vitre | +102 mm | Bras tendu jusqu’à 2,03 m dans l’axe long du socle. Le centre de gravité reste dans le rectangle. |
-| Linge au bac, de côté | +25,6 mm | Serviette de 500 g portée pendant la translation. |
+| Ancien trajet du linge au sol, de côté | +25,6 mm | Serviette de 500 g portée pendant la translation. Le trajet depuis le lave-linge est détaillé plus haut. |
 | Chaussures, de côté | +18,1 mm | Une chaussure de 500 g à la fois. Minimum lors de la deuxième prise. |
 
 Sous le canapé à 9,52 s, la marge atteint **+36,6 mm avec 250 g** et **+29,9 mm avec 500 g**. Le minimum sur la trajectoire complète à 500 g est de **−2,4 mm** pendant la bascule. Ces essais utilisent une charge à 145 mm du poignet. Ils ne simulent ni la saisie ni le retour avec l’objet. Pendant la bascule à vide, le couple de maintien de J1 atteint environ 11,1 N·m.

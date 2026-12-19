@@ -48,7 +48,8 @@ Prochaine étape · Tester deux moteurs ensemble avant d’acheter les autres.
   - Socle fixe. Nano saisit le mug dans l’évier, tourne le haut du S de 60° vers la gauche et le dépose dans le panier du bas.
 - [ ] Vérifier sur le prototype la tenue du mug mouillé, le maintien du socle et le passage au-dessus du bord de l’évier.
 - [x] Déposer une serviette dans un bac · [Linge](nano-s.html#linge)
-  - Nano transporte la serviette sur 80 cm une fois qu’elle est en main.
+  - Nano sort une serviette du tambour ouvert, tourne le haut du S de 50° et la dépose dans le bac. Le socle reste fixe.
+- [ ] Tester la prise du linge après essorage et mesurer la réserve du poignet à différentes hauteurs de pile.
 - [x] Déplacer deux chaussures · [Chaussures](nano-s.html#chaussures)
   - Nano les déplace une par une sur 80 cm.
 - [x] Corriger les sept gestes bloqués · [Rapport MuJoCo](mujoco/validation.html)

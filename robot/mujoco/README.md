@@ -7,9 +7,9 @@ Ouvrir [Simulation](../nano-s.html#mujoco) dans un navigateur WebGL 2. Les résu
 Le [rapport interactif](validation.html) regroupe les 16 trajets et les 5 poses manuelles intégrés au site. Les positions ajoutées dans le stockage local d’un autre navigateur ne sont pas incluses. Le CSV du rapport reprend les 96 sélections de trajet et les 15 calculs statiques. Les 160 intégrations distinctes sont dans [tracking.csv](tracking.csv).
 
 - Les deux cadences et les cinq charges, de 0 à 1 kg, sont comparées sur chaque trajectoire. Les seuils de vitesse et couple proviennent de la dynamique inverse. La saturation correspond à un écrêtage de la commande de couple en dynamique directe. La marge de stabilité repose sur les positions simulées à chaque image enregistrée. Elle est statique, avec 8 kg de lest, des ensembles J1 à J4 de 360 g et un châssis de 650 × 270 mm. La charge varie avec les phases de prise et dépose.
-- Les distances utilisent les triangles de la vue 3D et python-fcl. À 500 g et à cadence adaptée, on contrôle les 1 001 positions du lave-vaisselle et les 701 positions du trajet de table N2. Pour les autres gestes, on contrôle une image sur sept. Les cinq poses fixes sont contrôlées directement. Les intervalles entre deux images restent inconnus. Le test ignore les marquages au sol, la rotation des roues et les interférences internes aux articulations voisines. Zéro indique une intersection ou un contact, sans mesure de pression. Le point le plus bas des maillages mobiles est comparé au sol.
+- Les distances utilisent les triangles de la vue 3D et python-fcl. À 500 g et à cadence adaptée, on contrôle les 1 001 positions du lave-vaisselle et les 701 positions de la table N2 et de chacune des trois postures du linge. Pour les autres gestes, on contrôle une image sur sept. Les cinq poses fixes sont contrôlées directement. Les intervalles entre deux images restent inconnus. Le test ignore les marquages au sol, la rotation des roues et les interférences internes aux articulations voisines. Zéro indique une intersection ou un contact, sans mesure de pression. Le point le plus bas des maillages mobiles est comparé au sol.
 - Les objets suivent la pince par hypothèse. Les écarts entre les doigts et les objets restent sous la résolution des traces. Le test entre objet et mobilier en transit exclut les 5 premiers millimètres au-dessus de chaque surface de contact, ainsi que la prise et la dépose elles-mêmes. Il ne valide ni le serrage, ni le glissement, ni la libération de l’objet.
-- Sur les 16 gestes, les consignes vont de −105° à +90° pour J2, de −133,2° à +47,8° pour J4 et de −94° à +91,1° pour J5. Ces amplitudes respectent les courses de référence. Les zéros, les butées et le chemin des câbles restent à vérifier sur le montage Nano.
+- Sur les 16 gestes, les consignes vont de −105° à +90° pour J2, de −133,2° à +47,8° pour J4 et de −94,7° à +91,1° pour J5. Ces amplitudes respectent les courses de référence. Les zéros, les butées et le chemin des câbles restent à vérifier sur le montage Nano.
 - À cadence adaptée, les 16 trajectoires passent le filtre moteur. La pose canapé opposée corrigée et sa trajectoire passent sous l’assise aux instants contrôlés. Les deux balayages au sol passent environ 0,3 mm sous le plan de référence. Le contact du doigt sur la vitre demande un modèle d’effort et un essai instrumenté. Les transferts et le déploiement depuis une posture commune restent à tester.
 
 ## Butées logicielles
@@ -38,14 +38,16 @@ Les 16 trajets passent les deux cadences à 0, 250 et 500 g, soit 96 sélections
 
 - Le pliage dure toujours 14 s. La bascule occupe 4,60 s dans chaque sens, le mouvement du bras 2,40 s. Le bras reste rangé pendant la bascule.
 - Les deux balayages à 150° commencent par une bascule de 3,50 s. Les phases de translation et de bascule accélèrent progressivement, gardent une vitesse de croisière puis freinent.
-- Pour la serviette, la prise se termine à 2,20 s. La translation dure 6,24 s et la dépose a lieu à 11,80 s. Pour les deux chaussures, la translation dure 6,12 s chacune. Les prises ont lieu à 1,12 et 18,12 s et les déposes à 9,88 et 26,88 s. Le retour à vide prend 6 s. Dans les deux scènes, Nano finit de lever l’objet avant de rouler et s’arrête avant de le descendre.
+- La pince se ferme sur la serviette à 3,20 s. Nano la soulève jusqu’à 4,40 s et la sort du tambour à 7 s. La rotation se termine à 9,60 s. La pince libère le linge à 11,80 s et remonte jusqu’à 14 s.
+- Pour les deux chaussures, la translation dure 6,12 s chacune. Les prises ont lieu à 1,12 et 18,12 s et les déposes à 9,88 et 26,88 s. Le retour à vide prend 6 s. Nano finit de lever l’objet avant de rouler et s’arrête avant de le descendre.
 
 ## Gestes repris à moteurs constants
 
 - [Table vers comptoir](../nano-s.html#table). La pince descend verticalement sur un verre à 66 cm de l’axe du bras, coude en haut. À 64 cm, J4 dépassait +50° avec le verre porté à 1 m. À 66 cm, J4 reste entre +7° et +47° et J5 entre +55° et +70°. Le socle roule de 1 m vers le comptoir.
 - [Évier vers lave-vaisselle](../nano-s.html#lave-vaisselle). Le socle est placé en biais à 30° entre l’évier et la porte ouverte. Les roues compensent la réaction du bras. Le calcul vérifie les deux coordonnées du socle sur chaque position enregistrée, sans les réinitialiser. Le cap est constant par construction. La prise du mug retourné se termine à 3,4 s. De 5,4 à 10,8 s, seul J2 tourne de −30° à −90°. Le bas du mug passe à 9,5 cm au-dessus du plan de travail. J1 et le bras prennent ensuite le relais pour atteindre le panier à 24 cm du sol. Le mug est relâché à 16,3 s. Ces temps sont ceux de la cadence initiale.
 - [Table latérale N2](../nano-s.html#n2-desk). Le geste conserve la pose cible et la trajectoire du poignet. L’inclinaison de la pince varie à l’approche et au retour. J5 culmine à 91,1°.
-- [Linge](../nano-s.html#linge) et [chaussures](../nano-s.html#chaussures), option **S déployé**. Le socle est déjà à 75° et J2 à −105°. La pince reste orientée vers le bas. Les emplacements de prise et de dépose et la translation de 80 cm sont conservés.
+- [Lave-linge vers bac](../nano-s.html#linge). Les roues compensent la réaction du bras, comme pour le lave-vaisselle. J1 reste à −180°. Une fois la serviette dégagée du hublot, J2 pivote de 50° pendant que le bras s’allonge vers le bac. En S retourné, la porte et le bac sont inversés. La consigne de J5 atteint −94,74° à l’approche pour une butée de −95°. Le modèle suppose un pli accessible et ignore les accrochages du tissu.
+- [Chaussures](../nano-s.html#chaussures), option **S déployé**. Le socle est déjà à 75° et J2 à −105°. La pince reste orientée vers le bas. Les emplacements de prise et de dépose et la translation de 80 cm sont conservés.
 - Les deux trajets opposés sous le canapé adoptent un départ en biais. Les anciens codes restent dans l’étude de dimensionnement historique. Le simulateur ne modifie pas les poses personnelles sauvegardées dans le navigateur.
 
 ## Lecture
@@ -84,12 +86,12 @@ Les valeurs sont les distances 3D maximales entre la cible et le point situé 14
 | Pliage complet | 14 s | 2,76 mm | 28 s | 0,71 mm |
 | Canapé à ±150° | 14 s | 2,56 mm | 28 s | 0,67 mm |
 | Chaussures, S retourné | 28 s | 3,06 mm | 70 s | 0,48 mm |
-| Linge, S retourné | 14 s | 2,59 mm | 35 s | 0,41 mm |
+| Linge, S retourné | 14 s | 1,64 mm | 35 s | 0,26 mm |
 | Chaussures, de côté | 28 s | 2,29 mm | 70 s | 0,36 mm |
-| Linge, de côté | 14 s | 1,97 mm | 35 s | 0,31 mm |
+| Linge, de côté | 14 s | 1,71 mm | 35 s | 0,27 mm |
 | Vitre | 20 s | 1,73 mm | 40 s | 0,44 mm |
 | Lave-vaisselle | 20 s | 1,91 mm | 50 s | 0,31 mm |
-| Linge, S déployé | 14 s | 2,02 mm | 35 s | 0,32 mm |
+| Linge, S déployé | 14 s | 1,63 mm | 35 s | 0,26 mm |
 | Chaussures, S déployé | 28 s | 2,36 mm | 70 s | 0,37 mm |
 | Table vers comptoir | 17 s | 3,09 mm | 42,5 s | 0,52 mm |
 | Table de côté N2 | 14 s | 0,03 mm | 14 s | 0,03 mm |
@@ -113,7 +115,7 @@ Dans le lave-vaisselle, à cadence adaptée, J1 atteint 87 % du nominal à 500 g
 - Le couple en sortie est limité au nominal et, dans le sens moteur, par une courbe linéaire entre blocage et vitesse à vide. Le freinage reste limité au nominal. Une vitesse peut dépasser momentanément la valeur à vide par inertie. Les réductions de J1 à J3 et leur rendement reprennent [l’étude Feetech](../nano-feetech.html). Cette commande idéale ne reproduit pas le firmware Feetech.
 - La prise et la dépose commutent entre deux modèles de même structure. La charge, de masse choisie, est solidaire de la pince pendant le transport, avec la position de son centre de masse déduite du scénario. L’état mécanique est conservé. Les chocs, le glissement, les efforts de serrage et les prises manquées ne sont pas modélisés. Les objets affichés suivent le décalage de la pince. Les traces de nettoyage décrivent le parcours programmé.
 - Le navigateur relit des positions absolues simulées, interpolées entre les mesures enregistrées tous les 20 ms de la chronologie initiale, soit 20, 40 ou 50 ms de temps physique. La résolution des positions enregistrées est de 0,1 mm pour les translations et 0,0001 rad pour les angles. L'écart est calculé avant cet arrondi. Le pas d’intégration est distinct de la cadence d’affichage.
-- [Contrôles numériques](check_forward.py). À 1 ms au lieu de 2 ms, le pic du pliage initial passe de 2,76 à 2,79 mm, celui des chaussures retournées de 3,06 à 3,08 mm. Un essai sans commande vérifie la dérive sous l’effet de la pesanteur. Ce contrôle vérifie la simulation, sans valider le matériel.
+- [Contrôles numériques](check_forward.py). À 1 ms au lieu de 2 ms, le pic du pliage initial passe de 2,76 à 2,79 mm, celui du linge de côté de 1,71 à 1,74 mm et celui des chaussures de côté de 2,29 à 2,30 mm. Un essai sans commande vérifie la dérive sous l’effet de la pesanteur. Ce contrôle vérifie la simulation, sans valider le matériel.
 
 ## Trajet imposé · Dynamique inverse
 
