@@ -63,7 +63,7 @@ Ces mesures utilisent le modèle Feetech à cadence adaptée, avec 8 kg de lest 
 
 ### Chaussures et prise au sol
 
-La scène **Chaussures** démarre de côté avec le S abaissé et l’épaule à 201 mm du sol. Le socle avance de 80 cm avec chaque chaussure et revient à vide entre les deux prises. Utiliser **Vue du dessus** pour examiner le passage. Le changement de posture conserve l’instant et les emplacements des chaussures. La mise en place et le retour à la verticale restent à vérifier.
+La scène **Chaussures** démarre de côté avec le S abaissé et l’épaule à 201 mm du sol. Le socle avance de 80 cm avec chaque chaussure et revient à vide entre les deux prises. Le changement de posture conserve l’instant et les emplacements des chaussures. La mise en place et le retour à la verticale restent à vérifier.
 
 | Posture | J2 | Pivot du socle | Implantation |
 |---|---:|---:|---|
