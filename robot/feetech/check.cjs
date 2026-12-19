@@ -18,7 +18,7 @@ function study(){
   const max=(rows,key)=>ratio.map((_,i)=>Math.max(...rows.map(r=>r[key][i])));
   function evaluate(grams,extra){
     const kg=grams/1000;
-    const model=sizingModel(kg,'standard',405);
+    const model=sizingModel(kg,'plan',360);
     if(extra!==null)for(const key of axes)model[key]=.210+extra/1000;
     const heavy={...model};
     for(const key of ['s2','s3','j2','j3','upper','elbow','fore','wrist','grip'])heavy[key]*=1.1;
@@ -79,19 +79,19 @@ function study(){
     await page.setContent(html.replace(marker,'window.studyFeetech='+study.toString()+';'+marker));
     const data=await page.evaluate(()=>window.studyFeetech());
     assert.equal(data.count,11227);
-    assert.deepEqual(data.base.margins.map(v=>v.toFixed(1)),['30.5','25.8','12.0']);
+    assert.deepEqual(data.base.margins.map(v=>v.toFixed(1)),['44.8','42.1','28.9']);
     const json=JSON.stringify(data,(_,v)=>typeof v==='number'?+v.toFixed(5):v);
     assert.equal(data.variants.length,9);
     for(const v of data.variants){
       assert.equal(v.cases.length,17);
-      assert(Math.abs(v.empty-(19.424+4*v.extra/1000))<1e-6);
+      assert(Math.abs(v.empty-(17.91+4*v.extra/1000))<1e-6);
       assert(v.margins[2]>10 && v.margins[1]>20);
       assert(v.stress.every((x,i)=>x>=v.peak[i]-1e-8 && x<data.capacity[i]));
       assert(v.slowdown[0]<1 && v.rpm[0]<38);
       assert(v.cases.every(c=>c.wheel<45));
     }
     const selected=data.variants[5];
-    assert.deepEqual(selected.peak.map(x=>x.toFixed(2)),['12.18','6.87','8.44','3.63','0.83']);
+    assert.deepEqual(selected.peak.map(x=>x.toFixed(2)),['10.66','6.69','8.44','3.63','0.83']);
     assert(Math.max(...selected.cases.map(c=>c.wheel))>43);
     // The four historical static poses still include the old -179.2° sofa code.
     assert.deepEqual(data.range.slice(0,2),[[-180,180],[-179.2,90]]);

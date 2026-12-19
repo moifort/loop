@@ -4,10 +4,10 @@ const {chromium}=require('playwright-core');
 const fs=require('node:fs');
 const path=require('node:path');
 function audit(){
-  const model=sizingModel(.5,'standard',360);
+  const model=sizingModel(.5,'plan',360);
   model.j1=model.j2=model.j3=.36;
   model.ballast=8;
-  const loads=[0,250,500];
+  const loads=[0,250,500,750,1000];
   const rooms={},items={},cases=[];
   function room(id){
     if(id<0)return null;
@@ -28,7 +28,7 @@ function audit(){
       model.cup=model.pickup=model.load=grams/1000;
       for(const auto of [false,true]){
         adapted=auto;
-        $('#dynLoad').value=String(grams);
+        dynGrams=nearGrams=grams;
         loadDynamics();loadMotorRun();
         const {source,frames}=driveRun;
         const {peaks,worst,factor}=timeline;
@@ -97,7 +97,8 @@ function audit(){
     const marker='const observer=new ResizeObserver(()=>present(time));';
     const html=fs.readFileSync(path.join(__dirname,'../nano-s.html'),'utf8')
       .replace(' vertices.length=0;\n function useMesh',' const points=vertices.filter((v,i)=>i%9<3);vertices.length=0;\n function useMesh')
-      .replace('gl.STATIC_DRAW);vertices.length=0;','gl.STATIC_DRAW);window.roomPts=vertices.filter((v,i)=>i%9<3);vertices.length=0;')
+      // Capture the furniture buffer built by makeProps, not the earlier floor-strip buffer.
+      .replace('const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);\n   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);vertices.length=0;','const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);\n   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);window.roomPts=vertices.filter((v,i)=>i%9<3);vertices.length=0;')
       .replace('for(const x of pickup===sidePick?[1250]:[50,1250])','for(const x of [])')
       .replace(marker,'window.audit='+audit.toString()+';'+marker);
     await page.setContent(html);

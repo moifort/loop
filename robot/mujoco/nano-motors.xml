@@ -4,18 +4,18 @@
   <worldbody>
     <light pos="0 0 3" />
     <body name="base" pos="0 0 0">
-      <inertial pos="0 0 0" mass="16.387" diaginertia="0.13027665 0.607684583333 0.676509983333" />
+      <inertial pos="0 0 0" mass="15.642999999999999" diaginertia="0.12436185 0.580094583333 0.645795183333" />
       <joint name="forward" axis="1 0 0" type="slide" />
       <joint name="lateral" axis="0 1 0" type="slide" />
       <geom type="box" size=".325 .135 .072" pos="0 0 .096" contype="0" conaffinity="0" />
       <body name="s2" pos="0 0 0.723">
-        <inertial pos="0.168457835546 0 0.0925421644542" mass="0.852" diaginertia="0.006457024 0.0111328 0.006457024" />
+        <inertial pos="0.168457835546 0 0.0925421644542" mass="0.511" diaginertia="0.00387269866667 0.00667706666667 0.00387269866667" />
         <joint name="tilt" type="hinge" axis="1 0 0" armature="0.02" />
         <body name="pan_drive" pos="0.261 0 0.261">
           <inertial pos="0 0 0" mass="0.36" diaginertia="0.00015375 0.0002340312 0.0001342812" />
         </body>
         <body name="s3" pos="0.261 0 0.261">
-          <inertial pos="-0.0826883624502 0 0.158141439161" mass="1.005" diaginertia="0.00761656 0.014614375 0.009098935" />
+          <inertial pos="-0.0826883624502 0 0.158141439161" mass="0.576" diaginertia="0.004365312 0.008376 0.005214912" />
           <joint name="shoulder_pan" type="hinge" axis="0 0 1" armature="0.012" />
           <body name="shoulder_drive" pos="-0.261 0 0.261">
             <inertial pos="0 0 0" mass="0.36" diaginertia="0.00015375 0.0002340312 0.0001342812" />

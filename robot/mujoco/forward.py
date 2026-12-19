@@ -163,7 +163,9 @@ def simulate(models, drive_inv, held, positions, tcp, scale, disabled=False):
     # Encode absolute simulated poses, independent of the animation setpoints.
     pack = np.column_stack((q*10000,
                             torques[:,4:]*1000,torques[:,:4].max(axis=1)*1000,
-                            rpm[:,4:]*100,rpm[:,:4].max(axis=1)*100, np.array(errors)*100,clipping))
+                            rpm[:,4:]*100,rpm[:,:4].max(axis=1)*100,
+                            # A dropped arm can exceed the int16 range: store up to 327 mm, keep the true peak.
+                            np.minimum(np.array(errors)*100,32767),clipping))
     assert np.isfinite(pack).all() and np.abs(pack).max() < 32768
     result = dict(peak=round(float(max(errors)),2),at=int(np.argmax(errors))*20,
                   limited=[round(int(n)*STEP,3) for n in bound],
@@ -178,7 +180,7 @@ def generate(data):
     xml = model_xml(drive)
     empty = mj.MjModel.from_xml_string(xml)
     assert empty.nq==9 and empty.nu==11
-    assert np.isclose(empty.body_mass.sum(),20.024)
+    assert np.isclose(empty.body_mass.sum(),18.51)
     records, summary = {}, []
     for case in data['cases']:
         key = f"{case['id']}/{case['variant']}"
@@ -186,7 +188,7 @@ def generate(data):
         tcp, offset = reference_points(empty,samples,held,q,data)
         factor = pace(case["id"])
         runs = {}
-        for grams in (0,250,500):
+        for grams in (0,250,500,750,1000):
             loaded = mj.MjModel.from_xml_string(model_xml(drive,grams/1000,offset))
             assert np.isclose(loaded.body_mass.sum()-empty.body_mass.sum(),grams/1000)
             for scale in sorted({1,factor}):
