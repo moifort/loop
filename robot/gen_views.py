@@ -552,11 +552,13 @@ def figure(pose, title):
     sh, w, h = sheet(pose)
     body = "\n".join(sh.out)
     return (
-        f'<figure class="figure">\n<svg class="art" role="img" aria-label="{title} · face, profil et 3/4 cotés" '
+        f'<figure class="figure inline-zoom">\n<div class="zoombar" role="group" aria-label="Zoom · {title}">'
+        f'<button type="button" data-step="-1" aria-label="Dézoomer">−</button><output>100 %</output>'
+        f'<button type="button" data-step="1" aria-label="Zoomer">+</button>'
+        f'<button type="button" data-step="0">Ajuster</button></div>\n<div class="viewport">'
+        f'<svg class="art" role="img" aria-label="{title} · face, profil et 3/4 cotés" '
         f'viewBox="0 0 {f2(w)} {f2(h)}" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#151515" '
-        f'stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">\n{body}\n</svg>\n'
-        f'<figcaption class="cap"><span>{title} · face, profil et 3/4 · cotes en mm</span>'
-        f"<button data-zoom>Agrandir</button></figcaption>\n</figure>"
+        f'stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">\n{body}\n</svg></div>\n</figure>'
     )
 
 
