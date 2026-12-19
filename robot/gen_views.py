@@ -512,6 +512,16 @@ def sheet(pose):
         face.label((J["J04"][0] - 16, -40, J["J04"][1] + 16), -16, -84, "J4", "J04")
         face.label((J["J05"][0] + 16, -31, J["J05"][1] + 16), 50, -30, "J5", "J05")
         face_s = {"S01": (1, 34, 30), "S02": (-1, -30, -30), "S03": (-1, -30, -30), "B01": (-1, -50, 15)}
+        # Outer diameter of the closed ring, drawn across it at 45 degrees.
+        x0, z0, x1, z1 = union_all([Polygon(o).buffer(0) for k in ("S01", "S02", "S03") for o in mesh.parts[k]]).bounds
+        r, cx, cz = (x1 - x0 + z1 - z0) / 4, (x0 + x1) / 2, (z0 + z1) / 2
+        c45 = math.cos(math.radians(45))
+        a, b = face.p((cx - r * c45, 0, cz - r * c45)), face.p((cx + r * c45, 0, cz + r * c45))
+        sh.line(a, b, "#151515", 1)
+        for q in (a, b):
+            sh.line((q[0] - 6, q[1]), (q[0] + 6, q[1]), "#666", 1.8)
+        t = face.p((cx + r * c45 * 0.45, 0, cz + r * c45 * 0.45))
+        sh.text((t[0] - 5, t[1] - 5), f"Ø {fr(round(2 * r))}", 15, "middle", -45)
     for pid, (side, dx, dy) in face_s.items():
         x, z = anchor(mesh, pid, side) if pid != "B01" else (-200, 110)
         face.label((x, -BASE_HALF if pid == "B01" else -56, z), dx, dy, SECTIONS[pid], pid)
