@@ -437,7 +437,10 @@ main{padding-top:18px;padding-bottom:48px}
 #readout .stabTable span{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #readout .stabTable b{font-size:14px;font-weight:600;white-space:nowrap}
 #readout .stabTable .wide{grid-column:1/-1}
-#readout #torqueRows{margin-top:6px}
+#readout #torqueRows{margin-top:2px}
+#readout #torqueRows .angle{margin:6px 0 4px}
+#readout #torqueRows .angle span{font-size:13px;text-transform:none;letter-spacing:0;color:var(--ink)}
+#readout #torqueRows .angle b{font-size:13px}
 #readout #balanceControls{grid-template-columns:1fr;gap:8px;margin:12px 0 14px;font-size:13px}
 #sim #readout #balanceControls label{display:grid;grid-template-columns:1fr auto;row-gap:2px;font-size:13px}
 #readout #balanceControls output{font-weight:600}
@@ -3124,7 +3127,7 @@ function setupCycle(){
    showMass('load');
    // In the folding view the load and ballast sliders sit in the readout beside the video.
    const controls=$('#balanceControls');
-   if(!manual&&task<0&&baseView==='whole')$('#torqueRows').after(controls);
+   if(!manual&&task<0&&baseView==='whole')$('#stabSpecs').after(controls);
    else $('#balancePlots').before(controls);
    report();
  }
@@ -3138,8 +3141,8 @@ function setupCycle(){
  ];
  // Static load of each arm motor against its nominal output torque (Feetech sheets, after reduction).
  const capacity=JSON.parse($('#dynData').textContent).capacity;
- $('#stabSpecs').insertAdjacentHTML('afterend','<div id="torqueRows">'+['J1 · Bascule','J2 · Rotation','J3 · Épaule','J4 · Coude','J5 · Poignet'].map((name,i)=>
-   `<div class="angle"><span>${name}</span><b id="course${i}"></b></div><div class="track"><i id="bar${i}"></i></div>`).join('')+'</div>');
+ $('#stabSpecs').insertAdjacentHTML('beforeend','<div class="wide"><span>Couple des moteurs · part du nominal</span><div id="torqueRows">'+['J1 · Bascule','J2 · Rotation','J3 · Épaule','J4 · Coude','J5 · Poignet'].map((name,i)=>
+   `<div class="angle"><span>${name}</span><b id="course${i}"></b></div><div class="track"><i id="bar${i}"></i></div>`).join('')+'</div></div>');
  let time=0,playing=false,last=0,request=0,previewPose=false;
  const smooth=x=>x*x*(3-2*x);
  function swept(p){
