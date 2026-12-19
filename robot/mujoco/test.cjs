@@ -228,12 +228,12 @@ const {pathToFileURL}=require('node:url');
     // Kitchen to living room: wheels only, MuJoCo replay embedded in the page.
     await page.goto(url+'#salon');await page.reload();
     assert.equal(await page.getAttribute('[data-task="7"]','aria-pressed'),'true');
-    assert.match(await text('#tripPeak'),/Pic de 1,19 W/);
+    assert.match(await text('#tripPeak'),/Pic de 86 % à 22 s/);
     assert.equal(await text('#tripVerdict strong'),'Ça passe à vide, sans marge');
     assert.deepEqual(await page.locator('#tripTable tbody tr:last-child td').allInnerTexts(),['Roues','86 %','86 %']);
     assert.equal(await text('#taskMetric'),'Cuisine → salon · 3,86 m');
     await click('[data-floor="1"]');
-    assert.match(await text('#tripPeak'),/Pic de 2,39 W/);
+    assert.match(await text('#tripPeak'),/Pic de 86 % à 22,05 s/);
     await click('#tripView');
     assert.equal(await text('#tripView'),'Vue d’ensemble');
     await click('#play');
