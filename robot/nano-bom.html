@@ -139,6 +139,8 @@ dialog.part{width:min(1000px,94vw);padding:0;overflow:auto}
 .part-body .organic svg{max-height:520px}
 .organic text{text-anchor:middle;fill:#181818;font:500 27px var(--mono)}
 .organic .views text{font:500 30px system-ui,sans-serif}
+/* S2 and S3 fill the width at a larger scale than S1: keep the same lettering size on screen. */
+@media (min-width:900px){.organic.compact text{font-size:18px}.organic.compact .views text{font-size:20px}.organic.compact:not(.zoomed) g[stroke-width="1.6"]{stroke-width:1.1}}
 @media print{.organic button{display:none}}
 .part-body .hl{fill:#fff!important}
 .part-body text.hl{fill:#111!important;font-weight:800}
@@ -823,7 +825,7 @@ body.view-bom main>section:not(#bom),body.view-bom footer,body:not(.view-bom) #b
 </figure>
 </template>
 <template id="s2-views" data-size="304 × 112 × 304" data-windows="36" data-volume="894" data-mass="1144" data-sample-size="106 × 112 × 187" data-sample-volume="257">
-<figure class="figure organic inline-zoom">
+<figure class="figure organic inline-zoom compact">
 <div class="viewport"><svg role="img" aria-label="S2 · section basculante · face, profil et trois quarts" viewBox="0 0 1100 505">
 <desc>Arc ajouré entre J1 et J2. Les trois vues sont à la même échelle. Cotes en millimètres.</desc>
 <!-- s2:start --><g class="lines" fill="none" stroke="#111" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round">
@@ -843,7 +845,7 @@ body.view-bom main>section:not(#bom),body.view-bom footer,body:not(.view-bom) #b
 </figure>
 </template>
 <template id="s3-views" data-size="356 × 112 × 300" data-windows="24" data-volume="1084" data-mass="1388" data-sample-size="106 × 112 × 185" data-sample-volume="450">
-<figure class="figure organic inline-zoom">
+<figure class="figure organic inline-zoom compact">
 <div class="viewport"><svg role="img" aria-label="S3 · fourche · face, profil et trois quarts" viewBox="0 0 1100 505">
 <desc>Pont ajouré et deux joues pleines espacées de 82 mm pour J3. Les trois vues sont à la même échelle. Cotes en millimètres.</desc>
 <!-- s3:start --><g class="lines" fill="none" stroke="#111" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round">
