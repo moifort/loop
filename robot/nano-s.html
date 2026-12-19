@@ -74,6 +74,12 @@ a{color:inherit;text-underline-offset:2px}
 #simTime{font:12px ui-monospace,monospace}
 #sim label{display:flex;align-items:center;gap:6px;font-size:13px}
 #sim .push{margin-left:auto}
+/* Segmented toggle: joined buttons, one pressed. */
+#sim .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:Canvas}
+#sim .seg button{border:0;border-radius:0;margin:0;padding:7px 10px;font-size:12px;background:none;color:var(--ink)}
+#sim .seg button+button{border-left:1px solid var(--line)}
+#sim :is(.seg button,.toggle)[aria-pressed=true]{background:#222;color:#fff}
+#sim .toggle{padding:7px 12px;font-size:12px;border:1px solid var(--line);border-radius:8px;background:Canvas;color:var(--ink)}
 #sim select{background:Canvas;color:CanvasText}
 #steps{display:grid;grid-template-columns:repeat(5,1fr);margin:0 0 16px}
 #steps button{font-size:12px;color:var(--soft);border:none;line-height:1.2;padding:7px 2px}
@@ -417,7 +423,7 @@ main{padding-top:18px;padding-bottom:48px}
 #sim #taskPhase,#sim #zoneHint,#sim #orbitHint,#sim #driveStatus{background:transparent;color:var(--soft);font-size:12px;font-weight:400;padding:0}
 #sim #taskPhase{font-size:14px;font-weight:550;top:12px;right:4px;color:var(--ink)}
 #sim #orbitHint{left:4px}
-#readout,#joints{border-left:1px solid var(--line);padding-left:24px}
+#readout,#joints{padding-left:24px}
 #readout :is(.kicker,p),#joints #loadHint,#joints small{color:var(--soft)}
 #readout .track{background:#eee}
 #sim #readout{justify-content:flex-start;padding-top:0}
@@ -439,9 +445,8 @@ main{padding-top:18px;padding-bottom:48px}
 #readout #balanceControls input{grid-column:1/-1}
 #sim #label-loadPick{display:grid;gap:6px;font-size:13px}
 #sim #label-loadPick[hidden]{display:none}
-#loadPick{display:flex;gap:4px}
-#sim #loadPick button{flex:1;padding:6px 3px;font-size:12px}
-#sim #loadPick button[aria-pressed=true]{background:#222;color:white;border-color:#222}
+#sim #loadPick{display:flex}
+#sim #loadPick button{flex:1}
 #readout .track i{background:#333}
 #readout .track i.risk{background:#c73d26}
 #readout b.risk{color:#c73d26}
@@ -488,7 +493,7 @@ main{padding-top:18px;padding-bottom:48px}
  #sim #steps button{font-size:11px;overflow-wrap:anywhere}
  #sim #play{min-width:0;padding:7px 10px}
  #sim #rewind{padding:3px 6px}
- #sim #speed{padding:6px 3px}
+ #sim #speed button,#sim .toggle{padding:6px 6px;font-size:11px}
  #sim .playbar label,#simTime{font-size:11px}
  #sim #taskPhase{font-size:12px;top:5px}
  #sim #orbitHint{font-size:10px;bottom:5px}
@@ -517,7 +522,20 @@ main{padding-top:18px;padding-bottom:48px}
 #dynamics :is(td,th):first-child{text-align:left}
 #dynamics th,#dynamics small,#dynInfo{font-size:12px;color:var(--soft);font-weight:400}
 #dynamics small{display:block;line-height:1.45}
-#dynamics #dynLoadNote{margin-bottom:6px}
+#dynamics #dynLoadNote{margin-top:6px}
+#dynSummary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 40px;align-items:start}
+#dynVerdict{border-left:4px solid #2f7d4f;padding:4px 0 4px 14px}
+#dynVerdict strong{display:block;font-size:19px;line-height:1.25;font-weight:650}
+#dynVerdict p{margin:6px 0 0;font-size:14px;line-height:1.45}
+#dynVerdict.tight{border-color:#c77b12}
+#dynVerdict.tight strong{color:#9a5a00}
+#dynVerdict.over{border-color:#a22d1e;background:#fbeceа}
+#dynVerdict.over strong{color:#a22d1e}
+#dynamics #verdictTable{margin:0}
+#dynamics #verdictTable .tight{color:#9a5a00;font-weight:600}
+#dynMore{margin-top:20px;border-top:1px solid var(--line);padding-top:10px}
+#dynMore>summary{cursor:pointer;font-size:13px;color:var(--soft)}
+#dynMore[open]>summary{margin-bottom:12px}
 #dynamics .balanceTitle{display:flex;justify-content:space-between;align-items:baseline}
 #dynamics .balanceTitle span{font-size:15px;font-weight:550;letter-spacing:0;color:var(--soft)}
 #dynamics #dynLoadNote[hidden]{display:none}
@@ -533,7 +551,8 @@ main{padding-top:18px;padding-bottom:48px}
 @media(max-width:920px){
  #sim.dynamics #stage{display:block}
  #sim.dynamics #scene{height:clamp(270px,54vw,400px)}
- #dynGrid{grid-template-columns:1fr;gap:0}
+ #dynGrid,#dynSummary{grid-template-columns:1fr;gap:0}
+ #dynVerdict{margin-bottom:14px}
  #sim.dynamics :is(#readout,#balance,#dynamics,#dynInfo){width:100%}
  #sim.dynamics{display:flex;flex-direction:column}
  #sim.dynamics #stage{display:contents}
@@ -564,7 +583,7 @@ main{padding-top:18px;padding-bottom:48px}
 #sim:not(.blocked) #blockedPanel{display:none}
 #sim.blocked #blockedPanel{display:grid;gap:6px;padding:22px 0;border-top:1px solid var(--line);font-size:14px}
 #blockedPanel strong{color:#a0391f}
-#sim.blocked :is(#poseView,#readout,#inversePanel,#motorPanel,#inverseTable,#motorTable,#taskNote,#balance,.playbar,#steps,#seek,#dynDuration){display:none!important}
+#sim.blocked :is(#dynSummary,#dynMore,#poseView,#readout,#inversePanel,#motorPanel,#inverseTable,#motorTable,#taskNote,#balance,.playbar,#steps,#seek,#dynDuration){display:none!important}
 #sim.blocked #stage{display:block}
 #sim.blocked #dynamics{max-width:440px;padding:12px 0;border:0}
 @media(max-width:680px){
@@ -886,8 +905,8 @@ body.lab-view{overflow:hidden;background:transparent}
 <div class="armOnly">
 <div class="playbar">
 <button id="play">▶ Lire</button><button id="rewind" aria-label="Retour au début">↺</button><output id="simTime" for="seek"></output>
-<select class="push" id="speed" aria-label="Vitesse de lecture"><option value=".25">× 0,25</option><option value=".5">× 0,5</option><option value="1" selected>× 1</option><option value="2">× 2</option></select>
-<label><input id="repeat" type="checkbox" checked>Boucle</label>
+<div class="seg push" id="speed" role="group" aria-label="Vitesse de lecture"><button data-speed=".25">× 0,25</button><button data-speed=".5">× 0,5</button><button data-speed="1" aria-pressed="true">× 1</button><button data-speed="2">× 2</button></div>
+<button class="toggle" id="repeat" aria-pressed="true">Boucle</button>
 </div>
 <input type="range" min="0" max="14000" step="1" value="0" id="seek" aria-label="Position dans le cycle">
 <div id="steps"><button data-ms="0">Rangé</button><button data-ms="4600">S ouvert</button><button data-ms="7000">Déployé</button><button data-ms="9400">Bras rangé</button><button data-ms="14000">Rangé</button></div>
@@ -909,9 +928,13 @@ body.lab-view{overflow:hidden;background:transparent}
 </section>
 <aside id="dynamics" aria-label="Efforts moteurs MuJoCo">
 <h1 class="balanceTitle">Efforts moteurs<span>MuJoCo</span></h1>
+<div id="dynSummary">
+<div id="dynVerdict" role="status"><strong id="verdictTitle"></strong><p id="verdictText"></p></div>
+<table id="verdictTable"><thead><tr><th>Moteur</th><th>Vitesse prévue</th><th id="verdictSlow"></th></tr></thead><tbody id="verdictRows"></tbody></table>
+</div>
+<details id="dynMore"><summary>Détails du calcul</summary>
 <div id="dynGrid">
 <div id="dynSide">
-<small id="dynLoadNote" hidden></small>
 <div class="row" id="solver"><button id="directMode" aria-pressed="true">Moteurs actifs</button><button id="inverseMode" aria-pressed="false">Trajet imposé</button></div>
 <div class="row" id="timing"><button data-factor="1">Cadence initiale</button><button data-factor="auto" aria-pressed="true">Adaptée</button></div>
 <small id="dynDuration"></small>
@@ -921,6 +944,7 @@ body.lab-view{overflow:hidden;background:transparent}
 <path id="motorPath" fill="none" stroke="currentColor" stroke-width="1.5"/><path id="motorCursor" stroke="currentColor" stroke-width="1.3"/>
 </svg>
 <div class="row"><label><input id="showTarget" type="checkbox" checked> Cible de la pince</label><small id="motorLoad"></small></div>
+<small id="dynLoadNote" hidden></small>
 </div>
 <div id="inversePanel">
 <div class="row"><span><strong id="dynStatus"></strong><button class="tip" aria-label="Lire la courbe de sollicitation" data-tip="La courbe montre la sollicitation de l’axe choisi pendant le trajet, en part de sa capacité. Le pointillé gris marque 100 %. Si la courbe passe au-dessus, le moteur est trop juste à cet instant. Cliquer sur un axe du tableau pour changer de courbe. Le bouton du pic arrête la lecture au moment le plus chargé.">i</button></span><button id="dynPeak">Voir le pic</button></div>
@@ -942,6 +966,7 @@ body.lab-view{overflow:hidden;background:transparent}
 </div>
 </div>
 </div>
+</details>
 </aside>
 <details id="dynInfo"><summary>MuJoCo · Modèle, limites et fichiers</summary>
 <p><b>Moteurs actifs.</b> MuJoCo intègre les déplacements toutes les 2 ms sous l’effet de onze commandes de couple. Le point noir suit la pince simulée à 145 mm du poignet. La croix orange représente la consigne. Le pic correspond au plus grand écart 3D échantillonné. Cliquer sur le pic pour arrêter la lecture à cet instant.</p>
@@ -3094,7 +3119,7 @@ function setupCycle(){
      }else applyMassModel(Object.fromEntries(definitions.map(([id,,v])=>[id,v])));
    }
    // Outside the manual view the gripper load is one of the three loads computed in MuJoCo.
-   $('#balanceControls').insertAdjacentHTML('afterbegin',`<div id="label-loadPick"><span>Charge en pince</span><div id="loadPick" role="group" aria-label="Charge en pince"><button data-grams="0">0 g</button><button data-grams="250">250 g</button><button data-grams="500">500 g</button></div></div>`);
+   $('#balanceControls').insertAdjacentHTML('afterbegin',`<div id="label-loadPick"><span>Charge en pince</span><div id="loadPick" class="seg" role="group" aria-label="Charge en pince"><button data-grams="0">0 g</button><button data-grams="250">250 g</button><button data-grams="500">500 g</button><button data-grams="750">750 g</button><button data-grams="1000">1 kg</button></div></div>`);
    for(const button of document.querySelectorAll('#loadPick button'))button.onclick=()=>{
      mass.load=+button.dataset.grams/1000;$('#kg-load').value=mass.load;
      showMass('load');renderSaved();report();present(time);
@@ -3431,6 +3456,10 @@ function setupCycle(){
    note.hidden=near===grams;
    note.textContent='Charge en pince de '+grams+' g · MuJoCo calculé à '+near+' g, la valeur la plus proche';
  }
+ for(const button of document.querySelectorAll('#speed button'))button.onclick=()=>{
+   for(const b of document.querySelectorAll('#speed button'))b.setAttribute('aria-pressed',String(b===button));
+ };
+ $('#repeat').onclick=()=>$('#repeat').setAttribute('aria-pressed',String($('#repeat').getAttribute('aria-pressed')!=='true'));
  for(const button of document.querySelectorAll('#timing button'))button.onclick=()=>{
    adapted=button.dataset.factor==='auto';
    for(const b of document.querySelectorAll('#timing button'))b.setAttribute('aria-pressed',String(b===button));
@@ -3499,9 +3528,9 @@ function setupCycle(){
    request=requestAnimationFrame(tick);
  }
  function tick(now){
-   const next=time+Math.min(100,Math.max(0,now-last))*Number($('#speed').value)/timeScale();
+   const next=time+Math.min(100,Math.max(0,now-last))*Number($('#speed [aria-pressed=true]').dataset.speed)/timeScale();
    last=now;
-   if(next>=duration(task)&&!$('#repeat').checked){present(duration(task));play(false);return}
+   if(next>=duration(task)&&$('#repeat').getAttribute('aria-pressed')!=='true'){present(duration(task));play(false);return}
    present(next%duration(task));if(playing)request=requestAnimationFrame(tick);
  }
  function seek(ms){previewPose=false;present(ms);play(false)}
