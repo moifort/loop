@@ -122,6 +122,13 @@ dialog.part{width:min(1000px,94vw);padding:0;overflow:auto}
 .part .line h3{margin:0;font-size:20px}
 .part .line button{border:1px solid #bbb;border-radius:4px;padding:5px 12px;font-size:14px}
 .part-body{padding:6px 22px 24px}
+#sheets details{border-bottom:1px solid var(--line)}
+#sheets summary{display:flex;gap:14px;align-items:baseline;padding:12px 0;cursor:pointer;list-style:none}
+#sheets summary::-webkit-details-marker{display:none}
+#sheets summary::before{content:'›';width:10px;color:var(--muted);transition:transform .15s}
+#sheets details[open] summary::before{transform:rotate(90deg)}
+#sheets summary b{min-width:52px;font:600 14px var(--mono)}
+#sheets .part-body{padding:0 0 24px}
 .part-body h4{margin:26px 0 10px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .part-body .specs+.specs{margin-top:10px}
 .part-body .specs b{white-space:normal;font-size:14px}
@@ -908,6 +915,11 @@ body.view-bom main>section:not(#bom),body.view-bom footer,body:not(.view-bom) #b
 <p id="saved">Cliquer sur une ligne pour lire les notes, sur un prix pour saisir un devis local. L’export CSV reprend les lignes filtrées.</p>
 </section>
 
+<section id="pieces">
+<div class="bar"><h2>Pièces</h2></div>
+<div id="sheets"></div>
+</section>
+
 <section id="sources">
 <div class="bar"><h2>Documents et sources</h2></div>
 <div class="links">
@@ -1128,6 +1140,8 @@ function partFacts(r){
   const joint=r[0][0]==='J';
   return '<div class="specs">'+tile('Dimensions',esc(r[4]))+tile('Masse',r[5]?fmt(+r[5])+' g':'')+tile(joint?'Moteur':'Matière',esc(r[7]))+tile('Statut',esc(r[6]))+'</div>'+(r[8]?'<p>'+esc(r[8])+'</p>':'');
 }
+// A sheet opens in a dialog, or fills an open row of the parts list.
+function show(dlg){if(dlg.showModal){if(!dlg.open)dlg.showModal();dlg.scrollTo(0,0)}}
 // A section's sheet: its drawing cropped on it, over one table.
 function openSection(id,dlg=$('#part')){
   const r=rows.find(x=>x[0]===id),body=dlg.querySelector('.part-body'),joint=rows.find(x=>x[0]===DRIVEN_BY[id]);
@@ -1144,7 +1158,7 @@ function openSection(id,dlg=$('#part')){
   const c=document.createElement('figure');c.className='figure section-part';
   c.innerHTML='<svg role="img" aria-label="'+esc(r[1])+' · face, profil et biais"></svg>';
   body.querySelector('[data-slot="drawing"]').replaceWith(c);
-  dlg.showModal();dlg.scrollTo(0,0);
+  show(dlg);
   const svg=c.firstChild,NS='http://www.w3.org/2000/svg',el=(t,a)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);return n};
   const probe=part.cloneNode();svg.append(probe);const b=probe.getBBox();probe.remove();
   const k=161.82/522,depth=112*k,size=Math.max(b.width,b.height),gap=size*.3;   // drawing units per mm, from the 522 mm J1–J3 dimension
@@ -1204,29 +1218,29 @@ function openPart(id,dlg=$('#part')){
   }
   body.innerHTML=html;
   const motorFig=motorRow&&figureByLabel('Feetech · '+motorRow[7].replace('Feetech ',''));
-  if(motorFig){const c=cloneFigure(motorFig,[]);c.querySelector('figcaption')?.remove();body.querySelector('[data-slot="motor"]').replaceWith(c)}
-  dlg.showModal();dlg.scrollTo(0,0);
+  if(motorFig){const c=cloneFigure(motorFig,[],'-'+dlg.id);c.querySelector('figcaption')?.remove();body.querySelector('[data-slot="motor"]').replaceWith(c)}
+  show(dlg);
 }
 // The arm's sheet, like a joint's: its drawing over one table.
-function openArm(){
+function openArm(dlg=$('#part')){
   const [up,fore,hand]=['A01','A02','A06'].map(i=>rows.find(r=>r[0]===i)),ref=refs.so;
-  const dlg=$('#part'),body=dlg.querySelector('.part-body');
+  const body=dlg.querySelector('.part-body');
   dlg.querySelector('.part-name').textContent='Bras · SO-101 adapté';
   body.innerHTML='<div data-slot="drawing"></div><div class="specs motor">'
     +'<div class="wide"><span>Modèle</span><b>TheRobotStudio SO-101, adapté au ST-3200 en J3 et J4</b></div>'
     +tile('Entraxe bras','380 mm')+tile('Entraxe avant-bras','340 mm')+tile('Coquille bras','314 × 66 mm')+tile('Coquille avant-bras','241 × 58 mm')
     +tile('Masse bras',up[5]+' g')+tile('Masse avant-bras',fore[5]+' g')+tile('Poignet et pince',hand[5]+' g')+tile('Charge','500 g à 145 mm')
     +'<div class="wide"><span>Fichiers source</span><b><a href="'+ref[1]+'" target="_blank" rel="noopener">'+esc(ref[0])+' ↗</a></b></div></div>';
-  const c=cloneFigure(figureByLabel('Bras déployé, axes J3 à J7'),[]);c.querySelector('figcaption')?.remove();
+  const c=cloneFigure(figureByLabel('Bras déployé, axes J3 à J7'),[],'-'+dlg.id);c.querySelector('figcaption')?.remove();
   // Its joint marks open the joint's own sheet over this one.
   c.querySelectorAll('text').forEach(t=>{if(/^J[3-7]$/.test(t.textContent))t.dataset.joint='J0'+t.textContent[1]});
   body.querySelector('[data-slot="drawing"]').replaceWith(c);
-  dlg.showModal();dlg.scrollTo(0,0);
+  show(dlg);
 }
 // The base's sheet: the three chassis views, opened from a B1 mark or #chassis.
-function openBase(){
+function openBase(dlg=$('#part')){
   const row=id=>rows.find(x=>x[0]===id),[base,ballast,wheel,battery]=['B01','B07','R01','P01'].map(row);
-  const dlg=$('#part'),body=dlg.querySelector('.part-body');
+  const body=dlg.querySelector('.part-body');
   dlg.querySelector('.part-name').textContent='Socle · sans capot ni lest';
   body.innerHTML='<div data-slot="drawing"></div>'
     +'<h4>Dimensions</h4><div class="specs motor">'
@@ -1237,15 +1251,15 @@ function openBase(){
     +'<div class="wide"><span>Traction</span><b>4 × Feetech ST-3215-C018 en direct · 12 V · 0,98 N·m · 45 tr/min · 55 g pièce</b></div>'
     +'<div class="wide"><span>Électronique</span><b>Raspberry Pi 5 (76 × 94 mm) · 2 × Waveshare Bus Servo Adapter (70 × 45 mm)</b></div>'
     +'<div class="wide"><span>À définir</span><b>Moyeux et paliers externes · batterie 12 V et BMS · retenue du lest</b></div></div>';
-  const c=cloneFigure(figureByLabel('Ossature du socle · Trois quarts'),[]);c.querySelector('figcaption')?.remove();
+  const c=cloneFigure(figureByLabel('Ossature du socle · Trois quarts'),[],'-'+dlg.id);c.querySelector('figcaption')?.remove();
   body.querySelector('[data-slot="drawing"]').replaceWith(c);
-  if(!dlg.open)dlg.showModal();dlg.scrollTo(0,0);
+  show(dlg);
 }
 function baseFromHash(){if(location.hash==='#chassis')openBase()}
 window.addEventListener('hashchange',baseFromHash);
 // The wheels' sheet: the three Mecanum views over one table.
-function openWheel(){
-  const r=rows.find(x=>x[0]==='R01'),ref=refs.wheel,dlg=$('#part'),body=dlg.querySelector('.part-body');
+function openWheel(dlg=$('#part')){
+  const r=rows.find(x=>x[0]==='R01'),ref=refs.wheel,body=dlg.querySelector('.part-body');
   dlg.querySelector('.part-name').textContent='Roues Mecanum · goBILDA 96 mm';
   body.innerHTML='<div class="wheel-views"></div><div class="specs motor">'
     +'<div class="wide"><span>Modèle</span><b>goBILDA 3606-0000-0096 · jeu 3213-3606-0002, 2 gauches et 2 droites</b></div>'
@@ -1255,8 +1269,8 @@ function openWheel(){
     +'<div class="wide"><span>Fichiers source</span><b><a href="https://www.gobilda.com/content/step_files/3213-3606-0002.zip" target="_blank" rel="noopener">Modèle STEP goBILDA ↗</a>'
     +'<a href="'+ref[1]+'" target="_blank" rel="noopener">'+esc(ref[0])+' ↗</a></b></div></div>';
   const row=body.querySelector('.wheel-views');
-  for(const v of['Face','Profil','Trois quarts']){row.append(cloneFigure(figureByLabel('Roue Mecanum · '+v),[]))}
-  dlg.showModal();dlg.scrollTo(0,0);
+  for(const v of['Face','Profil','Trois quarts']){row.append(cloneFigure(figureByLabel('Roue Mecanum · '+v),[],'-'+dlg.id))}
+  show(dlg);
 }
 document.addEventListener('click',e=>{
   const link=e.target.closest('.chassis-view a');
@@ -1274,6 +1288,21 @@ for(const d of all('dialog.part'))d.addEventListener('click',e=>{
   if(o){e.preventDefault();openPart(o.dataset.open,$('#part2'));return}
   const j=e.target.closest('text[data-joint]');
   if(j)openPart(j.dataset.joint==='J07'?'J06':j.dataset.joint,$('#part2'));
+});
+// Parts list: one collapsed row per sheet, filled when first opened.
+const SHEETS=[['B01','Socle',openBase],['R01','Roues Mecanum',openWheel],...['S01','S02','S03','J01','J02','J03','J04','J05','J06'].map(id=>[id,null,openPart]),['A','Bras',openArm]];
+for(const [id,name,open] of SHEETS){
+  const r=rows.find(x=>x[0]===id),d=document.createElement('details');
+  d.id='sheet-'+id;
+  d.innerHTML='<summary><b>'+(id==='J06'?'J6 / J7':id==='A'?'A':id[0]+(+id.slice(1)))+'</b><span>'+esc(name||(id==='J06'?[r,rows.find(x=>x[0]==='J07')]:[r]).map(x=>x[1].replace(/^[A-Z]\d+ · /,'')).join(' / ').replace(/^./,c=>c.toUpperCase()))+'</span><span class="part-name" hidden></span></summary><div class="part-body"></div>';
+  d.addEventListener('toggle',()=>{if(d.open&&!d.dataset.done){d.dataset.done=1;open===openPart?openPart(id,d):open(d)}});
+  $('#sheets').append(d);
+}
+$('#sheets').addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]');
+  if(o){e.preventDefault();openPart(o.dataset.open);return}
+  const j=e.target.closest('text[data-joint]');
+  if(j)openPart(j.dataset.joint==='J07'?'J06':j.dataset.joint);
 });
 
 function applyView(){
