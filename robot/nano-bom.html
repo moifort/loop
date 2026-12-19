@@ -142,7 +142,7 @@ dialog.part{width:min(1000px,94vw);padding:0;overflow:auto}
 .part-body .figure{border:0;border-radius:0;background:none;overflow:hidden;margin-top:4px}
 .part-body .figure svg{max-height:440px}
 .part-body .figure [data-zoom]{display:none}
-.part-body .hl{fill:#ffe27a!important}
+.part-body .hl{fill:#fff!important}
 .part-body text.hl{fill:#111!important;font-weight:800}
 .part-body .specs.motor{margin-top:10px}
 .part-body>.figure:first-child{margin-top:16px}
@@ -1689,17 +1689,30 @@ function openSection(id,dlg=$('#part')){
     +'<div class="wide"><span>Ajourage</span><b>Deux nervures de 2 mm par tronçon de 35,25° · bords de 3,2 mm · congés R10 · ouvertures sur les 112 mm</b></div>'
     +'<div class="wide"><span>Impression 3D</span><b>Bambu Lab X2D · buse 0,4 mm · couches de 0,20 mm · 4 parois · gyroïde 10 % · sans supports</b></div>'
     +'<div class="wide"><span>Fichiers source</span><b><a href="nano-essais-ossature.zip" download>Tronçons d’essai · STL et 3MF (ZIP)</a></b></div></div>';
-  // The part alone, as printed: its outline and windows from the skeleton drawing.
+  // The part alone, as printed, in black and white: face, profile and an oblique view.
   const src=figureByLabel('Ossature · Face').querySelector('svg'),part=src.querySelectorAll('path[fill-rule="evenodd"]')[+id[2]-1];
   const c=document.createElement('figure');c.className='figure section-part';
-  c.innerHTML='<svg role="img" aria-label="'+esc(r[1])+' · pièce imprimée"></svg>';
-  const svg=c.firstChild,shape=part.cloneNode();
-  shape.setAttribute('vector-effect','non-scaling-stroke');shape.setAttribute('stroke-width','1.6');shape.setAttribute('fill','#ffe27a');
-  svg.append(shape);
+  c.innerHTML='<svg role="img" aria-label="'+esc(r[1])+' · face, profil et biais"></svg>';
   body.querySelector('[data-slot="drawing"]').replaceWith(c);
   dlg.showModal();dlg.scrollTo(0,0);
-  const b=shape.getBBox(),m=Math.max(b.width,b.height)*.06;
-  svg.setAttribute('viewBox',[b.x-m,b.y-m,b.width+2*m,b.height+2*m].join(' '));
+  const svg=c.firstChild,NS='http://www.w3.org/2000/svg',el=(t,a)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);return n};
+  const probe=part.cloneNode();svg.append(probe);const b=probe.getBBox();probe.remove();
+  const k=161.82/522,depth=112*k,size=Math.max(b.width,b.height),gap=size*.3;   // drawing units per mm, from the 522 mm J1–J3 dimension
+  const face=(dx,dy,stroke)=>{const n=part.cloneNode();
+    Object.entries({transform:'translate('+dx+' '+dy+')',fill:'#fff',stroke:stroke?'#111':'none','stroke-width':1.5,'vector-effect':'non-scaling-stroke'}).forEach(([a,v])=>n.setAttribute(a,v));return n};
+  const label=(x,y,t)=>{const n=el('text',{x,y,'text-anchor':'middle','font-size':size*.05,fill:'#111',stroke:'none'});n.textContent=t;return n};
+  // Face.
+  svg.append(face(0,0,true));
+  // Profile: seen from the side, 112 mm deep over the part's full height.
+  const px=b.x+b.width+gap;
+  svg.append(el('rect',{x:px,y:b.y,width:depth,height:b.height,fill:'#fff',stroke:'#111','stroke-width':1.5,'vector-effect':'non-scaling-stroke'}));
+  // Oblique: the face swept 112 mm back at 35°, drawn back to front; only the two faces are outlined.
+  const ox=px+depth+gap-b.x,ux=depth*.6*Math.cos(Math.PI*35/180),uy=-depth*.6*Math.sin(Math.PI*35/180),N=40;
+  for(let i=N;i>=0;i--){const t=i/N;svg.append(face(ox+ux*t,uy*t,i===N||i===0))}
+  const y=b.y+b.height+size*.1;
+  svg.append(label(b.x+b.width/2,y,'Face'),label(px+depth/2,y,'Profil'),label(ox+b.x+(b.width+ux)/2,y,'Biais'));
+  const m=size*.05,x1=ox+b.x+b.width+ux;
+  svg.setAttribute('viewBox',[b.x-m,b.y+uy-m,x1-b.x+2*m,y-b.y-uy+2*m].join(' '));
   svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.style.height='440px';
 }
 function openPart(id,dlg=$('#part')){
