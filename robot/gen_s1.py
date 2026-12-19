@@ -1,6 +1,6 @@
-"""S1 concept model, in mm. Generate the mesh and the three orthographic views.
+"""S1 concept model, in mm. Generate the full mesh and a print sample. gen_s1_plan.py draws the views.
 
-uv run --python 3.13 --with numpy --with scipy --with trimesh --with scikit-image --with fast-simplification --with bpy==5.3.1 --with mapbox-earcut --with shapely --with networkx --with rtree python robot/gen_s1.py
+uv run --python 3.13 --with numpy --with scipy --with trimesh --with scikit-image --with fast-simplification --with mapbox-earcut --with shapely --with networkx --with rtree python robot/gen_s1.py
 """
 
 from pathlib import Path
@@ -81,73 +81,6 @@ def model():
     return mesh
 
 
-def render(mesh, folder, scale=2, samples=8):
-    """Render the same solid at the same scale, including the hidden sides of the cells."""
-    import bpy
-    from mathutils import Vector
-
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    scene = bpy.context.scene
-    scene.render.engine = "CYCLES"
-    scene.cycles.samples = samples
-    scene.cycles.use_denoising = True
-    scene.cycles.max_bounces = 2
-    scene.render.film_transparent = True
-    scene.render.image_settings.file_format = "WEBP"
-    scene.render.image_settings.color_mode = "RGBA"
-    scene.render.image_settings.quality = 97
-    scene.view_settings.view_transform = "Standard"
-    scene.world = bpy.data.worlds.new("Studio")
-    scene.world.color = (0.115, 0.12, 0.13)
-    data = bpy.data.meshes.new("S1")
-    data.from_pydata((mesh.vertices * 0.001).tolist(), [], mesh.faces.tolist())
-    data.polygons.foreach_set("use_smooth", np.ones(len(data.polygons), dtype=bool))
-    obj = bpy.data.objects.new("PETG", data)
-    scene.collection.objects.link(obj)
-    material = bpy.data.materials.new("White PETG")
-    material.use_nodes = True
-    nodes = material.node_tree.nodes
-    surface = nodes.get("Principled BSDF")
-    surface.inputs["Base Color"].default_value = (0.64, 0.66, 0.68, 1)
-    surface.inputs["Roughness"].default_value = 0.46
-    data.materials.append(material)
-
-    bpy.ops.object.camera_add()
-    cam = scene.camera = bpy.context.object
-    cam.data.type = "ORTHO"
-    cam.data.ortho_scale = 0.624
-    for name, direction, width in [
-        ("face", (0, -1, 0), 328),
-        ("profil", (1, 0, 0), 136),
-        ("trois-quarts", (-1.06, -1, 0.42), 392),
-    ]:
-        rotation = Vector(direction).to_track_quat("Z", "Y")
-        cam.rotation_euler = rotation.to_euler()
-        projected = mesh.vertices @ np.array(rotation.to_matrix())
-        low, high = projected.min(axis=0), projected.max(axis=0)
-        assert high[0] - low[0] < width and high[1] - low[1] < 624
-        center = rotation @ Vector((low + high) * 0.0005)
-        cam.location = center + rotation @ Vector((0, 0, 2))
-        lamps = []
-        for pos, power, size in [
-            ((-0.65, 0.42, 0.55), 8.6, 0.55),
-            ((0.58, -0.26, 0.36), 2.8, 0.45),
-            ((0.12, 0.75, -0.5), 3, 0.4),
-        ]:
-            bpy.ops.object.light_add(type="AREA", location=center + rotation @ Vector(pos))
-            lamp = bpy.context.object
-            lamp.rotation_euler = (center - lamp.location).to_track_quat("-Z", "Y").to_euler()
-            lamp.data.energy = power
-            lamp.data.size = size
-            lamps.append(lamp)
-        scene.render.resolution_x = width * scale
-        scene.render.resolution_y = 624 * scale
-        scene.render.filepath = str(folder / f"s1-{name}.webp")
-        bpy.ops.render.render(write_still=True)
-        for lamp in lamps:
-            bpy.data.objects.remove(lamp, do_unlink=True)
-
-
 def sample(mesh):
     """One radial slice for checking the lattice before designing the joints."""
     for side in (-1, 1):
@@ -168,4 +101,3 @@ if __name__ == "__main__":
         check = trimesh.load(path)
         print(name, check.extents, check.is_volume, check.body_count, flush=True)
         assert check.is_volume and check.body_count == 1
-    render(full, folder, scale=3, samples=16)

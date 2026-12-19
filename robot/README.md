@@ -203,9 +203,9 @@ Les centres des roues sont à 33 mm des flancs. Chaque roue et son moteur ont é
 
 ### S1 · Ossature organique en PETG HF
 
-La [fiche S1](nano-bom.html#sheet-S01) présente trois projections du [même modèle STL](s1/s1-petg.stl). Les ajours se prolongent sur les deux faces et sur les courbures intérieure et extérieure. Les extrémités et l’appui sur la selle restent pleins. L’arc de 165° conserve un rayon médian de 261 mm et une section de 96 × 112 mm.
+La [fiche S1](nano-bom.html#sheet-S01) présente le schéma technique de S1 en face, profil et trois quarts, tracé à partir du [modèle STL](s1/s1-petg.stl). Les ajours se prolongent sur les deux faces et sur les courbures intérieure et extérieure. Les extrémités et l’appui sur la selle restent pleins. L’arc de 165° conserve un rayon médian de 261 mm et une section de 96 × 112 mm.
 
-Le [tronçon d’essai](s1/s1-essai.stl) couvre 35,25° au milieu de l’arc. Vérifier les supports, peser l’impression et tester la rigidité avant de définir la découpe et les fixations. Les deux STL sont en millimètres. Le générateur `gen_s1.py` produit les maillages et les vues. Les masses et les calculs de stabilité ci-dessous restent ceux de la forme initiale.
+Le [tronçon d’essai](s1/s1-essai.stl) couvre 35,25° au milieu de l’arc. Vérifier les supports, peser l’impression et tester la rigidité avant de définir la découpe et les fixations. Les deux STL sont en millimètres. `gen_s1.py` produit les maillages. `gen_s1_plan.py` en tire les trois vues au trait. Les masses et les calculs de stabilité ci-dessous restent ceux de la forme initiale.
 
 ### Simulation du S imprimé avec 500 g en pince
 
