@@ -145,7 +145,9 @@ dialog#part{width:min(1000px,94vw);padding:0;overflow:auto}
 #partBody .hl{fill:#ffe27a!important}
 #partBody text.hl{fill:#111!important;font-weight:800}
 #partBody .specs.motor{margin-top:10px}
+#partBody>.figure:first-child{margin-top:16px}
 #partBody .specs .wide{grid-column:1/-1}
+#partBody .specs .half{grid-column:span 2}
 #partBody .specs .wide b{display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:500}
 #partBody .specs .wide a{color:var(--text)}
 #drawing .figure{min-width:740px}
@@ -1672,15 +1674,17 @@ function openPart(id){
   const parts=ids.map(i=>rows.find(r=>r[0]===i)).filter(Boolean);
   if(!parts.length)return;
   $('#partName').textContent=parts.map(r=>r[1]).join(' / ');
-  let html=parts.map(partFacts).join('');
-  const fig=figureByLabel(PART_FIGURE[id]);
-  html+='<h4>Schéma technique</h4><div data-slot="drawing"></div>';
+  // A joint's sheet is its motor alone; a section keeps its facts and drawing.
+  const joint=id[0]==='J';
+  let html=joint?'':parts.map(partFacts).join('')+'<h4>Schéma technique</h4><div data-slot="drawing"></div>';
+  const fig=!joint&&figureByLabel(PART_FIGURE[id]);
   const motorRow=id[0]==='J'?parts[0]:rows.find(r=>r[0]===DRIVEN_BY[id]);
   if(!motorRow)html+='<h4>Moteur</h4><p>Section fixe, vissée sur la selle du socle : aucun moteur.</p>';
   else{
     const model=motorRow[7].replace('Feetech ',''),m=MOTOR[model],ref=refs[motorRow[9]];
-    html+='<h4>Moteur · '+model+'</h4><div data-slot="motor"></div><div class="specs motor">'
-      +(id[0]==='S'?'<div class="wide"><span>Articulation</span><b>'+esc(motorRow[1])+'</b></div>':'')
+    html+=(joint?'':'<h4>Moteur</h4>')+'<div data-slot="motor"></div><div class="specs motor">'
+      +(joint?'<div class="wide"><span>Modèle</span><b>Feetech '+model+'</b></div>'
+        :'<div class="half"><span>Articulation</span><b>'+esc(motorRow[1])+'</b></div><div class="half"><span>Modèle</span><b>Feetech '+model+'</b></div>')
       +m.map(([k,v])=>tile(k,v)).join('')
       +'<div class="wide"><span>Fichiers source</span><b><a href="feetech/fiches/'+model+'.pdf" target="_blank">Fiche technique '+model+' · PDF</a>'
       +(ref?'<a href="'+ref[1]+'" target="_blank" rel="noopener">'+esc(ref[0])+' ↗</a>':'')+'</b></div></div>';
