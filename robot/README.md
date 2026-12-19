@@ -195,6 +195,8 @@ Ouvrir [la liste interactive des objets](nano-s.html#charges). La colonne « Ess
 
 ## Socle monobloc de 65 × 27 cm
 
+Les [plans du socle](nano-bom.html#chassis) montrent l’ossature sans capot ni lest, de trois quarts, de dessus et de profil. Les pointillés indiquent le contour de la coque. Le repère R01 ouvre les trois projections de la roue. La [coupe des roues](nano-bom.html#drive) montre les 7,5 mm réservés au moyeu. Le moyeu et le palier externe restent à dimensionner.
+
 Ouvrir [le test du monobloc](nano-s.html#monobloc) ou choisir **Stabilité → Tester le monobloc**. Le panneau démarre à 500 g de charge et 2 kg de lest pour montrer le cas limite. Le curseur de largeur de l’étude comparative est indépendant de la géométrie 3D et des résultats du monobloc. Les anciens liens `#fin` et `#socles` mènent au même test.
 
 Les centres des roues sont à 33 mm des flancs. Chaque roue et son moteur ont été décalés de 35 mm vers l’extérieur par rapport à la coque de 20 cm. Le plateau central mesure 396 × 228 mm et ses deux extensions 104 × 156 mm. La coque et le plateau gardent les masses estimées du premier modèle en attendant la pesée.
@@ -278,7 +280,7 @@ En modulant la vitesse des quatre moteurs indépendamment, on peut combiner avan
 | Élément | Dimensions ou hypothèses |
 |---|---|
 | Coque | 650 × 270 mm. Hauteur au centre de 113 mm hors roues. |
-| Roues envisagées | 4 [goBILDA Ø 96 × 38 mm](https://www.gobilda.com/96mm-mecanum-wheel-set-70a-durometer-bearing-supported-rollers/), deux de chaque orientation. |
+| Roues envisagées | 4 [goBILDA Ø 96 mm](https://www.gobilda.com/96mm-mecanum-wheel-set-70a-durometer-bearing-supported-rollers/), deux de chaque orientation. Largeur d’environ 37,2 mm sur le modèle STEP pour 38 mm réservés. |
 | Entraxes | 500 mm dans la longueur et 204 mm dans la profondeur. |
 | Moteurs envisagés | 4 [Feetech ST-3215-C018](https://www.feetechrc.com/Data/feetechrc/upload/file/20240507/6385067068652648096680943.pdf) de 12 V. Enveloppe de 45,23 × 36,5 × 24,73 mm, arbre vers la roue. |
 | Jeux nominaux | 78 mm entre moteurs opposés. Avec des parois de 8 mm, il reste 6 mm entre roue et flanc à hauteur d’axe. Les découpes du plateau laissent 4 à 5 mm autour des roues. |

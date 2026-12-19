@@ -10,52 +10,62 @@ import re
 import sys
 from pathlib import Path
 
+from nano_ribs import designs, lattice
 from shapely import MultiLineString, Polygon, box, line_merge, union_all
 from shapely.affinity import affine_transform, translate
-
-from nano_ribs import designs, lattice
 
 HERE = Path(__file__).parent
 BLUE, INK, LIGHT = "#111", "#111", "#fff"
 
 
-def wheel_projections(filename):
-    from OCP.BRepAdaptor import BRepAdaptor_Curve
-    from OCP.BRepMesh import BRepMesh_IncrementalMesh
-    from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
-    from OCP.HLRAlgo import HLRAlgo_Projector
-    from OCP.HLRBRep import HLRBRep_PolyAlgo, HLRBRep_PolyHLRToShape
+def read_step(filename):
     from OCP.STEPControl import STEPControl_Reader
-    from OCP.TopAbs import TopAbs_EDGE
-    from OCP.TopExp import TopExp_Explorer
-    from OCP.TopoDS import TopoDS
 
     step = STEPControl_Reader()
     step.ReadFile(filename)
     assert step.TransferRoots()
     shape = step.OneShape()
+    return shape
+
+
+def visible_edges(shape, direction, right):
+    from OCP.BRepAdaptor import BRepAdaptor_Curve
+    from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
+    from OCP.HLRAlgo import HLRAlgo_Projector
+    from OCP.HLRBRep import HLRBRep_PolyAlgo, HLRBRep_PolyHLRToShape
+    from OCP.TopAbs import TopAbs_EDGE
+    from OCP.TopExp import TopExp_Explorer
+    from OCP.TopoDS import TopoDS
+
+    algo = HLRBRep_PolyAlgo()
+    algo.Load(shape)
+    axis = gp_Ax2(gp_Pnt(), gp_Dir(*direction), gp_Dir(*right))
+    algo.Projector(HLRAlgo_Projector(axis))
+    algo.Update()
+    edges = HLRBRep_PolyHLRToShape()
+    edges.Update(algo)
+    lines = set()
+    for comp in [edges.VCompound(), edges.OutLineVCompound()]:
+        if comp.IsNull():
+            continue
+        it = TopExp_Explorer(comp, TopAbs_EDGE)
+        while it.More():
+            curve = BRepAdaptor_Curve(TopoDS.Edge(it.Current()))
+            a, b = [curve.Value(t) for t in (curve.FirstParameter(), curve.LastParameter())]
+            pair = sorted((round(p.X(), 2), round(-p.Y(), 2)) for p in (a, b))
+            if pair[0] != pair[1]:
+                lines.add(tuple(pair))
+            it.Next()
+    return line_merge(MultiLineString(sorted(lines)))
+
+
+def wheel_projections(filename):
+    from OCP.BRepMesh import BRepMesh_IncrementalMesh
+
+    shape = read_step(filename)
     BRepMesh_IncrementalMesh(shape, 0.045, False, 0.14, True)
     for direction, right in [((0, 0, 1), (1, 0, 0)), ((1, 0, 0), (0, 0, -1)), ((0.78, 0.48, 1), (1, 0, -0.78))]:
-        algo = HLRBRep_PolyAlgo()
-        algo.Load(shape)
-        axis = gp_Ax2(gp_Pnt(), gp_Dir(*direction), gp_Dir(*right))
-        algo.Projector(HLRAlgo_Projector(axis))
-        algo.Update()
-        edges = HLRBRep_PolyHLRToShape()
-        edges.Update(algo)
-        lines = set()
-        for comp in [edges.VCompound(), edges.OutLineVCompound()]:
-            if comp.IsNull():
-                continue
-            it = TopExp_Explorer(comp, TopAbs_EDGE)
-            while it.More():
-                curve = BRepAdaptor_Curve(TopoDS.Edge(it.Current()))
-                a, b = [curve.Value(t) for t in (curve.FirstParameter(), curve.LastParameter())]
-                pair = sorted((round(p.X(), 2), round(-p.Y(), 2)) for p in (a, b))
-                if pair[0] != pair[1]:
-                    lines.add(tuple(pair))
-                it.Next()
-        merged = line_merge(MultiLineString(sorted(lines)))
+        merged = visible_edges(shape, direction, right)
         x, y, u, v = merged.bounds
         yield "".join(
             "M" + " ".join(f"{a - (x + u) / 2:.2f},{b - (y + v) / 2:.2f}" for a, b in c.simplify(0.05).coords)
