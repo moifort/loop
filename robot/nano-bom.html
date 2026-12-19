@@ -144,7 +144,10 @@ dialog#part{width:min(1000px,94vw);padding:0;overflow:auto}
 #partBody .figure [data-zoom]{display:none}
 #partBody .hl{fill:#ffe27a!important}
 #partBody text.hl{fill:#111!important;font-weight:800}
-#partBody .links{margin-top:10px}
+#partBody .specs.motor{margin-top:10px}
+#partBody .specs .wide{grid-column:1/-1}
+#partBody .specs .wide b{display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:500}
+#partBody .specs .wide a{color:var(--text)}
 #drawing .figure{min-width:740px}
 #drawing .cap{display:none}
 #drawing .figure svg{max-height:none}
@@ -1641,6 +1644,10 @@ const PART_FIGURE={S01:'Sections du corps',S02:'Sections du corps',S03:'Sections
   J03:'Coupe axiale du ST-3200',J04:'Chaîne du bras à plat',J05:'Chaîne du bras à plat',J06:'Chaîne du bras à plat',J07:'Chaîne du bras à plat'};
 // A section is moved by the joint at its foot: S2 by J1, S3 by J2. S1 is fixed.
 const DRIVEN_BY={S02:'J01',S03:'J02'};
+// From the Feetech sheets (see nano-feetech.html, Documents). Power is 12 V × nominal current.
+const MOTOR={
+  'ST-3200-C001':[['Tension','9 à 12 V'],['Couple nominal','6,54 N·m'],['Courant nominal','3,77 A'],['Puissance','≈ 45 W'],['Courant au blocage','11,3 A'],['Masse','210 g'],['Dimensions','65 × 30 × 48 mm'],['Sortie','15 dents Ø 7,6']],
+  'ST-3215-C018':[['Tension','12 V'],['Couple nominal','0,98 N·m'],['Courant nominal','0,9 A'],['Puissance','≈ 11 W'],['Courant au blocage','2,7 A'],['Vitesse à vide','45 tr/min'],['Masse','55 g'],['Sortie','25 dents Ø 5,9']]};
 function cloneFigure(fig,ids){
   const copy=fig.cloneNode(true),tag='-part';
   copy.classList.remove('inline-zoom');copy.querySelector('.zoombar')?.remove();
@@ -1669,17 +1676,19 @@ function openPart(id){
   const fig=figureByLabel(PART_FIGURE[id]);
   html+='<h4>Schéma technique</h4><div data-slot="drawing"></div>';
   const motorRow=id[0]==='J'?parts[0]:rows.find(r=>r[0]===DRIVEN_BY[id]);
-  html+='<h4>Moteur</h4>';
-  if(!motorRow)html+='<p>Section fixe, vissée sur la selle du socle : aucun moteur.</p>';
+  if(!motorRow)html+='<h4>Moteur</h4><p>Section fixe, vissée sur la selle du socle : aucun moteur.</p>';
   else{
-    const model=motorRow[7].replace('Feetech ','');
-    if(id[0]==='S')html+='<p>Mise en mouvement par '+motorRow[1]+'.</p><div class="specs">'+tile('Moteur',esc(motorRow[7]))+tile('Dimensions',esc(motorRow[4]))+tile('Masse',fmt(+motorRow[5])+' g')+tile('Statut',esc(motorRow[6]))+'</div><p>'+esc(motorRow[8])+'</p>';
-    html+='<div class="links"><a href="feetech/fiches/'+model+'.pdf#page=6" target="_blank">Fiche technique '+model+' (PDF)</a>'+(refs[motorRow[9]]?'<a href="'+refs[motorRow[9]][1]+'" target="_blank" rel="noopener">'+esc(refs[motorRow[9]][0])+'</a>':'')+'</div><div data-slot="motor"></div>';
+    const model=motorRow[7].replace('Feetech ',''),m=MOTOR[model],ref=refs[motorRow[9]];
+    html+='<h4>Moteur · '+model+'</h4><div data-slot="motor"></div><div class="specs motor">'
+      +(id[0]==='S'?'<div class="wide"><span>Articulation</span><b>'+esc(motorRow[1])+'</b></div>':'')
+      +m.map(([k,v])=>tile(k,v)).join('')
+      +'<div class="wide"><span>Fichiers source</span><b><a href="feetech/fiches/'+model+'.pdf" target="_blank">Fiche technique '+model+' · PDF</a>'
+      +(ref?'<a href="'+ref[1]+'" target="_blank" rel="noopener">'+esc(ref[0])+' ↗</a>':'')+'</b></div></div>';
   }
   $('#partBody').innerHTML=html;
   if(fig)$('#partBody [data-slot="drawing"]').replaceWith(cloneFigure(fig,id==='J06'?ids.concat('A06'):ids));
   const motorFig=motorRow&&figureByLabel('Feetech · '+motorRow[7].replace('Feetech ',''));
-  if(motorFig)$('#partBody [data-slot="motor"]').replaceWith(cloneFigure(motorFig,[]));
+  if(motorFig){const c=cloneFigure(motorFig,[]);c.querySelector('figcaption')?.remove();$('#partBody [data-slot="motor"]').replaceWith(c)}
   $('#part').showModal();$('#part').scrollTo(0,0);
 }
 document.addEventListener('click',e=>{
