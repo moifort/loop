@@ -154,7 +154,7 @@ a{color:inherit;text-underline-offset:2px}
 #gravity{position:absolute;inset:0;height:100%;pointer-events:none}
 #sim.weigh.demo #scene{height:clamp(290px,49vw,480px)}
 #balance{padding:12px 0;font-size:13px}
-#balance .balanceTitle{padding-bottom:10px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+#sim :is(#balance,#dynamics) .balanceTitle{padding-bottom:10px;margin:0 0 14px;border-bottom:1px solid var(--line)}
 #balance h2{font-size:18px;letter-spacing:-.4px;margin:0}
 #balance .row{justify-content:space-between}
 #balancePlots{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.35fr);gap:18px;margin:12px 0 8px}
@@ -502,12 +502,13 @@ main{padding-top:18px;padding-bottom:48px}
  #sim #joints{padding:10px 0}
  #sim #poseHead select{max-width:55vw}
 }
-#dynamics,#dynInfo,#sim.dynamics #readout{display:none}
-#sim.dynamics #stage{display:grid;grid-template-columns:minmax(0,1fr) 334px;align-items:center}
-#sim.dynamics #scene{height:clamp(360px,min(47vw,55vh),550px);min-height:0}
+#dynamics,#dynInfo{display:none}
 #sim.dynamics :is(#dynamics,#dynInfo){display:block}
 #sim.dynamics #dynInfo:not([open])>:not(summary){display:none}
-#dynamics{border-left:1px solid var(--line);padding:16px 0 16px 22px;font-size:13px;font-variant-numeric:tabular-nums}
+#dynamics{padding:12px 0;font-size:13px;font-variant-numeric:tabular-nums}
+#sim #dynamics,#sim #dynInfo{max-width:1080px;margin-inline:auto}
+#dynGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 40px;align-items:start}
+#dynTables table{margin-top:0}
 #dynamics .row{justify-content:space-between}
 #dynamics select{padding:4px 6px;font-size:13px}
 #dynamics #timing{gap:4px;margin:9px 0 6px}
@@ -522,6 +523,7 @@ main{padding-top:18px;padding-bottom:48px}
 #dynamics tr.current button,#dynPeak{text-decoration:underline;text-underline-offset:3px}
 #dynamics .excess,#dynamics .excess button{color:#a22d1e;font-weight:600}
 #dynamics svg{display:block;width:100%;height:60px;margin:5px 0;cursor:crosshair}
+#dynamics svg path{vector-effect:non-scaling-stroke}
 #dynInfo{border-top:1px solid var(--line);padding:12px 0;font-size:13px}
 #dynInfo p{max-width:100ch;margin:9px 0}
 #dynTravel{display:flex;flex-wrap:wrap;gap:6px 18px;font-variant-numeric:tabular-nums}
@@ -529,21 +531,21 @@ main{padding-top:18px;padding-bottom:48px}
 @media(max-width:920px){
  #sim.dynamics #stage{display:block}
  #sim.dynamics #scene{height:clamp(270px,54vw,400px)}
- #sim.dynamics #dynamics{padding:12px 0;border:0;border-top:1px solid var(--line)}
+ #dynGrid{grid-template-columns:1fr;gap:0}
+ #sim.dynamics :is(#readout,#balance,#dynamics,#dynInfo){width:100%}
  #sim.dynamics{display:flex;flex-direction:column}
  #sim.dynamics #stage{display:contents}
  #sim.dynamics #poseView{border-block:1px solid var(--line)}
  #sim.dynamics #stage+.armOnly{order:1}
- #sim.dynamics #dynamics{order:2}
  #sim.dynamics #dynInfo,#sim.dynamics #stopNotice,#sim.dynamics #balance,#sim.dynamics #balance~*{order:3}
  #sim.dynamics[hidden]{display:none}
 }
-#sim.powered #inversePanel,#sim:not(.powered) #motorPanel,#tracking[hidden]{display:none}
+#sim.powered :is(#inversePanel,#inverseTable),#sim:not(.powered) :is(#motorPanel,#motorTable),#tracking[hidden]{display:none}
 #tracking{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #dynamics #solver{gap:4px;margin-top:12px}
 #dynamics #solver button{flex:1;font-size:12px;padding:6px 2px}
 #dynamics #solver button[aria-pressed=true]{background:#222;color:white}
-#dynamics #motorPanel{margin-top:12px}
+#dynamics :is(#motorPanel,#inversePanel){margin-top:12px}
 #dynamics #motorPeak{text-decoration:underline;text-underline-offset:3px;border:0;background:none;color:inherit;padding:0;font-size:13px}
 #dynamics #motorPlot{height:50px}
 #dynamics #motorState{font-weight:550}
@@ -560,7 +562,7 @@ main{padding-top:18px;padding-bottom:48px}
 #sim:not(.blocked) #blockedPanel{display:none}
 #sim.blocked #blockedPanel{display:grid;gap:6px;padding:22px 0;border-top:1px solid var(--line);font-size:14px}
 #blockedPanel strong{color:#a0391f}
-#sim.blocked :is(#poseView,#readout,#inversePanel,#motorPanel,#taskNote,#balance,.playbar,#steps,#seek,#dynDuration){display:none!important}
+#sim.blocked :is(#poseView,#readout,#inversePanel,#motorPanel,#inverseTable,#motorTable,#taskNote,#balance,.playbar,#steps,#seek,#dynDuration){display:none!important}
 #sim.blocked #stage{display:block}
 #sim.blocked #dynamics{max-width:440px;padding:12px 0;border:0}
 @media(max-width:680px){
@@ -795,31 +797,6 @@ body.lab-view{overflow:hidden;background:transparent}
 <small id="loadHint">0 à 2 kg par pas de 10 g · Cible 500 g</small>
 </div>
 </div>
-<aside id="dynamics" aria-label="Efforts moteurs MuJoCo">
-<div class="row"><strong>Feetech · MuJoCo</strong><select id="dynLoad" aria-label="Charge étudiée"><option value="0">0 g</option><option value="250">250 g</option><option value="500" selected>500 g</option></select></div>
-<div class="row" id="solver"><button id="directMode" aria-pressed="true">Moteurs actifs</button><button id="inverseMode" aria-pressed="false">Trajet imposé</button></div>
-<div class="row" id="timing"><button data-factor="1">Cadence initiale</button><button data-factor="auto" aria-pressed="true">Adaptée</button></div>
-<small id="dynDuration"></small>
-<div id="motorPanel">
-<div class="row"><span><strong id="motorError"></strong><button class="tip" aria-label="Lire la courbe d’écart" data-tip="La courbe montre la distance entre la pince simulée et sa cible pendant le trajet. Plus elle monte, plus la pince s’écarte. Le haut du graphe correspond au pic, l’écart le plus grand du trajet. Le bouton « Pic » arrête la lecture à cet instant. Le trait vertical suit la lecture.">i</button></span><button id="motorPeak"></button></div>
-<svg id="motorPlot" viewBox="0 0 300 50" role="img" aria-label="Écart de la pince à sa cible au fil du mouvement">
-<path id="motorPath" fill="none" stroke="currentColor" stroke-width="1.5"/><path id="motorCursor" stroke="currentColor" stroke-width="1.3"/>
-</svg>
-<div class="row"><label><input id="showTarget" type="checkbox" checked> Cible de la pince</label><small id="motorLoad"></small></div>
-<table><thead><tr><th>Axe</th><th>N·m</th><th>tr/min</th><th>Limité<button class="tip" aria-label="Colonne Limité" data-tip="Durée totale pendant laquelle le moteur n’a pas pu fournir le couple demandé. 0 s : la commande n’a jamais saturé.">i</button></th></tr></thead><tbody id="motorRows"></tbody></table>
-<small id="motorState"></small>
-</div>
-<div id="inversePanel">
-<table><thead><tr><th>Axe</th><th>N·m</th><th>tr/min</th><th>Pic¹<button class="tip" aria-label="Colonne Pic" data-tip="Le moment le plus chargé de l’axe sur le trajet. 100 % : le moteur atteint son couple nominal ou sa vitesse disponible. Au-dessus, la case passe en rouge et le moteur est trop juste.">i</button></th></tr></thead><tbody id="dynRows"></tbody></table>
-<div class="row"><span><strong id="dynStatus"></strong><button class="tip" aria-label="Lire la courbe de sollicitation" data-tip="La courbe montre la sollicitation de l’axe choisi pendant le trajet, en part de sa capacité. Le pointillé gris marque 100 %. Si la courbe passe au-dessus, le moteur est trop juste à cet instant. Cliquer sur un axe du tableau pour changer de courbe. Le bouton du pic arrête la lecture au moment le plus chargé.">i</button></span><button id="dynPeak">Voir le pic</button></div>
-<svg id="dynPlot" viewBox="0 0 300 60" aria-label="Sollicitation relative pendant le trajet" role="img">
-<path id="dynPath" stroke="currentColor" fill="none" stroke-width="1.5"/>
-<path id="dynLimit" stroke="#888" stroke-dasharray="3 3"/>
-<path id="dynCursor" stroke="currentColor" stroke-width="1.2"/>
-</svg>
-<small id="dynCaption"></small>
-</div>
-</aside>
 <div id="readout">
 <div class="phaseText"><div class="kicker" id="stepName"></div></div>
 <div id="angles"><div class="kicker" id="stabHead">STABILITÉ</div><div class="stabTable" id="stabSpecs"><div><span>Charge en pince</span><b id="specLoad"></b></div><div><span>Lest centré</span><b id="specBallast"></b></div><div><span>Largeur de la base</span><b id="specWidth"></b></div><div><span>Masse totale</span><b id="specMass"></b></div><div class="wide"><span>Marge au bord</span><b id="cogMargin"></b></div></div></div>
@@ -917,18 +894,6 @@ body.lab-view{overflow:hidden;background:transparent}
 <div id="steps"><button data-ms="0">Rangé</button><button data-ms="4600">S ouvert</button><button data-ms="7000">Déployé</button><button data-ms="9400">Bras rangé</button><button data-ms="14000">Rangé</button></div>
 </div>
 <div id="stopNotice" role="status" aria-live="polite" hidden></div>
-<details id="dynInfo"><summary>MuJoCo · Modèle, limites et fichiers</summary>
-<p><b>Moteurs actifs.</b> MuJoCo intègre les déplacements toutes les 2 ms sous l’effet de onze commandes de couple. Le point noir suit la pince simulée à 145 mm du poignet. La croix orange représente la consigne. Le pic correspond au plus grand écart 3D échantillonné. Cliquer sur le pic pour arrêter la lecture à cet instant.</p>
-<p>La colonne « Limité » cumule les instants où le couple demandé dépasse la capacité modélisée. Pour les roues, chaque colonne affiche le maximum des quatre moteurs. La simulation suppose un asservissement avec compensation idéale du poids et des effets de vitesse. La prise, la dépose et le cap du socle restent programmés. Les gains sont à mesurer sur banc.</p>
-<p><a href="mujoco/tracking.csv" download>Résultats moteurs · CSV</a> · <a href="mujoco/nano-motors.xml" download>Modèle à 11 moteurs · MJCF</a> · <a href="mujoco/forward.py" download>Calcul des mouvements</a></p>
-<p><b>Trajet imposé.</b> Relecture de dynamique inverse calculée dans MuJoCo 3.17. Les poses sont imposées. Les efforts changent avec la masse et la durée du trajet. Le sélecteur ×1 ou ×2 près de Lecture ne change que la vitesse de visionnage. Les vues Manuel et Stabilité utilisent les réglages indépendants du simulateur de référence.</p>
-<p>¹ En trajet imposé, pic du trajet par axe. Le calcul retient le plus élevé des rapports couple / couple nominal et vitesse / vitesse disponible. Pour J1 à J4, estimation linéaire de la vitesse selon le couple. Pour J5 et les roues, comparaison à la vitesse à vide. Les N·m sont en sortie d’articulation et les tr/min à l’arbre du servo. Cliquer sur un axe pour le suivre.</p>
-<p>ST-3200 sur J1 à J4, réductions 3:1, 2:1, 2:1 puis prise directe. ST-3215 sur J5, J6, J7 et les quatre roues. Montages de 150 g par axe J1 à J4, inerties approchées, S imprimé standard. La charge suit la prise et la dépose prévues. Hors transferts, elle reste solidaire de la pince.</p>
-<p>Amplitudes entre les angles extrêmes sur les 17 trajectoires, comparées au modèle SO-101 d’origine. Un écart impose de revoir les butées ou les poses. Le zéro et le montage des servos peuvent aussi modifier la course accessible.</p>
-<div id="dynTravel"></div>
-<p>Les roues suivent la matrice Mecanum de XLeRobot. Les contacts avec les meubles, la chute, le patinage, les chocs, le serrage et les efforts de nettoyage ne sont pas simulés. Les anciens maillages illustrent le mouvement. Les nouveaux moteurs et les transmissions restent à intégrer en CAO.</p>
-<p><a href="nano-todo.html">Suivi du prototype</a> · <a href="mujoco/validation.html">Vérification des 17 trajets et 5 poses</a> · <a href="nano-feetech.html">Étude Feetech</a> · <a href="mujoco/nano.xml" download>Modèle inverse · MJCF</a> · <a href="mujoco/README.md">Méthode</a> · <a href="nano-documentation.zip" download>Dossier complet</a></p>
-</details>
 <section id="balance" class="balanceOnly" aria-label="Analyse de stabilité">
 <h1 class="balanceTitle">Stabilité statique</h1>
 <div id="balanceControls"></div>
@@ -943,6 +908,54 @@ body.lab-view{overflow:hidden;background:transparent}
 </div>
 <div id="massGrid" hidden></div>
 </section>
+<aside id="dynamics" aria-label="Efforts moteurs MuJoCo">
+<h1 class="balanceTitle">Efforts moteurs</h1>
+<div id="dynGrid">
+<div id="dynSide">
+<div class="row"><strong>Feetech · MuJoCo</strong><select id="dynLoad" aria-label="Charge étudiée"><option value="0">0 g</option><option value="250">250 g</option><option value="500" selected>500 g</option></select></div>
+<div class="row" id="solver"><button id="directMode" aria-pressed="true">Moteurs actifs</button><button id="inverseMode" aria-pressed="false">Trajet imposé</button></div>
+<div class="row" id="timing"><button data-factor="1">Cadence initiale</button><button data-factor="auto" aria-pressed="true">Adaptée</button></div>
+<small id="dynDuration"></small>
+<div id="motorPanel">
+<div class="row"><span><strong id="motorError"></strong><button class="tip" aria-label="Lire la courbe d’écart" data-tip="La courbe montre la distance entre la pince simulée et sa cible pendant le trajet. Plus elle monte, plus la pince s’écarte. Le haut du graphe correspond au pic, l’écart le plus grand du trajet. Le bouton « Pic » arrête la lecture à cet instant. Le trait vertical suit la lecture.">i</button></span><button id="motorPeak"></button></div>
+<svg id="motorPlot" viewBox="0 0 300 50" preserveAspectRatio="none" role="img" aria-label="Écart de la pince à sa cible au fil du mouvement">
+<path id="motorPath" fill="none" stroke="currentColor" stroke-width="1.5"/><path id="motorCursor" stroke="currentColor" stroke-width="1.3"/>
+</svg>
+<div class="row"><label><input id="showTarget" type="checkbox" checked> Cible de la pince</label><small id="motorLoad"></small></div>
+</div>
+<div id="inversePanel">
+<div class="row"><span><strong id="dynStatus"></strong><button class="tip" aria-label="Lire la courbe de sollicitation" data-tip="La courbe montre la sollicitation de l’axe choisi pendant le trajet, en part de sa capacité. Le pointillé gris marque 100 %. Si la courbe passe au-dessus, le moteur est trop juste à cet instant. Cliquer sur un axe du tableau pour changer de courbe. Le bouton du pic arrête la lecture au moment le plus chargé.">i</button></span><button id="dynPeak">Voir le pic</button></div>
+<svg id="dynPlot" viewBox="0 0 300 60" preserveAspectRatio="none" aria-label="Sollicitation relative pendant le trajet" role="img">
+<path id="dynPath" stroke="currentColor" fill="none" stroke-width="1.5"/>
+<path id="dynLimit" stroke="#888" stroke-dasharray="3 3"/>
+<path id="dynCursor" stroke="currentColor" stroke-width="1.2"/>
+</svg>
+<small id="dynCaption"></small>
+</div>
+</div>
+<div id="dynTables">
+<div id="motorTable">
+<table><thead><tr><th>Axe</th><th>N·m</th><th>tr/min</th><th>Limité<button class="tip" aria-label="Colonne Limité" data-tip="Durée totale pendant laquelle le moteur n’a pas pu fournir le couple demandé. 0 s : la commande n’a jamais saturé.">i</button></th></tr></thead><tbody id="motorRows"></tbody></table>
+<small id="motorState"></small>
+</div>
+<div id="inverseTable">
+<table><thead><tr><th>Axe</th><th>N·m</th><th>tr/min</th><th>Pic¹<button class="tip" aria-label="Colonne Pic" data-tip="Le moment le plus chargé de l’axe sur le trajet. 100 % : le moteur atteint son couple nominal ou sa vitesse disponible. Au-dessus, la case passe en rouge et le moteur est trop juste.">i</button></th></tr></thead><tbody id="dynRows"></tbody></table>
+</div>
+</div>
+</div>
+</aside>
+<details id="dynInfo"><summary>MuJoCo · Modèle, limites et fichiers</summary>
+<p><b>Moteurs actifs.</b> MuJoCo intègre les déplacements toutes les 2 ms sous l’effet de onze commandes de couple. Le point noir suit la pince simulée à 145 mm du poignet. La croix orange représente la consigne. Le pic correspond au plus grand écart 3D échantillonné. Cliquer sur le pic pour arrêter la lecture à cet instant.</p>
+<p>La colonne « Limité » cumule les instants où le couple demandé dépasse la capacité modélisée. Pour les roues, chaque colonne affiche le maximum des quatre moteurs. La simulation suppose un asservissement avec compensation idéale du poids et des effets de vitesse. La prise, la dépose et le cap du socle restent programmés. Les gains sont à mesurer sur banc.</p>
+<p><a href="mujoco/tracking.csv" download>Résultats moteurs · CSV</a> · <a href="mujoco/nano-motors.xml" download>Modèle à 11 moteurs · MJCF</a> · <a href="mujoco/forward.py" download>Calcul des mouvements</a></p>
+<p><b>Trajet imposé.</b> Relecture de dynamique inverse calculée dans MuJoCo 3.17. Les poses sont imposées. Les efforts changent avec la masse et la durée du trajet. Le sélecteur ×1 ou ×2 près de Lecture ne change que la vitesse de visionnage. Les vues Manuel et Stabilité utilisent les réglages indépendants du simulateur de référence.</p>
+<p>¹ En trajet imposé, pic du trajet par axe. Le calcul retient le plus élevé des rapports couple / couple nominal et vitesse / vitesse disponible. Pour J1 à J4, estimation linéaire de la vitesse selon le couple. Pour J5 et les roues, comparaison à la vitesse à vide. Les N·m sont en sortie d’articulation et les tr/min à l’arbre du servo. Cliquer sur un axe pour le suivre.</p>
+<p>ST-3200 sur J1 à J4, réductions 3:1, 2:1, 2:1 puis prise directe. ST-3215 sur J5, J6, J7 et les quatre roues. Montages de 150 g par axe J1 à J4, inerties approchées, S imprimé standard. La charge suit la prise et la dépose prévues. Hors transferts, elle reste solidaire de la pince.</p>
+<p>Amplitudes entre les angles extrêmes sur les 17 trajectoires, comparées au modèle SO-101 d’origine. Un écart impose de revoir les butées ou les poses. Le zéro et le montage des servos peuvent aussi modifier la course accessible.</p>
+<div id="dynTravel"></div>
+<p>Les roues suivent la matrice Mecanum de XLeRobot. Les contacts avec les meubles, la chute, le patinage, les chocs, le serrage et les efforts de nettoyage ne sont pas simulés. Les anciens maillages illustrent le mouvement. Les nouveaux moteurs et les transmissions restent à intégrer en CAO.</p>
+<p><a href="nano-todo.html">Suivi du prototype</a> · <a href="mujoco/validation.html">Vérification des 17 trajets et 5 poses</a> · <a href="nano-feetech.html">Étude Feetech</a> · <a href="mujoco/nano.xml" download>Modèle inverse · MJCF</a> · <a href="mujoco/README.md">Méthode</a> · <a href="nano-documentation.zip" download>Dossier complet</a></p>
+</details>
 <div class="armOnly">
 <div class="taskOnly" id="taskNote">
 <div class="row"><strong id="taskMetric"></strong><span id="taskStatus"></span></div>
