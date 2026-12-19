@@ -400,6 +400,10 @@ main{padding-top:18px;padding-bottom:48px}
 /* Scenarios and saved poses share one tab row, styled like the view tabs above. */
 #scenarioTabs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-bottom:2px}
 #scenarioTabs nav{display:contents}
+/* The sofa sub-simulations sit on their own row under the main tabs. */
+#scenarioTabs #savedRoutes{display:flex;flex-basis:100%;gap:4px 16px;flex-wrap:wrap}
+#scenarioTabs #savedRoutes[hidden]{display:none}
+#sim #scenarioTabs #savedRoutes button{font-size:13px;padding:4px 0 6px}
 #sim #scenarioTabs button{flex:none;padding:6px 0 8px;color:var(--soft);font-size:14px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;margin:0}
 #sim #scenarioTabs button[aria-pressed=true]{color:var(--ink);border-color:#111;font-weight:600}
 #sim #scenarioTabs button:hover{color:var(--ink)}
@@ -721,12 +725,13 @@ body.lab-view{overflow:hidden;background:transparent}
 <div class="taskOnly task-panel">
 <div id="scenarioTabs">
 <nav id="taskViews" aria-label="Tâches domestiques">
-<button data-task="0">Sous le canapé</button><button data-task="1">Table</button><button data-task="6">Table de côté</button><button data-task="2">Nettoyer la vitre</button>
-<button data-task="3">Lave-vaisselle</button><button data-task="4">Linge au bac</button><button data-task="5">Chaussures</button>
+<button data-task="0">Canapé</button><button data-task="6">Débarrasser la table</button><button data-task="2">Nettoyer la vitre</button>
+<button data-task="3">Remplir le lave-vaisselle</button><button data-task="4">Vider la machine à laver</button><button data-task="5">Chaussures</button>
 </nav>
-<nav id="savedRoutes" aria-label="Mes poses">
-<button data-replay="n2-side">Canapé de côté</button>
-<button data-replay="n2-sofa">Canapé opposé</button>
+<nav id="savedRoutes" aria-label="Simulations du canapé" hidden>
+<button data-sofa>Sous le canapé</button>
+<button data-replay="n2-side">De côté</button>
+<button data-replay="n2-sofa">Opposé</button>
 <button data-replay="n2-back">Recul de 35 mm</button>
 </nav>
 </div>
@@ -753,7 +758,7 @@ body.lab-view{overflow:hidden;background:transparent}
 <div id="zoneHead" class="zoneOnly">
 <header><div><h1>Volume de travail</h1><small>Socle fixe · Marge statique à la pince</small></div>
 <select id="zoneRoom" aria-label="Environnement">
-<option value="desk">Table</option><option value="mug">Table de côté</option><option value="sofa">Canapé</option><option value="pane">Vitre</option><option value="rack">Lave-vaisselle</option><option value="laundry">Linge au bac</option><option value="shoes">Chaussures</option><option value="free">Espace libre</option>
+<option value="desk">Table</option><option value="mug">Débarrasser la table</option><option value="sofa">Canapé</option><option value="pane">Vitre</option><option value="rack">Remplir le lave-vaisselle</option><option value="laundry">Vider la machine à laver</option><option value="shoes">Chaussures</option><option value="free">Espace libre</option>
 </select></header>
 <div id="zoneSliders">
 <label>Charge en pince <output for="zoneLoad"></output><input type="range" id="zoneLoad" min="0" max="2000" step="10" value="500"></label>
@@ -770,8 +775,8 @@ body.lab-view{overflow:hidden;background:transparent}
 <select id="posePreset" aria-label="Position de départ">
 <option value="free">Bras déployé</option><option value="limit">Test de bascule</option><option value="fold">Rangé</option>
 <option value="sofa">Canapé · inverse</option><option value="sofaPlus">Canapé · direct</option>
-<option value="desk">Table</option><option value="mug">Table de côté</option><option value="pane">Vitre</option><option value="rack">Lave-vaisselle</option>
-<option value="laundry">Linge au bac</option><option value="shoes">Chaussures</option>
+<option value="desk">Table</option><option value="mug">Débarrasser la table</option><option value="pane">Vitre</option><option value="rack">Remplir le lave-vaisselle</option>
+<option value="laundry">Vider la machine à laver</option><option value="shoes">Chaussures</option>
 </select>
 <button id="poseReset">Réinitialiser</button>
 </nav>
@@ -2251,7 +2256,7 @@ function setupCycle(){
      jaw:34-33.44*close,wristZ:z+job.grip+153+clearance};
  }
  const tasks=[
-   {name:'Sous le canapé',metric:'15 cm sous l’assise',view:[-34,12,490,450,2290,1510],
+   {name:'Sous le canapé',title:'Canapé',metric:'15 cm sous l’assise',view:[-34,12,490,450,2290,1510],
     get offset(){return [320,floor.lane]},from:510,to:750,
     detail:'Les sections 2 et 3 basculent ensemble à 150°. L’épaule descend à 27 cm du sol. Le bras se déploie ensuite sous le canapé, avec 12 cm de passage. La vue Détail montre la coupe.',
     steps:['Bascule','Déploiement','Insertion','Retour','Retrait'],times:[.25,.44,.68,.91],stops:[0,.32,.68,.86,1]},
@@ -2262,10 +2267,10 @@ function setupCycle(){
     offset:[0,0],get from(){return pane.bottom},get to(){return pane.top},duration:20000,
     get detail(){return 'Une baie vitrée de 2,30 m de haut, à 38 cm de l’axe du bras. Le socle touche presque la vitre. L’épaule et le coude montent le doigt le long du verre jusqu’au bout de la course de J3. Au-dessus de 1,30 m, le poignet relève la pince de '+pane.tilt+'° pour gagner de la hauteur. Le haut de la baie reste à '+fmt((pane.glass-pane.top)/10)+' cm hors de portée.'},
     steps:['Approche','Montée 1','Descente','Montée 2','Retrait'],times:[.13,.37,.61,.87],stops:[0,.25,.5,.75,1]},
-   {name:'Lave-vaisselle',metric:'Évier à 75 cm · panier bas à 24 cm',view:[-70,43,415,545,2260,2110],offset:[0,0],
+   {name:'Lave-vaisselle',title:'Remplir le lave-vaisselle',metric:'Évier à 75 cm · panier bas à 24 cm',view:[-70,43,415,545,2260,2110],offset:[0,0],
     ...placeSteps(rackJob),steps:['Prise','Levée','Rotation','Dépose','Retrait'],
     detail:'Le socle reste immobile entre l’évier et la porte ouverte. Nano saisit un mug retourné de 64 mm de diamètre. Il le lève au-dessus du plan de travail de 90 cm. Seule la partie haute du S tourne de 60° vers la gauche. J1 incline ensuite le S pendant que le bras descend le mug dans le panier du bas.'},
-   {name:'Linge au bac',metric:'Lave-linge · Hublot ouvert',view:[110,33,-865,440,2240,1710],offset:[0,0],job:laundry,releases:[laundry.drop],
+   {name:'Linge au bac',title:'Vider la machine à laver',metric:'Lave-linge · Hublot ouvert',view:[110,33,-865,440,2240,1710],offset:[0,0],job:laundry,releases:[laundry.drop],
     detail:'Nano glisse la pince dans le tambour et saisit un pli de la serviette. Il la soulève au-dessus du joint, la sort du lave-linge puis tourne le haut du S de 50° vers le bac. Il descend la serviette au fond et ouvre la pince.',
     steps:['Approche','Prise','Sortie','Rotation','Dépose'],times:[1800,laundry.grasp,7000,9600].map(ms=>ms/laundry.stroke),
     stops:[0,laundry.grasp,7000,8300,laundry.drop].map(ms=>ms/laundry.stroke)},
@@ -2274,7 +2279,7 @@ function setupCycle(){
     detail:'Nano saisit une chaussure par la languette, la déplace de 80 cm et la pose sur le tapis. Il revient à vide et range la seconde à côté de la première.',
     steps:['Prise 1','Dépose 1','Retour','Prise 2','Dépose 2'],times:[shoes.stroke-shoes.depart,shoes.stroke,shoes.secondStart,shoes.secondStart+shoes.stroke-shoes.depart].map(ms=>ms/shoesDuration),
     stops:[shoes.grasp,shoes.stroke-shoes.grasp,shoesDuration/2,shoes.secondStart+shoes.grasp,shoesDuration].map(ms=>ms/shoesDuration)},
-   {name:'Table de côté',metric:'Salle à manger → cuisine · 2,40 m',view:[-62,41,470,685,4230,2890],
+   {name:'Table de côté',title:'Débarrasser la table',metric:'Salle à manger → cuisine · 2,40 m',view:[-62,41,470,685,4230,2890],
     offset:[0,0],...placeSteps(mugJob),
     detail:'Nano prend le mug debout sur la table à 75 cm du sol. Il le soulève de 24,5 cm puis roule sur 2,40 m. Il s’arrête devant l’évier, descend le mug au fond de la cuve et ouvre la pince.'}
  ];
@@ -3987,7 +3992,7 @@ function setupCycle(){
    props=makeProps(id);
    setZoom(false);taskView();
    $('#otherSide').hidden=!!entry||id!==0;
-   $('#stamp').textContent='0'+(id+1)+' / '+scene.name.toUpperCase();
+   $('#stamp').textContent='0'+(id+1)+' / '+(entry?scene.name:scene.title||scene.name).toUpperCase();
    $('#taskMetric').textContent=scene.metric;
    $('#taskDetail').textContent=scene.detail;
    let limit='Socle fixe, pince SO-101 seule. Les points indiquent le passage du doigt, sans mesurer le nettoyage.';
@@ -4024,7 +4029,9 @@ function setupCycle(){
    if(entry?.parallel)limit='La trajectoire part du bras déjà orienté et abaissé. Le passage depuis le S vertical reste à vérifier. Les distances concernent la pose cible.';
    else if(entry)limit='Seule la pose cible est enregistrée. L’approche et le retour sont reconstitués. Les distances sont géométriques, sans réaction des meubles.';
    $('#taskLimit').textContent=limit+' Durée initiale de '+duration(id)/1000+' s. Les efforts réels, les limites articulaires et la stabilité en mouvement restent à valider.';
-   document.querySelectorAll('[data-task]').forEach(btn=>btn.setAttribute('aria-pressed',String(!entry&&+btn.dataset.task===id)));
+   document.querySelectorAll('[data-task]').forEach(btn=>btn.setAttribute('aria-pressed',String(+btn.dataset.task===id)));
+   $('#savedRoutes').hidden=id!==0;
+   $('[data-sofa]').setAttribute('aria-pressed',String(!entry&&id===0));
    const stops=scene.stops;
    cycleSteps.forEach((b,i)=>{b.textContent=scene.steps[i];b.dataset.ms=Math.round(stops[i]*duration(id))});
    syncBalance();
@@ -4071,6 +4078,7 @@ function setupCycle(){
    taskView();report();present(time);
  };
  document.querySelectorAll('[data-task]').forEach(btn=>btn.onclick=()=>selectTask(+btn.dataset.task));
+ $('[data-sofa]').onclick=()=>selectTask(0);
  $('#taskFull').onclick=()=>{setZoom(false);taskView();present(time)};
  $('#taskZoom').onclick=()=>{setZoom(true);taskView();present(time)};
  let armTime=7000;
@@ -5031,9 +5039,9 @@ function setupCycle(){
  if(linked)openRecording(linked);
  if(location.hash==='#lave-vaisselle'){setDynamics(true);selectTask(3)}
  if(location.hash==='#vitre'){setDynamics(true);selectTask(2)}
- if(location.hash==='#table-face'){desk=deskFront;setDynamics(true);selectTask(1)}
+ if(location.hash==='#table-face'){setDynamics(true);selectTask(6)}
  if(location.hash==='#n2-desk'){setDynamics(true);selectTask(6)}
- if(location.hash==='#table')selectTask(1);
+ if(location.hash==='#table')selectTask(6);
  if(location.hash==='#linge'){setDynamics(true);selectTask(4)}
  if(location.hash==='#chaussures')selectTask(5);
  if(location.hash==='#impression')openPrint();

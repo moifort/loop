@@ -82,7 +82,7 @@ const {pathToFileURL}=require('node:url');
       }
       press('[data-base="whole"]');test();
       press('[data-base="tasks"]');test();press('#otherSide');test();
-      for(let id=1;id<=6;id++){
+      for(const id of [2,3,4,5,6]){
         press('[data-task="'+id+'"]');
         if(id===4||id===5){for(const mode of ['#tight','#sidePick','#long']){press(mode);test()}}
         else test();
@@ -92,7 +92,7 @@ const {pathToFileURL}=require('node:url');
       }
       return routes;
     });
-    assert.equal(report.length,96);
+    assert.equal(report.length,90);
     console.log('Over threshold, original / adapted',...['1','auto'].map(pace=>report.filter(([p,s])=>pace===p && s.includes('dépassé')).length));
     assert(report.every(([,s])=>s.includes('Sous')));
     // The MuJoCo panel always shows in the folding and scenario views, never in the others.
@@ -107,7 +107,7 @@ const {pathToFileURL}=require('node:url');
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.reload();
     await page.evaluate(()=>document.querySelectorAll('#dynMore,#dynInfo').forEach(d=>{d.hidden=false;d.open=true}));
-    for(const [id,drops] of [[1,[13500]],[3,[16300]],[4,[11800]],[5,[9880,26880]],[6,[21400]]]){
+    for(const [id,drops] of [[3,[16300]],[4,[11800]],[5,[9880,26880]],[6,[21400]]]){
       await click('[data-task="'+id+'"]');
       for(const drop of drops){
         for(const [ms,held] of [[drop-1,500],[drop,0]]){
@@ -177,9 +177,10 @@ const {pathToFileURL}=require('node:url');
     await click('[data-base="whole"]');
     await click('#motorPeak');
     assert.equal(await text('#motorError'),'Écart · 2,76 mm');
+    // The removed Table simulation's links open the mug transfer.
     await page.goto(url+'#table-face');await page.reload();
-    assert(await page.locator('#play').isEnabled());
-    assert.equal(await text('#motorPeak'),'Pic de 0,52 mm');
+    assert(await page.locator('[data-task="6"][aria-pressed=true]').isVisible());
+    assert.equal(await page.locator('[data-task="1"]').count(),0);
     await page.goto(url+'#simulation');await page.reload();
     assert(await page.locator('#dynamics').isVisible());
     for(const [key,code] of [
@@ -235,8 +236,13 @@ const {pathToFileURL}=require('node:url');
       },ms);
       assert((await text('#routeNote')).includes(height+' cm du sol'));
     }
-    await click('[data-task="1"]');
+    await click('[data-task="6"]');
     assert(await page.locator('#routeNote').isHidden());
+    assert(await page.locator('#savedRoutes').isHidden());
+    await click('[data-task="0"]');
+    assert.equal(await page.locator('#savedRoutes button').count(),4);
+    await click('[data-replay="n2-sofa"]');
+    assert(await page.locator('[data-task="0"][aria-pressed=true]').isVisible());
     await page.goto(url+'#manuel');await page.reload();
     const field=sel=>page.inputValue(sel);
     const original=await field('#poseCode');
@@ -268,7 +274,7 @@ const {pathToFileURL}=require('node:url');
     await click('#zoneUse');
     assert.equal(await field('#posePreset'),'desk');
     await click('[data-base="tasks"]');
-    await click('[data-task="1"]');
+    await click('[data-task="6"]');
     assert(await page.locator('#play').isEnabled());
     assert(await page.locator('#seek').isEnabled());
     await click('[data-task="2"]');
