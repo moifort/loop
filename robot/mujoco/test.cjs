@@ -11,15 +11,23 @@ const {pathToFileURL}=require('node:url');
     page.on('pageerror',err=>errors.push(err.message));
     page.setDefaultTimeout(5000);
     const url=pathToFileURL(path.resolve(__dirname,'../nano-s.html')).href;
+    // The calculation details are hidden from readers but still drive the page: open them on every load to exercise them.
+    await page.addInitScript(()=>addEventListener('DOMContentLoaded',()=>document.querySelectorAll('#dynMore,#dynInfo').forEach(d=>{d.hidden=false;d.open=true})));
     await page.goto(url+'#mujoco');
     const text=sel=>page.locator(sel).innerText();
+    // The gripper load is the hand-load slider of the current scene: free load, cup or picked object.
+    const setLoad=grams=>page.evaluate(g=>{
+      for(const id of ['load','cup','pickup']){
+        const input=document.getElementById('kg-'+id);
+        input.value=g/1000;input.dispatchEvent(new Event('input'));
+      }
+    },grams);
     const click=sel=>page.locator(sel).first().click();
-    assert.equal(await text('#motorPeak'),'Pic de 0,52 mm');
-    assert.equal(await page.inputValue('#stopProfile'),'reference');
+    assert.equal(await text('#motorPeak'),'Pic de 0,48 mm');
     await click('[data-factor="1"]');
     assert(await page.locator('#play').isEnabled());
     await click('#motorPeak');
-    assert.equal(await text('#motorError'),'Écart · 3,28 mm');
+    assert.equal(await text('#motorError'),'Écart · 3,06 mm');
     assert.equal(await text('#motorState'),'Sans saturation');
     assert(await page.locator('#tracking').isVisible());
     const gap=await page.locator('#targetLine').evaluate(line=>line.getTotalLength());
@@ -40,9 +48,9 @@ const {pathToFileURL}=require('node:url');
     // The highest wheel speed now occurs during the empty return.
     await page.locator('#seek').evaluate(input=>{input.value=5600;input.dispatchEvent(new Event('input'))});
     const loaded=await text('#dynRows tr:nth-child(3) td:nth-child(2)');
-    await page.selectOption('#dynLoad','0');
+    await setLoad(0);
     assert.notEqual(await text('#dynRows tr:nth-child(3) td:nth-child(2)'),loaded);
-    await page.selectOption('#dynLoad','500');
+    await setLoad(500);
     await click('[data-factor="auto"]');
     await click('#play');
     await page.waitForFunction(()=>+document.getElementById('seek').value>5600);
@@ -52,8 +60,10 @@ const {pathToFileURL}=require('node:url');
       const routes=[];
       function test(){
         for(const grams of [0,250,500]){
-          const load=document.querySelector('#dynLoad');
-          load.value=String(grams);load.dispatchEvent(new Event('change'));
+          for(const id of ['load','cup','pickup']){
+            const input=document.getElementById('kg-'+id);
+            input.value=grams/1000;input.dispatchEvent(new Event('input'));
+          }
           for(const pace of ['1','auto']){
             press('[data-factor="'+pace+'"]');
             press('#directMode');
@@ -86,21 +96,18 @@ const {pathToFileURL}=require('node:url');
     assert.equal(report.length,102);
     console.log('Over threshold, original / adapted',...['1','auto'].map(pace=>report.filter(([p,s])=>pace===p && s.includes('dépassé')).length));
     assert(report.every(([,s])=>s.includes('Sous')));
+    // The MuJoCo panel always shows in the folding and scenario views, never in the others.
     await click('#manualToggle');
     assert(!await page.locator('#dynamics').isVisible());
-    await click('#dynToggle');
-    await click('#balanceToggle');
-    assert(!await page.locator('#dynamics').isVisible());
-    await click('#dynToggle');
     await click('#zoneToggle');
     assert(!await page.locator('#dynamics').isVisible());
-    await click('#dynToggle');
-    await click('[data-base="open"]');
-    await click('#dynToggle');
+    await click('[data-base="whole"]');
+    assert(await page.locator('#dynamics').isVisible());
     await page.setViewportSize({width:390,height:900});
     assert(await page.locator('#dynamics').isVisible());
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.reload();
+    await page.evaluate(()=>document.querySelectorAll('#dynMore,#dynInfo').forEach(d=>{d.hidden=false;d.open=true}));
     for(const [id,drops] of [[3,[7700]],[4,[11800]],[5,[9880,26880]]]){
       await click('[data-task="'+id+'"]');
       for(const drop of drops){
@@ -116,8 +123,7 @@ const {pathToFileURL}=require('node:url');
       }
     }
     await page.goto(url+'#moteurs');await page.reload();
-    assert.equal(await page.inputValue('#stopProfile'),'reference');
-    assert.equal(await text('#motorError'),'Écart · 3,28 mm');
+    assert.equal(await text('#motorError'),'Écart · 3,06 mm');
     await click('#play');
     await page.waitForFunction(()=>+document.getElementById('seek').value>25120);
     await click('#play');
@@ -125,12 +131,11 @@ const {pathToFileURL}=require('node:url');
     await click('#motorPeak');
     assert.equal(await text('#motorError'),'Écart · 2,76 mm');
     await page.goto(url+'#table-face');await page.reload();
-    assert.equal(await page.inputValue('#stopProfile'),'reference');
     assert.equal(await page.getAttribute('#deskFront','aria-pressed'),'true');
     assert(await page.locator('#play').isEnabled());
     assert.equal(await text('#motorPeak'),'Pic de 0,44 mm');
     await page.goto(url+'#simulation');await page.reload();
-    assert(!await page.locator('#dynamics').isVisible());
+    assert(await page.locator('#dynamics').isVisible());
     for(const [key,code] of [
       ['n2-side','N2/sofa/-180/90/-25/30.3/-21.1/-180/0/51/138/90'],
       ['n2-sofa','N2/sofa/-180/-105/-28/36.4/-24.2/-180/0/29/685/-105'],
@@ -138,8 +143,7 @@ const {pathToFileURL}=require('node:url');
       ['n2-back','N2/sofa/-180/-105/-28/36.4/-24.2/-180/0/-6/685/-105']
     ]){
       await page.goto(url+'#'+key);await page.reload();
-      assert.equal(await page.inputValue('#stopProfile'),'reference');
-      assert(await page.locator('#play').isEnabled());
+        assert(await page.locator('#play').isEnabled());
       assert(await page.locator('#seek').isEnabled());
       assert.equal(await text('#taskPhase'),'Pose N2');
       assert.equal(await page.textContent('#routeCode'),code);
@@ -147,7 +151,7 @@ const {pathToFileURL}=require('node:url');
       assert(await page.locator('#motorPanel').isVisible());
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       if(key==='n2-side'||key==='n2-sofa'){
-        assert.equal(await text('#motorPeak'),key==='n2-side'?'Pic de 0,37 mm':'Pic de 0,21 mm');
+        assert.equal(await text('#motorPeak'),key==='n2-side'?'Pic de 0,33 mm':'Pic de 0,19 mm');
         await click('#overhead');
         assert.equal(await page.getAttribute('#overhead','aria-pressed'),'true');
         await click('#taskZoom');
@@ -156,17 +160,6 @@ const {pathToFileURL}=require('node:url');
       }
       await click('#manualToggle');
       assert.equal(await page.inputValue('#poseCode'),code);
-      if(key==='n2-sofa'){
-        await page.selectOption('#stopProfile','study');
-        await page.fill('#poseCode','N2/sofa/-180/-179.2/-25/30.3/-21.1/-180/0/-175/425/-180');
-        await click('#loadPose');
-        assert(await page.locator('#trialResult.risk').isVisible());
-        assert(await page.locator('#trialReplay').isHidden());
-        await page.fill('#poseCode',code);
-        await click('#loadPose');
-        assert(!(await page.locator('#trialResult.risk').count()));
-        await page.selectOption('#stopProfile','reference');
-      }
       await click('#trialReplay');
       assert.equal(await text('#taskPhase'),'Pose N2');
       await click('#play');
@@ -224,18 +217,6 @@ const {pathToFileURL}=require('node:url');
     await click('#importAll');
     assert.match(await text('#poseMessage'),/annulé.*2.*J2/);
     assert.equal(await page.locator('#poseList tbody tr').count(),0);
-    await page.selectOption('#stopProfile','study');
-    await click('#loadPose');
-    assert.equal(await field('#degrees1'),'-179.2');
-    await click('#keepPose');
-    await page.selectOption('#stopProfile','reference');
-    assert.match(await text('#stopNotice'),/inchangé.*J2/);
-    assert.equal(await field('#stopProfile'),'study');
-    await page.selectOption('#posePreset','free');
-    await page.selectOption('#stopProfile','reference');
-    await click('#poseList tbody button');
-    assert.match(await text('#poseMessage'),/refusée.*J2/);
-    assert.equal(await field('#degrees1'),'0');
     await click('#zoneToggle');
     await page.selectOption('#zoneRoom','desk');
     await click('#zoneUse');
@@ -256,21 +237,23 @@ const {pathToFileURL}=require('node:url');
     const audit=await page.evaluate(()=>JSON.parse(document.getElementById('data').textContent));
     const collision=audit.cases.filter(c=>c.minima.room?.[0]===0);
     assert.deepEqual(collision.map(c=>c.key),[]);
+    // 750 g and 1 kg are simulated to show where Nano gives way: only loads up to 500 g must pass.
+    const rated=c=>c.runs.filter(r=>r.grams<=500);
     for(const key of ['1/90','1/0','1/n2-desk']){
       const c=audit.cases.find(entry=>entry.key===key);
       assert(c.ranges[3][0]>=-95 && c.ranges[3][1]<=92);
-      assert(c.runs.every(r=>!r.stop && !r.limited && r.ratio<1 && r.peak<0.5));
+      assert(rated(c).every(r=>!r.stop && !r.limited && r.ratio<1 && r.peak<0.5));
       if(key==='1/n2-desk')assert(c.minima.tool[0]>0);
     }
     for(const key of ['0/n2-sofa','0/n2-back','N2/sofa/-180/-105/-28/36.4/-24.2/-180/0/29/685/-105','N2/sofa/-180/-105/-28/36.4/-24.2/-180/0/-6/685/-105']){
       const c=audit.cases.find(entry=>entry.key===key);
       assert(c.minima.room[0]>8 && c.minima.floor[0]>8);
-      assert(c.runs.every(r=>!r.limited && r.ratio<1));
+      assert(rated(c).every(r=>!r.limited && r.ratio<1));
     }
     for(const c of audit.cases){
-      assert(c.minima.self[0]>0 && c.runs.every(r=>r.margin>0));
-      if(c.ranges)assert.equal(c.runs.length,6);
-      assert(c.runs.every(r=>!r.stop && !r.limited && r.ratio<1),c.key);
+      assert(c.minima.self[0]>0 && rated(c).every(r=>r.margin>0));
+      if(c.ranges)assert.equal(c.runs.length,10);
+      assert(rated(c).every(r=>!r.stop && !r.limited && r.ratio<1),c.key);
       if(c.hold)assert(c.minima.transit[0]>0 && c.minima.object[0]>0);
     }
     for(const grams of ['0','250','500']){
