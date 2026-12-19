@@ -135,7 +135,7 @@ a{color:inherit;text-underline-offset:2px}
  #sim #steps button{font-size:11px}
  #orbitHint{bottom:5px}
 }
-#sim:not(.demo) .taskOnly,#sim.demo header.armOnly,#sim.demo .armOnly footer,#sim.demo #readout{display:none}
+#sim:not(.demo) .taskOnly,#sim.demo .armOnly footer,#sim.demo #readout{display:none}
 #sim.demo #stage{display:block}
 #sim.demo #scene{height:clamp(345px,60vw,565px)}
 #sim.demo #stamp{font-size:11px}
@@ -755,10 +755,6 @@ body.lab-view{overflow:hidden;background:transparent}
 </div>
 <header class="driveOnly">
 <div><h1>Socle monobloc</h1><small>XLeRobot &nbsp; / &nbsp; 4 roues Mecanum &nbsp; / &nbsp; Socle de 650 × 270 mm</small></div><button id="printStudy">S imprimé · 500 g</button>
-</header>
-<header class="armOnly">
-<div><h1>Bras et pince</h1><small>Simulation 3D &nbsp; / &nbsp; Épaule – coude 380 mm &nbsp; / &nbsp; Coude – poignet 340 mm</small></div>
-<nav aria-label="Angle de vue du cycle"><button data-cam="0">Face</button><button data-cam="32" aria-pressed="true">3/4</button><button data-cam="90">Profil</button><button id="toolView" aria-pressed="false">Pince</button><button id="focus" aria-pressed="false">Épaule</button><button id="plans">Plan initial ↗</button></nav>
 </header>
 <div id="zoneHead" class="zoneOnly">
 <header><div><h1>Volume de travail</h1><small>Socle fixe · Marge statique à la pince</small></div>
@@ -1715,7 +1711,7 @@ function setupCycle(){
  const wheelR=48,wheelWidth=38,shaftDepth=36.5;
  const motorLinks=['#vitre','#table-face','#n2-side','#n2-desk','#n2-sofa','#n2-back'];
  const boardProfile=[...motorLinks,'#simulation','#mujoco','#moteurs'].includes(location.hash);
- let baseView=[...motorLinks,'#moteurs','#mujoco','#simulation','#scenarios','#stabilite','#linge','#chaussures','#table'].includes(location.hash)?'tasks':'closed';
+ let baseView=location.hash==='#simulation'?'whole':[...motorLinks,'#moteurs','#mujoco','#scenarios','#stabilite','#linge','#chaussures','#table'].includes(location.hash)?'tasks':'closed';
  let motion='stop',travel=0,driveFrame=0;
  const saved=extension;
  makeRings(-pinInset-jointGap);
@@ -3601,15 +3597,10 @@ function setupCycle(){
  cycleSteps.forEach(b=>b.onclick=()=>seek(Number(b.dataset.ms)));
  function camera(a,b,zoom=false){
    yaw=a;pitch=b;focus=zoom;
-   $('#focus').setAttribute('aria-pressed',String(focus===true));
-   $('#toolView').setAttribute('aria-pressed',String(focus==='tool'));
+
    $('#scene').classList.toggle('axisLine',!focus&&pitch===0&&yaw===90);
-   document.querySelectorAll('[data-cam]').forEach(button=>button.setAttribute('aria-pressed',String(!focus&&Number(button.dataset.cam)===yaw)));
    present(time);
  }
- document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>camera(+b.dataset.cam,+b.dataset.cam===32?13:0));
- $('#focus').onclick=()=>focus===true?camera(32,13):camera(54,27,true);
- $('#toolView').onclick=()=>focus==='tool'?camera(32,13):camera(18,9,'tool');
  const armStamp=$('#stamp').textContent;
  function drive(next){
    cancelAnimationFrame(driveFrame);
@@ -3799,7 +3790,6 @@ function setupCycle(){
    drag=null;
  };
  canvas.onlostpointercapture=()=>drag=null;
- $('#plans').onclick=()=>{play(false);$('#sim').hidden=true;$('#engineering').hidden=false;draw()};
  $('#cycle').onclick=()=>{stop();draw();$('#engineering').hidden=true;$('#sim').hidden=false;present(time)};
  // Manual joint angles are relative to the preceding link. No motor bus is involved.
  const presets={free:[-1,7000],limit:[-1,7000],fold:[-1,0],sofa:[0,9520],sofaPlus:[0,9520],desk:[1,5180],pane:[2,5180],rack:[3,7700],laundry:[4,laundry.grasp],shoes:[5,shoes.grasp]};
@@ -4039,7 +4029,6 @@ function setupCycle(){
    $('#balanceControls').prepend($('#label-load'));
    showMass('load');
    $('#manualToggle').setAttribute('aria-pressed','false');
-   $('#focus').setAttribute('aria-pressed','false');$('#toolView').setAttribute('aria-pressed','false');
    camera(32,13);
  }
  function enterPose(){
