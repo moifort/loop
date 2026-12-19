@@ -529,7 +529,7 @@ main{padding-top:18px;padding-bottom:48px}
 #dynVerdict p{margin:6px 0 0;font-size:14px;line-height:1.45}
 #dynVerdict.tight{border-color:#c77b12}
 #dynVerdict.tight strong{color:#9a5a00}
-#dynVerdict.over{border-color:#a22d1e;background:#fbeceа}
+#dynVerdict.over{border-color:#a22d1e;background:#fbecea;padding-right:14px}
 #dynVerdict.over strong{color:#a22d1e}
 #dynamics #verdictTable{margin:0}
 #dynamics #verdictTable .tight{color:#9a5a00;font-weight:600}
@@ -3228,8 +3228,8 @@ function setupCycle(){
  }
  function loadMotorRun(){
    if(!motorData)motorData=JSON.parse($('#forwardData').textContent);
-   const {grams,factor}=timeline;
-   const source=motorData[motorKey()][grams+'/'+factor];
+   const {factor}=timeline;
+   const source=motorData[motorKey()][nearGrams+'/'+factor];
    if(driveRun?.source===source)return;
    const bytes=Uint8Array.from(atob(source.samples),c=>c.charCodeAt(0));
    const view=new DataView(bytes.buffer);
@@ -3312,7 +3312,7 @@ function setupCycle(){
    });
    $('#motorError').textContent='Écart · '+dynNumber(error,2)+' mm';
    $('#motorCursor').setAttribute('d','M'+(300*time/duration(task))+' 0v50');
-   $('#motorLoad').textContent=(p.transfer?!p.transfer.held:task===3&&time>=7700)?'Pince libre':timeline.grams+' g portés';
+   $('#motorLoad').textContent=(p.transfer?!p.transfer.held:task===3&&time>=7700)?'Pince libre':nearGrams+' g portés';
    return p;
  }
  function drawTarget(p,a,b,projection,w,h){
@@ -3360,10 +3360,8 @@ function setupCycle(){
  function activeTrace(){
    return traces.rows[motorKey()];
  }
- function loadDynamics(){
-   const row=activeTrace(),grams=dynGrams;
-   const factor=adapted?row.factor:1;
-   if(timeline?.row===row && timeline.grams===grams && timeline.factor===factor)return;
+ // Payload enters the inverse dynamics linearly, so any gripper load is exact from the 0 and 500 g terms.
+ function traceRun(row,grams,factor){
    const raw=Uint8Array.from(atob(row.samples),c=>c.charCodeAt(0));
    const view=new DataView(raw.buffer),frames=[],peaks=dynNames.map(()=>({ratio:-1}));
    const times=Array.from({length:duration(task)/20+1},(_,i)=>i*20).concat(row.events).sort((a,b)=>a-b);
@@ -3378,13 +3376,70 @@ function setupCycle(){
        const available=i<4?38*Math.max(.01,1-effort*66.7/200):45;
        const speed=rpm/available;
        const ratio=Math.max(speed,effort);
-       if(ratio>peaks[i].ratio)peaks[i]={ms,ratio,speed:speed>effort};
+       if(ratio>peaks[i].ratio)peaks[i]={ms,ratio,speed:speed>effort,torque,rpm};
        return {ratio,torque,rpm};
      });
      frames.push({ms,axes,held:read(26)});
    }
    const worst=peaks.reduce((a,b,i)=>b.ratio>peaks[a].ratio?i:a,0);
+   return {frames,peaks,worst};
+ }
+ // Verdict for the builder: the most loaded motor at the planned speed, then slowed down.
+ // Judge the rounded percentage, so a red cell never reads 100 %.
+ const TIGHT=.85, above=r=>Math.round(r*100)>100;
+ const verdictRows=dynNames.map(name=>{
+   const tr=$('#verdictRows').insertRow();
+   tr.insertCell().textContent=name;
+   tr.insertCell();tr.insertCell();
+   return tr;
+ });
+ let verdictKey;
+ function showVerdict(row,grams){
+   const key=motorKey()+'/'+grams;
+   if(verdictKey===key)return;
+   verdictKey=key;
+   const slow=row.factor,planned=traceRun(row,grams,1),slowed=slow>1?traceRun(row,grams,slow):planned;
+   const pct=r=>dynNumber(r*100,0)+' %';
+   const times=number(slow)+'× plus lent';
+   const load=grams>=1000?number(grams/1000)+' kg':grams+' g';
+   const peak=planned.peaks[planned.worst],name=dynNames[planned.worst];
+   const what=p=>p.speed?'de sa vitesse disponible ('+dynNumber(p.rpm)+' tr/min)':'de son couple nominal ('+dynNumber(p.torque,1)+' N·m)';
+   const late=slowed.peaks[slowed.worst];
+   const level=above(peak.ratio)?'over':peak.ratio>TIGHT?'tight':'ok';
+   let title,text;
+   if(level==='ok'){
+     title='Ça passe à '+load;
+     text='Le moteur le plus chargé, '+name+', monte à '+pct(peak.ratio)+' '+what(peak)+'.';
+   }else if(level==='tight'){
+     title='Ça passe à '+load+', sans marge';
+     text=name+' monte à '+pct(peak.ratio)+' '+what(peak)+' à la vitesse prévue.'+(slow>1?' Avec un geste '+times+' : '+pct(late.ratio)+' au plus.':'');
+   }else if(slow>1&&!above(late.ratio)){
+     title='Trop d’effort sur '+name+' à la vitesse prévue';
+     text=name+' monte à '+pct(peak.ratio)+' '+what(peak)+'. Ça passe si le geste est '+times+' ('+pct(late.ratio)+').';
+   }else{
+     title='Trop d’effort sur '+dynNames[slowed.worst];
+     text=dynNames[slowed.worst]+' monte à '+pct(late.ratio)+' '+what(late)+(slow>1?', même avec un geste '+times:'')+'. Alléger la charge, ou changer de moteur ou de réduction.';
+   }
+   const box=$('#dynVerdict');
+   box.classList.toggle('tight',level==='tight');
+   box.classList.toggle('over',level==='over');
+   $('#verdictTitle').textContent=title;
+   $('#verdictText').textContent=text;
+   $('#verdictSlow').textContent=slow>1?number(slow)+'× plus lent':'';
+   verdictRows.forEach((tr,i)=>[planned,slowed].forEach((run,j)=>{
+     const cell=tr.cells[j+1],r=run.peaks[i].ratio;
+     cell.textContent=j&&slow===1?'':pct(r);
+     cell.classList.toggle('excess',above(r));
+     cell.classList.toggle('tight',r>TIGHT&&!above(r));
+   }));
+ }
+ function loadDynamics(){
+   const row=activeTrace(),grams=dynGrams;
+   const factor=adapted?row.factor:1;
+   if(timeline?.row===row && timeline.grams===grams && timeline.factor===factor)return;
+   const {frames,peaks,worst}=traceRun(row,grams,factor);
    timeline={row,grams,factor,frames,peaks,worst};
+   showVerdict(row,grams);
    selection=worst;
    const limit=peaks[worst].ratio>1;
    $('#dynStatus').classList.toggle('excess',limit);
@@ -3447,14 +3502,14 @@ function setupCycle(){
    seek((e.clientX-rect.left)/rect.width*duration(task));
  };
  // MuJoCo runs exist for 0, 250 and 500 g: follow the hand load at the nearest computed value.
- let dynGrams=500;
+ let dynGrams=500, nearGrams=500;
  function syncDynLoad(){
    const grams=Math.round(mass[handLoad()]*1000);
    const near=[0,250,500].reduce((a,b)=>Math.abs(b-grams)<Math.abs(a-grams)?b:a);
-   dynGrams=near;
+   dynGrams=grams;nearGrams=near;
    const note=$('#dynLoadNote');
    note.hidden=near===grams;
-   note.textContent='Charge en pince de '+grams+' g · MuJoCo calculé à '+near+' g, la valeur la plus proche';
+   note.textContent='Charge en pince de '+grams+' g · trajectoire calculée à '+near+' g, la valeur la plus proche';
  }
  for(const button of document.querySelectorAll('#speed button'))button.onclick=()=>{
    for(const b of document.querySelectorAll('#speed button'))b.setAttribute('aria-pressed',String(b===button));
