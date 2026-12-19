@@ -6,7 +6,7 @@ Ouvrir [Simulation](../nano-s.html#mujoco) dans un navigateur WebGL 2. Les résu
 
 Le [rapport interactif](validation.html) regroupe les 17 trajets et les 5 poses manuelles intégrés au site. Les positions ajoutées dans le stockage local d’un autre navigateur ne sont pas incluses. Le CSV du rapport reprend les 102 sélections de trajet et les 15 calculs statiques. Les 90 intégrations distinctes sont dans [tracking.csv](tracking.csv).
 
-- Les deux cadences et les trois charges sont comparées sur chaque trajectoire. Les seuils de vitesse et couple proviennent de la dynamique inverse. La saturation correspond à un écrêtage de la commande de couple en dynamique directe. La marge de stabilité repose sur les positions simulées à chaque image enregistrée. Elle est statique, avec 8 kg de lest, des ensembles J1 à J4 de 360 g et un châssis de 650 × 270 mm. La charge varie avec les phases de prise et dépose.
+- Les deux cadences et les cinq charges, de 0 à 1 kg, sont comparées sur chaque trajectoire. Les seuils de vitesse et couple proviennent de la dynamique inverse. La saturation correspond à un écrêtage de la commande de couple en dynamique directe. La marge de stabilité repose sur les positions simulées à chaque image enregistrée. Elle est statique, avec 8 kg de lest, des ensembles J1 à J4 de 360 g et un châssis de 650 × 270 mm. La charge varie avec les phases de prise et dépose.
 - Les distances utilisent les triangles de la vue 3D et python-fcl. À 500 g et à cadence adaptée, on contrôle les 701 positions de chaque trajet de table. Pour les autres gestes, on contrôle une image sur sept, soit 201 instants pour les chaussures et 101 pour les autres trajets. Les cinq poses fixes sont contrôlées directement. Les intervalles entre deux images restent inconnus. Le test ignore les marquages au sol, la rotation des roues et les interférences internes aux articulations voisines. Zéro indique une intersection ou un contact, sans mesure de pression. Le point le plus bas des maillages mobiles est comparé au sol.
 - Les objets suivent la pince par hypothèse. Les écarts entre les doigts et les objets restent sous la résolution des traces. Le test entre objet et mobilier en transit exclut les 5 premiers millimètres au-dessus de la hauteur de dépose, ainsi que la prise et la dépose elles-mêmes. Il ne valide ni le serrage, ni le glissement, ni la libération de l’objet.
 - Sur les 17 gestes, les consignes vont de −105° à +90° pour J2, de −133,2° à +37,4° pour J4 et de −94° à +91,1° pour J5. Ces amplitudes respectent les courses de référence. Les zéros, les butées et le chemin des câbles restent à vérifier sur le montage Nano.
@@ -32,7 +32,7 @@ La saisie manuelle s’arrête à la borne. Une pose hors plage est refusée en 
 
 Avant la lecture ou un saut dans le temps, le simulateur vérifie les consignes du trajet complet à la cadence d’échantillonnage de 20 ms de la chronologie initiale. En mode Moteurs actifs, il contrôle aussi les angles enregistrés au dixième de degré. Un dépassement bloque le trajet dès la sélection. Le profil Étude Nano conserve le blocage des consignes et affiche un avertissement pour les dépassements des moteurs. Les calculs MuJoCo d’origine restent accessibles sans modifier les angles mesurés. Ces contrôles ne reproduisent pas une butée physique et ne préviennent ni les collisions ni le basculement.
 
-Les 17 trajets passent les deux cadences à 0, 250 et 500 g, soit 102 sélections sans blocage logiciel ni saturation simulée. Les 5 poses manuelles intégrées passent aussi ce contrôle angulaire. Le profil de référence reste inchangé. Sur les traces brutes, J1 atteint environ −180,046° pendant le geste des chaussures. L’arrondi à 0,1° accepte cette position. Il reste à conserver une réserve mesurée avant les butées physiques.
+Les 17 trajets passent les deux cadences à 0, 250 et 500 g, soit 102 sélections sans blocage logiciel ni saturation simulée. À 750 g et 1 kg, le poignet sature dans plusieurs trajets (voir plus bas). Les 5 poses manuelles intégrées passent aussi ce contrôle angulaire. Le profil de référence reste inchangé. Sur les traces brutes, J1 atteint environ −180,046° pendant le geste des chaussures. L’arrondi à 0,1° accepte cette position. Il reste à conserver une réserve mesurée avant les butées physiques.
 
 ## Répartition du temps dans les gestes
 
@@ -49,7 +49,7 @@ Les 17 trajets passent les deux cadences à 0, 250 et 500 g, soit 102 sélection
 
 ## Lecture
 
-Le bouton MuJoCo active la relecture sur une trajectoire ou le pliage. La première vue montre le transport de chaussures dans la posture retournée, au milieu du premier transport. Choisir la cadence initiale ou adaptée, puis la charge de 0, 250 ou 500 g. En mode Trajet imposé, une ligne sélectionne la courbe d’un axe. Le bouton du pic arrête le mouvement à l’instant le plus contraignant. En mode Trajet imposé, la ligne horizontale indique le seuil de 100 %. La commande ×2 ne change que la lecture à l’écran.
+Le panneau **Efforts moteurs** est toujours affiché sous la stabilité statique, au pliage et dans les scénarios. Choisir la cadence initiale ou adaptée, puis la charge en pince : 0, 250, 500, 750 g ou 1 kg. Une alerte rouge nomme le moteur qui dépasse son couple nominal. En mode Trajet imposé, une ligne sélectionne la courbe d’un axe. Le bouton du pic arrête le mouvement à l’instant le plus contraignant. En mode Trajet imposé, la ligne horizontale indique le seuil de 100 %. La commande ×2 ne change que la lecture à l’écran.
 
 Chaque trajet est indépendant. La durée adaptée est multipliée par 2 pour le cycle et le canapé, par 2,5 pour les transferts et le lave-vaisselle. Table et vitre gardent leur durée. Le facteur s’applique à tout le trajet afin de préserver la synchronisation, y compris les pauses. Les scènes démarrent déjà orientées. Le passage entre deux scénarios reste à tester.
 
@@ -72,7 +72,7 @@ Pour la pose de côté, à 500 g et à cadence adaptée, les 101 échantillons d
 
 ## Moteurs actifs · Dynamique directe
 
-Ouvrir [le cas des chaussures](../nano-s.html#moteurs). La lecture démarre en pause au pic d’écart de la cadence initiale. La croix orange montre la cible et le point noir la position obtenue. Changer de cadence au même instant du scénario pour observer la différence. Le bouton du pic rejoint le maximum de la configuration affichée. Les 17 trajectoires, les 3 masses et les 2 cadences donnent 102 sélections pour 90 calculs distincts. La table et la vitre conservent leur vitesse initiale.
+Ouvrir [le cas des chaussures](../nano-s.html#moteurs). La lecture démarre en pause au pic d’écart de la cadence initiale. La croix orange montre la cible et le point noir la position obtenue. Changer de cadence au même instant du scénario pour observer la différence. Le bouton du pic rejoint le maximum de la configuration affichée. Les 17 trajectoires, les 5 charges et les 2 cadences donnent 170 sélections pour 150 calculs distincts. La table et la vitre conservent leur vitesse initiale.
 
 ### Résultats à 500 g
 
@@ -81,20 +81,26 @@ Les valeurs sont les distances 3D maximales entre la cible et le point situé 14
 | Cas | Durée initiale | Écart maximal | Durée adaptée | Écart maximal |
 |---|---:|---:|---:|---:|
 | Pliage complet | 14 s | 2,76 mm | 28 s | 0,71 mm |
-| Canapé à ±150° | 14 s | 2,99 mm | 28 s | 0,78 mm |
-| Chaussures, S retourné | 28 s | 3,28 mm | 70 s | 0,52 mm |
-| Linge, S retourné | 14 s | 2,79 mm | 35 s | 0,44 mm |
-| Chaussures, de côté | 28 s | 2,44 mm | 70 s | 0,39 mm |
-| Linge, de côté | 14 s | 2,11 mm | 35 s | 0,34 mm |
+| Canapé à ±150° | 14 s | 2,56 mm | 28 s | 0,67 mm |
+| Chaussures, S retourné | 28 s | 3,06 mm | 70 s | 0,48 mm |
+| Linge, S retourné | 14 s | 2,59 mm | 35 s | 0,41 mm |
+| Chaussures, de côté | 28 s | 2,29 mm | 70 s | 0,36 mm |
+| Linge, de côté | 14 s | 1,97 mm | 35 s | 0,31 mm |
 | Vitre | 14 s | 1,62 mm | 14 s | 1,62 mm |
-| Lave-vaisselle | 14 s | 4,49 mm | 35 s | 0,76 mm |
-| Linge, S déployé | 14 s | 2,17 mm | 35 s | 0,35 mm |
-| Chaussures, S déployé | 28 s | 2,52 mm | 70 s | 0,40 mm |
+| Lave-vaisselle | 14 s | 4,17 mm | 35 s | 0,71 mm |
+| Linge, S déployé | 14 s | 2,02 mm | 35 s | 0,32 mm |
+| Chaussures, S déployé | 28 s | 2,36 mm | 70 s | 0,37 mm |
 | Table de côté | 14 s | 0,35 mm | 14 s | 0,35 mm |
 | Table de face | 14 s | 0,44 mm | 14 s | 0,44 mm |
 | Table de côté N2 | 14 s | 0,05 mm | 14 s | 0,05 mm |
-| Canapé de côté N2 | 14 s | 1,42 mm | 28 s | 0,37 mm |
-| Canapé opposé N2 corrigé et variante avec recul | 14 s | 0,82 mm | 28 s | 0,21 mm |
+| Canapé de côté N2 | 14 s | 1,28 mm | 28 s | 0,33 mm |
+| Canapé opposé N2 corrigé et variante avec recul | 14 s | 0,74 mm | 28 s | 0,19 mm |
+
+Ces valeurs utilisent les masses du plan : S imprimé au trancheur + 15 % (S1 835 g, S2 511 g, S3 576 g), J1 à J4 en ST-3200-C001 de 360 g avec transmission, 18,51 kg à vide.
+
+### Au-delà de 500 g
+
+Les charges de 750 g et 1 kg montrent où Nano cède. Le poignet J5, un ST-3215 de 0,98 N·m, sature le premier. À 750 g, il reste limité pendant tout le geste de la vitre (145 mm d’écart) et des trois poses canapé N2 (83 à 86 mm), et 4 s pendant le pliage (287 mm). À 1 kg, J1 et J3 saturent aussi sous le canapé et le bras décroche de 270 à 355 mm. Les tables, le linge, les chaussures et le lave-vaisselle restent sous 4,2 mm jusqu’à 1 kg.
 
 [Résultats complets en CSV](tracking.csv). La colonne de limitation donne, pour chaque actionneur, le temps cumulé durant lequel le régulateur demandait plus que le couple disponible. Les quatre roues sont calculées séparément. La vue 3D affiche le maximum des quatre par colonne.
 
@@ -105,7 +111,7 @@ Les valeurs sont les distances 3D maximales entre la cible et le point situé 14
 - Le couple en sortie est limité au nominal et, dans le sens moteur, par une courbe linéaire entre blocage et vitesse à vide. Le freinage reste limité au nominal. Une vitesse peut dépasser momentanément la valeur à vide par inertie. Les réductions de J1 à J3 et leur rendement reprennent [l’étude Feetech](../nano-feetech.html). Cette commande idéale ne reproduit pas le firmware Feetech.
 - La prise et la dépose commutent entre deux modèles de même structure. La charge, de masse choisie, est solidaire de la pince pendant le transport, avec la position de son centre de masse déduite du scénario. L’état mécanique est conservé. Les chocs, le glissement, les efforts de serrage et les prises manquées ne sont pas modélisés. Les objets affichés suivent le décalage de la pince. Les traces de nettoyage décrivent le parcours programmé.
 - Le navigateur relit des positions absolues simulées, interpolées entre les mesures enregistrées tous les 20 ms de la chronologie initiale, soit 20, 40 ou 50 ms de temps physique. La résolution des positions enregistrées est de 0,1 mm pour les translations et 0,0001 rad pour les angles. L'écart est calculé avant cet arrondi. Le pas d’intégration est distinct de la cadence d’affichage.
-- [Contrôles numériques](check_forward.py). À 1 ms au lieu de 2 ms, le pic du pliage initial passe de 2,76 à 2,78 mm, celui des chaussures retournées de 3,28 à 3,30 mm. Un essai sans commande vérifie la dérive sous l’effet de la pesanteur. Ce contrôle vérifie la simulation, sans valider le matériel.
+- [Contrôles numériques](check_forward.py). À 1 ms au lieu de 2 ms, le pic du pliage initial passe de 2,76 à 2,79 mm, celui des chaussures retournées de 3,06 à 3,08 mm. Un essai sans commande vérifie la dérive sous l’effet de la pesanteur. Ce contrôle vérifie la simulation, sans valider le matériel.
 
 ## Trajet imposé · Dynamique inverse
 
