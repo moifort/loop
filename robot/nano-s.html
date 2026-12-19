@@ -429,6 +429,13 @@ main{padding-top:18px;padding-bottom:48px}
 #readout,#joints{border-left:1px solid var(--line);padding-left:24px}
 #readout :is(.kicker,p),#joints #loadHint,#joints small{color:var(--soft)}
 #readout .track{background:#eee}
+#sim #readout{justify-content:flex-start}
+#readout .phaseText{display:none}
+#readout .stabTable{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin-top:10px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#readout .stabTable>div{display:flex;flex-direction:column;gap:4px;padding:10px 12px;background:#fff;min-width:0}
+#readout .stabTable span{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#readout .stabTable b{font-size:14px;font-weight:600;white-space:nowrap}
+#readout .stabTable .track{margin-top:2px}
 #readout #balanceControls{grid-template-columns:1fr;gap:8px;margin:12px 0 14px;font-size:13px}
 #sim #readout #balanceControls label{display:grid;grid-template-columns:1fr auto;row-gap:2px;font-size:13px}
 #readout #balanceControls output{font-weight:600}
@@ -815,7 +822,7 @@ body.lab-view{overflow:hidden;background:transparent}
 </aside>
 <div id="readout">
 <div class="phaseText"><div class="kicker" id="stepName"></div></div>
-<div id="angles"><div class="kicker" id="stabHead">STABILITÉ · 500 G EN PINCE · LEST 8 KG</div><div class="angle"><span>Marge au bord</span><b id="cogMargin"></b></div></div>
+<div id="angles"><div class="kicker" id="stabHead">STABILITÉ</div><div class="stabTable" id="stabSpecs"><div><span>Charge en pince</span><b id="specLoad"></b></div><div><span>Lest centré</span><b id="specBallast"></b></div><div><span>Largeur de la base</span><b id="specWidth"></b></div><div><span>Marge au bord</span><b id="cogMargin"></b></div></div></div>
 </div>
 </div>
 <div id="zoneInfo" class="zoneOnly">
@@ -1625,7 +1632,9 @@ function setupCycle(){
  // Moving the tip past vertical brings the pivot to X = 0. Shift the
  // lower seam by the same angle and lift the assembly clear of the roof.
  const elevation=12, c1=baseTop+saddleHeight+R+elevation, axis=c1+mid, c2=axis+mid;
- const bx=325,by=135,wx=250,wy=by-33,period=14000;
+ const bx=325,by=135,wx=250,period=14000;
+ // Half track of the wheel contacts. The base width slider changes it for the stability study only.
+ let wy=by-33;
  const wheelR=48,wheelWidth=38,shaftDepth=36.5;
  const motorLinks=['#vitre','#table-face','#n2-side','#n2-desk','#n2-sofa','#n2-back'];
  const boardProfile=[...motorLinks,'#simulation','#mujoco','#moteurs'].includes(location.hash);
@@ -3072,8 +3081,18 @@ function setupCycle(){
        applyMassModel({...sizingModel(.5,'standard',405),ballast:8});
      }else applyMassModel(Object.fromEntries(definitions.map(([id,,v])=>[id,v])));
    }
-   $('#balanceControls').insertAdjacentHTML('beforeend','<div class="resetRow"><button id="defaults">Réinitialiser les masses</button></div>');
-   $('#defaults').onclick=reset;
+   $('#balanceControls').insertAdjacentHTML('beforeend',`<label id="label-width">Largeur de la base<output id="value-width" for="baseWidth"></output>
+     <input id="baseWidth" type="range" min="200" max="500" step="5" value="270" aria-label="Largeur de la base en millimètres"></label>
+     <div class="resetRow"><button id="defaults">Réinitialiser</button></div>`);
+   const widthInput=$('#baseWidth');
+   // Wheel contacts sit 33 mm inside each side of the base, as on the 270 mm reference (204 mm track).
+   widthInput.oninput=()=>{
+     wy=+widthInput.value/2-33;
+     $('#value-width').textContent=widthInput.value+' mm';
+     report();present(time);
+   };
+   $('#value-width').textContent=widthInput.value+' mm';
+   $('#defaults').onclick=()=>{widthInput.value=270;widthInput.oninput();reset()};
    for(const button of document.querySelectorAll('#weightSteps button')){
      button.onclick=()=>{
        const load=$('#kg-load');
@@ -3103,7 +3122,7 @@ function setupCycle(){
    showMass('load');
    // In the folding view the load and ballast sliders sit in the readout beside the video.
    const controls=$('#balanceControls');
-   if(!manual&&task<0&&baseView==='whole')$('#stabHead').after(controls);
+   if(!manual&&task<0&&baseView==='whole')$('#stabSpecs').after(controls);
    else $('#balancePlots').before(controls);
    report();
  }
@@ -3117,8 +3136,8 @@ function setupCycle(){
  ];
  // Static load of each arm motor against its nominal output torque (Feetech sheets, after reduction).
  const capacity=JSON.parse($('#dynData').textContent).capacity;
- $('#angles').insertAdjacentHTML('beforeend',['J1 · Bascule','J2 · Rotation','J3 · Épaule','J4 · Coude','J5 · Poignet'].map((name,i)=>
-   `<div class="angle"><span>${name}</span><b id="course${i}"></b></div><div class="track"><i id="bar${i}"></i></div>`).join(''));
+ $('#stabSpecs').insertAdjacentHTML('beforeend',['J1 · Bascule','J2 · Rotation','J3 · Épaule','J4 · Coude','J5 · Poignet'].map((name,i)=>
+   `<div><span>${name}</span><b id="course${i}"></b><div class="track"><i id="bar${i}"></i></div></div>`).join('')+'<div><span>Masse totale</span><b id="specMass"></b></div>');
  let time=0,playing=false,last=0,request=0,previewPose=false;
  const smooth=x=>x*x*(3-2*x);
  function swept(p){
@@ -3428,7 +3447,10 @@ function setupCycle(){
    const parked=lift===0,working=reach===1,upright=lift===1&&reach===0;
    $('#stepName').textContent='ÉTAPE  0'+(phase+1)+' / 04';
    const balance=statics(state,-1,0);
-   $('#stabHead').textContent=('Stabilité · '+(mass.load<1?Math.round(mass.load*1000)+' g':number(mass.load)+' kg')+' en pince · Lest '+number(mass.ballast)+' kg').toUpperCase();
+   $('#specLoad').textContent=mass.load<1?Math.round(mass.load*1000)+' g':number(mass.load)+' kg';
+   $('#specBallast').textContent=number(mass.ballast)+' kg';
+   $('#specWidth').textContent=fmt(2*(wy+33))+' mm';
+   $('#specMass').textContent=number(balance.m)+' kg';
    $('#cogMargin').textContent=(balance.margin<0?'Dépassement ':'')+fmt(Math.abs(balance.margin))+' mm';
    $('#cogMargin').classList.toggle('risk',balance.margin<=0);
    // Top view: arm side to the right.
@@ -4122,7 +4144,7 @@ function setupCycle(){
      return {label,peaks,samples};
    });
  }
- function halfTrack(cm){return cm*5-(by-wy)}
+ function halfTrack(cm){return cm*5-33}
  // Solve m |y| + (m z + B h) a/g <= (m+B)(track/2 - reserve)
  // on both axes for the centered ballast B, over all sampled configurations.
  function requiredBallast(cm){
