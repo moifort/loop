@@ -25,7 +25,7 @@ Sous les commandes du socle, ouvrir **Pourquoi les roues ont-elles des galets ?*
 
 ## Sept scénarios à la maison
 
-Ouvrir les [scénarios 3D](nano-s.html#scenarios) ou sélectionner **Scénarios**. Les scènes s’ouvrent en pause, sans introduction automatique. À la cadence initiale, les séquences durent de 14 à 28 secondes. Cliquer sur **Lire** pour démarrer ou sur **Simuler** pour voir la bascule du canapé depuis la position verticale. L’onglet **Canapé** regroupe quatre sous-simulations : sous le canapé, de côté, opposé et recul de 35 mm. Dans **Débarrasser la table**, **Détail** suit le mug de la table à l’évier. Le curseur et les boutons d’étape permettent d’inspecter chaque pose.
+Ouvrir les [scénarios 3D](nano-s.html#scenarios) ou sélectionner **Scénarios**. Les scènes s’ouvrent en pause, sans introduction automatique. À la cadence initiale, les séquences durent de 14 à 28 secondes. Cliquer sur **Lire** pour démarrer ou sur **Simuler** pour voir la bascule du canapé depuis la position verticale. L’onglet **Canapé** regroupe quatre sous-simulations : sous le canapé, de côté, opposé et recul de 35 mm. Le curseur et les boutons d’étape permettent d’inspecter chaque pose.
 
 Pendant le nettoyage sous le canapé, le socle reste fixe. Pour la vitre, il recule puis avance de 30 cm. Il roule de la table au comptoir ou jusqu’à l’évier. Entre l’évier et le lave-vaisselle, le socle reste fixe. La pince SO-101 reste montée, sans manche, rallonge ni patin. Les points matérialisent la trajectoire d’un doigt. Leur disparition indique que le doigt est passé sur la ligne. Le modèle ne simule ni le frottement ni l’enlèvement des salissures.
 
@@ -39,7 +39,7 @@ Pendant le nettoyage sous le canapé, le socle reste fixe. Pour la vitre, il rec
 | [Vider la machine à laver](nano-s.html#linge) | Nano sort une serviette du lave-linge. Le haut du S pivote de 50° vers le bac. La pince descend et libère la serviette au fond. | Socle fixe, hublot ouvert. Le pli est à 11 cm dans le tambour. Le bac mesure 19 cm de haut. |
 | [Chaussures](nano-s.html#chaussures) | Nano déplace les chaussures une par une sur un tapis à 80 cm, avec un retour à vide. | Prise par une languette accessible. Les deux chaussures reposent côte à côte sur le tapis de 5 mm. |
 
-Pour le canapé, **Bascule inverse** sélectionne −150° au lieu de +150°. La simulation compare deux mises en place indépendantes, avec le canapé aligné sur la trajectoire du doigt pour chaque côté. Le changement de côté ne simule pas le déplacement entre ces positions. La course négative de J1, les butées et le passage des câbles restent à confirmer.
+Pour le canapé, le simulateur montre la bascule à +150°. L’étude calcule aussi −150°. La simulation compare deux mises en place indépendantes, avec le canapé aligné sur la trajectoire du doigt pour chaque côté. Le changement de côté ne simule pas le déplacement entre ces positions. La course négative de J1, les butées et le passage des câbles restent à confirmer.
 
 Pour la **Table**, la pince descend verticalement sur le verre, à 66 cm de l’axe du bras, le coude en haut. Nano finit de lever le verre avant de rouler et s’arrête avant de le descendre. J1 et J2 restent à 0°. Le geste dure 17 s, ou 42,5 s à cadence adaptée.
 
@@ -59,7 +59,7 @@ Le S est déjà abaissé à −180°. Nano saisit un pli de 16 mm sur la serviet
 | S retourné | 155° | −25° à −75° | +52,5 mm |
 | S déployé | 75° | −105° à −55° | +44,0 mm |
 
-Ces mesures utilisent le modèle Feetech à cadence adaptée, avec 8 kg de lest et 500 g en pince. En **S retourné**, le bac et la charnière changent de côté pour conserver la course de J2. Le jeu entre les doigts et le décor reste supérieur à 54,8 mm sur les 701 positions contrôlées par posture. À l’approche, J5 atteint −94,7° pour une limite de −95°. La hauteur de la pile et la position du pli sont donc à vérifier sur le prototype. La simulation suppose que la serviette suit la pince sans se déformer ni glisser.
+Ces mesures utilisent le modèle Feetech à cadence adaptée, avec 8 kg de lest et 500 g en pince. En S retourné, le bac et la charnière changent de côté pour conserver la course de J2. Le jeu entre les doigts et le décor reste supérieur à 54,8 mm sur les 701 positions contrôlées par posture. À l’approche, J5 atteint −94,7° pour une limite de −95°. La hauteur de la pile et la position du pli sont donc à vérifier sur le prototype. La simulation suppose que la serviette suit la pince sans se déformer ni glisser.
 
 ### Chaussures et prise au sol
 
