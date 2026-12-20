@@ -12,6 +12,12 @@ Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-
 
 [Protocoles, modèles et réentraînement local](ai/README.md).
 
+### Perception de Nano S avant achat
+
+L’[essai de vision RGB-D](nano-ai-vision.html) utilise une image prise avant le départ du bras. La prochaine étude suivra le mug pendant toute la prise pour savoir quand le bras cache la cible et si une caméra au poignet améliore le guidage.
+
+Le [plan d’essais des capteurs](TODO.md#perception--placer-les-capteurs-avant-achat) couvre aussi les angles morts du socle, le mouvement et les efforts. Les modèles proposés servent de références pour la simulation. Le choix des pièces et des fixations reste ouvert.
+
 ## Explorer le prototype
 
 Ouvrir [la simulation 3D de Nano](nano-s.html) dans un navigateur compatible WebGL 2. Le fichier fonctionne hors ligne, sans serveur.
