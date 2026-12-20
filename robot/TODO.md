@@ -102,12 +102,16 @@ En simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-r
 
 ## Perception · Placer les capteurs avant achat
 
+- [x] Proposer une implantation des capteurs · [Trois planches cotées](nano-bom.html#capteurs)
+  - Repères V01 à V11 et C08. Les fixations, les câbles et les masses restent à définir.
+- [x] Comparer deux visées de la pince et quatre positions du LiDAR · [Calcul géométrique](sensor_clearance.py)
+  - Dans la pose déployée, trois rayons sur trois passent depuis le poignet et aucun depuis l’avant-bras. À X = −275 mm et Z = 182 mm sur le plan, le secteur masqué vaut 16,8° déployé et 36,7° replié.
 - [ ] Comparer les vues de la caméra principale · [Essai RGB-D](nano-ai-vision.html)
   - Tester une RealSense D455 ou D435i en haut du S, près de l’épaule et sur un mât fixe. Faire varier la hauteur et l’inclinaison. Vérifier la vue au sol et sur le plan de travail, S replié puis déployé.
 - [ ] Garder le mug en vue jusqu’à la fermeture des doigts
   - Simuler une RealSense D405 au-dessus de la pince, sur le côté puis en retrait sur l’avant-bras. Vérifier la profondeur utile entre 7 et 50 cm. Ajouter la masse du support, du câble et de la caméra au calcul du couple de J5.
 - [ ] Repérer les angles morts du socle
-  - Comparer un LiDAR RPLIDAR C1 à l’avant, à l’arrière et en hauteur. Mesurer le secteur masqué par le S. Tester un second LiDAR seulement si nécessaire.
+  - Faire varier la hauteur du C1. Vérifier le secteur masqué pendant le pliage, avec supports et câbles. Tester un second LiDAR seulement si nécessaire.
   - Comparer 4, 6 et 8 capteurs de proximité VL53L5CX sur le pourtour. Tester les déplacements latéraux, les pieds de chaise, les tiroirs ouverts et les marches descendantes avec des capteurs orientés vers le sol.
 - [ ] Ajouter une vue Perception au simulateur
   - Régler la position et l’orientation des capteurs. Afficher les images couleur et profondeur, les rayons du LiDAR et les zones masquées par le robot ou le mobilier.
@@ -115,7 +119,7 @@ En simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-r
   - Éliminer les montages qui gênent le pliage ou le passage des câbles. Rejouer les autres avec du bruit et du retard. Mesurer la durée de perte de vue, l’erreur de localisation en mm et la distance de première détection des obstacles.
   - Revoir chaque échec en 3D. À couverture équivalente, privilégier moins de capteurs et moins de masse au poignet. Confirmer sur le matériel les résultats sur verre et les interférences infrarouges.
 - [ ] Simuler les mesures de mouvement et d’effort
-  - Prévoir une centrale inertielle au centre du socle et un encodeur par roue. Une fois le socle libre de basculer, suivre les forces aux quatre appuis.
+  - Prévoir une centrale inertielle au centre du socle et vérifier le retour de position des quatre servos avant d’ajouter des codeurs. Une fois le socle libre de basculer, suivre les forces aux quatre appuis.
   - Tester un capteur de pression par doigt. Étudier ensuite un capteur de force et de couple à six axes au poignet pour le nettoyage des vitres.
 
 ## Priorité 1 · Tester les moteurs

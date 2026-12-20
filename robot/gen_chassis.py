@@ -194,7 +194,9 @@ def figures(paths):
     ]:
         yield f'''<figure class="figure inline-zoom chassis-view">
 <div class="viewport"><svg class="art" role="img" aria-label="Ossature du socle · {title}" viewBox="{box}" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#151515" stroke-width=".59" stroke-linejoin="round" stroke-linecap="round">
+<g id="frame-{view}">
 {paths[view]}
+</g>
 {notes()}
 </svg></div>
 <figcaption class="cap"><span><strong>{title}</strong> · {caption}</span><button data-zoom aria-label="Agrandir · Socle · {title}">Agrandir</button></figcaption>

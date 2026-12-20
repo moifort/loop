@@ -348,8 +348,10 @@ def sheet(pose):
 
     # Face
     face = View(sh, FACE, 110 - fx0 * K, ground)
+    sh.add(f'<g id="face-{pose}">')
     render(face, mesh)
     arm_detail(face, J, pose == "folded")
+    sh.add("</g>")
     sh.line((face.ox + (fx0 - 130) * K, ground), (face.ox + (fx1 + 40) * K, ground), "#151515", 1.6)
     face.axis((0, 0, -20), (0, 0, zmax + 30))
     for x, z in J.values():
@@ -509,7 +511,7 @@ def main():
     )
     assert count == 1
     section = (
-        '<section id="ensemble">\n<div class="bar"><h2>Plan</h2></div>\n'
+        '<section id="ensemble">\n<div class="bar"><h2>Plan</h2><a href="#capteurs">Capteurs ↓</a></div>\n'
         "<!-- Adapted SO-101 projections from nano-s.html. TheRobotStudio, SO-ARM100, Apache 2.0. See nano-s.html for source and license. -->\n"
         f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><!-- trays:start -->{trays}<!-- trays:end --></defs></svg>\n'
         + deployed
