@@ -14,20 +14,20 @@ Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-
 
 ### Perception de Nano S avant achat
 
-Les [trois planches des capteurs](nano-bom.html#capteurs) montrent les deux postures du S, les appuis du socle et les détails de montage. Les repères V01 à V11 ouvrent la nomenclature. Les capteurs et leurs supports restent hors des 18,51 kg du modèle. La mesure d’effort au poignet et les capteurs dirigés vers le sol sont en option.
+Les [quatre planches des capteurs](nano-bom.html#capteurs) montrent les deux postures du S, l’intégration affleurante de V01 dans S3, les appuis du socle et les détails de montage de V02 et V05. Les repères V01 à V11 ouvrent la nomenclature. Les capteurs et leurs supports restent hors des 18,51 kg du modèle. La mesure d’effort au poignet et les capteurs dirigés vers le sol sont en option.
 
-- **Scène** · La D435i de 90 mm ne passe pas en paysage dans les 82 mm de la fourche. L’étude la place en portrait sur la joue de S3. Centre proposé en millimètres dans les axes du dessin, X vers la droite, Y vers le fond et Z depuis le sol, à (−55, −72, 1 233). La caméra vise 36° sous l’horizontale et se retourne avec le S. Le socle garde sa propre centrale inertielle.
+- **Scène** · Pour ne pas modifier la silhouette du S, V01 passe à une [Orbbec Gemini 335](https://www.orbbec.com/products/stereo-vision-camera/gemini-335/) (90 × 25 × 30 mm, 97 g) encastrée en paysage dans l’intrados du pont de S3, à 150° de l’arc (Y = 0, aucune saillie hors de R213 / R309 × 112). À 8 mm en retrait de la peau intérieure, la section de S3 atteint déjà 96 mm de large (3 mm de paroi par flanc) et laisse 47 mm libres derrière le boîtier pour les deux vis M3, la platine thermique et le câble USB-C coudé vers J2. La normale de la courbe oriente naturellement l’optique à 30° sous l’horizontale : 95,1 % du champ couleur (86° × 55°) et 94,3 % du champ profondeur (90° × 65°) sont dégagés en pose déployée, sans auto-masquage par S3 (0 %). Le cône stéréo de 90° (base 50 mm) sort sur 72 mm à travers une fenêtre sombre affleurante de 80 × 25 mm (sans double vitre devant le projecteur IR 850 nm). Repliée, la vitre se range à l’intérieur de l’anneau à (−184,5, 0, 355,5 mm), à 123,4 mm du bras. Le socle garde sa propre centrale inertielle.
 - **Prise** · La D405 suit la flexion de J5. Son centre est à 40 mm de J5 le long du poignet et 60 mm sur le côté, avant le roulis de J6. Dans la pose déployée, trois rayons espacés de 10 mm atteignent la charge à 145 mm de J5. Sur l’avant-bras à 90 mm en amont et au même décalage latéral, les trois rencontrent la pince. Ce test ponctuel complète l’[essai de vision RGB-D](nano-ai-vision.html). Il reste à vérifier le mug entier pendant le geste et à recalculer les couples.
 - **Navigation** · Le C1 se place sous le capot côté opposé à S1. Embase à 152,2 mm, balayage à 182 mm et sommet à 193,5 mm selon le [plan SLAMTEC, p. 18](https://wiki.slamtec.com/download/attachments/83066883/SLAMTEC_rplidar_datasheet_C1_v1.0_en.pdf?api=v2&download=true&modificationDate=1700531479533&version=1#page=18). Six fenêtres de proximité complètent la ceinture. La détection du vide reste à étudier en translation latérale.
 
 | X du LiDAR sur le plan, Y = 0 | Secteur masqué déployé | Secteur masqué replié |
 |---:|---:|---:|
-| −275 mm | 16,8° | 36,7° |
-| −245 mm | 18,4° | 42,8° |
-| −200 mm | 21,2° | 57,5° |
+| −275 mm | 16,8° | 32,6° |
+| −245 mm | 18,4° | 39,3° |
+| −200 mm | 21,2° | 56,9° |
 | +245 mm | 86,8° | 86,8° |
 
-Le [calcul géométrique](sensor_clearance.py) réunit les angles interceptés par la coupe des maillages et du boîtier de la D435i à la hauteur du faisceau. Il utilise les deux poses du plan, sans câbles, supports ajoutés ni mobilier. Pour X = −275 mm, il borne aussi la garde verticale pendant la bascule de J1, bras rangé et J2 au neutre. Dans la bande de 55,6 mm du LiDAR, le rayon maximal des sommets autour de J1 laisse plus de 79 mm au-dessus du boîtier. Ce calcul ne couvre pas les autres mouvements du bras. Les [essais à poursuivre](TODO.md#perception--placer-les-capteurs-avant-achat) incluent les 16 trajectoires.
+Le [calcul géométrique](sensor_clearance.py) vérifie la largeur de section de S3 au droit du retrait de 8 mm, le dégagement du cône stéréo de 90°, la visibilité des champs couleur et profondeur de V01 en pose déployée, la garde au pliage et les angles masqués du LiDAR à la hauteur du faisceau. V01 étant encastrée dans S3, elle n’ajoute plus de saillie au balayage du C1 (−4,1° gagnés en position repliée). Le calcul utilise les deux poses du plan, sans câbles, supports ajoutés ni mobilier. Pour X = −275 mm, il borne aussi la garde verticale pendant la bascule de J1, bras rangé et J2 au neutre. Dans la bande de 55,6 mm du LiDAR, le rayon maximal des sommets autour de J1 laisse plus de 79 mm au-dessus du boîtier. Ce calcul ne couvre pas les autres mouvements du bras. Les [essais à poursuivre](TODO.md#perception--placer-les-capteurs-avant-achat) incluent les 16 trajectoires.
 
 Depuis le dossier `robot`, relancer les mesures avec `uv run --python 3.13 --with numpy --with scipy --with shapely --with scikit-image --with trimesh --with numba --with mapbox-earcut python sensor_clearance.py`.
 
