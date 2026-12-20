@@ -12,6 +12,25 @@ Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-
 
 [Protocoles, modèles et réentraînement local](ai/README.md).
 
+### Perception de Nano S avant achat
+
+Les [trois planches des capteurs](nano-bom.html#capteurs) montrent les deux postures du S, les appuis du socle et les détails de montage. Les repères V01 à V11 ouvrent la nomenclature. Les capteurs et leurs supports restent hors des 18,51 kg du modèle. La mesure d’effort au poignet et les capteurs dirigés vers le sol sont en option.
+
+- **Scène** · La D435i de 90 mm ne passe pas en paysage dans les 82 mm de la fourche. L’étude la place en portrait sur la joue de S3. Centre proposé en millimètres dans les axes du dessin, X vers la droite, Y vers le fond et Z depuis le sol, à (−55, −72, 1 233). La caméra vise 36° sous l’horizontale et se retourne avec le S. Le socle garde sa propre centrale inertielle.
+- **Prise** · La D405 suit la flexion de J5. Son centre est à 40 mm de J5 le long du poignet et 60 mm sur le côté, avant le roulis de J6. Dans la pose déployée, trois rayons espacés de 10 mm atteignent la charge à 145 mm de J5. Sur l’avant-bras à 90 mm en amont et au même décalage latéral, les trois rencontrent la pince. Ce test ponctuel complète l’[essai de vision RGB-D](nano-ai-vision.html). Il reste à vérifier le mug entier pendant le geste et à recalculer les couples.
+- **Navigation** · Le C1 se place sous le capot côté opposé à S1. Embase à 152,2 mm, balayage à 182 mm et sommet à 193,5 mm selon le [plan SLAMTEC, p. 18](https://wiki.slamtec.com/download/attachments/83066883/SLAMTEC_rplidar_datasheet_C1_v1.0_en.pdf?api=v2&download=true&modificationDate=1700531479533&version=1#page=18). Six fenêtres de proximité complètent la ceinture. La détection du vide reste à étudier en translation latérale.
+
+| X du LiDAR sur le plan, Y = 0 | Secteur masqué déployé | Secteur masqué replié |
+|---:|---:|---:|
+| −275 mm | 16,8° | 36,7° |
+| −245 mm | 18,4° | 42,8° |
+| −200 mm | 21,2° | 57,5° |
+| +245 mm | 86,8° | 86,8° |
+
+Le [calcul géométrique](sensor_clearance.py) réunit les angles interceptés par la coupe des maillages et du boîtier de la D435i à la hauteur du faisceau. Il utilise les deux poses du plan, sans câbles, supports ajoutés ni mobilier. Pour X = −275 mm, il borne aussi la garde verticale pendant la bascule de J1, bras rangé et J2 au neutre. Dans la bande de 55,6 mm du LiDAR, le rayon maximal des sommets autour de J1 laisse plus de 79 mm au-dessus du boîtier. Ce calcul ne couvre pas les autres mouvements du bras. Les [essais à poursuivre](TODO.md#perception--placer-les-capteurs-avant-achat) incluent les 16 trajectoires.
+
+Depuis le dossier `robot`, relancer les mesures avec `uv run --python 3.13 --with numpy --with scipy --with shapely --with scikit-image --with trimesh --with numba --with mapbox-earcut python sensor_clearance.py`.
+
 ## Explorer le prototype
 
 Ouvrir [la simulation 3D de Nano](nano-s.html) dans un navigateur compatible WebGL 2. Le fichier fonctionne hors ligne, sans serveur.
