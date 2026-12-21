@@ -1,0 +1,17 @@
+﻿Scénario;Variante;Poses;Pic résultant (ms);Poids max (N);|Mx| max (N·m);|My| max (N·m);Flexion résultante max (N·m)
+Ouverture et repli;0;701;2300;44.753;10.11;7.372;12.512
+Canapé · 150°;1;701;2040;44.753;10.11;7.372;12.512
+Canapé · -150°;-1;701;2040;44.753;10.11;7.372;12.512
+Table vers comptoir;0;852;16200;44.753;0.0;2.874;2.874
+Vitre;0;1001;20000;44.753;0.0;4.193;4.193
+Lave-vaisselle;-30;1002;16299;44.753;15.333;13.223;20.247
+Linge au bac · S retourné;-25;702;11799;44.753;9.239;10.994;14.173
+Linge au bac · De côté;-90;702;3200;44.753;11.199;13.223;17.328
+Linge au bac · S déployé;-105;702;3200;44.753;10.817;16.122;19.414
+Chaussures · S retourné;-25;1403;0;44.753;5.208;5.394;6.041
+Chaussures · De côté;-90;1403;18120;44.753;10.269;13.223;16.742
+Chaussures · S déployé;-105;1403;18120;44.753;10.116;15.934;18.873
+Table de côté;90;1252;4140;44.753;12.905;13.223;18.477
+Canapé · Socle parallèle N2;n2-side;701;0;44.753;13.847;13.223;19.146
+Canapé · Pose opposée N2;n2-sofa;701;0;44.753;13.236;16.77;21.364
+Canapé · N2 avec recul de 35 mm;n2-back;701;0;44.753;13.236;16.77;21.364

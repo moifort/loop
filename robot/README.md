@@ -280,7 +280,35 @@ Depuis le dossier `robot`, relancer `gen_views.py` après une modification des S
 
 ## Socle monobloc de 65 × 27 cm
 
-La section Pièces de la page Plans regroupe toutes les fiches, repliées : socle, roues, S1 à S3, J1 à J7 et bras. Le repère B1 des plans d’ensemble ouvre la [fiche du socle](nano-bom.html#chassis) : l’ossature sans capot ni lest vue de trois quarts, puis ses dimensions, ses masses et ses composants. Le repère R1 ouvre les trois projections de la roue. Le moyeu et le palier externe restent à dimensionner.
+Dans Plans, ouvrir [Pièces · B1](nano-bom.html#sheet-B01) ou cliquer sur B1 pour retrouver la [fiche du socle](nano-bom.html#chassis). L’étude 01 détaille le châssis ouvert, la liaison avec S1 et la coque. La vue de référence du simulateur reste en bas de fiche. R1 ouvre les trois projections de la roue.
+
+### B01 · Ossature à essayer
+
+Le plancher et les deux longerons en aluminium relient les quatre supports de roue au pont sous S1. Les efforts passent par les joues, les quatre entretoises et les tirants. Le mécanisme de retenue du corps reste accessible une fois les panneaux retirés. Cette répartition limite la charge permanente sur les impressions. Le [fluage du PETG imprimé](https://www.mdpi.com/2073-4360/17/15/2075) dépend du temps et de l’orientation des couches. Nos pièces en PETG HF restent à caractériser.
+
+- **Plancher** · Une tôle de 4 mm conserve la face supérieure à Z 32. Le centre mesure 396 × 228 mm. Les deux extensions de 104 × 156 mm reçoivent les entraînements. Les quatre paliers externes R04 et leur reprise sur le plancher restent à dimensionner. Vérifier la flexion des extensions et la garde de 24 mm sous les têtes de vis.
+- **Pied de S1** · L’appui est à 146 mm du centre vers S1, soit X −146 dans le simulateur. Les deux axes transversaux proposés sont à 124 et 168 mm du centre vers S1, aux hauteurs 204,3 et 230,5 mm. Les deux joues de 5 mm laissent 113 mm entre elles. Des douilles de 113 × Ø 12, alésage 6,6 mm, reprennent le serrage des M6. Les deux axes traversent environ 79 mm de vide dans le STL d’origine. Créer des bossages reliés aux nervures, ajuster la longueur des douilles, vérifier l’appui et le jeu latéral avant le perçage. Aucun filetage structurel dans le PETG.
+- **Pont et longerons** · Pont de 76 × 216 × 6 mm à Z 112–118. Quatre entretoises de 20 × 20 × 50 mm au-dessus des tubes de 380 × 20 × 30 mm, épaisseur 2 mm. Entraxes des tirants 52 × 192 mm. Les douilles internes des longerons protègent les parois au serrage. Contrôler le matage des trous, la torsion, les pieds des joues, le desserrage et la fatigue.
+- **Lest et alimentation** · Retenir le lest de 375 × 160 × 17 mm au plancher par quatre vis et des butées à définir. Centre à Z 40,5. Au-dessus, isolant de 2 mm puis volume batterie à Z 51–126. Garder les sorties de câble à l’écart du pont, à 2 mm de la réservation. Prévoir un maintien et un accès propres au pack. Le passage des faisceaux de S1 et la dissipation sous le pont restent à vérifier.
+- **Coque** · Six panneaux de 2,4 mm, jeu nominal de 0,5 mm aux joints. Trois panneaux par côté, séparés à 95 mm du centre. Ordre proposé pour ouvrir le socle : retirer les vis inférieures, écarter les panneaux latéralement puis accéder au pack par le dessus. Valider languettes, pattes, joint du pied et ventilation. Le lin s’arrête aux joints. Les passages optiques du LiDAR et des capteurs de proximité restent à reporter. Le toit reprend le profil du simulateur. Les arrondis bas et les rives sont simplifiés.
+
+**Masse de l’étude.** Le [détail des volumes](socle/pieces.csv) utilise 2,71 g/cm³ pour l’[aluminium 6082](https://www.hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6082.pdf#page=2), 1,28 pour le PETG et 7,85 pour l’acier. Le lot B01 représente 2,527 kg de métal et 1,354 kg de PETG plein. Les vis, le lin, les fixations de coque et les renforts de S1 restent à ajouter. B07 pèse séparément 7,998 kg. Les simulations existantes conservent 3 kg pour B01, 8 kg pour B07 et la batterie à Z 69,5. Recalculer avec les pièces pesées et leurs centres réels avant de modifier le lest.
+
+**Charge au pied.** Les [16 trajectoires](socle/charges.csv) donnent 14 628 états commandés. Le moment de flexion est la norme des moments de pesanteur autour de deux axes horizontaux passant par le centre de la selle. Le calcul inclut S1, J1, toutes les masses supérieures et la charge de 500 g lorsqu’elle est portée. Il exclut le socle, la dynamique, les chocs et les efforts de contact. Le maximum de 21,36 N·m concerne deux variantes canapé N2. Le poids vertical maximal vaut 44,75 N. Ces valeurs décrivent la sollicitation. La rigidité, les contraintes et la durée de vie restent à vérifier.
+
+**Premier contrôle à blanc.** Imprimer la [selle](socle/selle.stl) et les [31° inférieurs de S1](socle/pied-s1.stl) à 100 % en mm. Les essais servent au calage et ne comportent aucun perçage de S1. Le jeu radial de 0,5 mm donne 0,54 à 0,62 mm verticalement aux 759 points sondés. Ajuster ou intercaler une cale continue avant tout appui. L’[assemblage STEP](socle/ossature.step) comprend 43 solides sans recouvrement volumique détecté entre eux. Il exclut S1, les renforts, la visserie et les câbles. Les équipements apparaissent sous forme de réservations.
+
+Depuis `robot/`, avec Chrome et `playwright-core`, régénérer les mesures et la fiche avec les commandes suivantes.
+
+```sh
+node mujoco/poses.cjs /tmp/nano-foot-load.json
+uv run --python 3.12 --script socle/loads.py /tmp/nano-foot-load.json
+uv run --python 3.13 --script socle/sample.py
+uv run --python 3.13 --with cadquery==2.7.0 --with trimesh --with shapely --with scipy --with networkx --with rtree python socle/frame.py
+uv run --python 3.13 --with cadquery==2.7.0 --with trimesh --with shapely --with scipy --with networkx --with rtree python socle/draw.py
+```
+
+### Socle de référence du simulateur
 
 Ouvrir [le test du monobloc](nano-s.html#monobloc) ou choisir **Stabilité → Tester le monobloc**. Le panneau démarre à 500 g de charge et 2 kg de lest pour montrer le cas limite. Le curseur de largeur de l’étude comparative est indépendant de la géométrie 3D et des résultats du monobloc. Les anciens liens `#fin` et `#socles` mènent au même test.
 
