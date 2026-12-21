@@ -3,13 +3,58 @@
 Use the same Python environment as gen_views.py. Coordinates follow the drawing
 (+X right, Z up). No optical noise, moving cables, covers or furniture.
 """
-from math import atan2, cos, degrees, radians, sin
+from math import atan2, cos, degrees, radians, sin, tan
 
 import numpy as np
 import trimesh
+from numba import njit, prange
+from scipy.spatial import cKDTree
 from shapely import LineString, union_all
 
-from gen_views import build
+from gen_s1 import smooth_max
+from gen_views import arm, build
+
+V01_THETA = 150.0  # Degrees on S3 inner arc (origin at J2-level arc centre Z=984).
+V01_RECESS = 8.0   # mm behind inner skin R213 -> lens plane at R221, body R221..R251.
+V01_PITCH = 180.0 - V01_THETA  # Natural inward normal of the inner arch (30° down).
+
+
+@njit(parallel=True)
+def _ray_distances(triangles, origins, dirs):
+    """Nearest two-sided Möller–Trumbore intersection distance per ray."""
+    n_rays = origins.shape[0]
+    n_tris = triangles.shape[0]
+    out = np.full(n_rays, np.inf)
+    for r in prange(n_rays):
+        ox, oy, oz = origins[r, 0], origins[r, 1], origins[r, 2]
+        dx, dy, dz = dirs[r, 0], dirs[r, 1], dirs[r, 2]
+        best = np.inf
+        for i in range(n_tris):
+            ax, ay, az = triangles[i, 0, 0], triangles[i, 0, 1], triangles[i, 0, 2]
+            ux, uy, uz = triangles[i, 1, 0] - ax, triangles[i, 1, 1] - ay, triangles[i, 1, 2] - az
+            vx, vy, vz = triangles[i, 2, 0] - ax, triangles[i, 2, 1] - ay, triangles[i, 2, 2] - az
+            hx = dy * vz - dz * vy
+            hy = dz * vx - dx * vz
+            hz = dx * vy - dy * vx
+            det = ux * hx + uy * hy + uz * hz
+            if abs(det) < 1e-10:
+                continue
+            inv = 1.0 / det
+            rx, ry, rz = ox - ax, oy - ay, oz - az
+            f = (rx * hx + ry * hy + rz * hz) * inv
+            if f < 0.0 or f > 1.0:
+                continue
+            qx = ry * uz - rz * uy
+            qy = rz * ux - rx * uz
+            qz = rx * uy - ry * ux
+            g = (dx * qx + dy * qy + dz * qz) * inv
+            if g < 0.0 or f + g > 1.0:
+                continue
+            t = (vx * qx + vy * qy + vz * qz) * inv
+            if t > 0.0 and t < best:
+                best = t
+        out[r] = best
+    return out
 
 
 def sight_clear(triangles, origin, target):
@@ -26,6 +71,61 @@ def sight_clear(triangles, origin, target):
     g = (q @ direction) / det
     t = np.einsum("ij,ij->i", v, q) / det
     return not np.any((f >= 0) & (g >= 0) & (f + g <= 1) & (t > 0) & (t < 1))
+
+
+def scene_fit():
+    """Verify flush S3 inner-arch housing fit and 90° stereo cone clearance."""
+    vs = np.linspace(0.0, 56.0, 561)
+    u_front = -48.0 + V01_RECESS
+    width_at_front = 2.0 * vs[smooth_max(abs(u_front) - 48.0, vs - 56.0, 32.0) <= 0].max()
+    back_gap = 37.0 - (u_front + 30.0)  # To inner face of outer 11 mm wall (u=+37).
+    # Extreme 45° stereo ray from outer IR aperture edge (baseline 50 mm, aperture r=4.5 mm -> Y=29.5 mm).
+    us = np.linspace(-48.0, 0.0, 481)
+    exit_y = 0.0
+    for du in np.linspace(0.0, V01_RECESS, 81):
+        u_ray = u_front - du
+        y_ray = 29.5 + du * tan(radians(45.0))
+        skin_u = us[smooth_max(np.abs(us) - 48.0, y_ray - 56.0, 32.0) <= 0].min()
+        if u_ray <= skin_u:
+            exit_y = y_ray
+            break
+    print(
+        f"V01 fit  recess={V01_RECESS:.0f} mm  S3 width={width_at_front:.1f} mm (body 90 mm)  "
+        f"back gap={back_gap:.0f} mm  90° cone width={2 * exit_y:.1f} mm (window 80 mm)"
+    )
+
+
+def scene_sight(body_deployed, arcs_folded):
+    """Check V01 RGB/Depth FOV clearance in deployed pose and arm clearance when folded."""
+    tris = np.ascontiguousarray(body_deployed.triangles, dtype=np.float64)
+    th = radians(V01_THETA)
+    # Start rays 5 mm ahead of the inner skin R213 on the optical axis.
+    skin = np.array([213.0 * cos(th), 0.0, 984.0 + 213.0 * sin(th)])
+    p = radians(V01_PITCH)
+    fwd = np.array([cos(p), 0.0, -sin(p)])
+    right = np.array([0.0, -1.0, 0.0])
+    up = np.cross(right, fwd)
+    for label, hfov, vfov in [("RGB 86x55", 86.0, 55.0), ("Depth 90x65", 90.0, 65.0)]:
+        us = np.linspace(-tan(radians(hfov / 2)), tan(radians(hfov / 2)), 19)
+        vs = np.linspace(-tan(radians(vfov / 2)), tan(radians(vfov / 2)), 13)
+        dirs = np.array([fwd + uu * right + vv * up for vv in vs for uu in us], dtype=np.float64)
+        dirs /= np.linalg.norm(dirs, axis=1, keepdims=True)
+        dists = _ray_distances(tris, skin + dirs * 5.0, dirs)
+        clear = 100.0 * (dists > 1500.0).mean()
+        near = 100.0 * (dists < 180.0).mean()
+        print(f"V01 {label:11s}  clear {clear:5.1f}%  S3 self-clip {near:4.1f}%")
+
+    # Folded clearance from the flush window (80 mm wide at R213) to the stowed arm.
+    links_fld, _ = arm(True)
+    fold_tf = trimesh.transformations.rotation_matrix(radians(180.0), [1, 0, 0], [0, 0, 723])
+    for link in links_fld:
+        link.apply_transform(fold_tf)
+    stowed_arm = trimesh.util.concatenate(links_fld)
+    z_fld = 1446.0 - skin[2]
+    pts = np.array([[skin[0], y, z_fld] for y in np.linspace(-40.0, 40.0, 17)])
+    arm_gap = cKDTree(stowed_arm.vertices).query(pts)[0].min()
+    s12_gap = cKDTree(np.vstack([arcs_folded[0].vertices, arcs_folded[1].vertices])).query(pts)[0].min()
+    print(f"V01 folded ({skin[0]:.1f}, 0, {z_fld:.1f})  gap to arm {arm_gap:.1f} mm  gap to S1/S2 {s12_gap:.1f} mm")
 
 
 def grip_sight(body, joints):
@@ -56,14 +156,9 @@ def scanner_gap(stowed, x):
     return 723 - radius.max() - (152.2 + 41.3)
 
 
-def section(body, pose, height):
-    # Portrait D435i on the outside of S3. Rotate with S3 about J1.
-    camera = trimesh.creation.box([25, 25, 90])
-    camera.apply_transform(trimesh.transformations.rotation_matrix(radians(36), [0, 1, 0]))
-    camera.apply_translation([-55, -72, 1233])
-    if pose == "folded":
-        camera.apply_transform(trimesh.transformations.rotation_matrix(radians(180), [1, 0, 0], [0, 0, 723]))
-    return trimesh.intersections.mesh_plane(body + camera, [0, 0, 1], [0, 0, height])
+def section(body, height):
+    # V01 is flush inside S3's R213/R309 x 112 envelope: no external protrusion at the scan plane.
+    return trimesh.intersections.mesh_plane(body, [0, 0, 1], [0, 0, height])
 
 
 def shadow(edges, x):
@@ -80,13 +175,14 @@ def shadow(edges, x):
 
 
 if __name__ == "__main__":
-    for pose in ("deployed", "folded"):
-        body, joints, _ = build(pose)
-        if pose == "deployed":
-            grip_sight(body, joints)
-        else:
-            print(f"J1 sweep, X=-275 mm: vertical gap >= {scanner_gap(body, -275):.2f} mm")
-        edges = section(body, pose, 182)
+    scene_fit()
+    deployed, joints_dep, _ = build("deployed")
+    folded, _, arcs_fld = build("folded")
+    scene_sight(deployed, arcs_fld)
+    grip_sight(deployed, joints_dep)
+    print(f"J1 sweep, X=-275 mm: vertical gap >= {scanner_gap(folded, -275):.2f} mm")
+    for pose, body in [("deployed", deployed), ("folded", folded)]:
+        edges = section(body, 182)
         for x in (-275, -245, -200, 245):
             lo, hi, total = shadow(edges, x)
             print(f"{pose:8} X={x:+d} mm  {lo:+.1f}° … {hi:+.1f}°  blocked {total:.1f}°")
