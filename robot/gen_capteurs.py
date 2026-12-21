@@ -855,12 +855,12 @@ footer{{margin:auto;max-width:1280px;padding:18px clamp(16px,4vw,56px) 32px;font
 .readout{{font-size:14px;border-top:1px solid var(--line);padding:16px 10px 0}}
 .readout p{{margin:0 0 9px}}
 .readout a{{margin-right:12px;color:var(--ink)}}
-.sensor>summary{{display:flex;align-items:center;gap:14px;cursor:pointer;list-style:none;padding:17px 0;border-bottom:1px solid var(--line)}}
+.sensor>summary{{display:grid;grid-template-columns:10px auto 1fr auto;align-items:center;gap:14px;cursor:pointer;list-style:none;padding:17px 0;border-bottom:1px solid var(--line)}}
 .sensor>summary::-webkit-details-marker{{display:none}}
-.sensor>summary h2{{margin:0;flex:1;font-size:clamp(17px,2vw,21px)}}
+.sensor>summary h2{{margin:0;font-size:clamp(17px,2vw,21px)}}
 .sensor>summary .index{{font:14px var(--mono);color:var(--muted)}}
-.sensor>summary::after{{content:"+";font:24px/1 var(--mono);width:26px;text-align:center}}
-.sensor[open]>summary::after{{content:"−"}}
+.sensor>summary::before{{content:'›';font-size:14px;text-align:center;color:var(--muted);transition:transform .15s}}
+.sensor[open]>summary::before{{transform:rotate(90deg)}}
 .sensor>summary:hover h2{{text-decoration:underline;text-underline-offset:4px}}
 .sensor .ref{{font:600 14px var(--mono);color:var(--ink)}}
 #v03 p{{padding:8px 0 20px}}
@@ -875,16 +875,15 @@ footer{{margin:auto;max-width:1280px;padding:18px clamp(16px,4vw,56px) 32px;font
 .vision .note-text p{{font-size:13px}}
 .vision nav{{display:flex;gap:8px 20px;flex-wrap:wrap;font-size:14px;margin:16px 0 4px;color:var(--muted)}}
 @media (max-width:560px){{
- .sensor>summary{{gap:8px;flex-wrap:wrap}}
- .sensor>summary h2{{flex:1 1 60%}}
- .sensor>summary::after{{order:1}}
- .sensor>summary .refs{{order:2;width:100%;margin-left:26px}}
+ .sensor>summary{{grid-template-columns:10px auto 1fr;gap:8px}}
+ .sensor>summary .refs{{grid-column:3}}
  .vision nav{{gap:7px 14px}}
 }}
 @media screen and (max-width:900px){{.pair{{grid-template-columns:1fr;gap:12px}}}}
 @media print{{
  .pair,figure{{break-inside:avoid}}
- .vision nav,.sensor>summary::after{{display:none}}
+ .vision nav,.sensor>summary::before{{display:none}}
+ .sensor>summary{{display:flex}}
  #pince-detail{{break-before:page}}
  header,footer,.zoombar{{display:none!important}}
  .inline-zoom .viewport>svg{{transform:none!important}}
