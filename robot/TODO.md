@@ -102,21 +102,21 @@ En simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-r
 
 ## Perception · Placer les capteurs avant achat
 
-- [x] Comparer les emplacements de V01 et V02 · [Plans des deux caméras](nano-capteurs.html#vision)
-  - [Champs sur la table et la vitre](nano-capteurs.html#champs) · À 8 s sur la vitre, V02 voit un repère à 5 cm du doigt. Le point de contact est masqué.
+- [x] Comparer les emplacements de V01 et V02 · [Plans des deux caméras](nano-bom.html#vision)
+  - [Champs sur la table et la vitre](nano-bom.html#champs) · À 8 s sur la vitre, V02 voit un repère à 5 cm du doigt. Le point de contact est masqué.
   - V01 sur S3 à 135°, visée à 45°. Sur 128 cibles de contrôle, bras relevé, 95 atteintes contre 12 à 150°. [Contrôle IA](ai/camera-holdout.csv)
   - V02 dans la paume à X 94, Y +5, Z 0 mm. Le point reste visible sur 9 transports. Seul le voisinage est visible sur 6 passes de nettoyage. [Essais](camera-coverage.csv)
-- [x] Vérifier la visée vers le haut avec J1 et J2 · [Note de conception](nano-capteurs.html#inspection-hauteur)
+- [x] Vérifier la visée vers le haut avec J1 et J2 · [Note de conception](nano-bom.html#inspection-hauteur)
   - Bras dégagé et pince vide, les trois postures donnent une ligne de vue libre vers une cible dans l’axe à 2,40 m de hauteur.
 - [ ] Tester le cycle complet d’inspection en hauteur sans ajouter de caméra
   - Simuler l’aller et le retour avec le mobilier, les câbles, les masses et les efforts dynamiques. Vérifier le volume balayé et la stabilité avec le plumeau.
   - Repérer une lampe, une étagère ou le haut d’une vitre avec V01. Mesurer l’erreur après changement de posture, la portée réelle de l’outil et le masquage de V02 par le plumeau.
-- [ ] Valider le berceau de V01 et l’alimentation commune · [Section haute](nano-capteurs.html#section-haute)
+- [ ] Valider le berceau de V01 et l’alimentation commune · [Section haute](nano-bom.html#section-haute)
   - Vérifier les ouvertures, la tenue thermique et la rigidité de S3. Mesurer les pointes USB simultanées avec le Pi 5.
-- [ ] Valider la caméra RGB et son câble dans la paume · [Détail pince](nano-capteurs.html#pince-detail)
+- [ ] Valider la caméra RGB et son câble dans la paume · [Détail pince](nano-bom.html#pince-detail)
   - Contrôler le logement de J7, la netteté à 51 mm et la torsion dans J6. Rejouer les trajectoires et le pliage avec les supports et les câbles, puis recalculer le couple de J5.
   - Calibrer et synchroniser les deux flux avec les articulations. Vérifier la reconnaissance des objets entiers, les reflets et l’effort de contact sur la vitre et sous le canapé.
-- [ ] Comparer V01 seule au duo V01 et V02 pour [l’IA](nano-capteurs.html#ia)
+- [ ] Comparer V01 seule au duo V01 et V02 pour [l’IA](nano-bom.html#ia)
   - Adapter la configuration XLeRobot au bras de Nano S. Relier le SDK Orbbec à LeRobot et vérifier la capture simultanée avec V02 sur le Pi 5.
   - Enregistrer les mêmes démonstrations avec les deux vues. Comparer les prises réussies et les pertes de vue sur des objets absents de l’entraînement.
 - [ ] Repérer les angles morts du socle
@@ -129,8 +129,8 @@ En simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-r
   - Revoir chaque échec en 3D. À couverture équivalente, privilégier moins de capteurs et moins de masse au poignet. Confirmer sur le matériel les résultats sur verre et les interférences infrarouges.
 - [ ] Simuler les mesures de mouvement et d’effort
   - Prévoir une centrale inertielle au centre du socle et vérifier le retour de position des quatre servos avant d’ajouter des codeurs. Une fois le socle libre de basculer, suivre les forces aux quatre appuis.
-  - Tester [V03 · Capteur de pression virtuel](nano-capteurs.html#v03) avec le courant, la vitesse et la position de J7. Comparer les fermetures à vide et sur objet. Sur banc, étalonner l’effort à plusieurs ouvertures avec une cellule de force temporaire.
-  - Tester [V04 · Capteur virtuel d’effort au poignet](nano-capteurs.html#v04) dans MuJoCo. Comparer les couples de J3 à J6 avec et sans contact sur la vitre. Faire varier la posture, les frottements et le bruit de mesure. Sur banc, étalonner l’estimation avec des forces connues avant de décider si un capteur à six axes est nécessaire.
+  - Tester [V03 · Capteur de pression virtuel](nano-bom.html#v03) avec le courant, la vitesse et la position de J7. Comparer les fermetures à vide et sur objet. Sur banc, étalonner l’effort à plusieurs ouvertures avec une cellule de force temporaire.
+  - Tester [V04 · Capteur virtuel d’effort au poignet](nano-bom.html#v04) dans MuJoCo. Comparer les couples de J3 à J6 avec et sans contact sur la vitre. Faire varier la posture, les frottements et le bruit de mesure. Sur banc, étalonner l’estimation avec des forces connues avant de décider si un capteur à six axes est nécessaire.
 
 ## Priorité 1 · Tester les moteurs
 

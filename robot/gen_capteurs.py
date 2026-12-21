@@ -1,6 +1,6 @@
 """Generate high-detail technical sensor views (upper section + sculpted
 gripper with flush-inlaid V02) with true 3D-projected FOV cones across Face,
-Profil and Trois quarts, and build robot/nano-capteurs.html.
+Profil and Trois quarts, and update the sensor sheets in robot/nano-bom.html.
 
 Run from robot/:
 uv run --python 3.13 --with numpy --with scipy --with shapely --with scikit-image \
@@ -22,7 +22,7 @@ from gen_views import Camera, arm, f2, raster
 from sensor_clearance import V01_PITCH, V01_RECESS, V01_THETA
 
 HERE = pathlib.Path(__file__).parent
-OUT_PAGE = HERE / "nano-capteurs.html"
+OUT_PAGE = HERE / "nano-bom.html"
 
 # Proposed RGB module envelope. The lens and near focus require bench tests.
 V02_PALM_POS = np.array([94.0, 5.0, 0.0])   # Flush front optical window in tool frame
@@ -772,144 +772,8 @@ def build_page():
     print("Generating Planche 02 (sculpted gripper + flush V02 + 3D cone)...", flush=True)
     gripper_svg = build_gripper_detail_svg()
 
-    page = f"""<!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="color-scheme" content="only light">
-<style>:root{{color-scheme:only light;background:#fff}}</style>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nano S · Capteur</title>
-<style>
-:root{{color-scheme:only light;--text:#171717;--muted:#595959;--line:#dedede;--soft:#f6f6f6;--ink:#075ca8;--teal:#0b7a75;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:var(--text);scroll-padding-top:60px}}
-*{{box-sizing:border-box}}
-body,h1,h2,h3,p,figure{{margin:0}}
-body{{background:#fff}}
-a,button{{color:inherit;font:inherit}}
-a{{text-underline-offset:3px;text-decoration-color:#999}}
-button{{cursor:pointer;border:0;background:none;padding:0}}
-button:hover,a:hover{{color:#000;text-decoration:underline;text-underline-offset:4px}}
-:focus-visible{{outline:2px solid #222;outline-offset:3px}}
-main,.site-nav{{max-width:1280px;margin:auto;padding:0 clamp(16px,4vw,56px)}}
-header.site-header{{position:sticky;top:0;background:#fff;z-index:20;border-bottom:1px solid var(--line)}}
-.site-nav,.bar{{display:flex;align-items:center;gap:16px}}
-.site-nav{{height:54px;gap:22px;font-size:14px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}}
-.site-nav a{{text-decoration:none;color:var(--muted);padding:16px 0 14px;border-bottom:2px solid transparent;line-height:22px;font-weight:450}}
-.site-nav a:hover{{color:var(--text);text-decoration:none}}
-.site-nav .brand{{font-size:20px;font-weight:650;letter-spacing:-.7px;margin-right:auto;color:var(--text);padding:0;border:0}}
-.site-nav .cur,.site-nav [aria-current=page]{{color:var(--text);border-bottom-color:#111;font-weight:600}}
-section{{padding:28px 0}}
-section>.bar{{padding-bottom:10px;border-bottom:1px solid var(--line);justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:0}}
-h1,h2,h3{{font-weight:600;letter-spacing:-.03em;line-height:1.2}}
-h1{{margin:0;font-size:clamp(22px,2.2vw,28px)}}
-
-.bar span,p{{font-size:14px;color:var(--muted)}}
-p{{margin-top:8px;max-width:96ch}}
-strong,b{{font-weight:600;color:var(--text)}}
-.specs{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:16px 0 6px}}
-.specs>div{{display:flex;flex-direction:column;gap:4px;padding:12px 14px;background:#fff}}
-.specs span{{font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}}
-.specs b{{font-size:14.5px;font-weight:600}}
-.specs .c-blue{{color:var(--ink)}}
-.specs .c-teal{{color:var(--teal)}}
-@media (max-width:680px){{.specs{{grid-template-columns:1fr}}}}
-.plate{{padding:26px 0 30px;border-bottom:1px solid var(--line);break-inside:avoid}}
-.plate:last-child{{border-bottom:0;padding-bottom:10px}}
-.plate-head{{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 18px;margin-bottom:10px}}
-.plate-head span{{font-size:13px;color:var(--muted)}}
-.legend{{display:flex;flex-wrap:wrap;gap:8px 20px;margin:10px 0 0;font-size:13px;color:var(--muted)}}
-.legend b{{font:600 13px var(--mono)}}
-.legend .b-blue{{color:var(--ink)}}
-.legend .b-teal{{color:var(--teal)}}
-.figure svg{{display:block;width:100%;height:auto}}
-.inline-zoom{{position:relative}}
-.inline-zoom .viewport{{overflow:hidden;touch-action:pan-x pan-y}}
-.inline-zoom .viewport>svg{{display:block;transform-origin:0 0}}
-.inline-zoom.zoomed .viewport{{cursor:grab}}
-.inline-zoom.dragging .viewport{{cursor:grabbing;user-select:none}}
-.zoombar{{position:absolute;top:8px;right:8px;z-index:2;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 4px #00000029;overflow:hidden}}
-.zoombar button{{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;background:none;color:#111;font:400 19px/1 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer}}
-.zoombar button+button{{border-top:1px solid var(--line)}}
-.zoombar button:hover:not(:disabled){{background:var(--soft);text-decoration:none}}
-.zoombar button:disabled{{color:#c8c8c8;cursor:default}}
-.zoombar [data-step="0"]{{display:none}}
-.inline-zoom.zoomed .zoombar [data-step="0"]{{display:grid}}
-footer{{margin:auto;max-width:1280px;padding:18px clamp(16px,4vw,56px) 32px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}}
-@media screen and (max-width:900px){{
- .zoombar{{position:static;float:right;flex-direction:row;margin:6px 0 0 10px;box-shadow:none}}
- .zoombar button+button{{border:0;border-left:1px solid var(--line)}}
- .viewport{{clear:both}}
-}}
-@media screen and (max-width:560px){{
- .site-nav{{gap:10px;font-size:13px}}
- .site-nav .brand{{font-size:17px}}
-}}
-.pair{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:22px}}
-.detail{{border-top:1px solid var(--line);padding-top:8px}}
-.pair text{{text-anchor:middle;fill:var(--text);stroke:none;font:14px var(--mono)}}
-.pair .label{{text-anchor:start;fill:currentColor;font:600 16px system-ui}}
-.pair .left text{{text-anchor:start}}
-.pair .note{{font:14px system-ui;fill:var(--muted)}}
-.pair .dim{{stroke:#696969;stroke-width:.9}}
-.pair .white{{stroke:white;stroke-width:.8}}
-.readout{{font-size:14px;border-top:1px solid var(--line);padding:16px 10px 0}}
-.readout p{{margin:0 0 9px}}
-.readout a{{margin-right:12px;color:var(--ink)}}
-.sensor>summary{{display:grid;grid-template-columns:10px auto 1fr auto;align-items:center;gap:14px;cursor:pointer;list-style:none;padding:17px 0;border-bottom:1px solid var(--line)}}
-.sensor>summary::-webkit-details-marker{{display:none}}
-.sensor>summary h2{{margin:0;font-size:clamp(17px,2vw,21px)}}
-.sensor>summary .index{{font:14px var(--mono);color:var(--muted)}}
-.sensor>summary::before{{content:'›';font-size:14px;text-align:center;color:var(--muted);transition:transform .15s}}
-.sensor[open]>summary::before{{transform:rotate(90deg)}}
-.sensor>summary:hover h2{{text-decoration:underline;text-underline-offset:4px}}
-.sensor .ref{{font:600 14px var(--mono);color:var(--ink)}}
-.sensor>p{{padding:8px 0 20px}}
-.sensor .ref+.ref{{color:var(--teal)}}
-.vision .scene figcaption{{font-size:14px;color:var(--muted);padding:4px 12px}}
-.scene text:not(.label){{paint-order:stroke;stroke:white;stroke-width:4px}}
-.vision h3{{font-weight:600;letter-spacing:-.02em;font-size:18px;margin:0}}
-.vision h4{{font-weight:600;font-size:15px;margin:0 0 6px}}
-.vision .pair .readout{{padding-inline:0}}
-.vision .actions{{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;margin-top:16px;color:var(--ink)}}
-.vision .note-text{{margin:20px 0 0;border-left:2px solid var(--line);padding-left:14px}}
-.vision .note-text p{{font-size:13px}}
-.vision nav{{display:flex;gap:8px 20px;flex-wrap:wrap;font-size:14px;margin:16px 0 4px;color:var(--muted)}}
-@media (max-width:560px){{
- .sensor>summary{{grid-template-columns:10px auto 1fr;gap:8px}}
- .sensor>summary .refs{{grid-column:3}}
- .vision nav{{gap:7px 14px}}
-}}
-@media screen and (max-width:900px){{.pair{{grid-template-columns:1fr;gap:12px}}}}
-@media print{{
- .pair,figure{{break-inside:avoid}}
- .vision nav,.sensor>summary::before{{display:none}}
- .sensor>summary{{display:flex}}
- #pince-detail{{break-before:page}}
- header,footer,.zoombar{{display:none!important}}
- .inline-zoom .viewport>svg{{transform:none!important}}
-}}
-</style>
-</head>
-<body>
-<header class="site-header"><nav class="site-nav" aria-label="Navigation principale">
-<a class="brand" href="index.html">Nano S</a>
-<a href="index.html">Suivi</a>
-<a href="nano-bom.html">Plans</a>
-<a class="cur" href="nano-capteurs.html" aria-current="page">Capteur</a>
-<a href="nano-bom.html#bom">BOM</a>
-<a href="nano-s.html#simulation">Simulateur</a>
-<a href="nano-feetech.html">Essais</a>
-<a href="nano-ai.html">AI Lab</a>
-</nav></header>
-
-<main>
-<section id="capteurs-top">
-<div class="bar">
-<h1>Capteurs</h1>
-</div>
-<details class="sensor vision" id="vision">
-<summary><span class="index">01</span><h2>Vision · Caméras de scène et de prise</h2>
-<span class="refs"><span class="ref">V01</span> &nbsp;·&nbsp; <span class="ref">V02</span></span></summary>
+    sheets = f"""<details id="vision">
+<summary><b>V01 / V02</b><span>Vision · Caméras de scène et de prise</span></summary>
 <nav aria-label="Dans la section Vision"><a href="#section-haute">Plans</a><a href="#champs">Champs de vision</a><a href="#optique">Optique et électronique</a><a href="#ia">Compatibilité et IA</a></nav>
 <div class="specs">
 <div><span>V01 · Scène (intrados S3)</span><b class="c-blue">Orbbec Gemini 335 · 135° sur S3 · visée à 45° vers le bas</b></div>
@@ -1005,91 +869,24 @@ footer{{margin:auto;max-width:1280px;padding:18px clamp(16px,4vw,56px) 32px;font
 </article>
 </details>
 
-<details class="sensor" id="v03">
-<summary><span class="index">02</span><h2>Capteur de pression virtuel</h2>
-<span class="refs"><span class="ref">V03</span></span></summary>
+<details id="v03">
+<summary><b>V03</b><span>Capteur de pression virtuel</span></summary>
 <p>V03 utilisera le moteur <b>J7</b>, sans ajouter de capteur dans les doigts. Si la pince ralentit et que le courant augmente, V03 signalera un contact possible. Après étalonnage, il estimera la force de serrage selon le courant et l’ouverture de la pince, sans mesurer la pression sur chaque doigt.</p>
 </details>
 
-<details class="sensor" id="v04">
-<summary><span class="index">03</span><h2>Capteur virtuel d’effort au poignet</h2>
-<span class="refs"><span class="ref">V04</span></span></summary>
+<details id="v04">
+<summary><b>V04</b><span>Capteur virtuel d’effort au poignet</span></summary>
 <p>V04 estimera les couples des moteurs <b>J3 à J6</b> à partir du courant. Il les comparera aux couples prévus par le jumeau numérique pour le même geste sans contact. Après étalonnage, cet écart aidera à estimer la force d’appui sur une vitre. Un capteur physique à six axes reste en option.</p>
-</details>
-</section>
-</main>
-
-<footer>
-<span>Nano S · Plans capteurs — schémas de principe · cotes en mm à vérifier avant fabrication.</span>
-<span><a href="nano-bom.html">Plans mécaniques</a> · <a href="nano-bom.html#bom">Nomenclature</a> · <a href="camera-coverage.csv" download>Visibilité · CSV</a></span>
-</footer>
-
-<script>
-const all=s=>[...document.querySelectorAll(s)];
-function inlineZoom(fig){{
-  const view=fig.querySelector('.viewport'),art=view.querySelector('svg'),MAX=8;
-  const bar=document.createElement('div');
-  bar.className='zoombar';
-  bar.setAttribute('aria-label','Zoom · '+(art.getAttribute('aria-label')||'Plan'));
-  bar.innerHTML='<button type="button" data-step="1" title="Zoomer">+</button><button type="button" data-step="-1" title="Dézoomer">−</button><button type="button" data-step="0" title="Réinitialiser">0</button>';
-  fig.prepend(bar);
-  let s=1,x=0,y=0;
-  const apply=()=>{{
-    const w=view.clientWidth,h=view.clientHeight;
-    s=Math.min(MAX,Math.max(1,s));
-    x=Math.min(0,Math.max(w-w*s,x));y=Math.min(0,Math.max(h-h*s,y));
-    art.style.transform=s>1?`translate(${{x}}px,${{y}}px) scale(${{s}})`:'';
-    fig.classList.toggle('zoomed',s>1);
-    bar.querySelector('[data-step="-1"]').disabled=s<=1;
-    bar.querySelector('[data-step="1"]').disabled=s>=MAX;
-  }};
-  const point=(cx,cy)=>{{const r=view.getBoundingClientRect();return[cx-r.left,cy-r.top]}};
-  const zoomAt=(px,py,next)=>{{next=Math.min(MAX,Math.max(1,next));x=px-(px-x)*next/s;y=py-(py-y)*next/s;s=next;apply()}};
-  bar.addEventListener('click',e=>{{
-    const b=e.target.closest('[data-step]');if(!b)return;
-    const step=+b.dataset.step;
-    if(!step){{s=1;x=y=0;apply();return}}
-    zoomAt(view.clientWidth/2,view.clientHeight/2,s*(step>0?1.6:1/1.6));
-  }});
-  view.addEventListener('wheel',e=>{{if(!e.ctrlKey)return;e.preventDefault();zoomAt(...point(e.clientX,e.clientY),s*Math.exp(-e.deltaY*.01))}},{{passive:false}});
-  let drag=null;
-  view.addEventListener('pointerdown',e=>{{if(e.pointerType==='touch'||e.button||s<=1||e.target.closest('a'))return;drag={{x:e.clientX-x,y:e.clientY-y}};view.setPointerCapture(e.pointerId);fig.classList.add('dragging')}});
-  view.addEventListener('pointermove',e=>{{if(drag){{x=e.clientX-drag.x;y=e.clientY-drag.y;apply()}}}});
-  const stop=()=>{{drag=null;fig.classList.remove('dragging')}};
-  view.addEventListener('pointerup',stop);view.addEventListener('pointercancel',stop);
-  view.addEventListener('dblclick',e=>{{e.preventDefault();zoomAt(...point(e.clientX,e.clientY),s*2)}});
-  new ResizeObserver(apply).observe(view);
-  apply();
-}}
-all('.inline-zoom').forEach(inlineZoom);
-const sensors=all('details.sensor');
-function linkedSensor() {{
-  return document.getElementById(location.hash.slice(1))?.closest('details.sensor');
-}}
-function revealSensor() {{
-  const sensor=linkedSensor();
-  if(!sensor)return;
-  sensor.open=true;
-  document.getElementById(location.hash.slice(1)).scrollIntoView();
-}}
-for(const sensor of sensors) sensor.addEventListener('toggle',()=>{{
-  if(!sensor.open && linkedSensor()===sensor)
-    history.replaceState(null,'',location.pathname+location.search);
-}});
-revealSensor();
-addEventListener('hashchange',revealSensor);
-let closed=[];
-addEventListener('beforeprint',()=>{{
-  closed=sensors.filter(sensor=>!sensor.open);
-  closed.forEach(sensor=>sensor.open=true);
-}});
-addEventListener('afterprint',()=>closed.forEach(sensor=>sensor.open=false));
-</script>
-</body>
-</html>
-"""
-    OUT_PAGE.write_text(page, encoding="utf-8")
-    print(f"Wrote {OUT_PAGE} ({len(page)//1024} kB)", flush=True)
+</details>"""
+    page = OUT_PAGE.read_text(encoding="utf-8")
+    start = "<!-- BEGIN GENERATED SENSORS -->"
+    end = "<!-- END GENERATED SENSORS -->"
+    if page.count(start) != 1 or page.count(end) != 1:
+        raise ValueError("Missing or repeated sensor markers in nano-bom.html")
+    before, rest = page.split(start)
+    _, after = rest.split(end)
+    OUT_PAGE.write_text(f"{before}{start}\n{sheets}\n{end}{after}", encoding="utf-8")
+    print(f"Updated sensor sheets in {OUT_PAGE}", flush=True)
 
 
 if __name__ == "__main__":

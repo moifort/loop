@@ -39,7 +39,7 @@ dialog .row{justify-content:space-between;margin-bottom:12px}
 </style>
 </head>
 <body>
-<header class="site-header"><nav class="site-nav" aria-label="Navigation principale"><a class="brand" href="index.html">Nano S</a><a href="index.html">Suivi</a><a href="nano-bom.html">Plans</a><a href="nano-capteurs.html">Capteur</a><a href="nano-bom.html#bom">BOM</a><a href="nano-s.html#simulation">Simulateur</a><a href="nano-feetech.html">Essais</a><strong class="cur" aria-current="page">AI Lab</strong></nav></header>
+<header class="site-header"><nav class="site-nav" aria-label="Navigation principale"><a class="brand" href="index.html">Nano S</a><a href="index.html">Suivi</a><a href="nano-bom.html">Plans</a><a href="nano-bom.html#bom">BOM</a><a href="nano-s.html#simulation">Simulateur</a><a href="nano-feetech.html">Essais</a><strong class="cur" aria-current="page">AI Lab</strong></nav></header>
 <main>
 <div class="exercises"><a href="nano-ai.html">01A · Cibler avec la pince</a><a href="nano-ai-vision.html" aria-current="page">01B · Caméra RGB-D</a><a href="nano-ai-drive.html">02 · Se déplacer</a><a href="nano-ai-rollers.html">02.1 · Roues et contacts</a></div>
 <div class="intro row">
@@ -95,7 +95,7 @@ dialog .row{justify-content:space-between;margin-bottom:12px}
 </section>
 <details>
 <summary>Caméra, limites et reproduction</summary>
-<p>La caméra virtuelle de 320 × 240 pixels observe la table depuis le haut du S. Son champ horizontal est de 68°. Les <a href="nano-capteurs.html#section-haute">essais d’implantation de V01</a> utilisent la géométrie de la Gemini 335 avec un champ couleur de 86°. La profondeur est quantifiée au millimètre et perturbée par du bruit et des pixels manquants. Les zones noires n’ont aucune mesure.</p>
+<p>La caméra virtuelle de 320 × 240 pixels observe la table depuis le haut du S. Son champ horizontal est de 68°. Les <a href="nano-bom.html#section-haute">essais d’implantation de V01</a> utilisent la géométrie de la Gemini 335 avec un champ couleur de 86°. La profondeur est quantifiée au millimètre et perturbée par du bruit et des pixels manquants. Les zones noires n’ont aucune mesure.</p>
 <p>Le détecteur isole le rouge, reconstruit les points en 3D et vérifie que le disque est suffisamment visible. La commande reste bloquée si la mesure est incomplète ou sort de la zone apprise. Le contrôle des moteurs et des contacts reste actif pendant le mouvement.</p>
 <p>Le repère a une taille et une couleur connues. Le bras commence déjà dans la posture choisie. Le passage entre postures, la reconnaissance d’objets usuels, la correction en mouvement, le LiDAR et les capteurs physiques restent à tester.</p>
 <p>Pour recalculer les essais, extraire le dossier Nano et lancer cette commande depuis sa racine avec uv.</p>

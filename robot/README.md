@@ -14,11 +14,11 @@ Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-
 
 ### Perception de Nano S avant achat
 
-La rubrique [01 · Vision · Caméras de scène et de prise](nano-capteurs.html#vision) regroupe V01 et V02. Elle est repliée à l’ouverture de la page Capteur. Les plans montrent S3, la pince et les [liaisons vers C02](nano-capteurs.html#optique). Les capteurs et supports restent hors des 18,51 kg du modèle. Les cartes et câbles sont des schémas de principe.
+Dans Plans, la section [Capteurs](nano-bom.html#capteurs) suit les pièces. Elle regroupe les [caméras V01 et V02](nano-bom.html#vision) et les capteurs virtuels V03 et V04. Les trois fiches sont repliées par défaut. Les plans montrent S3, la pince et les [liaisons vers C02](nano-bom.html#optique). Les capteurs et supports restent hors des 18,51 kg du modèle. Les cartes et câbles sont des schémas de principe.
 
-Les [coupes de côté](nano-capteurs.html#champs) reprennent deux poses du simulateur à 500 g. Sur la table à 75 cm, les deux caméras voient le centre du verre au début du trajet vers le comptoir. Sur la vitre à 8 s, le champ couleur de V01 atteint 89 cm du sol. À 1,22 m, V02 distingue un repère décalé de 5 cm. Le doigt masque le contact. Les cônes indiquent le champ théorique avant masquage.
+Les [coupes de côté](nano-bom.html#champs) reprennent deux poses du simulateur à 500 g. Sur la table à 75 cm, les deux caméras voient le centre du verre au début du trajet vers le comptoir. Sur la vitre à 8 s, le champ couleur de V01 atteint 89 cm du sol. À 1,22 m, V02 distingue un repère décalé de 5 cm. Le doigt masque le contact. Les cônes indiquent le champ théorique avant masquage.
 
-Pour [l’IA](nano-capteurs.html#ia), adapter les [exemples de XLeRobot](https://github.com/Vector-Wangel/XLeRobot/blob/main/software/src/robots/xlerobot/config_xlerobot.py) à un seul bras. Relier le [SDK Orbbec](https://github.com/orbbec/pyorbbecsdk) à LeRobot pour V01. Calibrer les deux vues et synchroniser les images, les angles et les commandes de la pince. Le test 01B utilise V01 seule. Le gain du duo reste à mesurer sur des objets tenus à l’écart de l’entraînement.
+Pour [l’IA](nano-bom.html#ia), adapter les [exemples de XLeRobot](https://github.com/Vector-Wangel/XLeRobot/blob/main/software/src/robots/xlerobot/config_xlerobot.py) à un seul bras. Relier le [SDK Orbbec](https://github.com/orbbec/pyorbbecsdk) à LeRobot pour V01. Calibrer les deux vues et synchroniser les images, les angles et les commandes de la pince. Le test 01B utilise V01 seule. Le gain du duo reste à mesurer sur des objets tenus à l’écart de l’entraînement.
 
 - **Scène V01** · [Orbbec Gemini 335](https://www.orbbec.com/products/stereo-vision-camera/gemini-335/) de 90 × 25 × 30 mm et 97 g. Sur l’intrados de S3 à 135°, son axe descend à 45°. En retrait de 8 mm, le boîtier dispose de 96 mm de largeur et laisse 47 mm derrière lui. Prévoir une ouverture de 80 × 25 mm à vérifier devant les cinq optiques. En pose déployée, 93,9 % des rayons couleur et 92,3 % des rayons de profondeur sont libres. Au pliage, la distance échantillonnée entre la fenêtre et les sommets du bras de référence est de 144,8 mm. Valider séparément le berceau dans le treillis et l’évacuation thermique.
 - **Prise V02** · Micro-module RGB à sélectionner, enveloppe cible 24 × 24 × 14 mm, 12 g. Optique en paume après J6, coordonnées locales X 94, Y +5, Z 0 mm depuis J5, fenêtre de 16 × 12 mm. Viser X 145, Y 0, Z 0 mm, soit 5,6° vers l’intérieur. Confirmer le champ de 100° × 68°, la netteté à 51 mm, le logement près du moteur J7, la boucle de câble et les couples.
@@ -37,11 +37,11 @@ Le [calcul géométrique](sensor_clearance.py) vérifie la largeur de section de
 
 Depuis le dossier `robot`, relancer les mesures avec `uv run --python 3.13 --with numpy --with scipy --with shapely --with scikit-image --with trimesh --with numba --with mapbox-earcut python sensor_clearance.py`.
 
-#### [V03 · Capteur de pression virtuel](nano-capteurs.html#v03)
+#### [V03 · Capteur de pression virtuel](nano-bom.html#v03)
 
 Le prototype utilisera le courant, la vitesse et la position du [moteur J7](https://ftservo.github.io/ftservo-wiki/en/products/models/st-3215-c018/main/). Une hausse du courant accompagnée d’un ralentissement pourra signaler un contact. Étalonner l’effort de serrage selon l’ouverture de la pince. La pression locale sur chaque doigt restera inconnue. Aucun film sensible à prévoir pour ce premier essai.
 
-#### [V04 · Capteur virtuel d’effort au poignet](nano-capteurs.html#v04)
+#### [V04 · Capteur virtuel d’effort au poignet](nano-bom.html#v04)
 
 Le prototype estimera les couples de J3 à J6 à partir des courants moteurs. Le jumeau numérique fournira les couples attendus sans contact pour la même trajectoire et la même charge. Après étalonnage, l’écart servira à estimer la force d’appui sur la vitre. Si la précision est insuffisante, étudier un capteur physique à six axes entre J5 et J6.
 
@@ -55,7 +55,7 @@ Le [test](camera_coverage.py) rejoue les angles enregistrés à cadence adaptée
 
 Depuis `robot`, avec Chrome et `playwright-core`, lancer `node mujoco/audit.cjs /tmp/nano-vision.json --vision`, puis reprendre la commande `uv` ci-dessus en remplaçant `sensor_clearance.py` par `camera_coverage.py /tmp/nano-vision.json > camera-coverage.csv`, puis par `gen_capteurs.py`.
 
-#### [Note de conception · Inspection en hauteur](nano-capteurs.html#inspection-hauteur)
+#### [Note de conception · Inspection en hauteur](nano-bom.html#inspection-hauteur)
 
 **Choix du prototype.** Garder V01 fixe dans S3 et V02 dans la paume. La plupart des gestes visent la table ou le sol. Les lampes, les étagères et le haut des vitres demandent une inspection ponctuelle. On essaie d’abord de réorienter le S. Une tête motorisée ajouterait un mécanisme dans le logement de V01. Une troisième caméra ajouterait un flux, du câblage et un coût. On pourra réserver un passage de câble en haut de S3 si les essais montrent qu’une vue haute permanente est nécessaire.
 
