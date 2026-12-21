@@ -280,32 +280,34 @@ Depuis le dossier `robot`, relancer `gen_views.py` après une modification des S
 
 ## Socle monobloc de 65 × 27 cm
 
-Dans Plans, ouvrir [Pièces · B1](nano-bom.html#sheet-B01) ou cliquer sur B1 pour retrouver la [fiche du socle](nano-bom.html#chassis). L’étude 01 détaille le châssis ouvert, la liaison avec S1 et la coque. La vue de référence du simulateur reste en bas de fiche. R1 ouvre les trois projections de la roue.
+[Plans · Pièces · B1](nano-bom.html#sheet-B01) et le repère B1 du plan général ouvrent les mêmes [13 planches en noir et blanc](socle/ossature.pdf). Les cotes sont en mm. Les éclatés séparent les pièces pour montrer leurs interfaces. Les planches servent à étudier les assemblages. La visserie, les portées et les jeux restent à définir avant fabrication.
 
-### B01 · Ossature à essayer
+### B01 · Ossature et traction · Étude 02
 
-Le plancher et les deux longerons en aluminium relient les quatre supports de roue au pont sous S1. Les efforts passent par les joues, les quatre entretoises et les tirants. Le mécanisme de retenue du corps reste accessible une fois les panneaux retirés. Cette répartition limite la charge permanente sur les impressions. Le [fluage du PETG imprimé](https://www.mdpi.com/2073-4360/17/15/2075) dépend du temps et de l’orientation des couches. Nos pièces en PETG HF restent à caractériser.
+Les planches 01 à 04 montrent le châssis nu. Les planches 05 à 09 détaillent chaque module de traction jusqu’aux roulements des galets. Les planches 10 et 11 montrent la liaison avec S1. Les deux dernières situent les composants et les connexions. L’étude 01 avec habillage et ses gabarits reste archivée à part.
+
+Je garde l’aluminium pour le plancher, les tubes, le pont et les joues. La selle en PETG répartit l’appui du pied. Une variante à pièces imprimées devra reprendre les mêmes efforts et conserver le serrage des douilles. La [déformation sous charge du PETG imprimé](https://www.mdpi.com/2073-4360/17/15/2075) dépend du temps et de l’orientation des couches.
 
 - **Plancher** · Une tôle de 4 mm conserve la face supérieure à Z 32. Le centre mesure 396 × 228 mm. Les deux extensions de 104 × 156 mm reçoivent les entraînements. Les quatre paliers externes R04 et leur reprise sur le plancher restent à dimensionner. Vérifier la flexion des extensions et la garde de 24 mm sous les têtes de vis.
 - **Pied de S1** · L’appui est à 146 mm du centre vers S1, soit X −146 dans le simulateur. Les deux axes transversaux proposés sont à 124 et 168 mm du centre vers S1, aux hauteurs 204,3 et 230,5 mm. Les deux joues de 5 mm laissent 113 mm entre elles. Des douilles de 113 × Ø 12, alésage 6,6 mm, reprennent le serrage des M6. Les deux axes traversent environ 79 mm de vide dans le STL d’origine. Créer des bossages reliés aux nervures, ajuster la longueur des douilles, vérifier l’appui et le jeu latéral avant le perçage. Aucun filetage structurel dans le PETG.
 - **Pont et longerons** · Pont de 76 × 216 × 6 mm à Z 112–118. Quatre entretoises de 20 × 20 × 50 mm au-dessus des tubes de 380 × 20 × 30 mm, épaisseur 2 mm. Entraxes des tirants 52 × 192 mm. Les douilles internes des longerons protègent les parois au serrage. Contrôler le matage des trous, la torsion, les pieds des joues, le desserrage et la fatigue.
 - **Lest et alimentation** · Retenir le lest de 375 × 160 × 17 mm au plancher par quatre vis et des butées à définir. Centre à Z 40,5. Au-dessus, isolant de 2 mm puis volume batterie à Z 51–126. Garder les sorties de câble à l’écart du pont, à 2 mm de la réservation. Prévoir un maintien et un accès propres au pack. Le passage des faisceaux de S1 et la dissipation sous le pont restent à vérifier.
-- **Coque** · Six panneaux de 2,4 mm, jeu nominal de 0,5 mm aux joints. Trois panneaux par côté, séparés à 95 mm du centre. Ordre proposé pour ouvrir le socle : retirer les vis inférieures, écarter les panneaux latéralement puis accéder au pack par le dessus. Valider languettes, pattes, joint du pied et ventilation. Le lin s’arrête aux joints. Les passages optiques du LiDAR et des capteurs de proximité restent à reporter. Le toit reprend le profil du simulateur. Les arrondis bas et les rives sont simplifiés.
+- **R01** · Les vues utilisent le [modèle fabricant goBILDA](https://www.gobilda.com/content/step_files/3213-3606-0002.zip) sans les marquages. Les 10 galets de chaque roue tournent sur 20 roulements. Le moyeu proposé prend quatre des perçages sur un carré de 16. Vérifier les têtes de vis et la retenue.
+- **R02** · Le [plan Feetech, page 6](feetech/fiches/ST-3215-C018.pdf#page=6) donne le profil et la sortie 25T. Par rapport au jumeau, les moteurs reviennent de 20 mm vers le centre. La demi-profondeur vaut 18,25. Le bout de sortie est donc à |Y| = 37,25 + 18,25 = 55,5. Le bord réservé de la roue est à 102 − 19 = 83. Il reste 27,5 entre les deux. Les extrémités opposées laissent 38 mm entre elles, hors connecteurs. Vérifier le rayon de courbure des fils.
+- **R04** · Le manchon entraîne l’arbre de 8 mm. Le palier contient deux roulements de 8 × 16 × 5 et se visse sur le plancher. Sa largeur de 14 mm le place entre |Y| = 68 et 82. Vérifier le millimètre nominal jusqu’à l’enveloppe de roue, l’alignement et la possibilité de monter le manchon. Définir les épaulements, la retenue axiale et la liaison arbre-bride. Le freinage et les efforts latéraux sur les deux roulements restent à calculer.
+- **Cartes** · C02 et les deux C04 sont schématiques. La vue de dessus retire le pont pour montrer la place des cartes. Les liaisons indiquent les fonctions. Vérifier les protections, le brochage, les retours de masse et le passage réel des câbles.
 
-**Masse de l’étude.** Le [détail des volumes](socle/pieces.csv) utilise 2,71 g/cm³ pour l’[aluminium 6082](https://www.hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6082.pdf#page=2), 1,28 pour le PETG et 7,85 pour l’acier. Le lot B01 représente 2,527 kg de métal et 1,354 kg de PETG plein. Les vis, le lin, les fixations de coque et les renforts de S1 restent à ajouter. B07 pèse séparément 7,998 kg. Les simulations existantes conservent 3 kg pour B01, 8 kg pour B07 et la batterie à Z 69,5. Recalculer avec les pièces pesées et leurs centres réels avant de modifier le lest.
+**Contrôle géométrique.** Le générateur vérifie les intersections nominales entre les groupes du module de traction sur un coin, roue et plancher inclus, avec un seuil de 0,001 mm³. Les trois autres coins sont construits par symétrie. Ce contrôle statique exclut les contacts internes à chaque groupe, les tolérances, les mouvements, les câbles et la déformation sous charge. Les masses et positions du jumeau restent celles de la référence. Peser l’ossature et les quatre modules complets avant de reprendre le calcul de stabilité.
 
 **Charge au pied.** Les [16 trajectoires](socle/charges.csv) donnent 14 628 états commandés. Le moment de flexion est la norme des moments de pesanteur autour de deux axes horizontaux passant par le centre de la selle. Le calcul inclut S1, J1, toutes les masses supérieures et la charge de 500 g lorsqu’elle est portée. Il exclut le socle, la dynamique, les chocs et les efforts de contact. Le maximum de 21,36 N·m concerne deux variantes canapé N2. Le poids vertical maximal vaut 44,75 N. Ces valeurs décrivent la sollicitation. La rigidité, les contraintes et la durée de vie restent à vérifier.
 
-**Premier contrôle à blanc.** Imprimer la [selle](socle/selle.stl) et les [31° inférieurs de S1](socle/pied-s1.stl) à 100 % en mm. Les essais servent au calage et ne comportent aucun perçage de S1. Le jeu radial de 0,5 mm donne 0,54 à 0,62 mm verticalement aux 759 points sondés. Ajuster ou intercaler une cale continue avant tout appui. L’[assemblage STEP](socle/ossature.step) comprend 43 solides sans recouvrement volumique détecté entre eux. Il exclut S1, les renforts, la visserie et les câbles. Les équipements apparaissent sous forme de réservations.
-
-Depuis `robot/`, avec Chrome et `playwright-core`, régénérer les mesures et la fiche avec les commandes suivantes.
+Depuis `robot/`, avec Chrome et `playwright-core`, régénérer les mesures et les planches. Passer le chemin du fichier `3606-0000-0096 assembly.STEP` extrait de l’archive goBILDA. Le PDF utilise directement les dessins vectoriels de la fiche.
 
 ```sh
 node mujoco/poses.cjs /tmp/nano-foot-load.json
 uv run --python 3.12 --script socle/loads.py /tmp/nano-foot-load.json
-uv run --python 3.13 --script socle/sample.py
-uv run --python 3.13 --with cadquery==2.7.0 --with trimesh --with shapely --with scipy --with networkx --with rtree python socle/frame.py
-uv run --python 3.13 --with cadquery==2.7.0 --with trimesh --with shapely --with scipy --with networkx --with rtree python socle/draw.py
+uv run --python 3.13 --with cadquery==2.7.0 --with trimesh --with shapely --with scipy --with networkx --with rtree python socle/draw.py "3606-0000-0096 assembly.STEP"
+node socle/print.cjs
 ```
 
 ### Socle de référence du simulateur
@@ -412,7 +414,7 @@ Ainsi, si un verre est 15 cm plus à droite sur une table, Nano peut en principe
 
 En modulant la vitesse des quatre moteurs indépendamment, on peut combiner avance, déplacement latéral et rotation. Les roues gardent la même orientation sur le châssis.
 
-## Implantation retenue pour la maquette
+## Implantation de référence du simulateur avant l’étude B1
 
 | Élément | Dimensions ou hypothèses |
 |---|---|

@@ -44,13 +44,14 @@ def visible_edges(shape, direction, right):
     algo.Update()
     edges = HLRBRep_PolyHLRToShape()
     edges.Update(algo)
+    cast_edge = TopoDS.Edge if hasattr(TopoDS, "Edge") else TopoDS.Edge_s
     lines = set()
     for comp in [edges.VCompound(), edges.OutLineVCompound()]:
         if comp.IsNull():
             continue
         it = TopExp_Explorer(comp, TopAbs_EDGE)
         while it.More():
-            curve = BRepAdaptor_Curve(TopoDS.Edge(it.Current()))
+            curve = BRepAdaptor_Curve(cast_edge(it.Current()))
             a, b = [curve.Value(t) for t in (curve.FirstParameter(), curve.LastParameter())]
             pair = sorted((round(p.X(), 2), round(-p.Y(), 2)) for p in (a, b))
             if pair[0] != pair[1]:

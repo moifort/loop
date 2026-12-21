@@ -14,8 +14,8 @@ Au banc · Tester deux moteurs ensemble avant d’acheter les autres.
   - Les deux parties du bras mesurent ensemble 72 cm, sans la pince.
 - [x] Choisir les roues · [Ossature du socle](nano-bom.html#chassis) · [Simulateur](nano-s.html)
   - Vus du dessus, les galets des quatre roues forment un X. Nano peut rouler de côté sans tourner.
-- [x] Dessiner la première ossature mixte · [Socle et ancrage de S1](nano-bom.html#sheet-B01) · [Assemblage STEP](socle/ossature.step)
-  - Le pied de S1 transmet les efforts aux joues, au pont et aux longerons en aluminium. Les six panneaux en PETG HF sont démontables.
+- [x] Dessiner l’ossature roulante · [Socle B1](nano-bom.html#sheet-B01) · [13 planches en noir et blanc](socle/ossature.pdf)
+  - Les coupes et les éclatés montrent la jonction S1, les quatre entraînements, les galets, le lest, les cartes et leurs liaisons.
   - Le [calcul de pesanteur](socle/charges.csv) donne jusqu’à 21,4 N·m en flexion sur les 16 trajectoires. La tenue de l’assemblage reste à vérifier.
 - [x] Choisir les moteurs · [Étude Feetech](nano-feetech.html)
   - On a retenu deux modèles Feetech pour les onze moteurs de Nano.
@@ -156,16 +156,17 @@ En simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-r
   - Imprimer les trois tronçons de 35,25° en PETG HF. Vérifier les nervures et la jonction du pont et des joues de S3.
   - Vérifier le passage des câbles de S2 et les 82 mm entre les joues de S3 avec J3 équipé. Définir les perçages et les fixations.
   - Peser S1, S2 et S3 complètes avant de recalculer la stabilité.
-- [ ] Vérifier à blanc la [selle](socle/selle.stl) et le [pied de S1](socle/pied-s1.stl)
-  - Imprimer les deux échantillons. Mesurer le jeu sous la courbe et entre les joues. Dessiner les bossages des douilles dans S1 avant de percer.
-  - Dimensionner le pont, les joues, les vis, les tirants et les paliers R04. Tester sur banc la flexion, la torsion, les chocs, le fluage et le desserrage.
-- [ ] Vérifier le lest, la batterie et la coque · [Fiche du socle](nano-bom.html#chassis)
-  - Immobiliser les 8 kg d’acier indépendamment de la batterie. Contrôler les 8,6 mm au-dessus du pack et les 2 mm côté pont, câbles et maintien compris.
-  - Prototyper les attaches et les joints entre panneaux. Tester l’accès au pack, le refroidissement, le passage des roues, les fenêtres des capteurs et le pliage du S.
+- [ ] Valider un module de traction · [Planches 05 à 09](socle/ossature.pdf#page=5)
+  - Confirmer le recul de 20 mm du servo, les 27,5 mm de passage, les prises et le dégagement du palier. Mesurer les portées et contrôler la retenue de l’arbre, du manchon 25T et de la bride.
+  - Vérifier les ancrages, les efforts latéraux et le freinage. Tester la rotation complète de la roue et les deux orientations de galets.
+- [ ] Valider le pied de S1 · [Planches 10 et 11](socle/ossature.pdf#page=10)
+  - Relier les bossages des douilles aux nervures de S1. Vérifier les appuis avant de percer. Dimensionner pont, joues, vis et tirants. Contrôler flexion, torsion, chocs et desserrage.
+- [ ] Vérifier le lest, la batterie et les cartes · [Socle B1](nano-bom.html#chassis)
+  - Immobiliser les 8 kg d’acier indépendamment de la batterie. Vérifier le passage des câbles, les fixations, le refroidissement, le jeu de 2 mm côté pont et l’accès aux deux cartes TTL.
 - [ ] Vérifier l’alimentation et l’arrêt d’urgence · [Énergie](nano-feetech.html#power)
   - Tester les protections quand le bras et les roues fonctionnent ensemble.
 - [ ] Alléger le socle
-  - Peser B01 complet et actualiser les centres de masse. Les volumes pleins donnent 3,88 kg avant fixations et lin pour 3 kg réservés dans le jumeau.
+  - Peser B01 et les quatre modules de traction. Actualiser les centres de masse et reprendre les calculs avec la nouvelle position des moteurs.
   - Mesurer combien de poids on peut retirer sans perdre en stabilité.
 - [ ] Finaliser la liste des achats · [BOM](nano-bom.html#bom)
   - Confirmer les pièces, les prix et les fournisseurs après les essais.
