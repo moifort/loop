@@ -14,6 +14,8 @@ Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-
 
 [591 essais de référence](nano-ai-perception.html#studies) · Neuf implantations de V05, six traversées d’un appartement de 52 m² et 576 approches d’une marche avec et sans V11. Cliquer sur un résultat pour le rejouer ou télécharger le CSV. Le trajet du séjour à la cuisine aboutit avec des portes de 80 et 90 cm, avec ou sans les deux piétons. À 70 cm, les deux essais échouent.
 
+[04 · Cartographie et mémoire](nano-ai-memory.html) · Nano explore les quatre pièces et retrouve le séjour en 343,4 s. La carte se conserve dans le navigateur. Les [42 essais](nano-ai-memory.html#resultats) comparent les mêmes missions avec et sans carte sur trois niveaux d’adhérence. Sur 36 trajets accessibles, la carte réduit le temps cumulé de 16,2 % et la distance de 17,4 %, hors exploration. Six autres essais portent sur la cuisine fermée. Départ connu et cap fixe en simulation.
+
 [Protocoles, modèles et réentraînement local](ai/README.md).
 
 ### Perception de Nano S avant achat

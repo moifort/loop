@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<style>:root{color-scheme:only light;background:#fff}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nano AI Lab · Cartographie et mémoire</title>
+<link rel="stylesheet" href="ai/lab.css">
+<link rel="stylesheet" href="ai/memory.css">
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navigation principale"><a class="brand" href="index.html">Nano S</a><a href="index.html">Suivi</a><a href="nano-bom.html">Plans</a><a href="nano-bom.html#bom">BOM</a><a href="nano-s.html#simulation">Simulateur</a><a href="nano-feetech.html">Essais</a><strong class="cur" aria-current="page">AI Lab</strong></nav></header>
+<main>
+<div class="exercises"><a href="nano-ai.html">01A · Cibler avec la pince</a><a href="nano-ai-vision.html">01B · Caméra RGB-D</a><a href="nano-ai-drive.html">02 · Se déplacer</a><a href="nano-ai-rollers.html">02.1 · Roues et contacts</a><a href="nano-ai-perception.html">03 · Perception</a><a href="nano-ai-memory.html" aria-current="page">04 · Cartographie et mémoire</a></div>
+<div class="intro row">
+<div><h1>04 · Cartographie et mémoire</h1><p>Explorer 52 m², conserver la carte et retrouver une pièce quand l’appartement change.</p></div>
+<a href="#resultats">Comparer les trajets ↓</a>
+</div>
+<nav id="phases" aria-label="Phases de l’expérience">
+<a href="#explorer">1 · Explorer</a><a href="#memoire">2 · Mémoriser</a><a href="#navigation">3 · Naviguer</a><a href="#adaptation">4 · Adapter</a>
+</nav>
+<section class="lab" aria-label="Jumeau numérique de l’appartement">
+<div class="viewer">
+<div class="row switches">
+<label><input id="decor" type="checkbox" checked> Afficher le décor</label>
+<label><input id="beams" type="checkbox" checked> Rayons du C1</label>
+<small>8 × 6,5 m</small>
+</div>
+<canvas id="flat" width="1476" height="1206" role="img" aria-label="Plan de l’appartement, mesures du LiDAR et déplacement de Nano"></canvas>
+<div class="legend row"><span><i></i>Inconnu</span><span><i></i>Libre</span><span><i></i>Obstacle</span><span><i></i>Trajet</span><span><i></i>Prévu</span><span><i></i>Changement</span></div>
+</div>
+<aside>
+<h2 id="title"></h2><p id="guide"></p>
+<div id="settings">
+<label id="place">Destination<select id="destination"></select></label>
+<label id="setting">Changement<select id="variation"></select></label>
+<label>Adhérence<select id="floor"><option value="0">Normale</option><option value="1">Réduite</option><option value="2">Très faible</option></select></label>
+<label>Au départ<select id="prior"><option value="with">Avec carte</option><option value="empty">Sans carte</option></select></label>
+</div>
+<div class="row choose" id="controls">
+<button id="play">Lancer</button><button id="restart">Réinitialiser</button>
+<select aria-label="Vitesse de lecture" id="speed"><option>1</option><option>4</option><option>12</option><option selected>24</option><option>48</option></select>
+</div>
+<div id="storage">
+<div class="row choose"><button id="reload">Recharger</button><button id="download">Exporter en JSON</button></div>
+<button id="forget">Effacer ma carte locale</button>
+</div>
+<p id="source"></p>
+<div id="state" role="status"></div>
+<dl id="values"></dl>
+<a id="next"></a>
+</aside>
+</section>
+<section id="resultats">
+<div class="row head"><h2>42 essais avec et sans carte</h2><button id="csv">Exporter en CSV</button></div>
+<p id="overview"></p>
+<div class="row choose">
+<label>Adhérence <select id="group"><option value="0">Normale</option><option value="1">Réduite</option><option value="2">Très faible</option></select></label>
+<small>Cliquer sur un temps pour rejouer l’essai de référence.</small>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Mission</th><th>Sans carte</th><th>Avec carte</th><th>Temps gagné</th></tr></thead>
+<tbody id="results"></tbody>
+</table></div>
+<small>Chaque résultat indique le temps, la distance parcourue, l’écart final à la cible et les contacts. Une porte fermée rend la cuisine inaccessible. Un arrêt ne compte jamais comme une arrivée.</small>
+</section>
+<details><summary>Comment Nano construit et utilise sa carte</summary>
+<p>Le LiDAR V05 balaie la pièce dix fois par seconde. Chaque rayon libère les cases traversées et marque l’obstacle au bout. Les cases mesurent 5 cm. La surface libre correspond au plan de balayage à 153 mm du sol. Elle peut inclure le dessous d’une table. Le décor sert à vérifier le résultat à l’écran. Le planificateur reçoit les mesures et la position estimée.</p>
+<p>Nano choisit un point accessible qui révèle des zones inconnues, puis revient au départ quand les points restants apportent trop peu d’information. La carte et les lignes de référence du C1 sont conservées dans ce navigateur. Les zones derrière les meubles peuvent rester inconnues.</p>
+<p>En mission, les deux modes reçoivent les mêmes coordonnées de destination. Sans carte, Nano construit sa grille en chemin. Avec carte, il travaille sur une copie. Les nouvelles mesures effacent les anciens obstacles visibles et peuvent provoquer une attente ou un détour. V01 et V06 ajoutent des obstacles temporaires. Aucun trajet ne modifie la carte de départ.</p>
+<p>Le socle de 650 × 270 mm garde le même cap. Le départ est connu, les roues fournissent l’odométrie et les lignes du C1 la corrigent. Les mesures arrivent avec 100 ms de retard. La cible doit être à moins de 5 cm à l’arrêt. Les essais sont déterministes, dans un seul appartement simulé. Le départ libre, la rotation et les essais sur robot restent à valider.</p>
+</details>
+<footer><a href="nano-ai-perception.html">← 03 · Perception</a><a href="ai/README.md">Protocole</a><a href="nano-documentation.zip">Documentation hors ligne</a></footer>
+</main>
+<script src="ai/drive-data.js"></script><script src="ai/perception.js"></script><script src="ai/room-art.js"></script>
+<script src="ai/memory.js"></script><script src="ai/memory-data.js"></script><script src="ai/memory-ui.js"></script>
+</body></html>

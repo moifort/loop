@@ -1,6 +1,6 @@
 # Nano AI Lab
 
-[01A · Atteindre une cible](../nano-ai.html) · [01B · Caméra RGB-D](../nano-ai-vision.html) · [02 · Se déplacer](../nano-ai-drive.html) · [02.1 · Roues et contacts](../nano-ai-rollers.html) · [Protocole des essais de roues](rollers.md) · [03 · Perception](../nano-ai-perception.html)
+[01A · Atteindre une cible](../nano-ai.html) · [01B · Caméra RGB-D](../nano-ai-vision.html) · [02 · Se déplacer](../nano-ai-drive.html) · [02.1 · Roues et contacts](../nano-ai-rollers.html) · [Protocole des essais de roues](rollers.md) · [03 · Perception](../nano-ai-perception.html) · [04 · Cartographie et mémoire](../nano-ai-memory.html)
 
 ## 01A · Atteindre une cible
 
@@ -188,3 +188,16 @@ Chaque sonde est un rayon idéal à 69 mm du sol. Les variantes en bout et sur l
 | Quatre coins | 190 mm | 48 / 72 | 72 / 72 |
 
 La consigne normale est limitée par les moteurs à 4 rad/s en commande de roue. Avec quatre coins à 190 mm et une consigne de 9 cm/s, la plus petite marge est de 23 mm. L’étude suppose un sol visible et un retour valide. Aucun modèle de réflectivité, perte de mesure, bord irrégulier, déformation du support ou basculement du bras en charge. La détection physique du vide reste à valider.
+
+## 04 · Cartographie et mémoire
+
+Ouvrir [l’appartement](../nano-ai-memory.html). Depuis le dossier `robot`, lancer `node ai/test_memory.cjs` pour recalculer la carte et les 42 trajets. Ajouter `--write` pour actualiser [les références](memory-data.js). Le même [moteur](memory.js) tourne dans le navigateur et dans les essais.
+
+1. **Explorer**. Nano part du séjour, sans liste de pièces ni de points à visiter. Les rayons du C1 marquent les cases libres et les impacts à 153 mm de hauteur. Sur le sol observé, 32 directions par point candidat servent à estimer les zones inconnues visibles. Le gain est pondéré par la distance. Quand les candidats restants ne dépassent plus le seuil, Nano rentre. Le test vérifie après coup le passage dans les quatre pièces et le retour à moins de 5 cm. Le trajet dure 343,4 s sur 54,44 m. Les 37,2 m² observés libres dans le plan du laser incluent des espaces sous les meubles. Des angles morts subsistent.
+2. **Mémoriser**. Après le retour, le navigateur conserve la grille, les lignes de recalage et les mesures de l’exploration dans son stockage local. Si le stockage est bloqué, la carte reste en mémoire pour la session. Une référence issue du test permet de démarrer directement une mission. La page indique la source. Le bouton de rechargement lit la carte locale et l’export produit un JSON. Le test vérifie le contenu relu et refuse les données incompatibles.
+3. **Naviguer**. Les deux modes connaissent les coordonnées de la cible, la pose initiale et le cap fixe. Même odométrie, même bruit simulé de 5 mm et même délai de 100 ms. Les retours alignés du C1 corrigent la position. La planification tient compte de l’encombrement du socle et reste sur la surface mesurée. Sans carte, une destination hors de cette zone demande des étapes intermédiaires. Le jumeau mesure les contacts et l’écart réel à l’arrêt. La tolérance est de 50 mm.
+4. **Adapter**. Nano modifie uniquement la copie de trajet. Les rayons qui traversent un ancien obstacle libèrent ses cases. V01 et V06 complètent les mesures pendant 1,2 s. Plusieurs nouveaux impacts devant une zone libre proche déclenchent une attente, y compris parfois devant du mobilier fixe. Le test vérifie la détection dans la zone modifiée et l’intégrité de la carte conservée.
+
+**Résultats** · [Rejouer les essais ou exporter le CSV](../nano-ai-memory.html#resultats). Sept situations, deux états de mémoire et trois adhérences. Cuisine, chambre, salle de bains puis quatre changements sur le trajet de la cuisine. Les 18 paires accessibles aboutissent sans contact. Les temps cumulés passent de 1 209,2 à 1 013,6 s et les distances de 182,93 à 151,11 m. L’écart moyen à la cible passe de 14,4 à 15,0 mm. L’exploration est comptée séparément. Le gain moyen de 10,9 s par trajet amortirait ce relevé après environ 32 trajets de même répartition.
+
+La porte fermée interdit les six autres arrivées. Avec carte, Nano signale un passage bloqué en 22,7 à 23,5 s après 9 s sans route. Sans carte, la recherche atteint la limite de 110 s. Aucun contact mesuré. Les résultats décrivent un seul logement, une séquence de piétons et un bruit déterministe. La marge minimale sur les missions est de 30 mm. Il reste à tester les rotations, la localisation depuis une pose inconnue et la répétabilité sur matériel.

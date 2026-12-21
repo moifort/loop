@@ -83,6 +83,11 @@ Au banc · Tester deux moteurs ensemble avant d’acheter les autres.
   - Recaler l’odométrie sur le C1 et recalculer la route. Tester un pied de chaise ajouté après le départ.
 - [x] Transporter une tasse de la table au panier ouvert en simulation
   - Neuf dépôts géométriques sur neuf avec trois positions et trois sols. Les deux points de stationnement sont connus.
+- [x] 04 · [Cartographie et mémoire](nano-ai-memory.html) dans l’appartement simulé
+  - Explorer les quatre pièces et revenir au départ. Enregistrer et recharger la grille de 5 cm.
+  - Rejouer les trajets avec et sans carte. Tester une chaise déplacée, deux piétons et une porte fermée. [42 essais sur trois adhérences](nano-ai-memory.html#resultats).
+- [ ] Tester la localisation après un départ inconnu et des rotations du socle
+  - Varier les heures de passage des piétons et les plans. Mesurer les arrêts inutiles et les erreurs de position avant les essais réels.
 - [ ] Vérifier la prise en dynamique
   - Simuler les contacts des doigts, le glissement, les collisions du bras et la vue masquée de V01. Vérifier les passages étroits avec le bras déployé.
 

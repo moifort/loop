@@ -640,13 +640,19 @@ const Perception = (() => {
       if (this.queue.length <= this.cfg.delay / 100) return;
       const s = (this.sample = this.queue.shift());
       const p = point(this.est.x + s.odom.x - this.odom.x, this.est.y + s.odom.y - this.odom.y);
+      this.register(s, p);
+      s.pose = p;
+      this.integrate(s, p);
+    }
+    register(s, p) {
       if (!this.planes) this.planes = { x: landmarks(s.lidar, p, 'x'), y: landmarks(s.lidar, p, 'y') };
       for (const key of ['x', 'y']) {
         const delta = correction(s.lidar, p, key, this.planes[key]);
         p[key] += delta;
         this.est[key] += delta;
       }
-      s.pose = p;
+    }
+    integrate(s, p) {
       if (this.scene.mode === 'home') {
         // Age observations, including pedestrian tracks, without access to object identities.
         for (const [key, t] of this.seen)
@@ -852,6 +858,7 @@ const Perception = (() => {
   }
   return {
     Twin,
+    grid: { N, idx, pos },
     scanner,
     probes,
     setup,
