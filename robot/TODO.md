@@ -102,16 +102,23 @@ En simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-r
 
 ## Perception · Placer les capteurs avant achat
 
-- [x] Proposer une implantation des capteurs · [Page Capteur](nano-capteurs.html)
-  - Repères V01 à V11 et C08. V01 (Orbbec Gemini 335) est encastrée à fleur dans l’intrados de S3 à 150° (retrait 8 mm, 0 mm de saillie, visée naturelle 30°). V02 passe sur un module USB RGB 32 × 32 mm (OV9732, ~15 g) sur le flanc du poignet, avec D405 en option profondeur. Les cônes de vision sont projetés en face, profil et trois quarts.
-- [x] Vérifier l’intégration de V01, la visée de la pince et les positions du LiDAR · [Calcul géométrique](sensor_clearance.py)
-  - V01 encastrée : 95,1 % du champ couleur (86° × 55°) et 94,3 % du champ profondeur (90° × 65°) dégagés en pose déployée (0 % d’auto-masquage S3), 123,4 mm de garde au bras replié. Poignet V02 : 3 rayons sur 3 passent depuis le poignet, 0 depuis l’avant-bras. LiDAR à X = −275 mm et Z = 182 mm : secteur masqué de 16,8° déployé et 32,6° replié.
-- [x] Comparer les trois plans de caméra sur les 15 gestes et le pliage · [Essais de visibilité](nano-capteurs.html#essais-vision)
-  - V01 et V02 au poignet gardent la cible visible sur 9 gestes sur 15. Sur la vitre et sous le canapé, vérifier le contact par une mesure d’effort.
-- [ ] Valider le berceau PETG de V01 · [Détail V01](nano-capteurs.html#v01-detail)
-  - Rejouer les 16 trajectoires avec les supports et les câbles. Vérifier la tenue thermique dans S3 et la rigidité du berceau stéréo.
-- [ ] Garder le mug en vue jusqu’à la fermeture des doigts · [Détail pince](nano-capteurs.html#pince-detail)
-  - Valider le module RGB 32 × 32 mm (OV9732, mise au point M12 à 115,5 mm) et comparer avec la RealSense D405 en option profondeur (7–50 cm). Ajouter la masse du support, du câble et de la caméra au calcul du couple de J5.
+- [x] Comparer les emplacements de V01 et V02 · [Plans des deux caméras](nano-capteurs.html#vision)
+  - [Champs sur la table et la vitre](nano-capteurs.html#champs) · À 8 s sur la vitre, V02 voit un repère à 5 cm du doigt. Le point de contact est masqué.
+  - V01 sur S3 à 135°, visée à 45°. Sur 128 cibles de contrôle, bras relevé, 95 atteintes contre 12 à 150°. [Contrôle IA](ai/camera-holdout.csv)
+  - V02 dans la paume à X 94, Y +5, Z 0 mm. Le point reste visible sur 9 transports. Seul le voisinage est visible sur 6 passes de nettoyage. [Essais](camera-coverage.csv)
+- [x] Vérifier la visée vers le haut avec J1 et J2 · [Note de conception](nano-capteurs.html#inspection-hauteur)
+  - Bras dégagé et pince vide, les trois postures donnent une ligne de vue libre vers une cible dans l’axe à 2,40 m de hauteur.
+- [ ] Tester le cycle complet d’inspection en hauteur sans ajouter de caméra
+  - Simuler l’aller et le retour avec le mobilier, les câbles, les masses et les efforts dynamiques. Vérifier le volume balayé et la stabilité avec le plumeau.
+  - Repérer une lampe, une étagère ou le haut d’une vitre avec V01. Mesurer l’erreur après changement de posture, la portée réelle de l’outil et le masquage de V02 par le plumeau.
+- [ ] Valider le berceau de V01 et l’alimentation commune · [Section haute](nano-capteurs.html#section-haute)
+  - Vérifier les ouvertures, la tenue thermique et la rigidité de S3. Mesurer les pointes USB simultanées avec le Pi 5.
+- [ ] Valider la caméra RGB et son câble dans la paume · [Détail pince](nano-capteurs.html#pince-detail)
+  - Contrôler le logement de J7, la netteté à 51 mm et la torsion dans J6. Rejouer les trajectoires et le pliage avec les supports et les câbles, puis recalculer le couple de J5.
+  - Calibrer et synchroniser les deux flux avec les articulations. Vérifier la reconnaissance des objets entiers, les reflets et l’effort de contact sur la vitre et sous le canapé.
+- [ ] Comparer V01 seule au duo V01 et V02 pour [l’IA](nano-capteurs.html#ia)
+  - Adapter la configuration XLeRobot au bras de Nano S. Relier le SDK Orbbec à LeRobot et vérifier la capture simultanée avec V02 sur le Pi 5.
+  - Enregistrer les mêmes démonstrations avec les deux vues. Comparer les prises réussies et les pertes de vue sur des objets absents de l’entraînement.
 - [ ] Repérer les angles morts du socle
   - Faire varier la hauteur du C1. Vérifier le secteur masqué pendant le pliage, avec supports et câbles. Tester un second LiDAR seulement si nécessaire.
   - Comparer 4, 6 et 8 capteurs de proximité VL53L5CX sur le pourtour. Tester les déplacements latéraux, les pieds de chaise, les tiroirs ouverts et les marches descendantes avec des capteurs orientés vers le sol.

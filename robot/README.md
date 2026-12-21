@@ -14,10 +14,16 @@ Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-
 
 ### Perception de Nano S avant achat
 
-Les [planches dédiées aux capteurs](nano-capteurs.html) présentent en trois vues (face, profil, trois quarts) la section haute de Nano S avec les cônes de champ de vision 3D de V01 et V02, le détail agrandi de la pince avec ses capteurs (V02, V03, V04), l’intégration affleurante de V01 dans S3, les appuis du socle (V05 à V11) et les essais de visibilité. Les repères V01 à V11 ouvrent la nomenclature. Les capteurs et leurs supports restent hors des 18,51 kg du modèle. La mesure d’effort au poignet et les capteurs dirigés vers le sol sont en option.
+La rubrique [01 · Vision · Caméras de scène et de prise](nano-capteurs.html#vision) regroupe V01 et V02. Elle est repliée à l’ouverture de la page Capteur. Les plans montrent S3, la pince et les [liaisons vers C02](nano-capteurs.html#optique). Les capteurs et supports restent hors des 18,51 kg du modèle. Les cartes et câbles sont des schémas de principe.
 
-- **Scène** · Pour ne pas modifier la silhouette du S, V01 passe à une [Orbbec Gemini 335](https://www.orbbec.com/products/stereo-vision-camera/gemini-335/) (90 × 25 × 30 mm, 97 g) encastrée en paysage dans l’intrados du pont de S3, à 150° de l’arc (Y = 0, aucune saillie hors de R213 / R309 × 112). À 8 mm en retrait de la peau intérieure, la section de S3 atteint déjà 96 mm de large (3 mm de paroi par flanc) et laisse 47 mm libres derrière le boîtier pour les deux vis M3, la platine thermique et le câble USB-C coudé vers J2. La normale de la courbe oriente naturellement l’optique à 30° sous l’horizontale : 95,1 % du champ couleur (86° × 55°) et 94,3 % du champ profondeur (90° × 65°) sont dégagés en pose déployée, sans auto-masquage par S3 (0 %). Le cône stéréo de 90° (base 50 mm) sort sur 72 mm à travers une fenêtre sombre affleurante de 80 × 25 mm (sans double vitre devant le projecteur IR 850 nm). Repliée, la vitre se range à l’intérieur de l’anneau à (−184,5, 0, 355,5 mm), à 123,4 mm du bras. Le socle garde sa propre centrale inertielle.
-- **Prise** · V02 passe sur un module USB RGB compact `32 × 32 mm` (OV9732, objectif M12 réglable, ~15 g, 100° × 68°, natif UVC dans XLeRobot / LeRobot), logé sur le flanc du poignet après J5 et avant J6 (`40 mm` axial, `48 mm` latéral, visée à `24,6°` et `115,5 mm` de la prise) avec un câble souple hors J6. La RealSense D405 (`60 g`, profondeur `7–50 cm`) reste en option si une mesure 3D rapprochée s’avère nécessaire. Ce test ponctuel complète l’[essai de vision RGB-D](nano-ai-vision.html). Il reste à vérifier le mug entier pendant le geste et à recalculer les couples.
+Les [coupes de côté](nano-capteurs.html#champs) reprennent deux poses du simulateur à 500 g. Sur la table à 75 cm, les deux caméras voient le centre du verre au début du trajet vers le comptoir. Sur la vitre à 8 s, le champ couleur de V01 atteint 89 cm du sol. À 1,22 m, V02 distingue un repère décalé de 5 cm. Le doigt masque le contact. Les cônes indiquent le champ théorique avant masquage.
+
+Pour [l’IA](nano-capteurs.html#ia), adapter les [exemples de XLeRobot](https://github.com/Vector-Wangel/XLeRobot/blob/main/software/src/robots/xlerobot/config_xlerobot.py) à un seul bras. Relier le [SDK Orbbec](https://github.com/orbbec/pyorbbecsdk) à LeRobot pour V01. Calibrer les deux vues et synchroniser les images, les angles et les commandes de la pince. Le test 01B utilise V01 seule. Le gain du duo reste à mesurer sur des objets tenus à l’écart de l’entraînement.
+
+- **Scène V01** · [Orbbec Gemini 335](https://www.orbbec.com/products/stereo-vision-camera/gemini-335/) de 90 × 25 × 30 mm et 97 g. Sur l’intrados de S3 à 135°, son axe descend à 45°. En retrait de 8 mm, le boîtier dispose de 96 mm de largeur et laisse 47 mm derrière lui. Prévoir une ouverture de 80 × 25 mm à vérifier devant les cinq optiques. En pose déployée, 93,9 % des rayons couleur et 92,3 % des rayons de profondeur sont libres. Au pliage, la distance échantillonnée entre la fenêtre et les sommets du bras de référence est de 144,8 mm. Valider séparément le berceau dans le treillis et l’évacuation thermique.
+- **Prise V02** · Micro-module RGB à sélectionner, enveloppe cible 24 × 24 × 14 mm, 12 g. Optique en paume après J6, coordonnées locales X 94, Y +5, Z 0 mm depuis J5, fenêtre de 16 × 12 mm. Viser X 145, Y 0, Z 0 mm, soit 5,6° vers l’intérieur. Confirmer le champ de 100° × 68°, la netteté à 51 mm, le logement près du moteur J7, la boucle de câble et les couples.
+- **Électronique** · Le [MX6800 de V01](https://www.orbbec.com/wp-content/uploads/2025/06/Gemini-330-series-Datasheet-V1.6.pdf#page=10) fournit la profondeur sur USB 3.0. Prévoir le SDK Orbbec et un flux USB UVC pour V02 via [OpenCV dans LeRobot](https://huggingface.co/docs/lerobot/en/cameras). La pointe de V01 est donnée sous 6,5 W. Avec une réserve de 1,3 A à 5 V, il reste 0,3 A sur le budget USB partagé de 1,6 A du [Pi 5 alimenté en 5 V / 5 A](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#power-supply). Mesurer V02 et les autres périphériques, prévoir si nécessaire un concentrateur alimenté.
+
 - **Navigation** · Le C1 se place sous le capot côté opposé à S1. Embase à 152,2 mm, balayage à 182 mm et sommet à 193,5 mm selon le [plan SLAMTEC, p. 18](https://wiki.slamtec.com/download/attachments/83066883/SLAMTEC_rplidar_datasheet_C1_v1.0_en.pdf?api=v2&download=true&modificationDate=1700531479533&version=1#page=18). Six fenêtres de proximité complètent la ceinture. La détection du vide reste à étudier en translation latérale.
 
 | X du LiDAR sur le plan, Y = 0 | Secteur masqué déployé | Secteur masqué replié |
@@ -31,13 +37,38 @@ Le [calcul géométrique](sensor_clearance.py) vérifie la largeur de section de
 
 Depuis le dossier `robot`, relancer les mesures avec `uv run --python 3.13 --with numpy --with scipy --with shapely --with scikit-image --with trimesh --with numba --with mapbox-earcut python sensor_clearance.py`.
 
-#### [Visibilité en mouvement](nano-capteurs.html#essais-vision)
+#### [Visibilité en mouvement](camera-coverage.csv)
 
-Sur 15 gestes, V01 fixe, V01 orientable (−30° à +60° sans délai) et deux caméras sur S3 (seconde à +25°) gardent chacune la cible en vue sur 1 geste. Avec V02 au poignet (module RGB `32 × 32 mm` `100° × 68°`, ou [D405](https://www.realsenseai.com/products/d405-series/) en option profondeur), le score passe à 9 sur 15. Sur la vitre et sous le canapé, le bout du doigt reste caché. Au moins un des deux repères à ±50 mm reste visible sauf sous le canapé à −150°. Inverser le montage de V02 déplace cet angle mort à +150°. Le pliage est compté à part.
+Le [test IA sur table](ai/README.md#implantation-de-v01) privilégie 135° sur S3. Bras relevé, 95 cibles sur 128 sont atteintes au contrôle, contre 12 à 150°. En contrepartie, V01 seule voit le point de prise pendant 176 des 5 988 poses de transport à 135°, contre 1 872 à 150°. V02 le garde en vue sur les 9 trajets de transport et leurs 240 poses d’approche (dernière seconde avant chaque prise).
 
-Le [CSV](camera-trials.csv) donne le nombre de poses visibles par trajet, à cadence adaptée et charge réglée à 500 g. Le test suit un point de l’objet tenu ou le bout du doigt pendant la passe. Les rayons traversent le champ couleur, avec une plage de 70 à 500 mm pour V02. Le robot et le mobilier peuvent masquer le point. On suppose le passage optique de V01 libre sur les 16 premiers mm et on tolère 5 mm au contact. Ni les objets mobiles, ni la transparence du verre, ni la qualité de la profondeur ne sont simulés.
+Pour les 6 passes sur la vitre ou sous le canapé, le doigt masque le point extrême. Au moins un repère voisin à ±50 mm est visible dans les 1 740 poses aux décalages latéraux +4, +5 et +6 mm. Au centre, les deux repères disparaissent sur les passes canapé à ±150°. Il faut encore mesurer l’effort au contact.
 
-Depuis `robot`, avec Chrome et `playwright-core` disponibles pour Node.js, lancer `node mujoco/audit.cjs /tmp/nano-vision.json --vision`, puis reprendre la commande `uv` ci-dessus en remplaçant `sensor_clearance.py` par `camera_trials.py /tmp/nano-vision.json > camera-trials.csv`.
+Le [test](camera_coverage.py) rejoue les angles enregistrés à cadence adaptée et charge réglée à 500 g, avec le carénage du plan et la mâchoire mobile autour de J7. Il ne recalcule ni le mouvement ni les collisions. Le robot et le mobilier masquent les rayons, les objets mobiles sont réduits à un point. Le calcul suppose le passage de V01 libre sur les 16 premiers mm et tolère 5 mm au contact. Il ne simule ni les reflets ni la netteté. Les [anciens essais](camera-trials.csv) utilisaient le poignet SO-101 et une D405 latérale.
+
+Depuis `robot`, avec Chrome et `playwright-core`, lancer `node mujoco/audit.cjs /tmp/nano-vision.json --vision`, puis reprendre la commande `uv` ci-dessus en remplaçant `sensor_clearance.py` par `camera_coverage.py /tmp/nano-vision.json > camera-coverage.csv`, puis par `gen_capteurs.py`.
+
+#### [Note de conception · Inspection en hauteur](nano-capteurs.html#inspection-hauteur)
+
+**Choix du prototype.** Garder V01 fixe dans S3 et V02 dans la paume. La plupart des gestes visent la table ou le sol. Les lampes, les étagères et le haut des vitres demandent une inspection ponctuelle. On essaie d’abord de réorienter le S. Une tête motorisée ajouterait un mécanisme dans le logement de V01. Une troisième caméra ajouterait un flux, du câblage et un coût. On pourra réserver un passage de câble en haut de S3 si les essais montrent qu’une vue haute permanente est nécessaire.
+
+**Pourquoi 45° vers le bas ?** V01 se trouve à environ 1,14 m du sol, à 135° sur l’arc. Avec 55° de champ vertical couleur, le bord supérieur vise encore 17,5° sous l’horizontale. À 1 m devant l’objectif, il atteint environ 82 cm du sol. L’axe central croise un plateau de 75 cm à 39 cm devant l’objectif. La caméra ne voit donc pas le haut de la scène en posture droite.
+
+À emplacement constant, bras relevé, le même réseau atteint 95 des 128 cibles sur table avec une inclinaison de 45° vers le bas, 56 à 35°, 44 à 30° et 42 à 20°. Ce second essai virtuel change uniquement la visée, sans modéliser de mécanisme. Le score de 12 sur 128 indiqué plus haut concernait une autre position sur l’arc, à 150°.
+
+**Postures étudiées.** Le signe de la visée indique la direction par rapport à l’horizontale. Le socle reste immobile. Pour l’inspection, la pince est vide, le bras dégagé et les angles J3 à J7 valent respectivement 20°, 6°, 57°, 0° et 0°.
+
+| Usage | J1 · bascule | J2 · rotation haute | Visée de V01 | Hauteur de l’objectif |
+|---|---:|---:|---:|---:|
+| Table et sol | 0° | 0° | −45° | 1,14 m |
+| Inspection oblique | 90° | −90° | +45° | 0,83 m |
+| Lampes | 120° | −90° | +75° | 0,61 m |
+| Plafond | 135° | −90° | +90° | 0,50 m |
+
+**Ce que la simulation vérifie.** Pour chaque posture haute, on centre une grille horizontale de 9 × 9 points sur l’axe optique à 2,40 m du sol. Les 81 rayons atteignent le carré de 20 × 20 cm sans traverser le robot. La cible change de position entre les essais. Le bras complètement replié peut masquer V01. Le dégager avant l’observation fait partie du scénario.
+
+Sur 46 poses statiques espacées de 5° (J2 de 0° à −90°, puis J1 de 0° à 135°), le contrôle des pièces non adjacentes n’a relevé aucune collision interne parmi les paires testées. La marge de stabilité minimale est de 31 mm sur sol horizontal, avec les masses estimées des deux caméras. Le couple de maintien maximal du modèle sans ces masses ajoutées atteint environ 71 % du nominal. Le balayage latéral est important, jusqu’à environ 96 cm du centre du socle d’un côté et 85 cm de l’autre. Ces mesures ne valident pas encore un mouvement continu dans une pièce.
+
+**Cycle à essayer.** Depuis une zone dégagée, observer la cible avec V01, enregistrer sa position 3D dans le repère du socle et revenir en posture de travail. Saisir le plumeau et vérifier si V02 peut guider le geste malgré l’outil. Pour une inspection rapprochée, essayer aussi V02 seule en levant la pince vide. Vérifier la reconnaissance, l’erreur de repositionnement, le passage des câbles, les obstacles, les couples en mouvement et la stabilité avec l’outil. Voir une lampe à 2,40 m ne prouve pas qu’on puisse l’atteindre ni la nettoyer.
 
 ## Explorer le prototype
 

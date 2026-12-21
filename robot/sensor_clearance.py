@@ -14,9 +14,9 @@ from shapely import LineString, union_all
 from gen_s1 import smooth_max
 from gen_views import arm, build
 
-V01_THETA = 150.0  # Degrees on S3 inner arc (origin at J2-level arc centre Z=984).
+V01_THETA = 135.0  # Degrees on S3 inner arc (origin at J2-level arc centre Z=984).
 V01_RECESS = 8.0   # mm behind inner skin R213 -> lens plane at R221, body R221..R251.
-V01_PITCH = 180.0 - V01_THETA  # Natural inward normal of the inner arch (30° down).
+V01_PITCH = 180.0 - V01_THETA  # Natural inward normal of the inner arch (45° down).
 
 
 @njit(parallel=True)

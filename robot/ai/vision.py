@@ -5,8 +5,10 @@
 """Exercise 01B. Render a registered RGB-D pair, localize, then use the frozen reach policy."""
 
 import base64
+import csv
 import io
 import json
+import sys
 import xml.etree.ElementTree as ET
 
 import numpy as np
@@ -16,6 +18,7 @@ from PIL import Image
 
 import mujoco as mj
 
+RECESSED = False
 WIDTH, HEIGHT = 320, 240
 FOV = 68
 FOCAL = WIDTH / (2 * np.tan(np.deg2rad(FOV / 2)))
@@ -83,7 +86,9 @@ def capture(env, seed):
     origin = ORIGIN + rng.normal(0, 0.001, 3)
     lengths = np.linalg.norm(RAYS, axis=2)
     rays = (RAYS / lengths[:, :, None]).ravel()
-    mj.mj_multiRay(m, d, origin, rays, None, True, -1, ids, dist, normals.ravel(), n, 3.0)
+    # For the recessed lens only, omit the uncut S3 capsules around the port.
+    excluded = m.body("s3").id if RECESSED else -1
+    mj.mj_multiRay(m, d, origin, rays, None, True, excluded, ids, dist, normals.ravel(), n, 3.0)
     # Flat materials. Red paint is restricted to the top face, never the cylinder wall.
     colors = np.full((n, 3), [235, 221, 192])
     colors[ids < 0] = [234, 236, 237]
@@ -205,5 +210,40 @@ def main():
     )
 
 
+def placement(holdout=False):
+    """Compare RGB-D scene mounts on the same held-out targets, without training."""
+    global ORIGIN, RAYS, RECESSED
+    policy = json.loads((r.HERE / "policy.json").read_text())
+    out = csv.writer(sys.stdout, delimiter=";", lineterminator="\n")
+    out.writerow(["Arc", "Bras", "Cibles", "Localisées", "Atteintes", "Erreur médiane vision (mm)"])
+    goals = (np.random.default_rng(7462).uniform(r.LOW, r.HIGH, size=(128, 3))
+             if holdout else r.sample("test", 128))
+    seed = SEED + 128 if holdout else SEED
+    angles = (135, 150) if holdout else (110, 120, 132, 134, 135, 136, 138, 140, 142, 150, 165)
+    for theta in angles:
+        # Both home poses keep J1 and J2 neutral. Simulate depth registered to RGB.
+        angle = np.deg2rad(180-theta)
+        direction = np.array([-np.cos(angle), 0, -np.sin(angle)])
+        ORIGIN = np.array([0, 0, .984]) - .221 * direction
+        right = unit(np.cross(direction, [0, 0, 1]))
+        down = np.cross(direction, right)
+        RAYS = (direction + ((U+.5)/WIDTH*2-1)[..., None]*np.tan(np.deg2rad(43))*right
+                + ((V+.5)/HEIGHT*2-1)[..., None]*np.tan(np.deg2rad(27.5))*down)
+        RECESSED = True
+        for raised in (False, True):
+            runs = [trial(goal, seed+i, policy, raised) for i, goal in enumerate(goals)]
+            valid = [run for run in runs if run["reason"] is None]
+            errors = [run["perception"] for run in valid]
+            out.writerow([theta, "Relevé" if raised else "Devant", len(runs), len(valid),
+                          sum(run["motion"]["ok"] for run in valid),
+                          round(float(np.median(errors)), 2) if errors else ""])
+            sys.stdout.flush()
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] in (["--placement"], ["--holdout"]):
+        placement(sys.argv[1] == "--holdout")
+    elif len(sys.argv) == 1:
+        main()
+    else:
+        sys.exit("Use --placement, --holdout or no arguments.")

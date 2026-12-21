@@ -33,7 +33,7 @@ Le JSON contient les bornes en mètres, les moyennes et écarts types de sortie 
 
 ## Portée de la mesure
 
-Le modèle de 20,024 kg à vide conserve le socle XLeRobot de 65 × 27 cm, le bras SO-101 adapté, les transmissions et les limites logicielles de référence. La marge mesure la distance de la projection du centre de masse au bord du rectangle d’appui de 500 × 204 mm. Les roues ne glissent pas, le cap reste fixe et le modèle ne peut pas se renverser physiquement.
+Le modèle de portée actuel de 18,51 kg à vide conserve le socle XLeRobot de 65 × 27 cm, le bras SO-101 adapté, les transmissions et les limites logicielles de référence. La marge mesure la distance de la projection du centre de masse au bord du rectangle d’appui de 500 × 204 mm. Les roues ne glissent pas, le cap reste fixe et le modèle ne peut pas se renverser physiquement.
 
 Seules les quatre capsules du bras et de la pince interagissent avec le plateau. Les pieds, le bol, l’autocollision, les câbles, les jeux, les incertitudes de vision et la charge ne sont pas testés. Les coordonnées sont connues et la distribution du test est la même qu’à l’entraînement. Les résultats caractérisent cet exercice virtuel, sans garantie de précision sur le prototype. La prochaine expérience fera varier le départ et les erreurs de mesure.
 
@@ -51,6 +51,19 @@ Seules les quatre capsules du bras et de la pince interagissent avec le plateau.
 - Les contacts avec la table, le cylindre et le bol sont surveillés sur les formes simplifiées. L’erreur de vision mesure la distance entre cible estimée et cible exacte. L’erreur au maintien est le maximum de la distance entre le centre outil simulé et la cible exacte pendant les 200 dernières millisecondes. Les refus restent dans le dénominateur des réussites.
 
 Le simulateur ne vérifie pas le passage entre les poses, la fixation physique de la caméra, la saisie, le suivi visuel en mouvement ou le LiDAR. La couleur et la taille du repère sont connues. Une tasse ou une chaussure quelconque demanderait un autre détecteur.
+
+### Implantation de V01
+
+Le mode de comparaison réutilise le réseau figé, le détecteur de disque rouge et les seuils de 01B. Il projette des images RGB-D recalées de 320 × 240 pixels sur le champ couleur de 86° × 55°. La caméra virtuelle est à 221 mm du centre de courbure de S3, avec J1 et J2 au neutre. Pour simuler l’ouverture, le rendu ignore les capsules de S3. Le [contrôle statique](../sensor_clearance.py) vérifie séparément le dégagement de la structure. Le test suppose une profondeur disponible sur chaque pixel utile, avec les pertes et le bruit de 01B.
+
+Les [11 positions](camera-placement.csv) utilisent les mêmes 128 cibles. À 135°, bras relevé, le réseau en atteint 92. Le [contrôle indépendant](camera-holdout.csv) compare 135° à l’ancienne position de 150° sur 128 autres cibles (graine 7462). À 135°, 98 sont localisées et 95 atteintes, contre 12 et 12 à 150°. Bras devant, les scores de mouvement tombent à 51 et 8. Le contrôle porte uniquement sur V01 et cette tâche sur table. V02 est évaluée par lancer de rayons, sans apprentissage à deux caméras.
+
+```sh
+uv run --script ai/vision.py --placement > ai/camera-placement.csv
+uv run --script ai/vision.py --holdout > ai/camera-holdout.csv
+```
+
+Ces deux modes laissent les images de démonstration et la caméra de référence de 01B inchangées.
 
 ### Reproduire le 01B
 

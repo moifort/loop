@@ -1,0 +1,31 @@
+Geste;Phase;Poses;V01 135°;V02 +5 mm;Duo;V01 150°;V01 165°;V02 −5 mm;V02 centre;V02 +4 mm;V02 +6 mm
+Canapé · 150°;Passe;330;0;0;0;0;0;0;0;0;0
+Canapé · 150°;Voisinage;330;0;330;330;0;0;0;0;330;330
+Canapé · -150°;Passe;330;0;0;0;0;0;0;0;0;0
+Canapé · -150°;Voisinage;330;0;330;330;0;0;0;0;330;330
+Table vers comptoir;Approche;20;20;20;20;20;20;20;20;20;20
+Table vers comptoir;Transport;525;32;525;525;525;525;525;525;525;525
+Vitre;Passe;741;0;0;0;0;0;0;0;0;0
+Vitre;Voisinage;741;0;741;741;0;0;741;741;741;741
+Lave-vaisselle;Approche;20;0;20;20;0;0;20;20;20;20
+Lave-vaisselle;Transport;645;90;645;645;481;492;645;645;645;645
+Table de côté;Approche;20;20;20;20;20;20;20;20;20;20
+Table de côté;Transport;900;54;900;900;866;863;900;900;900;900
+Linge au bac · S retourné;Approche;20;0;20;20;0;0;20;20;20;20
+Linge au bac · S retourné;Transport;430;0;430;430;0;0;430;430;430;430
+Linge au bac · De côté;Approche;20;0;20;20;0;0;20;20;20;20
+Linge au bac · De côté;Transport;430;0;430;430;0;0;430;430;430;430
+Linge au bac · S déployé;Approche;20;0;20;20;0;0;20;20;20;20
+Linge au bac · S déployé;Transport;430;0;430;430;0;0;430;430;430;430
+Chaussures · S retourné;Approche;40;0;40;40;0;0;40;40;40;40
+Chaussures · S retourné;Transport;876;0;876;876;0;0;876;876;876;876
+Chaussures · De côté;Approche;40;0;40;40;0;0;40;40;40;40
+Chaussures · De côté;Transport;876;0;876;876;0;0;876;876;876;876
+Chaussures · S déployé;Approche;40;0;40;40;0;0;40;40;40;40
+Chaussures · S déployé;Transport;876;0;876;876;0;0;876;876;876;876
+Canapé · Socle parallèle N2;Passe;113;0;0;0;0;0;0;0;0;0
+Canapé · Socle parallèle N2;Voisinage;113;0;113;113;0;0;113;113;113;113
+Canapé · Pose opposée N2;Passe;113;0;0;0;0;0;0;0;0;0
+Canapé · Pose opposée N2;Voisinage;113;0;113;113;0;0;113;113;113;113
+Canapé · N2 avec recul de 35 mm;Passe;113;0;0;0;0;0;0;0;0;0
+Canapé · N2 avec recul de 35 mm;Voisinage;113;0;113;113;0;0;113;113;113;113

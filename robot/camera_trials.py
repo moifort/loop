@@ -11,7 +11,10 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from sensor_clearance import V01_PITCH, V01_RECESS, _ray_distances
+from sensor_clearance import _ray_distances
+
+# Freeze the original S3 / D405 comparison published in camera-trials.csv.
+V01_PITCH, V01_RECESS = 30, 8
 
 
 def pose(xyz, degrees=0, axis=(0, 0, 1), pivot=(0, 0, 0)):
