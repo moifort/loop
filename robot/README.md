@@ -37,6 +37,10 @@ Le [calcul géométrique](sensor_clearance.py) vérifie la largeur de section de
 
 Depuis le dossier `robot`, relancer les mesures avec `uv run --python 3.13 --with numpy --with scipy --with shapely --with scikit-image --with trimesh --with numba --with mapbox-earcut python sensor_clearance.py`.
 
+#### [V03 · Capteur de pression virtuel](nano-capteurs.html#v03)
+
+Le prototype utilisera le courant, la vitesse et la position du [moteur J7](https://ftservo.github.io/ftservo-wiki/en/products/models/st-3215-c018/main/). Une hausse du courant accompagnée d’un ralentissement pourra signaler un contact. Étalonner l’effort de serrage selon l’ouverture de la pince. La pression locale sur chaque doigt restera inconnue. Aucun film sensible à prévoir pour ce premier essai.
+
 #### [Visibilité en mouvement](camera-coverage.csv)
 
 Le [test IA sur table](ai/README.md#implantation-de-v01) privilégie 135° sur S3. Bras relevé, 95 cibles sur 128 sont atteintes au contrôle, contre 12 à 150°. En contrepartie, V01 seule voit le point de prise pendant 176 des 5 988 poses de transport à 135°, contre 1 872 à 150°. V02 le garde en vue sur les 9 trajets de transport et leurs 240 poses d’approche (dernière seconde avant chaque prise).
