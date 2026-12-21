@@ -270,6 +270,25 @@ body.view-bom main>section:not(#bom),body.view-bom footer,body:not(.view-bom) #b
  #lines .quote[data-new]:after{content:"—";font-size:12px}
 }
 #capteurs{--ink:#075ca8}
+#essais-vision{padding:30px 0 18px;break-inside:avoid}
+#essais-vision h3{margin:0;font-size:20px}
+#essais-vision .bar a,#essais-vision summary,.vision-link{font-size:14px;color:var(--ink)}
+#essais-vision .bar{flex-wrap:wrap;gap:8px}
+.vision-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin:18px 0 22px}
+.vision-plans svg{display:block;width:100%;height:auto}
+.vision-plans .aim,.vision-plans .sweep{fill:none;stroke:var(--ink);stroke-width:2}
+.vision-plans .aim{stroke-dasharray:7 5}
+.vision-plans .lens{fill:var(--ink);stroke:white;stroke-width:1}
+.vision-plans .wash{fill:var(--ink);opacity:.11}
+.vision-plans text{font:600 19px var(--mono);fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:white;stroke-width:5}
+.vision-plans figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:6px;border-top:1px solid var(--line);padding-top:10px;font-size:14px}
+.vision-plans strong{font:600 16px var(--mono);color:var(--ink);white-space:nowrap}
+@media screen and (max-width:900px){
+ .vision-plans{grid-template-columns:1fr;gap:18px}
+ .vision-plans figure{width:100%;max-width:440px;margin:auto}
+}
+@media print{#essais-vision .bar a,#essais-vision summary,.vision-link{display:none}}
+
 #ensemble .bar a{font-size:14px}
 .sensor-sheet{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(330px,1fr);align-items:center;gap:clamp(22px,4vw,60px);padding:30px 0;border-bottom:1px solid var(--line);break-inside:avoid}
 .sensor-sheet h3{font-size:20px;margin-bottom:20px}
@@ -838,7 +857,7 @@ body.view-bom main>section:not(#bom),body.view-bom footer,body:not(.view-bom) #b
 <!-- views:end -->
 <section id="capteurs">
 <div class="bar"><h2>Capteurs</h2><span>Implantation proposée · mm</span></div>
-<p>Les repères bleus ouvrent les fiches de la nomenclature. Les cotes de montage restent à vérifier avant perçage. Les 18,51 kg du plan excluent ces ajouts et leurs supports.</p>
+<p>Les repères bleus ouvrent les fiches de la nomenclature. Les cotes de montage restent à vérifier avant perçage. Les 18,51 kg du plan excluent ces ajouts et leurs supports. <a class="vision-link" href="#essais-vision">Comparer les trois plans ↓</a></p>
 <article class="sensor-sheet">
 <figure class="figure inline-zoom">
 <div class="viewport">
@@ -982,7 +1001,7 @@ body.view-bom main>section:not(#bom),body.view-bom footer,body:not(.view-bom) #b
 <text x="592" y="342.7" style="font-size:14.5px;paint-order:stroke;stroke:#fff;stroke-width:4px">80</text>
 <text x="592" y="394.1" style="font-size:14.5px;fill:#075ca8;paint-order:stroke;stroke:#fff;stroke-width:4px">Champ H 90° · 0 mm de saillie</text>
 </g>
-<!-- C: Exterior view of the S3 inner arch (Apple / automotive flush optical pill), 2.65 units/mm -->
+<!-- C: Schematic optical apertures on the inner arch, 2.65 units/mm. -->
 <g class="guide"><text x="400" y="478">C · Vue de l’intrados · fenêtre optique affleurante</text></g>
 <rect x="251.6" y="507.1" width="296.8" height="137.8" rx="6" fill="#fafafa" stroke="#181818" stroke-width="1.5"/>
 <path d="M294 507.1V644.9M506 507.1V644.9" stroke="#ccc" stroke-width="1" stroke-dasharray="5 4"/>
@@ -990,8 +1009,9 @@ body.view-bom main>section:not(#bom),body.view-bom footer,body:not(.view-bom) #b
 <rect x="294" y="542.9" width="212" height="66.2" rx="33.1" fill="#12263d" stroke="#075ca8" stroke-width="2"/>
 <circle cx="333.8" cy="576" r="11.7" fill="#075ca8" stroke="#7fb8f0" stroke-width="1.4"/>
 <circle cx="333.8" cy="576" r="4.9" fill="#0b1726" stroke="none"/>
-<circle cx="377.5" cy="576" r="8.5" fill="#075ca8" stroke="#7fb8f0" stroke-width="1.4"/>
-<circle cx="377.5" cy="576" r="3.6" fill="#0b1726" stroke="none"/>
+<circle cx="370" cy="576" r="4.3" fill="#075ca8" stroke="#7fb8f0" stroke-width="1.4"/>
+<circle cx="396" cy="576" r="8.5" fill="#075ca8" stroke="#7fb8f0" stroke-width="1.4"/>
+<circle cx="396" cy="576" r="3.6" fill="#0b1726" stroke="none"/>
 <circle cx="422.5" cy="576" r="10.6" fill="#075ca8" stroke="#7fb8f0" stroke-width="1.4"/>
 <circle cx="422.5" cy="576" r="4.5" fill="#0b1726" stroke="none"/>
 <circle cx="466.2" cy="576" r="11.7" fill="#075ca8" stroke="#7fb8f0" stroke-width="1.4"/>
@@ -999,8 +1019,10 @@ body.view-bom main>section:not(#bom),body.view-bom footer,body:not(.view-bom) #b
 <g class="guide">
 <path d="M333.8 591.6L288.7 622.4" stroke="#7fb8f0" stroke-width="1"/>
 <text x="288.7" y="637.5" style="font-size:13px;fill:#333;paint-order:stroke;stroke:#fff;stroke-width:4px">IR G</text>
-<path d="M377.5 588.5L362.9 622.4" stroke="#7fb8f0" stroke-width="1"/>
-<text x="362.9" y="637.5" style="font-size:13px;fill:#333;paint-order:stroke;stroke:#fff;stroke-width:4px">Proj.</text>
+<path d="M370 585L344 622.4" stroke="#7fb8f0" stroke-width="1"/>
+<text x="344" y="637.5" style="font-size:13px;fill:#333;paint-order:stroke;stroke:#fff;stroke-width:4px">LRM</text>
+<path d="M396 588L391 622.4" stroke="#7fb8f0"/>
+<text x="391" y="637.5" style="font-size:13px">Proj.</text>
 <path d="M422.5 590.6L437.1 622.4" stroke="#7fb8f0" stroke-width="1"/>
 <text x="437.1" y="637.5" style="font-size:13px;fill:#333;paint-order:stroke;stroke:#fff;stroke-width:4px">RGB</text>
 <path d="M466.2 591.6L511.3 622.4" stroke="#7fb8f0" stroke-width="1"/>
@@ -1023,9 +1045,9 @@ body.view-bom main>section:not(#bom),body.view-bom footer,body:not(.view-bom) #b
 <dt><a href="#p-V01">V01</a> Zéro saillie · retrait de 8 mm</dt>
 <dd>À 8 mm derrière la peau intérieure R213, la section de S3 atteint déjà 96 mm de large : le boîtier de 90 × 25 × 30 mm (97 g) rentre entièrement en paysage, avec 3 mm de paroi par flanc. Un berceau PETG plein remplace localement le treillis pour garder les deux capteurs stéréo rigides.</dd>
 <dt>Optique · champ large sans auto-masquage</dt>
-<dd>À 150° sur l’intrados, la normale de l’arc vise naturellement à 30° sous l’horizontale : aucune cale extérieure. En pose déployée, 95,1 % du champ couleur (86° × 55°) et 94,3 % du champ profondeur (90° × 65°) sont dégagés, sans aucun masque proche par S3 (0 %). À 65 cm devant Nano, la scène couvre 1,57 m de large, du sol au plan de travail.</dd>
+<dd>À 150° sur l’intrados, la normale de l’arc vise naturellement à 30° sous l’horizontale : aucune cale extérieure. En pose déployée, 95,1 % du champ couleur (86° × 55°) et 94,3 % du champ profondeur (90° × 65°) sont dégagés, sans aucun masque proche par S3 (0 %). Ce champ libre en pose fixe ne garantit pas la visibilité pendant un geste. <a href="#essais-vision">Voir les essais.</a></dd>
 <dt>Fenêtre sombre affleurante</dt>
-<dd>Un chanfrein optique noir mat ouvre une pilule de 80 × 25 mm (R 12,5) à fleur de l’intrados. Le cône stéréo de 90° (base 50 mm) sort sur 72 mm sans vignettage. Garder la vitre IP5X d’origine de la Gemini 335 à découvert, sans double vitre devant le projecteur IR 850 nm.</dd>
+<dd>Un chanfrein optique noir mat ouvre une pilule de 80 × 25 mm (R 12,5) à fleur de l’intrados. Vérifier le dégagement des cinq ouvertures, dont le <a href="https://www.orbbec.com/wp-content/uploads/2025/06/Gemini-330-series-Datasheet-V1.6.pdf#page=20">télémètre laser (LRM)</a>. Garder la vitre IP5X d’origine de la Gemini 335 à découvert, sans double vitre devant le projecteur IR 850 nm.</dd>
 <dt>Fixation et câble invisibles</dt>
 <dd>Il reste 47 mm libres derrière le boîtier jusqu’à la paroi extérieure de S3 : assez pour deux vis M3 arrière sur platine aluminium (dissipation thermique) et un câble USB-C coudé qui redescend dans le pont creux vers J2.</dd>
 </dl>
@@ -1170,7 +1192,56 @@ body.view-bom main>section:not(#bom),body.view-bom footer,body:not(.view-bom) #b
 </dl>
 </div>
 </article>
-<p><strong>Avant fabrication</strong> · Rejouer les 16 trajectoires avec les supports et les câbles. Mesurer les pertes de vue, les interférences au pliage et les efforts avec 500 g en pince. Contrôler en particulier le couple de J5 et les angles morts du socle en déplacement latéral. <a href="nano-todo.html">Suivre les essais</a></p>
+<section id="essais-vision" aria-labelledby="titre-vision">
+<div class="bar"><h3 id="titre-vision">05 · Essais de visibilité</h3><a href="camera-trials.csv" download>Résultats CSV ↓</a></div>
+<p>Le score compte les gestes où la cible reste visible à chaque instant testé. V01 fixe seule obtient 1 sur 15.</p>
+<div class="vision-plans">
+<figure>
+<svg viewBox="90 25 422 262" role="img" aria-label="Plan A. V01 pivote dans S3 entre 30° vers le bas et 60° vers le haut.">
+<defs>
+<g id="vision-arm" fill="none" stroke="#151515" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+<use href="#face-deployed" opacity=".66"/>
+<path d="M158 166L341 271" stroke="#075ca8" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="-10" y="-7" width="20" height="14" rx="3" transform="translate(154 163) rotate(30)" fill="#075ca8" stroke="white" stroke-width="1"/>
+</g>
+</defs>
+<use href="#vision-arm"/>
+<path d="M158 166L223 53A130 130 0 0 1 271 231Z" class="wash"/>
+<path d="M158 166L223 53" class="aim"/>
+<path d="M229 207A82 82 0 0 0 199 95l10 1m-10 -1 4 9" class="sweep"/>
+<text x="257" y="156">90°</text>
+</svg>
+<figcaption><b>A · V01 orientable</b><strong>1 / 15</strong></figcaption>
+</figure>
+<figure>
+<svg viewBox="90 25 422 262" role="img" aria-label="Plan B. V01 et une seconde caméra sur la joue de S3 qui vise à 25° vers le haut.">
+<use href="#vision-arm"/>
+<path d="M207 116L364 43 377 96Z" class="wash"/>
+<path d="M207 116L364 43" class="aim"/>
+<rect x="-10" y="-7" width="20" height="14" rx="3" transform="translate(207 116) rotate(-25)" class="lens"/>
+<text x="306" y="108">+25°</text>
+</svg>
+<figcaption><b>B · Deux caméras sur S3</b><strong>1 / 15</strong></figcaption>
+</figure>
+<figure>
+<svg viewBox="90 25 422 262" role="img" aria-label="Plan C. V01 dans S3 et V02 sur le flanc du poignet, orientée vers la pince.">
+<use href="#vision-arm"/>
+<path d="M467 226L500 277H443Z" class="wash"/>
+<path d="M467 226L472 264" class="aim"/>
+<rect x="-7" y="-10" width="14" height="20" rx="3" transform="translate(467 226) rotate(83)" class="lens"/>
+<path d="M458 226L424 249H395" class="sweep"/>
+<text x="366" y="255">V02</text>
+</svg>
+<figcaption><b>C · S3 et poignet</b><strong>9 / 15</strong></figcaption>
+</figure>
+</div>
+<p><strong>Plan C à privilégier.</strong> V02 au poignet garde la cible en vue pour la vaisselle, le linge et les chaussures. Sur la vitre et sous le canapé, le bout du doigt reste caché. À −150° sous le canapé, on perd aussi les repères à 5 cm du doigt.</p>
+<details><summary>Conditions du test</summary>
+<p>Simulation à cadence adaptée, charge réglée à 500 g. Les 15 gestes incluent les variantes de posture. Le pliage figure à part dans le CSV. Les rayons tiennent compte du robot et du mobilier. Le plan A suppose une orientation instantanée. Changer V02 de côté déplace l’angle mort à +150°. La profondeur sur verre et la reconnaissance restent à tester.</p>
+<p><strong>Avant fabrication</strong> · Rejouer les trajectoires avec les supports et les câbles. Vérifier le pliage, le couple de J5 et les angles morts du socle. <a href="nano-todo.html">Suivre les essais</a></p>
+</details>
+</section>
+
 </section>
 
 

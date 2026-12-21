@@ -106,8 +106,10 @@ En simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-r
   - Repères V01 à V11 et C08. V01 (Orbbec Gemini 335) est encastrée à fleur dans l’intrados de S3 à 150° (retrait 8 mm, 0 mm de saillie, visée naturelle 30°). Les fixations, les câbles et les masses restent à définir.
 - [x] Vérifier l’intégration de V01, la visée de la pince et les positions du LiDAR · [Calcul géométrique](sensor_clearance.py)
   - V01 encastrée : 95,1 % du champ couleur (86° × 55°) et 94,3 % du champ profondeur (90° × 65°) dégagés en pose déployée (0 % d’auto-masquage S3), 123,4 mm de garde au bras replié. Poignet V02 : 3 rayons sur 3 passent depuis le poignet, 0 depuis l’avant-bras. LiDAR à X = −275 mm et Z = 182 mm : secteur masqué de 16,8° déployé et 32,6° replié.
-- [ ] Valider V01 sur les postures de travail et le berceau PETG · [Détail V01](nano-bom.html#v01-detail)
-  - Vérifier le champ de la Gemini 335 encastrée à 150° dans les 16 scénarios (table, lave-vaisselle, linge, vitre, chaussures, canapé), la tenue thermique dans le pont de S3 et la rigidité du berceau stéréo.
+- [x] Comparer les trois plans de caméra sur les 15 gestes et le pliage · [Essais de visibilité](nano-bom.html#essais-vision)
+  - V01 et V02 au poignet gardent la cible visible sur 9 gestes sur 15. Sur la vitre et sous le canapé, vérifier le contact par une mesure d’effort.
+- [ ] Valider le berceau PETG de V01 · [Détail V01](nano-bom.html#v01-detail)
+  - Rejouer les 16 trajectoires avec les supports et les câbles. Vérifier la tenue thermique dans S3 et la rigidité du berceau stéréo.
 - [ ] Garder le mug en vue jusqu’à la fermeture des doigts
   - Simuler une RealSense D405 au-dessus de la pince, sur le côté puis en retrait sur l’avant-bras. Vérifier la profondeur utile entre 7 et 50 cm. Ajouter la masse du support, du câble et de la caméra au calcul du couple de J5.
 - [ ] Repérer les angles morts du socle

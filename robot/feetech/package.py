@@ -69,7 +69,8 @@ checklist.write_text(page)
 files = [f"{key}/{key}-{part}.stl" for key in ("s1", "s2", "s3") for part in ("petg", "essai")]
 files += [
          "index.html", "nano-essais-ossature.zip", "TODO.md", "nano-todo.html", "nano-bom.html", "nano-feetech.html", "nano-s.html",
-         "sensor_clearance.py", "gen_views.py", "gen_s1_plan.py", "gen_blueprints.py", "nano_ribs.py",
+         "camera_trials.py", "camera-trials.csv", "sensor_clearance.py", "gen_s1.py",
+         "gen_views.py", "gen_s1_plan.py", "gen_blueprints.py", "nano_ribs.py",
          "nano-ai.html", "ai/README.md", "ai/reach.py", "ai/check.py", "ai/test.cjs",
          "ai/results.js", "ai/policy.json", "ai/lab.css", "ai/tips.js",
          "nano-ai-vision.html", "ai/vision.py", "ai/vision-data.js", "ai/vision.js",

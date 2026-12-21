@@ -3,11 +3,11 @@
 const {chromium}=require('playwright-core');
 const fs=require('node:fs');
 const path=require('node:path');
-function audit(){
+function audit(visionOnly){
   const model=sizingModel(.5,'plan',360);
   model.j1=model.j2=model.j3=.36;
   model.ballast=8;
-  const loads=[0,250,500,750,1000];
+  const loads=visionOnly?[500]:[0,250,500,750,1000];
   const rooms={},items={},cases=[];
   function room(id){
     if(id<0)return null;
@@ -30,7 +30,7 @@ function audit(){
     const key=motorKey(),poses=[],runs=[];
     for(const grams of loads){
       model.cup=model.pickup=model.load=grams/1000;
-      for(const auto of [false,true]){
+      for(const auto of visionOnly?[true]:[false,true]){
         adapted=auto;
         dynGrams=nearGrams=grams;
         loadDynamics();loadMotorRun();
@@ -47,7 +47,7 @@ function audit(){
           row.margin=Math.min(row.margin,score.margin);
           if(Math.abs(score.payload-(timeline.frames.find(f=>f.ms===ms).held ? grams/1000:0))>1e-6)throw Error('Payload mismatch');
           // Check every saved frame of the window stroke, mug and laundry transfers.
-          if(auto&&grams===500&&(id===2||id===6||id===3||id===4||i%7===0)){
+          if(visionOnly||auto&&grams===500&&(id===2||id===6||id===3||id===4||i%7===0)){
             if(id>=3||tasks[id]?.carry&&!entry){
               time=ms;
               const actual=motorPose(ref);
@@ -83,7 +83,7 @@ function audit(){
   }
   for(const entry of recordings)measure(entry.name,entry.id,entry);
   if(new Set(cases.map(c=>c.key)).size!==Object.keys(motorData).length)throw Error('Missing motor route');
-  for(const trial of trials){
+  if(!visionOnly)for(const trial of trials){
     const id=trial.key.includes('/desk/')?1:0;
     floor=sides[1];
     const runs=loads.map(grams=>{
@@ -108,7 +108,7 @@ function audit(){
       .replace('for(const x of pickup===sidePick?[1250]:[50,1250])','for(const x of [])')
       .replace(marker,'window.audit='+audit.toString()+';'+marker);
     await page.setContent(html);
-    const data=await page.evaluate(()=>window.audit());
+    const data=await page.evaluate(vision=>window.audit(vision),process.argv.includes('--vision'));
     fs.writeFileSync(process.argv[2],JSON.stringify(data));
   }finally{await browser.close()}
 })();
