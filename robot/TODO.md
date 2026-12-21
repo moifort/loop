@@ -79,8 +79,12 @@ Au banc · Tester deux moteurs ensemble avant d’acheter les autres.
   - On a refait les huit essais avec un calcul plus précis.
 - [ ] Changer la position de départ
   - Vérifier que le bras atteint encore la cible quand la caméra manque de précision.
-- [ ] Contourner les meubles
-  - Vérifier que Nano fait un détour ou s’arrête si le passage est trop étroit.
+- [x] 03 · Contourner un obstacle imprévu · [Perception](nano-ai-perception.html)
+  - Recaler l’odométrie sur le C1 et recalculer la route. Tester un pied de chaise ajouté après le départ.
+- [x] Transporter une tasse de la table au panier ouvert en simulation
+  - Neuf dépôts géométriques sur neuf avec trois positions et trois sols. Les deux points de stationnement sont connus.
+- [ ] Vérifier la prise en dynamique
+  - Simuler les contacts des doigts, le glissement, les collisions du bras et la vue masquée de V01. Vérifier les passages étroits avec le bras déployé.
 
 ## 02.1 · Déplacements simulés
 
@@ -126,9 +130,11 @@ En simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-r
   - Faisceau à 153 mm du sol. Le pied de S1 masque 11,1° dans les deux poses étudiées avec un passage optique idéal.
 - [ ] Valider le passage optique de V05
   - Mesurer la transmission et les reflets de la bande sombre. Contrôler les changements de pente, la connexion UART, le 5 V et les masques pendant le pliage avec les supports et les câbles.
-  - Comparer 4, 6 et 8 capteurs de proximité VL53L5CX sur le pourtour. Tester les déplacements latéraux, les pieds de chaise, les tiroirs ouverts et les marches descendantes avec des capteurs orientés vers le sol.
-- [ ] Ajouter une vue Perception au simulateur
-  - Régler la position et l’orientation des capteurs. Afficher les images couleur et profondeur, les rayons du LiDAR et les zones masquées par le robot ou le mobilier.
+- [x] Comparer V06 sur 100 trajets latéraux · [Protocole](ai/README.md)
+  - Avec six ou huit capteurs, vingt arrivées sur vingt-cinq. Les cinq positions de la marche restent invisibles.
+- [ ] Tester V11 vers le sol avec une marge de freinage dans chaque sens, y compris en translation latérale
+- [x] Ajouter la vue [Perception](nano-ai-perception.html) au jumeau
+  - Afficher la couleur et la profondeur de V01, les rayons du C1 et les secteurs masqués. Régler l’écartement et l’angle de V06, le bruit et le retard.
 - [ ] Classer les implantations sur les 16 trajectoires · [Scénarios](nano-s.html#scenarios)
   - Éliminer les montages qui gênent le pliage ou le passage des câbles. Rejouer les autres avec du bruit et du retard. Mesurer la durée de perte de vue, l’erreur de localisation en mm et la distance de première détection des obstacles.
   - Revoir chaque échec en 3D. À couverture équivalente, privilégier moins de capteurs et moins de masse au poignet. Confirmer sur le matériel les résultats sur verre et les interférences infrarouges.

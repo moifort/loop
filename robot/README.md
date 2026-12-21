@@ -10,6 +10,8 @@ Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-
 
 [Exercice 02 · Se déplacer](nano-ai-drive.html) permet de poser un départ et une cible dans une pièce vide de 5 × 5 m. Le réseau ajuste les quatre vitesses de roue selon la position et le cap. Les 48 trajets de référence sont testés sous MuJoCo. La page recalcule les trajets personnalisés en local avec les mêmes équations planes.
 
+[03 · Perception](nano-ai-perception.html) simule le C1, les capteurs de proximité V06 et la caméra V01. Alterner entre la pièce et la carte perçue. Lancer le trajet de la tasse ou ajouter un pied de chaise pendant un trajet libre. Le comparatif rejoue 20 approches latérales et exporte les résultats en CSV.
+
 [Protocoles, modèles et réentraînement local](ai/README.md).
 
 ### Perception de Nano S avant achat
@@ -29,6 +31,12 @@ Pour [l’IA](nano-bom.html#ia), adapter les [exemples de XLeRobot](https://gith
 La [planche 12](nano-bom.html#sheet-B01) montre le RPLIDAR C1 entre les deux moteurs, à l’opposé de S1. Son axe est à X −260 et Y 0 mm. Le pied du support se fixe sur le plancher. Une colonne ajourée porte la platine de 66 × 62 × 3 mm. Les quatre vis M2,5 sur carré de 43 mm pénètrent de 3 mm dans le boîtier, dans la limite de 4 mm du [plan SLAMTEC, p. 18](https://wiki.slamtec.com/download/attachments/83066883/SLAMTEC_rplidar_datasheet_C1_v1.0_en.pdf?api=v2&download=true&modificationDate=1700531479533&version=1#page=18). L’embase est à Z 123,2 mm, le faisceau à Z 153 mm et le sommet à Z 164,5 mm. Le profil de 169 mm est conservé. Le contrôle géométrique ne détecte pas de recouvrement avec les volumes voisins. Vérifier le connecteur, la sortie du câble UART et l’alimentation 5 V sur pièces.
 
 Une bande optique sombre est prévue partout où le faisceau coupe le profil, y compris dans les changements de pente. Le [calcul de visibilité](sensor_clearance.py) suppose cette bande parfaitement transparente. À 153 mm du sol, les deux joues et la selle de B1 masquent 11,1° au total, en trois secteurs côté S1, en pose déployée et repliée. La garde verticale calculée pendant la bascule de J1 dépasse 86 mm, bras rangé et J2 au neutre. Ce calcul ne couvre ni les autres gestes, ni les câbles, ni les pertes et reflets du matériau optique. Tester la bande et le balayage complet avant de retenir l’implantation.
+
+#### [V06 · Proximité périphérique](nano-ai-perception.html)
+
+Six capteurs restent le point de départ. Sur cinq obstacles à cinq positions, les montages à six et huit terminent chacun 20 trajets sur 25. Les cinq échecs concernent la marche descendante. Le montage à quatre capteurs en diagonale ne voit pas les obstacles bas au milieu du flanc. Ces résultats dépendent du champ, de la hauteur et des angles simulés. Tester V11 vers le sol et les approches obliques avant de figer les ouvertures.
+
+#### Historique de V05
 
 **Étude initiale à Z 182 mm.** Le tableau suivant utilise l’ancienne selle du simulateur et une embase à Z 152,2 mm. Le sommet du C1 dépassait le profil du socle de 24,5 mm.
 

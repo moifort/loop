@@ -1,6 +1,6 @@
 # Nano AI Lab
 
-[01A · Atteindre une cible](../nano-ai.html) · [01B · Caméra RGB-D](../nano-ai-vision.html) · [02 · Se déplacer](../nano-ai-drive.html) · [02.1 · Roues et contacts](../nano-ai-rollers.html) · [Protocole des essais de roues](rollers.md)
+[01A · Atteindre une cible](../nano-ai.html) · [01B · Caméra RGB-D](../nano-ai-vision.html) · [02 · Se déplacer](../nano-ai-drive.html) · [02.1 · Roues et contacts](../nano-ai-rollers.html) · [Protocole des essais de roues](rollers.md) · [03 · Perception](../nano-ai-perception.html)
 
 ## 01A · Atteindre une cible
 
@@ -116,3 +116,33 @@ node ai/test_drive.cjs
 ```
 
 La première commande régénère [les poids et les résultats](drive-data.js). La deuxième contrôle l’environnement Gymnasium, les sens de rotation, l’arrêt au mur et les 96 simulations MuJoCo. La troisième vérifie que [le calcul local](drive.js) reproduit les indicateurs MuJoCo à 10⁻⁷ près, puis teste l’interface hors ligne. Aucun logiciel de cet exercice n’envoie de commande matérielle.
+
+## 03 · Perception
+
+Ouvrir [Perception](../nano-ai-perception.html) avec le dossier complet, même hors ligne. Démarrer puis basculer sur **Carte perçue**. Les meubles disparaissent. Les points mesurés et l’itinéraire restent visibles. **Ajouter un pied** crée un obstacle en cours de route sans renseigner la carte. Glisser un meuble dans **Pièce** efface les anciennes observations et relance l’acquisition. En **Destination libre**, cliquer dans la pièce pour déplacer le but.
+
+### Ce que connaît le robot
+
+- Le départ, le cap fixe et les points de stationnement sont donnés. La carte commence vide. Le modèle de déplacement reprend les paramètres de l’exercice 02, avec deux paires de roues symétriques et un pas de 2 ms. Le bras reste déployé dans la vue. La masse et les paramètres de roulement sont ceux de 02.
+- V05 est à 260 mm du centre du côté opposé au S, à 153 mm du sol. Le signe de X est inversé par rapport au plan. La simulation émet 360 rayons par tour à 10 Hz. Le pied en masque 11. La bande optique est supposée transparente.
+- V06 échantillonne neuf directions horizontales sur 45° et quatre élévations par direction, de −12° à +22°. Hauteur de 69 mm, portée horizontale de 80 cm. Les quatre capteurs de coin regardent en diagonale. À six, deux regardent en bout et quatre sur les côtés à ±165 mm du centre. À huit, deux capteurs supplémentaires regardent au milieu des flancs. Ces rayons idéalisés ne reproduisent pas les mesures multizones du VL53L5CX.
+- V01 est modélisée à −45° avec un champ commun couleur et profondeur de 90 × 65°. Le nuage de points alimente la carte à 2 Hz. À l’arrêt, une image de 240 pixels de large localise la tasse rouge et la cible bleue. La segmentation par couleur est déterministe. Aucun réseau ni pilote LeRobot n’intervient.
+- L’odométrie intègre la rotation des roues. Les retours alignés du premier tour servent de références pour corriger la dérive en X et Y. La carte conserve les impacts, avec une cellule par carré de 5 cm. A* traite les zones inconnues comme libres et élargit les obstacles selon le gabarit du socle. Le trajet est recalculé toutes les 300 ms ou dès que le chemin manque. Ce modèle ne gère ni rotation ni relocalisation complète.
+- L’évaluateur connaît la géométrie réelle. Il interrompt le trajet au premier contact de l’empreinte de 650 × 270 mm avec un obstacle projeté au sol, une paroi ou le bord d’une marche. Le modèle ne vérifie pas les collisions du bras. Les vues couleur et profondeur montrent l’instant présent. Le retard affecte les observations utilisées pour la commande.
+
+### Reproduire les essais
+
+Depuis la racine du dépôt, exécuter `node robot/ai/test_perception.cjs`. Dans l’archive extraite, utiliser `node ai/test_perception.cjs`. Aucun paquet à installer. Les valeurs par défaut utilisent une graine fixe, un bruit uniforme de ±5 mm et un retard de 100 ms.
+
+1. **Obstacle imprévu**. Ajouter un pied de chaise à 92 cm sur la route après 3 s, sans V06. Le robot contourne le pied avec le C1. Quand on désactive le C1, il le touche.
+2. **Proximité**. Parcourir 3,20 m de côté sur le sol normal. Le pied de chaise, la chaussure, le jouet, le tiroir et la marche sont décalés de −250, −125, 0, +125 et +250 mm. Le bouton de la page rejoue les 20 cas centrés avec les réglages choisis. Le script couvre les 100 cas. Arrivée à 5 cm ou moins, sans contact, dans les 90 s.
+3. **Transport**. Décaler la tasse de −120, 0 et +120 mm sur les trois sols. Les neuf prises passent le seuil de 18 mm. Les neuf dépôts restent dans les tolérances de 50 mm horizontalement et 20 mm en hauteur. Au centre sur sol normal, le trajet dure 43,6 s avec 12 mm d’erreur à la prise et 7 mm au dépôt. La pince suit la cinématique inverse puis transporte la tasse par attache rigide. La porte et le panier sont déjà ouverts.
+
+| Implantation | Pied | Chaussure | Jouet | Tiroir | Marche | Arrivées |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| V01 et C1 seuls | 5 | 0 | 0 | 0 | 0 | 5 / 25 |
+| + 4 V06 | 5 | 0 | 0 | 0 | 0 | 5 / 25 |
+| + 6 V06 | 5 | 5 | 5 | 5 | 0 | 20 / 25 |
+| + 8 V06 | 5 | 5 | 5 | 5 | 0 | 20 / 25 |
+
+Les résultats portent sur ces positions et ce sens de déplacement. Les cinq marches sont franchies à tort dans toutes les configurations. La prochaine vérification concerne V11 vers le sol, puis les angles d’approche, les surfaces réfléchissantes, les masques de V01 et la tenue de la tasse.

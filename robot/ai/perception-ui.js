@@ -1,0 +1,500 @@
+(() => {
+  const P = Perception,
+    $ = (id) => document.getElementById(id);
+  const room = $('room'),
+    c = room.getContext('2d'),
+    tau = 2 * Math.PI;
+  const teal = '#087f79',
+    orange = '#d77a19',
+    ink = '#30373b',
+    blue = '#4455c8';
+  const fmt = (n, d = 0) => n.toFixed(d).replace('.', ','),
+    mm = (x) => fmt(1000 * x) + ' mm';
+  const names = Object.fromEntries([...$('mode').options].map((o) => [o.value, o.text]));
+  let scene,
+    twin,
+    running = false,
+    perceived = false,
+    drag = null,
+    acc = 0,
+    stamp = 0,
+    frameTick = -1;
+  function shape(fill, stroke, w = 0.009) {
+    if (fill) {
+      c.fillStyle = fill;
+      c.fill();
+    }
+    if (stroke) {
+      c.lineWidth = w;
+      c.strokeStyle = stroke;
+      c.stroke();
+    }
+  }
+  function box(x, y, w, d, r, fill, stroke, l) {
+    c.beginPath();
+    c.roundRect(x - w / 2, y - d / 2, w, d, r);
+    shape(fill, stroke, l);
+  }
+  function dot(x, y, r, fill, stroke, l) {
+    c.beginPath();
+    c.arc(x, y, r, 0, tau);
+    shape(fill, stroke, l);
+  }
+  function line(points, color, width = 0.01, dash = []) {
+    c.setLineDash(dash);
+    c.beginPath();
+    points.forEach(({ x, y }, i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    shape(null, color, width);
+    c.setLineDash([]);
+  }
+  const seg = (x, y, a, b, col, l) =>
+    line(
+      [
+        { x, y },
+        { x: a, y: b },
+      ],
+      col,
+      l,
+    );
+  function label(text, x, y, col = ink, size = 0.113) {
+    c.fillStyle = col;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = '500 ' + size + 'px system-ui';
+    c.fillText(text, x, y);
+  }
+  function furniture({ kind, x, y, w, d }) {
+    c.save();
+    c.translate(x, y);
+    const wood = '#e3c9a8',
+      edge = '#8e7256',
+      metal = '#70818d';
+    if (kind === 'plant') {
+      dot(0, 0, 0.225, '#d7c6ae', edge);
+      dot(0, 0, 0.18, '#8e816b');
+      for (let i = 0; i < 11; i++) {
+        c.rotate(2.4);
+        c.beginPath();
+        c.ellipse(0, 0.098, 0.061, 0.14, 0, 0, tau);
+        shape(i % 2 ? '#7fa486' : '#527c66', '#426753');
+        seg(0, 0, 0, 0.17, '#b1c6a9', 0.006);
+      }
+    } else if (kind === 'table') {
+      box(0, 0, w, d, 0.045, wood, edge);
+      for (let i = -6; i < 7; i++) seg(-0.51, i * 0.075, 0.51, i * 0.075, '#ad805b44', 0.006);
+      box(0, 0, w - 0.06, d - 0.06, 0.032, null, '#fff6', 0.007);
+      dot(-0.22, 0.18, 0.145, '#faf9f2', '#bdb2a1');
+      dot(-0.22, 0.18, 0.099, null, '#d8d0bb');
+      label('Table', 0, -0.28, '#694d32');
+    } else if (kind === 'washer') {
+      box(0, 0, w, d, 0.03, '#bccad3', metal);
+      box(-0.05, 0, 0.57, 0.72, 0.025, '#dce4e8', metal);
+      box(0.65, 0, 0.54, 0.7, 0.018, '#e2edf2', metal);
+      for (let i = -4; i <= 4; i++) seg(0.39, i * 0.072, 0.9, i * 0.072, '#9babb8');
+      for (let i = 0; i < 5; i++) seg(0.43 + i * 0.11, -0.34, 0.43 + i * 0.11, 0.34, '#9babb8');
+      box(0.7, 0, 0.13, 0.13, 0.018, '#278bc7');
+      label('Lave-', -0.04, -0.075);
+      label('vaisselle', -0.04, 0.075);
+    } else if (kind === 'chair') {
+      box(0, 0, w, d, 0.045, '#99b6b5', '#4f7575');
+      for (let i = -2; i <= 2; i++) seg(i * 0.073, -0.16, i * 0.073, 0.165, '#729897', 0.018);
+      box(0, 0.19, 0.45, 0.065, 0.022, '#537573', ink);
+    } else if (kind === 'drawer') {
+      box(0, 0, w, d, 0.014, wood, edge);
+      box(0, -0.02, w - 0.055, d - 0.088, 0, '#c7ab89', edge);
+      box(0, 0.085, 0.24, 0.029, 0.01, ink);
+    } else if (kind === 'shoe') {
+      box(0, 0, w, d, 0.052, '#515477', ink);
+      for (let i = -1; i < 2; i++) seg(i * 0.034, -0.04, i * 0.034, 0.04, '#fff');
+    } else if (kind === 'toy') {
+      box(0, 0, w, d, 0.014, '#efa83f', '#9a5706');
+      for (const a of [-1, 1])
+        for (const b of [-1, 1]) dot(a * 0.053, b * 0.042, 0.026, '#ffcb71', '#bd7412');
+    } else if (kind === 'step') {
+      box(0, 0, w, d, 0, '#afa89e', '#746b60');
+      for (let i = -3; i <= 3; i++) seg(i * 0.1 - 0.065, 0.12, i * 0.1 + 0.065, -0.12, '#fcf9f0', 0.02);
+    } else dot(0, 0, w / 2, '#78583e', ink, 0.015);
+    c.restore();
+  }
+  function instruments() {
+    const s = twin.sample || twin.queue[0];
+    if (!s) return;
+    const p = perceived ? s.pose : s.origin;
+    if (!p) return;
+    c.save();
+    c.translate(p.x, p.y);
+    if ($('rays').checked && twin.cfg.lidar) {
+      c.beginPath();
+      for (let i = 0; i < s.lidar.length; i++) {
+        const pt = s.lidar[i],
+          ray = P.rays[i];
+        if (ray.masked) {
+          const a = (i * Math.PI) / 180;
+          c.moveTo(0.26, 0);
+          c.arc(0.26, 0, 8, a - 0.0088, a + 0.0088);
+          c.closePath();
+        } else if (pt) {
+          c.moveTo(0.26, 0);
+          c.lineTo(pt.x, pt.y);
+        }
+      }
+      shape('#555b6520', '#14858039', 0.006);
+      for (const pt of s.lidar) if (pt) dot(pt.x, pt.y, 0.012, teal);
+    }
+    if ($('cones').checked) {
+      for (const [x, y, a] of P.mounts(twin.cfg.count, twin.cfg.spacing, twin.cfg.yaw)) {
+        c.beginPath();
+        c.moveTo(x, y);
+        c.arc(x, y, 0.8, ((a - 22.5) * tau) / 360, ((a + 22.5) * tau) / 360);
+        c.closePath();
+        shape('#ffa3341c', '#d9822e99', 0.006);
+      }
+      for (const q of s.near) {
+        seg(q.sx, q.sy, q.x, q.y, '#dc771381');
+        dot(q.x, q.y, 0.017, orange);
+      }
+    }
+    c.restore();
+  }
+  function robot(p) {
+    c.save();
+    c.translate(p.x, p.y);
+    box(0, 0, 0.65, 0.27, 0.055, '#fafbfd', ink, 0.016);
+    for (const a of [-1, 1])
+      for (const b of [-1, 1]) {
+        box(a * 0.25, b * 0.104, 0.098, 0.064, 0.013, ink);
+        for (let i = -1; i <= 1; i++)
+          seg(
+            a * 0.25 + i * 0.025 - 0.012,
+            b * 0.104 - a * b * 0.02,
+            a * 0.25 + i * 0.025 + 0.012,
+            b * 0.104 + a * b * 0.02,
+            '#bac4c8',
+            0.008,
+          );
+      }
+    box(0, 0, 0.36, 0.23, 0.024, '#dee3e6', '#9fa7ad');
+    dot(0.26, 0, 0.045, ink);
+    dot(0.26, 0, 0.027, twin.cfg.lidar ? teal : '#737373');
+    for (const [x, y] of P.mounts(twin.cfg.count, twin.cfg.spacing, twin.cfg.yaw)) dot(x, y, 0.015, orange);
+    const pts = [{ x: -0.15, y: 0 }, ...P.links(twin.q)];
+    for (let i = 1; i < pts.length; i++) {
+      const pair = pts.slice(i - 1, i + 1);
+      line(pair, ink, i === 1 ? 0.107 : 0.061);
+      line(pair, 'white', i === 1 ? 0.08 : 0.036);
+      dot(pair[0].x, pair[0].y, i === 1 ? 0.052 : 0.035, ink);
+      dot(pair[0].x, pair[0].y, 0.017, 'white');
+    }
+    const end = pts.at(-1);
+    for (const sign of [-1, 1]) seg(end.x + 0.023, end.y, end.x - 0.045, end.y + sign * 0.055, ink, 0.02);
+    c.restore();
+  }
+  function draw() {
+    const scale = room.width / 5.46;
+    c.setTransform(scale, 0, 0, scale, room.width / 2, room.height / 2);
+    c.clearRect(-3, -3, 6, 6);
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+    box(0, 0, 5.08, 5.08, 0.04, perceived ? '#f2f6f7' : '#f9f8f4', perceived ? '#c1cbd2' : '#697175', 0.022);
+    c.save();
+    c.beginPath();
+    c.rect(-2.5, -2.5, 5, 5);
+    c.clip();
+    for (let i = -10; i <= 10; i++) {
+      const x = i * 0.25,
+        col = i % 2 ? '#00000009' : '#00000014';
+      seg(-2.5, x, 2.5, x, col, 0.006);
+      seg(x, -2.5, x, 2.5, col, 0.006);
+    }
+    if (!perceived) for (const obj of scene.objects) furniture(obj);
+    else for (const q of twin.map.values()) box(q.x, q.y, 0.045, 0.045, 0, '#40535b');
+    instruments();
+    const key = perceived ? 'est' : 'p',
+      p = twin[key];
+    line(
+      twin.trail.map((q) => q[key]),
+      '#39485499',
+      0.022,
+    );
+    line([twin.est, ...twin.path], blue, 0.022, [0.055, 0.055]);
+    const { x, y } = twin.goal;
+    dot(x, y, 0.082, '#ffffffaa', blue, 0.016);
+    dot(x, y, 0.03, blue);
+    robot(p);
+    if (!perceived && twin.cup) {
+      const t = twin.cup;
+      dot(t.x + 0.046, t.y, 0.021, '#fff', '#b83419', 0.015);
+      dot(t.x, t.y, 0.047, '#a03522', 'white', 0.027);
+      dot(t.x, t.y, 0.049, null, '#e34425', 0.017);
+    }
+    c.restore();
+    seg(-2.5, 2.63, -1.5, 2.63, ink);
+    for (const x of [-2.5, -2, -1.5]) seg(x, 2.6, x, 2.66, ink);
+    label('1 m', -1.32, 2.63);
+    label(perceived ? 'Carte · 5 cm' : 'Vue de dessus', 1.98, 2.63, '#63696e');
+  }
+  function photos() {
+    const frame = twin.frame(160),
+      obs = P.observe(frame);
+    const { rgb, width, height, depth } = frame;
+    const pixels = new Uint8ClampedArray(rgb.length);
+    depth.forEach((v, i) => {
+      const f = Math.min(1, v / 3);
+      pixels.set([246 - 216 * f, 230 - 170 * f, 154 + 92 * Math.sin(f * 3.14) - 62 * f, 255], 4 * i);
+    });
+    for (const [id, data] of [
+      ['rgb', rgb],
+      ['depth', pixels],
+    ]) {
+      const el = $(id);
+      el.width = width;
+      el.height = height;
+      el.getContext('2d').putImageData(new ImageData(data, width, height), 0, 0);
+    }
+    $('vision').textContent =
+      [obs.cup ? 'Tasse détectée' : '', obs.rack ? 'Panier détecté' : ''].filter(Boolean).join(' · ') ||
+      'Profondeur claire au premier plan';
+    frameTick = twin.ticks;
+  }
+  function update() {
+    draw();
+    if (frameTick < 0 || twin.done || Math.abs(frameTick - twin.ticks) >= 3) photos();
+    $('surprise').disabled = !!(twin.done || twin.motion || !twin.path.length);
+    $('play').textContent = running ? 'Pause' : twin.done ? 'Rejouer' : twin.ticks ? 'Reprendre' : 'Démarrer';
+    $('time').textContent = fmt(twin.ticks / 10, 1) + ' s';
+    $('distance').textContent = fmt(P.dist(twin.est, twin.goal), 2) + ' m';
+    $('error').textContent = mm(P.dist(twin.p, twin.est));
+    $('gap').textContent = mm(Math.max(0, Math.min(twin.minGap, P.gap(twin.p, twin.shapes))));
+    $('returns').textContent = twin.sample ? twin.sample.lidar.filter(Boolean).length : '—';
+    $('verdict').textContent =
+      twin.reason ||
+      {
+        goal: 'Rejoindre la cible',
+        table: twin.motion ? 'Saisir la tasse' : 'Rejoindre la table',
+        rack: twin.motion ? 'Déposer la tasse' : 'Rejoindre le panier',
+      }[twin.phase];
+    $('reason').textContent =
+      twin.ok && twin.dropError != null
+        ? 'Prise à ' + mm(twin.pickError) + ' · Dépôt à ' + mm(twin.dropError)
+        : twin.done
+          ? twin.ok
+            ? 'Trajet réussi'
+            : 'Essai interrompu'
+          : twin.held
+            ? 'Tasse en pince'
+            : twin.sample
+              ? 'Carte en cours · ' + twin.map.size + ' cellules'
+              : 'En attente des mesures';
+    $('hint').textContent = perceived
+      ? 'Cases sombres · impacts mémorisés'
+      : scene.mode === 'free'
+        ? 'Cliquez pour fixer la destination.'
+        : 'Faites glisser un obstacle pour le déplacer.';
+  }
+  function config() {
+    const result = { lidar: $('lidar').checked };
+    for (const key of ['count', 'floor', 'noise', 'delay', 'spacing', 'yaw']) result[key] = +$(key).value;
+    return result;
+  }
+  function start(reset = false) {
+    if (reset) scene = P.setup($('mode').value);
+    scene.cupOffset = +$('offset').value / 1000;
+    running = false;
+    acc = 0;
+    frameTick = -1;
+    twin = new P.Twin(scene, config());
+    $('mission').textContent =
+      scene.mode === 'cup'
+        ? 'Prendre la tasse sur la table et la déposer dans le lave-vaisselle ouvert.'
+        : scene.mode === 'free'
+          ? 'Rejoindre la destination choisie en contournant les meubles.'
+          : 'Parcourir 3,20 m de côté et s’arrêter à moins de 5 cm du but.';
+    $('offset').disabled = scene.mode !== 'cup';
+    $('spacing').disabled = twin.cfg.count < 6;
+    $('yaw').disabled = !twin.cfg.count;
+    for (const [key, unit] of Object.entries({
+      noise: ' mm',
+      delay: ' ms',
+      spacing: ' mm',
+      yaw: '°',
+      offset: ' mm',
+    }))
+      document.querySelector('output[for="' + key + '"]').textContent = $(key).value + unit;
+    update();
+  }
+  function tick(now) {
+    if (running && !drag) {
+      acc += Math.min(160, now - stamp) * Number($('speed').value);
+      if (acc >= 100) {
+        while (acc >= 100 && !twin.done) {
+          twin.step();
+          acc -= 100;
+        }
+        if (twin.done) running = false;
+        update();
+      }
+    }
+    stamp = now;
+    requestAnimationFrame(tick);
+  }
+  $('play').onclick = () => {
+    if (twin.done) start();
+    running = !running;
+    update();
+  };
+  $('surprise').onclick = () => {
+    if (twin.surprise()) {
+      frameTick = -1;
+      update();
+    } else {
+      running = false;
+      update();
+      $('hint').textContent = 'Pas assez de place. Reprenez le trajet pour réessayer.';
+    }
+  };
+  $('reset').onclick = () => start(true);
+  for (const id of ['map', 'real'])
+    $(id).onclick = () => {
+      perceived = id === 'map';
+      $('real').setAttribute('aria-pressed', !perceived);
+      $('map').setAttribute('aria-pressed', perceived);
+      update();
+    };
+  for (const id of ['cones', 'rays']) $(id).onchange = draw;
+  for (const el of document.querySelectorAll('aside input,aside select'))
+    el.oninput = () => {
+      if (!['mode', 'offset', 'count'].includes(el.id)) clearResults();
+      start(el.id === 'mode');
+    };
+  function pointer(e) {
+    const b = room.getBoundingClientRect();
+    return {
+      x: ((e.clientX - b.left) / b.width - 0.5) * 5.46,
+      y: ((e.clientY - b.top) / b.height - 0.5) * 5.46,
+    };
+  }
+  room.onpointerdown = (e) => {
+    if (perceived || twin.motion || drag) return;
+    const p = pointer(e);
+    const o = scene.objects.find(
+      (o) => Math.abs(p.x - o.x) < Math.max(0.09, o.w / 2) && Math.abs(p.y - o.y) < Math.max(0.09, o.d / 2),
+    );
+    if (twin.done) start();
+    if (o) {
+      drag = { o, x: o.x - p.x, y: o.y - p.y };
+      room.setPointerCapture(e.pointerId);
+    } else if (scene.mode === 'free' && Math.abs(p.x) < 2.13 && Math.abs(p.y) < 2.25) {
+      twin.goal = scene.goal = p;
+      twin.path = [];
+      update();
+    }
+  };
+  room.onpointermove = (e) => {
+    if (!drag) return;
+    const { o, x, y } = drag,
+      p = pointer(e);
+    const limit = (v, min, max) => Math.max(min, Math.min(max, v));
+    o.x = limit(p.x + x, -2.48 + o.w / 2, 2.48 - (o.kind === 'washer' ? 0.92 : o.w / 2));
+    o.y = limit(p.y + y, -2.48 + o.d / 2, 2.48 - o.d / 2);
+    twin.refresh();
+    frameTick = -1;
+    update();
+  };
+  room.onlostpointercapture = () => {
+    drag = null;
+  };
+  let results = [];
+  function clearResults() {
+    results = [];
+    $('csv').hidden = true;
+    $('results').replaceChildren();
+    $('note').textContent = 'Cliquez sur un résultat pour rejouer l’essai.';
+    for (const mode of P.trials) {
+      const row = $('results').insertRow();
+      row.insertCell().textContent = names[mode];
+      for (let i = 0; i < 4; i++) row.insertCell().textContent = '—';
+    }
+  }
+  $('batch').onclick = async () => {
+    clearResults();
+    running = false;
+    update();
+    const cfg = config(),
+      rows = results;
+    $('batch').disabled = true;
+    outer: for (const [i, mode] of P.trials.entries())
+      for (const [j, count] of [0, 4, 6, 8].entries()) {
+        $('note').textContent = 'Calcul en cours · ' + (rows.length + 1) + ' / 20';
+        await new Promise((resolve) => setTimeout(resolve, 16));
+        if (rows !== results) break outer;
+        const sim = P.run(P.setup(mode), { ...cfg, count });
+        rows.push([
+          names[mode],
+          count,
+          +cfg.lidar,
+          cfg.floor,
+          cfg.noise,
+          cfg.delay,
+          cfg.spacing,
+          cfg.yaw,
+          sim.reason,
+          sim.ticks / 10,
+          Math.round(sim.minGap * 1000),
+          Math.round(P.dist(sim.p, sim.goal) * 1000),
+        ]);
+        const btn = document.createElement('button');
+        btn.textContent = sim.ok
+          ? 'Arrivée'
+          : sim.reason.startsWith('Contact')
+            ? 'Contact'
+            : sim.reason.startsWith('Bord')
+              ? 'Bord'
+              : 'Arrêt';
+        btn.className = sim.ok ? 'ok' : '';
+        btn.title = sim.reason + ' · Marge ' + mm(sim.minGap) + ' · Rejouer';
+        btn.onclick = () => {
+          $('count').value = count;
+          $('mode').value = mode;
+          start(true);
+          running = true;
+          update();
+          $('mode').scrollIntoView({ block: 'center' });
+        };
+        $('results').rows[i].cells[j + 1].replaceChildren(btn);
+      }
+    $('batch').disabled = false;
+    if (rows === results) {
+      $('note').textContent = '20 essais terminés. Cliquez pour en rejouer un.';
+      $('csv').hidden = false;
+    }
+  };
+  $('csv').onclick = () => {
+    const text = [
+      [
+        'Obstacle',
+        'V06',
+        'C1',
+        'Sol',
+        'Bruit_mm',
+        'Retard_ms',
+        'Ecart_mm',
+        'Angle_deg',
+        'Issue',
+        'Temps_s',
+        'Marge_mm',
+        'Ecart_but_mm',
+      ],
+      ...results,
+    ]
+      .map((row) => row.join(';'))
+      .join('\n');
+    const a = document.createElement('a');
+    a.download = 'nano-perception.csv';
+    a.href = URL.createObjectURL(new Blob(['\ufeff', text], { type: 'text/csv;charset=utf-8' }));
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  clearResults();
+  start(true);
+  requestAnimationFrame(tick);
+})();
