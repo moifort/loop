@@ -2,7 +2,7 @@
 
 Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-Wangel/XLeRobot/blob/main/docs/en/source/hardware/getting_started/assemble_mecanum.md). Le socle monobloc de **65 × 27 cm** garde la même emprise dans toutes les configurations. Les quatre roues sont ses seuls appuis. Aucun stabilisateur ni mécanisme latéral. L’épaule reste centrée et les deux segments du bras mesurent 380 et 340 mm. Les dimensions ci-dessous décrivent une étude d’implantation. La tenue en charge reste à mesurer.
 
-[Suivi du prototype](nano-todo.html) · [Liste des tâches en Markdown](TODO.md) · [Rapport de simulation](mujoco/validation.html)
+[Suivi du prototype](nano-todo.html) · [Capteurs à vérifier](nano-todo.html#capteurs) · [Pour plus tard · AI Lab 07 à 11](nano-todo.html#suite-ia) · [Liste des tâches en Markdown](TODO.md) · [Rapport de simulation](mujoco/validation.html)
 
 ## Nano AI Lab
 
@@ -48,7 +48,7 @@ Six capteurs restent le point de départ. Sur cinq obstacles à cinq positions, 
 
 #### [V11 · Détection du vide](nano-bom.html#v11)
 
-Deux sondes aux extrémités manquent les approches latérales. Quatre sondes au centre des côtés manquent les approches diagonales. La variante à étudier place une sonde près de chaque coin à 69 mm de haut. Avec une visée au sol à 190 mm et une consigne limitée à 9 cm/s, le modèle s’arrête dans les 72 essais. La plus petite marge atteint seulement 23 mm. Cette étude ne valide ni le montage ni la protection physique contre les chutes.
+Deux sondes aux extrémités manquent les approches latérales. Quatre sondes au centre des côtés manquent les approches diagonales. La variante à étudier place une sonde près de chaque coin à 69 mm de haut. Avec une visée au sol à 190 mm et une consigne limitée à 9 cm/s, le modèle s’arrête dans les 72 essais. La plus petite marge atteint seulement 23 mm. Les 72 essais complémentaires aux angles intermédiaires donnent 72 arrêts et une marge minimale de 55,8 mm sur cette série. Ces contrôles se limitent au scénario de marche de l’exercice 03. Le mode Découverte ne déclenche pas le freinage V11. Le montage et la protection physique contre les chutes restent à vérifier.
 
 #### Historique de V05
 

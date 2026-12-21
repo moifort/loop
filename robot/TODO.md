@@ -123,6 +123,8 @@ En simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-r
 
 ## Perception · Placer les capteurs avant achat
 
+Prochain essai proposé · Relier la détection du vide [V11](nano-bom.html#v11) au mode [Découverte](nano-ai-discovery.html). Le freinage au bord reste limité au scénario de marche de l’exercice 03.
+
 - [x] Comparer les emplacements de V01 et V02 · [Plans des deux caméras](nano-bom.html#vision)
   - [Champs sur la table et la vitre](nano-bom.html#champs) · À 8 s sur la vitre, V02 voit un repère à 5 cm du doigt. Le point de contact est masqué.
   - V01 sur S3 à 135°, visée à 45°. Sur 128 cibles de contrôle, bras relevé, 95 atteintes contre 12 à 150°. [Contrôle IA](ai/camera-holdout.csv)
@@ -153,7 +155,8 @@ En simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-r
 - [x] Tester V11 sur 576 approches avec et sans détection du vide
   - Quatre coins à 190 mm de visée et 9 cm/s donnent 72 arrêts sur 72. Marge minimale de 23 mm.
 - [ ] Vérifier V11 sur les angles intermédiaires, les sols sombres, les mesures manquantes et les défaillances de commande
-  - Vérifier les dégagements près des roues et la visibilité sous le carénage. Refaire le freinage avec les inerties du bras en charge.
+  - Huit angles intermédiaires testés en complément sur trois sols et trois délais. Avec les quatre sondes aux coins, 72 arrêts simulés sur 72 à 9 cm/s. Plus petite marge de cette série, 55,8 mm.
+  - Simuler une sonde muette, un retard de freinage et une approche en biais dans l’appartement. Vérifier les dégagements près des roues et la visibilité sous le carénage. Refaire le freinage avec les inerties du bras en charge.
 - [x] Ajouter la vue [Perception](nano-ai-perception.html) au jumeau
   - Afficher la couleur et la profondeur de V01. Isoler les échos et les secteurs masqués du C1, puis les distances mesurées par chaque V06. Régler l’écartement et l’angle de V06, le bruit et le retard.
 - [ ] Classer les implantations sur les 16 trajectoires · [Scénarios](nano-s.html#scenarios)
@@ -214,3 +217,13 @@ En simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-r
   - Vérifier que les objets ne glissent pas et que le chiffon appuie assez.
 - [ ] Rejouer les sept gestes sur le robot
   - Tester à vide, puis avec 250 g et 500 g quand le geste s’y prête.
+
+## Pour plus tard · AI Lab 07 à 11
+
+- 07 · Comprendre la scène — Reconnaître la table, le verre et le lave-vaisselle à partir des capteurs. Réserver les noms et positions du simulateur à la vérification.
+- 08 · Choisir les points de vue — Déplacer le socle ou réorienter S3 pour observer les surfaces encore inconnues.
+- 09 · Se relocaliser — Retrouver la position et l’orientation du robot après un déplacement ou un redémarrage.
+- 10 · Préparer le geste — Comparer la portée du bras, les risques de contact et les efforts moteurs pour choisir où se placer.
+- 11 · Ranger un verre — Trouver le verre sur la table, le saisir, replier le bras, rejoindre le lave-vaisselle et vérifier le dépôt.
+
+Suivre les réussites, les contacts, l’erreur de position, la durée et l’énergie estimée dans le jumeau.

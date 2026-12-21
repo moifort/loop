@@ -85,3 +85,17 @@ const report =
   '\n];\n';
 if (process.argv.includes('--write')) fs.writeFileSync(path.join(__dirname, 'home-data.js'), report);
 else assert.equal(source('home-data.js'), report, 'Reference results changed');
+
+// Halfway between the eight reference headings. Keep the published 591-case replay unchanged.
+const intermediate = [];
+for (let direction = 22.5; direction < 360; direction += 45)
+  for (const floor of [0, 1, 2])
+    for (const delay of [100, 300, 500]) {
+      const cfg = { direction, floor, delay, v11: 4, slow: true, corners: true, reach: 190 };
+      const sim = P.run(P.setup('edge', cfg), cfg);
+      assert.equal(sim.reason, 'Arrêt avant le bord', JSON.stringify(cfg));
+      assert(sim.ok && sim.minGap > 0);
+      intermediate.push(sim.minGap * 1000);
+    }
+assert.equal(intermediate.length, 72);
+console.log('V11 intermediate angles', intermediate.length, 'stops, minimum gap (mm)', Math.min(...intermediate));

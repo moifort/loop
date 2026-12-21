@@ -161,6 +161,8 @@ Dans [Essais de référence](../nano-ai-perception.html#studies), choisir une é
 
 Depuis le dossier `robot`, lancer `node ai/test_home.cjs` pour recalculer les 591 cas et les comparer à [home-data.js](home-data.js). Ajouter `--write` pour régénérer ce fichier. Exécuter également `node ai/test_perception.cjs` pour contrôler les exercices précédents. Les mesures proviennent du jumeau avec une graine fixe et un bruit uniforme de ±5 mm. Les résultats décrivent les cas choisis, sans estimation de probabilité de réussite sur matériel.
 
+Le même script teste aussi V11 à 22,5° puis tous les 45° jusqu’à 337,5°. Ces huit directions, trois adhérences et trois délais (100, 300 et 500 ms) donnent 72 essais complémentaires hors des 591 cas du lecteur. Quatre sondes aux coins, visée à 190 mm, consigne à 9 cm/s. Les 72 arrêts précèdent le bord avec une marge minimale de 55,8 mm pour cette série. Les pertes de mesure, le bras en charge et le freinage pendant [la découverte](../nano-ai-discovery.html) restent à tester.
+
 ### V05 · Neuf implantations
 
 Croiser X −240, −260 et −268 mm du plan avec les hauteurs de faisceau 120, 135 et 153 mm. Ajuster la colonne et sa fenêtre du même écart vertical. Dans l’environnement Python indiqué dans [frame.py](../socle/frame.py), lancer `python socle/check_scans.py`. Le contrôle compare les solides du module aux volumes du châssis, de l’électronique, des moteurs et du capot. Les roues extérieures sont hors de la bande centrale. Il ne valide pas les perçages, le câblage, les jeux de fabrication ni le passage optique.
