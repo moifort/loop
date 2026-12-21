@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<style>:root{color-scheme:only light;background:#fff}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nano AI Lab · Découverte autonome</title>
+<link rel="stylesheet" href="ai/lab.css">
+<link rel="stylesheet" href="ai/discovery.css">
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navigation principale"><a class="brand" href="index.html">Nano S</a><a href="index.html">Suivi</a><a href="nano-bom.html">Plans</a><a href="nano-bom.html#bom">BOM</a><a href="nano-s.html#simulation">Simulateur</a><a href="nano-feetech.html">Essais</a><strong class="cur" aria-current="page">AI Lab</strong></nav></header>
+<main>
+<div class="exercises"><a href="nano-ai.html">01A · Cibler avec la pince</a><a href="nano-ai-vision.html">01B · Caméra RGB-D</a><a href="nano-ai-drive.html">02 · Se déplacer</a><a href="nano-ai-rollers.html">02.1 · Roues et contacts</a><a href="nano-ai-perception.html">03 · Perception</a><a href="nano-ai-memory.html">04 · Cartographie et mémoire</a><a href="nano-ai-fusion.html">05 · Fusion 3D</a><a href="nano-ai-discovery.html" aria-current="page">06 · Découverte autonome</a></div>
+<div class="intro row">
+<div><h1>06 · Découverte autonome</h1><p>Premier démarrage · Nano part du séjour sans carte et explore les quatre pièces de l’appartement virtuel.</p></div>
+<a href="#scenario">Les six étapes du scénario ↓</a></div>
+<section class="lab" aria-label="Simulation de découverte">
+<div class="viewer">
+<div class="row switches">
+<div class="pair"><button id="two" aria-pressed="true">Plan 2D</button><button id="three" aria-pressed="false">Carte 3D</button></div>
+<label id="decoration"><input type="checkbox" id="decor" checked> Superposer le décor</label>
+<button id="angle" hidden>Recentrer</button>
+</div>
+<canvas id="flat" width="1476" height="1206" role="img" aria-label="Carte du C1, parcours du robot et positions d’inspection"></canvas>
+<canvas id="volume" width="1440" height="1040" tabindex="0" aria-label="Nuage de points 3D. Glisser ou utiliser les flèches pour tourner." hidden></canvas>
+<div id="legend" class="row legend"><span><i></i>Inconnu</span><span><i></i>Libre à 15,3 cm</span><span><i></i>Obstacle</span><span><i></i>Parcours</span><span><i></i><span id="marker">Inspection</span></span></div>
+<small id="spin" hidden>Glisser pour tourner · Du bleu au rouge selon la hauteur · Double clic pour recentrer</small>
+</div>
+<aside>
+<h2 id="heading">Appartement de 52 m²</h2>
+<p id="guide">Le décor sert de repère à l’écran. Nano choisit son chemin à partir des mesures du C1 et cherche où regarder sur les côtés avec V01.</p>
+<div class="row controls">
+<button id="play">Lancer la découverte</button>
+<select aria-label="Vitesse de simulation" id="speed"><option value="1">× 1</option><option value="12">× 12</option><option value="24" selected>× 24</option><option value="48">× 48</option></select>
+</div>
+<div class="row controls"><button id="reset">Repartir de zéro</button><button id="restore" hidden>Revoir la carte</button></div>
+<p role="status" id="state">Prêt au départ</p>
+<dl>
+<div><dt>Temps de déplacement</dt><dd id="elapsed"></dd></div>
+<div><dt>Distance parcourue</dt><dd id="travel"></dd></div>
+<div><dt>Positions d’inspection</dt><dd id="stations"></dd></div>
+<div><dt>Points 3D confirmés</dt><dd id="points"></dd></div>
+<div><dt>Contacts du socle</dt><dd id="hits"></dd></div>
+</dl>
+<div id="follow" hidden>
+<h2>Réutiliser la carte</h2>
+<label for="change">Trajet vers la cuisine</label>
+<select id="change"><option value="chair">Chaise déplacée</option><option value="closed">Porte fermée</option><option value="people">Deux piétons</option><option value="still">Aucun changement</option></select>
+<button id="mission">Tester le trajet</button>
+</div>
+<small id="storage">Après le retour, le navigateur conserve la carte 2D et les points 3D sur cet appareil.</small>
+<button id="forget" hidden>Effacer la carte locale</button>
+</aside>
+</section>
+<section id="scenario">
+<h2>Du premier démarrage aux tâches quotidiennes</h2>
+<p>Scénario proposé pour l’application. L’utilisateur ouvre les pièces à explorer, indique les zones interdites et lance la découverte. À la fin, il vérifie les espaces inconnus et les tâches accessibles.</p>
+<ol class="steps">
+<li><strong>Explorer les passages</strong><p>Le C1 relève les murs et les ouvertures. Nano avance sur le sol déjà observé, bras replié, puis revient au départ.</p></li>
+<li><strong>Compléter le volume</strong><p>V01 mesure les surfaces de face. Quand le C1 indique assez de place, Nano examine les deux côtés avec S3. Les angles morts restent inconnus.</p></li>
+<li><strong>Identifier les objets</strong><p>L’IA devra nommer les pièces et les meubles, estimer leurs dimensions et demander confirmation en cas de doute.</p></li>
+<li><strong>Préparer les gestes</strong><p>Pour essuyer une table, le jumeau devra comparer les positions du socle, la portée du bras, les risques de contact et les efforts des moteurs.</p></li>
+<li><strong>Mémoriser le logement</strong><p>La carte du C1 guide les trajets suivants. Les points 3D permettent de revoir les surfaces. Les postures validées pourront ensuite être associées à chaque meuble.</p></li>
+<li><strong>Actualiser la carte</strong><p>Nano contourne une chaise déplacée ou signale une porte fermée. À terme, les changements durables et les résultats des gestes serviront à améliorer les prochains essais.</p></li>
+</ol>
+</section>
+<details id="memory"><summary>Quelles données conserver pour optimiser Nano ?</summary>
+<p>La mémoire proposée regroupe cinq couches. Seules la grille 2D et les observations 3D sont enregistrées par cet exercice.</p>
+<ul>
+<li><b>Géométrie</b> · Murs, passages, surfaces et zones inconnues.</li>
+<li><b>Objets</b> · Pièces, meubles, dimensions et noms confirmés.</li>
+<li><b>Accessibilité</b> · Positions du socle, orientations et zones de travail du bras.</li>
+<li><b>Énergie</b> · Durée, distance et effort des moteurs par tâche.</li>
+<li><b>Changements</b> · Obstacles temporaires, évolutions durables et historique des essais.</li>
+</ul>
+</details>
+<details id="protocol"><summary>Ce que le jumeau teste aujourd’hui</summary>
+<p>Le trajet démarre sans carte, avec une position initiale connue et un cap fixe. Masquer le décor permet de suivre uniquement les observations. Le C1 mesure à 15,3 cm du sol. V01 ajoute la profondeur de face à 2 Hz. Chaque seconde, Nano vérifie si le C1 a observé un disque libre de 55 cm de rayon autour de J2. Si oui, le jumeau ajoute deux vues virtuelles à ±90° autour de cet axe.</p>
+<p>Lors de l’essai de référence, Nano a retenu 60 positions sur 344 et a retrouvé le séjour en 343,4 s. Il a parcouru 54,44 m et enregistré 42 446 points. Le calcul exclut le temps des rotations. Le contrôle géométrique des 60 balayages en repli compact n’a révélé aucun contact. La stabilité, la charge et les mouvements réels restent à vérifier.</p>
+<p>Sur 17 768 échantillons de surface du mobilier, 8 008 sont à 5 cm ou moins d’un point mesuré, soit 45,1 %. L’<a href="nano-ai-fusion.html#mesures">essai 05</a> utilise une carte préalable et atteint 46,6 % sur le même ensemble. L’objectif proposé de 80 % concerne les surfaces utiles à une tâche. Il faudra les définir avant de mesurer ce nouvel indicateur.</p>
+<p>Le trajet de contrôle utilise une copie de la grille 2D. Les changements apparaissent en orange et restent temporaires. La carte ne prédit pas les collisions du bras. Les essais suivants devront choisir les vues qui révèlent le plus de surface, reconnaître les meubles et optimiser les gestes.</p>
+</details>
+<footer><a href="nano-ai-memory.html">04 · Cartographie et mémoire</a><a href="nano-ai-fusion.html">05 · Fusion 3D</a><a href="nano-documentation.zip">Documentation hors ligne</a></footer>
+</main>
+<script src="ai/drive-data.js"></script><script src="ai/perception.js"></script><script src="ai/room-art.js"></script><script src="ai/memory.js"></script>
+<script src="ai/discovery.js"></script><script src="ai/fusion-view.js"></script><script src="ai/discovery-ui.js"></script>
+</body></html>

@@ -1,0 +1,174 @@
+[hidden] {
+  display: none !important;
+}
+.lab,
+#scenario,
+details {
+  scroll-margin-top: 68px;
+}
+.switches {
+  justify-content: space-between;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.switches input {
+  vertical-align: middle;
+}
+.pair {
+  margin: 0;
+  min-width: 172px;
+}
+canvas {
+  display: block;
+  width: 100%;
+  margin: auto;
+  max-height: 62vh;
+  object-fit: contain;
+}
+#volume {
+  cursor: grab;
+  touch-action: none;
+}
+#volume:active {
+  cursor: grabbing;
+}
+.legend {
+  justify-content: center;
+  gap: 6px 12px;
+}
+.legend i {
+  margin: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: #dfe3e4;
+}
+.legend span:nth-child(2) i {
+  background: #ace0d4;
+}
+.legend span:nth-child(3) i {
+  background: #135c59;
+}
+.legend span:nth-child(4) i {
+  height: 3px;
+  width: 13px;
+  background: #4555cb;
+}
+.legend span:nth-child(5) i {
+  border-radius: 50%;
+  background: #c66a12;
+}
+#spin {
+  text-align: center;
+}
+aside p,
+aside small {
+  display: block;
+  margin: 9px 0 15px;
+  font-size: 13px;
+}
+#state {
+  color: #087067;
+  font-weight: 600;
+  margin: 18px 0 6px;
+}
+.controls {
+  margin-top: 8px;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.controls button,
+#change,
+#mission {
+  font-size: 13px;
+  min-height: 36px;
+}
+#speed {
+  min-width: 68px;
+  padding-inline: 5px;
+  font-size: 13px;
+}
+#play {
+  flex: 2 0 auto;
+}
+#forget {
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  font-size: 13px;
+  padding: 0;
+  min-height: 0;
+}
+#follow {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+#mission {
+  background: #171717;
+  color: white;
+}
+#scenario {
+  margin: 24px 0;
+}
+#scenario > p {
+  margin-top: 6px;
+  max-width: 90ch;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0 40px;
+  list-style: none;
+  padding: 0;
+  counter-reset: step;
+}
+.steps li {
+  counter-increment: step;
+  position: relative;
+  padding: 14px 0 14px 38px;
+  border-top: 1px solid var(--line);
+}
+.steps li:before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  color: var(--soft);
+  font-size: 13px;
+}
+.steps p,
+details li {
+  font-size: 13px;
+  margin-top: 4px;
+  color: var(--soft);
+}
+details ul {
+  padding-left: 17px;
+}
+@media (max-width: 840px) {
+  .controls button {
+    padding-inline: 7px;
+  }
+  aside {
+    min-width: 0;
+  }
+}
+@media (max-width: 690px) {
+  .steps {
+    display: block;
+  }
+  .pair {
+    min-width: 148px;
+  }
+  .switches {
+    font-size: 12px;
+  }
+  .legend {
+    gap: 4px 8px;
+  }
+  canvas {
+    margin: 10px 0;
+  }
+}

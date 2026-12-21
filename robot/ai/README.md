@@ -1,6 +1,6 @@
 # Nano AI Lab
 
-[01A · Atteindre une cible](../nano-ai.html) · [01B · Caméra RGB-D](../nano-ai-vision.html) · [02 · Se déplacer](../nano-ai-drive.html) · [02.1 · Roues et contacts](../nano-ai-rollers.html) · [Protocole des essais de roues](rollers.md) · [03 · Perception](../nano-ai-perception.html) · [04 · Cartographie et mémoire](../nano-ai-memory.html) · [05 · Fusion 3D](../nano-ai-fusion.html)
+[01A · Atteindre une cible](../nano-ai.html) · [01B · Caméra RGB-D](../nano-ai-vision.html) · [02 · Se déplacer](../nano-ai-drive.html) · [02.1 · Roues et contacts](../nano-ai-rollers.html) · [Protocole des essais de roues](rollers.md) · [03 · Perception](../nano-ai-perception.html) · [04 · Cartographie et mémoire](../nano-ai-memory.html) · [05 · Fusion 3D](../nano-ai-fusion.html) · [06 · Découverte autonome](../nano-ai-discovery.html)
 
 ## 01A · Atteindre une cible
 
@@ -212,3 +212,15 @@ Ouvrir [la carte](../nano-ai-fusion.html). Depuis `robot`, lancer `node ai/test_
 4. **Contrôler les passages.** Rejouer trois missions sur sol normal avec la carte de 04. Contrôler le socle pendant les pas physiques et les enveloppes du corps et du bras toutes les 100 ms contre le décor connu. Les arcs de rayon 261 mm sont échantillonnés tous les 2°, les segments du bras tous les 10 mm au plus. Le socle et le S seuls passent. Bras horizontal, bras incliné de 30° ou repli long, les trois trajets rencontrent le premier encadrement du séjour. Le repli compact passe avec une marge de 45 à 52 mm sur les trois trajets et de 35 mm sur l’exploration. Les angles épaule, coude, poignet sont −65°, −120°, +75°. Les transitions, l’autocollision, la charge, les doigts détaillés et les déformations ne sont pas validés.
 
 **Inspection latérale.** Le jumeau évalue deux vues fixes à ±90° autour de J2, caméra solidaire de S3, aux positions du parcours 04 espacées d’une seconde. La carte préalable doit montrer un disque libre de rayon 550 mm autour de J2. Elle autorise 72 positions sur 344. Le contrôle indépendant de la géométrie à pas de 5° en repli compact trouve un contact sur 121 des 344 balayages possibles et aucun des 72 retenus. Ce sont des poses virtuelles. Les 343,4 s excluent les arrêts et les rotations. Un obstacle en hauteur absent du plan LiDAR reste possible. La commande physique et le temps de manœuvre restent à vérifier.
+
+## 06 · Découverte autonome
+
+Ouvrir [Découverte autonome](../nano-ai-discovery.html) et lancer la simulation. La vue 2D permet de masquer le décor. La vue 3D montre les mesures confirmées pendant l’exploration. Au retour, le navigateur conserve la grille, les repères du C1, les positions d’inspection et les points 3D sous la clé locale `nano.s.discovery.v1`. Une nouvelle découverte réussie remplace cette sauvegarde. Si le stockage est bloqué, les données restent disponibles pendant la session. Le bouton « Effacer la carte locale » supprime la sauvegarde de cet exercice.
+
+Le [scénario proposé](../nano-ai-discovery.html#scenario) relie six étapes. Explorer, compléter le volume, identifier les meubles, préparer les gestes, mémoriser le logement puis actualiser la carte. La simulation couvre l’exploration, les vues latérales, la sauvegarde et l’adaptation temporaire du trajet. L’identification automatique, l’optimisation des gestes et l’apprentissage des changements durables restent à développer.
+
+Depuis `robot`, lancer `node ai/test_fusion.cjs --discovery` pour contrôler la découverte, puis `node ai/test_fusion.cjs` pour vérifier que les références de 05 restent identiques. Les deux exercices utilisent [le même calcul](discovery.js). La seule carte disponible pour décider des vues latérales dans 06 est la grille du C1 construite jusque-là. La position de départ est connue et le cap reste fixe. Le simulateur contrôle après coup les enveloppes du repli compact sur le décor de référence. Le robot réel et les transitions entre poses restent à valider.
+
+**Résultat de référence.** Retour au séjour après 54,44 m et 343,4 s hors rotations. Sur 344 positions, le C1 en retient 60 pour des vues latérales. Aucun contact détecté sur les 60 balayages contrôlés. Les 42 446 points couvrent 8 008 des 17 768 échantillons de mobilier selon le critère de 05, soit 45,1 %. L’objectif de 80 % porte sur les surfaces utiles à chaque tâche, à définir avant une nouvelle mesure.
+
+Au retour, choisir le trajet vers la cuisine. Nano navigue avec une copie de la grille, sans utiliser le nuage 3D pour commander le bras. Arrivée en 57,1 s sans changement, en 58 s avec une chaise déplacée et en 65,1 s avec deux piétons. Porte fermée, Nano signale le blocage en 22,7 s. La grille d’origine reste identique.

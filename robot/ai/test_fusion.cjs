@@ -4,150 +4,26 @@ const fs = require('node:fs'),
   vm = require('node:vm'),
   assert = require('node:assert/strict');
 const src = (f) => fs.readFileSync(path.join(__dirname, f + '.js'), 'utf8');
-const { M, P, ref } = vm.runInThisContext(
+const { M, P, ref, D } = vm.runInThisContext(
   '(()=>{' +
-    ['drive-data', 'perception', 'memory', 'memory-data'].map(src).join('\n') +
-    '\n return {M:MemoryLab,P:Perception,ref:memoryData}})()',
+    ['drive-data', 'perception', 'memory', 'memory-data', 'discovery'].map(src).join('\n') +
+    '\n return {M:MemoryLab,P:Perception,ref:memoryData,D:DiscoveryLab}})()',
 );
-const mm = (v) => Math.round(1000 * v);
-const sq = (x) => x * x;
-const rad = Math.PI / 180;
-const R = Math.SQRT1_2;
-const camera = [0.221 * R, 0, 0.984 + 0.221 * R];
-// Neutral S, drawn in the simulation's +X convention. Samples at most 10 mm apart.
-function envelope(q) {
-  const body = [],
-    arm = [];
-  for (const [z, start, end, sign] of [
-    [0.462, -75, 90, -1],
-    [0.984, -90, 90, 1],
-  ]) {
-    for (let a = start; a <= end; a += 2)
-      body.push([sign * 0.261 * Math.cos(a * rad), 0, z + 0.261 * Math.sin(a * rad), 0.056]);
-  }
-  const links = P.links(q);
-  for (let i = 1; i < links.length; i++) {
-    const a = links[i - 1],
-      b = links[i],
-      n = Math.ceil(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) / 0.01);
-    for (let k = 0; k <= n; k++)
-      arm.push(['x', 'y', 'z'].map((f) => a[f] + (k / n) * (b[f] - a[f])).concat(i === 3 ? 0.04 : 0.024));
-  }
-  return { body, arm, links };
-}
-const poses = [
-  ['Socle et S', null],
-  ['Bras horizontal', [0, 0, 0, 0]],
-  ['Bras incliné à 30°', [0, 30 * rad, 0, 0]],
-  ['Repli long', [0, -75 * rad, -130 * rad, 15 * rad]],
-  ['Repli compact', [0, -65 * rad, -120 * rad, 75 * rad]],
-];
-// Directions for the registered 56 x 36 depth frames. The optical opening itself
-// is clear. Reject pixels that would cross the lower S or the chassis.
-// Quarter-turns around J2. The world stays axis-aligned in each virtual camera frame.
-function rotate(x, y, turn) {
-  if (!turn) return [x, y];
-  return [0.261 - y * turn, (x - 0.261) * turn];
-}
-function sideFrame(m, turn) {
-  const shapes = m.shapes.map((s) => {
-    const [x, y] = rotate(s.x - m.p.x, s.y - m.p.y, -turn);
-    return { ...s, x, y, u: s.v, v: s.u };
-  });
-  return P.camera(shapes, { x: 0, y: 0 }, null, 56, m.cfg.noise, 5000 + m.ticks + turn);
-}
-function rays(w, h, turn) {
-  const hull = envelope(poses[1][1]).body.filter(([, , z]) => z < 1.04);
-  return Array.from({ length: w * h }, (_, i) => {
-    const v = (((Math.floor(i / w) + 0.5) * 2) / h - 1) * Math.tan(32.5 * rad),
-      a = R * (v - 1),
-      b = (((i % w) + 0.5) * 2) / w - 1,
-      c = -R * (1 + v);
-    const stop = (0.169 - camera[2]) / c;
-    const [bx, by] = rotate(camera[0] + a * stop, b * stop, turn);
-    if (Math.abs(bx) < 0.325 && Math.abs(by) < 0.135) return null;
-    for (const [u, v, z, r] of hull) {
-      const [x, y] = rotate(u, v, -turn);
-      const t = ((x - camera[0]) * a + y * b + (z - camera[2]) * c) / (a * a + b * b + c * c);
-      if (t > 0 && sq(camera[0] + a * t - x) + sq(b * t - y) + sq(camera[2] + c * t - z) < r * r) return null;
-    }
-    return [a, b, c];
-  });
-}
-const key = (x, y, z) =>
-  Math.floor(x * 20) + 100 + 200 * (Math.floor(y * 20) + 100 + 200 * Math.floor(z * 20));
-class Mapping {
-  constructor(turn = 0) {
-    this.turn = turn;
-    this.cells = [new Map(), new Map()];
-    this.frames = 0;
-  }
-  put(layer, x, y, z, t) {
-    const cells = this.cells[layer],
-      k = key(x, y, z);
-    let v = cells.get(k);
-    if (!v) {
-      v = { count: 0, x: 0, y: 0, z: 0 };
-      cells.set(k, v);
-    }
-    if (t === v.last) return;
-    v.last = t;
-    v.count++;
-    v.x += x;
-    v.y += y;
-    v.z += z;
-    if (v.count === 2) v.time = t;
-  }
-  add(scan, frame, t) {
-    const { x, y } = scan.pose;
-    if (!this.turn) for (const q of scan.lidar) if (q) this.put(0, x + q.x, y + q.y, 0.153, t);
-    if (!frame) return;
-    this.frames++;
-    this.dirs ??= rays(frame.width, frame.height, this.turn);
-    for (let i = 0; i < frame.depth.length; i++) {
-      const d = frame.depth[i],
-        dir = this.dirs[i];
-      if (!d || !dir) continue;
-      const z = camera[2] + d * dir[2];
-      if (z < 0.03) continue;
-      const [u, v] = rotate(camera[0] + d * dir[0], d * dir[1], this.turn);
-      this.put(1, x + u, y + v, z, t);
-    }
-  }
-  points(layer) {
-    const out = [];
-    for (const v of this.cells[layer].values())
-      if (v.count >= 2) out.push([mm(v.x / v.count), mm(v.y / v.count), mm(v.z / v.count), v.time]);
-    return out.sort((a, b) => a[3] - b[3]);
-  }
-}
-// Only propose a pan if the previously measured C1 grid is clear around J2.
-const prior = M.load(JSON.stringify(ref.map));
-const scheduled = new Set();
-function canPan(p) {
-  const center = P.grid.idx({ x: p.x + 0.261, y: p.y });
-  for (let a = -12; a <= 12; a++)
-    for (let b = -12; b <= 12; b++) {
-      if (a * a + b * b <= 121 && prior.grid[center + a + b * P.grid.N] !== 1) return false;
-    }
-  return true;
-}
-const survey = new M.Mission({ survey: true }),
-  map = new Mapping(),
-  sides = [new Mapping(-1), new Mapping(1)],
-  track = [];
-while (!survey.done) {
-  // With 100 ms delay the next delivered scan was captured at the current pose.
-  const depth = survey.ticks % 5 === 0 ? survey.frame(56) : null;
-  const extra =
-    survey.ticks % 10 === 0 && canPan(survey.est) ? sides.map((m) => sideFrame(survey, m.turn)) : null;
-  if (extra) scheduled.add(survey.ticks / 10);
-  survey.step();
-  if (!survey.sample) continue;
-  map.add(survey.sample, depth, survey.ticks);
-  if (extra) sides.forEach((m, i) => m.add(survey.sample, extra[i], survey.ticks));
-  if (survey.ticks % 10 === 1) track.push([mm(survey.est.x), mm(survey.est.y)]);
-}
+const { Discovery, mm, sq, rad, camera, envelope, poses, key } = D;
+const discovery = process.argv.includes('--discovery');
+const mission = new Discovery({ prior: discovery ? null : M.load(JSON.stringify(ref.map)) });
+const { survey, map, sides, scheduled, cloud } = mission,
+  track = cloud.track;
+assert(!survey.grid.some(Boolean));
+while (!survey.done) mission.step();
+// The live arrays append on confirmation. Same-tick ordering can differ from insertion order.
+const canonical = (points) =>
+  points
+    .map((p) => p.join(','))
+    .sort()
+    .join(';');
+assert.ok(canonical(cloud.lidar) === canonical(map.points(0)));
+assert.ok(canonical(cloud.vision) === canonical(map.points(1)));
 assert(survey.ok && survey.grid.join('') === ref.map.grid);
 const lidar = map.points(0),
   vision = map.points(1),
@@ -373,6 +249,24 @@ assert(lidar.concat(vision, lateral).every((p) => p.every(Number.isFinite) && p[
 assert(dims[0].observed && Math.abs(dims[0].observed[2] - dims[0].actual[2]) < 10);
 assert(routes.every((r) => !r.tests[0].first && r.tests[1].first && r.tests[2].first));
 assert(routes.every((r) => r.tests[3].first && !r.tests[4].first));
+if (discovery) {
+  assert(scheduled.size > 0 && !scheduled.has(0));
+  assert.ok(canonical(cloud.lateral) === canonical(lateral));
+  const raw = M.save(survey),
+    memory = M.load(raw);
+  assert.deepEqual(memory.grid, survey.grid);
+  for (const variation of ['still', 'chair', 'closed', 'people']) {
+    const run = M.run({ memory, variation });
+    assert.equal(run.reason, variation === 'closed' ? 'Passage bloqué' : 'Arrivée');
+    assert(run.minGap > 0);
+    assert.deepEqual(memory.grid, survey.grid);
+  }
+  assert.deepEqual(coverage.counts, [17768, 921, 5177, 8008]);
+  assert.deepEqual(sweep, [344, 121, 60, 0]);
+  assert.equal(lidar.length + vision.length + lateral.length, 42446);
+  console.log('Online survey', coverage.counts, sweep, cloud.lateral.length);
+  process.exit(0);
+}
 const file = 'const fusionData = ' + JSON.stringify(data) + ';\n';
 if (process.argv.includes('--write')) fs.writeFileSync(path.join(__dirname, 'fusion-data.js'), file);
 else assert.ok(src('fusion-data') === file, 'Reference results changed');

@@ -88,6 +88,11 @@ Au banc · Tester deux moteurs ensemble avant d’acheter les autres.
   - Rejouer les trajets avec et sans carte. Tester une chaise déplacée, deux piétons et une porte fermée. [42 essais sur trois adhérences](nano-ai-memory.html#resultats).
 - [x] 05 · [Fusion 3D](nano-ai-fusion.html) du C1 et de V01
   - Reconstruire progressivement les surfaces, comparer les vues, mesurer les dimensions et les angles morts. Tester cinq postures sur trois trajets.
+- [x] 06 · [Découverte autonome](nano-ai-discovery.html) dans le jumeau
+  - Partir sans carte, sélectionner les vues de S3 avec le C1 et mémoriser les points 3D. Recharger la grille 2D et tester quatre trajets vers la cuisine.
+- [ ] Compléter le [scénario de premier démarrage](nano-ai-discovery.html#scenario)
+  - Définir les surfaces utiles par tâche avant de tester l’objectif de 80 %. Choisir les vues selon la surface à découvrir. Gérer les zones interdites et faire confirmer les objets incertains.
+  - Comparer les positions du socle, la portée, les collisions et les efforts des moteurs. Conserver les postures validées et distinguer les changements durables des obstacles temporaires.
 - [ ] Valider la transition vers le repli compact avec la pince et la charge
   - Mesurer les couples, la stabilité et les masques de V01 pendant la rotation de S3. Chercher des points de vue pour le plan de travail et le lave-vaisselle.
 - [ ] Tester la localisation après un départ inconnu et des rotations du socle
