@@ -20,12 +20,12 @@
 <section class="lab" aria-label="Simulation de la perception">
 <div class="viewer">
 <div class="row tools">
-<div class="pair"><button id="real" aria-pressed="true">Pièce</button><button id="map" aria-pressed="false">Carte perçue</button></div>
-<label><input id="rays" type="checkbox" checked> Rayons du C1</label>
-<label><input id="cones" type="checkbox" checked> Champs V06</label>
+<div class="pair"><button id="real" aria-pressed="true">Pièce</button><button id="map" aria-pressed="false">Carte perçue</button><button id="v05" aria-pressed="false">V05 · LiDAR</button><button id="v06" aria-pressed="false">V06 · Proximité</button></div>
+<label id="rayToggle"><input id="rays" type="checkbox" checked> Rayons du C1</label>
+<label id="coneToggle"><input id="cones" type="checkbox" checked> Champs V06</label>
 </div>
 <canvas id="room" width="1200" height="1200" aria-label="Vue de dessus de Nano et des obstacles. Les meubles se déplacent par glisser-déposer."></canvas>
-<div class="row legend"><span><i></i>LiDAR <i></i>Proximité <i></i>Trajet prévu</span><small id="hint">Déplacez un meuble pour modifier le trajet.</small></div>
+<div class="row legend"><span id="mapKey"><i></i>LiDAR <i></i>Proximité <i></i>Trajet prévu</span><span id="scanKey" hidden></span><small id="hint">Déplacez un meuble pour modifier le trajet.</small></div>
 <div class="row playback">
 <button id="play">Démarrer</button><button id="reset">Réinitialiser</button>
 <select id="speed" aria-label="Vitesse de simulation"><option value="1">× 1</option><option value="4" selected>× 4</option><option value="8">× 8</option></select>
@@ -59,6 +59,16 @@
 </div>
 <p id="vision"></p>
 <h2>Capteurs et sol</h2>
+<div class="photos scans">
+<button id="open-v05" aria-label="Agrandir le balayage du LiDAR V05" aria-controls="room">
+<canvas id="scan-v05" width="360" height="360" aria-hidden="true"></canvas>
+<b>V05 · LiDAR</b><span id="read-v05"></span>
+</button>
+<button id="open-v06" aria-label="Agrandir les mesures de proximité V06" aria-controls="room">
+<canvas id="scan-v06" width="360" height="360" aria-hidden="true"></canvas>
+<b>V06 · Proximité</b><span id="read-v06"></span>
+</button>
+</div>
 <label class="row">V05 · RPLIDAR C1 <input type="checkbox" id="lidar" checked></label>
 <label class="row">V06 · Proximité <select id="count"><option value="0">Sans</option><option>4</option><option selected>6</option><option>8</option></select></label>
 <label class="row">Adhérence <select id="floor"><option value="0">Normale</option><option value="1">Réduite</option><option value="2">Très faible</option></select></label>
@@ -79,6 +89,7 @@
 <div class="row"><p id="note">Cliquez sur un résultat pour rejouer l’essai.</p><button id="csv" hidden>CSV</button></div>
 </div>
 <div><h2>Lecture du test</h2>
+<p>Ouvrez V05 ou V06 pour isoler le dernier relevé. Chaque point marque un écho. V05 affiche la distance depuis le LiDAR. V06 indique la distance horizontale la plus courte par capteur. Un tiret signifie qu’aucun écho n’a été reçu.</p>
 <p>Le C1 balaie à 153 mm du sol. Le pied du S masque les secteurs gris. Les rayons s’arrêtent au premier retour. Les cônes orange indiquent le champ théorique des capteurs de proximité.</p>
 <p>La carte conserve les impacts mesurés. L’erreur et la marge comparent le résultat à la pièce réelle simulée. La marge au sol tient compte de la projection des objets en surplomb.</p>
 <p>Une arrivée demande au plus 5 cm d’écart, sans contact. Une marche descendante demande une surveillance du sol dédiée, à étudier avec V11.</p></div>

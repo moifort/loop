@@ -10,7 +10,7 @@ Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-
 
 [Exercice 02 · Se déplacer](nano-ai-drive.html) permet de poser un départ et une cible dans une pièce vide de 5 × 5 m. Le réseau ajuste les quatre vitesses de roue selon la position et le cap. Les 48 trajets de référence sont testés sous MuJoCo. La page recalcule les trajets personnalisés en local avec les mêmes équations planes.
 
-[03 · Perception](nano-ai-perception.html) simule le C1, les capteurs de proximité V06 et la caméra V01. Alterner entre la pièce et la carte perçue. Lancer le trajet de la tasse ou ajouter un pied de chaise pendant un trajet libre. Le comparatif rejoue 20 approches latérales et exporte les résultats en CSV.
+[03 · Perception](nano-ai-perception.html) simule le C1, les capteurs de proximité V06 et la caméra V01. Alterner entre la pièce, la carte perçue et les relevés de V05 et V06. Cliquer sur une vignette pour agrandir les échos du C1 ou lire la distance de chaque capteur de proximité. Lancer le trajet de la tasse ou ajouter un pied de chaise pendant un trajet libre. Le comparatif rejoue 20 approches latérales et exporte les résultats en CSV.
 
 [Protocoles, modèles et réentraînement local](ai/README.md).
 

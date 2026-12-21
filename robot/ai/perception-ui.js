@@ -189,7 +189,156 @@
     for (const sign of [-1, 1]) seg(end.x + 0.023, end.y, end.x - 0.045, end.y + sign * 0.055, ink, 0.02);
     c.restore();
   }
+  // Only the most recent scan and the sensor mounts are available in these views.
+  function renderScan(canvas, id, sample, cfg) {
+    const lidar = id === 'v05',
+      large = canvas === room;
+    const ctx = canvas.getContext('2d'),
+      size = canvas.width;
+    const echoes = lidar ? sample.lidar.filter(Boolean) : sample.near;
+    const source = 0.26;
+    const range = (p) => Math.hypot(p.x - (lidar ? source : p.sx), p.y - (lidar ? 0 : p.sy));
+    const nearest = Math.min(...echoes.map(range));
+    const enabled = lidar ? cfg.lidar : cfg.count;
+    const color = lidar ? '#45e4cb' : '#ffae52';
+    const cm = (d) => fmt(d * 100) + ' cm';
+    const status = !enabled ? 'Désactivé' : !echoes.length ? 'Aucun écho' : 'Au plus près · ' + cm(nearest);
+    // Keep the entire sweep in frame without using the true position in the room.
+    const center = (axis) => {
+      const values = echoes.map((q) => q[axis]);
+      return (Math.min(0, ...values) + Math.max(0, ...values)) / 2;
+    };
+    const scale = size / (lidar ? 5.56 : large ? 2.96 : 2.48);
+    const unit = size / scale / (large ? 490 : 154);
+    ctx.save();
+    ctx.resetTransform();
+    ctx.fillStyle = '#13242b';
+    ctx.fillRect(0, 0, size, size);
+    ctx.translate(size / 2, size / 2);
+    ctx.scale(scale, scale);
+    if (lidar) ctx.translate(-center('x'), -center('y'));
+    function circle(x, y, r, fill, stroke, width = unit) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, tau);
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.lineWidth = width;
+        ctx.strokeStyle = stroke;
+        ctx.stroke();
+      }
+    }
+    function text(str, x, y, fill) {
+      ctx.font = '550 ' + 15 * unit + 'px system-ui';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = fill;
+      ctx.fillText(str, x, y);
+    }
+    if (!enabled) {
+      text('Désactivé', 0, 0, '#b7c8cd');
+      ctx.restore();
+      return status;
+    }
+    const showRays = !large || $('rays').checked;
+    const showCones = !large || $('cones').checked;
+    const origin = lidar ? source : 0;
+    for (let i = 1; i <= (lidar ? 7 : 5); i++)
+      circle(origin, 0, lidar ? i : i * 0.25, null, '#32464f', unit * 0.65);
+    const mounts = P.mounts(cfg.count, cfg.spacing, cfg.yaw);
+    if (lidar) {
+      ctx.fillStyle = '#84929755';
+      sample.lidar.forEach((q, i) => {
+        if (!P.rays[i].masked) return;
+        ctx.beginPath();
+        ctx.moveTo(source, 0);
+        ctx.arc(source, 0, 8, ((i - 0.5) * tau) / 360, ((i + 0.5) * tau) / 360);
+        ctx.fill();
+      });
+    } else if (showCones) {
+      for (const [x, y, a] of mounts) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.arc(x, y, 0.8, ((a - 22.5) * tau) / 360, ((a + 22.5) * tau) / 360);
+        ctx.closePath();
+        ctx.fillStyle = '#ffa74014';
+        ctx.fill();
+        ctx.strokeStyle = '#ffae5266';
+        ctx.lineWidth = 0.85 * unit;
+        ctx.stroke();
+      }
+    }
+    if (!lidar || showRays) {
+      ctx.beginPath();
+      for (const q of echoes) {
+        ctx.moveTo(lidar ? source : q.sx, lidar ? 0 : q.sy);
+        ctx.lineTo(q.x, q.y);
+      }
+      ctx.strokeStyle = lidar ? '#45e4cb32' : '#ffb25599';
+      ctx.lineWidth = unit * (lidar ? 0.56 : 1.35);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.roundRect(-0.325, -0.135, 0.65, 0.27, 0.045);
+    ctx.fillStyle = '#263e49';
+    ctx.fill();
+    ctx.strokeStyle = '#b8cbd0';
+    ctx.lineWidth = unit;
+    ctx.stroke();
+    if (lidar) circle(source, 0, unit * 3, color, 'white');
+    else
+      for (const [x, y] of mounts) {
+        const hits = echoes.filter((q) => q.sx === x && q.sy === y);
+        circle(x, y, unit * (large ? 4 : 2.4), hits.length ? color : '#23343c', color);
+        if (large) {
+          const d = Math.min(...hits.map(range));
+          // Anchor readings by mount order, even when adjacent cones cross.
+          const labelX = !y ? Math.sign(x) * 1.29 : Math.sign(x) * (cfg.count === 4 ? 0.94 : 0.44);
+          const labelY = Math.sign(y) * (cfg.count === 4 ? 0.99 : 1.08);
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(labelX, labelY);
+          ctx.setLineDash([2 * unit, 4 * unit]);
+          ctx.strokeStyle = '#b7c8cd66';
+          ctx.lineWidth = unit;
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#13242b';
+          ctx.fillRect(labelX - 0.17, labelY - 0.07, 0.34, 0.14);
+          text(hits.length ? cm(d) : '—', labelX, labelY, hits.length ? color : '#b8cbd0');
+        }
+      }
+    for (const q of echoes) {
+      circle(q.x, q.y, unit * (large ? (lidar ? 2.1 : 3.3) : 1.24), color);
+      if (large && range(q) === nearest) circle(q.x, q.y, unit * 7, null, '#fff', unit * 1.6);
+    }
+    ctx.restore();
+    return status;
+  }
+  function scans() {
+    const sample = twin.sample || twin.queue[0];
+    const active = room.dataset.scan;
+    for (const id of ['v05', 'v06']) {
+      const status = renderScan($('scan-' + id), id, sample, twin.cfg);
+      $('read-' + id).textContent = status;
+      if (id === active) {
+        renderScan(room, id, sample, twin.cfg);
+        const info =
+          id === 'v05'
+            ? sample.lidar.filter(Boolean).length + ' échos · Cercles de 1 m'
+            : twin.cfg.count + ' capteurs · Portée de 80 cm';
+        $('scanKey').textContent = status === 'Désactivé' ? '' : info;
+        $('hint').textContent = status;
+        room.setAttribute('aria-label', id.toUpperCase() + ' · ' + $('scanKey').textContent + ' · ' + status);
+      }
+    }
+    $('returns').textContent = twin.cfg.lidar ? sample.lidar.filter(Boolean).length : '—';
+  }
   function draw() {
+    scans();
+    if (room.dataset.scan) return;
     const scale = room.width / 5.46;
     c.setTransform(scale, 0, 0, scale, room.width / 2, room.height / 2);
     c.clearRect(-3, -3, 6, 6);
@@ -265,7 +414,6 @@
     $('distance').textContent = fmt(P.dist(twin.est, twin.goal), 2) + ' m';
     $('error').textContent = mm(P.dist(twin.p, twin.est));
     $('gap').textContent = mm(Math.max(0, Math.min(twin.minGap, P.gap(twin.p, twin.shapes))));
-    $('returns').textContent = twin.sample ? twin.sample.lidar.filter(Boolean).length : '—';
     $('verdict').textContent =
       twin.reason ||
       {
@@ -285,11 +433,12 @@
             : twin.sample
               ? 'Carte en cours · ' + twin.map.size + ' cellules'
               : 'En attente des mesures';
-    $('hint').textContent = perceived
-      ? 'Cases sombres · impacts mémorisés'
-      : scene.mode === 'free'
-        ? 'Cliquez pour fixer la destination.'
-        : 'Faites glisser un obstacle pour le déplacer.';
+    if (!room.dataset.scan)
+      $('hint').textContent = perceived
+        ? 'Cases sombres · impacts mémorisés'
+        : scene.mode === 'free'
+          ? 'Cliquez pour fixer la destination.'
+          : 'Faites glisser un obstacle pour le déplacer.';
   }
   function config() {
     const result = { lidar: $('lidar').checked };
@@ -353,12 +502,30 @@
     }
   };
   $('reset').onclick = () => start(true);
-  for (const id of ['map', 'real'])
-    $(id).onclick = () => {
-      perceived = id === 'map';
-      $('real').setAttribute('aria-pressed', !perceived);
-      $('map').setAttribute('aria-pressed', perceived);
-      update();
+  const views = ['map', 'real', 'v05', 'v06'];
+  const roomLabel = room.getAttribute('aria-label');
+  function selectView(id) {
+    perceived = id === 'map';
+    const scan = id === 'v05' || id === 'v06';
+    if (scan) room.dataset.scan = id;
+    else {
+      delete room.dataset.scan;
+      room.setAttribute('aria-label', roomLabel);
+    }
+    for (const name of views) $(name).setAttribute('aria-pressed', name === id);
+    $('rayToggle').hidden = id === 'v06';
+    $('coneToggle').hidden = id === 'v05';
+    $('mapKey').hidden = scan;
+    $('scanKey').hidden = !scan;
+    update();
+  }
+  for (const id of views) $(id).onclick = () => selectView(id);
+  for (const id of ['v05', 'v06'])
+    $('open-' + id).onclick = () => {
+      selectView(id);
+      $(id).focus({ preventScroll: true });
+      const bounds = room.getBoundingClientRect();
+      if (bounds.top < 55 || bounds.bottom > innerHeight) room.scrollIntoView({ block: 'center' });
     };
   for (const id of ['cones', 'rays']) $(id).onchange = draw;
   for (const el of document.querySelectorAll('aside input,aside select'))
@@ -374,7 +541,7 @@
     };
   }
   room.onpointerdown = (e) => {
-    if (perceived || twin.motion || drag) return;
+    if (room.dataset.scan || perceived || twin.motion || drag) return;
     const p = pointer(e);
     const o = scene.objects.find(
       (o) => Math.abs(p.x - o.x) < Math.max(0.09, o.w / 2) && Math.abs(p.y - o.y) < Math.max(0.09, o.d / 2),

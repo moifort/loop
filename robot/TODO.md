@@ -134,7 +134,7 @@ En simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-r
   - Avec six ou huit capteurs, vingt arrivées sur vingt-cinq. Les cinq positions de la marche restent invisibles.
 - [ ] Tester V11 vers le sol avec une marge de freinage dans chaque sens, y compris en translation latérale
 - [x] Ajouter la vue [Perception](nano-ai-perception.html) au jumeau
-  - Afficher la couleur et la profondeur de V01, les rayons du C1 et les secteurs masqués. Régler l’écartement et l’angle de V06, le bruit et le retard.
+  - Afficher la couleur et la profondeur de V01. Isoler les échos et les secteurs masqués du C1, puis les distances mesurées par chaque V06. Régler l’écartement et l’angle de V06, le bruit et le retard.
 - [ ] Classer les implantations sur les 16 trajectoires · [Scénarios](nano-s.html#scenarios)
   - Éliminer les montages qui gênent le pliage ou le passage des câbles. Rejouer les autres avec du bruit et du retard. Mesurer la durée de perte de vue, l’erreur de localisation en mm et la distance de première détection des obstacles.
   - Revoir chaque échec en 3D. À couverture équivalente, privilégier moins de capteurs et moins de masse au poignet. Confirmer sur le matériel les résultats sur verre et les interférences infrarouges.

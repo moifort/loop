@@ -121,6 +121,14 @@ La première commande régénère [les poids et les résultats](drive-data.js). 
 
 Ouvrir [Perception](../nano-ai-perception.html) avec le dossier complet, même hors ligne. Démarrer puis basculer sur **Carte perçue**. Les meubles disparaissent. Les points mesurés et l’itinéraire restent visibles. **Ajouter un pied** crée un obstacle en cours de route sans renseigner la carte. Glisser un meuble dans **Pièce** efface les anciennes observations et relance l’acquisition. En **Destination libre**, cliquer dans la pièce pour déplacer le but.
 
+### Lire les capteurs
+
+Cliquer sur les vignettes dans **Capteurs et sol** ou sur les onglets au-dessus de la pièce. Le trajet continue pendant le changement de vue. Les vignettes montrent le dernier relevé disponible. Avant la réception du premier relevé, elles donnent un aperçu du balayage initial.
+
+- **V05 · LiDAR**. Les points verts marquent les premiers échos du C1. Chaque cercle représente un mètre depuis le LiDAR. Les secteurs gris correspondent aux masques du S. Décocher **Rayons du C1** pour garder les points seuls.
+- **V06 · Proximité**. Les cônes indiquent la couverture théorique. Les points orange viennent des mesures. Chaque capteur affiche sa plus courte distance horizontale en centimètres ou un tiret en l’absence de retour dans sa portée de 80 cm.
+- Le cercle blanc entoure l’écho le plus proche. Les deux vues utilisent les distances depuis les capteurs. La marge au sol se mesure depuis le contour du socle.
+
 ### Ce que connaît le robot
 
 - Le départ, le cap fixe et les points de stationnement sont donnés. La carte commence vide. Le modèle de déplacement reprend les paramètres de l’exercice 02, avec deux paires de roues symétriques et un pas de 2 ms. Le bras reste déployé dans la vue. La masse et les paramètres de roulement sont ceux de 02.

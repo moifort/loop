@@ -211,3 +211,71 @@ td button.ok {
     gap: 5px;
   }
 }
+.tools .pair {
+  flex: 1 1 370px;
+  max-width: 430px;
+}
+.tools .pair button {
+  flex: auto;
+  white-space: nowrap;
+}
+.scans button {
+  position: relative;
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-size: 12px;
+  min-width: 0;
+}
+.scans button::after {
+  content: '↗';
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  font-size: 14px;
+  line-height: 1;
+  color: #fff;
+  background: #203339cc;
+  padding: 3px;
+  border-radius: 4px;
+}
+.scans button:hover canvas,
+.scans button:focus-visible canvas {
+  outline: 2px solid #536a74;
+}
+.scans b,
+.scans span {
+  display: block;
+}
+.scans b {
+  color: var(--ink);
+  font-weight: 550;
+}
+.scans span {
+  color: var(--soft);
+}
+#room[data-scan] {
+  cursor: default;
+  touch-action: auto;
+  border-radius: 8px;
+}
+#scanKey {
+  font-weight: 550;
+  color: var(--ink);
+}
+.lab [hidden] {
+  display: none;
+}
+@media (max-width: 420px) {
+  .tools .pair button {
+    font-size: 12px;
+    padding-inline: 2px;
+  }
+}
+@media (max-width: 355px) {
+  .tools .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
