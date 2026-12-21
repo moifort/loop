@@ -41,6 +41,10 @@ Depuis le dossier `robot`, relancer les mesures avec `uv run --python 3.13 --wit
 
 Le prototype utilisera le courant, la vitesse et la position du [moteur J7](https://ftservo.github.io/ftservo-wiki/en/products/models/st-3215-c018/main/). Une hausse du courant accompagnée d’un ralentissement pourra signaler un contact. Étalonner l’effort de serrage selon l’ouverture de la pince. La pression locale sur chaque doigt restera inconnue. Aucun film sensible à prévoir pour ce premier essai.
 
+#### [V04 · Capteur virtuel d’effort au poignet](nano-capteurs.html#v04)
+
+Le prototype estimera les couples de J3 à J6 à partir des courants moteurs. Le jumeau numérique fournira les couples attendus sans contact pour la même trajectoire et la même charge. Après étalonnage, l’écart servira à estimer la force d’appui sur la vitre. Si la précision est insuffisante, étudier un capteur physique à six axes entre J5 et J6.
+
 #### [Visibilité en mouvement](camera-coverage.csv)
 
 Le [test IA sur table](ai/README.md#implantation-de-v01) privilégie 135° sur S3. Bras relevé, 95 cibles sur 128 sont atteintes au contrôle, contre 12 à 150°. En contrepartie, V01 seule voit le point de prise pendant 176 des 5 988 poses de transport à 135°, contre 1 872 à 150°. V02 le garde en vue sur les 9 trajets de transport et leurs 240 poses d’approche (dernière seconde avant chaque prise).

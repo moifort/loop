@@ -89,7 +89,7 @@ footer{margin:auto;max-width:1280px;padding:18px clamp(16px,4vw,56px) 32px;font-
 .sensor[open]>summary::before{transform:rotate(90deg)}
 .sensor>summary:hover h2{text-decoration:underline;text-underline-offset:4px}
 .sensor .ref{font:600 14px var(--mono);color:var(--ink)}
-#v03 p{padding:8px 0 20px}
+.sensor>p{padding:8px 0 20px}
 .sensor .ref+.ref{color:var(--teal)}
 .vision .scene figcaption{font-size:14px;color:var(--muted);padding:4px 12px}
 .scene text:not(.label){paint-order:stroke;stroke:white;stroke-width:4px}
@@ -691,6 +691,12 @@ footer{margin:auto;max-width:1280px;padding:18px clamp(16px,4vw,56px) 32px;font-
 <summary><span class="index">02</span><h2>Capteur de pression virtuel</h2>
 <span class="refs"><span class="ref">V03</span></span></summary>
 <p>V03 utilisera le moteur <b>J7</b>, sans ajouter de capteur dans les doigts. Si la pince ralentit et que le courant augmente, V03 signalera un contact possible. Après étalonnage, il estimera la force de serrage selon le courant et l’ouverture de la pince, sans mesurer la pression sur chaque doigt.</p>
+</details>
+
+<details class="sensor" id="v04">
+<summary><span class="index">03</span><h2>Capteur virtuel d’effort au poignet</h2>
+<span class="refs"><span class="ref">V04</span></span></summary>
+<p>V04 estimera les couples des moteurs <b>J3 à J6</b> à partir du courant. Il les comparera aux couples prévus par le jumeau numérique pour le même geste sans contact. Après étalonnage, cet écart aidera à estimer la force d’appui sur une vitre. Un capteur physique à six axes reste en option.</p>
 </details>
 </section>
 </main>

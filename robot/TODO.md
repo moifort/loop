@@ -130,7 +130,7 @@ En simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-r
 - [ ] Simuler les mesures de mouvement et d’effort
   - Prévoir une centrale inertielle au centre du socle et vérifier le retour de position des quatre servos avant d’ajouter des codeurs. Une fois le socle libre de basculer, suivre les forces aux quatre appuis.
   - Tester [V03 · Capteur de pression virtuel](nano-capteurs.html#v03) avec le courant, la vitesse et la position de J7. Comparer les fermetures à vide et sur objet. Sur banc, étalonner l’effort à plusieurs ouvertures avec une cellule de force temporaire.
-  - Étudier ensuite un capteur de force et de couple à six axes au poignet pour le nettoyage des vitres.
+  - Tester [V04 · Capteur virtuel d’effort au poignet](nano-capteurs.html#v04) dans MuJoCo. Comparer les couples de J3 à J6 avec et sans contact sur la vitre. Faire varier la posture, les frottements et le bruit de mesure. Sur banc, étalonner l’estimation avec des forces connues avant de décider si un capteur à six axes est nécessaire.
 
 ## Priorité 1 · Tester les moteurs
 
