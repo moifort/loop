@@ -64,7 +64,7 @@ def arm(folded):
     return links, [(-x, z) for x, _, z in pivots]
 
 
-def build(pose):
+def build(pose, *, include_saddle=True):
     folded = pose == "folded"
     links, pivots = arm(folded)
     joints = dict(zip(HUB_HALF, [(0, 723), (-261, 984), *pivots]))
@@ -91,7 +91,7 @@ def build(pose):
     saddle = trimesh.creation.extrude_polygon(seat, 104, engine="earcut")
     saddle.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
     saddle.apply_translation([0, 52, 0])
-    fixed = [saddle, arcs[0], pin([-10, 0, 723], [10, 0, 723], 31)]
+    fixed = ([saddle] if include_saddle else []) + [arcs[0], pin([-10, 0, 723], [10, 0, 723], 31)]
     return trimesh.util.concatenate(fixed + moving), joints, arcs
 
 

@@ -14,7 +14,7 @@ Au banc · Tester deux moteurs ensemble avant d’acheter les autres.
   - Les deux parties du bras mesurent ensemble 72 cm, sans la pince.
 - [x] Choisir les roues · [Ossature du socle](nano-bom.html#chassis) · [Simulateur](nano-s.html)
   - Vus du dessus, les galets des quatre roues forment un X. Nano peut rouler de côté sans tourner.
-- [x] Dessiner l’ossature roulante · [Socle B1](nano-bom.html#sheet-B01) · [13 planches en noir et blanc](socle/ossature.pdf)
+- [x] Dessiner l’ossature roulante · [Socle B1](nano-bom.html#sheet-B01) · [13 planches et le détail V05](socle/ossature.pdf)
   - Les coupes et les éclatés montrent la jonction S1, les quatre entraînements, les galets, le lest, les cartes et leurs liaisons.
   - Le [calcul de pesanteur](socle/charges.csv) donne jusqu’à 21,4 N·m en flexion sur les 16 trajectoires. La tenue de l’assemblage reste à vérifier.
 - [x] Choisir les moteurs · [Étude Feetech](nano-feetech.html)
@@ -122,8 +122,10 @@ En simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-r
 - [ ] Comparer V01 seule au duo V01 et V02 pour [l’IA](nano-bom.html#ia)
   - Adapter la configuration XLeRobot au bras de Nano S. Relier le SDK Orbbec à LeRobot et vérifier la capture simultanée avec V02 sur le Pi 5.
   - Enregistrer les mêmes démonstrations avec les deux vues. Comparer les prises réussies et les pertes de vue sur des objets absents de l’entraînement.
-- [ ] Repérer les angles morts du socle
-  - Faire varier la hauteur du C1. Vérifier le secteur masqué pendant le pliage, avec supports et câbles. Tester un second LiDAR seulement si nécessaire.
+- [x] Intégrer le [LiDAR V05](nano-bom.html#v05) à la [planche 12 du socle](nano-bom.html#sheet-B01)
+  - Faisceau à 153 mm du sol. Le pied de S1 masque 11,1° dans les deux poses étudiées avec un passage optique idéal.
+- [ ] Valider le passage optique de V05
+  - Mesurer la transmission et les reflets de la bande sombre. Contrôler les changements de pente, la connexion UART, le 5 V et les masques pendant le pliage avec les supports et les câbles.
   - Comparer 4, 6 et 8 capteurs de proximité VL53L5CX sur le pourtour. Tester les déplacements latéraux, les pieds de chaise, les tiroirs ouverts et les marches descendantes avec des capteurs orientés vers le sol.
 - [ ] Ajouter une vue Perception au simulateur
   - Régler la position et l’orientation des capteurs. Afficher les images couleur et profondeur, les rayons du LiDAR et les zones masquées par le robot ou le mobilier.

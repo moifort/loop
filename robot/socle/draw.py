@@ -1,7 +1,7 @@
 """Generate the black and white B01 plates. See README for the wheel input."""
 
 import sys
-from math import cos, radians, sin
+from math import cos, radians, sin, tan
 
 import cadquery as cq
 import numpy as np
@@ -425,7 +425,8 @@ def components():
     s = view("cards", 439, 318, 1.02)
     s += lead((344, 258), (238, 121), 187, "P01 · Batterie", "220 × 140 × 75")
     s += lead((466, 184), (391, 48), 345, "Retenue", "2 sangles")
-    s += lead((303, 331), (155, 194), 113, "C02", "calculateur")
+    s += lead((308, 328), (381, 455), 410, "C02", "calculateur")
+    s += lead((208, 305), (129, 188), 108, "V05", "LiDAR C1")
     s += lead((570, 212), (726, 80), 741, "Pont", "sur piliers")
     s += lead((615, 275), (734, 361), 754, "Piliers", "× 4")
     s += lead((505, 321), (560, 465), 590, "Longeron", "côté accès")
@@ -434,12 +435,18 @@ def components():
 
 
 def network():
-    s = view("bare", 440, 185, 1.15)
+    s = ""
     for i in (-1, 1):
         for j in (-1, 1):
             x = 440 + i * 287.5
             y = 185 - 42.84 * j
+            if i < 0:
+                s += '<g stroke-dasharray="3 3" stroke-width=".7">'
             s += f'<g transform="translate({x} {y}) scale({i * 1.15} {-j * 1.15})"><rect x="-32.73" y="-14.15" width="45.23" height="29" rx="1"/><path d="M-32.73 -4H12.5M-32.73 9H12.5M-3 15V18.25H3V15M-16 -14V-18H-8V-14"/><circle cx="-10" cy="0" r="3"/></g>'
+            if i < 0:
+                s += "</g>"
+    s += view("bare", 440, 185, 1.15)
+    s += lead((141, 185), (89, 49), 65, "V05", "C1")
     s += lead((266, 174), (196, 27), 160, "C02", "76 × 94")
     s += lead((607, 146), (652, 30), 679, "C04 · Bras", "70 × 45")
     s += lead((619, 233), (682, 339), 712, "C04 · Roues", "70 × 45")
@@ -451,6 +458,7 @@ def network():
         (29, 518, 138, "P06 · Coupure"),
         (220, 442, 134, "P09 · 5 V"),
         (220, 518, 134, "C02 · Pi 5"),
+        (220, 598, 134, "V05 · C1"),
         (425, 442, 128, "C04 · Bras"),
         (425, 518, 128, "C04 · Roues"),
         (702, 442, 147, "J1 à J7"),
@@ -460,16 +468,69 @@ def network():
             x + w / 2, y + 24, t, "middle", size=13
         )
     s += line(
-        "M98 480V518M167 537H194V461H220M287 480V518M194 537V599H778V556M656 599V545Q644 537 656 529V497H778V480"
+        "M98 480V518M167 537H194V461H220M287 480V518M235 480V495H207V617H220M194 537V667H778V556M656 667V545Q644 537 656 529V497H778V480"
     )
-    s += '<path d="M354 537H425M389 537V461H425M553 461H702M553 537H702" stroke-dasharray="5 4"/>'
+    s += '<path d="M287 556V598M354 537H425M389 537V461H425M553 461H702M553 537H702" stroke-dasharray="5 4"/>'
     s += (
         label(606, 451, "TTL", "middle", size=12)
         + label(606, 527, "TTL", "middle", size=12)
         + label(364, 504, "USB", "middle", size=12)
     )
-    s += label(450, 591, "Alimentation actionneurs · distribution protégée", "middle", size=12)
+    s += label(331, 582, "UART", "middle", size=12)
+    s += label(450, 659, "Alimentation actionneurs · distribution protégée", "middle", size=12)
     return s
+
+
+def scanner_sheet():
+    s = view("lidar", 211, 548, 2.77, 0.88)
+    s += label(16, 28, "A · Montage sur plancher")
+    s += lead((162, 124), (117, 67), 91, "C1", "55,6 × 55,6")
+    s += lead((276, 171), (326, 104), 347, "Optique", "rotative")
+    s += lead((130, 260), (94, 319), 72, "4 vis", "M2,5")
+    s += lead((256, 356), (312, 307), 334, "Support", "ajouré")
+    s += lead((189, 461), (127, 522), 97, "Pied", "2 ancrages")
+    s += dimension(120, 302, 572, "66 · platine")
+    s += line("M438 12V576M459 278H860")
+    s += label(464, 28, "B · Coupe longitudinale")
+    # Roof outline only, through the scanner centre. No external casing is fitted here.
+    s += """<g transform="translate(647 516) scale(2.6 -2.6)" stroke-width=".4">
+<path d="M-65 104V123A46 46 0 0 0 -19 169H50Q65 169 79 166.2" stroke-dasharray="2 1.5"/>
+<path d="M-65 145H-43M-65 162H-43" stroke-dasharray="1 1"/>
+<path d="M-59.40 145A46 46 0 0 0 -43.39 162" stroke-width="1.6"/>
+<rect x="-33" y="120.2" width="66" height="3" fill="#ddd"/>
+<path d="M-22 104V120.2H22V104M-15 104V106Q-15 112 -9 112H9Q15 112 15 106V104"/>
+<rect x="-27.8" y="123.2" width="55.6" height="23.1" rx="1.6"/>
+<path d="M-25.25 146.3V161.9L-22.65 164.5H22.65L25.25 161.9V146.3Z"/>
+<path d="M-25.25 147H25.25V161.4H-25.25Z" fill="#eee"/>
+<path d="M0 104V178M-72 153H77" stroke-dasharray="4 1 1 1"/>
+</g>"""
+    s += lead((506, 117), (468, 239), 484, "Bande", "optique")
+    s += lead((697, 88), (740, 53), 758, "Z 164,5")
+    s += lead((720, 118), (746, 158), 761, "Z 153", "faisceau")
+    s += lead((720, 196), (745, 230), 760, "Z 123,2", "embase")
+    s += label(464, 309, "C · Faisceau horizontal vers S1")
+    # Project actual angular extents of the seat and flanged cheeks to an enlarged sector.
+    for a, b in [(-9.387, -7.188), (-3.366, 3.366), (7.188, 9.387)]:
+        s += f'<path d="M492 432L827 {432 + 335 * tan(radians(a))}V{432 + 335 * tan(radians(b))}Z" fill="#ccc" stroke-width=".7"/>'
+    s += line("M472 432H844", True)
+    s += '<circle cx="492" cy="432" r="13" fill="white"/><circle cx="492" cy="432" r="3" fill="#111"/>'
+    s += label(492, 465, "V05", "middle")
+    s += lead((775, 392), (737, 348), 715, "Joue")
+    s += lead((689, 427), (672, 395), 647, "Selle")
+    s += lead((759, 470), (691, 509), 661, "Joue")
+    s += label(652, 558, "Gris · secteurs masqués par le pied", "middle", size=13)
+    return (
+        """<details id="v05">
+<summary><b>V05</b><span>LiDAR de navigation · RPLIDAR C1</span></summary>
+<p>V05 mesure les distances autour du socle pour repérer les obstacles et cartographier la pièce. Son support se fixe entre les deux moteurs, à l’opposé de S1. Les quatre vis M2,5 sont espacées de 43 mm en carré. Limiter la pénétration à 4 mm dans le boîtier.</p>
+<section class="base-plate"><h4>V05 · Implantation du LiDAR</h4>"""
+        + figure("V05 · Support, coupe et secteurs masqués", 592, s)
+        + """
+<p>Le sommet du C1 reste sous le profil de 169 mm. Une bande optique sombre suit le contour à hauteur du faisceau. À Z 153 mm, les joues et la selle masquent ensemble 11,1° dans les deux poses, avec une bande supposée transparente au laser.</p></section>
+<p>Prévoir un passage optique partout où le faisceau traverse le profil, y compris vers S1. Vérifier la transmission, les reflets et les masques pendant le pliage. Le branchement UART et l’alimentation 5 V passent sous la platine.</p>
+<p><a href="#sheet-B01">Planche 12 · Implantation des composants</a> · <a href="https://wiki.slamtec.com/download/attachments/83066883/SLAMTEC_rplidar_datasheet_C1_v1.0_en.pdf?api=v2&amp;download=true&amp;modificationDate=1700531479533&amp;version=1#page=18">Plan SLAMTEC · p. 18</a></p>
+</details>"""
+    )
 
 
 SHEETS = [
@@ -543,11 +604,11 @@ SHEETS = [
         "Implantation des composants",
         522,
         components,
-        "Le calculateur se place à l’opposé de S1. Le pack repose sur un isolant de 2 mm au-dessus du lest. Sous le pont, deux cartes distinctes pilotent le bras et la traction. Retenues et accès aux connecteurs à vérifier.",
+        "V05 se loge entre les moteurs, à l’opposé du pied de S1. Le LiDAR reste sous le profil du socle. Le calculateur et la batterie occupent le centre. Deux cartes sous le pont pilotent le bras et les roues.",
     ),
     (
         "Cartes et raccordements",
-        623,
+        689,
         network,
         "Pont déposé. Les traits pleins indiquent les alimentations principales, les pointillés les données. Le bus de traction dessert les servos 7 à 10. Les faisceaux, protections, masses et connecteurs restent à dimensionner.",
     ),
@@ -556,10 +617,14 @@ SHEETS = [
 
 def write():
     sections = [
-        """<div class="base-study-head"><b>Ossature · B1</b><a href="socle/ossature.pdf" download>13 planches · PDF</a></div>
+        """<div class="base-study-head"><b>Ossature · B1</b><a href="socle/ossature.pdf" download>13 planches et V05 · PDF</a></div>
 <p>Étude 02 · Cotes en mm · Châssis aluminium, selle en PETG. Variante de traction à valider.</p>"""
     ]
-    for n, (title, h, fn, caption) in enumerate(SHEETS, 1):
+    # Lead with the populated chassis and retain the drawing numbers used in the PDF.
+    for n in [12, *range(1, 12), 13]:
+        title, h, fn, caption = SHEETS[n - 1]
+        if n == 12:
+            caption += ' <a href="#v05">Détail V05</a>'
         sections.append(
             f'<section class="base-plate"><h4>{n:02} · {title}</h4>\n'
             + figure(title, h, fn())
@@ -570,6 +635,9 @@ def write():
     page = OUT.read_text()
     before, template = page.split('<template id="base-design">')
     _, after = template.split("</template>", 1)
+    before_v05, rest = after.split("<!-- V05:start -->")
+    _, end = rest.split("<!-- V05:end -->")
+    after = before_v05 + "<!-- V05:start -->\n" + scanner_sheet() + "\n<!-- V05:end -->" + end
     OUT.write_text(before + '<template id="base-design">\n' + "\n".join(sections) + "\n</template>" + after)
 
 

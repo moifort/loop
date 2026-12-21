@@ -9,6 +9,10 @@ async function exportPlates() {
   const template = page.split('<template id="base-design">')[1].split('</template>')[0]
   const plates = template.match(/<section class="base-plate">[\s\S]*?<\/section>/g)
   assert.equal(plates.length, 13)
+  plates.sort((a,b) => a.localeCompare(b))
+  const detail = page.split('<!-- V05:start -->')[1].split('<!-- V05:end -->')[0]
+  plates.push(detail.match(/<section class="base-plate">[\s\S]*?<\/section>/)[0])
+  plates[11] = plates[11].replace(' <a href="#v05">Détail V05</a>', '')
   const browser = await chromium.launch({ channel: 'chrome', headless: true })
   try {
     const tab = await browser.newPage()
@@ -23,7 +27,7 @@ async function exportPlates() {
     h4:after{content:"NANO S    /    B1";float:right;font:14pt monospace;white-space:pre}
     figure,.viewport,svg{width:100%;height:100%;min-height:0;display:block}
     p{font-size:14pt;line-height:1.35;align-self:center;max-width:350mm}
-    section:after{content:"ÉTUDE 02     /     COTES EN MM     /     IMPLANTATION À VALIDER                          SOURCES     goBILDA 3213-3606-0002    ·    FEETECH ST-3215-C018";
+    section:after{content:"ÉTUDE 02     /     COTES EN MM     /     IMPLANTATION À VALIDER           SOURCES     goBILDA 3213-3606-0002    ·    FEETECH ST-3215-C018    ·    SLAMTEC C1";
     white-space:pre;font:12pt monospace;border-top:1pt solid;padding-top:3mm}
     </style><body>${plates.join('')}</body></html>`)
     const errors = await tab.evaluate(() => Array.from(document.querySelectorAll('svg')).flatMap(svg => {

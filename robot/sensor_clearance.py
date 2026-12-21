@@ -144,7 +144,7 @@ def grip_sight(body, joints):
         print(f"{name:8} {np.linalg.norm(target-centre):.1f} mm  clear {visible}/3")
 
 
-def scanner_gap(stowed, x):
+def scanner_gap(stowed, x, seat=152.2):
     """Lower bound on vertical clearance during J1 rotation with J2 neutral."""
     # X is invariant. Include entire triangles touching the 55.6 mm strip.
     # Max radius occurs at a vertex. The C1 top is 41.3 mm above its seat.
@@ -153,7 +153,7 @@ def scanner_gap(stowed, x):
     strip = (xs.min(axis=1) <= x + 27.8) & (xs.max(axis=1) >= x - 27.8)
     points = triangles[strip].reshape(-1, 3)
     radius = np.hypot(points[:, 1], points[:, 2] - 723)
-    return 723 - radius.max() - (152.2 + 41.3)
+    return 723 - radius.max() - (seat + 41.3)
 
 
 def section(body, height):
@@ -174,7 +174,24 @@ def shadow(edges, x):
     return merged.bounds[0], merged.bounds[2], merged.length
 
 
+def recessed_scan():
+    """Horizontal beam at Z153 through an ideal, unobstructed optical band."""
+    # The B1 cheeks and the seat replace the old simulator saddle at this height.
+    footprints = [(112, 188, 56.5, 61.5), (112, 188, -61.5, -56.5), (114, 178, -22, 22)]
+    walls = []
+    for a, b, c, d in footprints:
+        loop = [(a, c, 153), (b, c, 153), (b, d, 153), (a, d, 153), (a, c, 153)]
+        walls.extend(zip(loop, loop[1:]))
+    for pose in ("deployed", "folded"):
+        body, _, _ = build(pose, include_saddle=False)
+        edges = np.concatenate((section(body, 153), np.array(walls)))
+        print("V05", pose, "blocked", shadow(edges, -260))
+        if pose == "folded":
+            print("J1 vertical gap", scanner_gap(body, -260, 123.2))
+
+
 if __name__ == "__main__":
+    recessed_scan()
     scene_fit()
     deployed, joints_dep, _ = build("deployed")
     folded, _, arcs_fld = build("folded")

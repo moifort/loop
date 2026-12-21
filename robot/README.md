@@ -14,7 +14,7 @@ Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-
 
 ### Perception de Nano S avant achat
 
-Dans Plans, la section [Capteurs](nano-bom.html#capteurs) suit les pièces. Elle regroupe les [caméras V01 et V02](nano-bom.html#vision) et les capteurs virtuels V03 et V04. Les trois fiches sont repliées par défaut. Les plans montrent S3, la pince et les [liaisons vers C02](nano-bom.html#optique). Les capteurs et supports restent hors des 18,51 kg du modèle. Les cartes et câbles sont des schémas de principe.
+Dans Plans, la section [Capteurs](nano-bom.html#capteurs) suit les pièces. Elle regroupe les [caméras V01 et V02](nano-bom.html#vision), les capteurs virtuels V03 et V04 et le [LiDAR V05](nano-bom.html#v05). Les quatre fiches sont repliées par défaut. Les plans montrent S3, la pince et les [liaisons vers C02](nano-bom.html#optique). Les capteurs et supports restent hors des 18,51 kg du modèle. Les cartes et câbles sont des schémas de principe.
 
 Les [coupes de côté](nano-bom.html#champs) reprennent deux poses du simulateur à 500 g. Sur la table à 75 cm, les deux caméras voient le centre du verre au début du trajet vers le comptoir. Sur la vitre à 8 s, le champ couleur de V01 atteint 89 cm du sol. À 1,22 m, V02 distingue un repère décalé de 5 cm. Le doigt masque le contact. Les cônes indiquent le champ théorique avant masquage.
 
@@ -24,7 +24,13 @@ Pour [l’IA](nano-bom.html#ia), adapter les [exemples de XLeRobot](https://gith
 - **Prise V02** · Micro-module RGB à sélectionner, enveloppe cible 24 × 24 × 14 mm, 12 g. Optique en paume après J6, coordonnées locales X 94, Y +5, Z 0 mm depuis J5, fenêtre de 16 × 12 mm. Viser X 145, Y 0, Z 0 mm, soit 5,6° vers l’intérieur. Confirmer le champ de 100° × 68°, la netteté à 51 mm, le logement près du moteur J7, la boucle de câble et les couples.
 - **Électronique** · Le [MX6800 de V01](https://www.orbbec.com/wp-content/uploads/2025/06/Gemini-330-series-Datasheet-V1.6.pdf#page=10) fournit la profondeur sur USB 3.0. Prévoir le SDK Orbbec et un flux USB UVC pour V02 via [OpenCV dans LeRobot](https://huggingface.co/docs/lerobot/en/cameras). La pointe de V01 est donnée sous 6,5 W. Avec une réserve de 1,3 A à 5 V, il reste 0,3 A sur le budget USB partagé de 1,6 A du [Pi 5 alimenté en 5 V / 5 A](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#power-supply). Mesurer V02 et les autres périphériques, prévoir si nécessaire un concentrateur alimenté.
 
-- **Navigation** · Le C1 se place sous le capot côté opposé à S1. Embase à 152,2 mm, balayage à 182 mm et sommet à 193,5 mm selon le [plan SLAMTEC, p. 18](https://wiki.slamtec.com/download/attachments/83066883/SLAMTEC_rplidar_datasheet_C1_v1.0_en.pdf?api=v2&download=true&modificationDate=1700531479533&version=1#page=18). Six fenêtres de proximité complètent la ceinture. La détection du vide reste à étudier en translation latérale.
+#### [V05 · LiDAR de navigation](nano-bom.html#v05)
+
+La [planche 12](nano-bom.html#sheet-B01) montre le RPLIDAR C1 entre les deux moteurs, à l’opposé de S1. Son axe est à X −260 et Y 0 mm. Le pied du support se fixe sur le plancher. Une colonne ajourée porte la platine de 66 × 62 × 3 mm. Les quatre vis M2,5 sur carré de 43 mm pénètrent de 3 mm dans le boîtier, dans la limite de 4 mm du [plan SLAMTEC, p. 18](https://wiki.slamtec.com/download/attachments/83066883/SLAMTEC_rplidar_datasheet_C1_v1.0_en.pdf?api=v2&download=true&modificationDate=1700531479533&version=1#page=18). L’embase est à Z 123,2 mm, le faisceau à Z 153 mm et le sommet à Z 164,5 mm. Le profil de 169 mm est conservé. Le contrôle géométrique ne détecte pas de recouvrement avec les volumes voisins. Vérifier le connecteur, la sortie du câble UART et l’alimentation 5 V sur pièces.
+
+Une bande optique sombre est prévue partout où le faisceau coupe le profil, y compris dans les changements de pente. Le [calcul de visibilité](sensor_clearance.py) suppose cette bande parfaitement transparente. À 153 mm du sol, les deux joues et la selle de B1 masquent 11,1° au total, en trois secteurs côté S1, en pose déployée et repliée. La garde verticale calculée pendant la bascule de J1 dépasse 86 mm, bras rangé et J2 au neutre. Ce calcul ne couvre ni les autres gestes, ni les câbles, ni les pertes et reflets du matériau optique. Tester la bande et le balayage complet avant de retenir l’implantation.
+
+**Étude initiale à Z 182 mm.** Le tableau suivant utilise l’ancienne selle du simulateur et une embase à Z 152,2 mm. Le sommet du C1 dépassait le profil du socle de 24,5 mm.
 
 | X du LiDAR sur le plan, Y = 0 | Secteur masqué déployé | Secteur masqué replié |
 |---:|---:|---:|
@@ -280,7 +286,7 @@ Depuis le dossier `robot`, relancer `gen_views.py` après une modification des S
 
 ## Socle monobloc de 65 × 27 cm
 
-[Plans · Pièces · B1](nano-bom.html#sheet-B01) et le repère B1 du plan général ouvrent les mêmes [13 planches en noir et blanc](socle/ossature.pdf). Les cotes sont en mm. Les éclatés séparent les pièces pour montrer leurs interfaces. Les planches servent à étudier les assemblages. La visserie, les portées et les jeux restent à définir avant fabrication.
+[Plans · Pièces · B1](nano-bom.html#sheet-B01) et le repère B1 du plan général ouvrent les mêmes [13 planches et le détail V05](socle/ossature.pdf). La vue 12 des composants apparaît en premier. Le PDF garde la numérotation d’origine et ajoute la coupe de V05 en page 14. Les cotes sont en mm. Les éclatés séparent les pièces pour montrer leurs interfaces. Les planches servent à étudier les assemblages. La visserie, les portées et les jeux restent à définir avant fabrication.
 
 ### B01 · Ossature et traction · Étude 02
 
