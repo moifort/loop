@@ -86,6 +86,10 @@ Au banc · Tester deux moteurs ensemble avant d’acheter les autres.
 - [x] 04 · [Cartographie et mémoire](nano-ai-memory.html) dans l’appartement simulé
   - Explorer les quatre pièces et revenir au départ. Enregistrer et recharger la grille de 5 cm.
   - Rejouer les trajets avec et sans carte. Tester une chaise déplacée, deux piétons et une porte fermée. [42 essais sur trois adhérences](nano-ai-memory.html#resultats).
+- [x] 05 · [Fusion 3D](nano-ai-fusion.html) du C1 et de V01
+  - Reconstruire progressivement les surfaces, comparer les vues, mesurer les dimensions et les angles morts. Tester cinq postures sur trois trajets.
+- [ ] Valider la transition vers le repli compact avec la pince et la charge
+  - Mesurer les couples, la stabilité et les masques de V01 pendant la rotation de S3. Chercher des points de vue pour le plan de travail et le lave-vaisselle.
 - [ ] Tester la localisation après un départ inconnu et des rotations du socle
   - Varier les heures de passage des piétons et les plans. Mesurer les arrêts inutiles et les erreurs de position avant les essais réels.
 - [ ] Vérifier la prise en dynamique

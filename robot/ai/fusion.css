@@ -1,0 +1,178 @@
+[hidden] {
+  display: none !important;
+}
+.lab,
+#mesures,
+#passages {
+  scroll-margin-top: 68px;
+}
+.viewer {
+  background: linear-gradient(white, #f7f9fa 50%, white);
+  justify-content: center;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: grab;
+  touch-action: none;
+}
+canvas:active {
+  cursor: grabbing;
+}
+.switches {
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.switches button {
+  padding: 5px 10px;
+  min-height: 32px;
+  font-size: 13px;
+}
+#minus {
+  margin-left: auto;
+}
+.scale {
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.scale span:first-child:before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background: #1d3768;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+.scale i {
+  background: linear-gradient(90deg, #25387b, #2e6daa, #139ba2, #40ae79, #daa22b, #cc522b);
+  height: 8px;
+  width: 32%;
+  border-radius: 8px;
+}
+.viewer small {
+  text-align: center;
+  margin-top: 8px;
+}
+aside p,
+aside label {
+  font-size: 13px;
+  display: block;
+  margin: 10px 0;
+}
+#blindLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#blind {
+  accent-color: #ce4093;
+  flex: 0 0 auto;
+}
+#modes {
+  display: grid;
+  gap: 5px;
+  margin: 12px 0;
+}
+#modes button,
+#bars button {
+  text-align: left;
+}
+#hint {
+  font-size: 12px;
+}
+aside h2:not(:first-child) {
+  margin-top: 24px;
+}
+.playback {
+  margin-top: 10px;
+  font-size: 13px;
+}
+#export {
+  margin-top: 10px;
+}
+#mesures {
+  margin: 0 0 24px;
+}
+#mesures h2 {
+  margin-top: 28px;
+}
+#mesures p {
+  margin: 7px 0 15px;
+  max-width: 95ch;
+}
+#bars button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(110px, 210px) 1fr 54px;
+  gap: 10px;
+  align-items: center;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 10px 0;
+}
+#bars b {
+  white-space: nowrap;
+}
+#bars span {
+  background: #eceff1;
+}
+#bars i {
+  display: block;
+  background: #147975;
+  height: 10px;
+}
+.scroll {
+  overflow: auto;
+}
+td,
+th {
+  white-space: nowrap;
+  padding: 9px 5px;
+}
+td:first-child,
+th:first-child {
+  padding-left: 0;
+}
+td button {
+  border: 0;
+  min-height: 28px;
+  padding: 2px 3px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: #0c7366;
+}
+td .contact {
+  color: #b03b24;
+}
+@media (max-width: 700px) {
+  .switches button {
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+  .viewer small {
+    font-size: 12px;
+  }
+  #bars button {
+    grid-template-columns: 115px 1fr 54px;
+    font-size: 13px;
+  }
+  .scale i {
+    flex: 1;
+  }
+  .lab {
+    display: block;
+  }
+  aside {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+
+#dims tr:last-child,
+#tests tr:last-child {
+  font-weight: 400;
+}

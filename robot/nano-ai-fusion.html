@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<style>:root{color-scheme:only light;background:#fff}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nano AI Lab · Fusion 3D</title>
+<link rel="stylesheet" href="ai/lab.css">
+<link rel="stylesheet" href="ai/fusion.css">
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navigation principale"><a class="brand" href="index.html">Nano S</a><a href="index.html">Suivi</a><a href="nano-bom.html">Plans</a><a href="nano-bom.html#bom">BOM</a><a href="nano-s.html#simulation">Simulateur</a><a href="nano-feetech.html">Essais</a><strong class="cur" aria-current="page">AI Lab</strong></nav></header>
+<main>
+<div class="exercises"><a href="nano-ai.html">01A · Cibler avec la pince</a><a href="nano-ai-vision.html">01B · Caméra RGB-D</a><a href="nano-ai-drive.html">02 · Se déplacer</a><a href="nano-ai-rollers.html">02.1 · Roues et contacts</a><a href="nano-ai-perception.html">03 · Perception</a><a href="nano-ai-memory.html">04 · Cartographie et mémoire</a><a href="nano-ai-fusion.html" aria-current="page">05 · Fusion 3D</a></div>
+<div class="intro row">
+<div><h1>05 · Fusion 3D</h1><p>Appartement de 52 m² · LiDAR C1 et caméra de profondeur Gemini 335</p></div>
+<a href="#mesures">Voir les quatre essais ↓</a></div>
+<section class="lab" aria-label="Carte 3D de l’appartement">
+<div class="viewer">
+<div class="row switches"><button id="reset">Trois quarts</button><button id="top">Dessus</button><button id="pan" aria-pressed="false">Déplacer</button><button id="minus" aria-label="Dézoomer">−</button><button id="plus" aria-label="Zoomer">+</button></div>
+<canvas id="cloud" width="1440" height="1040" tabindex="0" aria-label="Nuage de points 3D. Faire pivoter avec les flèches ou par glissement."></canvas>
+<div class="row scale"><span>C1 · 15,3 cm</span><i></i><span>V01 · 0 à 110 cm</span></div>
+<small>Glisser pour tourner. Activer « Déplacer » pour recadrer. Double clic pour réinitialiser.</small>
+</div>
+<aside>
+<h2>Surfaces mesurées</h2>
+<div id="modes" role="group" aria-label="Sources de mesures">
+<button data-mode="0">C1 seul</button>
+<button data-mode="1">C1 + V01 de face</button>
+<button data-mode="2" aria-pressed="true">C1 + V01 de face et de côté</button>
+</div>
+<p id="source"></p>
+<dl><div><dt>Points affichés</dt><dd id="total"></dd></div><div><dt>Mobilier couvert en fin de trajet</dt><dd id="coverage"></dd></div></dl>
+<label id="blindLabel"><input type="checkbox" id="blind"> Montrer les surfaces manquées</label>
+<p id="hint">Les points roses viennent du décor de référence. Ils servent à mesurer les angles morts.</p>
+<h2>Revoir l’exploration</h2>
+<div class="row playback"><button id="play">Rejouer</button><input id="time" type="range" min="0" max="3434" value="3434" aria-label="Instant du trajet"><output id="clock"></output></div>
+<p>Temps du trajet initial. Les arrêts pour les vues latérales ne sont pas chronométrés.</p>
+<button id="export">Exporter les points en PLY</button>
+</aside>
+</section>
+<section id="mesures">
+<h2>1 · Reconstruction progressive</h2>
+<p>Le C1 recale la position du socle. V01 donne la hauteur des surfaces. Le jumeau conserve un point par cube de 5 cm et par vue après deux observations distinctes. Les couleurs indiquent la hauteur. Le quadrillage au sol est un repère de 50 cm.</p>
+<p id="swing"></p>
+<h2>2 · Couverture du mobilier</h2>
+<p>Sur 17 768 échantillons de surface, part située à 5 cm ou moins d’un point mesuré. Les murs, le sol et le dessous des meubles sont exclus. Choisir une ligne pour voir la carte correspondante.</p>
+<div id="bars"></div>
+<h2>3 · Dimensions et angles morts</h2>
+<p>Largeur × profondeur × hauteur en millimètres. Les deux premières mesures décrivent la partie visible du dessus. L’écart de largeur est indiqué pour la vue enrichie. Un tiret indique un dessus insuffisamment observé.</p>
+<div class="scroll"><table><thead><tr><th>Élément</th><th>Modèle</th><th>Face</th><th>Face et côtés</th><th>Écart en largeur</th></tr></thead><tbody id="dims"></tbody></table></div>
+<h2 id="passages">4 · Passage du corps et du bras</h2>
+<p>Trois trajets depuis le séjour à adhérence normale. Cliquer sur une case pour situer le premier contact en rouge ou voir la pose à l’arrivée. Les marges indiquent le plus petit écart relevé sur le trajet.</p>
+<div class="scroll"><table><thead><tr><th>Posture</th><th>Cuisine</th><th>Chambre</th><th>Salle de bains</th></tr></thead><tbody id="tests"></tbody></table></div>
+<p>Le bras tendu touche le premier encadrement du séjour. Le repli long dépasse de l’autre côté. Avec le repli compact, les trois passages restent libres dans ce modèle. Vérifier la pince, la charge et les mouvements entre postures avant tout essai physique.</p>
+</section>
+<details><summary>Protocole et limites</summary>
+<p>Le jumeau reprend les 343,4 s du trajet 04, avec un cap fixe. Le C1 balaie à 10 Hz. La carte utilise la pose estimée à la capture, après correction de l’odométrie. V01 fournit 687 images de profondeur simulées de 56 × 36 pixels, inclinées de 45°. Le bruit simulé vaut 5 mm. Les mesures situées sous 3 cm sont écartées.</p>
+<p>Les deux vues à ±90° autour de J2 simulent des arrêts sur le trajet déjà cartographié. La caméra tourne avec S3. La vue de face reprend les instants de l’exercice 04. Un disque de 55 cm de rayon autour de J2 doit avoir été observé libre sur la carte de 04. La simulation vérifie séparément le dégagement tous les 5° sur la géométrie du jumeau. Le masque du socle et du bas du S est approximatif. Le temps de rotation, les couples et la stabilité restent à mesurer.</p>
+<p>La relecture montre l’instant de confirmation de chaque point avec sa position moyenne finale. Les mesures du C1 restent dans leur plan sans extrusion. Pour noter la couverture, on échantillonne les faces exposées du mobilier jusqu’à la hauteur de V01. Pour mesurer les dessus, on utilise les emplacements connus des six meubles et on cherche une bande de hauteur dominante. La reconnaissance automatique des objets reste à faire.</p>
+<p>Le contrôle de passage rejoue les positions du socle toutes les 100 ms. Le corps est approché par des arcs de rayon 261 mm avec une enveloppe de 56 mm, le bras par des segments de rayon 24 mm et le poignet par 40 mm. Les angles épaule, coude et poignet sont de −75°, −130°, +15° en repli long et −65°, −120°, +75° en repli compact. Ces contrôles utilisent le décor connu, y compris au-dessus du champ de V01. La carte seule ne garantit pas le passage.</p>
+</details>
+<footer><a href="nano-ai-memory.html">← 04 · Cartographie et mémoire</a><a href="ai/README.md">Protocole</a><a href="nano-documentation.zip">Documentation hors ligne</a></footer>
+</main>
+<script src="ai/fusion-data.js"></script><script src="ai/fusion-view.js"></script><script src="ai/fusion-ui.js"></script>
+</body></html>

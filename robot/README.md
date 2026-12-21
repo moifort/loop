@@ -16,6 +16,8 @@ Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-
 
 [04 · Cartographie et mémoire](nano-ai-memory.html) · Nano explore les quatre pièces et retrouve le séjour en 343,4 s. La carte se conserve dans le navigateur. Les [42 essais](nano-ai-memory.html#resultats) comparent les mêmes missions avec et sans carte sur trois niveaux d’adhérence. Sur 36 trajets accessibles, la carte réduit le temps cumulé de 16,2 % et la distance de 17,4 %, hors exploration. Six autres essais portent sur la cuisine fermée. Départ connu et cap fixe en simulation.
 
+[05 · Fusion 3D](nano-ai-fusion.html) · Tourner la carte, rejouer la reconstruction et exporter le nuage de points. Sur le mobilier échantillonné, le C1 couvre 5,2 % des surfaces, le C1 et V01 de face 29,1 %, puis 46,6 % avec des vues latérales simulées à 72 positions. Les [15 contrôles de passage](nano-ai-fusion.html#passages) montrent un contact avec le bras tendu à la sortie du séjour. Le repli compact passe les trois trajets en simulation géométrique.
+
 [Protocoles, modèles et réentraînement local](ai/README.md).
 
 ### Perception de Nano S avant achat

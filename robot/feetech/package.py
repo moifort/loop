@@ -89,6 +89,8 @@ files += [
          "ai/perception-ui.js", "ai/test_perception.cjs",
          "nano-ai-memory.html", "ai/room-art.js", "ai/memory.js", "ai/memory-ui.js",
          "ai/memory.css", "ai/memory-data.js", "ai/test_memory.cjs",
+         "nano-ai-fusion.html", "ai/fusion.css", "ai/fusion-view.js", "ai/fusion-ui.js",
+         "ai/fusion-data.js", "ai/test_fusion.cjs",
          "ai/test_home.cjs", "ai/home-data.js", "socle/check_scans.py",
          "mujoco/audit.cjs", "mujoco/clearance.py", "mujoco/validation.html",
          "mujoco/nano-motors.xml", "mujoco/forward.py", "mujoco/check_forward.py", "mujoco/tracking.csv",
