@@ -153,4 +153,38 @@ Depuis la racine du dépôt, exécuter `node robot/ai/test_perception.cjs`. Dans
 | + 6 V06 | 5 | 5 | 5 | 5 | 0 | 20 / 25 |
 | + 8 V06 | 5 | 5 | 5 | 5 | 0 | 20 / 25 |
 
-Les résultats portent sur ces positions et ce sens de déplacement. Les cinq marches sont franchies à tort dans toutes les configurations. La prochaine vérification concerne V11 vers le sol, puis les angles d’approche, les surfaces réfléchissantes, les masques de V01 et la tenue de la tasse.
+Les résultats portent sur ces positions et ce sens de déplacement. Les cinq marches sont franchies à tort dans toutes les configurations. La série V11 ci-dessous étudie le freinage au bord avec des sondes dirigées vers le sol.
+
+## 03 · Implantation, appartement et marche
+
+Dans [Essais de référence](../nano-ai-perception.html#studies), choisir une étude puis un résultat. Le lecteur rétablit les paramètres du test et lance le trajet. Le tableau et le CSV conservent les valeurs de référence quand on modifie les réglages. Le scénario de marche distinct du comparatif V06 utilise V11. Les autres scénarios gardent V11 désactivé.
+
+Depuis le dossier `robot`, lancer `node ai/test_home.cjs` pour recalculer les 591 cas et les comparer à [home-data.js](home-data.js). Ajouter `--write` pour régénérer ce fichier. Exécuter également `node ai/test_perception.cjs` pour contrôler les exercices précédents. Les mesures proviennent du jumeau avec une graine fixe et un bruit uniforme de ±5 mm. Les résultats décrivent les cas choisis, sans estimation de probabilité de réussite sur matériel.
+
+### V05 · Neuf implantations
+
+Croiser X −240, −260 et −268 mm du plan avec les hauteurs de faisceau 120, 135 et 153 mm. Ajuster la colonne et sa fenêtre du même écart vertical. Dans l’environnement Python indiqué dans [frame.py](../socle/frame.py), lancer `python socle/check_scans.py`. Le contrôle compare les solides du module aux volumes du châssis, de l’électronique, des moteurs et du capot. Les roues extérieures sont hors de la bande centrale. Il ne valide pas les perçages, le câblage, les jeux de fabrication ni le passage optique.
+
+Le masque angulaire analytique inclut les joues et la selle de B1. À 120 mm, la batterie intercepte aussi le faisceau. La bande optique est supposée transparente. Chaque configuration rejoue la tasse sur sol normal avec un retard de 100 ms. Les neuf dépôts aboutissent. Un second calcul sans bruit depuis le stationnement théorique du panier compte les rayons qui frappent le chant de la porte, de 82 à 140 mm de haut. À X −260 mm, les trois hauteurs donnent respectivement 6, 46 et 0 échos. À Z 135, déplacer le C1 de X −260 à −268 ne réduit le masque que de 0,2°. La variante à 135 mm reste à confronter à la pente du sol et aux dimensions d’autres portes.
+
+### Appartement · Six traversées
+
+Le logement synthétique de 8 × 6,5 m comprend quatre pièces meublées et un couloir de 1,20 m. Les passages ouverts font 70, 80 ou 90 cm. Les deux piétons sont des cylindres de 40 cm de diamètre. Ils traversent à partir de 2 et 47 s pendant 4,5 s. Leurs positions alimentent le rendu, les capteurs et le contrôle de contact. Le planificateur reçoit seulement les observations et la destination. Il efface les points sans nouvelle mesure après 1,2 s pour libérer les passages. Le cap reste fixe. Le modèle de collision se limite au socle.
+
+Avec les piétons, le temps de trajet atteint 61,1 s à 80 cm et 61,3 s à 90 cm. Les distances minimales aux piétons sont respectivement de 73 et 68 mm. Les deux échecs à 70 cm reflètent le gabarit de 65 cm et la marge de la grille de planification. Le test ne démontre pas qu’un passage de 70 cm est physiquement impossible.
+
+### V11 · 576 essais de freinage
+
+Le socle part à 1,40 m du milieu d’une bande en contrebas de 10 cm, large de 40 cm. La bande est perpendiculaire au déplacement. Huit caps de translation, espacés de 45°, présentent successivement les côtés et les coins du châssis. Croiser ces directions avec trois sols et des retards de 100, 300 et 500 ms. Le CSV code les adhérences normale, réduite et très faible par 0, 1 et 2.
+
+Chaque sonde est un rayon idéal à 69 mm du sol. Les variantes en bout et sur les côtés visent à 155 mm du centre de leur arête. Les variantes aux coins partent à 18 mm des deux arêtes et visent vers l’extérieur à 45° en plan. La visée est la projection horizontale du rayon sur sol plat. Toutes les 100 ms, le contrôleur compare la distance oblique reçue à celle attendue sur sol plat. Au-delà de 40 mm d’allongement, il commande zéro aux roues et poursuit l’intégration mécanique par pas de 2 ms. Le franchissement par n’importe quel coin du rectangle de 650 × 270 mm met fin à l’essai. L’arrêt demande une vitesse sous 2 mm/s et des roues sous 0,05 rad/s.
+
+| Implantation | Visée | Consigne normale | Limitée à 9 cm/s |
+| --- | ---: | ---: | ---: |
+| Sans V11 | — | 0 / 72 | Non testé |
+| Deux extrémités | 155 mm | 12 / 72 | Non testé |
+| Quatre côtés | 155 mm | 24 / 72 | 36 / 72 |
+| Quatre coins | 155 mm | 42 / 72 | 68 / 72 |
+| Quatre coins | 190 mm | 48 / 72 | 72 / 72 |
+
+La consigne normale est limitée par les moteurs à 4 rad/s en commande de roue. Avec quatre coins à 190 mm et une consigne de 9 cm/s, la plus petite marge est de 23 mm. L’étude suppose un sol visible et un retour valide. Aucun modèle de réflectivité, perte de mesure, bord irrégulier, déformation du support ou basculement du bras en charge. La détection physique du vide reste à valider.

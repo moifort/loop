@@ -63,13 +63,32 @@
     c.font = '500 ' + size + 'px system-ui';
     c.fillText(text, x, y);
   }
-  function furniture({ kind, x, y, w, d }) {
+  function furniture({ kind, x, y, w, d, angle = 0 }) {
     c.save();
     c.translate(x, y);
     const wood = '#e3c9a8',
       edge = '#8e7256',
       metal = '#70818d';
-    if (kind === 'plant') {
+    if (kind === 'partition') box(0, 0, w, d, 0.012, '#657078', ink);
+    else if (kind === 'bed') {
+      box(0, 0, w, d, 0.08, '#f8f7f1', '#9daba9');
+      for (const i of [-1, 1]) box(i * 0.35, -0.67, 0.61, 0.38, 0.07, 'white', '#c7c9c1');
+      box(0, 0.27, w - 0.05, 1.32, 0.06, '#c4d6db', '#94acb3');
+      seg(-0.72, -0.2, 0.72, -0.2, '#94acb3');
+    } else if (kind === 'sofa') {
+      box(0, 0, w, d, 0.1, '#789891', '#5b8178');
+      for (const i of [-1, 1]) box(-0.08, i * 0.38, 0.59, 0.73, 0.08, '#9fbbb1', '#5b8178');
+    } else if (kind === 'bath') {
+      box(0, 0, w, d, 0.06, '#e0e9ed', metal);
+      box(0, 0, w - 0.17, d - 0.22, 0.21, 'white', metal);
+      dot(0, 0.64, 0.04, metal);
+    } else if (kind === 'cabinet' || kind === 'counter') {
+      box(0, 0, w, d, 0.025, kind === 'cabinet' ? wood : '#e2ded1', metal);
+      if (kind === 'counter') {
+        box(0, -0.52, 0.42, 0.55, 0.06, '#cad7dc', metal);
+        for (const j of [0.31, 0.72]) dot(0, j, 0.16, '#63707a');
+      } else seg(0, -d / 2, 0, d / 2, edge);
+    } else if (kind === 'plant') {
       dot(0, 0, 0.225, '#d7c6ae', edge);
       dot(0, 0, 0.18, '#8e816b');
       for (let i = 0; i < 11; i++) {
@@ -111,8 +130,11 @@
       for (const a of [-1, 1])
         for (const b of [-1, 1]) dot(a * 0.053, b * 0.042, 0.026, '#ffcb71', '#bd7412');
     } else if (kind === 'step') {
+      c.rotate(angle);
       box(0, 0, w, d, 0, '#afa89e', '#746b60');
-      for (let i = -3; i <= 3; i++) seg(i * 0.1 - 0.065, 0.12, i * 0.1 + 0.065, -0.12, '#fcf9f0', 0.02);
+      if (d > w) c.rotate(Math.PI / 2);
+      for (let x = -Math.max(w, d) / 2 + 0.08; x < Math.max(w, d) / 2 - 0.06; x += 0.11)
+        seg(x - 0.06, Math.min(w, d) * 0.45, x + 0.06, -Math.min(w, d) * 0.45, '#fcf9f0', 0.02);
     } else dot(0, 0, w / 2, '#78583e', ink, 0.015);
     c.restore();
   }
@@ -127,14 +149,14 @@
       c.beginPath();
       for (let i = 0; i < s.lidar.length; i++) {
         const pt = s.lidar[i],
-          ray = P.rays[i];
+          ray = P.scanner(twin.cfg).rays[i];
         if (ray.masked) {
           const a = (i * Math.PI) / 180;
-          c.moveTo(0.26, 0);
-          c.arc(0.26, 0, 8, a - 0.0088, a + 0.0088);
+          c.moveTo(P.scanner(twin.cfg).x, 0);
+          c.arc(P.scanner(twin.cfg).x, 0, 8, a - 0.0088, a + 0.0088);
           c.closePath();
         } else if (pt) {
-          c.moveTo(0.26, 0);
+          c.moveTo(P.scanner(twin.cfg).x, 0);
           c.lineTo(pt.x, pt.y);
         }
       }
@@ -153,6 +175,11 @@
         seg(q.sx, q.sy, q.x, q.y, '#dc771381');
         dot(q.x, q.y, 0.017, orange);
       }
+    }
+    for (const q of s.ground) {
+      const color = q.alarm ? '#b5271b' : '#6352be';
+      seg(q.sx, q.sy, q.x, q.y, color, 0.022);
+      dot(q.x, q.y, 0.044, color, 'white', 0.012);
     }
     c.restore();
   }
@@ -174,8 +201,8 @@
           );
       }
     box(0, 0, 0.36, 0.23, 0.024, '#dee3e6', '#9fa7ad');
-    dot(0.26, 0, 0.045, ink);
-    dot(0.26, 0, 0.027, twin.cfg.lidar ? teal : '#737373');
+    dot(P.scanner(twin.cfg).x, 0, 0.045, ink);
+    dot(P.scanner(twin.cfg).x, 0, 0.027, twin.cfg.lidar ? teal : '#737373');
     for (const [x, y] of P.mounts(twin.cfg.count, twin.cfg.spacing, twin.cfg.yaw)) dot(x, y, 0.015, orange);
     const pts = [{ x: -0.15, y: 0 }, ...P.links(twin.q)];
     for (let i = 1; i < pts.length; i++) {
@@ -196,7 +223,7 @@
     const ctx = canvas.getContext('2d'),
       size = canvas.width;
     const echoes = lidar ? sample.lidar.filter(Boolean) : sample.near;
-    const source = 0.26;
+    const source = P.scanner(cfg).x;
     const range = (p) => Math.hypot(p.x - (lidar ? source : p.sx), p.y - (lidar ? 0 : p.sy));
     const nearest = Math.min(...echoes.map(range));
     const enabled = lidar ? cfg.lidar : cfg.count;
@@ -208,7 +235,7 @@
       const values = echoes.map((q) => q[axis]);
       return (Math.min(0, ...values) + Math.max(0, ...values)) / 2;
     };
-    const scale = size / (lidar ? 5.56 : large ? 2.96 : 2.48);
+    const scale = size / (lidar ? (scene.mode === 'home' ? 8.55 : 5.56) : large ? 2.96 : 2.48);
     const unit = size / scale / (large ? 490 : 154);
     ctx.save();
     ctx.resetTransform();
@@ -251,7 +278,7 @@
     if (lidar) {
       ctx.fillStyle = '#84929755';
       sample.lidar.forEach((q, i) => {
-        if (!P.rays[i].masked) return;
+        if (!P.scanner(twin.cfg).rays[i].masked) return;
         ctx.beginPath();
         ctx.moveTo(source, 0);
         ctx.arc(source, 0, 8, ((i - 0.5) * tau) / 360, ((i + 0.5) * tau) / 360);
@@ -339,24 +366,52 @@
   function draw() {
     scans();
     if (room.dataset.scan) return;
-    const scale = room.width / 5.46;
+    const { rx = 2.5, ry = 2.5 } = scene;
+    const home = scene.mode === 'home';
+    const scale = room.width / (2 * rx + 0.46);
     c.setTransform(scale, 0, 0, scale, room.width / 2, room.height / 2);
-    c.clearRect(-3, -3, 6, 6);
+    c.clearRect(-5, -5, 10, 10);
     c.lineJoin = 'round';
     c.lineCap = 'round';
-    box(0, 0, 5.08, 5.08, 0.04, perceived ? '#f2f6f7' : '#f9f8f4', perceived ? '#c1cbd2' : '#697175', 0.022);
+    box(
+      0,
+      0,
+      rx * 2 + 0.08,
+      ry * 2 + 0.08,
+      0.04,
+      perceived ? '#f2f6f7' : '#f9f8f4',
+      perceived ? '#c1cbd2' : '#697175',
+      0.022,
+    );
     c.save();
     c.beginPath();
-    c.rect(-2.5, -2.5, 5, 5);
+    c.rect(-rx, -ry, 2 * rx, 2 * ry);
     c.clip();
-    for (let i = -10; i <= 10; i++) {
+    for (let i = -16; i <= 16; i++) {
       const x = i * 0.25,
         col = i % 2 ? '#00000009' : '#00000014';
-      seg(-2.5, x, 2.5, x, col, 0.006);
-      seg(x, -2.5, x, 2.5, col, 0.006);
+      seg(-rx, x, rx, x, col, 0.006);
+      seg(x, -ry, x, ry, col, 0.006);
     }
-    if (!perceived) for (const obj of scene.objects) furniture(obj);
-    else for (const q of twin.map.values()) box(q.x, q.y, 0.045, 0.045, 0, '#40535b');
+    if (!perceived) {
+      if (home) {
+        box(0, 0, 8, 1.2, 0, '#e5e9e9aa');
+        for (const [name, x, y] of [
+          ['Chambre', -1, -1.92],
+          ['Séjour', -1.73, 2.13],
+          ['Cuisine', 2.24, -2],
+          ['Bain', 1.45, 1.98],
+          ['Couloir', 0, 0.28],
+        ])
+          label(name, x, y, '#555f62', 0.17);
+      }
+      for (const obj of scene.objects) if (obj.kind !== 'person') furniture(obj);
+      for (const o of twin.walkers) {
+        dot(o.x, o.y, 0.2, '#325579', ink);
+        dot(o.x, o.y, 0.115, '#f1ccac', ink);
+        seg(o.x - 0.08, o.y - 0.07, o.x + 0.08, o.y - 0.07, '#624938', 0.066);
+      }
+    } else for (const q of twin.map.values()) box(q.x, q.y, 0.045, 0.045, 0, '#40535b');
     instruments();
     const key = perceived ? 'est' : 'p',
       p = twin[key];
@@ -377,6 +432,12 @@
       dot(t.x, t.y, 0.049, null, '#e34425', 0.017);
     }
     c.restore();
+    if (home) {
+      seg(-4, 3.55, -3, 3.55, ink);
+      label('1 m', -2.74, 3.55, ink, 0.17);
+      label('8 × 6,5 m', 3.43, 3.55, ink, 0.17);
+      return;
+    }
     seg(-2.5, 2.63, -1.5, 2.63, ink);
     for (const x of [-2.5, -2, -1.5]) seg(x, 2.6, x, 2.66, ink);
     label('1 m', -1.32, 2.63);
@@ -411,11 +472,38 @@
     $('surprise').disabled = !!(twin.done || twin.motion || !twin.path.length);
     $('play').textContent = running ? 'Pause' : twin.done ? 'Rejouer' : twin.ticks ? 'Reprendre' : 'Démarrer';
     $('time').textContent = fmt(twin.ticks / 10, 1) + ' s';
-    $('distance').textContent = fmt(P.dist(twin.est, twin.goal), 2) + ' m';
+    const edge = scene.mode === 'edge',
+      home = scene.mode === 'home';
+    $('distanceLabel').textContent = edge ? 'Vitesse du socle' : 'Distance au but estimée';
+    $('distance').textContent = edge
+      ? fmt(Math.hypot(twin.vel.x, twin.vel.y) * 100, 1) + ' cm/s'
+      : fmt(P.dist(twin.est, twin.goal), 2) + ' m';
+    $('specific').hidden = !(edge || home);
+    $('measure').textContent = edge ? 'V11 · Sol' : 'Marge minimale · piétons';
+    $('value').textContent = edge
+      ? !twin.cfg.v11
+        ? 'Désactivé'
+        : !twin.sample
+          ? 'En attente'
+          : twin.braking
+            ? 'Vide détecté'
+            : 'Sol continu'
+      : isFinite(twin.personGap)
+        ? mm(twin.personGap)
+        : '—';
     $('error').textContent = mm(P.dist(twin.p, twin.est));
     $('gap').textContent = mm(Math.max(0, Math.min(twin.minGap, P.gap(twin.p, twin.shapes))));
     $('verdict').textContent =
       twin.reason ||
+      (edge
+        ? twin.braking
+          ? 'Freinage'
+          : 'Approche du bord'
+        : home
+          ? twin.blocked
+            ? 'Passage occupé'
+            : 'Rejoindre la cuisine'
+          : null) ||
       {
         goal: 'Rejoindre la cible',
         table: twin.motion ? 'Saisir la tasse' : 'Rejoindre la table',
@@ -426,7 +514,9 @@
         ? 'Prise à ' + mm(twin.pickError) + ' · Dépôt à ' + mm(twin.dropError)
         : twin.done
           ? twin.ok
-            ? 'Trajet réussi'
+            ? edge
+              ? 'Marge de freinage · ' + mm(twin.minGap)
+              : 'Trajet réussi'
             : 'Essai interrompu'
           : twin.held
             ? 'Tasse en pince'
@@ -436,28 +526,57 @@
     if (!room.dataset.scan)
       $('hint').textContent = perceived
         ? 'Cases sombres · impacts mémorisés'
-        : scene.mode === 'free'
-          ? 'Cliquez pour fixer la destination.'
-          : 'Faites glisser un obstacle pour le déplacer.';
+        : edge
+          ? 'Violet · sol visible   Rouge · rupture détectée'
+          : home
+            ? 'Portes de ' + fmt(scene.door * 100) + ' cm · Cap fixe'
+            : scene.mode === 'free'
+              ? 'Cliquez pour fixer la destination.'
+              : 'Faites glisser un obstacle pour le déplacer.';
   }
   function config() {
-    const result = { lidar: $('lidar').checked };
+    const edge = $('mode').value === 'edge';
+    const result = {
+      lidar: $('lidar').checked,
+      c1x: +$('c1x').value,
+      c1z: +$('c1z').value,
+      v11: edge ? { 0: 0, 2: 2, 4: 4, corners: 4, far: 4 }[$('v11').value] : 0,
+      corners: edge && ['corners', 'far'].includes($('v11').value),
+      reach: edge && $('v11').value === 'far' ? 190 : 155,
+      slow: edge && $('slow').checked,
+    };
     for (const key of ['count', 'floor', 'noise', 'delay', 'spacing', 'yaw']) result[key] = +$(key).value;
     return result;
   }
   function start(reset = false) {
-    if (reset) scene = P.setup($('mode').value);
+    if (reset)
+      scene = P.setup($('mode').value, {
+        door: +$('door').value,
+        people: $('people').checked,
+        direction: +$('direction').value,
+      });
+    $('apartment').hidden = scene.mode !== 'home';
+    $('cliff').hidden = scene.mode !== 'edge';
+    $('surprise').hidden = ['home', 'edge'].includes(scene.mode);
+    $('dimensions').textContent = scene.mode === 'home' ? 'Appartement · 52 m²' : 'Pièce de 5 × 5 m';
+    $('shadow').textContent = $('lidar').checked
+      ? 'Secteurs masqués · ' + fmt(P.scanner(config()).mask, 1) + '°'
+      : 'LiDAR désactivé';
     scene.cupOffset = +$('offset').value / 1000;
     running = false;
     acc = 0;
     frameTick = -1;
     twin = new P.Twin(scene, config());
     $('mission').textContent =
-      scene.mode === 'cup'
-        ? 'Prendre la tasse sur la table et la déposer dans le lave-vaisselle ouvert.'
-        : scene.mode === 'free'
-          ? 'Rejoindre la destination choisie en contournant les meubles.'
-          : 'Parcourir 3,20 m de côté et s’arrêter à moins de 5 cm du but.';
+      scene.mode === 'home'
+        ? 'Traverser le séjour et le couloir pour rejoindre la cuisine.'
+        : scene.mode === 'edge'
+          ? 'Freiner avant une marche de 10 cm. Le premier franchissement du socle interrompt le test.'
+          : scene.mode === 'cup'
+            ? 'Prendre la tasse sur la table et la déposer dans le lave-vaisselle ouvert.'
+            : scene.mode === 'free'
+              ? 'Rejoindre la destination choisie en contournant les meubles.'
+              : 'Parcourir 3,20 m de côté et s’arrêter à moins de 5 cm du but.';
     $('offset').disabled = scene.mode !== 'cup';
     $('spacing').disabled = twin.cfg.count < 6;
     $('yaw').disabled = !twin.cfg.count;
@@ -531,7 +650,8 @@
   for (const el of document.querySelectorAll('aside input,aside select'))
     el.oninput = () => {
       if (!['mode', 'offset', 'count'].includes(el.id)) clearResults();
-      start(el.id === 'mode');
+      start(['mode', 'direction', 'door', 'people'].includes(el.id));
+      if (el.id === 'mode') study(['edge', 'home'].includes(el.value) ? el.value : 'cup');
     };
   function pointer(e) {
     const b = room.getBoundingClientRect();
@@ -541,7 +661,8 @@
     };
   }
   room.onpointerdown = (e) => {
-    if (room.dataset.scan || perceived || twin.motion || drag) return;
+    if (['edge', 'home'].includes(scene.mode) || room.dataset.scan || perceived || twin.motion || drag)
+      return;
     const p = pointer(e);
     const o = scene.objects.find(
       (o) => Math.abs(p.x - o.x) < Math.max(0.09, o.w / 2) && Math.abs(p.y - o.y) < Math.max(0.09, o.d / 2),
@@ -586,7 +707,7 @@
     clearResults();
     running = false;
     update();
-    const cfg = config(),
+    const cfg = { ...config(), v11: 0, slow: false },
       rows = results;
     $('batch').disabled = true;
     outer: for (const [i, mode] of P.trials.entries())
@@ -604,6 +725,8 @@
           cfg.delay,
           cfg.spacing,
           cfg.yaw,
+          cfg.c1x,
+          cfg.c1z,
           sim.reason,
           sim.ticks / 10,
           Math.round(sim.minGap * 1000),
@@ -646,6 +769,8 @@
         'Retard_ms',
         'Ecart_mm',
         'Angle_deg',
+        'Distance_X_mm',
+        'Faisceau_mm',
         'Issue',
         'Temps_s',
         'Marge_mm',
@@ -655,12 +780,157 @@
     ]
       .map((row) => row.join(';'))
       .join('\n');
+    download('nano-perception.csv', text);
+  };
+  function download(name, text) {
     const a = document.createElement('a');
-    a.download = 'nano-perception.csv';
+    a.download = name;
     a.href = URL.createObjectURL(new Blob(['\ufeff', text], { type: 'text/csv;charset=utf-8' }));
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  function replay(run) {
+    const settings = { ...P.defaults, offset: 0, ...run.settings };
+    $('mode').value = run.mode;
+    for (const [key, value] of Object.entries(settings)) {
+      if (!$(key) || (run.mode !== 'edge' && ['slow', 'v11'].includes(key))) continue;
+      if (typeof value === 'boolean') $(key).checked = value;
+      else $(key).value = value;
+    }
+    if (settings.corners) $('v11').value = settings.reach === 190 ? 'far' : 'corners';
+    clearResults();
+    start(true);
+    selectView('real');
+    running = true;
+    update();
+    document.querySelector('.lab').scrollIntoView({ block: 'start' });
+  }
+  function study(mode) {
+    const rows = homeRuns.filter((r) => r.mode === mode);
+    const table = $('runs');
+    table.tHead.replaceChildren();
+    table.tBodies[0].replaceChildren();
+    $('filters').hidden = mode !== 'edge';
+    document
+      .querySelectorAll('[data-mode]')
+      .forEach((btn) => btn.setAttribute('aria-pressed', btn.dataset.mode === mode));
+    function headers(...names) {
+      const tr = table.tHead.insertRow();
+      for (const name of names) {
+        const th = document.createElement('th');
+        th.textContent = name;
+        tr.append(th);
+      }
+    }
+    function entry(values, r, label) {
+      const tr = table.tBodies[0].insertRow();
+      for (const value of values) tr.insertCell().textContent = value;
+      const btn = document.createElement('button');
+      btn.textContent = label + ' ↗';
+      btn.className = r.ok ? 'ok' : '';
+      btn.title = 'Rejouer · ' + r.reason + ' · ' + fmt(r.seconds, 1) + ' s';
+      btn.onclick = () => replay(r);
+      tr.insertCell().append(btn);
+    }
+    const length = (value) => value + ' mm';
+    if (mode === 'cup') {
+      $('finding').textContent = '135 mm pour voir la porte ouverte';
+      $('method').textContent =
+        'La porte du lave-vaisselle atteint 140 mm. À X −260 mm, descendre le faisceau de 153 à 135 mm donne 46 échos sur son bord avant. Le masque du S reste à 11,1°. À 120 mm, la batterie coupe une partie du champ.';
+      $('reading').textContent =
+        'Les neuf trajets de la tasse aboutissent. Les échos sont comptés séparément à la position de dépôt, sans bruit. Les 5 mm sous le haut de la porte restent à vérifier avec les tolérances et la pente du sol.';
+      headers('X du plan', 'Faisceau', 'Masque', 'Échos', 'Trajet');
+      for (const r of rows) {
+        entry(
+          ['−' + length(r.settings.c1x), length(r.settings.c1z), fmt(r.mask, 1) + '°', r.hits],
+          r,
+          fmt(r.seconds, 1) + ' s',
+        );
+      }
+    } else if (mode === 'home') {
+      $('finding').textContent = 'Du séjour à la cuisine';
+      $('method').textContent =
+        'Quatre pièces et un couloir de 1,20 m. Deux piétons traversent le trajet à 2 puis 47 s. Le socle garde son cap. Chaque essai démarre sans carte du logement.';
+      $('reading').textContent =
+        'La marge est la plus petite distance entre le socle et un obstacle. Avec 70 cm d’ouverture, il reste seulement 25 mm de chaque côté du socle centré. Aucun de ces deux essais ne rejoint la cuisine.';
+      headers('Portes', 'Piétons', 'Marge', 'Trajet');
+      for (const r of rows)
+        entry(
+          [fmt(r.settings.door * 100) + ' cm', r.settings.people ? '2' : 'Sans', length(r.margin)],
+          r,
+          r.ok ? fmt(r.seconds, 1) + ' s' : r.reason,
+        );
+    } else {
+      $('finding').textContent = 'Détecter le vide et freiner à temps';
+      $('method').textContent =
+        'Chaque configuration est testée dans huit directions, sur trois sols avec trois retards. À 9 cm/s, les quatre sondes en milieu de côté échouent en diagonale. Placées aux coins et visant le sol à 190 mm, elles réussissent les 72 arrêts simulés.';
+      $('reading').textContent =
+        'Les distances de visée sont mesurées à l’horizontale depuis chaque sonde. La plus petite marge au bord est de 23 mm dans la série à 9 cm/s et 190 mm. Les reflets et les pertes de signal restent à tester.';
+      headers('V11', 'Vitesse', 'Retard', 'Arrêt');
+      for (const r of rows) {
+        const s = r.settings;
+        if (s.direction !== +$('testDir').value || s.floor !== +$('testFloor').value) continue;
+        entry(
+          [
+            s.corners ? 'Coins · ' + s.reach + ' mm' : s.v11 === 4 ? '4 côtés' : s.v11 || 'Sans',
+            s.slow ? '9 cm/s' : 'Normale',
+            s.delay + ' ms',
+          ],
+          r,
+          r.ok ? length(r.margin) : 'Franchi',
+        );
+      }
+    }
+  }
+  document.querySelectorAll('[data-mode]').forEach((btn) => (btn.onclick = () => study(btn.dataset.mode)));
+  $('testDir').onchange = $('testFloor').onchange = () => study('edge');
+  $('exportRuns').onclick = () => {
+    const fields = [
+      'mode',
+      'X_plan_mm',
+      'Z_mm',
+      'Porte_cm',
+      'Piétons',
+      'Direction_deg',
+      'Sol',
+      'Retard_ms',
+      'V11',
+      'Coins',
+      'Visée_mm',
+      'Limite_9_cm_s',
+      'Issue',
+      'Durée_s',
+      'Marge_mm',
+      'Marge_piétons_mm',
+      'Masque_deg',
+      'Échos_porte',
+    ];
+    const values = homeRuns.map((r) => {
+      const s = { ...P.defaults, ...r.settings };
+      return [
+        r.mode,
+        -s.c1x,
+        s.c1z,
+        s.door ? fmt(s.door * 100) : '',
+        s.people ? 2 : 0,
+        s.direction,
+        s.floor,
+        s.delay,
+        s.v11,
+        +s.corners,
+        s.v11 ? s.reach : null,
+        +s.slow,
+        r.reason,
+        r.seconds,
+        r.margin,
+        r.personGap,
+        r.mask,
+        r.hits,
+      ];
+    });
+    download('nano-591-essais.csv', [fields, ...values].map((row) => row.join(';')).join('\n'));
   };
+  study('cup');
   clearResults();
   start(true);
   requestAnimationFrame(tick);

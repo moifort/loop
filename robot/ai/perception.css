@@ -279,3 +279,99 @@ td button.ok {
     grid-template-columns: 1fr 1fr;
   }
 }
+.lab,
+#studies {
+  scroll-margin-top: 60px;
+}
+.intro a {
+  font-size: 13px;
+}
+#shadow {
+  display: block;
+  text-align: right;
+  font-size: 12px;
+  margin-top: 3px;
+}
+#studies {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+#studies .row {
+  justify-content: space-between;
+}
+#studies .pair {
+  margin: 16px 0 20px;
+  max-width: 530px;
+}
+.studyBody {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 6%;
+}
+.studyBody p {
+  margin: 10px 0 14px;
+  max-width: 54ch;
+}
+.studyBody h2 {
+  font-size: 17px;
+}
+#filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 13px;
+}
+#filters select {
+  padding-inline: 6px;
+}
+.scroll {
+  overflow-x: auto;
+}
+#runs {
+  margin: 0;
+  white-space: nowrap;
+  font-size: 13px;
+}
+#runs tr {
+  font-weight: 400;
+}
+#runs td,
+#runs th {
+  padding: 5px;
+}
+#runs button {
+  min-width: 76px;
+}
+#runs tr:hover {
+  background: #f7f8f8;
+}
+#runs button:hover {
+  outline: 1px solid;
+}
+@media (max-width: 800px) {
+  .studyBody {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .studyBody p {
+    max-width: none;
+  }
+}
+@media (max-width: 470px) {
+  #studies .pair button,
+  #runs,
+  #runs th {
+    font-size: 12px;
+  }
+  #runs td,
+  #runs th {
+    padding: 4px 2px;
+  }
+  #runs button {
+    min-width: 58px;
+  }
+  #exportRuns {
+    font-size: 12px;
+    padding: 4px 6px;
+  }
+}

@@ -87,6 +87,7 @@ files += [
          "ai/rollers.js", "ai/rollers-data.js", "ai/check_rollers.py", "ai/test_rollers.cjs",
          "nano-ai-perception.html", "ai/perception.css", "ai/perception.js",
          "ai/perception-ui.js", "ai/test_perception.cjs",
+         "ai/test_home.cjs", "ai/home-data.js", "socle/check_scans.py",
          "mujoco/audit.cjs", "mujoco/clearance.py", "mujoco/validation.html",
          "mujoco/nano-motors.xml", "mujoco/forward.py", "mujoco/check_forward.py", "mujoco/tracking.csv",
          "mujoco/nano.xml", "mujoco/compute.py", "mujoco/salon.py", "mujoco/poses.cjs", "mujoco/README.md", "mujoco/test.cjs",

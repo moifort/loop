@@ -15,7 +15,7 @@
 <div class="exercises"><a href="nano-ai.html">01A · Cibler avec la pince</a><a href="nano-ai-vision.html">01B · Caméra RGB-D</a><a href="nano-ai-drive.html">02 · Se déplacer</a><a href="nano-ai-rollers.html">02.1 · Roues et contacts</a><a href="nano-ai-perception.html" aria-current="page">03 · Perception</a></div>
 <div class="intro row">
 <div><h1>03 · Perception</h1><p id="mission">Prendre la tasse sur la table et la déposer dans le lave-vaisselle ouvert.</p></div>
-<small>Jumeau numérique · Pièce de 5 × 5 m</small>
+<div class="row"><small id="dimensions">Pièce de 5 × 5 m</small><a href="#studies">Comparer les 591 essais ↓</a></div>
 </div>
 <section class="lab" aria-label="Simulation de la perception">
 <div class="viewer">
@@ -37,17 +37,28 @@
 <label for="mode"><b>Scénario</b></label>
 <select id="mode">
 <option value="cup">Table → lave-vaisselle</option>
+<option value="home">Appartement · Séjour → cuisine</option>
+<option value="edge">V11 · Arrêt avant la marche</option>
 <option value="free">Destination libre</option>
 <option value="clear">Trajet sans obstacle</option>
 <option value="post">Pied de chaise</option>
 <option value="shoe">Chaussure</option>
 <option value="toy">Jouet</option>
 <option value="drawer">Tiroir ouvert</option>
-<option value="step">Marche descendante</option>
+<option value="step">Marche · Référence sans V11</option>
 </select>
+<div id="apartment" hidden>
+<label class="row">Portes <select id="door"><option value="0.9">90 cm</option><option value="0.8">80 cm</option><option value="0.7">70 cm</option></select></label>
+<label class="row">Deux piétons <input type="checkbox" id="people" checked></label>
+</div>
+<div id="cliff" hidden>
+<label class="row">Approche <select id="direction"><option value="90">Vers le bas ↓</option><option value="270">Vers le haut ↑</option><option value="0">Vers la droite →</option><option value="180">Vers la gauche ←</option><option value="45">↘ 45°</option><option value="135">↙ 135°</option><option value="225">↖ 225°</option><option value="315">↗ 315°</option></select></label>
+<label class="row">V11 · Vers le sol <select id="v11"><option value="0">Sans</option><option value="2">2 en bout</option><option value="4">4 côtés</option><option value="corners">4 coins · 155 mm</option><option value="far" selected>4 coins · 190 mm</option></select></label>
+<label class="row">Limiter à 9 cm/s <input type="checkbox" id="slow" checked></label>
+</div>
 <div id="verdict" aria-live="polite"></div><p id="reason"></p>
 <dl>
-<div><dt>Distance au but estimée</dt><dd id="distance"></dd></div>
+<div id="specific" hidden><dt id="measure"></dt><dd id="value"></dd></div><div><dt id="distanceLabel">Distance au but estimée</dt><dd id="distance"></dd></div>
 <div><dt>Erreur de localisation</dt><dd id="error"></dd></div>
 <div><dt>Marge minimale du socle</dt><dd id="gap"></dd></div>
 <div><dt>Échos du C1 par tour</dt><dd id="returns"></dd></div>
@@ -70,6 +81,9 @@
 </button>
 </div>
 <label class="row">V05 · RPLIDAR C1 <input type="checkbox" id="lidar" checked></label>
+<label class="row">Position X du C1 <select id="c1x"><option value="240">−240 mm</option><option value="260" selected>−260 mm</option><option value="268">−268 mm</option></select></label>
+<label class="row">Hauteur du faisceau <select id="c1z"><option value="120">120 mm</option><option value="135">135 mm</option><option value="153" selected>153 mm</option></select></label>
+<small id="shadow"></small>
 <label class="row">V06 · Proximité <select id="count"><option value="0">Sans</option><option>4</option><option selected>6</option><option>8</option></select></label>
 <label class="row">Adhérence <select id="floor"><option value="0">Normale</option><option value="1">Réduite</option><option value="2">Très faible</option></select></label>
 <label class="row">Bruit <input type="range" min="0" max="30" step="5" value="5" id="noise"><output for="noise"></output></label>
@@ -81,6 +95,17 @@
 <p>À quatre, les capteurs occupent les coins à 45°. À six ou huit, l’écart déplace les paires latérales. Un angle positif les tourne vers les extrémités. Les réglages relancent l’essai au départ.</p></details>
 </aside>
 </section>
+<section id="studies">
+<div class="row"><h2>Essais de référence</h2><button id="exportRuns">Exporter le CSV</button></div>
+<div class="pair"><button data-mode="cup" aria-pressed="true">V05 · Implantation</button><button data-mode="home" aria-pressed="false">Appartement</button><button data-mode="edge" aria-pressed="false">V11 · Marche</button></div>
+<div class="studyBody">
+<div><h2 id="finding"></h2><p id="method"></p>
+<div id="filters" hidden><label>Approche <select id="testDir"><option value="90">↓</option><option value="270">↑</option><option value="0">→</option><option value="180">←</option><option value="45">↘ 45°</option><option value="135">↙ 135°</option><option value="225">↖ 225°</option><option value="315">↗ 315°</option></select></label>
+<label>Adhérence <select id="testFloor"><option value="0">Normale</option><option value="1">Réduite</option><option value="2" selected>Très faible</option></select></label></div>
+<p id="reading"></p><small>Cliquez sur un résultat pour rejouer l’essai avec ses réglages d’origine.</small></div>
+<div class="scroll"><table id="runs"><thead></thead><tbody></tbody></table></div>
+</div>
+</section>
 <section class="summary">
 <div>
 <div class="row"><h2>V06 · Comparer les implantations</h2><button id="batch">Lancer 20 essais</button></div>
@@ -90,15 +115,17 @@
 </div>
 <div><h2>Lecture du test</h2>
 <p>Ouvrez V05 ou V06 pour isoler le dernier relevé. Chaque point marque un écho. V05 affiche la distance depuis le LiDAR. V06 indique la distance horizontale la plus courte par capteur. Un tiret signifie qu’aucun écho n’a été reçu.</p>
-<p>Le C1 balaie à 153 mm du sol. Le pied du S masque les secteurs gris. Les rayons s’arrêtent au premier retour. Les cônes orange indiquent le champ théorique des capteurs de proximité.</p>
-<p>La carte conserve les impacts mesurés. L’erreur et la marge comparent le résultat à la pièce réelle simulée. La marge au sol tient compte de la projection des objets en surplomb.</p>
-<p>Une arrivée demande au plus 5 cm d’écart, sans contact. Une marche descendante demande une surveillance du sol dédiée, à étudier avec V11.</p></div>
+<p>Le C1 balaie par défaut à 153 mm du sol. Les secteurs gris indiquent les masques du socle. Les rayons s’arrêtent au premier retour. Les cônes orange indiquent le champ théorique des capteurs de proximité.</p>
+<p>La carte conserve les impacts mesurés. Dans l’appartement, elle oublie les points après 1,2 s sans nouvelle observation. L’erreur et la marge comparent le résultat à la pièce réelle simulée. La marge au sol tient compte de la projection des objets en surplomb.</p>
+<p>Une arrivée demande au plus 5 cm d’écart, sans contact. Une marche descendante demande une surveillance du sol dédiée, à tester dans le scénario V11.</p></div>
 </section>
 <details><summary>Hypothèses et limites du jumeau</summary>
 <p>Départ et cap connus, translation Mecanum à cap constant. Le robot découvre les obstacles en roulant. L’odométrie des roues est recalée sur les surfaces droites du premier balayage. « Ajouter un pied » place un pied de chaise à 92 cm sur le trajet quand la place le permet. Seuls les capteurs peuvent le signaler au robot. Le trajet A* est recalculé sur une grille de 5 cm. Déplacer un meuble efface la carte locale et déclenche une nouvelle acquisition.</p>
 <p>V05 émet 360 rayons simulés à 10 Hz. V06 échantillonne sur 45° à 69 mm de haut, jusqu’à 80 cm. V01 regarde à −45° et contribue à la carte à 2 Hz. Les images montrent la vue instantanée. Le retard s’applique aux données de commande. Le bruit uniforme perturbe les distances. Le verre, les reflets, les câbles et les occultations du bras dans la caméra restent à vérifier.</p>
+<p>Dans les 52 m² de l’appartement, les portes sont ouvertes. Deux piétons suivent des trajectoires imposées. Seuls leurs échos influencent le trajet. Le test vérifie les contacts du socle avec des cylindres de 40 cm de diamètre.</p>
+<p>V11 est un essai optique idéal. Les rayons partent à 69 mm de haut et visent le sol à 155 ou 190 mm de leur origine en projection horizontale. Un allongement de plus de 40 mm déclenche le freinage après le retard choisi. Le dénivelé est de 10 cm. La marche est présentée face aux quatre côtés et aux quatre coins du robot. Les sondes de coin sont en retrait de 18 mm et orientées à 45°. Ni la pose mécanique ni la tenue sur un sol sombre ou réfléchissant ne sont validées.</p>
 <p>Les deux points de stationnement sont fournis. V01 estime la position de la tasse rouge et de la cible bleue par couleur et profondeur. La prise géométrique accepte 18 mm d’erreur. Le dépôt tolère 50 mm horizontalement et 20 mm en hauteur. Le bras suit une cinématique simplifiée sans calcul des efforts, des collisions des articulations ni du glissement dans la pince. Aucun modèle d’IA n’est entraîné dans cet exercice.</p></details>
 <footer><a href="nano-bom.html#v05">Plans du C1</a><a href="ai/README.md">Protocole des essais</a><a href="nano-ai-drive.html">02 · Se déplacer</a></footer>
 </main>
-<script src="ai/drive-data.js"></script><script src="ai/perception.js"></script><script src="ai/perception-ui.js"></script>
+<script src="ai/drive-data.js"></script><script src="ai/perception.js"></script><script src="ai/home-data.js"></script><script src="ai/perception-ui.js"></script>
 </body></html>

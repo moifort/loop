@@ -12,6 +12,8 @@ Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-
 
 [03 · Perception](nano-ai-perception.html) simule le C1, les capteurs de proximité V06 et la caméra V01. Alterner entre la pièce, la carte perçue et les relevés de V05 et V06. Cliquer sur une vignette pour agrandir les échos du C1 ou lire la distance de chaque capteur de proximité. Lancer le trajet de la tasse ou ajouter un pied de chaise pendant un trajet libre. Le comparatif rejoue 20 approches latérales et exporte les résultats en CSV.
 
+[591 essais de référence](nano-ai-perception.html#studies) · Neuf implantations de V05, six traversées d’un appartement de 52 m² et 576 approches d’une marche avec et sans V11. Cliquer sur un résultat pour le rejouer ou télécharger le CSV. Le trajet du séjour à la cuisine aboutit avec des portes de 80 et 90 cm, avec ou sans les deux piétons. À 70 cm, les deux essais échouent.
+
 [Protocoles, modèles et réentraînement local](ai/README.md).
 
 ### Perception de Nano S avant achat
@@ -32,9 +34,15 @@ La [planche 12](nano-bom.html#sheet-B01) montre le RPLIDAR C1 entre les deux mot
 
 Une bande optique sombre est prévue partout où le faisceau coupe le profil, y compris dans les changements de pente. Le [calcul de visibilité](sensor_clearance.py) suppose cette bande parfaitement transparente. À 153 mm du sol, les deux joues et la selle de B1 masquent 11,1° au total, en trois secteurs côté S1, en pose déployée et repliée. La garde verticale calculée pendant la bascule de J1 dépasse 86 mm, bras rangé et J2 au neutre. Ce calcul ne couvre ni les autres gestes, ni les câbles, ni les pertes et reflets du matériau optique. Tester la bande et le balayage complet avant de retenir l’implantation.
 
+**Variante V05**. Les neuf positions passent le [contrôle nominal](socle/check_scans.py) des volumes étudiés. À X −260 mm, le faisceau à 135 mm donne 46 échos sur la tranche de la porte ouverte du lave-vaisselle simulé, contre zéro à 153 mm. Le masque reste à 11,1°. Tester cette variante avec un support réglable. Les 5 mm sous le dessus de cette porte ne permettent pas de conclure sur d’autres cuisines.
+
 #### [V06 · Proximité périphérique](nano-ai-perception.html)
 
-Six capteurs restent le point de départ. Sur cinq obstacles à cinq positions, les montages à six et huit terminent chacun 20 trajets sur 25. Les cinq échecs concernent la marche descendante. Le montage à quatre capteurs en diagonale ne voit pas les obstacles bas au milieu du flanc. Ces résultats dépendent du champ, de la hauteur et des angles simulés. Tester V11 vers le sol et les approches obliques avant de figer les ouvertures.
+Six capteurs restent le point de départ. Sur cinq obstacles à cinq positions, les montages à six et huit terminent chacun 20 trajets sur 25. Les cinq échecs concernent la marche descendante. Le montage à quatre capteurs en diagonale ne voit pas les obstacles bas au milieu du flanc. Ces résultats dépendent du champ, de la hauteur et des angles simulés. Les essais suivants ajoutent V11.
+
+#### [V11 · Détection du vide](nano-bom.html#v11)
+
+Deux sondes aux extrémités manquent les approches latérales. Quatre sondes au centre des côtés manquent les approches diagonales. La variante à étudier place une sonde près de chaque coin à 69 mm de haut. Avec une visée au sol à 190 mm et une consigne limitée à 9 cm/s, le modèle s’arrête dans les 72 essais. La plus petite marge atteint seulement 23 mm. Cette étude ne valide ni le montage ni la protection physique contre les chutes.
 
 #### Historique de V05
 

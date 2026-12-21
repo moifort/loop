@@ -6,9 +6,77 @@ const Perception = (() => {
     clamp = (x, a, b) => Math.max(a, Math.min(x, b));
   const dist = (a, b) => hypot(a.x - b.x, a.y - b.y);
   const point = (x, y) => ({ x, y });
-  const defaults = { lidar: true, count: 6, delay: 100, noise: 5, floor: 0, spacing: 165, yaw: 0 };
+  const defaults = {
+    lidar: true,
+    count: 6,
+    delay: 100,
+    noise: 5,
+    floor: 0,
+    spacing: 165,
+    yaw: 0,
+    c1x: 260,
+    c1z: 153,
+    v11: 0,
+    corners: false,
+    reach: 155,
+    slow: false,
+  };
   const item = (kind, x, y, w, d, h) => ({ kind, x, y, w, d, h });
-  function setup(mode = 'cup') {
+  // Four furnished rooms, two open doors on each side of the hallway.
+  function apartment(door = 0.9, people = true) {
+    const objects = [];
+    function wall(x, y, w, d) {
+      objects.push(item('partition', x, y, w, d, 2.4));
+    }
+    for (const sign of [-1, 1]) {
+      const y = sign * 0.66;
+      wall(0, y, 4.6 - door, 0.12);
+      for (const side of [-1, 1]) {
+        const w = 4 - 2.3 - door / 2;
+        wall(side * (4 - w / 2), y, w, 0.12);
+      }
+      wall(0, sign * 1.985, 0.12, 2.53);
+    }
+    objects.push(
+      item('bed', -3, -2.14, 1.52, 1.94, 0.52),
+      item('cabinet', -1, -2.95, 1.56, 0.54, 1.9),
+      item('counter', 3.65, -2, 0.6, 2.36, 0.9),
+      item('washer', 0.53, -2.76, 0.76, 0.8, 0.89),
+      item('table', -3.27, 2.56, 1.08, 1.04, 0.75),
+      item('chair', -3.29, 1.63, 0.44, 0.44, 0.88),
+      item('sofa', -0.54, 1.87, 0.81, 1.74, 0.82),
+      item('plant', -0.44, 3.0, 0.42, 0.42, 0.58),
+      item('bath', 3.49, 2.11, 0.85, 1.94, 0.6),
+      item('cabinet', 1.09, 2.91, 1.6, 0.55, 0.95),
+    );
+    if (people)
+      for (const i of [-1, 1]) objects.push(item('person', i < 0 ? -2.84 : 3.08, -i * 1.42, 0.4, 0.4, 1.73));
+    return {
+      mode: 'home',
+      objects,
+      door,
+      people,
+      start: point(-1.78, 2.67),
+      goal: point(2.42, -2.63),
+      rx: 4,
+      ry: 3.25,
+    };
+  }
+  function setup(mode = 'cup', opts = {}) {
+    if (mode === 'home') return apartment(opts.door, opts.people);
+    if (mode === 'edge') {
+      const a = (opts.direction ?? 90) * rad,
+        dx = Math.cos(a),
+        dy = Math.sin(a);
+      return {
+        mode,
+        start: point(-1.4 * dx, -1.4 * dy),
+        goal: point(1.4 * dx, 1.4 * dy),
+        objects: [{ ...item('step', 0, 0, 7.2, 0.4, -0.1), angle: a - Math.PI / 2 }],
+        normal: point(dx, dy),
+        cupOffset: 0,
+      };
+    }
     const table = item('table', -1.62, -1.13, 1.08, 1.04, 0.75);
     const washer = item('washer', -1.86, 1.39, 0.76, 0.8, 0.89);
     const chair = item('chair', 0.21, -0.98, 0.44, 0.44, 0.88);
@@ -38,6 +106,7 @@ const Perception = (() => {
     };
   }
   const colors = {
+    person: [48, 71, 112],
     wall: [234, 233, 226],
     wood: [196, 155, 108],
     leg: [115, 85, 61],
@@ -67,12 +136,17 @@ const Perception = (() => {
     const shapes = [];
     const add = (x, y, w, d, lo, hi, mat, round = false) =>
       shapes.push({ x, y, u: w / 2, v: d / 2, lo, hi, mat, round });
+    const { rx = 2.5, ry = 2.5 } = scene;
     for (const s of [-1, 1]) {
-      add(s * 2.52, 0, 0.04, 5.08, 0, 2.4, 'wall');
-      add(0, s * 2.52, 5, 0.04, 0, 2.4, 'wall');
+      add(s * (rx + 0.02), 0, 0.04, 2 * ry + 0.08, 0, 2.4, 'wall');
+      add(0, s * (ry + 0.02), 2 * rx, 0.04, 0, 2.4, 'wall');
     }
     for (const { kind, x, y, w, d, h } of scene.objects) {
-      if (kind === 'table' || kind === 'chair') {
+      if (kind === 'person') add(x, y, w, d, 0, h, 'person', true);
+      else if (kind === 'partition') add(x, y, w, d, 0, h, 'wall');
+      else if (['bed', 'sofa', 'cabinet', 'counter', 'bath'].includes(kind))
+        add(x, y, w, d, 0, h, kind === 'sofa' ? 'seat' : kind === 'cabinet' ? 'wood' : 'ceramic');
+      else if (kind === 'table' || kind === 'chair') {
         const chair = kind === 'chair',
           top = chair ? 0.46 : 0.75;
         for (const i of [-1, 1])
@@ -93,6 +167,7 @@ const Perception = (() => {
       } else if (kind === 'step') add(x, y, w, d, h, 0, 'edge');
       else add(x, y, w, d, 0, h, kind === 'post' ? 'leg' : kind, kind === 'post' || kind === 'plant');
     }
+    if (scene.normal) shapes.at(-1).normal = scene.normal;
     return shapes;
   }
   // First intersection of a parametric ray with a finite box or upright cylinder.
@@ -131,16 +206,66 @@ const Perception = (() => {
     }
     return a <= c ? a : max;
   }
-  const mask = [
-    [0.374, 0.022],
-    [0.448, 0.0565],
-    [0.372, 0.0615],
-  ].map(([x, y]) => Math.atan2(y, x));
-  const rays = Array.from({ length: 360 }, (_, i) => {
-    const a = i * rad,
-      b = Math.abs(Math.PI - a);
-    return { dx: Math.cos(a), dy: Math.sin(a), masked: b <= mask[0] || (b >= mask[1] && b <= mask[2]) };
-  });
+  // B1 cross-sections from socle/frame.py, distances in drawing millimetres.
+  const scannerCache = new Map();
+  function scanner({ c1x = 260, c1z = 153 } = {}) {
+    const key = c1x + ':' + c1z;
+    if (!scannerCache.has(key)) {
+      const seat = Math.atan2(22, c1x + 114),
+        inner = Math.atan2(56.5, c1x + 188),
+        outer = Math.atan2(61.5, c1x + 112);
+      const battery = c1z <= 126 ? Math.atan2(70, c1x - 110) : 0;
+      const rays = Array.from({ length: 360 }, (_, i) => {
+        const a = i * rad,
+          b = Math.abs(Math.PI - a);
+        return {
+          dx: Math.cos(a),
+          dy: Math.sin(a),
+          masked: b <= Math.max(seat, battery) || (b >= inner && b <= outer),
+        };
+      });
+      scannerCache.set(key, {
+        rays,
+        x: c1x / 1000,
+        z: c1z / 1000,
+        mask: (2 * (battery || seat + outer - inner)) / rad,
+      });
+    }
+    return scannerCache.get(key);
+  }
+  const rays = scanner().rays;
+  // Outward-looking probes. A deeper floor returns a longer slant range or no echo.
+  function probes(shapes, p, count, noise, rng, corners = false, reachMM = 155) {
+    const out = [];
+    const h = 0.069,
+      reach = reachMM / 1000,
+      nominal = hypot(h, reach);
+    const layout = corners
+      ? [-1, 1].flatMap((i) => [-1, 1].map((j) => [i * 0.307, j * 0.117, i * Math.SQRT1_2, j * Math.SQRT1_2]))
+      : [
+          [0.325, 0, 1, 0],
+          [-0.325, 0, -1, 0],
+          [0, 0.135, 0, 1],
+          [0, -0.135, 0, -1],
+        ];
+    for (const [sx, sy, dx, dy] of layout.slice(0, count)) {
+      const x = sx + dx * reach,
+        y = sy + dy * reach;
+      const pit = shapes.find(
+        (b) =>
+          b.lo < 0 &&
+          (b.normal
+            ? Math.abs((p.x + x) * b.normal.x + (p.y + y) * b.normal.y) <= b.v
+            : Math.abs(p.x + x - b.x) <= b.u && Math.abs(p.y + y - b.y) <= b.v),
+      );
+      let t = pit ? (h - pit.lo) / h : 1;
+      for (const b of shapes)
+        if (b.lo >= 0) t = hit(b, p.x + sx, p.y + sy, h, dx * reach || 1e-10, dy * reach || 1e-10, -h, t);
+      const distance = t * nominal + rng() * noise * 0.001;
+      out.push({ sx, sy, x, y, distance, alarm: distance > nominal + 0.04 });
+    }
+    return out;
+  }
   // Candidate locations. The four-unit version splits its coverage between adjacent sides.
   function mounts(n, spacing = 165, yaw = 0) {
     const sensors = [];
@@ -174,9 +299,10 @@ const Perception = (() => {
       t += config.noise * 0.001 * rng();
       return point(x + t * dx, y + t * dy);
     }
+    const unit = scanner(config);
     if (config.lidar)
-      for (const ray of rays) {
-        lidar.push(ray.masked ? null : trace(0.26, 0, 0.153, ray.dx, ray.dy, 0, 8));
+      for (const ray of unit.rays) {
+        lidar.push(ray.masked ? null : trace(unit.x, 0, unit.z, ray.dx, ray.dy, 0, 8));
       }
     for (const [x, y, a] of mounts(config.count, config.spacing, config.yaw)) {
       for (let j = -4; j <= 4; j++) {
@@ -349,9 +475,9 @@ const Perception = (() => {
     return 0.75 * offsets[Math.floor(offsets.length / 2)];
   }
   // 5 cm grid, unknown space traversable. Inflate by the fixed-heading footprint.
-  const N = 121,
-    idx = (p) => Math.round(p.x * 20) + 60 + N * (Math.round(p.y * 20) + 60);
-  const pos = (i) => point(((i % N) - 60) / 20, (Math.floor(i / N) - 60) / 20);
+  const N = 185,
+    idx = (p) => Math.round(p.x * 20) + 92 + N * (Math.round(p.y * 20) + 92);
+  const pos = (i) => point(((i % N) - 92) / 20, (Math.floor(i / N) - 92) / 20);
   function route(map, start, goal) {
     const cells = new Uint8Array(N * N);
     for (const q of map.values()) {
@@ -413,6 +539,15 @@ const Perception = (() => {
   function gap(p, shapes) {
     let min = Infinity;
     for (const b of shapes) {
+      if (b.normal) {
+        // Support of the rectangular chassis projected onto the edge normal.
+        const { x, y } = b.normal;
+        min = Math.min(
+          min,
+          Math.max(0, Math.abs(p.x * x + p.y * y) - 0.325 * Math.abs(x) - 0.135 * Math.abs(y) - b.v),
+        );
+        continue;
+      }
       const x = Math.abs(p.x - b.x) - 0.325,
         y = Math.abs(p.y - b.y) - 0.135;
       const d = b.round
@@ -428,6 +563,9 @@ const Perception = (() => {
       this.scene = scene;
       this.cfg = { ...defaults, ...config };
       this.rng = random(42);
+      this.probeRng = random(47);
+      this.pauses = 0;
+      this.braking = false;
       this.p = { ...scene.start };
       this.est = { ...this.p };
       this.odom = point(0, 0);
@@ -444,10 +582,13 @@ const Perception = (() => {
     }
     refresh() {
       this.shapes = geometry(this.scene);
+      this.walkers = this.shapes.filter((b) => b.mat === 'person');
+      this.personGap = Infinity;
       this.stops = stations(this.scene);
       if (!this.held && this.phase !== 'rack') this.cup = this.stops.pick;
       this.goal = this.stops[this.phase] || this.scene.goal;
       this.map = new Map();
+      this.seen = new Map();
       this.queue = [];
       this.path = [];
       this.planes ??= null;
@@ -472,7 +613,7 @@ const Perception = (() => {
           )
             return false;
           this.scene.objects.push(item('post', x, y, 0.05, 0.05, 0.7));
-          this.shapes = geometry(this.scene);
+          this.shapes.push(...geometry({ objects: this.scene.objects.slice(-1) }).slice(4));
           return true;
         }
         remaining -= d;
@@ -485,6 +626,15 @@ const Perception = (() => {
     }
     sense() {
       const measurement = scan(this.shapes, this.p, this.cfg, this.rng);
+      measurement.ground = probes(
+        this.shapes,
+        this.p,
+        this.cfg.v11,
+        this.cfg.noise,
+        this.probeRng,
+        this.cfg.corners,
+        this.cfg.reach,
+      );
       const cloud = this.ticks % 5 === 0 ? observe(this.frame(56)).cloud : [];
       this.queue.push({ ...measurement, cloud, odom: { ...this.odom }, origin: { ...this.p } });
       if (this.queue.length <= this.cfg.delay / 100) return;
@@ -497,10 +647,24 @@ const Perception = (() => {
         this.est[key] += delta;
       }
       s.pose = p;
+      if (this.scene.mode === 'home') {
+        // Age observations, including pedestrian tracks, without access to object identities.
+        for (const [key, t] of this.seen)
+          if (this.ticks - t > 12) {
+            this.seen.delete(key);
+            this.map.delete(key);
+          }
+      }
       for (const q of [...s.lidar, ...s.near, ...s.cloud])
         if (q) {
           const v = point(p.x + q.x, p.y + q.y);
-          if (Math.max(Math.abs(v.x), Math.abs(v.y)) < 2.55) this.map.set(idx(v), v);
+          if (
+            Math.abs(v.x) < (this.scene.rx ?? 2.5) + 0.05 &&
+            Math.abs(v.y) < (this.scene.ry ?? 2.5) + 0.05
+          ) {
+            this.map.set(idx(v), v);
+            if (this.scene.mode === 'home') this.seen.set(idx(v), this.ticks);
+          }
         }
       if (!this.motion && (this.ticks % 3 === 0 || !this.path.length))
         this.path = route(this.map, this.est, this.goal);
@@ -544,10 +708,14 @@ const Perception = (() => {
         this.est.y += dy;
         this.odom.x += dx;
         this.odom.y += dy;
+        if (this.walkers.length) {
+          this.movePeople(this.ticks - 1 + (n + 1) / (2 * steps));
+          this.personGap = Math.min(this.personGap, gap(this.p, this.walkers));
+        }
         const g = gap(this.p, this.shapes);
         this.minGap = Math.max(0, Math.min(g, this.minGap));
         if (g <= 0) {
-          this.stop(this.scene.mode === 'step' ? 'Bord franchi' : 'Contact avec un obstacle');
+          this.stop(['step', 'edge'].includes(this.scene.mode) ? 'Bord franchi' : 'Contact avec un obstacle');
           break;
         }
       }
@@ -614,20 +782,56 @@ const Perception = (() => {
         this.path = [];
       }
     }
+    movePeople(tick) {
+      for (const o of this.walkers) {
+        const sign = Math.sign(o.x);
+        const progress = clamp((tick - (sign < 0 ? 20 : 470)) / 45, 0, 1);
+        o.x = sign * ((sign < 0 ? 2.84 : 3.08) - (sign < 0 ? 1.57 : 1.75) * progress);
+      }
+    }
     step() {
       if (this.done) return;
-      if (++this.ticks > 900) return this.stop('Temps écoulé');
+      if (++this.ticks > (this.scene.mode === 'home' && this.cfg.slow ? 1800 : 900))
+        return this.stop('Temps écoulé');
       this.sense();
+      if (this.sample?.ground.some((v) => v.alarm) && !this.braking) {
+        this.braking = true;
+        this.alarmAt = this.ticks;
+      }
+      if (this.braking) {
+        this.path = [];
+        this.drive(0, 0);
+        if (
+          !this.done &&
+          hypot(this.vel.x, this.vel.y) < 0.002 &&
+          Math.max(...this.omega.map(Math.abs)) < 0.05
+        )
+          this.stop(
+            this.scene.mode === 'edge' || this.scene.mode === 'step' ? 'Arrêt avant le bord' : 'Arrêt V11',
+            this.scene.mode === 'edge' || this.scene.mode === 'step',
+          );
+        return;
+      }
       if (this.motion) {
         this.gesture();
         return;
       }
       if (!this.path.length && this.sample) {
-        if (++this.blocked >= 12) return this.stop('Passage bloqué');
+        if (++this.blocked === 1) this.pauses++;
+        if (this.blocked >= (this.scene.mode === 'home' ? 90 : 12)) return this.stop('Passage bloqué');
       } else this.blocked = 0;
       while (this.path.length > 1 && dist(this.est, this.path[0]) < 0.045) this.path.shift();
       const next = this.path[0] || this.est;
-      this.drive(2 * (next.x - this.est.x), 2 * (next.y - this.est.y));
+      const u = 2 * (next.x - this.est.x),
+        v = 2 * (next.y - this.est.y);
+      const reduction = this.cfg.slow ? Math.max(1, hypot(u, v) / 0.09) : 1;
+      this.drive(u / reduction, v / reduction);
+      if (this.scene.mode === 'home') {
+        const previous = this.trail.at(-40);
+        if (previous && dist(previous.est, this.est) < 0.02) this.stalled = (this.stalled || 0) + 1;
+        else this.stalled = 0;
+        if (!this.done && this.stalled >= 60) return this.stop('Passage bloqué');
+      }
       if (this.held) this.follow();
       this.trail.push({ p: { ...this.p }, est: { ...this.est } });
       if (this.done) return;
@@ -648,6 +852,8 @@ const Perception = (() => {
   }
   return {
     Twin,
+    scanner,
+    probes,
     setup,
     stations,
     geometry,

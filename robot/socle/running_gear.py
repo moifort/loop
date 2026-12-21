@@ -172,14 +172,14 @@ def boards():
     return objs
 
 
-def scanner():
+def scanner(x=-260, beam=153):
     """Recessed C1 on a hollow bridge in the gap between the two drives."""
-    x = -260
-    plate = box(x, 0, 120.2, 66, 62, 3).edges("|Z").fillet(7)
-    body = box(x, 0, 123.2, 55.6, 55.6, 23.1).edges("|Z").fillet(7)
+    dz = beam - 153
+    plate = box(x, 0, 120.2 + dz, 66, 62, 3).edges("|Z").fillet(7)
+    body = box(x, 0, 123.2 + dz, 55.6, 55.6, 23.1).edges("|Z").fillet(7)
     plinth = box(x, 0, 32, 66, 22, 4).edges("|Z").fillet(5)
-    column = box(x, 0, 36, 44, 16, 84.2).edges("|Z").fillet(3)
-    window = box(x, 0, 44, 30, 26, 68).edges("|Y").fillet(12)
+    column = box(x, 0, 36, 44, 16, 84.2 + dz).edges("|Z").fillet(3)
+    window = box(x, 0, 44, 30, 26, 68 + dz).edges("|Y").fillet(12)
     column = column.cut(window)
     hardware = []
     for i in sides:
@@ -187,17 +187,17 @@ def scanner():
         hardware.append(screw(x + i * 27, 0, 36, 2))
         for j in sides:
             a, b = x + 21.5 * i, 21.5 * j
-            plate = plate.cut(hole(a, b, 120, 1.45, 4))
-            body = body.cut(hole(a, b, 123, 1.25, 3.7))
-            hardware.extend([hole(a, b, 120.2, 1.2, 6), hole(a, b, 118, 2.3, 2.2)])
-    rotor = hole(x, 0, 146.3, 25.25, 18.2).edges(">Z").chamfer(2.6)
-    for z in (147, 161.4):
+            plate = plate.cut(hole(a, b, 120 + dz, 1.45, 4))
+            body = body.cut(hole(a, b, 123 + dz, 1.25, 3.7))
+            hardware.extend([hole(a, b, 120.2 + dz, 1.2, 6), hole(a, b, 118 + dz, 2.3, 2.2)])
+    rotor = hole(x, 0, 146.3 + dz, 25.25, 18.2).edges(">Z").chamfer(2.6)
+    for z in (147 + dz, 161.4 + dz):
         rotor = rotor.cut(hole(x, 0, z, 26, 0.4).cut(hole(x, 0, z - 0.1, 24.8, 0.7)))
-    rotor = rotor.cut(hole(x, 0, 164.1, 14, 1))
+    rotor = rotor.cut(hole(x, 0, 164.1 + dz, 14, 1))
     return [v.val() for v in (plinth, column, plate, body, rotor, *hardware)]
 
 
-def check_scanner(module, cart):
+def check_scanner(module, cart, x=-260):
     from itertools import combinations
 
     boxes = {id(a): a.BoundingBox() for a in module}
@@ -216,13 +216,11 @@ def check_scanner(module, cart):
         assert a.intersect(b).Volume() < 0.001
     # Compare against the reference inner roof without adding the shell to the plates.
     for a in module:
-        if boxes[id(a)].zmax < 140:
-            continue
         assert a.intersect(parts["cover0_1"].val()).Volume() < 0.001
         assert a.intersect(parts["cover0_-1"].val()).Volume() < 0.001
     for b in cart:
         bb = b.BoundingBox()
-        if bb.xmin >= -227 or bb.xmax <= -293 or bb.zmax < 32 or bb.ymin >= 31 or bb.ymax <= -31:
+        if bb.xmin >= x + 33 or bb.xmax <= x - 33 or bb.zmax < 32 or bb.ymin >= 31 or bb.ymax <= -31:
             continue
         for a in module:
             if overlaps(boxes[id(a)], bb):

@@ -132,7 +132,14 @@ En simulation, Nano replié réussit 6 essais sur 8. [Voir les essais](nano-ai-r
   - Mesurer la transmission et les reflets de la bande sombre. Contrôler les changements de pente, la connexion UART, le 5 V et les masques pendant le pliage avec les supports et les câbles.
 - [x] Comparer V06 sur 100 trajets latéraux · [Protocole](ai/README.md)
   - Avec six ou huit capteurs, vingt arrivées sur vingt-cinq. Les cinq positions de la marche restent invisibles.
-- [ ] Tester V11 vers le sol avec une marge de freinage dans chaque sens, y compris en translation latérale
+- [x] Comparer neuf positions de V05 · [Résultats et relecture](nano-ai-perception.html#studies)
+  - Tester sur le futur support les deux hauteurs de 135 et 153 mm à X −260 mm. Vérifier les tolérances de montage et la bande optique.
+- [x] Traverser un appartement simulé de 52 m² avec et sans deux piétons
+  - Quatre arrivées sur six. Les portes de 70 cm bloquent la traversée.
+- [x] Tester V11 sur 576 approches avec et sans détection du vide
+  - Quatre coins à 190 mm de visée et 9 cm/s donnent 72 arrêts sur 72. Marge minimale de 23 mm.
+- [ ] Vérifier V11 sur les angles intermédiaires, les sols sombres, les mesures manquantes et les défaillances de commande
+  - Vérifier les dégagements près des roues et la visibilité sous le carénage. Refaire le freinage avec les inerties du bras en charge.
 - [x] Ajouter la vue [Perception](nano-ai-perception.html) au jumeau
   - Afficher la couleur et la profondeur de V01. Isoler les échos et les secteurs masqués du C1, puis les distances mesurées par chaque V06. Régler l’écartement et l’angle de V06, le bruit et le retard.
 - [ ] Classer les implantations sur les 16 trajectoires · [Scénarios](nano-s.html#scenarios)
