@@ -77,6 +77,8 @@ La [prise par objet](nano-adaptive.html) compare les 36 cas de départ avec et s
 
 Le [geste complet](nano-motion.html) reprend les deux doigts du plan et les efforts de J1 à J6. À 0 mm, 23 des 33 entrées touchent l’objet avant le serrage. À 2 mm, toutes passent cette étape mais seules la chaussette et la lavette terminent le transport dans les limites. À 3 mm, seule la lavette passe. Le mug de 650 g dépasse le nominal estimé de J5 même en maintien. La trajectoire reste imposée et la paume est exclue des collisions.
 
+Les [profils de pince](nano-profiles.html) comparent le dessin actuel et quatre variantes. En rapprochant la prise de 22 mm et en limitant J7 au serrage, le profil court incliné transporte le mug de 650 g dans les cinq poses testées un axe à la fois. Il passe trois poses sur cinq avec le mug de 400 g. Les 30 contrôles complémentaires croisent les décalages sur deux axes avec une autre graine de bruit. La géométrie des plans et la nomenclature restent inchangées.
+
 #### [V04 · Capteur virtuel d’effort au poignet](nano-bom.html#v04)
 
 Les [36 simulations V04](nano-efforts.html#v04) comparent les couples de J3 à J5 au geste sans contact. Avec les courants bruités, le signal est intermittent à 1 N et stable à 3 N. À 500 g et 6 N, J5 dépasse son couple nominal sur une partie du geste imposé. Sur la [vitre inclinée avec régulation](nano-control.html#v04), la part du balayage entre 2,5 et 3,5 N passe de 16,8 % à 99,7 % à 338 g avec 40 ms de retard ajouté. Les [14 scénarios d’approche](nano-domestic.html#approche) donnent huit balayages, trois retraits et trois refus avant départ. Le roulis J6, le freinage et la mesure sur banc restent à traiter. Voir la [méthode](mujoco/README.md).

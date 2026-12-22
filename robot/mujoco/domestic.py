@@ -292,7 +292,7 @@ def palm_xml(lift_axis="0 1 0"):
 """
 
 
-def jaw_step(m, d, t, i, rng, signal, *, closing_limit=0.48):
+def jaw_step(m, d, t, i, rng, signal, *, closing_limit=0.48, contact_arm=0.0605):
     q, speed = d.qpos[2], d.qvel[2]
     motor = np.clip(
         8 * (np.pi / 3 * max(0, 1 - t / 1.6) - q) - 0.085 * speed, -closing_limit, 0.48
@@ -304,8 +304,8 @@ def jaw_step(m, d, t, i, rng, signal, *, closing_limit=0.48):
         return None
     amps = sensor(motor / SMALL, "noise", rng)
     pivot = m.body("finger").pos[2]
-    lever = 0.0605 * np.cos(q) + pivot * np.sin(q)
-    gap = 1000 * (0.0605 * np.sin(q) + pivot * (1 - np.cos(q)))
+    lever = contact_arm * np.cos(q) + pivot * np.sin(q)
+    gap = 1000 * (contact_arm * np.sin(q) + pivot * (1 - np.cos(q)))
     signal.append((-amps * SMALL + 0.025 * speed + drag) / lever)
     force = max(0, np.mean(signal[-5:]))
     detected = bool(gap > 2 and abs(speed) < 0.15 and force >= 1)

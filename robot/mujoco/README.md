@@ -138,6 +138,23 @@ uv run --no-project mujoco/recovery.py
 node mujoco/test_recovery.cjs
 ```
 
+## Profils de pince
+
+[Comparer les faces et le levier](../nano-profiles.html). Même table, mêmes trajectoires et critères que le geste complet, avec un décalage d’entrée de 2 mm. Les 36 résultats de référence et les six pics sont vérifiés contre `motion-data.js`. Les capteurs restent simulés.
+
+- Le plan est le témoin. Les quatre variantes conservent les trois premières sections de chaque doigt. Le profil plat garde la cible à 145 mm. Les trois profils courts la placent à 123 mm et avancent le poignet de 22 mm. Les faces planes en coupe ont une longueur de 20 mm. La section transversale est une superellipse d’exposant 5. Les profils courts plat, pincé et incliné ont des jeux centraux de 6,8, 3,6 et 6,8 mm. La face mobile descend de 0, 2,4 et 1,6 mm sur les 20 mm. Les masses et inerties sont conservées pour comparer les formes. La caméra ne change pas de place dans la paume. L’estimateur V03 remplace le levier de 60,5 mm par 38,5 mm sur les profils courts.
+- Pour chaque profil, 36 cas centrés dont trois hors gabarit et 32 décalages sur huit cas. Les erreurs X et Z de la scène valent ±2 mm autour de l’entrée de référence. X positif avance la pince. Z positif monte la pince pour le linge ou la décale latéralement pour les récipients. Les dix grandes anses centrées et les douze essais décalés correspondants sont également testés avec J7 limité à 0,24 N·m jusqu’à 60 ms après le début de la levée, puis retour au plafond initial sur 120 ms. Cette commande supplémentaire a été choisie après observation du pic de J5 au serrage. Elle ne reçoit pas la masse.
+- 450 cas comparés, dont 15 refus de gabarit. Les 30 essais de contrôle ajoutent les profils courts plat et incliné, le serrage progressif, les masses de 400, 525 et 650 g et cinq poses par masse. On reprend le mug centré puis les quatre combinaisons de signes à ±2 mm simultanément en X et Z. La graine des images passe à 811. La masse de 525 g et les diagonales ne servent pas à choisir les profils. Le CSV contient aussi ces contrôles.
+- À X +2 mm et Z −2 mm, les six contrôles en diagonale correspondants s’arrêtent sur le corps du mug, 80 ms avant la fermeture. Le segment `palm1` est la racine du doigt fixe entre 85 et 100 mm de J5. Ce contact apparaît pour les deux variantes compactes contrôlées et les trois masses.
+- Les limites du geste complet persistent. Le contrôle de couple est effectué après le mouvement imposé. L’appui et le centre de masse réel peuvent différer. Une prise plus proche réduit l’ouverture utile et la distance optique. Ni la mise au point de V02 ni les collisions de la paume ne sont évaluées. Les résultats servent à comparer les prototypes.
+
+Depuis `robot/`, la première commande compare le calcul au fichier livré. Ajouter `--write` pour le régénérer. La seconde utilise Chrome et playwright-core.
+
+```sh
+uv run --no-project mujoco/profiles.py
+node mujoco/test_profiles.cjs
+```
+
 ## Geste complet
 
 [Relecture des 36 cas](../nano-motion.html) · Trois positions par cas. L’essai part à 90 mm de la prise, après positionnement du socle. Le contrôle de gabarit écarte trois cas par position. Les 99 trajectoires restantes reprennent les conditions de `adaptive.py`. Les décalages de 0, 2 et 3 mm déplacent la paume selon −Z de la scène, vers le bas pour le linge ou latéralement pour les récipients. Les angles, les points de prise et les seuils restent identiques entre ces trois essais.

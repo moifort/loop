@@ -61,6 +61,9 @@ def metres(v):
 
 
 class Hand:
+    sections = SECTIONS
+    contact_arm = 0.0605
+
     def __init__(self, group, p, shift, obs):
         self.obs = obs
         self.group, self.p, self.shift = group, p, shift
@@ -76,7 +79,7 @@ class Hand:
         for j, name in enumerate(["palm", "finger"]):
             node = root.find(f".//body[@name='{name}']")
             node.remove(node.find("geom"))
-            rings = vertices(SECTIONS[j]) - j * PIVOT
+            rings = vertices(self.sections[j]) - j * PIVOT
             if j:
                 node.set("pos", metres(PIVOT))
             for k in range(len(rings) - 1):

@@ -289,7 +289,10 @@ def simulate(group, key, params, seed=2304, *, supervisor=None, offset_mm=0, gri
         d.qpos[:2] = offset_mm / 1000 + direction * travel, lift + anchor
         d.qvel[:2] = direction * vx, vy
         limit = grip.closing_limit(t) if grip else 0.48
-        reading = jaw_step(m, d, t, i, rng, signal, closing_limit=limit)
+        reading = jaw_step(
+            m, d, t, i, rng, signal, closing_limit=limit,
+            contact_arm=hand.contact_arm if hand else 0.0605,
+        )
         if hand:
             hand.record(m, d, i)
             if hand.hit:
