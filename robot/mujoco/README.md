@@ -138,6 +138,31 @@ uv run --no-project mujoco/recovery.py
 node mujoco/test_recovery.cjs
 ```
 
+## Prise par objet
+
+Le [comparatif](../nano-adaptive.html) reprend les 36 essais avec V01 obligatoire et sans seconde tentative. Il compare le premier geste à la référence de `recovery-data.js`. Les deux prises initiales du mug sec de 400 g aboutissent au même réglage. Elles ne constituent donc pas deux validations indépendantes. Les cas sans changement de stratégie réutilisent la trace de référence.
+
+| Famille | Gestes hors exclusions | Référence | Prise adaptée |
+|---|---:|---:|---:|
+| Anses | 11 | 1 | 11 |
+| Linge | 11 | 8 | 10 |
+| Verre | 11 | 1 | 1 |
+
+**Anses.** Dès 28 mm de profondeur libre et 44 mm de hauteur libre, le poignet tourne de −60° autour de X dans le repère local de la pince. Le coin supérieur du patin fixe se trouve 1 mm sous la traverse, avec 4 mm de jeu latéral. La caméra V02 tourne avec le poignet. Sur le mug de 400 g, le suivi médian des points visibles par V01 déclenche un arrêt. Suivre la face avant du corps par le cinquième centile des distances projetées sur X ramène l’écart maximal mesuré de 4,28 à 0,89 mm. La mesure verticale reste inchangée. Au-delà de 30,5 mm de levée médiane sur les quatre derniers relevés, la limite de fermeture J7 passe progressivement de 0,48 à 0,28 N·m en 250 ms. Cela réduit la remontée du mug de 175 g. Le contrôle ne reçoit ni la masse ni le frottement.
+
+**Linge.** Pour un débord de 24 mm, la pointe à 166,5 mm dépasserait le bord de table à 159 mm avec le geste de référence. Le recul de 9 mm laisse 1,5 mm de garde projetée. La levée finale est au moins égale à la longueur dépliée du modèle moins 20 mm. La serviette de 500 g passe de 210 à 220 mm et garde 10,19 mm au minimum sur les cinq derniers relevés. V02 refuse toujours le tissu glissant.
+
+**Sensibilité.** Les 30 essais supplémentaires utilisent une autre graine de bruit et font varier un paramètre à la fois. Dix-huit transports aboutissent. Les écarts de hauteur sortent de la tolérance pour le grand mug à 150 et 200 g ainsi que pour celui de 650 g avec un roulis de −63° ou un jeu supérieur de 2 mm. Un décalage de 2 mm vers la table bloque le geste du linge. Les paramètres ont été ajustés sur les essais principaux. Ces résultats ne donnent pas une probabilité de réussite en appartement.
+
+**Limites.** La famille et les dimensions sont connues. Les poses sont imposées avant le serrage. Le contrôle de garde échantillonne les sections du doigt fixe de `gen_capteurs.py` dans la pose initiale. La dynamique utilise les deux patins simplifiés. Le modèle ne vérifie ni l’entrée dans l’anse, ni le volume complet du doigt mobile, ni les couples J1 à J6, ni le mouvement d’un liquide. La stratégie reste séparée de la boucle de reprise.
+
+Depuis `robot/`, les commandes suivantes vérifient les données et le comparatif hors ligne. Ajouter `--write` à la commande Python pour reconstruire les traces.
+
+```sh
+uv run --no-project mujoco/adaptive.py
+node mujoco/test_adaptive.cjs
+```
+
 ## Vérification des scénarios
 
 Le [rapport interactif](validation.html) regroupe les 16 trajets et les 5 poses manuelles intégrés au site. Les positions ajoutées dans le stockage local d’un autre navigateur ne sont pas incluses. Le CSV du rapport reprend les 96 sélections de trajet et les 15 calculs statiques. Les 160 intégrations distinctes sont dans [tracking.csv](tracking.csv).

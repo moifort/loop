@@ -242,7 +242,7 @@ def gate(group, frames):
     return baseline, decision
 
 
-def simulate(group, key, params, seed=2304, *, supervisor=None, offset_mm=0):
+def simulate(group, key, params, seed=2304, *, supervisor=None, offset_mm=0, grip=None):
     result = {"group": group, "id": key, "params": params, "frames": []}
     textile = group == "cloth"
     if (
@@ -255,6 +255,10 @@ def simulate(group, key, params, seed=2304, *, supervisor=None, offset_mm=0):
     ):
         return {**result, "status": "blocked"}
     m, d, anchor = build(group, params)
+    if grip:
+        anchor, offset_mm = grip.position(m, d, anchor, offset_mm)
+        if anchor is None:
+            return {**result, "status": "blocked"}
     rng = np.random.default_rng(3701)
     pixels = np.random.default_rng(seed)
     frames = result["frames"]
@@ -277,7 +281,8 @@ def simulate(group, key, params, seed=2304, *, supervisor=None, offset_mm=0):
             vx = vy = 0.0
         d.qpos[:2] = offset_mm / 1000 + direction * travel, lift + anchor
         d.qvel[:2] = direction * vx, vy
-        reading = jaw_step(m, d, t, i, rng, signal)
+        limit = grip.closing_limit(t) if grip else 0.48
+        reading = jaw_step(m, d, t, i, rng, signal, closing_limit=limit)
         if i < 2000 or i % 100:
             continue
         frames.append(sample(m, d, group, params, pixels, reading, t - 2, lift, travel))
@@ -290,6 +295,8 @@ def simulate(group, key, params, seed=2304, *, supervisor=None, offset_mm=0):
                 decision = supervisor.start(decision)
             if decision != "confirm":
                 break
+            if grip and supervisor:
+                grip.after_lift(frames)
         if supervisor and i > 3000 and not stop and supervisor.interrupt():
             stop = (lift, travel, i)
             result["stop"] = frames[-1]["t"]

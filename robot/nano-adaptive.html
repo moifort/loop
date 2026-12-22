@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nano S · Prise par objet</title>
+<link rel="stylesheet" href="ai/lab.css">
+<link rel="stylesheet" href="mujoco/control.css"><style>
+#display{min-height:0;align-items:flex-start}
+#display svg{background:white}
+figcaption{font-weight:550;color:var(--ink)}
+figure small{display:block;margin:7px 0 0}
+#phase{font-weight:550;margin-top:8px}
+#report .row select{flex:0 1 auto}
+#report button{line-height:1.35}
+#report p{max-width:85ch}
+#readouts{margin:4px 0 12px}
+#checks{margin-top:24px}
+#checks table{max-width:780px}
+#links{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+#links button{font-size:13px;padding:4px 10px;min-height:34px}
+dd{margin:0}
+@media(max-width:620px){table{table-layout:fixed}td,th{overflow-wrap:anywhere}#report button,#links button,figure small{font-size:12px}th:first-child{width:37%}}
+</style></head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navigation principale">
+<a class="brand" href="index.html">Nano S</a>
+<a href="index.html">Suivi</a>
+<a href="nano-bom.html">Plans</a><a href="nano-bom.html#bom">BOM</a>
+<a href="nano-s.html#simulation">Simulateur</a>
+<a class="cur" href="nano-feetech.html" aria-current="page">Essais</a>
+<a href="nano-ai.html">AI Lab</a>
+</nav></header>
+<main>
+<nav class="exercises" aria-label="Sous-sections Essais">
+<a href="nano-feetech.html">Moteurs &amp; Mécanique (Feetech)</a>
+<a href="mujoco/validation.html">Vérification des gestes (MuJoCo)</a>
+<a href="nano-efforts.html">V03 · V04 · Efforts virtuels</a>
+<a href="nano-control.html">Prise et appui</a>
+<a href="nano-domestic.html">Approche et objets</a>
+<a href="nano-special.html">Prises spéciales</a>
+<a href="nano-recovery.html">Reprise automatique</a>
+<a href="nano-adaptive.html" aria-current="page">Prise par objet</a>
+</nav>
+<div class="intro row"><div><h1>Prise par objet</h1>
+<p>36 cas comparés dans MuJoCo · Même pince, mêmes critères de transport.</p></div>
+<a href="nano-recovery.html">Revoir la reprise automatique</a></div>
+<section class="lab" aria-label="Comparaison des prises">
+<div class="viewer">
+<div id="links"><button data-id="1">Mug</button><button data-id="4">Mug chargé</button><button data-id="15">Serviette</button><button data-id="16">Tissu glissant</button></div>
+<div id="display">
+<figure><figcaption>Référence</figcaption><svg id="before" role="img" aria-label="Prise de référence"></svg><small id="old"></small></figure>
+<figure><figcaption>Prise adaptée</figcaption><svg id="after" role="img" aria-label="Prise adaptée à l’objet"></svg><small id="new"></small></figure>
+</div>
+<div id="legend"><span>Patins</span><span>Objet</span></div>
+<div id="phase"></div><div id="readouts"></div>
+<div class="row"><button id="play">Lire</button><input id="seek" type="range" min="0" step="1" value="0" aria-label="Instant du geste"><output id="time" for="seek"></output></div>
+</div>
+<aside>
+<h2><label for="scenario">Scénario</label></h2>
+<select id="scenario"></select>
+<small id="config"></small>
+<div id="verdict" aria-live="polite"></div><p id="reason"></p>
+<dl id="metrics"></dl>
+<button id="csv">Exporter les deux traces · CSV</button>
+</aside></section>
+<section id="report">
+<div class="row"><h2 id="caption">Résultats</h2><select id="category" aria-label="Famille d’objets"><option value="all">Tous les objets</option><option value="handle">Anses</option><option value="cloth">Linge</option><option value="glass">Verre</option></select></div>
+<p id="summary"></p>
+<table aria-labelledby="caption"><thead><tr><th>Scénario</th><th>Référence</th><th>Après adaptation</th></tr></thead><tbody id="cases"></tbody></table>
+<details id="checks"><summary>30 essais supplémentaires · Tolérances et masses</summary>
+<p id="stress"></p>
+<table aria-label="Variations des conditions de prise"><thead><tr><th>Objet</th><th>Variation</th><th>Résultat</th></tr></thead><tbody id="variants"></tbody></table>
+</details>
+<details id="method"><summary>Méthode et limites</summary>
+<p>Le jumeau connaît la famille et les dimensions de l’objet. La stratégie ne reçoit ni la masse ni le coefficient de frottement. Chaque essai commence avec la pince déjà en position. Les vues montrent les patins modélisés. Quand un geste s’arrête, la dernière position enregistrée reste affichée.</p>
+<p><b>Anse.</b> Pour une ouverture d’au moins 28 × 44 mm, la pince tourne de 60° autour de son axe et place le patin fixe à 1 mm sous la traverse haute. La caméra de paume suit cette rotation. Pour mesurer la translation, V01 suit la surface avant du mug au lieu du milieu des points visibles. Si la levée médiane dépasse 30,5 mm, J7 réduit son couple de fermeture maximal de 0,48 à 0,28 N·m en 250 ms.</p>
+<p><b>Linge.</b> Le bord doit dépasser de 24 mm. La pince recule de 9 mm pour dégager la table. Sur la serviette de 240 mm, la levée finale passe de 210 à 220 mm. Le modèle reste une bande de segments articulés. La garde du doigt fixe est estimée à partir des sections du plan, avant fermeture.</p>
+<p><b>Vérification.</b> Les trois capteurs doivent autoriser le départ. MuJoCo vérifie séparément les deux contacts, une levée de 27 mm au minimum, le trajet de 100 mm, un écart maximal de 5 mm en translation et de 3 mm en hauteur. À la fin, le point bas doit rester au moins 5 mm au-dessus du plan de la table. Inclinaison maximale des récipients de 12°.</p>
+<p>La géométrie des patins est simplifiée. La trajectoire d’insertion, le volume complet du doigt mobile, les couples du bras et les mouvements de liquide ne sont pas vérifiés. Les paramètres ont été ajustés sur ces exemples. Les résultats décrivent ces scénarios et ne mesurent pas la fiabilité du robot réel.</p>
+</details></section>
+<footer><a href="mujoco/adaptive.py">Modèle MuJoCo</a><a href="mujoco/README.md">Protocole</a><a href="nano-bom.html#v03">Plans · V03</a></footer>
+</main><script src="mujoco/adaptive-data.js"></script><script src="mujoco/adaptive.js"></script></body></html>

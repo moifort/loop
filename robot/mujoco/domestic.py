@@ -198,11 +198,16 @@ def image(m, d, rng):
     # All poses, rotations and occlusions come from the simulated geoms.
     ids = np.empty(W * H, dtype=np.int32)
     dist = np.empty(W * H)
+    # The wrist camera follows the palm, including the roll used on handles.
+    basis = d.body("palm").xmat.reshape(3, 3)
+    directions = VECTORS
+    if not np.array_equal(basis, np.eye(3)):
+        directions = np.ascontiguousarray((VECTORS.reshape(-1, 3) @ basis.T).ravel())
     mj.mj_multiRay(
         m,
         d,
-        d.body("palm").xpos + EYE * 0.001,
-        VECTORS,
+        d.body("palm").xpos + (basis @ EYE) * 0.001,
+        directions,
         None,
         True,
         -1,
@@ -287,10 +292,10 @@ def palm_xml(lift_axis="0 1 0"):
 """
 
 
-def jaw_step(m, d, t, i, rng, signal):
+def jaw_step(m, d, t, i, rng, signal, *, closing_limit=0.48):
     q, speed = d.qpos[2], d.qvel[2]
     motor = np.clip(
-        8 * (np.pi / 3 * max(0, 1 - t / 1.6) - q) - 0.085 * speed, -0.48, 0.48
+        8 * (np.pi / 3 * max(0, 1 - t / 1.6) - q) - 0.085 * speed, -closing_limit, 0.48
     )
     drag = 0.025 * np.tanh(speed / 0.04)
     d.qfrc_applied[2] = motor - drag

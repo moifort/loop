@@ -67,7 +67,7 @@ def render(m, d, group, params, rng, missing=False):
     return rgb, depth
 
 
-def measure(rgb, depth, group):
+def measure(rgb, depth, group, *, front=False):
     r, g, b = rgb.astype(float).transpose(2, 0, 1)
     if group == "handle":
         mask = (g - r > 50) & (b - r > 50)
@@ -89,7 +89,9 @@ def measure(rgb, depth, group):
         left = z < np.min(z) + 0.7 * np.ptp(z)
         if left.sum() < 30:
             return None
-        return np.array([np.median(x[left]), np.percentile(y[left], 2)])
+        # The front surface is less sensitive to a changing fraction of visible lid.
+        along = np.percentile(x[left], 5) if front else np.median(x[left])
+        return np.array([along, np.percentile(y[left], 2)])
     if group == "cloth":
         top = y > np.percentile(y, 98) - 19
         x, y = x[top], y[top]
@@ -100,12 +102,13 @@ def measure(rgb, depth, group):
 
 
 class Fusion:
-    def __init__(self, group, p, seed=2304, loss=None, *, fallback=False):
+    def __init__(self, group, p, seed=2304, loss=None, *, fallback=False, front=False):
         self.group = group
         self.p = p
         self.rng = np.random.default_rng(seed + 501)
         self.loss = loss
         self.fallback = fallback
+        self.front = front
         self.frames = []
         self.ref = None
         self.alert = None
@@ -117,7 +120,7 @@ class Fusion:
         if fault == "force":
             f.update(contact=False, force=0.0)
         rgb, depth = render(m, d, self.group, self.p, self.rng, fault == "scene")
-        point = measure(rgb, depth, self.group)
+        point = measure(rgb, depth, self.group, front=self.front)
         if not self.frames:
             self.ref = point
         f["scene"] = png(rgb[::2, ::2].copy())
