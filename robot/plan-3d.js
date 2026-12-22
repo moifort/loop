@@ -50,6 +50,9 @@ const positions=[],indices=[];
 let count=0;
 // Class in the low three bits, part number above, frame of the pose above 256: two touching parts are parted by a line.
 let part=0;
+// Layers that can be hidden. The wheels belong to none.
+const layerOf=n=>n==='wheel'?'':n==='tray-boards'?'boards':n==='motor'||n[0]==='M'?'motors':n[0]==='V'?'sensors':'frame';
+const hidden=new Set(),runs=[];
 function mesh(m,kind,place){
   const v=new Int16Array(bytes(m.v)),f=new Uint16Array(bytes(m.f)),n=v.length/3,out=new Float32Array(n*4),id=(++part%31)*8+kind+256*(m.frame||0);
   for(let i=0;i<n;i++){
@@ -57,6 +60,7 @@ function mesh(m,kind,place){
     if(place)p=place(p);
     out.set(p,4*i);out[4*i+3]=id;
   }
+  runs.push({layer:layerOf(m.name),n:f.length,inner:inside(m)});
   positions.push(out);indices.push(Uint32Array.from(f,i=>i+count));count+=n;
 }
 // M: motors, VX: cameras, both inside a shell. V: sensors in the open.
@@ -65,7 +69,6 @@ for(const m of D.meshes)if(!inside(m))mesh(m,kindOf(m));
 // One corner of the running gear, mirrored to the others as in socle/running_gear.py: the rollers form an X.
 for(const sx of[-1,1])for(const sy of[-1,1])for(const m of D.corner)mesh(m,m.name==='wheel'?WHEEL:TRAY,([x,y,z])=>[sx*(x+250),sy*y,z]);
 // What sits inside comes last, for a pass of its own.
-const shells=indices.reduce((n,a)=>n+a.length,0);
 for(const m of D.meshes)if(inside(m))mesh(m,kindOf(m));
 const join=(list,Type)=>{const out=new Type(list.reduce((n,a)=>n+a.length,0));let i=0;for(const a of list){out.set(a,i);i+=a.length}return out};
 
@@ -246,11 +249,12 @@ function draw(){
   gl.uniformMatrix4fv(solidPass.u('pose'),false,frames.flatMap(f=>{const o=f([0,0,0]);return[...[[1,0,0],[0,1,0],[0,0,1]].flatMap(e=>[...add(f(e),o,-1),0]),...o,1]}));
   gl.uniform4f(solidPass.u('fit'),2*k/W,2*k/H,2*ox/W-1,1-2*oy/H);
   gl.bindVertexArray(vao);
-  for(const[f,start,n]of[[0,0,shells],[1,shells,index.length-shells]]){
+  for(const f of[0,1]){
     gl.bindFramebuffer(gl.FRAMEBUFFER,fb[f]);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     // The cameras are drawn over the motors next to them.
     gl.uniform1f(solidPass.u('lift'),f?45:0);
-    gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,start*4);
+    let start=0;
+    for(const r of runs){if(r.inner===!!f&&!hidden.has(r.layer))gl.drawElements(gl.TRIANGLES,r.n,gl.UNSIGNED_INT,start*4);start+=r.n}
   }
   gl.disable(gl.DEPTH_TEST);
 
@@ -280,7 +284,7 @@ function draw(){
 }
 
 function dashes(){
-  const lines=[envelope()],out=[],half=.42;
+  const lines=hidden.has('frame')?[]:[envelope()],out=[],half=.42;
   for(const line of lines){
     let s=0;
     for(let i=1;i<line.length;i++){
@@ -397,7 +401,7 @@ function annotate(){
   // Leaders keep their length on screen. Labels closer than a line of text push each other apart.
   // End-on, they leave from the edge on the right of the screen. From above, from both long sides.
   const turned=ramp(side,.7,.95)*(1-plan);
-  const marks=MARKS.map(([name,id,faces,offset,fronts])=>{
+  const marks=MARKS.filter(([,id])=>!hidden.has(id[0]==='V'?'sensors':/^(S|ARM|B)/.test(id)?'frame':'')).map(([name,id,faces,offset,fronts])=>{
     const[dx,dz]=plan>.5&&course>2.5&&ABOVE[id]||along(...fronts),shift=offset?along(...offset):[0,0];
     const s=plan>.5?Math.sign(dz):Math.abs(E[1])>.35?sy:Math.sign(R[1]),[a,b]=faces();
     const p=P(add(a[1]*s>b[1]*s?a:b,[shift[0],0,shift[1]])),dir=[dx,s*(turned+plan*1.4),dz*(1-.8*turned)],v=[dot(dir,R),-dot(dir,U)],l=Math.hypot(...v)||1;
@@ -466,6 +470,10 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&full()&&!document.querySelec
 fig.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if('full'in b.dataset){spread(!full());return}
+  if(b.dataset.layer){
+    const n=b.dataset.layer,off=!hidden.delete(n);if(off)hidden.add(n);
+    b.setAttribute('aria-pressed',!off);request();return;
+  }
   if(b.dataset.pose){take(b.dataset.pose);return}
   if(b.dataset.view)go(...VIEWS[b.dataset.view],true);
   else if(b.dataset.step==='0')go(...VIEWS.iso,true);

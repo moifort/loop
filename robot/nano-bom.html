@@ -279,17 +279,20 @@ dialog.part{width:min(1000px,94vw);padding:0;overflow:auto}
 .orbit .views button{font:570 14px var(--mono);color:var(--muted);padding:4px 0}
 .orbit .views span{font-size:14px;color:var(--muted);align-self:center}
 .orbit .views [aria-pressed=true]{color:#111;text-decoration:underline;text-underline-offset:4px}
+.orbit .layers button::before{content:'';display:inline-block;width:9px;height:9px;margin-right:7px;border:1.5px solid currentColor;border-radius:2px}
+.orbit .layers [aria-pressed=true]{text-decoration:none}
+.orbit .layers [aria-pressed=true]::before{background:currentColor}
 .orbit .viewport canvas{object-fit:contain}
 /* Full page: the drawing and its two rows of buttons, nothing else. */
 @media screen{
  body:has(.orbit.full){overflow:hidden}
- #ensemble .orbit.full{position:fixed;inset:0;z-index:30;display:grid;grid-template:minmax(0,1fr) auto auto/1fr auto;margin:0;padding:0 24px max(16px,env(safe-area-inset-bottom));border:0;border-radius:0;background:#fff}
+ #ensemble .orbit.full{position:fixed;inset:0;z-index:30;display:grid;grid-template:minmax(0,1fr) auto auto auto/1fr;margin:0;padding:0 24px max(16px,env(safe-area-inset-bottom));border:0;border-radius:0;background:#fff}
  .orbit.full .viewport{grid-column:1/-1;height:auto;margin:0 -24px;touch-action:none}
  .orbit.full .views{grid-column:1/-1}
  #ensemble .orbit.full .zoombar{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));margin:0}
 }
 @media print{.orbit .views,.orbit .zoombar{display:none}}
-@media screen and (max-width:720px){#ensemble .orbit .zoombar{width:fit-content;margin:8px 0 0 auto}.orbit .views{gap:6px 16px}.orbit .views span{display:none}.orbit .views button{font-size:13px}}
+@media screen and (max-width:720px){#ensemble .orbit .zoombar{width:fit-content;margin:8px 0 0 auto}.orbit .views{gap:6px 16px}.orbit .views span{display:none}.orbit .views button{font-size:13px}.orbit .layers{gap:6px 9px}.orbit .layers button{font-size:12px}.orbit .layers button::before{width:8px;height:8px;margin-right:4px}}
 .inline-zoom{position:relative}
 .inline-zoom .viewport{overflow:hidden;touch-action:pan-x pan-y}
 .inline-zoom .viewport>svg{display:block;transform-origin:0 0}
@@ -386,6 +389,7 @@ body.view-bom main>section:not(#bom),body.view-bom footer,body:not(.view-bom) #b
 <div class="viewport" tabindex="0" role="application" aria-label="Nano S en 3D · glisser pour tourner, pincer pour zoomer"><canvas aria-hidden="true"></canvas><svg class="art" fill="none" stroke="#151515" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-label="Cotes et repères"></svg></div>
 <div class="views" role="group" aria-label="Position"><span>Position</span><button type="button" data-pose="rest">Déplié, bras au repos</button><button type="button" data-pose="raised">Bras levé</button><button type="button" data-pose="folded">Fermé</button></div>
 <div class="views" role="group" aria-label="Vue"><span>Vue</span><button type="button" data-view="face">Face</button><button type="button" data-view="side">Profil</button><button type="button" data-view="iso">Trois quarts</button><button type="button" data-view="top">Dessus</button></div>
+<div class="views layers" role="group" aria-label="Afficher"><span>Afficher</span><button type="button" data-layer="sensors" aria-pressed="true">Capteurs</button><button type="button" data-layer="motors" aria-pressed="true">Moteurs</button><button type="button" data-layer="boards" aria-pressed="true">Électronique</button><button type="button" data-layer="frame" aria-pressed="true">Ossature</button></div>
 <script defer src="plan-3d-data.js"></script><script defer src="plan-3d.js"></script>
 </figure>
 </section>
