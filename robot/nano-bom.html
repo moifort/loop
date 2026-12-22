@@ -274,6 +274,7 @@ dialog.part{width:min(1000px,94vw);padding:0;overflow:auto}
 .orbit .viewport text{font-size:15px}
 .orbit .zoombar svg{width:14px;height:14px}
 .orbit.moved .zoombar [data-step="0"]{display:grid}
+.orbit:not(.full) [data-full] path+path,.orbit.full [data-full] path:first-child{display:none}
 .orbit .views{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 26px;margin-top:10px}
 .orbit .views button{font:570 14px var(--mono);color:var(--muted);padding:4px 0}
 .orbit .views span{font-size:14px;color:var(--muted);align-self:center}
@@ -285,8 +286,7 @@ dialog.part{width:min(1000px,94vw);padding:0;overflow:auto}
  #ensemble .orbit.full{position:fixed;inset:0;z-index:30;display:grid;grid-template:minmax(0,1fr) auto auto/1fr auto;margin:0;padding:0 24px max(16px,env(safe-area-inset-bottom));border:0;border-radius:0;background:#fff}
  .orbit.full .viewport{grid-column:1/-1;height:auto;margin:0 -24px;touch-action:none}
  .orbit.full .views{grid-column:1/-1}
- .orbit.full .views:has([data-full]){position:absolute;top:max(16px,env(safe-area-inset-top));right:24px;margin:0}
- #ensemble .orbit.full .zoombar{display:none}
+ #ensemble .orbit.full .zoombar{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));margin:0}
 }
 @media print{.orbit .views,.orbit .zoombar{display:none}}
 @media screen and (max-width:720px){#ensemble .orbit .zoombar{width:fit-content;margin:8px 0 0 auto}.orbit .views{gap:6px 16px}.orbit .views span{display:none}.orbit .views button{font-size:13px}}
@@ -382,11 +382,10 @@ body.view-bom main>section:not(#bom),body.view-bom footer,body:not(.view-bom) #b
 <div class="bar"><h2>Plan</h2><span>mm</span></div>
 <!-- Adapted SO-101 meshes from nano-s.html. TheRobotStudio, SO-ARM100, Apache 2.0. See nano-s.html for source and license. -->
 <figure class="figure orbit" id="plan-3d">
-<div class="zoombar" role="group" aria-label="Zoom · Nano S en 3D"><button type="button" data-step="1" aria-label="Zoomer">+</button><button type="button" data-step="-1" aria-label="Dézoomer">−</button><button type="button" data-step="0" aria-label="Revenir à la vue de départ" title="Vue de départ"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button></div>
+<div class="zoombar" role="group" aria-label="Zoom · Nano S en 3D"><button type="button" data-step="1" aria-label="Zoomer">+</button><button type="button" data-step="-1" aria-label="Dézoomer">−</button><button type="button" data-step="0" aria-label="Revenir à la vue de départ" title="Vue de départ"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 5.5A5.6 5.6 0 1 1 2.4 9M2.6 2v3.8h3.8"/></svg></button><button type="button" data-full aria-label="Plein écran" title="Plein écran"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/><path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg></button></div>
 <div class="viewport" tabindex="0" role="application" aria-label="Nano S en 3D · glisser pour tourner, pincer pour zoomer"><canvas aria-hidden="true"></canvas><svg class="art" fill="none" stroke="#151515" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-label="Cotes et repères"></svg></div>
 <div class="views" role="group" aria-label="Position"><span>Position</span><button type="button" data-pose="rest">Déplié, bras au repos</button><button type="button" data-pose="raised">Bras levé</button><button type="button" data-pose="folded">Fermé</button></div>
 <div class="views" role="group" aria-label="Vue"><span>Vue</span><button type="button" data-view="face">Face</button><button type="button" data-view="side">Profil</button><button type="button" data-view="iso">Trois quarts</button><button type="button" data-view="top">Dessus</button></div>
-<div class="views"><button type="button" data-full>Plein écran</button></div>
 <script defer src="plan-3d-data.js"></script><script defer src="plan-3d.js"></script>
 </figure>
 </section>

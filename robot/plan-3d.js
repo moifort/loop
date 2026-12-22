@@ -452,7 +452,8 @@ const full=()=>fig.classList.contains('full');
 let top0=0;
 function spread(on){
   if(on)top0=scrollY;
-  fig.classList.toggle('full',on);fig.querySelector('[data-full]').textContent=on?'Quitter le plein écran':'Plein écran';
+  fig.classList.toggle('full',on);
+  const b=fig.querySelector('[data-full]');b.title=on?'Quitter le plein écran':'Plein écran';b.setAttribute('aria-label',b.title);
   still();zoom=1;panX=panY=0;
   // The plan leaves the flow while it is spread: bring the page back where it was.
   if(!on)scrollTo({top:top0,behavior:'instant'});
