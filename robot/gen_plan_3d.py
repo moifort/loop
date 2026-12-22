@@ -1,19 +1,17 @@
 """Export Nano and its three poses to plan-3d-data.js for the orbit view of nano-bom.html.
 
 uv run --python 3.13 --with numpy --with scipy --with shapely --with scikit-image --with trimesh --with numba --with mapbox-earcut --with fast-simplification --with cadquery-ocp==8.0.1.1 python gen_plan_3d.py "3606-0000-0096 assembly.STEP"
-The solids are the ones gen_views.py projects, with the goBILDA STEP of gen_chassis.py.
-Rerun after gen_views.py whenever an STL, the arm or the base changes. plan-3d.js draws them.
+The solids come from gen_views.py, with the goBILDA STEP of gen_chassis.py.
+Rerun whenever an STL, the arm or the base changes. plan-3d.js draws them.
 """
 
 import base64
 import json
+import re
 import sys
 
 import numpy as np
 import trimesh
-from gen_blueprints import outline, read_step, servo, shoulder_drive
-from gen_chassis import chassis
-from gen_views import HERE, HUB_HALF, parts, section_marks, so_links
 from OCP.BRep import BRep_Builder, BRep_Tool
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
 from OCP.BRepTools import BRepTools
@@ -21,6 +19,10 @@ from OCP.TopAbs import TopAbs_FACE, TopAbs_REVERSED, TopAbs_SOLID
 from OCP.TopExp import TopExp_Explorer
 from OCP.TopLoc import TopLoc_Location
 from OCP.TopoDS import TopoDS, TopoDS_Compound
+
+from gen_blueprints import outline, read_step, servo, shoulder_drive
+from gen_chassis import chassis
+from gen_views import HERE, HUB_HALF, parts, section_marks, so_links
 
 # Triangles kept per lattice section: below this the ribs start to facet.
 ARC_FACES = (26000, 16000, 16000)
@@ -132,6 +134,14 @@ def main():
         "poses": poses,
         "servos": {"J03": shoulder_drive(), "J04": servo(True), "J05": servo(False)},
     }
+    # Heights of the S quoted at the top of the page, folded then open.
+    page = HERE / "nano-bom.html"
+    low, high = (f"{poses[k]['top'][2]:,.0f}".replace(",", " ") for k in ("folded", "rest"))
+    html, count = re.subn(
+        r"(<span>Hauteur du S</span><b>)[0-9 /]+ mm", rf"\g<1>{low} / {high} mm", page.read_text()
+    )
+    assert count == 1
+    page.write_text(html)
     out = HERE / "plan-3d-data.js"
     out.write_text("const PLAN3D=" + json.dumps(data, separators=(",", ":")) + ";\n")
     print(f"{out.stat().st_size / 1024:.0f} KB")

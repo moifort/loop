@@ -1,12 +1,11 @@
-// Orbit view of Nano S, folded, unfolded or arm raised, in the line style of the sheets around it.
+// Orbit view of Nano S, folded, unfolded or arm raised, in the line style of the other sheets.
 // Solids are drawn white into an offscreen buffer (normal, part, depth). Lines come from the jumps
 // in that buffer, as trace() does in gen_views.py. Dimensions and marks are an SVG laid over it.
 // Drawing axes, in mm: X to the right of the front view, Y away from the viewer, Z up.
 (()=>{
 const fig=document.querySelector('#plan-3d'),view=fig.querySelector('.viewport'),canvas=fig.querySelector('canvas'),svg=fig.querySelector('svg.art');
-const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,depth:false});
-if(!gl||typeof PLAN3D==='undefined')return;
-fig.hidden=false;
+const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,depth:false,preserveDrawingBuffer:true});
+if(!gl||typeof PLAN3D==='undefined'){fig.textContent='La vue 3D demande un navigateur avec WebGL 2.';return}
 
 const D=PLAN3D,BX=325,BY=135,DEPTH=2600,MAX=14;
 const VIEWS={face:[0,0],side:[90,0],iso:[38,22],top:[0,89.9]};
@@ -68,7 +67,7 @@ for(const sx of[-1,1])for(const sy of[-1,1]){
 }
 const join=(list,Type)=>{const out=new Type(list.reduce((n,a)=>n+a.length,0));let i=0;for(const a of list){out.set(a,i);i+=a.length}return out};
 
-// Removable cover: rounded sweep of the B1 outline, as in render() of gen_views.py.
+// Removable cover: rounded sweep of the B1 outline, with its rounded ends.
 const shell=(()=>{
   const N=20,rows=[];
   for(let i=0;i<N;i++){
@@ -96,7 +95,7 @@ function envelope(){
   const line=far.filter(Boolean).map(f=>f.p);
   return[...line,line[0]];
 }
-// Dashed covers of the two arm links, from arm_detail() in gen_views.py.
+// Dashed covers of the two arm links, from cover() in nano-s.html.
 const covers=()=>[['J03','J04',26,340,.074,24,33],['J04','J05',40,281,-.0153,22,29]].map(([a,b,x0,x1,slope,h,depth])=>{
   const o=joints[a],d=add(joints[b],o,-1),l=Math.hypot(...d),ax=d.map(v=>v/l),nx=[ax[2],0,-ax[0]],r=h-3,pts=[];
   for(let i=0;i<48;i++){
@@ -293,7 +292,7 @@ const n1=v=>v.toFixed(1);
 let art;
 const stroke=(a,b,color='#666',w=1,dash='',o=1)=>{art+=`<path d="M${n1(a[0])} ${n1(a[1])}L${n1(b[0])} ${n1(b[1])}" stroke="${color}" stroke-width="${w}"${dash&&` stroke-dasharray="${dash}"`}${o<1?` opacity="${o.toFixed(2)}"`:''}/>`};
 const word=(p,s,anchor='middle',rot=0,id='',o=1)=>{art+=`<text transform="translate(${n1(p[0])} ${n1(p[1])}) rotate(${n1(rot)})" fill="#111" stroke="none" font-weight="570" text-anchor="${anchor}"${id&&` data-id="${id}"`}${o<1?` opacity="${o.toFixed(2)}"`:''}>${s}</text>`};
-// Same drafting as View.dim() in gen_views.py: extension lines, slanted ticks, value along the line.
+// Same drafting as the drawings of gen_blueprints.py: extension lines, slanted ticks, value along the line.
 function dim(A,B,off,value,o=1){
   if(o<.03)return;
   const a=P(A),b=P(B),a2=P(add(A,off)),b2=P(add(B,off)),L=Math.hypot(b2[0]-a2[0],b2[1]-a2[1]);
@@ -484,6 +483,6 @@ view.addEventListener('keydown',e=>{
   e.preventDefault();still();
 });
 setPose(course);
-canvas.addEventListener('webglcontextlost',()=>{fig.hidden=true});
+canvas.addEventListener('webglcontextlost',()=>{fig.textContent='La vue 3D s’est arrêtée. Recharger la page.'});
 new ResizeObserver(resize).observe(view);
 })();
