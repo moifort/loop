@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nano S · Prises spéciales</title>
+<link rel="stylesheet" href="ai/lab.css">
+<link rel="stylesheet" href="mujoco/control.css"><style>
+#display{min-height:0}
+#display img{display:block;width:100%;image-rendering:pixelated;border-radius:4px}
+#display[hidden],#trial[hidden]{display:none}
+#view{background:#fff}
+#phase{font-weight:550;margin-top:12px}
+#readouts{margin:6px 0 15px}
+#legend span:nth-child(3):before{height:3px;background:#a44417}
+#summary{max-width:80ch}
+#denied{padding:42px 12px;text-align:center;background:var(--paper)}
+#verdict{margin-top:16px}
+#report td button{font-weight:500;line-height:1.35}
+#sweep{margin-bottom:20px}
+#sweep p{max-width:82ch}
+dd{margin:0}
+@media(max-width:690px){#report table{table-layout:fixed}td,th{overflow-wrap:anywhere;font-size:12px}th:first-child{width:32%}#report td button{font-size:12px}figcaption{font-size:11px}}
+</style></head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navigation principale">
+<a class="brand" href="index.html">Nano S</a>
+<a href="index.html">Suivi</a>
+<a href="nano-bom.html">Plans</a><a href="nano-bom.html#bom">BOM</a>
+<a href="nano-s.html#simulation">Simulateur</a>
+<a class="cur" href="nano-feetech.html" aria-current="page">Essais</a>
+<a href="nano-ai.html">AI Lab</a>
+</nav></header>
+<main>
+<nav class="exercises" aria-label="Sous-sections Essais">
+<a href="nano-feetech.html">Moteurs &amp; Mécanique (Feetech)</a>
+<a href="mujoco/validation.html">Vérification des gestes (MuJoCo)</a>
+<a href="nano-efforts.html">V03 · V04 · Efforts virtuels</a>
+<a href="nano-control.html">Prise et appui</a>
+<a href="nano-domestic.html">Approche et objets</a>
+<a href="nano-special.html" aria-current="page">Prises spéciales</a>
+</nav>
+<div class="intro row"><div><h1>Prises spéciales</h1>
+<p>V02 et V03 · 18 scénarios et 18 variantes dans MuJoCo. Aucun essai matériel.</p></div>
+<a href="nano-domestic.html#objets">Revoir les huit objets</a></div>
+<section class="lab" aria-label="Relecture du geste">
+<div class="viewer">
+<div class="pair" aria-label="Famille de prises" role="group">
+<button data-group="handle">Anses</button><button data-group="glass">Verre</button><button data-group="cloth">Linge</button>
+</div>
+<p id="denied" hidden></p>
+<div id="trial">
+<div id="display">
+<figure><figcaption>Position simulée</figcaption><svg id="view" role="img" aria-label="Projection des patins et de l’objet"></svg></figure>
+<figure><figcaption>V02 · Image de la paume</figcaption><img id="shot" alt="Image simulée de la caméra de la pince"></figure>
+</div>
+<div id="legend"><span>Patins</span><span id="target"></span><span>Point le plus bas</span></div>
+<svg id="chart" role="img" aria-label="Levée des patins, hauteur de la prise et distance du point bas au niveau de la table"></svg>
+<div id="phase"></div><div id="readouts"></div>
+<div class="row"><button id="play">Lire</button><input id="seek" type="range" min="0" step="1" value="0" aria-label="Instant du geste"><output id="time" for="seek"></output></div>
+</div></div>
+<aside>
+<h2><label for="scenario">Scénario</label></h2><select id="scenario"></select>
+<small id="config"></small>
+<div id="verdict" aria-live="polite"></div><p id="reason"></p>
+<dl id="metrics"></dl>
+<button id="csv">Exporter la trace · CSV</button>
+</aside></section>
+<section id="report">
+<div class="row"><h2 id="caption"></h2><a href="#method">Méthode et limites ↓</a></div>
+<p id="summary"></p>
+<table aria-labelledby="caption"><thead><tr><th>Scénario</th><th>Levée à 1 s</th><th>V02 et V03</th><th>Résultat</th></tr></thead><tbody id="cases"></tbody></table>
+<details id="sweep"><summary>Six variantes supplémentaires</summary>
+<p id="limits"></p>
+<table aria-label="Sensibilité"><thead><tr><th id="variable"></th><th>Levée à 1 s</th><th>V02 et V03</th><th>Résultat</th></tr></thead><tbody id="extra"></tbody></table>
+</details></section>
+<details id="method"><summary>Méthode et limites</summary>
+<p><b>Le geste.</b> La pince J7 démarre en position autour de la cible. Après la fermeture, elle monte de 30 mm. V03 doit détecter un effort sur les quatre derniers échantillons. V02 doit suivre le même type de repère sans interruption pendant une seconde, avec une dérive de 4 pixels au maximum. Pour les anses, le seuil expérimental passe à 2 pixels après un premier faux positif.</p>
+<p><b>Le contrôle indépendant.</b> MuJoCo vérifie les contacts sur les deux patins et une levée d’au moins 27 mm pendant les quatre derniers relevés. Pendant le transport de 100 mm, l’écart maximal admis est de 5 mm en translation et 3 mm en hauteur. À la fin, le point bas doit rester au moins 5 mm au-dessus du plan de la table sur cinq relevés. L’inclinaison des récipients est limitée à 12°. La caméra et le courant simulé ne connaissent ni ces positions ni ces contacts.</p>
+<p><b>Les modèles.</b> La masse des récipients est fixe, sans liquide mobile. Le verre transmet le fond avec une atténuation synthétique, sans réfraction ni reflets réalistes. Le linge est une bande de segments articulés de 20 mm. La pince soulève son bord, puis monte à 150–210 mm en reculant. Le graphique distingue le déplacement du bord et la hauteur du point bas par rapport à la table.</p>
+<p><b>Les limites.</b> Le modèle ne vérifie ni la trajectoire d’insertion, ni le bras complet, ni les plis réels. Trois gabarits sont écartés avant la fermeture. Chaque variante change un paramètre sur une série avec un autre bruit d’image. Les seuils et les matériaux sont des hypothèses de simulation.</p></details>
+<footer><a href="mujoco/special.py">Modèle MuJoCo</a><a href="mujoco/README.md">Protocole</a><a href="nano-bom.html#v03">Plans · V03</a></footer>
+</main><script src="mujoco/special-data.js"></script><script src="mujoco/special.js"></script></body></html>

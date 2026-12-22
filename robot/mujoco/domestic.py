@@ -223,7 +223,7 @@ def ramp(t, duration, length):
     return length * u * u * (3 - 2 * u), length * 6 * u * (1 - u) / duration
 
 
-def outline(d, geom, kind, half):
+def outline(d, geom, kind, half, view="default"):
     """Orthographic outline from the simulated position and orientation."""
     if kind == "box":
         local = (
@@ -250,10 +250,13 @@ def outline(d, geom, kind, half):
             * half[0]
         )
     points = local @ d.geom_xmat[geom].reshape(3, 3).T + d.geom_xpos[geom]
-    # View along the jaw gap, slightly from the side to reveal toppling.
-    points = np.column_stack(
-        ((points[:, 0] - 0.145) * 0.94 + points[:, 2] * 0.341, points[:, 1])
-    )
+    x, y, z = points.T
+    if view == "cloth":
+        points = np.column_stack((x - 0.145, z))
+    elif view == "handle":
+        points = np.column_stack((0.44 * (x - 0.145) + 0.898 * z, y))
+    else:
+        points = np.column_stack(((x - 0.145) * 0.94 + z * 0.341, y))
     coords = sorted(set(map(tuple, np.round(points * 1000, 1))))
 
     def edge(seq):
@@ -268,6 +271,39 @@ def outline(d, geom, kind, half):
         return chain[:-1]
 
     return edge(coords) + edge(coords[::-1])
+
+
+def palm_xml(lift_axis="0 1 0"):
+    return f"""      <body name="palm">
+        <joint type="slide" axis="1 0 0" armature="1000"/>
+        <joint type="slide" axis="{lift_axis}" armature="1000"/>
+        <geom name="fixed" type="box" size=".013 .010 .004" pos=".145 0 -.008"/>
+        <body name="finger" pos=".0845 0 .02109">
+          <inertial pos=".03 0 0" mass=".035" diaginertia=".0001 .0004 .0004"/>
+          <joint type="hinge" axis="0 -1 0" range="0 1.048" damping=".025" solreflimit=".004 1"/>
+          <geom name="moving" type="sphere" size=".004" pos=".0605 0 -.02109"/>
+        </body>
+      </body>
+"""
+
+
+def jaw_step(m, d, t, i, rng, signal):
+    q, speed = d.qpos[2], d.qvel[2]
+    motor = np.clip(
+        8 * (np.pi / 3 * max(0, 1 - t / 1.6) - q) - 0.085 * speed, -0.48, 0.48
+    )
+    drag = 0.025 * np.tanh(speed / 0.04)
+    d.qfrc_applied[2] = motor - drag
+    mj.mj_step(m, d)
+    if i % 10:
+        return None
+    amps = sensor(motor / SMALL, "noise", rng)
+    lever = 0.0605 * np.cos(q) + 0.02109 * np.sin(q)
+    gap = 1000 * (0.0605 * np.sin(q) + 0.02109 * (1 - np.cos(q)))
+    signal.append((-amps * SMALL + 0.025 * speed + drag) / lever)
+    force = max(0, np.mean(signal[-5:]))
+    detected = bool(gap > 2 and abs(speed) < 0.15 and force >= 1)
+    return force, detected
 
 
 def transport(
@@ -312,17 +348,7 @@ def transport(
     <default><geom friction="{mu} .001 .001" solref=".005 1" condim="4" rgba=".3 .32 .34 1"/></default>
     <worldbody>
       <geom name="table" type="box" size=".4 .01 .4" pos=".2 {-h / 2000 - 0.01} 0" rgba=".72 .72 .72 1" friction=".4 .001 .001"/>
-      <body name="palm">
-        <joint type="slide" axis="1 0 0" armature="1000"/>
-        <joint type="slide" axis="0 1 0" armature="1000"/>
-        <geom name="fixed" type="box" size=".013 .010 .004" pos=".145 0 -.008"/>
-        <body name="finger" pos=".0845 0 .02109">
-          <inertial pos=".03 0 0" mass=".035" diaginertia=".0001 .0004 .0004"/>
-          <joint type="hinge" axis="0 -1 0" range="0 1.048" damping=".025" solreflimit=".004 1"/>
-          <geom name="moving" type="sphere" size=".004" pos=".0605 0 -.02109"/>
-        </body>
-      </body>
-      <body name="item" pos="{0.145 + offset / 1000} 0 {w / 2000 - 0.004}">
+{palm_xml()}      <body name="item" pos="{0.145 + offset / 1000} 0 {w / 2000 - 0.004}">
         <freejoint/>
         <geom name="target" {geom} mass="{mass / 1000}" rgba="{rgb} 1"/>
       </body>
@@ -373,21 +399,10 @@ def transport(
         travel, vx = ramp(t - 3, 1, 0.10) if decision == "confirm" else (0.0, 0.0)
         d.qpos[:2] = travel + correction * 0.001, lift - anchor * 0.001
         d.qvel[:2] = vx, vy
-        q, speed = d.qpos[2], d.qvel[2]
-        motor = np.clip(
-            8 * (np.pi / 3 * max(0, 1 - t / 1.6) - q) - 0.085 * speed, -0.48, 0.48
-        )
-        drag = 0.025 * np.tanh(speed / 0.04)
-        d.qfrc_applied[2] = motor - drag
-        mj.mj_step(m, d)
-        if i % 10:
+        reading = jaw_step(m, d, t, i, rng, signal)
+        if reading is None:
             continue
-        amps = sensor(motor / SMALL, "noise", rng)
-        lever = 0.0605 * np.cos(q) + 0.02109 * np.sin(q)
-        gap = 1000 * (0.0605 * np.sin(q) + 0.02109 * (1 - np.cos(q)))
-        signal.append((-amps * SMALL + 0.025 * speed + drag) / lever)
-        force = max(0, np.mean(signal[-5:]))
-        detected = bool(gap > 2 and abs(speed) < 0.15 and force >= 1)
+        force, detected = reading
         if i < 2000 or i % 100:
             continue
         target = d.body("item")

@@ -871,7 +871,7 @@ def build_page():
 
 <details id="v03">
 <summary><b>V03</b><span>Capteur de pression virtuel</span></summary>
-<p>Le courant et le ralentissement de <b>J7</b> indiquent une résistance. Une pince bloquée à vide peut imiter une prise. V03 estime la force de serrage en newtons. La pression sur chaque doigt reste inconnue. <a href="nano-efforts.html#v03">Rejouer les 24 essais de pince</a> · <a href="nano-control.html#v03">Vérifier la prise avec V02</a> · <a href="nano-domestic.html#objets">Comparer les prises sur huit objets</a></p>
+<p>Le courant et le ralentissement de <b>J7</b> indiquent une résistance. Une pince bloquée à vide peut imiter une prise. V03 estime la force de serrage en newtons. La pression sur chaque doigt reste inconnue. <a href="nano-efforts.html#v03">Rejouer les 24 essais de pince</a> · <a href="nano-control.html#v03">Vérifier la prise avec V02</a> · <a href="nano-domestic.html#objets">Comparer les prises sur huit objets</a> · <a href="nano-special.html">Tester les anses, le verre et le linge</a></p>
 </details>
 
 <details id="v04">
