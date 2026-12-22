@@ -4,7 +4,7 @@ Profil and Trois quarts, and update the sensor sheets in robot/nano-bom.html.
 
 Run from robot/:
 uv run --python 3.13 --with numpy --with scipy --with shapely --with scikit-image \
-    --with trimesh --with numba --with mapbox-earcut python gen_capteurs.py
+    --with trimesh --with numba --with mapbox-earcut --with manifold3d python gen_capteurs.py
 """
 import csv
 import math
@@ -17,6 +17,8 @@ from shapely import LineString, MultiPoint
 from skimage.measure import find_contours
 
 import sensor_details as details
+import nano_arm as hand
+from nano_arm import loft_superellipse
 from gen_s1_plan import trace
 from gen_views import Camera, arm, f2, raster
 from sensor_clearance import V01_PITCH, V01_RECESS, V01_THETA
@@ -25,8 +27,8 @@ HERE = pathlib.Path(__file__).parent
 OUT_PAGE = HERE / "nano-bom.html"
 
 # Proposed RGB module envelope. The lens and near focus require bench tests.
-V02_PALM_POS = np.array([94.0, 5.0, 0.0])   # Flush front optical window in tool frame
-V02_GRASP = np.array([145.0, 0.0, 0.0])     # Grasp center along tool axis (51 mm ahead)
+V02_PALM_POS = hand.PALM_LENS
+V02_GRASP = np.array([hand.GRASP_X, 0.0, 0.0])
 V02_FOV = (100.0, 68.0)                     # Horizontal x Vertical RGB FOV (deg)
 V01_FOV_RGB = (86.0, 55.0)
 V01_FOV_DEPTH = (90.0, 65.0)
@@ -40,38 +42,7 @@ def palm_right():
     return axis / np.linalg.norm(axis)
 
 
-def loft_superellipse(stations, n_ring=56):
-    """Build a watertight smooth lofted 3D mesh from stations = [(x, cy, cz, ry, rz, power), ...]."""
-    angles = np.linspace(0, 2 * math.pi, n_ring, endpoint=False)
-    ca, sa = np.cos(angles), np.sin(angles)
-    rings = []
-    for x, cy, cz, ry, rz, p in stations:
-        exp = 2.0 / p
-        y = cy + ry * np.sign(ca) * (np.abs(ca) ** exp)
-        z = cz + rz * np.sign(sa) * (np.abs(sa) ** exp)
-        rings.append(np.column_stack([np.full(n_ring, x), y, z]))
-    verts = np.vstack(rings)
-    c0 = np.array([[stations[0][0], stations[0][1], stations[0][2]]])
-    c1 = np.array([[stations[-1][0], stations[-1][1], stations[-1][2]]])
-    i_c0, i_c1 = len(verts), len(verts) + 1
-    verts = np.vstack([verts, c0, c1])
-    faces = []
-    for s in range(len(stations) - 1):
-        b0, b1 = s * n_ring, (s + 1) * n_ring
-        for j in range(n_ring):
-            jn = (j + 1) % n_ring
-            faces.append([b0 + j, b1 + j, b1 + jn])
-            faces.append([b0 + j, b1 + jn, b0 + jn])
-    for j in range(n_ring):
-        jn = (j + 1) % n_ring
-        faces.append([i_c0, jn, j])
-    last = (len(stations) - 1) * n_ring
-    for j in range(n_ring):
-        jn = (j + 1) % n_ring
-        faces.append([i_c1, last + j, last + jn])
-    return trimesh.Trimesh(verts, np.array(faces), process=False)
-
-
+# Frozen geometry for the historical camera trials and MuJoCo benchmarks.
 def sculpted_finger(upper=False, opening=23):
     """Sleek tapered luxury finger with smooth organic cross-sections and subtle inner pad."""
     if not upper:
@@ -106,7 +77,7 @@ def sculpted_finger(upper=False, opening=23):
     return m
 
 
-def gripper_parts(opening):
+def reference_parts(opening):
     """Monolithic sculpted Nano S gripper (J5 at X=0, J6 collar at X=56, flush V02 in palm at X=94,
     grasp center at X=145, fingertips at X=166.5)."""
     # 1. Satin-smooth tapered wrist cuff enclosing J5 & J6 drive (zero exposed screws)
@@ -150,6 +121,13 @@ def gripper_parts(opening):
     f_up = sculpted_finger(upper=True, opening=opening)
     return (trimesh.util.concatenate([wrist, collar, *caps[:2]]),
             trimesh.util.concatenate([palm, *caps[2:], f_low]), f_up)
+
+
+def gripper_parts(opening):
+    moving = hand.jaw()
+    rotation = Rotation.from_euler("y", -opening, degrees=True)
+    moving.vertices = hand.HINGE + rotation.apply(moving.vertices - hand.HINGE)
+    return hand.wrist(), hand.palm(), moving
 
 
 def build_luxury_gripper_mesh():
@@ -435,8 +413,8 @@ def build_upper_section_svg():
                                    front_pill=True, lenses=v01_lenses))
 
         # 5. V02 flush dark-glass optical bezel inlaid in palm center (0 mm protrusion!)
-        parts.append(box_faces_svg(cam, ox, oy_v, K, wrist + R_tool @ [81, 0, 0], tool_x, tool_y,
-                                   1.6, 24.0, 24.0, fill="none", stroke=TEAL, sw=1.0, dash="3 2.5"))
+        parts.append(box_faces_svg(cam, ox, oy_v, K, wrist + R_tool @ [81, 0, -5.5], tool_x, tool_y,
+                                   1.6, 24.0, 14.0, fill="none", stroke=TEAL, sw=1.0, dash="3 2.5"))
         parts.append(flush_pill_svg(cam, ox, oy_v, K, v02_world, tool_x, tool_y, 16.0, 12.0, 4.8, TEAL))
 
         # 6. Grasp target crosshair
@@ -492,12 +470,7 @@ def build_gripper_detail_svg():
     v02_fwd /= np.linalg.norm(v02_fwd)
     v02_h_right = palm_right()
 
-    # Recessed soft-touch silicone inner grip pads (subtle surface detail on the inner faces)
-    pad_low = np.array([[114, -7.5, -9.2], [156, -6.2, -3.5], [156, 6.2, -3.5], [114, 7.5, -9.2]])
-    hinge = np.array([84.5, 0.0, 15.5])
-    rot_up = Rotation.from_euler("y", -23.0, degrees=True)
-    pad_up_raw = np.array([[114, -7.5, 9.5], [156, -6.2, 3.8], [156, 6.2, 3.8], [114, 7.5, 9.5]])
-    pad_up = hinge + rot_up.apply(pad_up_raw - hinge)
+    pad_low = np.array([[x,y,-3.4] for x,y in [(113,-6),(133,-6),(133,6),(113,6)]])
 
     class TopCam:
         def __init__(self):
@@ -537,7 +510,7 @@ def build_gripper_detail_svg():
     ]
 
     parts = [
-        '<svg role="img" aria-label="Pince sculptée Nano S avec caméra V02 incrustée au centre de la paume et cône de vision en face, profil dessus et trois quarts" '
+        '<svg role="img" aria-label="Pince courte Nano S avec caméra V02 intégrée à la paume et cône de vision en face, profil dessus et trois quarts" '
         'viewBox="0 0 1380 486" fill="none" stroke="#151515" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round">'
     ]
 
@@ -580,20 +553,20 @@ def build_gripper_detail_svg():
             p2 = [proj_pt(cam, pt, ox, oy_v, K) for pt in pad_low]
             parts.append(f'<path d="{poly_path(p2)}" fill="#151515" fill-opacity=".08" stroke="#666" stroke-width="0.85"/>')
 
-        # 4. Internal recessed micro-PCB (24x24 mm) + hidden internal cable routed along J6->J5 axis
-        parts.append(box_faces_svg(cam, ox, oy_v, K, [81, 0, 0], [1, 0, 0], [0, 1, 0],
-                                   1.6, 24.0, 24.0, fill="#e6f5f4", stroke=TEAL, sw=1.0, dash="3.5 2.5"))
-        cab = [proj_pt(cam, pt, ox, oy_v, K) for pt in ([81, 0, 0], [58, 0, 0], [32, 0, 0], [0, 0, 0], [-16, 0, 0])]
+        # 4. Internal recessed micro-PCB (24x14 mm) + hidden internal cable routed along J6->J5 axis
+        parts.append(box_faces_svg(cam, ox, oy_v, K, [81, 0, -5.5], [1, 0, 0], [0, 1, 0],
+                                   1.6, 24.0, 14.0, fill="#e6f5f4", stroke=TEAL, sw=1.0, dash="3.5 2.5"))
+        cab = [proj_pt(cam, pt, ox, oy_v, K) for pt in ([81, 0, -5.5], [58, 0, 0], [32, 0, 0], [0, 0, 0], [-16, 0, 0])]
         parts.append(f'<path d="{poly_path(cab, close=False)}" stroke="{TEAL}" stroke-width="1.5" stroke-dasharray="5 3" fill="none" opacity=".82"/>')
 
         # Proposed lens barrel and CMOS seat inside the palm.
-        for center, depth, width in [([83, 6, 0], 2, 8), ([89, 5.5, 0], 10, 12)]:
-            parts.append(box_faces_svg(cam, ox, oy_v, K, center, v02_fwd, v02_h_right,
+        for center, depth, width in [([82.9, 5, -5], 2.2, 10), ([88.6, 5, -5], 9.2, 12)]:
+            parts.append(box_faces_svg(cam, ox, oy_v, K, center, [1, 0, 0], [0, 1, 0],
                                        depth, width, width, fill="none", stroke=TEAL, sw=.9, dash="3 2"))
         # 5. Flush Apple-style dark-glass optical pill inlaid in the palm throat (0 mm protrusion!)
         parts.append(flush_pill_svg(cam, ox, oy_v, K, v02_pos, [1, 0, 0], [0, 1, 0], 16.0, 12.0, 4.8, TEAL))
 
-        # 6. Grasp target crosshair at x=145
+        # 6. Grasp target crosshair at the projected load centre
         gp = proj_pt(cam, grasp, ox, oy_v, K)
         parts.append(f'<circle cx="{f2(gp[0])}" cy="{f2(gp[1])}" r="5.5" fill="none" stroke="{TEAL}" stroke-width="1.45"/>')
         parts.append(f'<path d="M{f2(gp[0]-9)} {f2(gp[1])}H{f2(gp[0]+9)}M{f2(gp[0])} {f2(gp[1]-9)}V{f2(gp[1]+9)}" stroke="{TEAL}" stroke-width="1.15"/>')
@@ -603,9 +576,9 @@ def build_gripper_detail_svg():
     f_j5 = proj_pt(C_FACE, [0, 0, 0], 92.0, 224.0, K)
     f_v02 = proj_pt(C_FACE, v02_pos, 92.0, 224.0, K)
     f_gp = proj_pt(C_FACE, grasp, 92.0, 224.0, K)
-    f_j6 = proj_pt(C_FACE, [57, 0, 20], 92.0, 224.0, K)
-    parts.append(dim_line_svg(f_j5, f_gp, (0, -126), "145 (J5 → prise)", size=13))
-    parts.append(dim_line_svg(f_v02, f_gp, (0, 108), "51", color=TEAL, text_color=TEAL, size=13))
+    f_j6 = proj_pt(C_FACE, [36, 0, 20], 92.0, 224.0, K)
+    parts.append(dim_line_svg(f_j5, f_gp, (0, -126), "123 (J5 → prise)", size=13))
+    parts.append(dim_line_svg((f_v02[0], f_gp[1]), f_gp, (0, 108), "29 sur X", color=TEAL, text_color=TEAL, size=13))
     parts.append(pin_svg(f_v02, (f_v02[0] - 28, f_v02[1] + 68), (f_v02[0] - 58, f_v02[1] + 68), "V02", "nano-bom.html#p-V02", TEAL))
     parts.append(f'<text x="{f2(f_j6[0])}" y="{f2(f_j6[1] - 24)}" fill="#555" font-family="var(--mono)" font-size="11.5" text-anchor="middle">J6</text>')
     parts.append(f'<text x="{f2(f_j5[0])}" y="{f2(f_j5[1] + 54)}" fill="#555" font-family="var(--mono)" font-size="11.5" text-anchor="middle">J5</text>')
@@ -613,10 +586,10 @@ def build_gripper_detail_svg():
                  f'stroke="#fff" stroke-width="4" paint-order="stroke" text-anchor="middle">68° V</text>')
 
     # Dimensions on Profil dessus (XY) — offset optic
-    t_pl = proj_pt(C_TOP, [74, -28, 0], 548.0, 224.0, K)
-    t_pr = proj_pt(C_TOP, [74,  28, 0], 548.0, 224.0, K)
+    t_pl = proj_pt(C_TOP, [74, -27, 0], 548.0, 224.0, K)
+    t_pr = proj_pt(C_TOP, [74,  27, 0], 548.0, 224.0, K)
     t_v02 = proj_pt(C_TOP, v02_pos, 548.0, 224.0, K)
-    parts.append(dim_line_svg(t_pl, t_pr, (-188, 0), "56", size=13))
+    parts.append(dim_line_svg(t_pl, t_pr, (-188, 0), "54", size=13))
     parts.append(pin_svg(t_v02, (t_v02[0] - 28, t_v02[1] + 74), (t_v02[0] - 58, t_v02[1] + 74), "V02", "nano-bom.html#p-V02", TEAL))
     parts.append(f'<text x="742" y="86" fill="{TEAL}" font-family="var(--mono)" font-size="13" font-weight="600" '
                  f'stroke="#fff" stroke-width="4" paint-order="stroke" text-anchor="middle">100° H · visée oblique</text>')
@@ -707,7 +680,7 @@ def working_view(window):
 <text x="77" y="{close[1]+5}">{height_m} m</text><text x="77" y="{top+5}">{limit_m} m</text>
 <path d="M-1 {close[1]-19}v38" stroke="{TEAL}" stroke-width="3"/><path d="M-1 {top}V376" stroke="{BLUE}" stroke-width="3"/>
 </g>'''
-        caption = f"Le champ couleur de V01 s’arrête à {limit_cm} cm du sol. À {height_m} m, V02 voit un repère à 5 cm du doigt. Les doigts cachent le contact."
+        caption = f"Le champ couleur de V01 s’arrête à {limit_cm} cm du sol. V02 se trouve à {height_m} m. Le cône ne tient pas compte des doigts."
     else:
         edge, table = xy(580,750)
         glass = xy(645.81,750)[0]
@@ -721,7 +694,7 @@ def working_view(window):
 <path d="M-13 -34H13L10 -3Q10 0 7 0H-7Q-10 0 -10 -3Z" fill="white" fill-opacity=".72"/>
 <path d="M-11 -20H11L9 -3H-9Z" fill="#b9dded" stroke="none"/><path d="M-9 -29L-7 -8M-10 -4H10" stroke="#9aafb9"/>
 </g>'''
-        caption = "Les deux caméras voient le centre du verre sur la table à 75 cm du sol. V01 cadre la scène. V02 cadre la zone entre les doigts."
+        caption = "Table à 75 cm du sol. Pose historique du bras, sans correction de trajectoire pour les doigts courts."
 
     def pointer(pt, delta, label, color):
         p = pt + delta
@@ -737,7 +710,7 @@ def working_view(window):
 <g clip-path="url(#cut-{key})">
 {cone(main, V01_PITCH, V01_FOV_DEPTH[1], BLUE, True)}
 {cone(main, V01_PITCH, V01_FOV_RGB[1], BLUE)}
-{cone(close, 180+tool, V02_FOV[1], TEAL)}
+{cone(close, 180+tool-math.degrees(math.atan2(5,29)), V02_FOV[1], TEAL)}
 </g>
 {furniture}
 <g transform="translate({tx} {ty}) scale({k})">
@@ -754,7 +727,7 @@ def check_results():
         with (HERE / path).open() as f:
             return list(csv.reader(f, delimiter=";"))[1:]
 
-    assert V01_THETA == 135 and V01_PITCH == 45 and list(V02_PALM_POS) == [94, 5, 0]
+    assert V01_THETA == 135 and V01_PITCH == 45 and list(V02_PALM_POS) == [94, 5, -5]
     control = {(a, arm): (int(n), int(ok)) for a, arm, n, _, ok, _ in rows("ai/camera-holdout.csv")}
     assert control["135", "Relevé"] == (128, 95) and control["150", "Relevé"] == (128, 12)
     coverage = rows("camera-coverage.csv")
@@ -765,6 +738,90 @@ def check_results():
         assert all(int(row[4]) == (0 if phase == "Passe" else int(row[2])) for row in records)
 
 
+def hand_sheet():
+    """Dimensioned orthographic views of the current A06 solids."""
+    # The dimension lines below are laid out in the closed J5 frame.
+    assert (hand.GRASP_X, hand.TIP_X, hand.PAD_SLOPE) == (123, 139, 0.08)
+    assert list(hand.HINGE) == [93.5, 0, 15.5]
+    face, top, iso = Camera(0, 0), Camera(0, 90), Camera(58, 18)
+    closed = gripper_parts(0)
+    elements = [
+        """<template id="hand-design">
+<figure class="figure inline-zoom"><div class="viewport">
+<svg role="img" aria-label="Pince courte A06, implantation de J7 et cotes des doigts" viewBox="0 0 1110 640" fill="none" stroke="#151515" stroke-linecap="round" stroke-linejoin="round" font-family="ui-monospace,monospace">
+<path d="M578 14V613M16 321H1092" stroke="#ddd"/>"""
+    ]
+
+    def view(mesh, cam, x, y, scale):
+        tx, ty, contours, lines = mesh_svg_paths(mesh, cam, x, y, scale, px=7, step_mm=0.7)
+        paths = f'<path fill="white" fill-rule="evenodd" stroke-width="{1.4 / scale}" d="{contours}"/><path stroke-width="{0.87 / scale}" d="{lines}"/>'
+        elements.append(f'<g transform="translate({tx} {ty}) scale({scale})">{paths}</g>')
+
+    def label(x, y, msg, anchor="middle", size=14):
+        elements.append(
+            f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-size="{size}" stroke="white" stroke-width="4" paint-order="stroke" fill="#171717">{msg}</text>'
+        )
+
+    def callout(x, y, u, v, end, msg):
+        elements.append(
+            f'<circle cx="{x}" cy="{y}" r="2.4" fill="black"/><path d="M{x} {y}L{u} {v}H{end}"/>'
+        )
+        label(end + 5 if end > u else end - 5, v + 5, msg, "start" if end > u else "end")
+
+    def dim(a, b, offset, msg):
+        elements.append(dim_line_svg(a, b, offset, msg, size=14))
+
+    view(trimesh.util.concatenate(closed), face, 100, 152, 3)
+    elements.append(
+        '<path d="M33 152H547M100 121V183M469 132V172" stroke="#888" stroke-dasharray="8 3 2 3"/>'
+    )
+    for x, y in [(100, 152), (380.5, 105.5)]:
+        elements.append(f'<circle cx="{x}" cy="{y}" r="10"/><circle cx="{x}" cy="{y}" r="4"/>')
+    dim((100, 152), (469, 152), (0, -114), "123")
+    dim((100, 152), (517, 152), (0, 108), "139")
+    callout(380.5, 105.5, 348, 69, 301, "J7")
+    callout(100, 152, 69, 219, 57, "J5")
+    callout(395, 191, 432, 226, 456, "Racine")
+    label(290, 303, "Profil fermé")
+    view(trimesh.util.concatenate(closed), top, 100, 468, 3)
+    elements.append('<path d="M33 468H547" stroke="#888" stroke-dasharray="8 3 2 3"/>')
+    dim((380.5, 468), (469, 468), (0, -114), "29,5")
+    dim((469, 441), (469, 495), (75, 0), "18")
+    callout(259, 478, 222, 582, 186, "Bague")
+    callout(421, 530, 438, 579, 464, "Fourche")
+    label(290, 621, "Dessus")
+    view(trimesh.util.concatenate(gripper_parts(28)), iso, 730, 126, 3.55)
+    elements.append(
+        '<g style="filter:grayscale(1)">'
+        + flush_pill_svg(iso, 730, 126, 3.55, V02_PALM_POS, [1, 0, 0], [0, 1, 0], 16, 12, 4.8, "#111")
+        + "</g>"
+    )
+    px, py = proj_pt(iso, V02_PALM_POS, 730, 126, 3.55)
+    callout(px, py, 989, 117, 1018, "V02")
+    label(842, 303, "Trois quarts · J7 à 28°")
+    # Magnify the working faces in the same projection as the closed profile.
+    elements.append("""<defs><clipPath id="pad-cut"><rect x="630" y="376" width="424" height="186"/></clipPath></defs>
+<g clip-path="url(#pad-cut)">""")
+    view(trimesh.util.concatenate(closed[1:]), face, 838 - 123 * 9, 470, 9)
+    elements.append("""<path d="M748 432.2L928 446.6M748 500.6H928" stroke-width="3"/>
+<path d="M635 470H1030M838 392V547" stroke="#888" stroke-dasharray="8 3 2 3"/></g>""")
+    dim((748, 432), (928, 432), (0, -74), "20")
+    dim((838, 439.4), (838, 500.6), (185, 0), "6,8")
+    callout(902, 444, 946, 382, 997, "4,6°")
+    label(842, 621, "Détail des appuis · profil fermé")
+    elements.append("""</svg></div></figure>
+<div class="specs motor">
+<div><span>Prise depuis J5</span><b>123 mm</b></div>
+<div><span>Pivot J7 depuis J5</span><b>93,5 mm sur X</b></div>
+<div><span>Appuis</span><b>20 × 18 mm · 4,6°</b></div>
+<div><span>Jeu central à 0°</span><b>6,8 mm</b></div>
+<div class="wide"><span>Étude A06</span><b>Racine affinée sous V02. Traverse de la fourche avancée pour dégager le boîtier de J7.</b></div>
+<div class="wide"><span>Contrôle géométrique</span><b>Les neuf insertions dans l’anse du mug passent avec 1,9 mm de marge simulée. Aucun contact avec la paume sur les 61 positions de J7 à vide. Serrage et transport à retester.</b></div>
+<div class="wide"><span>Références</span><b><a href="#pince-detail">Caméra V02</a> · <a href="nano-profiles.html">Essais du prototype à pivot de 84,5 mm</a></b></div>
+</div></template>""")
+    return "\n".join(elements)
+
+
 def build_page():
     check_results()
     print("Generating Planche 01 (upper section + gripper + 3D cones)...", flush=True)
@@ -772,12 +829,13 @@ def build_page():
     print("Generating Planche 02 (sculpted gripper + flush V02 + 3D cone)...", flush=True)
     gripper_svg = build_gripper_detail_svg()
 
-    sheets = f"""<details id="vision">
+    sheets = f"""{hand_sheet()}
+<details id="vision">
 <summary><b>V01 / V02</b><span>Vision · Caméras de scène et de prise</span></summary>
-<nav aria-label="Dans la section Vision"><a href="#section-haute">Plans</a><a href="#champs">Champs de vision</a><a href="#optique">Optique et électronique</a><a href="#ia">Compatibilité et IA</a></nav>
+<nav aria-label="Dans la section Vision"><a href="#section-haute">Plans</a><a href="#pince-detail">Pince</a><a href="#champs">Champs de vision</a><a href="#optique">Optique et électronique</a><a href="#ia">Compatibilité et IA</a></nav>
 <div class="specs">
 <div><span>V01 · Scène (intrados S3)</span><b class="c-blue">Orbbec Gemini 335 · 135° sur S3 · visée à 45° vers le bas</b></div>
-<div><span>V02 · Paume de la pince</span><b class="c-teal">Micro RGB · décalage +5 mm · visée à 51 mm</b></div>
+<div><span>V02 · Paume de la pince</span><b class="c-teal">Micro RGB · prise à 29 mm devant la fenêtre</b></div>
 </div>
 
 <article class="plate" id="section-haute">
@@ -798,7 +856,7 @@ def build_page():
 
 <article class="plate" id="pince-detail">
 <div class="plate-head">
-<h3>Intégration dans la paume</h3>
+<h3>Pince courte · intégration de V02</h3>
 <span>Face · Dessus · Trois quarts</span>
 </div>
 <figure class="figure inline-zoom">
@@ -807,7 +865,8 @@ def build_page():
 </div>
 </figure>
 <div class="legend">
-<span><b class="b-teal">V02</b> Après J6 · X 94 mm · Y +5 mm · Z 0 mm · objectif orienté vers le centre de prise</span>
+<span><b class="b-teal">V02</b> Après J6 · X 94 mm · Y +5 mm · Z −5 mm · cible à 123 mm de J5</span>
+<a href="#sheet-A06">Cotes de la pince A06</a>
 </div>
 </article>
 
@@ -820,12 +879,12 @@ def build_page():
 </div>
 <div class="pair">
 <figure class="figure">{details.field_masks(gripper_parts, V02_PALM_POS, V02_GRASP, V02_FOV, palm_right())}
-<figcaption class="legend">En gris, les parties de l’image cachées par les doigts avant le plan de prise. La croix marque la visée.</figcaption></figure>
+<figcaption class="legend">En gris, les parties de l’image cachées par les doigts avant le plan de prise. La croix marque la cible à 30 mm. Visée simulée vers la cible, à 13,7° de l’axe X. Orientation et netteté à confirmer.</figcaption></figure>
 <div class="readout">
-<h4>Ce que voit V02</h4>
+<h4>Essais précédents · pince à 145 mm</h4>
 <p>Sur les 9 trajets de vaisselle, de linge et de chaussures, V02 voit le point de prise pendant la dernière seconde d’approche puis tout le transport.</p>
 <p>Sur les 6 passes de nettoyage, V02 voit au moins un repère à 5 cm du doigt. Il faudra mesurer la pression séparément.</p>
-<p>Ces tests géométriques portent sur 240 poses d’approche et 7 728 poses de travail. Ils vérifient la visibilité de points. La netteté, les reflets et la reconnaissance des objets restent à tester.</p>
+<p>Ces chiffres restent à recalculer pour la prise à 123 mm. Les essais précédents portent sur 240 poses d’approche et 7 728 poses de travail. Ils vérifient la visibilité de points. La netteté, les reflets et la reconnaissance des objets restent à tester.</p>
 <a href="camera-coverage.csv" download>Résultats des 15 gestes · CSV</a>
 </div>
 </div>
@@ -840,7 +899,7 @@ def build_page():
 <div class="pair">
 {details.palm_details(TEAL)}
 </div>
-<p><b>V02 · Module RGB à sélectionner.</b> Prévoir 24 × 24 × 14 mm. Vérifier la netteté à 51 mm, le dégagement du moteur J7 et la flexion du câble au passage de J6. Le dessin de la carte reste à confirmer.</p>
+<p><b>V02 · Module RGB à sélectionner.</b> Carte de 24 × 14 mm, profondeur visée de 14 mm. Vérifier la netteté à 30 mm, le dégagement du moteur J7 et la flexion du câble au passage de J6. Le dessin de la carte reste à confirmer.</p>
 <p><b>Alimentation.</b> V01 peut demander près de 1,3 A à 5 V. Le Pi 5 partage 1,6 A entre ses ports USB avec une alimentation 5 V / 5 A reconnue. Mesurer la consommation des deux caméras et des autres périphériques avant de choisir un concentrateur alimenté.</p>
 <div class="actions"><a href="https://www.orbbec.com/wp-content/uploads/2025/06/Gemini-330-series-Datasheet-V1.6.pdf#page=10">Fiche Orbbec</a><a href="https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#power-supply">Alimentation du Pi 5</a></div>
 </article>

@@ -1,4 +1,4 @@
-"""Reproject audit.cjs --vision poses onto the actual camera drawing's meshes.
+"""Reproject audit.cjs --vision poses onto the original 145 mm gripper meshes.
 
 Compare nominal RGB rays, not depth or image recognition. Millimetres, degrees.
 The projected gripper replaces the viewer's SO-101 without re-solving motion.
@@ -12,7 +12,11 @@ import numpy as np
 
 from camera_trials import frames, landmark, pose, visibility, working
 from gen_capteurs import (V01_FOV_RGB, V01_RECESS, V01_THETA, V02_FOV,
-                          V02_GRASP, V02_PALM_POS, gripper_parts)
+                          reference_parts)
+
+# Keep this historical benchmark on its original palm and tool centre.
+V02_GRASP = np.array([145., 0., 0.])
+V02_PALM_POS = np.array([94., 5., 0.])
 
 
 def scene(theta):
@@ -82,7 +86,7 @@ def compare(path):
     cut = [6, data['lidEnd'], groups[1][0], data['upperStart'], groups[2][0]]
     robot = [points[a:b] for a, b in zip(cut, cut[1:])]
     robot.extend(points[a:a+n] for a, n in groups[2:4])
-    robot.extend(np.asarray(m.triangles).reshape(-1, 3) for m in gripper_parts(0))
+    robot.extend(np.asarray(m.triangles).reshape(-1, 3) for m in reference_parts(0))
     writer = csv.writer(sys.stdout, delimiter=';', lineterminator='\n')
     writer.writerow(['Geste','Phase','Poses',f'V01 {V01_THETA:g}°', f'V02 {V02_PALM_POS[1]:+g} mm', 'Duo',
                      'V01 150°', 'V01 165°', 'V02 −5 mm', 'V02 centre', 'V02 +4 mm', 'V02 +6 mm'])

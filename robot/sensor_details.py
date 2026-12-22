@@ -67,16 +67,16 @@ def scene_details(blue):
 
 def palm_details(teal):
     front = dimension(72,264,64,'24 mm') + '''
-<path class="dim" d="M72 58V80M264 58V80M168 78V293M56 181H298" stroke-dasharray="5 4"/>
-<rect x="72" y="85" width="192" height="192" rx="9" fill="#edf8f7"/>
-<path d="M168 85V277M72 181H264" stroke-dasharray="6 4"/>
+<path class="dim" d="M72 58V129M264 58V129M168 78V293M56 181H298" stroke-dasharray="5 4"/>
+<rect x="72" y="129" width="192" height="112" rx="9" fill="#edf8f7"/>
+<path d="M168 129V241M72 181H264" stroke-dasharray="6 4"/>
 <rect x="144" y="133" width="128" height="96" rx="35" fill="#152937"/>
 <rect x="92" y="144" width="34" height="73" rx="3" fill="white"/>
-<path d="M126 162H135V120H159M126 173H140V124H159M126 199H136V243H188L198 234M126 205H131V249H199"/>
-<rect x="138" y="253" width="62" height="18" rx="2" fill="white"/>
-<path d="M109 217V232L126 262H138M208 133V103H168V130M265 95H310M262 181H310M201 262H309M109 144V78H291V139H310"/>
+<path d="M126 162H135V134H156M126 173H140V140H151M126 199H136V220H156M126 205H131V235H138"/>
+<rect x="138" y="226" width="46" height="14" rx="2" fill="white"/>
+<path d="M109 217V222L126 232H138M208 133V132H168V130M265 132L300 95H310M262 181H310M184 232L241 262H309M109 144V78H291V139H310"/>
 <g class="left">
-<text x="326" y="100">Carte cible 24 × 24</text>
+<text x="326" y="100">Carte cible 24 × 14</text>
 <text x="326" y="144">Pont USB / UVC</text>
 <text x="326" y="185">Optique M12 · RGB</text>
 <text x="326" y="224">Fenêtre 16 × 12</text>
@@ -88,7 +88,7 @@ def palm_details(teal):
     for i in range(7):
         front += f'<path d="M86 {151+i*9}h6"/>'
     for i in range(4):
-        front += f'<path d="M{148+i*14} 257v10" stroke-width="5"/>'
+        front += f'<path d="M{148+i*10} 229v8" stroke-width="5"/>'
     side = dimension(112,224,61,'14 max.') + '''
 <path class="dim" d="M112 54V92M224 54V92M59 139H501" stroke-dasharray="5 4"/>
 <path d="M46 81H163Q202 81 224 98V116M224 164V185Q195 208 162 208H46" stroke="#333"/>
@@ -97,11 +97,11 @@ def palm_details(teal):
 <path d="M151 115V167M159 115V167M167 115V167M175 115V167M212 117Q230 141 212 165M201 112Q189 142 201 172"/>
 <path d="M105 122H92Q76 122 76 139V151Q76 168 58 168H28" stroke-width="7" stroke="#b3d3cf"/>
 <path d="M105 122H92Q76 122 76 139V151Q76 168 58 168H28"/>
-<path d="M224 140L485 88V192Z" fill="#e4f4f3" stroke="none"/>
-<path d="M224 140H485M471 140h28M485 126V154" stroke-dasharray="6 3"/>
-<circle cx="485" cy="140" r="8"/><text x="485" y="116">Prise</text>
-<text x="357" y="127">51 mm sur X</text>
-<text x="357" y="176">Visée · 5,6° sur Y</text>
+<path d="M224 140L456 59V141Z" fill="#e4f4f3" stroke="none"/>
+<path d="M224 140L456 100M442 100h28M456 86V114" stroke-dasharray="6 3"/>
+<circle cx="456" cy="100" r="8"/><text x="456" y="77">Prise</text>
+<text x="357" y="158">29 mm sur X</text>
+<text x="357" y="188">Coupe · +5 mm en Z</text>
 <text x="63" y="107">J6</text><path d="M42 266H523M123 262l6 4 -6 4M245 262l6 4 -6 4M394 262l6 4 -6 4" stroke-width="2"/>
 <text class="note" x="280" y="318">USB 2.0 visé · 5 V, D−, D+, masse · blindage à prévoir</text>'''
     for x,w,label in [(24,93,'CMOS'),(136,103,'ISP / UVC'),(258,129,'J6 → J5 → J3'),(410,115,'C02 · Pi 5')]:

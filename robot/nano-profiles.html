@@ -54,14 +54,15 @@ th small{display:block}
 <a href="nano-profiles.html" aria-current="page">Profils de pince</a>
 </nav>
 <div class="intro row"><div><h1>Profils de pince</h1>
-<p>Cinq géométries · 480 essais MuJoCo · Mêmes moteurs, même seuil de transport.</p></div>
+<p>Cinq géométries · 480 essais MuJoCo · Pivot J7 à 84,5 mm.</p>
+<p>La <a href="nano-bom.html#sheet-A06">pince A06 redessinée</a> place J7 à 93,5 mm. Seule l’insertion y a été retestée sur le mug.</p></div>
 <a href="nano-motion.html">Revoir le geste de référence</a></div>
 <section class="lab" aria-label="Comparaison des doigts">
 <div class="viewer">
 <div id="links"><button data-id="1">Mug</button><button data-id="4">Mug chargé</button><button data-id="8">Flacon</button><button data-id="12">Chaussette</button><button data-id="13">Lavette</button><button data-id="15">Serviette</button></div>
 <div class="controls"><select id="scenario" aria-label="Objet"></select><select id="error" aria-label="Erreur de pose"></select></div>
 <svg id="hand" viewBox="0 0 580 238" role="img" aria-label="Coupe longitudinale cotée des deux doigts, au repos"></svg>
-<small>Coupe à J7 fermé · Contour du plan en pointillé. Le trait vert situe le centre de prise visé. Cotes en mm.</small>
+<small>Coupe à J7 fermé · Contour initial en pointillé. Le trait vert situe le centre de prise visé. Cotes en mm.</small>
 <div id="readouts"><b>Couple demandé à J5</b><span id="phase"></span></div>
 <svg id="chart" viewBox="0 0 580 158" role="img" aria-label="Couple de J5 au cours du geste et seuil nominal"></svg>
 <small>Couple absolu en N·m · Moyenne des efforts de contact sur 10 ms. La courbe conserve le pic.</small>
@@ -88,12 +89,12 @@ th small{display:block}
 <h2 id="extra">Mug · Écarts sur deux axes</h2>
 <p>30 contrôles supplémentaires avec serrage progressif et un autre bruit d’image. Chaque paire indique les écarts X et Z en millimètres. Les valeurs sous le verdict donnent le pic de J5 en N·m.</p>
 <table aria-labelledby="extra"><thead><tr><th>Profil</th><th>Centré</th><th>−2 / −2</th><th>−2 / +2</th><th>+2 / −2</th><th>+2 / +2</th></tr></thead><tbody id="cross"></tbody></table>
-<p><b>Point de contact à corriger.</b> Avec X à +2 mm et Z à −2 mm, la racine du doigt fixe entre dans le corps du mug 80 ms avant la fin de l’insertion. Le choc concerne les deux profils et les trois masses. Le segment en cause se situe entre 85 et 100 mm de J5. Les deux erreurs isolées ne révèlent pas ce choc sur le mug de 650 g.</p>
+<p><b>Choc sur le prototype.</b> Avec X à +2 mm et Z à −2 mm, la racine du doigt fixe entre dans le corps du mug 80 ms avant la fin de l’insertion. Le choc concerne les deux profils et les trois masses. Le segment en cause se situe entre 85 et 100 mm de J5. Les deux erreurs isolées ne révèlent pas ce choc sur le mug de 650 g.</p>
 <details><summary>Hypothèses et limites</summary>
 <p><b>Géométrie.</b> Les deux racines sont conservées jusqu’à 100 mm de J5. Les faces d’appui sont aplaties sur 20 mm. La prise compacte avance le poignet de 22 mm et ramène la cible de 145 à 123 mm. Le pivot J7 reste à 84,5 mm. Le levier utilisé pour V03 suit le nouveau centre. Masse de la pince, inerties, frottements et seuils de détection sont conservés.</p>
 <p><b>Commande.</b> La limite de fermeture habituelle est de 0,48 N·m. Sur une grande anse, la variante progressive la borne à 0,24 N·m jusqu’à 60 ms après le début de la levée, puis revient en 120 ms au plafond habituel. V01 peut toujours réduire le serrage après le contrôle. Le calcul du geste continue en cas de dépassement moteur afin de localiser le problème.</p>
 <p><b>Position.</b> À partir du décalage d’entrée de 2 mm, X positif enfonce les doigts et Z positif les déplace vers le haut pour le linge ou latéralement pour les récipients. Les écarts sont testés un axe à la fois. Le couple à 5 s est un instantané en fin de levée. Une valeur faible après perte de l’objet ne prouve pas sa tenue.</p>
-<p><b>Portée.</b> Le modèle du geste complet conserve ses limites. Poignet imposé, paume et reste du bras exclus des collisions, V02 idéale à courte distance, masses fixes sans liquide mobile. Les profils et le serrage ont été ajustés sur cette série. Ces variantes d’étude ne modifient pas le plan de fabrication.</p>
+<p><b>Portée.</b> Le modèle du geste complet conserve ses limites. Poignet imposé, paume et reste du bras exclus des collisions, V02 idéale à courte distance, masses fixes sans liquide mobile. Les profils et le serrage ont été ajustés sur cette série. La prise et le transport restent à tester avec la nouvelle fourche.</p>
 </details></section>
 <footer><a href="mujoco/profiles.py">Modèle MuJoCo</a><a href="mujoco/README.md">Protocole</a><a href="nano-bom.html#v03">Plans · V03</a></footer>
 </main><script src="mujoco/profiles-data.js"></script><script src="mujoco/profiles.js"></script></body></html>

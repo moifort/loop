@@ -338,23 +338,24 @@ def arm():
         shape = rotate(translate(outline(code), -x, -z), a, origin=(0, 0))
         s += paint(affine_transform(shape, [1, 0, 0, -1, 125 + along, 152]), "#fff")
     s += """<g stroke="#111" stroke-width="1.4" fill="#fff">
-<path d="M845 134H913L939 118L1004 133L1011.6 142L1009 146L976 143L932 148L912 173H845Z"/>
-<path d="M922 164L948 169L989 160L1010 159L1011.6 165L947 184L922 182Z"/>
+<path d="M845 133H895L905 136V130Q906 122 913 122H945Q953 122 953 130V149L939 150L936 170L922 176L908 175L905 169H895L889 167H845Z"/>
+<path d="M920 158L942 159L955 156L978 155.4Q984 156 984 159Q984 163 978 163.4H958L945 171L920 175Z"/>
+<path d="M938.5 127Q944 127 948 131H960L978 141Q984 142 984 146Q984 150 978 149.4L958 147.8L957 142H946Q939 151 931 143Q924 131 938.5 127Z"/>
 <circle cx="125" cy="152" r="31"/><circle cx="505" cy="152" r="27"/><circle cx="845" cy="152" r="21"/>
 </g>"""
     s += place(servo(True), 505, 152) + place(servo(False), 845, 152)
-    s += place(servo(False, True), 883, 152, 1, 180) + place(servo(False), 929.5, 173.091, 1, 90)
+    s += place(servo(False, True), 881, 152, 1, 180) + place(servo(False), 938.5, 136.5)
     s += shoulder_drive()
     s += line(24, 152, 1050, 152, "axis")
-    for x in [125, 505, 845, 990]:
+    for x in [125, 505, 845, 968]:
         s += line(x, 86, x, 201, "axis")
-    for x, u, label in [(125, 505, "380"), (505, 845, "340"), (845, 990, "145")]:
+    for x, u, label in [(125, 505, "380"), (505, 845, "340"), (845, 968, "123")]:
         s += dim(x, u, 107, 70, label)
-    s += dim(125, 990, 56, 30, "865")
+    s += dim(125, 968, 56, 30, "843")
     s += leader(125, 152, 85, 223, "J3") + leader(505, 152, 478, 222, "J4") + leader(845, 152, 815, 228, "J5")
-    s += leader(880, 159, 862, 254, "J6") + leader(929.5, 173, 964, 219, "J7")
+    s += leader(880, 159, 862, 254, "J6") + leader(938.5, 136.5, 968, 219, "J7")
     s += text(288, 226, "Épaule · 24 / 48 dents", style="note") + text(648, 226, "Coude · direct", style="note")
-    s += text(991, 98, "Charge", style="note")
+    s += text(1001, 98, "Prise", style="note")
     return f"""<figure class="figure blueprint chain">
 <svg role="img" aria-label="Bras déployé, axes J3 à J7 et position des moteurs" viewBox="0 0 1080 278" fill="none" stroke-linejoin="round" stroke-linecap="round">{s}</svg>
 <figcaption class="cap"><span>Bras à plat · implantation proposée</span><button data-zoom>Agrandir</button></figcaption>

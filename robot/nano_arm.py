@@ -1,20 +1,51 @@
 """Arm, wrist and gripper of Nano drawn around their motors, for the 3D plan.
 
-Same joints, reach and shell sizes as before: 380 and 340 mm between axes, 66 and 58 mm wide, tips at
-166.5 mm from J5. The forks and housings follow the ST-3200 (J3, J4) and the ST-3215 (J5 to J7).
+Arm links: 380 and 340 mm between axes, 66 and 58 mm wide. Closed tips at 139 mm from J5. The forks and housings follow the ST-3200 (J3, J4) and the ST-3215 (J5 to J7).
 Each part is in the frame of its own joint: X along the part, Y along the pitch axes, in mm.
 """
+
+import math
 
 import numpy as np
 import trimesh
 from shapely import LineString, box
 
-from gen_capteurs import loft_superellipse, sculpted_finger
-
 # J7 sits above V02, 9 mm further out than on the first gripper: the board and the motor no longer meet.
 HINGE = np.array([93.5, 0.0, 15.5])
 PALM_LENS = np.array([94.0, 5.0, -5.0])
 J6_X = 36.0  # Middle of the J6 case, clear of the J5 motor when the wrist folds.
+
+
+def loft_superellipse(stations, n_ring=56):
+    """Build a watertight smooth lofted 3D mesh from stations = [(x, cy, cz, ry, rz, power), ...]."""
+    angles = np.linspace(0, 2 * math.pi, n_ring, endpoint=False)
+    ca, sa = np.cos(angles), np.sin(angles)
+    rings = []
+    for x, cy, cz, ry, rz, p in stations:
+        exp = 2.0 / p
+        y = cy + ry * np.sign(ca) * (np.abs(ca) ** exp)
+        z = cz + rz * np.sign(sa) * (np.abs(sa) ** exp)
+        rings.append(np.column_stack([np.full(n_ring, x), y, z]))
+    verts = np.vstack(rings)
+    c0 = np.array([[stations[0][0], stations[0][1], stations[0][2]]])
+    c1 = np.array([[stations[-1][0], stations[-1][1], stations[-1][2]]])
+    i_c0, i_c1 = len(verts), len(verts) + 1
+    verts = np.vstack([verts, c0, c1])
+    faces = []
+    for s in range(len(stations) - 1):
+        b0, b1 = s * n_ring, (s + 1) * n_ring
+        for j in range(n_ring):
+            jn = (j + 1) % n_ring
+            faces.append([b0 + j, b1 + j, b1 + jn])
+            faces.append([b0 + j, b1 + jn, b0 + jn])
+    for j in range(n_ring):
+        jn = (j + 1) % n_ring
+        faces.append([i_c0, jn, j])
+    last = (len(stations) - 1) * n_ring
+    for j in range(n_ring):
+        jn = (j + 1) % n_ring
+        faces.append([i_c1, last + j, last + jn])
+    return trimesh.Trimesh(verts, np.array(faces), process=False)
 
 
 def join(*meshes):
@@ -97,6 +128,37 @@ def wrist():
     return join(shell, collar, *fork(30, 14.5, 19.5, 26))
 
 
+GRASP_X = 123.0
+TIP_X = GRASP_X + 16
+PAD_SLOPE = 0.08
+
+
+def contact_sections(upper):
+    """20 mm of working surface followed by a rounded end, in the closed pose."""
+    sign = 1 if upper else -1
+    return [
+        (GRASP_X + dx, 0, sign * (3.4 + relief + radius - (PAD_SLOPE * dx if upper else 0)),
+         half_width, radius, exponent)
+        for dx, half_width, radius, relief, exponent in (
+            (-10, 9, 4, 0, 5), (0, 9, 4, 0, 5), (10, 9, 4, 0, 5),
+            (14, 7, 3, 1, 2.5), (16, 3, 1.5, 2, 2.5)
+        )
+    ]
+
+
+def fixed_finger():
+    # Narrow the root under V02 before it reaches the near wall of the mug.
+    return loft(
+        (74, 0, -14.2, 18, 8.2, 3),
+        (85, 0, -15.8, 14, 7.2, 2.8),
+        (94, 0, -15.6, 11.5, 5.3, 2.6),
+        (100, 0, -13.1, 10.2, 5, 2.5),
+        (106, 0, -10.2, 9.5, 4.6, 2.8),
+        (110, 0, -8.2, 9.1, 4.2, 3.5),
+        *contact_sections(False),
+    )
+
+
 def palm():
     """Palm around V02 with the lower finger, and the J7 motor in a housing above the camera."""
     shell = loft(
@@ -109,8 +171,7 @@ def palm():
     )
     # The housing widens to the palm at the back and leaves the pivot cheeks free in front.
     housing = plate(box(60.8, 1.8, 107.6, 29.6).buffer(-7).buffer(7, 16), -17.4, 17.4)
-    finger = sculpted_finger(upper=False)
-    finger.fix_normals()
+    finger = fixed_finger()
     # Room for the pivots of the moving finger.
     pivot = LineString([(HINGE[0], HINGE[2]), (HINGE[0] + 24, HINGE[2] + 2)]).buffer(10.3, 24)
     return carve(join(shell, housing, finger), *(plate(pivot, *sorted((s * 18, s * 30))) for s in (-1, 1)))
@@ -118,22 +179,22 @@ def palm():
 
 def jaw():
     """Moving finger, closed, on a fork outside the J7 housing."""
-    finger = loft(
-        (110.5, 0, 15.6, 19.0, 5.2, 3.0),
-        (113.0, 0, 15.4, 20.6, 5.8, 3.0),
-        (122.0, 0, 13.6, 14.6, 5.4, 2.5),
-        (132.0, 0, 11.4, 11.4, 4.6, 2.3),
-        (148.0, 0, 7.9, 9.8, 3.8, 2.2),
-        (159.0, 0, 5.6, 8.2, 3.0, 2.1),
-        (164.5, 0, 4.5, 5.8, 2.1, 2.0),
-        (166.5, 0, 4.0, 2.6, 1.2, 2.0),
+    # Keep the transverse web above the closing face to connect the two cheeks.
+    web = loft(
+        (112.2, 0, 15.6, 19.0, 5.2, 3.0),
+        (114.0, 0, 15.4, 20.6, 5.8, 3.0),
+        (115.0, 0, 14.6, 17.0, 5.2, 2.5),
+        (118.0, 0, 12.4, 10.0, 4.7, 2.5),
+        (122.0, 0, 10.2, 7.8, 3.9, 2.5),
+        (126.0, 0, 8.4, 6.4, 2.7, 2.5),
     )
+    finger = loft((112, 0, 11.2, 8.7, 4.5, 3), *contact_sections(True))
     cheeks = []
     for s in (-1, 1):
         lever = LineString([(HINGE[0], HINGE[2]), (HINGE[0] + 20, HINGE[2])]).buffer(5.6, 16)
         lever = lever.union(LineString([(HINGE[0], HINGE[2]), (HINGE[0] + 0.1, HINGE[2])]).buffer(9.5, 32))
         cheeks.append(plate(lever, *sorted((s * 18.5, s * 22.4))))
-    return join(finger, *cheeks)
+    return join(finger, web, *cheeks)
 
 
 def shoulder_mount():

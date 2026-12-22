@@ -2,8 +2,8 @@
 const $=id=>document.getElementById(id);
 const names={espresso:'Tasse',mug:'Mug centré',high:'Mug · prise haute',wet:'Anse glissante',full:'Mug chargé',tight:'Anse étroite',clear:'Flacon clair',rim:'Flacon contrasté',label:'Bande colorée',slippery:'Flacon glissant',small:'Petit verre',wide:'Verre large',sock:'Chaussette',cloth:'Lavette',shirt:'T-shirt',towel:'Serviette',damp:'Tissu glissant',flat:'Linge à plat'};
 const {profiles,records,cross,labels,limit,pivot}=profileData;
-const profileNames=['Plan','Plat','Court plat','Court pincé','Court incliné'];
-const descriptions=['Contour des doigts du plan. Centre de prise à 145 mm de J5.','Faces parallèles, écart central de 6,8 mm. Prise à 145 mm.','Même appui plat à 123 mm de J5.','Appui à 123 mm, écart central de 3,6 mm. Le doigt mobile descend de 2,4 mm sur 20 mm.','Appui à 123 mm, écart central de 6,8 mm. Le doigt mobile descend de 1,6 mm sur 20 mm.'];
+const profileNames=['Initial','Plat','Court plat','Court pincé','Court incliné'];
+const descriptions=['Contour initial des doigts. Centre de prise à 145 mm de J5.','Faces parallèles, écart central de 6,8 mm. Prise à 145 mm.','Même appui plat à 123 mm de J5.','Appui à 123 mm, écart central de 3,6 mm. Le doigt mobile descend de 2,4 mm sur 20 mm.','Appui à 123 mm, écart central de 6,8 mm. Le doigt mobile descend de 1,6 mm sur 20 mm.'];
 const fmt=(n,d=2)=>n==null?'—':n.toLocaleString('fr-FR',{maximumFractionDigits:d});
 const namesByID=labels.map(({group,key,p},i)=>names[key]+' · '+(i>=18&&group==='glass'?'contraste '+p[4]:p[group==='handle'?5:2]+' g'));
 const pass=r=>r.status==='held'&&!r.bad.length;

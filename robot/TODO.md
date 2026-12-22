@@ -137,7 +137,7 @@ Prochain essai proposé · Relier la détection du vide [V11](nano-bom.html#v11)
 - [ ] Valider le berceau de V01 et l’alimentation commune · [Section haute](nano-bom.html#section-haute)
   - Vérifier les ouvertures, la tenue thermique et la rigidité de S3. Mesurer les pointes USB simultanées avec le Pi 5.
 - [ ] Valider la caméra RGB et son câble dans la paume · [Détail pince](nano-bom.html#pince-detail)
-  - Contrôler le logement de J7, la netteté à 51 mm et la torsion dans J6. Rejouer les trajectoires et le pliage avec les supports et les câbles, puis recalculer le couple de J5.
+  - Contrôler le logement de J7, la visée à 13,7° de l’axe X, la netteté à 30 mm et la torsion dans J6. Rejouer les trajectoires et le pliage avec les supports et les câbles, puis recalculer le couple de J5.
   - Calibrer et synchroniser les deux flux avec les articulations. Vérifier la reconnaissance des objets entiers, les reflets et l’effort de contact sur la vitre et sous le canapé.
 - [ ] Comparer V01 seule au duo V01 et V02 pour [l’IA](nano-bom.html#ia)
   - Adapter la configuration XLeRobot au bras de Nano S. Relier le SDK Orbbec à LeRobot et vérifier la capture simultanée avec V02 sur le Pi 5.
@@ -169,7 +169,7 @@ Prochain essai proposé · Relier la détection du vide [V11](nano-bom.html#v11)
   - [Reprise automatique](nano-recovery.html) · 9 transports supplémentaires sur 56 scénarios simulés. Remplacer le contrôle direct des contacts MuJoCo par une estimation d’appui. Tester le recentrage sans connaître le décalage initial, la dépose du linge plié et une autre prise du mug lourd.
   - [Prise par objet](nano-adaptive.html) · 22 transports sur 33 gestes simulés. Résultat limité aux patins. Tester le mug à 150 et 200 g, la tolérance de pose à 650 g et le repère V02 sur le linge glissant. Estimer les dimensions depuis V01.
   - [Geste complet](nano-motion.html) · À 2 mm, 2 transports sur 33 passent avec les doigts du plan. Ajouter la paume et le retour des moteurs dans la simulation.
-  - [Profils de pince](nano-profiles.html) · Cinq profils, deux commandes sur les grandes anses et des erreurs de ±2 mm. Dégager la racine du doigt fixe entre 85 et 100 mm de J5 pour supprimer le choc à X +2 mm et Z −2 mm. Vérifier la distance minimale de mise au point de V02 pour une cible à 123 mm de J5, la dérive du repère sur le mug de 400 g, la garde au bord de la table et l’ouverture sur les flacons avant de modifier le plan.
+  - [Pince courte A06](nano-bom.html#sheet-A06) · Racine affinée et fourche dégagée. Les neuf insertions simulées passent, y compris à X +2 mm et Z −2 mm. Rejouer les [essais de prise](nano-profiles.html) avec J7 à 93,5 mm, recalibrer V03 et vérifier les couples, le repère du mug de 400 g, la garde à la table et l’ouverture sur les flacons.
   - [V04 · 36 simulations sur vitre](nano-efforts.html#v04) réalisées avec J3 à J5. Après les [onze comparaisons avec régulation](nano-control.html#v04), les [14 approches simulées](nano-domestic.html#approche) couvrent les refus et retraits. Tester le freinage avec inertie, les retards variables et le roulis J6. Étalonner sur banc avant de décider si un capteur à six axes est nécessaire.
 
 ## Priorité 1 · Tester les moteurs
