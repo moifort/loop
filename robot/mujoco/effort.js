@@ -15,7 +15,7 @@
     if(!r.expected && r.detected) return ['Faux contact','Le moteur force sur une butée. La pince est vide, malgré un signal comparable à celui d’un objet de 35 mm.',true];
     if(!r.expected) return ['Sans contact','Le témoin à vide permet de vérifier si le bruit déclenche une alerte.',false];
     if(!r.detected) return ['Signal instable','L’appui est au seuil de 1 N. Une petite erreur suffit pour perdre le signal.',true];
-    return ['Signal stable',grip?'Le courant indique une résistance. Pour confirmer la prise, il faut aussi vérifier l’objet avec V02.':'Le signal persiste pendant le balayage. Le geste reste à tester avec une régulation de l’appui.',false];
+    return ['Signal stable',grip?'Le courant indique une résistance. Pour confirmer la prise, il faut aussi vérifier l’objet avec V02.':'Le signal persiste pendant le balayage. Comparez ce geste à l’essai avec régulation de l’appui.',false];
   }
   function stop(){
     cancelAnimationFrame(animation);
@@ -52,6 +52,8 @@
     sensor=location.hash==='#v04'?'v04':location.hash==='#v03'?'v03':sensor||'v03';
     grip=sensor==='v03';
     for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.sensor===sensor));
+    $('control').href='nano-control.html#'+sensor;
+    $('control').textContent=grip?'Tester la prise avec V02 →':'Réguler l’appui →';
     $('plan').href='nano-bom.html#'+sensor;
     $('heading').textContent=grip?'J7 · Pince':'J3 à J5 · Vitre';
     runs=effortData.runs.filter(r=>r.sensor===sensor && r.mode===$('mode').value);

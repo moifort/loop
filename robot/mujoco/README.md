@@ -17,6 +17,21 @@ uv run --no-project mujoco/effort.py
 node mujoco/test_effort.cjs
 ```
 
+## Prise et appui
+
+La page [Prise et appui](../nano-control.html) prolonge les essais d’effort sans modifier les 60 témoins. Les courants et les images sont synthétiques. Le CSV reprend les grandeurs de chaque essai.
+
+- [V02 et V03](../nano-control.html#v03) · Dix levées de 30 mm, dont une pince bloquée avec une cible derrière les doigts. Dans le repère accéléré de la pince, MuJoCo résout les contacts du bloc sur la table et les deux patins. Le bloc a deux translations libres. Le suivi couleur lit les pixels bruités obtenus par lancer de rayons depuis la paume. Il ne reçoit ni la position ni la hauteur du bloc. Le centre détecté doit rester à 4 pixels au plus de sa position initiale pendant les onze vues. L’estimateur de J7 doit rester actif sur les quatre dernières vues. Les deux faux positifs de J7 sont écartés. Trois des six levées réussies ne sont pas confirmées. La couleur, le cadrage, le flou et les contacts hors du plan restent à étudier avec des objets variés.
+- [V04](../nano-control.html#v04) · Onze paires de balayages de 20 s. On compare la force du ressort de contact avec et sans régulation à paramètres et bruit identiques. La régulation utilise uniquement la mesure d’effort retardée, le temps et la trajectoire prévue. La commande de vitesse est proportionnelle à l’écart à 3 N. Elle est intégrée à 50 Hz, limitée à 8 mm/s et ±4 mm, puis suivie par un modèle de vitesse du premier ordre avec accélération limitée. La cinématique inverse de J3 à J5 conserve la hauteur et l’orientation. Les couples sont recalculés à chaque pas sur le geste corrigé. La commande cesse de chercher la vitre si le déplacement demandé atteint 3,95 mm et que la mesure reste sous 0,3 N pendant dix pas. Le bras recule alors de 4 mm. La phase de retrait conserve la correction jusqu’à 12 mm de dégagement prévu.
+- Le seuil exploratoire de stabilité est de 90 % du balayage entre 2,5 et 3,5 N. Les diagnostics signalent aussi les pics au-delà de 95 % du couple nominal. Le modèle ne simule ni saturation réelle des servos, ni stabilité du socle, ni résultat du nettoyage. Le gain réduit à 2,4 a été choisi sur le même cas de retard de 240 ms. Il reste à vérifier sur des trajectoires indépendantes.
+
+Depuis `robot/`, avec les mêmes outils que pour les efforts virtuels, lancer les contrôles ci-dessous. Ajouter `--write` à la commande Python pour régénérer les données après une modification.
+
+```sh
+uv run --no-project mujoco/control.py
+node mujoco/test_control.cjs
+```
+
 ## Vérification des scénarios
 
 Le [rapport interactif](validation.html) regroupe les 16 trajets et les 5 poses manuelles intégrés au site. Les positions ajoutées dans le stockage local d’un autre navigateur ne sont pas incluses. Le CSV du rapport reprend les 96 sélections de trajet et les 15 calculs statiques. Les 160 intégrations distinctes sont dans [tracking.csv](tracking.csv).

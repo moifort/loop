@@ -67,11 +67,11 @@ Depuis le dossier `robot`, relancer les mesures avec `uv run --python 3.13 --wit
 
 #### [V03 · Capteur de pression virtuel](nano-bom.html#v03)
 
-Les [24 simulations V03](nano-efforts.html#v03) utilisent le courant synthétique, la vitesse et la position du [moteur J7](https://ftservo.github.io/ftservo-wiki/en/products/models/st-3215-c018/main/). Le doigt rencontre une résistance sur les trois largeurs testées. Une butée à vide produit aussi un signal. Recouper avec la caméra V02 avant de conclure à une prise. Étalonner la force sur banc. La pression locale reste inconnue.
+Les [24 simulations V03](nano-efforts.html#v03) utilisent le courant synthétique, la vitesse et la position du [moteur J7](https://ftservo.github.io/ftservo-wiki/en/products/models/st-3215-c018/main/). Le doigt rencontre une résistance sur les trois largeurs testées. Une butée à vide produit aussi un signal. Sur [dix levées simulées avec V02](nano-control.html#v03), la vue de paume écarte les deux fausses prises de J7, mais confirme seulement trois des six levées réussies. Étalonner la force sur banc. La pression locale reste inconnue.
 
 #### [V04 · Capteur virtuel d’effort au poignet](nano-bom.html#v04)
 
-Les [36 simulations V04](nano-efforts.html#v04) comparent les couples de J3 à J5 au geste sans contact. Avec les courants bruités, le signal est intermittent à 1 N et stable à 3 N. À 500 g et 6 N, J5 dépasse son couple nominal sur une partie du geste imposé. Le roulis J6, le contrôle de l’appui et la mesure sur banc restent à traiter. Voir la [méthode](mujoco/README.md).
+Les [36 simulations V04](nano-efforts.html#v04) comparent les couples de J3 à J5 au geste sans contact. Avec les courants bruités, le signal est intermittent à 1 N et stable à 3 N. À 500 g et 6 N, J5 dépasse son couple nominal sur une partie du geste imposé. Sur la [vitre inclinée avec régulation](nano-control.html#v04), la part du balayage entre 2,5 et 3,5 N passe de 16,8 % à 99,7 % à 338 g avec 40 ms de retard ajouté. Le roulis J6 et la mesure sur banc restent à traiter. Voir la [méthode](mujoco/README.md).
 
 #### [Visibilité en mouvement](camera-coverage.csv)
 

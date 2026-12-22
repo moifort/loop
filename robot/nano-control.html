@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nano S · Prise et appui</title>
+<link rel="stylesheet" href="ai/lab.css">
+<style>
+:root{--accent:#007263;--warn:#a44417}
+.pair{margin:0 0 16px}
+.pair button{font-size:14px}
+#display{display:flex;align-items:center;justify-content:center;gap:14px;background:#f5f6f7;padding:15px;border-radius:8px;min-height:210px}
+figure{margin:0;flex:1;min-width:0}
+figure svg{width:100%;display:block;border-radius:4px;background:#343638}
+figcaption,#legend,#readouts{font-size:13px;color:var(--soft)}
+figcaption{padding-bottom:8px}
+#legend,#readouts{display:flex;gap:4px 16px;flex-wrap:wrap;margin:12px 0}
+#legend span:before{display:inline-block;content:'';vertical-align:middle;background:currentColor;width:19px;height:3px;margin-right:6px}
+#legend span:nth-child(2){color:var(--accent)}
+#legend span:nth-child(3):before{height:11px;background:#d4ede7}
+#readouts{justify-content:space-between}
+#readouts b{color:var(--ink);font-size:15px;margin-left:4px}
+#chart{cursor:crosshair;max-width:none}
+aside select{width:100%;margin:12px 0 18px;font-size:14px}
+aside p{font-size:13px;margin:6px 0 15px}
+#verdict{font-size:18px;color:var(--accent);line-height:1.3}
+#verdict.warn,.warn{color:var(--warn)}
+#report{padding:20px 0}
+#report .row{justify-content:space-between;flex-wrap:wrap;gap:8px}
+#report p{margin:6px 0 12px;font-size:13px}
+th,td{padding:7px 6px}
+tbody tr:last-child{font-weight:400}
+tbody tr[aria-current]{background:#eef6f4}
+td button{border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;min-height:30px;text-align:left;padding:0}
+.intro,details{scroll-margin-top:64px}
+#time{min-width:84px;text-align:right}
+@media(max-width:690px){#display{padding:9px;min-height:100px;gap:8px}#legend,#readouts{font-size:12px;gap:4px 9px}#readouts b{font-size:13px}th,td{font-size:12px;padding:5px 3px}.extra{display:none}.pair button{font-size:13px}.pair{margin-bottom:10px}#report{padding-top:14px}}
+</style></head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navigation principale">
+<a class="brand" href="index.html">Nano S</a>
+<a href="index.html">Suivi</a>
+<a href="nano-bom.html">Plans</a><a href="nano-bom.html#bom">BOM</a>
+<a href="nano-s.html#simulation">Simulateur</a>
+<a class="cur" href="nano-feetech.html" aria-current="page">Essais</a>
+<a href="nano-ai.html">AI Lab</a>
+</nav></header>
+<main>
+<nav class="exercises" aria-label="Sous-sections Essais">
+<a href="nano-feetech.html">Moteurs &amp; Mécanique (Feetech)</a>
+<a href="mujoco/validation.html">Vérification des gestes (MuJoCo)</a>
+<a href="nano-efforts.html">V03 · V04 · Efforts virtuels</a>
+<a href="nano-control.html" aria-current="page">Prise et appui</a>
+</nav>
+<div class="intro row"><div><h1>Prise et appui</h1>
+<p>Jumeau MuJoCo · Images et courants simulés. Aucun essai sur matériel.</p></div>
+<a id="baseline" href="nano-efforts.html#v03">Revoir les efforts virtuels</a></div>
+<section class="lab" aria-label="Relecture du geste">
+<div class="viewer">
+<div class="pair"><button data-mode="v03">V02 + V03 · Prise</button><button data-mode="v04">V04 · Appui régulé</button></div>
+<div id="display"></div>
+<div id="legend"></div>
+<svg id="chart" role="img"></svg>
+<div id="readouts"></div>
+<div class="row"><button id="play">Lire</button><input id="seek" type="range" min="0" step="1" value="0" aria-label="Instant du geste"><output id="time" for="seek"></output></div>
+</div>
+<aside>
+<h2><label for="scenario">Scénario</label></h2>
+<select id="scenario"></select>
+<small id="config"></small>
+<div id="verdict" aria-live="polite"></div><p id="reason"></p>
+<dl id="metrics"></dl>
+<button id="csv">Exporter la trace · CSV</button>
+</aside>
+</section>
+<section id="report"><div class="row"><h2 id="caption"></h2><a href="#method">Méthode et limites ↓</a></div>
+<p id="summary"></p>
+<table aria-labelledby="caption"><thead></thead><tbody></tbody></table>
+</section>
+<details id="method">
+<summary>Comment les gestes sont testés</summary>
+<p><b>V02 et V03.</b> Après deux secondes de fermeture, la pince monte de 30 mm en 0,6 s et tient sa position pendant 0,4 s. Dans le repère de la pince, la table descend. L’objet peut glisser dans deux directions sous l’effet de son poids et des frottements. Sa rotation et sa profondeur sont bloquées. Le jumeau valide la levée si l’objet reste au moins 27 mm au-dessus de la table pendant les quatre dernières images.</p>
+<p>V03 utilise le courant simulé, l’ouverture et la vitesse de J7. Il faut une résistance d’au moins 1 N sur les quatre derniers échantillons de la relecture. V02 est en paume, à 51 mm de la zone de prise selon l’axe X. Les onze images de 128 × 72 pixels couvrent 100° × 68°. Le traitement suit le centre des pixels colorés sur fond gris. Il faut au moins 80 pixels et un déplacement maximal de 4 pixels par rapport à la première vue. Une image manquante ou inexploitable empêche la confirmation.</p>
+<p>Ce test de couleur reste sensible aux objets gris et aux couleurs parasites. Il n’identifie pas un objet domestique quelconque. Les doigts et l’optique sont simplifiés. Le modèle ne vérifie ni la mise au point, ni la tenue durant un transport complet.</p>
+<p><b>V04.</b> Le même balayage de 20 s est exécuté deux fois. Sans correction, le bras suit la trajectoire de la vitre. Avec correction, les courants de J3 à J5 servent à estimer l’appui. Toutes les 20 ms, la commande ajuste la pointe suivant la normale à la vitre de référence, en conservant la hauteur et l’orientation. Lors du retrait, la correction est maintenue jusqu’à 12 mm de recul prévu. Le déplacement correctif est limité à ±4 mm et à 8 mm/s. Le gain vaut 4 mm/s par newton d’écart, sauf pour le réglage réduit à 2,4.</p>
+<p>La référence est un tampon de 3 mm à 1 N/mm et une charge de 338 g. Le bruit de courant vaut 12 mA, avec un pas de 5 mA. Le filtre porte sur cinq mesures. Le retard ajouté est de 40 ms ou de 240 ms. L’inclinaison est représentée par un décalage de 4 mm par mètre de hauteur. L’erreur d’étalonnage ajoute 5 % de gain, 50 g de charge supposée et 50 % de frottement interne.</p>
+<p>Les courbes montrent les forces de contact du modèle, indépendamment de la mesure fournie au contrôleur. La part dans la cible et l’erreur absolue moyenne portent sur le balayage de 2,8 à 17,2 s. Les pics de force et de couple couvrent les 20 s. Le calcul conserve le mouvement même en cas de dépassement du nominal pour repérer les situations à écarter. La dynamique inverse ne garantit pas que les moteurs réaliseront ces consignes. J6, le basculement et la qualité du nettoyage restent à vérifier.</p>
+</details>
+<footer><a href="nano-s.html#vitre">Geste en 3D</a><a href="nano-bom.html#capteurs">Capteurs</a><a href="mujoco/README.md">Reproduire les essais</a><a href="nano-documentation.zip" download>Dossier hors ligne</a></footer>
+</main>
+<script src="mujoco/control-data.js"></script>
+<script src="mujoco/control.js"></script>
+</body></html>

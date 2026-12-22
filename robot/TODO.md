@@ -164,8 +164,8 @@ Prochain essai proposé · Relier la détection du vide [V11](nano-bom.html#v11)
   - Revoir chaque échec en 3D. À couverture équivalente, privilégier moins de capteurs et moins de masse au poignet. Confirmer sur le matériel les résultats sur verre et les interférences infrarouges.
 - [ ] Simuler les mesures de mouvement et d’effort
   - Prévoir une centrale inertielle au centre du socle et vérifier le retour de position des quatre servos avant d’ajouter des codeurs. Une fois le socle libre de basculer, suivre les forces aux quatre appuis.
-  - [V03 · 24 simulations de serrage](nano-efforts.html#v03) réalisées. Croiser le courant de J7 et la vue V02 pour distinguer prise et blocage. Étalonner plusieurs ouvertures avec une cellule de force temporaire.
-  - [V04 · 36 simulations sur vitre](nano-efforts.html#v04) réalisées avec J3 à J5. Ajouter le roulis J6, tester une régulation d’appui et vérifier les limites de J5. Étalonner sur banc avant de décider si un capteur à six axes est nécessaire.
+  - [V03 · 24 simulations de serrage](nano-efforts.html#v03) réalisées. Après les [dix levées avec V02](nano-control.html#v03), tester les objets gris, les couleurs parasites et les rotations libres. Étalonner plusieurs ouvertures avec une cellule de force temporaire.
+  - [V04 · 36 simulations sur vitre](nano-efforts.html#v04) réalisées avec J3 à J5. Après les [onze comparaisons avec régulation](nano-control.html#v04), limiter l’effort dès l’approche, vérifier les retards et ajouter le roulis J6. Étalonner sur banc avant de décider si un capteur à six axes est nécessaire.
 
 ## Priorité 1 · Tester les moteurs
 
