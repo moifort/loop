@@ -1,6 +1,6 @@
 """Arm, wrist and gripper of Nano drawn around their motors, for the 3D plan.
 
-Arm links: 380 and 340 mm between axes, 66 and 58 mm wide. Closed tips at 139 mm from J5. The forks and housings follow the ST-3200 (J3, J4) and the ST-3215 (J5 to J7).
+Arm links: 380 and 340 mm between axes, 66 and 58 mm wide. Bare tips at 139 mm from J5, tactile insert at 143 mm. The forks and housings follow the ST-3200 (J3, J4) and the ST-3215 (J5 to J7).
 Each part is in the frame of its own joint: X along the part, Y along the pitch axes, in mm.
 """
 
@@ -146,7 +146,32 @@ def contact_sections(upper):
     ]
 
 
-def fixed_finger():
+TOUCH_X = TIP_X + 4
+TOUCH_Z = -8.2
+TOUCH_RADIUS = 4.0
+TOUCH_SEAT = TIP_X - 4
+
+
+def touch_sections():
+    """Outer envelope of the conductive silicone, with a flat face and rounded rim."""
+    return [
+        (TOUCH_SEAT, 0, -7.7, 7.5, 3.5, 3),
+        (TIP_X, 0, TOUCH_Z, 4.5, 4.5, 2),
+        (TOUCH_X - 0.5, 0, TOUCH_Z, 4.5, 4.5, 2),
+        (TOUCH_X - 0.15, 0, TOUCH_Z, 4.35, 4.35, 2),
+        (TOUCH_X, 0, TOUCH_Z, TOUCH_RADIUS, TOUCH_RADIUS, 2),
+    ]
+
+
+def touch_insert():
+    """Bonded socket on a 6 × 3 mm tongue. Assembly meshes use the outside only."""
+    tongue = trimesh.creation.box(bounds=[
+        [TOUCH_SEAT - 1, -3, TOUCH_Z - 1.5], [TIP_X, 3, TOUCH_Z + 1.5]
+    ])
+    return carve(loft(*touch_sections()), tongue)
+
+
+def fixed_finger(tactile=True):
     # Narrow the root under V02 before it reaches the near wall of the mug.
     return loft(
         (74, 0, -14.2, 18, 8.2, 3),
@@ -155,11 +180,11 @@ def fixed_finger():
         (100, 0, -13.1, 10.2, 5, 2.5),
         (106, 0, -10.2, 9.5, 4.6, 2.8),
         (110, 0, -8.2, 9.1, 4.2, 3.5),
-        *contact_sections(False),
+        *(contact_sections(False)[:3] + touch_sections() if tactile else contact_sections(False)),
     )
 
 
-def palm_components():
+def palm_components(tactile=True):
     """Palm around V02 with the lower finger, and the J7 motor in a housing above the camera."""
     shell = loft(
         (60.5, 0, 0.5, 22.8, 19.4, 2.5),
@@ -171,12 +196,12 @@ def palm_components():
     )
     # The housing widens to the palm at the back and leaves the pivot cheeks free in front.
     housing = plate(box(60.8, 1.8, 107.6, 29.6).buffer(-7).buffer(7, 16), -17.4, 17.4)
-    finger = fixed_finger()
+    finger = fixed_finger(tactile)
     return shell, housing, finger
 
 
-def palm():
-    shell, housing, finger = palm_components()
+def palm(tactile=True):
+    shell, housing, finger = palm_components(tactile)
     # Room for the pivots of the moving finger.
     pivot = LineString([(HINGE[0], HINGE[2]), (HINGE[0] + 24, HINGE[2] + 2)]).buffer(10.3, 24)
     return carve(join(shell, housing, finger), *(plate(pivot, *sorted((s * 18, s * 30))) for s in (-1, 1)))

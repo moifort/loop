@@ -243,4 +243,4 @@ Suivre les réussites, les contacts, l’erreur de position, la durée et l’é
 - Catalogue d’objets — Réunir les modèles des objets à utiliser : panier à linge, meuble IKEA, machine à laver, cafetière, robinet. Simuler chaque geste dans le jumeau numérique. Pendant l’installation, Nano cherche la correspondance avec les objets du logement. Sinon, l’utilisateur choisit le modèle dans l’application compagnon. Le geste est alors réglé sur l’objet exact.
 - Coordination avec les autres robots — Communiquer avec un Roborock, par exemple. Ne pas travailler dans la même pièce, ou dégager et nettoyer avant son passage.
 - Nettoyage des toilettes — Étudier le geste, l’outil et l’hygiène.
-- Doigt tactile — Ajouter un doigt reconnu par les écrans et les touches tactiles. Il sert à programmer un appareil, à l’ouvrir et à appuyer sur ses boutons.
+- [Doigt tactile A06](nano-bom.html#doigt-tactile) — Embout dessiné, passage mécanique simulé. Tester le couplage capacitif sur batterie, la tenue du collage et la déformation. Étalonner V04 pour limiter l’appui, puis faire vérifier la réponse de l’appareil par V01 après retrait.

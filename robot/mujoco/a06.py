@@ -51,10 +51,10 @@ RAYS /= np.linalg.norm(RAYS, axis=1, keepdims=True)
 
 
 @lru_cache
-def meshes():
+def meshes(tactile=False):
     # Keep concave areas between the housing, fingertips and cheeks open.
     # Each loft interval is its own convex collision geom.
-    shell, housing, fixed = cad.palm_components()
+    shell, housing, fixed = cad.palm_components(tactile)
     finger, web, left, right = cad.jaw_components()
 
     def slices(part):
@@ -78,12 +78,13 @@ def meshes():
 
 
 class A06(Hand):
+    tactile = False  # Preserve the bare-tip benchmark.
     contact_arm = (cad.GRASP_X - cad.HINGE[0]) * 0.001
 
     def geometry(self, xml):
         root = ET.fromstring(xml)
         assets = ET.SubElement(root, "asset")
-        for name, groups in meshes().items():
+        for name, groups in meshes(self.tactile).items():
             node = root.find(f".//body[@name='{name}']")
             node.remove(node.find("geom"))
             pivot = cad.HINGE if name == "finger" else np.zeros(3)
@@ -183,7 +184,7 @@ class Gentle(Staged):
         return min(self.limit(t), 0.16)
 
 
-def trial(job):
+def trial(job, *, tactile=False):
     index, dx, dz, mode_id, mass = job
     group, key, p, seed = list(cases())[index]
     if mass:
@@ -195,6 +196,7 @@ def trial(job):
         grip = (Staged if mode_id == 1 else Gentle)(grip)
     obs = Fusion(group, p, seed, front=mode == "bridge")
     hand = A06(group, p, 2 - dz, obs)
+    hand.tactile = tactile
     hand.dx = dx
     r = simulate(group, key, p, seed, supervisor=obs, grip=grip, hand=hand)
     info = arm(hand, MODEL) if len(hand.samples) >= 3 else {}

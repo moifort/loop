@@ -738,6 +738,59 @@ def check_results():
         assert all(int(row[4]) == (0 if phase == "Passe" else int(row[2])) for row in records)
 
 
+def touch_sheet():
+    """Axial section through the tongue, front face and end-of-stroke clearance."""
+    assert (hand.TOUCH_SEAT,hand.TIP_X,hand.TOUCH_X,hand.TOUCH_Z,hand.TOUCH_RADIUS)==(135,139,143,-8.2,4)
+    d=dim_line_svg
+    # Draw the front elevation from the union of the projected sections.
+    front=Camera(90,0)
+    tx,ty,outer,_=mesh_svg_paths(hand.touch_insert(),front,535,168+hand.TOUCH_Z*16,16,px=12)
+    return f"""<h4 id="doigt-tactile">Embout tactile · Doigt fixe</h4>
+<figure class="figure inline-zoom"><div class="viewport">
+<svg role="img" aria-label="Embout en silicone conducteur, coupe du tenon, face de contact et bouton enfoncé" viewBox="0 0 1110 340" fill="none" stroke="#181818" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" font-family="ui-monospace,monospace">
+<defs><pattern id="a06-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V7" stroke="#999" stroke-width="1"/></pattern></defs>
+<path d="M370 12V324M706 12V324" stroke="#ddd" stroke-width="1"/>
+<path d="M26 83H132L168 97V142H240V196H168V223L132 227H26" fill="url(#a06-hatch)"/>
+<path d="M168 97L240 88H303Q312 88 312 97V241Q312 250 303 250H240L168 223V196H240V142H168Z" fill="#313131"/>
+<path d="M28 169H335" stroke="#999" stroke-dasharray="10 4 2 4" stroke-width=".9"/>
+<g fill="#111" stroke="none" font-size="15" text-anchor="middle">
+<text x="88" y="156" stroke="white" stroke-width="6" paint-order="stroke">Tenon</text>
+<text x="88" y="184" stroke="white" stroke-width="6" paint-order="stroke">6 × 3</text>
+</g>
+{d((168,97),(312,97),(0,-54),"8",size=15)}
+{d((240,250),(312,250),(0,32),"4",size=15)}
+<g transform="translate({tx} {ty}) scale(16)"><path d="{outer}" fill="#f3f3f3" stroke-width=".105"/></g>
+<circle cx="535" cy="168" r="72" fill="#555"/>
+<circle cx="535" cy="168" r="64" fill="#1e1e1e" stroke="white" stroke-width="1"/>
+<path d="M535 85V256M394 168H684" stroke="#aaa" stroke-width=".9" stroke-dasharray="8 4 2 4"/>
+{d((471,168),(599,168),(0,-125),"Ø 8",size=15)}
+<path d="M876 37V72H997V37M876 298V264H997V298" fill="url(#a06-hatch)"/>
+<rect x="900" y="80" width="60" height="176" rx="6" fill="#fafafa"/>
+<path d="M876 80V256" stroke-dasharray="6 4" stroke="#999"/>
+<path d="M960 168H973L978 146L988 190L998 146L1008 190L1013 168H1027M1027 118V218"/>
+<path d="M726 99H748L780 104V144H844V192H780V216L748 227H726" fill="url(#a06-hatch)"/>
+<path d="M780 104L844 96H892Q900 96 900 104V232Q900 240 892 240H844L780 216V192H844V144H780Z" fill="#313131"/>
+<path d="M725 168H957" stroke="#999" stroke-dasharray="8 4 2 4" stroke-width=".9"/>
+{d((844,96),(876,96),(0,-53),"2",size=15)}
+{d((876,256),(900,256),(0,30),"1,5",size=15)}
+{d((997,72),(997,264),(68,0),"Ø 12",size=15)}
+<g font-size="15" fill="#111" stroke="none" text-anchor="middle">
+<text x="185" y="321">Coupe · Silicone collé</text>
+<text x="535" y="321">Face · Contact plat</text>
+<text x="906" y="321">Bouton · Fin de course</text>
+</g></svg></div></figure>
+<div class="specs motor">
+<div><span>Face active</span><b>Ø 8 mm</b></div>
+<div><span>Dépassement</span><b>4 mm</b></div>
+<div><span>Appui depuis J5</span><b>X 143 · Z −8,2 mm</b></div>
+<div><span>Prise</span><b>X 123 mm</b></div>
+<div class="wide"><span>Bouton mécanique</span><b>Pince fermée, approche de face. Pour une ouverture de 12 mm, une course de 1,5 mm et un écrasement supposé de 0,5 mm, il reste 2 mm entre les parties rigides et le panneau. À ±1 mm sur les deux axes, le jeu latéral tombe à 0,09 mm avant déformation.</b></div>
+<div class="wide"><span>Écran capacitif</span><b>Silicone conducteur à bords arrondis. Tester le couplage sur batterie, avec et sans électrode interne isolée. La détection reste à vérifier sur chaque appareil. <a href="https://www.st.com/resource/en/application_note/an4316-how-to-tune-touch-sensing-applications-on-stm32-mcus-stmicroelectronics.pdf#page=6">Doigt de référence ST · AN4316</a></b></div>
+<div class="wide"><span>Prise avec embout</span><b>27 trajets sur 27 avec le mug sec dans MuJoCo, de 400 à 650 g. Géométrie rigide, sans déformation du silicone. La marge de J5 reste faible à 650 g.</b></div>
+<div class="wide"><span>Commande envisagée</span><b>Repérer la cible avant l’approche. V02 ne voit pas le contact final. Surveiller l’effort du bras avec V04, retirer le doigt puis vérifier la réponse de l’appareil avec V01.</b></div>
+</div>"""
+
+
 def hand_sheet():
     """Dimensioned orthographic views of the current A06 solids."""
     # The dimension lines below are laid out in the closed J5 frame.
@@ -757,6 +810,10 @@ def hand_sheet():
         paths = f'<path fill="white" fill-rule="evenodd" stroke-width="{1.4 / scale}" d="{contours}"/><path stroke-width="{0.87 / scale}" d="{lines}"/>'
         elements.append(f'<g transform="translate({tx} {ty}) scale({scale})">{paths}</g>')
 
+    def tip(cam, x, y, scale):
+        tx, ty, contour, _ = mesh_svg_paths(hand.touch_insert(), cam, x, y, scale, px=12)
+        elements.append(f'<g transform="translate({tx} {ty}) scale({scale})"><path d="{contour}" fill="#303030" stroke-width=".14"/></g>')
+
     def label(x, y, msg, anchor="middle", size=14):
         elements.append(
             f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-size="{size}" stroke="white" stroke-width="4" paint-order="stroke" fill="#171717">{msg}</text>'
@@ -772,18 +829,20 @@ def hand_sheet():
         elements.append(dim_line_svg(a, b, offset, msg, size=14))
 
     view(trimesh.util.concatenate(closed), face, 100, 152, 3)
+    tip(face, 100, 152, 3)
     elements.append(
         '<path d="M33 152H547M100 121V183M469 132V172" stroke="#888" stroke-dasharray="8 3 2 3"/>'
     )
     for x, y in [(100, 152), (380.5, 105.5)]:
         elements.append(f'<circle cx="{x}" cy="{y}" r="10"/><circle cx="{x}" cy="{y}" r="4"/>')
     dim((100, 152), (469, 152), (0, -114), "123")
-    dim((100, 152), (517, 152), (0, 108), "139")
+    dim((100, 152), (529, 152), (0, 108), "143")
     callout(380.5, 105.5, 348, 69, 301, "J7")
     callout(100, 152, 69, 219, 57, "J5")
     callout(395, 191, 432, 226, 456, "Racine")
     label(290, 303, "Profil fermé")
     view(trimesh.util.concatenate(closed), top, 100, 468, 3)
+    tip(top, 100, 468, 3)
     elements.append('<path d="M33 468H547" stroke="#888" stroke-dasharray="8 3 2 3"/>')
     dim((380.5, 468), (469, 468), (0, -114), "29,5")
     dim((469, 441), (469, 495), (75, 0), "18")
@@ -791,6 +850,7 @@ def hand_sheet():
     callout(421, 530, 438, 579, 464, "Fourche")
     label(290, 621, "Dessus")
     view(trimesh.util.concatenate(gripper_parts(28)), iso, 730, 126, 3.55)
+    tip(iso, 730, 126, 3.55)
     elements.append(
         '<g style="filter:grayscale(1)">'
         + flush_pill_svg(iso, 730, 126, 3.55, V02_PALM_POS, [1, 0, 0], [0, 1, 0], 16, 12, 4.8, "#111")
@@ -800,13 +860,14 @@ def hand_sheet():
     callout(px, py, 989, 117, 1018, "V02")
     label(842, 303, "Trois quarts · J7 à 28°")
     # Magnify the working faces in the same projection as the closed profile.
-    elements.append("""<defs><clipPath id="pad-cut"><rect x="630" y="376" width="424" height="186"/></clipPath></defs>
+    elements.append("""<defs><clipPath id="pad-cut"><rect x="630" y="376" width="424" height="224"/></clipPath></defs>
 <g clip-path="url(#pad-cut)">""")
     view(trimesh.util.concatenate(closed[1:]), face, 838 - 123 * 9, 470, 9)
+    tip(face, 838 - 123 * 9, 470, 9)
     elements.append("""<path d="M748 432.2L928 446.6M748 500.6H928" stroke-width="3"/>
 <path d="M635 470H1030M838 392V547" stroke="#888" stroke-dasharray="8 3 2 3"/></g>""")
     dim((748, 432), (928, 432), (0, -74), "20")
-    dim((838, 439.4), (838, 500.6), (185, 0), "6,8")
+    dim((838, 439.4), (838, 500.6), (223, 0), "6,8")
     callout(902, 444, 946, 382, 997, "4,6°")
     label(842, 621, "Détail des appuis · profil fermé")
     elements.append("""</svg></div></figure>
@@ -816,9 +877,10 @@ def hand_sheet():
 <div><span>Appuis</span><b>20 × 18 mm · 4,6°</b></div>
 <div><span>Jeu central à 0°</span><b>6,8 mm</b></div>
 <div class="wide"><span>Étude A06</span><b>Racine affinée sous V02. Traverse de la fourche avancée pour dégager le boîtier de J7.</b></div>
-<div class="wide"><span>Contrôle géométrique</span><b>Les neuf insertions dans l’anse du mug passent avec 1,9 mm de marge simulée. Aucun contact avec la paume sur les 61 positions de J7 à vide. <a href="nano-a06.html">Serrage, transport et vision · 137 essais</a></b></div>
+<div class="wide"><span>Contrôle géométrique</span><b>Les neuf insertions dans l’anse du mug passent avec 1,9 mm de marge simulée. Aucun contact avec la paume sur les 61 positions de J7 à vide. <a href="nano-a06.html">Pince sans embout · 137 essais</a></b></div>
 <div class="wide"><span>Références</span><b><a href="#pince-detail">Caméra V02</a> · <a href="nano-profiles.html">Essais du prototype à pivot de 84,5 mm</a></b></div>
-</div></template>""")
+</div>""")
+    elements.extend([touch_sheet(),"</template>"])
     return "\n".join(elements)
 
 

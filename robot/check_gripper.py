@@ -7,7 +7,7 @@ import trimesh
 from scipy.spatial.transform import Rotation
 from shapely import LineString
 
-from nano_arm import GRASP_X, HINGE, PALM_LENS, TIP_X, jaw, palm, plate, wrist
+from nano_arm import GRASP_X, HINGE, PALM_LENS, TOUCH_X, TIP_X, jaw, palm, plate, wrist
 
 
 def overlap(a, b):
@@ -36,7 +36,7 @@ def check():
     fixed, mobile, cuff = palm(), jaw(), wrist()
     for part in (fixed, mobile, cuff):
         assert part.is_volume and part.body_count == 1
-    assert np.isclose(fixed.bounds[1, 0], TIP_X) and np.isclose(
+    assert np.isclose(fixed.bounds[1, 0], TOUCH_X) and np.isclose(
         mobile.bounds[1, 0], TIP_X
     )
     assert overlap(cuff, fixed) < 1e-5
