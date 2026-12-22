@@ -227,3 +227,12 @@ Prochain essai proposé · Relier la détection du vide [V11](nano-bom.html#v11)
 - 11 · Ranger un verre — Trouver le verre sur la table, le saisir, replier le bras, rejoindre le lave-vaisselle et vérifier le dépôt.
 
 Suivre les réussites, les contacts, l’erreur de position, la durée et l’énergie estimée dans le jumeau.
+
+## Idées · Usages et produit
+
+- Application compagnon — Suivre Nano, lancer une tâche et compléter les informations sur le logement depuis le téléphone.
+- Installation dans l’appartement — Au premier démarrage, Nano découvre les pièces, repère les meubles et les appareils, puis fait confirmer ce qu’il a reconnu.
+- Catalogue d’objets — Réunir les modèles des objets à utiliser : panier à linge, meuble IKEA, machine à laver, cafetière, robinet. Simuler chaque geste dans le jumeau numérique. Pendant l’installation, Nano cherche la correspondance avec les objets du logement. Sinon, l’utilisateur choisit le modèle dans l’application compagnon. Le geste est alors réglé sur l’objet exact.
+- Coordination avec les autres robots — Communiquer avec un Roborock, par exemple. Ne pas travailler dans la même pièce, ou dégager et nettoyer avant son passage.
+- Nettoyage des toilettes — Étudier le geste, l’outil et l’hygiène.
+- Doigt tactile — Ajouter un doigt reconnu par les écrans et les touches tactiles. Il sert à programmer un appareil, à l’ouvrir et à appuyer sur ses boutons.
