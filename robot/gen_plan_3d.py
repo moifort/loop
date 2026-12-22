@@ -422,6 +422,7 @@ def main():
         "hinge": HINGE.tolist(),
         "lens": PALM_LENS.tolist(),
         "loop": kit.LOOP,
+        "slack": kit.slack(),
         "cables": kit.cables(),
     }
     # Heights of the S quoted at the top of the page, folded then open.

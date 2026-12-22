@@ -13,6 +13,7 @@ from pathlib import Path
 import cadquery as cq
 import numpy as np
 import trimesh
+from scipy.optimize import minimize
 from shapely import Point, Polygon, box
 
 from nano_arm import HINGE, PALM_LENS, carve, join
@@ -24,10 +25,28 @@ from frame import hole
 # e1, e2 and a in the axes of the drawing, then the middle of the joint.
 J1 = ([[0, 1, 0], [0, 0, 1], [1, 0, 0]], [0, 0, 723])
 J2 = ([[0, -1, 0], [-1, 0, 0], [0, 0, -1]], [-261, 0, 984])
-# Power, USB of V01, USB of V02, then servo bus with the signals of the locks and index sensors.
-CABLES = {"P": 3.0, "U1": 2.0, "U2": 1.7, "B": 1.8}
-# A rolling loop round the reducer: one leg fixed in the section, one turning with the hub.
-LOOP = {"r": 38.2, "phi": [240, 231, 222, 213], "fixed": [44, 38.7, 34.9, 31.0], "moving": [8, 13.2, 17, 20.9], "span": 94}
+# What climbs the S: each strand with its radius, then its place at J1 and J2: radius round the reducer, angle where it
+# enters, radius of its rolling U-turn. The power runs in four thin wires and the bus in two, two deep against the reducer.
+WIRE = 1.15  # AWG 16 in thin silicone, Ø 2.3.
+STRANDS = [
+    ("U1", 2.0, 37.3, 237, 19.0),
+    ("U2", 1.7, 38.2, 229, 14.95),
+    ("P", WIRE, 36.7, 222, 11.75),  # The first pair stops at J3, the second goes on to the hand.
+    ("P", WIRE, 39.6, 222, 11.75),
+    ("P", WIRE, 36.7, 216, 9.1),
+    ("P", WIRE, 39.6, 216, 9.1),
+    ("B", WIRE, 36.7, 210, 6.45),
+    ("B", WIRE, 39.6, 210, 6.45),
+]
+# A rolling loop round the reducer: one leg fixed in the section, one turning with the hub, both entered by a wide bend.
+LOOP = {
+    "r": [s[2] for s in STRANDS],
+    "phi": [s[3] for s in STRANDS],
+    "fixed": [26 + s[4] for s in STRANDS],
+    "moving": [26 - s[4] for s in STRANDS],
+    "span": 108,
+    "bend": 11,
+}
 SEAMS = {"S1": (462, [91 + 41.25 * i for i in (1, 2, 3)]), "S2": (984, [-45]), "S3": (984, [34, 67])}
 
 
@@ -63,7 +82,7 @@ def joint_frame():
     """Two plates holding the drive unit in the section, clear of the cables."""
     bay = box(-45, -37, 45, 37).buffer(-20).buffer(20, 16)
     shift = lambda drop: trimesh.transformations.translation_matrix([0, -drop, 0])
-    front = bay.difference(CASE).difference(sector(34.6, 80, 205, 460))
+    front = bay.difference(CASE).difference(sector(34.6, 80, 205, 472))
     rear = bay.buffer(-1).difference(CASE).difference(sector(19, 80, 203, 254))
     plates = []
     for shape, a, drop in ((front, 32.7, 1.5), (rear, 62, 7.5)):
@@ -299,6 +318,50 @@ def on_arc(center, spots):
     ]
 
 
+def slack():
+    """Free cable at J3, between its clamps on S3 and on the arm: constant length, least bending, clear of the hub.
+
+    Points about J3 in the front view, for every 8° of the arm from its folded to its raised position.
+    """
+    n, length, hub = 44, 200, 39
+    h, start, heading = length / n, np.array([-64.0, 17.0]), math.radians(25)
+
+    def points(q):
+        return np.vstack([start, start + np.cumsum(h * np.column_stack([np.cos(q), np.sin(q)]), 0)])
+
+    def settle(arm, q):
+        last = math.radians(arm - 360)
+        end = 56 * np.array([math.cos(last), math.sin(last)])
+
+        def cost(q):
+            turn = np.diff(np.r_[heading, q, last])
+            p = points(q)
+            r = np.maximum(np.hypot(*p.T), 1e-6)
+            short = np.clip(hub - r, 0, None)
+            pull = np.cumsum(((-0.6 * short / r)[:, None] * p)[::-1], 0)[::-1][1:]
+            slope = 40 * (turn[:-1] - turn[1:]) / h + h * (np.cos(q) * pull[:, 1] - np.sin(q) * pull[:, 0])
+            return 20 * turn @ turn / h + 0.3 * short @ short, slope
+
+        meet = {
+            "type": "eq",
+            "fun": lambda q: points(q)[-1] - end,
+            "jac": lambda q: h * np.vstack([-np.sin(q), np.cos(q)]),
+        }
+        found = minimize(cost, q, jac=True, constraints=meet, method="SLSQP", options={"maxiter": 500, "ftol": 1e-9})
+        assert found.success, arm
+        return found.x
+
+    arms = list(range(248, 441, 8))
+    middle = settle(320, np.linspace(heading, math.radians(-40), n))
+    lines = {}
+    for side in (arms[9:], arms[8::-1]):
+        q = middle
+        for arm in side:
+            q = settle(arm, q)
+            lines[arm] = np.round(points(q)[::2], 1).tolist()
+    return {"from": arms[0], "step": 8, "lines": [lines[a] for a in arms]}
+
+
 def cables():
     """Axes of the cables: runs of points in a frame of plan-3d.js, and the loops it computes at the joints."""
     out = []
@@ -308,79 +371,94 @@ def cables():
             s if isinstance(s[0], str) else [s[0], np.round(s[1], 1).tolist()] for s in path
         ]})
 
-    phi = np.radians(LOOP["phi"])
-    e1, e2 = LOOP["r"] * np.cos(phi), LOOP["r"] * np.sin(phi)
-    lane = {"y1": (-15, -21, -26, -31), "r1": (241, 240, 243, 248)}
-    foot = {0: (-3.6, 0), 1: (3.4, -3.4), 2: (4.2, 2.2), 3: (0, 5.4)}
-    ways = {}
-    for i, name in enumerate(CABLES):
-        y1, r1 = lane["y1"][i], lane["r1"][i]
-        fx, fy = foot[i]
-        up = [[146 + fx, fy, z] for z in (112, 150, 190, 222)]
-        s1 = up + on_arc(462, [(228, 252 + e2[i] / 9, fy - 3), (216, 249, y1 * 0.6), (200, r1, y1), (170, r1, y1), (140, r1, y1), (118, r1, y1)])
-        s1 += [[LOOP["fixed"][i] + 22, e1[i], 723 + e2[i] - 4], [LOOP["fixed"][i] + 9, e1[i], 723 + e2[i] - 1]]
-        s2 = [[-6, e1[i], 723 + e2[i]], [-24, e1[i], 723 + e2[i] + 2]]
-        s2 += on_arc(984, [(-74, 281, y1), (-58, 268, y1), (-45, 258, y1), (-32, 246, y1), (-20, r1 - 2, y1)])
-        s2 += [[-261 - e2[i] + 3, e1[i], 984 - LOOP["fixed"][i] - 20], [-261 - e2[i], e1[i], 984 - LOOP["fixed"][i] - 9]]
-        s3 = [[-261 - e2[i], e1[i], 990], [-261 - e2[i] - 2, e1[i], 1008]] + on_arc(984, [(14, 252, y1), (26, 270, y1)])
-        ways[name] = [[0, s1], ["loop", 0, i], [1, s2], ["loop", 1, i]], s3
-    # V01 hangs in the inner wall at 45°: its cable comes from behind.
-    head, s3 = ways["U1"]
-    add("U1", CABLES["U1"], *head, [1, s3 + on_arc(984, [(36, 284, -12), (43.5, 284, -1), (45, 270, 0), (45, 255, 0)])])
-
-    # The three others reach the shoulder, wind round it, then follow the arm to the hand.
-    for i, name in ((0, "P"), (2, "U2"), (3, "B")):
-        head, s3 = ways[name]
-        j = {0: 0, 2: 1, 3: 2}[i]
-        y, r = (-16, -23, -30)[j], CABLES[name]
-        depth = (-37.4, -35.4, -39.0)[j]  # Between the arm and the cheek of S3.
-        s3 = s3 + on_arc(984, [(40, 276, y), (54, 275, y), (66, 275, y - 1), (75, 279 + 2 * j, (y + depth) / 2)])
-        s3 += [[-52, depth, 1270 + 3 * j], [-34, depth, 1275 - 2 * j]]
-        slot = (6.5, -1.5, -7)[j]
-        arm_run = [[56, depth, slot * 0.6], [72, -27, slot], [90, -14, slot], [180, -12, slot], [280, -14, slot], [304, -26, slot], [322, -34, slot], [345, -36.5, slot * 0.8], [366, -37, slot * 0.7]]
-        fore = [[14, -37, slot * 0.7], [38, -36.5, slot * 0.8], [58, -31, slot], [78, -16, slot], [180, -10, slot], [262, -12, slot * 0.8], [286, -22, slot * 0.7], [306, -28.5, slot * 0.7], [326, -30, slot * 0.6]]
-        hand = [[12, -30, slot * 0.6], [28, -29, slot * 0.6], [40, -28.5, slot * 0.6]]
+    feet = []
+    wide = LOOP["bend"]
+    for i, (name, r, ring, angle, _) in enumerate(STRANDS):
+        e1, e2 = ring * math.cos(math.radians(angle)), ring * math.sin(math.radians(angle))
+        fixed, moving = LOOP["fixed"][i], LOOP["moving"][i]
+        # Lane in the sections: depth, and radius about 240.
+        y, d = -15 + (e1 + 18.5) * 1.1, 0.8 * (e2 + 33.4)
+        fx, fy = d - 4, (y + 23) * 0.76
+        feet.append((name, fx, fy))
+        s1 = [[146 + fx, fy, z] for z in (112, 150, 190, 222)]
+        s1 += on_arc(462, [(228, 250 + fx, fy + (y - fy) * 0.25), (216, 247 + fx, fy + (y - fy) * 0.65)])
+        s1 += on_arc(462, [(b, 240 + d, y) for b in (200, 170, 140, 118)])
+        s1 += [[fixed + wide + 14, e1, 723 + e2 - 1]]
+        s2 = [[moving - wide - 6, e1, 723 + e2], [moving - wide - 20, e1, 723 + e2 + 2]]
+        # Side by side in S2: the strands reach J2 in the reverse order of depth.
+        row = (-13, -17, -20.3, -22.9, -25.5, -28.1, -30.7, -33.3)[i]
+        s2 += on_arc(984, [(-72, 280 - d * 0.6, row), (-58, 266, row), (-45, 256, row), (-32, 246 + d * 0.4, row), (-20, 238 + d, (row + e1) / 2)])
+        s2 += [[-261 - e2, e1, 984 - fixed - wide - 14]]
+        head = [[0, s1], ["loop", 0, i], [1, s2], ["loop", 1, i]]
+        s3 = [[-261 - e2, e1, 984 - moving + wide + 6], [-261 - e2, e1, 1003]]
+        if name == "U1":
+            # V01 hangs in the inner wall at 45°: its cable comes from behind.
+            s3 += on_arc(984, [(12, 246, y), (24, 268, y + 1), (35, 284, -10), (43.5, 284, -1), (45, 270, 0), (45, 255, 0)])
+            add(name, r, *head, [1, s3])
+            continue
+        lift = {"U2": 5, "B": 0, "P": -5}[name] + (-3 if i in (2, 3) else 0)
+        s3 += on_arc(984, [(12, 246 + d, y + (name == "U2")), (24, 264 + d * 0.6 + lift * 0.4, y), (38, 273 + lift, y), (52, 274 + lift, y)])
+        pair = (1.55, -1.55)[i % 2] if name != "U2" else 0
+        if i in (2, 3):
+            # First pair of power wires: into the motor of J3.
+            s3 += on_arc(984, [(64, 271 + lift, y + 1)]) + [[-62, -17 + pair, 1257], [-46, -10 + pair, 1264]]
+            add(name, r, *head, [1, s3])
+            continue
+        # The others cross the gap between the arm and the cheek of S3 in a free loop, then follow the arm to the hand.
+        aside = {"U2": 4.2, "B": 0, "P": -4.0}[name]
+        depth = -37.5 + pair
+        c, s = math.cos(math.radians(25)), math.sin(math.radians(25))
+        s3 += on_arc(984, [(63, 274.5 + aside, (y * 2 + depth) / 3)])
+        s3 += [[-64 - aside * s - 24 * c, y * 0.2 + depth * 0.8, 1262 + aside * c - 24 * s]]
+        slot = {"P": 6.5, "B": 0, "U2": -6.5}[name]
+        arm = [[67, depth + 2.5, -aside * 0.6 + slot * 0.4], [81, -27 + pair, slot], [97, -15.5 + pair, slot]]
+        arm += [[x, w + pair, slot * k] for x, w, k in ((180, -12, 1), (280, -14, 1), (304, -26, 1), (322, -33.5, 1), (345, -36, 0.8), (366, -36.5, 0.7))]
+        fore = [[x, w + pair, slot * k] for x, w, k in ((14, -36.5, 0.7), (38, -36, 0.8), (58, -30.5, 1), (78, -16, 1), (180, -10, 1), (262, -12, 0.8), (286, -22, 0.7), (306, -28.5, 0.7), (326, -29.5, 0.6))]
+        hand = [[x, w + pair, slot * 0.6] for x, w in ((12, -29.5), (28, -29), (40, -28.5))]
         tail = {
             "P": [[74, -25, 9], [82, -20, 16], [84, -13, 18]],
-            "U2": [[74, -24, -4], [77, -14, -9], [79, -3, -9.5]],
             "B": [[74, -25.5, 3], [80, -22, 11], [80, -14, 13]],
+            "U2": [[74, -24, -4], [77, -14, -9], [79, -3, -9.5]],
         }[name]
-        thin = min(r, 2.2)
-        add(name, r, *head, [1, s3], ["wrap", j], [2, arm_run[:3]])
-        add(name, thin, [2, arm_run[1:]], [3, fore], [4, hand], ["roll", j], [5, tail])
+        tail = [[x - pair, w + pair * (j == 0), z] for j, (x, w, z) in enumerate(tail)]
+        add(name, r, *head, [1, s3], ["slack", aside, depth], [2, arm], [3, fore], [4, hand], ["roll", {"P": 164, "B": 177, "U2": 190}[name], 27.5 - pair], [5, tail])
 
     # Leads from the bus to each motor, lock and index sensor.
     lead = lambda frame, *points: add("B", 1.3, [frame, points])
-    lead(0, on_arc(462, [(112, 248, -31)])[0], [74, -36, 690], [68, -34, 700], [62, -30, 708])
-    lead(1, on_arc(984, [(-22, 246, -31)])[0], [-235, -36, 908], [-243, -34, 916], [-246, -30, 922])
+    lead(0, on_arc(462, [(112, 248, -31)])[0], [75, -37, 689], [69, -37, 699], [62, -30, 708])
+    lead(1, on_arc(984, [(-22, 246, -31)])[0], [-236, -39, 907], [-243, -37, 915], [-246, -30, 922])
     lead(0, on_arc(462, [(122, 248, -31)])[0], [122, -20, 688], [118, -6, 694], [110, 0, 710])
     lead(1, on_arc(984, [(-30, 246, -31)])[0], [-233, -20, 862], [-240, -6, 866], [-249, 0, 874])
     lead(0, [60, -30, 702], [48, 34, 696], [26, 46, 706], [8, 47, 722])
     lead(1, [-240, -30, 924], [-234, 34, 936], [-243, 40, 958], [-261, 47, 976])
-    lead(1, [-52, -39, 1276], [-46, -24, 1268], [-38, -8, 1266], [-34, 0, 1260])
-    lead(1, [-52, -39, 1276], [-58, 0, 1277], [-46, 38, 1270], [-24, 47, 1256])
-    lead(2, [280, -14, -7], [306, -10, -12], [328, -4, -10], [334, 0, -6])
-    lead(3, [120, -13, -7], [96, -8, -8], [82, -2, -5], [73, 0, 0])
-    lead(3, [262, -12, -5], [288, -8, -7], [302, -4, -5], [309, 0, -3])
-    lead(4, [28, -29, -4], [27, -20, -8], [30, -12, -9], [34, -6, -9])
-    base_cables(lambda *a, **k: add(*a, base=True, **k), foot)
+    lead(1, [-66, -34, 1262], [-52, -20, 1268], [-40, -6, 1267], [-34, 0, 1260])
+    lead(1, [-66, -34, 1262], [-62, 0, 1275], [-46, 38, 1270], [-24, 47, 1256])
+    lead(2, [280, -13, 0], [306, -6, -8], [328, -4, -10], [334, 0, -6])
+    lead(3, [120, -12, 0], [100, -4, -3], [82, -2, -5], [73, 0, 0])
+    lead(3, [262, -11, 0], [284, -4, -4], [302, -4, -5], [309, 0, -3])
+    lead(4, [28, -27, 0], [27, -18, -4], [30, -12, -9], [34, -6, -9])
+    base_cables(lambda *a, **k: add(*a, base=True, **k), feet)
     return out
 
 
-def base_cables(add, foot):
+def base_cables(add, feet):
     line = lambda name, r, *points: add(name, r, [0, points])
     # Battery, contactor, regulator, fuses.
     line("P", 3, [109, 14, 96], [130, 14, 98], [180, 14, 99], [202, 6, 104], [214, -10, 112], [216, -26, 108])
-    line("P", 3, [232, -26, 107], [240, -10, 112], [238, 8, 108], [230, 18, 99])
+    line("P", 3, [232, -26, 107], [241, -14, 112], [240, 7, 108], [230, 18, 99])
     line("P", 3, [207, 22, 82], [194, 28, 85], [184, 46, 92], [168, 66, 97], [130, 76, 97], [90, 88, 93], [58, 96, 90], [44, 96, 88])
     line("P", 3, [44, 88, 78], [74, 84, 80], [106, 78, 88], [116.5, 58, 92], [116.5, 0, 92], [116.5, -58, 92], [106, -78, 88], [74, -84, 84], [44, -92, 80])
-    line("P", 3, [44, -84, 84], [78, -80, 94], [106, -76, 100], [122, -50, 101], [138, -14, 101], [146 + foot[0][0], foot[0][1], 112])
+    foot = {name: [146 + x, y, 112] for name, x, y in feet}
+    for i, (_, x, y) in enumerate(f for f in feet if f[0] == "P"):
+        a, b = (-1.5, 1.5)[i // 2], (-1.4, 1.4)[i % 2]
+        run = [([44, -84, 84], 0.1, -1), ([78, -80, 94], 0.1, -1), ([106, -76, 99], 0.4, -0.9), ([122, -50, 98.5], 0.9, -0.5), ([138, -16, 99], 0.9, -0.4)]
+        line("P", WIRE, *([p + a * u, q + a * v, z + b] for (p, q, z), u, v in run), [146 + x, y, 112])
     line("P", 2.4, [268, -16, 94], [285, -16, 94])  # Socket.
     line("P", 2.4, [268, -16, 94], [252, -30, 92], [243, -24, 90])
-    line("B", 1.3, [258, 0, 130], [246, 6, 122], [240, -10, 114], [232, -14, 108])  # Emergency stop.
+    line("B", 1.3, [258, 0, 130], [247, 2, 124], [235, -4, 118], [231, -13, 108])  # Emergency stop.
     line("B", 1.3, [284, 16, 94], [270, 20, 90], [252, 22, 84], [242, 20, 82])
     # Traction, servo to servo.
-    line("P", 2, [44, -100, 78], [110, -74, 100], [160, -62, 100], [197, -46, 84], [198, -28, 66], [210, -17, 58], [226, -16, 56], [238, -18, 50])
+    line("P", 2, [44, -100, 78], [78, -90, 87], [108, -80, 93.5], [130, -71, 95], [160, -62, 98], [197, -46, 84], [198, -28, 66], [210, -17, 58], [226, -16, 56], [238, -18, 50])
     line("P", 2, [238, -18, 44], [230, -12, 42], [226, 0, 42], [230, 12, 42], [238, 18, 44])
     line("P", 2, [-52, -86, 84], [-90, -76, 98], [-150, -70, 98], [-184, -60, 88], [-206, -34, 70], [-224, -18, 60], [-238, -18, 50])
     line("P", 2, [-238, -18, 44], [-224, -10, 42], [-220, 0, 42], [-224, 10, 42], [-238, 18, 44])
@@ -389,28 +467,30 @@ def base_cables(add, foot):
     # USB from the calculator, along the pack, to the buses and up the S.
     for j, (name, r, start, end) in enumerate(
         (
-            ("U1", 2, (-185, -20, 60), [[118, -58, 105], [128, -30, 104], [140, -12, 104], [146 + foot[1][0], foot[1][1], 112]]),
-            ("U2", 1.7, (-185, -12, 60), [[117, -60, 107], [130, -26, 101], [142, -8, 100], [146 + foot[2][0], foot[2][1], 112]]),
-            ("U3", 1.7, (-185, 12, 60), [[115, -60, 100], [116, -44, 80], [117, -36, 68], [122.5, -36, 60]]),
-            ("U4", 1.7, (-185, 20, 60), [[114.5, -58, 100], [115, -24, 90], [116.5, 12, 76], [122.5, 26, 60]]),
+            ("U1", 2, (-185, -20, 60), [[120, -58, 105], [131, -30, 104.8], [138, -8, 105.5], foot["U1"]]),
+            ("U2", 1.7, (-185, -12, 60), [[125, -61, 106.5], [136, -34, 105], [141.5, -12, 107], foot["U2"]]),
+            ("U4", 1.7, (-185, 20, 60), [[112, -66, 108.8], [114, -46, 103.5], [115, -24, 100], [120.5, 0, 98], [123.5, 16, 86], [123.5, 25, 70], [122.5, 26, 60]]),
+            ("U3", 1.7, (-185, 12, 60), [[112, -67, 112.2], [114, -46, 108], [119, -31, 103], [124, -28, 88], [123.5, -34, 72], [122.5, -36, 60]]),
         )
     ):
         x, y, z = start
-        line(name, r, [x, y, z], [-197 - 2 * j, y, z + 6], [-194 - 2 * j, y - 16, 84 + 4 * j], [-160, -58, 101 + 4 * j], [-116, -73, 105 + 4.4 * j], [0, -73.5, 105 + 4.4 * j], [84, -74, 105 + 4.4 * j], [104, -75, 105 + 3 * j], *end)
+        line(name, r, [x, y, z], [-197 - 2 * j, y, z + 6], [-194 - 2 * j, y - 16, 84 + 4 * j], [-160, -58, 101 + 4 * j], [-116, -73, 105 + 4.4 * j], [0, -73.5, 105 + 4.4 * j], [84, -74, 105 + 4.4 * j], [103, -75, 105 + 3.9 * j], *end)
     # Servo bus: up the S, then to the four wheels.
-    line("B", 2, [186, -36, 64], [193, -30, 82], [176, -12, 100], [156, 2, 104], [146 + foot[3][0], foot[3][1], 112])
+    for i, (_, x, y) in enumerate(f for f in feet if f[0] == "B"):
+        b = (-1.3, 1.3)[i]
+        line("B", WIRE, [186, -36 + b, 64], [193, -30 + b, 82], [176, -12 + b, 100], [158, -4 + b, 104], [146 + x, y, 112])
     line("B", 1.6, [186, 26, 64], [200, 24, 62], [218, 17, 60], [238, 18, 54])
     line("B", 1.6, [238, 17, 50], [222, 6, 48], [222, -6, 48], [238, -17, 52])
-    line("B", 1.6, [186, 38, 64], [194, 46, 84], [170, 64, 92], [112, 73, 104], [0, 73, 106], [-110, 73, 100], [-180, 58, 84], [-212, 26, 64], [-238, 18, 54])
+    line("B", 1.6, [186, 38, 64], [191, 44, 92], [170, 58, 102], [130, 69, 104.5], [112, 72, 105], [0, 73, 106], [-110, 73, 100], [-180, 58, 84], [-212, 26, 64], [-238, 18, 54])
     line("B", 1.6, [-238, 17, 50], [-218, 8, 48], [-218, -8, 48], [-238, -17, 52])
     # LiDAR, inertial unit and proximity probes.
     line("V", 1.5, [-236, 8, 119], [-222, 14, 112], [-206, 20, 86], [-194, 26, 66], [-184, 27, 62])
-    line("V", 1.3, [150, 46, 125], [132, 46, 126], [112, 48, 129], [100, 60, 129], [92, 74, 127], [80, 75, 119], [40, 74, 113], [0, 73, 112], [-100, 73, 107], [-146, 56, 86], [-150, 40, 63])
+    line("V", 1.3, [150, 46, 125], [132, 46, 126], [112, 48, 129], [100, 60, 129], [92, 74, 127], [80, 75, 119], [40, 74, 113], [0, 73, 112.6], [-100, 73, 108], [-146, 56, 86], [-150, 40, 63])
     for s in (-1, 1):
         run = [[300, 0, 70], [301, 3 * s, 80.5], [304, 12 * s, 80.5], [305, 60 * s, 80], [304, 108 * s, 77.5], [304, 116 * s, 70]]
         for i in (-1, 1):
             line("V", 1.2, *([i * x, y, z] for x, y, z in run))
         line("V", 1.2, [165, s * 128, 69], [165, s * 118, 72], [150, s * 112, 80], [145, s * 90, 96], [142, s * 78, 102], [128, s * 74, 103])
         line("V", 1.2, [-165, s * 128, 69], [-172, s * 119, 78], [-173, s * 100, 90], [-168, s * 78, 94], [-160, s * 60, 82], [-153, s * 44, 64])
-    line("V", 1.5, [305, 10, 79], [303, 34, 80], [290, 46, 80], [262, 46, 82], [204, 46, 88], [172, 58, 98], [128, 66, 98], [104, 75, 106], [0, 73, 109], [-100, 73, 104], [-142, 54, 84], [-146, 40, 63])
+    line("V", 1.5, [305, 10, 79], [304.5, 20, 85], [303.5, 33, 85], [290, 46, 82], [262, 46, 82], [206, 44, 94], [186, 44, 101], [168, 49, 105.5], [128, 62, 106.5], [110, 72, 109.3], [0, 73, 109.4], [-100, 73, 104.8], [-142, 54, 84], [-146, 40, 63])
     line("V", 1.5, [-305, 10, 79], [-292, 30, 88], [-250, 36, 100], [-212, 34, 88], [-192, 36, 68], [-172, 40, 62])

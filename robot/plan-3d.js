@@ -78,27 +78,29 @@ const join=(list,Type)=>{const out=new Type(list.reduce((n,a)=>n+a.length,0));le
 const LOOPS=[[[0,0,723],[0,1,0],[0,0,1],[1,0,0]],[[-261,0,984],[0,1,0],[-1,0,0],[0,0,-1]]];
 const RAD=Math.PI/180;
 const bends={
-  // Round the reducer of J1 or J2: a fixed leg, a U-turn that rolls by half the angle, a leg back to the hub.
+  // Round the reducer of J1 or J2: a wide bend into a fixed leg, a U-turn that rolls by half the angle, a leg back to the hub.
   loop(n,i){
-    const L=D.loop,[o,e1,e2,e3]=LOOPS[n],turn=n?0:bend.fold,f=L.fixed[i],m=L.moving[i],r=(f-m)/2,from=L.phi[i],top=from+L.span+turn/2,to=from+turn,out=[];
-    const at=(deg,a)=>out.push((n?frames[1]:v=>v)(add(add(add(o,e1,L.r*Math.cos(deg*RAD)),e2,L.r*Math.sin(deg*RAD)),e3,a)));
-    const leg=(a,b,z)=>{const c=Math.max(1,Math.round(Math.abs(b-a)/9));for(let j=0;j<=c;j++)at(a+(b-a)*j/c,z)};
-    leg(Math.min(from+5,top-1),top,f);
-    for(let j=1;j<8;j++)at(top+r*Math.sin(j*Math.PI/8)/L.r/RAD,(f+m)/2+r*Math.cos(j*Math.PI/8));
-    leg(top,Math.min(to+5,top-1),m);
+    const L=D.loop,[o,e1,e2,e3]=LOOPS[n],turn=n?0:bend.fold,R=L.r[i],f=L.fixed[i],m=L.moving[i],r=(f-m)/2,w=L.bend,from=L.phi[i],top=from+L.span+turn/2,to=from+turn,out=[];
+    // An angle, a distance along the ring in mm, then the depth.
+    const at=(deg,s,a)=>{const q=deg*RAD+s/R;out.push((n?frames[1]:v=>v)(add(add(add(o,e1,R*Math.cos(q)),e2,R*Math.sin(q)),e3,a)))};
+    const leg=(a,b,z)=>{const c=Math.max(1,Math.round(Math.abs(b-a)/9));for(let j=1;j<c;j++)at(a+(b-a)*j/c,0,z)};
+    const corner=(deg,z,out)=>{for(let j=0;j<5;j++){const q=(out?4-j:j)*Math.PI/8;at(deg,w*(1-Math.cos(q)),z+(out?-1:1)*w*(1-Math.sin(q)))}};
+    corner(from,f);
+    leg(from+w/R/RAD,top,f);
+    for(let j=0;j<9;j++)at(top,r*Math.sin(j*Math.PI/8),(f+m)/2+r*Math.cos(j*Math.PI/8));
+    leg(top,to+w/R/RAD,m);
+    corner(to,m,true);
     return out;
   },
-  // Round J3, between the arm and the cheek of S3: the turn tightens as the arm rises, its length is kept.
-  wrap(i){
-    const end=[36,30,30][i],length=[113,81,81][i],y=[-37.4,-35.4,-39][i],from=112,sweep=bend.arm-from,out=[];
-    const mid=Math.min((length/(sweep*RAD)-.2*end)/.8,[43.5,36,36][i]),c=Math.ceil(sweep/10);
-    for(let j=0;j<=c;j++){const t=j/c,r=end+(mid-end)*ramp(Math.min(t,1-t),0,.4),q=(from+sweep*t)*RAD;out.push(frames[1]([r*Math.cos(q),y,1245+r*Math.sin(q)]))}
-    return out;
+  // J3: a free loop between the arm and the cheek of S3, from the table of nano_harness.py, a little aside for each cable.
+  slack(aside,y){
+    const T=D.slack,q=clamp((bend.arm-T.from)/T.step,0,T.lines.length-1.001),i=Math.floor(q),p=T.lines[i].map((v,j)=>mix(v,T.lines[i+1][j],q-i));
+    return p.map((v,j)=>{const a=p[Math.max(j-1,0)],b=p[Math.min(j+1,p.length-1)],x=b[0]-a[0],z=b[1]-a[1],l=Math.hypot(x,z);return frames[1]([v[0]-aside*z/l,y,1245+v[1]+aside*x/l])});
   },
   // Round the collar of J6.
-  roll(i){
-    const out=[],from=[166,188,177][i];
-    for(let j=0;j<=6;j++){const q=(from+bend.roll*j/6)*RAD;out.push(frames[4]([48+3.6*j,27.5*Math.cos(q),27.5*Math.sin(q)]))}
+  roll(from,r){
+    const out=[];
+    for(let j=0;j<=6;j++){const q=(from+bend.roll*j/6)*RAD;out.push(frames[4]([48+3.6*j,r*Math.cos(q),r*Math.sin(q)]))}
     return out;
   },
 };
