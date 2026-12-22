@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nano S · Reprise automatique</title>
+<link rel="stylesheet" href="ai/lab.css">
+<link rel="stylesheet" href="mujoco/control.css"><style>
+#view{display:block;width:100%;height:auto;max-height:300px;background:#f6f7f7;border-radius:8px}
+#phase{font-weight:600;margin:8px 0}
+#report tr[aria-current]{background:#e2eee9}
+#steps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+#steps button{font-size:12px;padding:4px 8px;min-height:32px}
+#steps button:disabled{opacity:.5}
+#report .row select{flex:0 1 auto}
+#report button{line-height:1.35}
+#report h2{scroll-margin:64px}
+#hint{font-size:13px;margin:6px 0}
+#readouts{margin:4px 0 12px}
+dd{margin:0}
+@media(max-width:620px){table{table-layout:fixed}td,th{overflow-wrap:anywhere}#report button{font-size:12px}th:first-child{width:37%}}
+</style></head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navigation principale">
+<a class="brand" href="index.html">Nano S</a>
+<a href="index.html">Suivi</a>
+<a href="nano-bom.html">Plans</a><a href="nano-bom.html#bom">BOM</a>
+<a href="nano-s.html#simulation">Simulateur</a>
+<a class="cur" href="nano-feetech.html" aria-current="page">Essais</a>
+<a href="nano-ai.html">AI Lab</a>
+</nav></header>
+<main>
+<nav class="exercises" aria-label="Sous-sections Essais">
+<a href="nano-feetech.html">Moteurs &amp; Mécanique (Feetech)</a>
+<a href="mujoco/validation.html">Vérification des gestes (MuJoCo)</a>
+<a href="nano-efforts.html">V03 · V04 · Efforts virtuels</a>
+<a href="nano-control.html">Prise et appui</a>
+<a href="nano-domestic.html">Approche et objets</a>
+<a href="nano-special.html">Prises spéciales</a>
+<a href="nano-recovery.html" aria-current="page">Reprise automatique</a>
+</nav>
+<div class="intro row"><div><h1>Reprise automatique</h1>
+<p>V01, V02 et V03 · Une seconde tentative dans MuJoCo, sans réinitialiser l’objet.</p></div>
+<a href="nano-special.html">Comparer les capteurs</a></div>
+<section class="lab" aria-label="Relecture du geste">
+<div class="viewer">
+<div id="phase" aria-live="polite"></div>
+<svg id="view" role="img" aria-label="Projection des patins, de l’objet et de la table"></svg>
+<div id="legend"><span>Patins</span><span>Objet</span></div>
+<div id="steps"></div><div id="readouts"></div>
+<div class="row"><button id="play">Lire</button><input id="seek" type="range" min="0" step="1" value="0" aria-label="Instant du geste"><output id="time" for="seek"></output></div>
+</div>
+<aside>
+<h2><label for="scenario">Gestes interrompus</label></h2>
+<select id="scenario"></select>
+<small id="config"></small>
+<div id="verdict" aria-live="polite"></div><p id="reason"></p>
+<dl id="metrics"></dl>
+<button id="csv">Exporter la trace · CSV</button>
+</aside></section>
+<section id="report">
+<div class="row"><h2 id="caption">Résultats</h2><select id="category" aria-label="Série d’essais"></select></div>
+<p id="summary"></p>
+<table aria-labelledby="caption"><thead><tr><th>Scénario</th><th>Premier essai</th><th>Résultat final</th></tr></thead><tbody id="cases"></tbody></table>
+</section>
+<details id="method"><summary>Méthode et limites</summary>
+<p>Le jumeau suit la même cible du premier serrage à la fin de la reprise. La pince s’arrête, revient vers la position de départ et descend. Une perte de prise sans appui vérifiable bloque le geste. Si un doigt est encore dans l’anse et que la tasse repose déjà sur la table, seule la descente verticale est permise.</p>
+<p>Avant d’ouvrir, le modèle exige trois relevés stables à 10 Hz avec contact sur la table. Un récipient doit être presque droit, à moins de 3°. Pour le linge, au moins deux segments doivent être en appui et la flexion doit rester sous 45°. MuJoCo fournit directement ces contacts et ces vitesses. Leur estimation avec les capteurs réels reste à valider.</p>
+<p>Après la dépose, la pince vise le centre prévu de l’anse, corrige le décalage visible avec V01 si la référence est disponible et change la hauteur de serrage. La position de départ est connue. La seconde levée de 30 mm nécessite les trois capteurs. Le trajet de 100 mm dure 1,8 s puis la pince tient 0,6 s. La tolérance de glissement reste de 5 mm. Aucun troisième essai.</p>
+<p>Le modèle suppose le retour des signaux temporaires après la dépose. Le verre sans profondeur et les pannes persistantes interdisent la reprise. Les mouvements de la paume sont imposés. Les collisions avec le bras complet, le freinage et les matériaux réels restent à tester.</p>
+</details>
+<footer><a href="mujoco/recovery.py">Modèle MuJoCo</a><a href="mujoco/README.md">Protocole</a><a href="nano-bom.html#v03">Plans · V03</a></footer>
+</main><script src="mujoco/recovery-data.js"></script><script src="mujoco/recovery.js"></script></body></html>

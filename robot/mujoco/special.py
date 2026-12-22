@@ -152,7 +152,97 @@ def optical_track(rgb):
     return np.array([cols[valid].mean(), np.median(index[valid]) + 2]), "rim"
 
 
-def simulate(group, key, params, seed=2304, *, supervisor=None):
+def sample(m, d, group, params, pixels, reading, t, lift, travel):
+    textile = group == "cloth"
+    force, contact = reading
+    touched = set()
+    table = False
+    for c in d.contact:
+        a, b = sorted(c.geom)
+        if b >= 3 and a in [1, 2]:
+            touched.add(a)
+        if a == 0 and b >= 3:
+            table = True
+    if group == "glass":
+        rgb = optical(m, d, params, pixels)
+        point, how = optical_track(rgb)
+    else:
+        rgb = image(m, d, pixels)
+        point, how = track(rgb)
+    if textile:
+        height = (d.geom_xpos[3, 2] + 0.004 - params[1] * 0.0005) * 1000
+        movement = 145 - d.geom_xpos[3, 0] * 1000
+        low = min(
+            (
+                d.geom_xpos[k, 2]
+                + 0.004
+                - np.abs(d.geom_xmat[k].reshape(3, 3)[2]) @ m.geom_size[k]
+            )
+            * 1000
+            for k in range(3, m.ngeom)
+        )
+        angle = max(abs(d.qpos[10:])) * 180 / np.pi
+    else:
+        axis = d.geom_xmat[3].reshape(3, 3)[:, 2]
+        height = d.geom_xpos[3, 1] * 1000
+        movement = d.geom_xpos[3, 0] * 1000 - 145
+        angle = np.degrees(np.arccos(np.clip(axis[1], -1, 1)))
+        radius, half = m.geom_size[3, :2]
+        low = height + 1000 * (
+            half - half * abs(axis[1]) - radius * np.hypot(axis[0], axis[2])
+        )
+    shapes = [
+        outline(
+            d,
+            k,
+            {
+                mj.mjtGeom.mjGEOM_SPHERE: "sphere",
+                mj.mjtGeom.mjGEOM_CYLINDER: "cylinder",
+                mj.mjtGeom.mjGEOM_BOX: "box",
+            }[mj.mjtGeom(m.geom_type[k])],
+            m.geom_size[k],
+            group,
+        )
+        for k in range(1, m.ngeom)
+    ]
+    return {
+        "outlines": shapes,
+        "t": round(t, 2),
+        "lift": round(float(lift * 1000), 2),
+        "travel": round(float(travel * 1000), 2),
+        "force": round(float(force), 3),
+        "contact": contact,
+        "held": len(touched) == 2,
+        "table": table,
+        "height": round(float(height), 2),
+        "movement": round(float(movement), 2),
+        "clearance": round(float(low), 2),
+        "angle": round(float(angle), 2),
+        "method": how,
+        "pixel": point.round(2).tolist() if point is not None else None,
+        "png": png(rgb),
+    }
+
+
+def gate(group, frames):
+    decision = decide(frames)
+    if len({f["method"] for f in frames}) != 1:
+        decision = "unknown"
+    baseline = decision
+    # Exploratory, post-hoc threshold for off-centre loads only.
+    if (
+        decision == "confirm"
+        and group == "handle"
+        and any(
+            np.linalg.norm(np.subtract(f["pixel"], frames[0]["pixel"])) > 2
+            for f in frames
+        )
+    ):
+        decision = "drift"
+    return baseline, decision
+
+
+def simulate(group, key, params, seed=2304, *, supervisor=None, offset_mm=0):
     result = {"group": group, "id": key, "params": params, "frames": []}
     textile = group == "cloth"
     if (
@@ -185,98 +275,16 @@ def simulate(group, key, params, seed=2304, *, supervisor=None):
         if stop:
             lift, travel, _ = stop
             vx = vy = 0.0
-        d.qpos[:2] = direction * travel, lift + anchor
+        d.qpos[:2] = offset_mm / 1000 + direction * travel, lift + anchor
         d.qvel[:2] = direction * vx, vy
         reading = jaw_step(m, d, t, i, rng, signal)
         if i < 2000 or i % 100:
             continue
-        force, contact = reading
-        touched = set()
-        table = False
-        for c in d.contact:
-            a, b = sorted(c.geom)
-            if b >= 3 and a in [1, 2]:
-                touched.add(a)
-            if a == 0 and b >= 3:
-                table = True
-        if group == "glass":
-            rgb = optical(m, d, params, pixels)
-            point, how = optical_track(rgb)
-        else:
-            rgb = image(m, d, pixels)
-            point, how = track(rgb)
-        if textile:
-            height = (d.geom_xpos[3, 2] + 0.004 - params[1] * 0.0005) * 1000
-            movement = 145 - d.geom_xpos[3, 0] * 1000
-            low = min(
-                (
-                    d.geom_xpos[k, 2]
-                    + 0.004
-                    - np.abs(d.geom_xmat[k].reshape(3, 3)[2]) @ m.geom_size[k]
-                )
-                * 1000
-                for k in range(3, m.ngeom)
-            )
-            angle = max(abs(d.qpos[10:])) * 180 / np.pi
-        else:
-            axis = d.geom_xmat[3].reshape(3, 3)[:, 2]
-            height = d.geom_xpos[3, 1] * 1000
-            movement = d.geom_xpos[3, 0] * 1000 - 145
-            angle = np.degrees(np.arccos(np.clip(axis[1], -1, 1)))
-            radius, half = m.geom_size[3, :2]
-            low = height + 1000 * (
-                half - half * abs(axis[1]) - radius * np.hypot(axis[0], axis[2])
-            )
-        shapes = [
-            outline(
-                d,
-                k,
-                {
-                    mj.mjtGeom.mjGEOM_SPHERE: "sphere",
-                    mj.mjtGeom.mjGEOM_CYLINDER: "cylinder",
-                    mj.mjtGeom.mjGEOM_BOX: "box",
-                }[mj.mjtGeom(m.geom_type[k])],
-                m.geom_size[k],
-                group,
-            )
-            for k in range(1, m.ngeom)
-        ]
-        frames.append(
-            {
-                "outlines": shapes,
-                "t": round(t - 2, 2),
-                "lift": round(float(lift * 1000), 2),
-                "travel": round(float(travel * 1000), 2),
-                "force": round(float(force), 3),
-                "contact": contact,
-                "held": len(touched) == 2,
-                "table": table,
-                "height": round(float(height), 2),
-                "movement": round(float(movement), 2),
-                "clearance": round(float(low), 2),
-                "angle": round(float(angle), 2),
-                "method": how,
-                "pixel": point.round(2).tolist() if point is not None else None,
-                "png": png(rgb),
-            }
-        )
+        frames.append(sample(m, d, group, params, pixels, reading, t - 2, lift, travel))
         if supervisor:
             supervisor.observe(m, d, frames[-1])
         if i == 3000:
-            decision = decide(frames)
-            if len({f["method"] for f in frames}) != 1:
-                decision = "unknown"
-            result["baseline"] = decision
-            # Exploratory, post-hoc threshold for off-centre loads only.
-            if (
-                decision == "confirm"
-                and group == "handle"
-                and any(
-                    np.linalg.norm(np.subtract(f["pixel"], frames[0]["pixel"])) > 2
-                    for f in frames
-                )
-            ):
-                decision = "drift"
+            result["baseline"], decision = gate(group, frames)
             if supervisor:
                 result["duo"] = decision
                 decision = supervisor.start(decision)

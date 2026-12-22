@@ -113,6 +113,31 @@ uv run --no-project mujoco/fused.py
 node mujoco/test_special.cjs
 ```
 
+## Reprise automatique après une prise interrompue
+
+La [relecture](../nano-recovery.html) montre les 37 gestes interrompus et les résultats des 56 scénarios. La politique de départ exige V01, V02 et V03. Les critères physiques de transport restent ceux des prises spéciales. Le modèle garde le même état MuJoCo, y compris les déformations, les positions et les vitesses des objets. Seules les commandes de paume et de J7 changent.
+
+- La pince revient au point de dépose et descend. Si le contact des patins est perdu, seule une anse déjà en appui avec une inclinaison sous 20° autorise une descente verticale sur place.
+- Avant chaque ouverture, trois relevés à 10 Hz doivent confirmer le contact avec la table. Le corps de référence doit se déplacer à moins de 10 mm/s et tourner à moins de 0,12 rad/s. Un récipient doit être à moins de 3° de la verticale et à moins de 2 mm de sa hauteur de repos. Pour le linge, le modèle vérifie notamment l’appui de deux segments et une flexion sous 45°. Lors d’un essai exploratoire, le simple contact d’une partie du linge avec la table laissait repartir un tissu mal posé qui tombait ensuite. Le contrôle renforcé bloque ces reprises.
+- Une fois la pince ouverte, le contrôleur vérifie à nouveau l’appui. Sur une anse, il utilise le centre nominal connu et le décalage du corps observé par V01 depuis la première prise quand la référence est disponible. Un décalage estimé supérieur à 6 mm bloque le geste. Il alterne prise centrée et prise haute. Le test modélise le retour des signaux temporaires après la dépose. Une absence persistante interdit la reprise.
+- Une seule nouvelle levée de 30 mm est autorisée. Avec l’accord des trois capteurs, le trajet de 100 mm dure 1,8 s et le maintien final 0,6 s. La mesure de translation repart de la position de l’objet au second serrage. Une seconde levée refusée déclenche une dernière dépose, sans troisième essai.
+
+| Série | Cas | Réussis directement | Récupérés |
+|---|---:|---:|---:|
+| Objets et variantes | 36 | 10 | 0 |
+| Coupures temporaires sur la tasse | 6 | 0 | 6 |
+| Coupures persistantes | 3 | 0 | 0 |
+| Tasse de 150 g décalée selon X | 11 | 6 | 3 |
+
+Les reprises de la tasse aboutissent pour les décalages de +9, +10 et +12 mm. À +7 mm, la tasse est trop inclinée. À +8 mm, le second serrage échoue. Ces points discrets ne définissent pas une plage de fonctionnement. Les échecs du mug lourd, du verre sans profondeur et du linge instable restent ouverts. Trois gabarits des 36 cas initiaux sont écartés avant fermeture. Cette série choisie pour provoquer des défauts ne mesure pas un taux de réussite en appartement.
+
+**Limites.** La dépose dépend des contacts et vitesses fournis par MuJoCo. La position cible est connue. La simulation ne mesure pas la capacité à localiser un objet inconnu, les collisions du bras complet ni le freinage réel. Les journaux CSV indiquent les mesures absentes par des champs vides. Les commandes suivantes vérifient les résultats après les essais de fusion. Ajouter `--write` à la commande Python pour les régénérer.
+
+```sh
+uv run --no-project mujoco/recovery.py
+node mujoco/test_recovery.cjs
+```
+
 ## Vérification des scénarios
 
 Le [rapport interactif](validation.html) regroupe les 16 trajets et les 5 poses manuelles intégrés au site. Les positions ajoutées dans le stockage local d’un autre navigateur ne sont pas incluses. Le CSV du rapport reprend les 96 sélections de trajet et les 15 calculs statiques. Les 160 intégrations distinctes sont dans [tracking.csv](tracking.csv).
