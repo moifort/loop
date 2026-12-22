@@ -262,6 +262,11 @@ dialog.part{width:min(1000px,94vw);padding:0;overflow:auto}
 .chassis-view .tick{stroke-width:1.2}
 .chassis-view .cap{font-size:14px}
 .chassis-view button[data-zoom]{flex-shrink:0}
+#cablage h3{margin:34px 0 6px}
+#cablage .specs{margin-top:18px}
+#cablage table{min-width:760px}
+#cablage .num td:nth-child(n+3):not(:last-child){white-space:nowrap}
+#cablage li{margin:0 0 8px;max-width:90ch}
 /* Orbit view of the deployed assembly, drawn by plan-3d.js */
 /* The drawing and its title block take 90 % of the window. */
 .orbit{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);height:90vh;height:90svh;min-height:540px}
@@ -1414,6 +1419,112 @@ body.view-bom main>section:not(#bom),body.view-bom footer,body:not(.view-bom) #b
 <p>À 9 cm/s, 72 arrêts simulés sur 72. La marge au bord descend à 23 mm. <a href="nano-ai-perception.html#studies">Essais V11</a></p>
 <p>Sur huit angles intermédiaires, 72 arrêts supplémentaires en simulation. Le freinage V11 reste à intégrer au mode Découverte. Vérifier les reflets, les pertes de signal et le freinage en charge. <a href="nano-todo.html#capteurs">Essais à faire</a></p>
 </details>
+</section>
+
+<section id="cablage">
+<div class="bar"><h2>Câblage</h2></div>
+<p>Quatre câbles partent du socle et montent dans le S. Trois continuent jusqu’à la pince. Les longueurs sont mesurées sur le <a href="#ensemble">plan 3D</a>, dans la position la plus longue. C’est une proposition : aucun câble n’est encore choisi ni essayé.</p>
+<figure class="figure inline-zoom"><div class="viewport">
+<svg role="img" aria-label="Câbles déroulés du socle à la pince, longueurs en millimètres et diamètres" viewBox="0 0 1110 450" fill="none" font-family="ui-monospace,monospace">
+<path d="M300.1 52V286M542.8 52V286M693.2 52V286M825.6 52V286M949.1 52V286M1044.1 52V286" stroke="#999" stroke-width=".9" stroke-dasharray="8 3 2 3"/>
+<text x="300.1" y="42" text-anchor="middle" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">Pied</text>
+<text x="542.8" y="42" text-anchor="middle" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">J1</text>
+<text x="693.2" y="42" text-anchor="middle" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">J2</text>
+<text x="825.6" y="42" text-anchor="middle" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">J3</text>
+<text x="949.1" y="42" text-anchor="middle" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">J4</text>
+<text x="1044.1" y="42" text-anchor="middle" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">J5</text>
+<text x="12" y="91" text-anchor="start" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">Puissance</text>
+<path d="M258.2 86H865.3" stroke="#b5541f" stroke-width="6" stroke-linecap="butt"/>
+<path d="M865.3 86H1078.0" stroke="#b5541f" stroke-width="4.4" stroke-linecap="butt"/>
+<text x="583.0" y="77" text-anchor="middle" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">2 078</text>
+<text x="972.0" y="77" text-anchor="middle" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">782</text>
+<text x="252.2" y="91" text-anchor="end" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">154</text>
+<path d="M300.1 80V92M1078.0 80V92" stroke="#444" stroke-width="1.4"/>
+<text x="1088.0" y="91" text-anchor="start" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">J7</text>
+<text x="12" y="149" text-anchor="start" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">USB V02</text>
+<path d="M175.5 144H1072.6" stroke="#b5541f" stroke-width="3.4" stroke-linecap="butt"/>
+<text x="686.4" y="135" text-anchor="middle" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">2 800</text>
+<text x="237.8" y="135" text-anchor="middle" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">458</text>
+<path d="M300.1 138V150M1072.6 138V150" stroke="#444" stroke-width="1.4"/>
+<text x="1082.6" y="149" text-anchor="start" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">V02</text>
+<text x="12" y="207" text-anchor="start" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">Bus</text>
+<path d="M275.6 202H1062.8" stroke="#b5541f" stroke-width="3.6" stroke-linecap="butt"/>
+<text x="681.5" y="193" text-anchor="middle" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">2 804</text>
+<text x="269.6" y="207" text-anchor="end" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">90</text>
+<path d="M300.1 196V208M1062.8 196V208" stroke="#444" stroke-width="1.4"/>
+<text x="1072.8" y="207" text-anchor="start" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">J7</text>
+<text x="12" y="265" text-anchor="start" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">USB V01</text>
+<path d="M180.7 260H754.6" stroke="#b5541f" stroke-width="4" stroke-linecap="butt"/>
+<text x="527.4" y="251" text-anchor="middle" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">1 671</text>
+<text x="237.8" y="251" text-anchor="middle" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">439</text>
+<path d="M300.1 254V266M754.6 254V266" stroke="#444" stroke-width="1.4"/>
+<text x="764.6" y="265" text-anchor="start" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">V01</text>
+<circle cx="216.0" cy="372" r="21.0" fill="#b5541f" fill-opacity=".18" stroke="#b5541f" stroke-width="1.4"/>
+<text x="216.0" y="418" text-anchor="middle" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">Ø 6</text>
+<text x="216.0" y="436" text-anchor="middle" font-size="12.5" fill="#595959" stroke="#fff" stroke-width="4" paint-order="stroke">Puissance</text>
+<circle cx="313.0" cy="372" r="14.0" fill="#b5541f" fill-opacity=".18" stroke="#b5541f" stroke-width="1.4"/>
+<text x="313.0" y="418" text-anchor="middle" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">Ø 4</text>
+<text x="313.0" y="436" text-anchor="middle" font-size="12.5" fill="#595959" stroke="#fff" stroke-width="4" paint-order="stroke">USB V01</text>
+<circle cx="401.6" cy="372" r="12.6" fill="#b5541f" fill-opacity=".18" stroke="#b5541f" stroke-width="1.4"/>
+<text x="401.6" y="418" text-anchor="middle" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">Ø 3,6</text>
+<text x="401.6" y="436" text-anchor="middle" font-size="12.5" fill="#595959" stroke="#fff" stroke-width="4" paint-order="stroke">Bus</text>
+<circle cx="488.1" cy="372" r="11.9" fill="#b5541f" fill-opacity=".18" stroke="#b5541f" stroke-width="1.4"/>
+<text x="488.1" y="418" text-anchor="middle" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">Ø 3,4</text>
+<text x="488.1" y="436" text-anchor="middle" font-size="12.5" fill="#595959" stroke="#fff" stroke-width="4" paint-order="stroke">USB V02</text>
+<text x="195" y="328" text-anchor="start" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">Dans le S</text>
+<circle cx="705.4" cy="372" r="15.4" fill="#b5541f" fill-opacity=".18" stroke="#b5541f" stroke-width="1.4"/>
+<text x="705.4" y="418" text-anchor="middle" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">Ø 4,4</text>
+<text x="705.4" y="436" text-anchor="middle" font-size="12.5" fill="#595959" stroke="#fff" stroke-width="4" paint-order="stroke">Puissance</text>
+<circle cx="795.4" cy="372" r="12.6" fill="#b5541f" fill-opacity=".18" stroke="#b5541f" stroke-width="1.4"/>
+<text x="795.4" y="418" text-anchor="middle" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">Ø 3,6</text>
+<text x="795.4" y="436" text-anchor="middle" font-size="12.5" fill="#595959" stroke="#fff" stroke-width="4" paint-order="stroke">Bus</text>
+<circle cx="881.9" cy="372" r="11.9" fill="#b5541f" fill-opacity=".18" stroke="#b5541f" stroke-width="1.4"/>
+<text x="881.9" y="418" text-anchor="middle" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">Ø 3,4</text>
+<text x="881.9" y="436" text-anchor="middle" font-size="12.5" fill="#595959" stroke="#fff" stroke-width="4" paint-order="stroke">USB V02</text>
+<text x="690" y="328" text-anchor="start" font-size="14" fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke">Dans le bras</text>
+</svg>
+</div></figure>
+<div class="specs">
+<div><span>Longueur totale</span><b>17,2 m</b></div>
+<div><span>Câbles dessinés</span><b>55</b></div>
+<div><span>Le plus long</span><b>3,26 m · V02</b></div>
+<div><span>Variation</span><b>45 mm au plus</b></div>
+</div>
+<h3>Câbles qui montent dans le S</h3>
+<div class="scroll"><table class="num"><thead><tr><th>Câble</th><th>Trajet</th><th>Ø dessiné</th><th>Mesuré</th><th>À couper</th><th>Contenu proposé</th></tr></thead><tbody>
+<tr><td>Puissance</td><td>Fusibles → J3</td><td>6 mm</td><td>2 232 mm</td><td>2 350 mm</td><td>2 fils de 1,3 mm² (AWG 16)</td></tr>
+<tr><td>Puissance</td><td>J3 → J7</td><td>4,4 mm</td><td>782 mm</td><td>850 mm</td><td>2 fils de 0,5 mm² (AWG 20)</td></tr>
+<tr><td>USB V01</td><td>Calculateur → caméra de scène</td><td>4 mm</td><td>2 110 mm</td><td>2 250 mm</td><td>USB 3, prise A côté calculateur, prise C côté caméra</td></tr>
+<tr><td>USB V02</td><td>Calculateur → caméra de prise</td><td>3,4 mm</td><td>3 258 mm</td><td>3 450 mm</td><td>USB 2, 4 fils</td></tr>
+<tr><td>Bus</td><td>Carte moteurs → J7</td><td>3,6 mm</td><td>2 894 mm</td><td>3 050 mm</td><td>Données et masse des moteurs, capteurs et verrous. Nombre de fils à fixer</td></tr>
+</tbody></table></div>
+<p>« À couper » ajoute environ 5 % pour les connecteurs et les reprises. Dans le S et le bras, douze petits fils de Ø 2,6 mm relient le bus aux moteurs, aux verrous et aux capteurs de position. Ils mesurent de 26 à 118 mm, 763 mm au total.</p>
+<h3>Câbles du socle</h3>
+<div class="scroll"><table class="num"><thead><tr><th>Câble</th><th>Trajet</th><th>Ø dessiné</th><th>Nombre</th><th>Total</th><th>Rôle</th></tr></thead><tbody>
+<tr><td>Énergie</td><td>Batterie → contacteur → régulateur → fusibles</td><td>6 mm</td><td>4</td><td>671 mm</td><td>21,4 A au nominal, 64,1 A si tous les moteurs bloquent</td></tr>
+<tr><td>Charge</td><td>Prise de charge → contacteur</td><td>4,8 mm</td><td>2</td><td>50 mm</td><td>Recharge du pack</td></tr>
+<tr><td>Traction</td><td>Fusibles → quatre roues</td><td>4 mm</td><td>4</td><td>566 mm</td><td>3,6 A au nominal</td></tr>
+<tr><td>5 V</td><td>Fusibles → convertisseur → calculateur</td><td>4 mm</td><td>2</td><td>90 mm</td><td>Alimentation du calculateur</td></tr>
+<tr><td>USB des bus</td><td>Calculateur → deux cartes moteurs</td><td>3,4 mm</td><td>2</td><td>979 mm</td><td>Un bus pour le bras, un pour les roues</td></tr>
+<tr><td>Bus des roues</td><td>Carte → quatre roues</td><td>3,2 mm</td><td>4</td><td>659 mm</td><td>Moteurs reliés deux par deux</td></tr>
+<tr><td>Commandes</td><td>Arrêt d’urgence et interrupteur</td><td>2,6 mm</td><td>2</td><td>91 mm</td><td>Coupure du contacteur</td></tr>
+<tr><td>Capteurs</td><td>V05, V06, V07 et V11 → calculateur</td><td>2,4 à 3 mm</td><td>12</td><td>2 012 mm</td><td>Données et alimentation</td></tr>
+</tbody></table></div>
+<h3>Passage des articulations</h3>
+<div class="scroll"><table class="num"><thead><tr><th>Axe</th><th>Passage</th><th>Pli le plus serré</th><th>À savoir</th></tr></thead><tbody>
+<tr><td>J1 et J2</td><td>Boucle autour du réducteur, rayon 38 mm</td><td>5 mm</td><td>La boucle roule quand l’axe tourne. Les entrées et sorties sont trop serrées.</td></tr>
+<tr><td>J3</td><td>Enroulé autour de l’axe, entre le bras et la joue de S3</td><td>2 mm</td><td>Le câble repart en arrière à l’entrée. Tracé à reprendre.</td></tr>
+<tr><td>J4 et J5</td><td>Sur le côté, devant l’axe</td><td>5 mm</td><td>Les câbles dépassent le bras d’environ 5 mm.</td></tr>
+<tr><td>J6</td><td>Un tour partiel autour du collier</td><td>4 mm</td><td>Suit le roulis de la pince.</td></tr>
+</tbody></table></div>
+<h3>Points à régler</h3>
+<ul>
+<li><b>Plis trop serrés.</b> Un câble mobile demande un rayon d’environ <a target="_blank" rel="noopener" href="https://www.automate.org/news/chainflex-cf11-and-cf211-continuous-flex-data-cables-with-smaller-bending-radius">7 à 10 fois son diamètre</a>, soit 42 à 60 mm pour la puissance. Le tracé est loin du compte à J1, J2 et J3. Séparer la puissance en fils fins ou agrandir les boucles.</li>
+<li><b>Fils de puissance trop fins.</b> Avec les sept moteurs du bras au courant nominal, soit 17,8 A, le calcul donne environ 1,2 V de perte à la pince et 10 W de chaleur par mètre au départ. Passer à 2,5 mm² ramène la perte dans le S de 1 V à environ 0,5 V, mais le câble grossit.</li>
+<li><b>USB de V01.</b> Un câble C vers C sans amplificateur s’arrête à <a target="_blank" rel="noopener" href="https://kb.plugable.com/en_US/usb-c-cables/usb-type-c-cable-compatibility-length-and-features">2 m en USB 3</a>. Prendre un câble A vers C, donné jusqu’à 3 m, et vérifier le débit après montage.</li>
+<li><b>Fusibles.</b> Le blocage des sept moteurs demande 53,3 A. Le câble du S ne le supporte pas : le fusible de la branche doit couper avant.</li>
+<li><b>Trous à prévoir.</b> Un passage de Ø 22 dans la selle et le pont, et trois petits trous pour les fils de capteur et de verrou.</li>
+</ul>
 </section>
 
 <section id="sources">
