@@ -279,8 +279,7 @@ dialog.part{width:min(1000px,94vw);padding:0;overflow:auto}
 .orbit .views{grid-column:span 2}
 .orbit .specs{display:contents}
 .orbit .specs span,.orbit .specs b{flex:0 0 100%;font:400 12px/22px var(--mono);text-transform:none;letter-spacing:0}
-.orbit .panel .layers{display:grid;grid-area:1/5/span 2;grid-template:14px repeat(3,1fr)/auto auto;grid-auto-flow:column}
-.orbit .layers span{grid-column:1/-1}
+.orbit .panel .layers{display:grid;grid-area:1/5/span 2;grid-template:repeat(3,1fr)/auto auto;align-items:center;grid-auto-flow:column}
 .orbit .layers button{text-align:left}
 .orbit .views span,.orbit .specs span{flex:0 0 100%;font:400 11px/14px var(--mono);color:var(--muted)}
 .orbit .views button{font:400 12px/22px var(--mono);color:var(--muted);padding:0;white-space:nowrap}
@@ -302,7 +301,7 @@ dialog.part{width:min(1000px,94vw);padding:0;overflow:auto}
 @media screen and (max-width:960px){
  .orbit:not(.full) .panel{grid-template-columns:repeat(2,minmax(0,1fr)) auto}
  .orbit:not(.full) .views{grid-column:span 1}
- .orbit:not(.full) .panel .layers{grid-area:1/3/span 3;grid-template:14px repeat(6,1fr)/auto}
+ .orbit:not(.full) .panel .layers{grid-area:1/3/span 3;grid-template:repeat(6,1fr)/auto}
 }
 /* On a phone the check boxes lie down under the rest. */
 @media screen and (max-width:680px){
@@ -403,7 +402,7 @@ body.view-bom main>section:not(#bom),body.view-bom footer,body:not(.view-bom) #b
 <div><span>Masse hors capteurs</span><b>18,51 kg</b></div>
 <div><span>Charge pince</span><b>500 g</b></div>
 </div>
-<div class="views layers" role="group" aria-label="Afficher"><span>Afficher</span><button type="button" data-layer="sensors" aria-pressed="true">Capteurs</button><button type="button" data-layer="motors" aria-pressed="true">Moteurs</button><button type="button" data-layer="boards" aria-pressed="true">Électronique</button><button type="button" data-layer="frame" aria-pressed="true">Ossature</button><button type="button" data-layer="marks" aria-pressed="true">Références</button><button type="button" data-layer="dims" aria-pressed="true">Cotes</button></div>
+<div class="views layers" role="group" aria-label="Afficher"><button type="button" data-layer="sensors" aria-pressed="true">Capteurs</button><button type="button" data-layer="motors" aria-pressed="true">Moteurs</button><button type="button" data-layer="boards" aria-pressed="true">Électronique</button><button type="button" data-layer="frame" aria-pressed="true">Ossature</button><button type="button" data-layer="marks" aria-pressed="true">Références</button><button type="button" data-layer="dims" aria-pressed="true">Cotes</button></div>
 </div>
 <script defer src="plan-3d-data.js"></script><script defer src="plan-3d.js"></script>
 </figure>
