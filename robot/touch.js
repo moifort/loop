@@ -12,20 +12,20 @@ for(const [name,[v,f]] of Object.entries(TOUCH_PARTS.meshes)){
 }
 const views=[
   {name:'Pince',pieces:'wrist palm jaw axis center glass lens pupil tip',angle:[34,13],opening:28,
-   text:'L’embout noir prolonge le doigt fixe, sous la caméra V02. Le doigt du haut pivote autour de J7 pour saisir un objet.',
+   text:'L’embout noir se remplace sans colle. Ouvrir la vue « Coupe » pour voir comment il tient sur le doigt fixe.',
    labels:[['Pivot J7',[93.5,-22.46,15.5],.29,0],['Doigt mobile',[130,-3,9],.78,0,'jaw'],['Poignet',[42,-25,0],.12,1],['Doigt fixe',[122,-7,-9],.57,1],['Embout',[143,0,-8.2],.87,1]]},
   {name:'Monté',pieces:'finger tip',angle:[42,23],slide:true,
    text:'La surface ronde sert à appuyer. Elle dépasse de 4 mm le bout rigide et laisse libre la zone de serrage.',
    labels:[['Zone de prise',[125,-3,-3.4],.24,0],['Face Ø 8 mm',[143,0,-8.2],.85,1,true],['Silicone',[140,-4,-7],.52,1,true]]},
   {name:'Éclaté',pieces:'finger tip',angle:[29,21],slide:true,gap:12,
-   text:'Le tenon est la petite languette au bout du doigt. L’embout en silicone s’enfile dessus, puis se colle.',
-   labels:[['Doigt fixe',[122,-4,-3.5],.18,0],['Tenon 6 × 3 mm',[138,-2.5,-6.7],.48,1,'tenon'],['Silicone conducteur',[140,-2,-4.2],.8,0,true]]},
+   text:'Aligner le logement rectangulaire avec la languette du doigt. Pousser jusqu’à ce que le bord du silicone rejoigne le doigt, sans jour.',
+   labels:[['Doigt fixe',[122,-4,-3.5],.18,0],['Tenon rainuré',[136.6,-2.5,-7.05],.48,1,'tenon'],['Silicone conducteur',[140,-2,-4.2],.8,0,true]]},
   {name:'Logement',pieces:'tip',angle:[-55,19],
-   text:'Vu de l’arrière, le logement rectangulaire reçoit le tenon sur 4 mm. La face ronde se trouve à l’opposé.',
+   text:'Deux reliefs souples sont moulés dans le logement. La forme rectangulaire du tenon empêche l’embout de tourner.',
    labels:[['Entrée du tenon',[135,0,-8.2],.22,1],['Bord arrondi',[142.5,0,-3.7],.78,0]]},
   {name:'Coupe',pieces:'cutFinger cutTip',angle:[18,19],slide:true,
-   text:'La moitié avant est retirée pour voir l’intérieur. Les hachures montrent les 4 mm de silicone entre le tenon et la surface d’appui.',
-   labels:[['Tenon rigide',[137,0,-8.2],.49,1],['Silicone · 4 mm',[141,0,-8.2],.81,0,true]]},
+   text:'Les deux bourrelets en silicone épousent les rainures du tenon. Déplacer le curseur pour voir comment ils se dégagent. La déformation est schématique.',
+   labels:[['Rainure',[136.6,0,-9.35],.45,1],['Bourrelet · 0,35 mm',[136.6,0,-7.05],.76,0,true]]},
   {name:'Bouton',pieces:'finger pressed panel button',angle:[-23,13],
    text:'Le panneau est coupé en deux pour montrer l’appui. Après 1,5 mm de course et 0,5 mm d’écrasement supposé, le doigt rigide reste à 2 mm du panneau.',
    labels:[['Doigt fixe',[123,-1,-3.4],.19,0],['Silicone',[140,-4,-8.2],.57,1],['Bouton enfoncé',[146,0,-9],.84,1],['Panneau',[143,1,1],.78,0]]}
@@ -125,6 +125,21 @@ function raster(w,h,objects,scale,thumb){
   }
   return image;
 }
+// Axial clearance illustrated on the two internal ribs only. The profile is
+// the rigid tongue from nano_arm.py. This is not a silicone stress model.
+function liftRib(x,y,z,gap){
+  const profile=TOUCH_PARTS.profile,axis=TOUCH_PARTS.axisZ;
+  const h=Math.abs(z-axis);
+  if(gap<=0||x<135.69||x>137.51||Math.abs(y)>3.01||h<1.14||h>1.51)return z;
+  for(let i=1;i<profile.length;i++){
+    const [b,hb]=profile[i];
+    if(x+gap>b)continue;
+    const [a,ha]=profile[i-1];
+    const clearance=ha+(hb-ha)*(x+gap-a)/(b-a);
+    return axis+Math.sign(z-axis)*Math.max(h,clearance);
+  }
+  return z;
+}
 function draw(target,spec,rotation,offset,mag,move,labels,thumb=false){
   const width=target.clientWidth,height=target.clientHeight;
   if(!width||!height)return;
@@ -141,6 +156,7 @@ function draw(target,spec,rotation,offset,mag,move,labels,thumb=false){
     for(let j=0;j<v.length;j+=3){
       let x=v[j]+shift,y=v[j+1],z=v[j+2];
       if(name==='jaw')[x,y,z]=swing(x,y,z);
+      if(shift>0&&shift<4)z=liftRib(v[j],y,z,shift);
       const u=x*rot[0]+y*rot[1],a=x*rot[3]+y*rot[4]+z*rot[5];
       p[j]=u;p[j+1]=a;p[j+2]=x*rot[6]+y*rot[7]+z*rot[8];
       l=Math.min(l,u);r=Math.max(r,u);t=Math.min(t,a);b=Math.max(b,a);
@@ -159,7 +175,7 @@ function draw(target,spec,rotation,offset,mag,move,labels,thumb=false){
   if(thumb)return;
   ctx.setTransform(size,0,0,size,0,0);
   const project=([x,y,z],cap=false)=>{
-    if(cap)x+=offset;
+    if(cap){z=liftRib(x,y,z,offset);x+=offset}
     return [(ox+k*(x*rot[0]+y*rot[1]))/size,(oy+k*(x*rot[3]+y*rot[4]+z*rot[5]))/size];
   };
   if(offset>4){

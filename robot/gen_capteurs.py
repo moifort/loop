@@ -742,10 +742,17 @@ def touch_sheet():
     """Axial section through the tongue, front face and end-of-stroke clearance."""
     assert (hand.TOUCH_SEAT,hand.TIP_X,hand.TOUCH_X,hand.TOUCH_Z,hand.TOUCH_RADIUS)==(135,139,143,-8.2,4)
     d=dim_line_svg
+    # Use the same retaining grooves in both axial sections as on the 3D key.
+    def key_path(x0, y0, scale, reverse=False):
+        profile = hand.tongue_profile()
+        if reverse:
+            profile.reverse()
+        return " ".join(f"L{x0+(x-hand.TOUCH_SEAT)*scale:.2f} {y0-z*scale:.2f}" for x,z in profile)
+
     # Draw the front elevation from the union of the projected sections.
     front=Camera(90,0)
     tx,ty,outer,_=mesh_svg_paths(hand.touch_insert(),front,535,168+hand.TOUCH_Z*16,16,px=12)
-    return f"""<h4 id="doigt-tactile">Embout tactile · Doigt fixe</h4>
+    return f"""<h4 id="doigt-tactile">Embout tactile amovible · Doigt fixe</h4>
 <figure id="touch-detail" aria-label="Embout tactile en 3D">
 <div class="tip-views" role="group" aria-label="Vues de l’embout"></div>
 <div class="tip-stage"><canvas role="img" tabindex="0" aria-describedby="tip-keys"></canvas></div>
@@ -761,8 +768,8 @@ def touch_sheet():
 <svg role="img" aria-label="Embout en silicone conducteur, coupe du tenon, face de contact et bouton enfoncé" viewBox="0 0 1110 340" fill="none" stroke="#181818" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" font-family="ui-monospace,monospace">
 <defs><pattern id="a06-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V7" stroke="#999" stroke-width="1"/></pattern></defs>
 <path d="M370 12V324M706 12V324" stroke="#ddd" stroke-width="1"/>
-<path d="M26 83H132L168 97V142H240V196H168V223L132 227H26" fill="url(#a06-hatch)"/>
-<path d="M168 97L240 88H303Q312 88 312 97V241Q312 250 303 250H240L168 223V196H240V142H168Z" fill="#313131"/>
+<path d="M26 83H132L168 97{key_path(168,169,18)}V223L132 227H26" fill="url(#a06-hatch)"/>
+<path d="M168 97L240 88H303Q312 88 312 97V241Q312 250 303 250H240L168 223{key_path(168,169,18,True)}Z" fill="#313131"/>
 <path d="M28 169H335" stroke="#999" stroke-dasharray="10 4 2 4" stroke-width=".9"/>
 <g fill="#111" stroke="none" font-size="15" text-anchor="middle">
 <text x="88" y="156" stroke="white" stroke-width="6" paint-order="stroke">Tenon</text>
@@ -779,14 +786,14 @@ def touch_sheet():
 <rect x="900" y="80" width="60" height="176" rx="6" fill="#fafafa"/>
 <path d="M876 80V256" stroke-dasharray="6 4" stroke="#999"/>
 <path d="M960 168H973L978 146L988 190L998 146L1008 190L1013 168H1027M1027 118V218"/>
-<path d="M726 99H748L780 104V144H844V192H780V216L748 227H726" fill="url(#a06-hatch)"/>
-<path d="M780 104L844 96H892Q900 96 900 104V232Q900 240 892 240H844L780 216V192H844V144H780Z" fill="#313131"/>
+<path d="M726 99H748L780 104{key_path(780,168,16)}V216L748 227H726" fill="url(#a06-hatch)"/>
+<path d="M780 104L844 96H892Q900 96 900 104V232Q900 240 892 240H844L780 216{key_path(780,168,16,True)}Z" fill="#313131"/>
 <path d="M725 168H957" stroke="#999" stroke-dasharray="8 4 2 4" stroke-width=".9"/>
 {d((844,96),(876,96),(0,-53),"2",size=15)}
 {d((876,256),(900,256),(0,30),"1,5",size=15)}
 {d((997,72),(997,264),(68,0),"Ø 12",size=15)}
 <g font-size="15" fill="#111" stroke="none" text-anchor="middle">
-<text x="185" y="321">Coupe · Silicone collé</text>
+<text x="185" y="321">Coupe · Embout amovible</text>
 <text x="535" y="321">Face · Contact plat</text>
 <text x="906" y="321">Bouton · Fin de course</text>
 </g></svg></div></figure>
@@ -795,6 +802,8 @@ def touch_sheet():
 <div><span>Dépassement</span><b>4 mm</b></div>
 <div><span>Appui depuis J5</span><b>X 143 · Z −8,2 mm</b></div>
 <div><span>Prise</span><b>X 123 mm</b></div>
+<div class="wide"><span>Remplacement sans colle</span><b>Pince ouverte et moteurs coupés, saisir le bord large et tirer dans l’axe. Enfiler le nouvel embout jusqu’en butée. Vérifier qu’il reste en place sous une légère traction.</b></div>
+<div class="wide"><span>Retenue à valider</span><b>Deux bourrelets de 0,35 mm se logent dans les rainures du tenon. La géométrie a été vérifiée sur 81 positions. Mesurer l’effort d’arrachement à sec, mouillé et après usure.</b></div>
 <div class="wide"><span>Bouton mécanique</span><b>Pince fermée, approche de face. Pour une ouverture de 12 mm, une course de 1,5 mm et un écrasement supposé de 0,5 mm, il reste 2 mm entre les parties rigides et le panneau. À ±1 mm sur les deux axes, le jeu latéral tombe à 0,09 mm avant déformation.</b></div>
 <div class="wide"><span>Écran capacitif</span><b>Silicone conducteur à bords arrondis. Tester le couplage sur batterie, avec et sans électrode interne isolée. La détection reste à vérifier sur chaque appareil. <a href="https://www.st.com/resource/en/application_note/an4316-how-to-tune-touch-sensing-applications-on-stm32-mcus-stmicroelectronics.pdf#page=6">Doigt de référence ST · AN4316</a></b></div>
 <div class="wide"><span>Prise avec embout</span><b>27 trajets sur 27 avec le mug sec dans MuJoCo, de 400 à 650 g. Géométrie rigide, sans déformation du silicone. La marge de J5 reste faible à 650 g.</b></div>

@@ -8,7 +8,7 @@ import math
 
 import numpy as np
 import trimesh
-from shapely import LineString, box
+from shapely import LineString, Polygon, box
 
 # J7 sits above V02, 9 mm further out than on the first gripper: the board and the motor no longer meet.
 HINGE = np.array([93.5, 0.0, 15.5])
@@ -163,12 +163,37 @@ def touch_sections():
     ]
 
 
+# Nominal slip-on boot. The two silicone ribs flex over the rounded nose
+# and seat in the opposing grooves. No material or tolerance model here.
+TOUCH_RIB = 0.35
+TOUCH_GROOVE_X = TOUCH_SEAT + 1.6
+TOUCH_GROOVE_HALF = 0.9
+TOUCH_NOSE = 0.6
+TOUCH_HALF = 1.5
+
+
+def tongue_profile():
+    """Axial outline, from the top of the shoulder around to its underside."""
+    top = [(TOUCH_SEAT, TOUCH_HALF)]
+    for phase in np.linspace(-1, 1, 25):
+        x = TOUCH_GROOVE_X + phase * TOUCH_GROOVE_HALF
+        top.append((x, TOUCH_HALF - TOUCH_RIB * (1 + math.cos(math.pi * phase)) / 2))
+    for angle in np.linspace(0, math.pi / 2, 13):
+        top.append((TIP_X - TOUCH_NOSE * (1 - math.sin(angle)),
+                    TOUCH_HALF - TOUCH_NOSE * (1 - math.cos(angle))))
+    return top + [(x, -h) for x, h in reversed(top)]
+
+
+def touch_tongue():
+    """Rigid rectangular key, with 1 mm of overlap inside the finger."""
+    outline = [(TOUCH_SEAT - 1, TOUCH_HALF), *tongue_profile(),
+               (TOUCH_SEAT - 1, -TOUCH_HALF)]
+    return plate(Polygon([(x, TOUCH_Z + h) for x, h in outline]), -3, 3)
+
+
 def touch_insert():
-    """Bonded socket on a 6 × 3 mm tongue. Assembly meshes use the outside only."""
-    tongue = trimesh.creation.box(bounds=[
-        [TOUCH_SEAT - 1, -3, TOUCH_Z - 1.5], [TIP_X, 3, TOUCH_Z + 1.5]
-    ])
-    return carve(loft(*touch_sections()), tongue)
+    """Matching socket in a replaceable conductive silicone boot."""
+    return carve(loft(*touch_sections()), touch_tongue())
 
 
 def fixed_finger(tactile=True):

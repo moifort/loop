@@ -45,6 +45,37 @@ def mug():
             assert not after["bad"], (after["mass"], after["dx"], after["dz"])
 
 
+def retention():
+    """Measure geometric interference, not pull-out force or rubber strain."""
+    key, cap = cad.touch_tongue(), cad.touch_insert()
+    assert key.is_volume and cap.is_volume
+    core = cad.carve(cad.fixed_finger(), cap)
+    assert np.isclose(core.volume + cap.volume, cad.fixed_finger().volume)
+    assert np.allclose(core.bounds[1, 0], cad.TIP_X)
+    assert np.isclose(trimesh.boolean.intersection([key, cap], engine="manifold").volume, 0, atol=1e-5)
+    # Both ribs span the key width. Sweep the actual axial section in the
+    # closing direction, comparing the plug height with the socket at each x.
+    outline = np.array(cad.tongue_profile())
+    x, h = outline[outline[:, 1] > 0].T
+    assert np.all(np.diff(x) > 0)
+    assert np.isclose(2 * h[x == cad.TOUCH_GROOVE_X].item(), 2.3)
+    travel = np.linspace(0, cad.TIP_X - cad.TOUCH_SEAT, 81)
+    lift = []
+    for gap in travel:
+        # Extrema of two piecewise linear profiles occur at vertices of either.
+        stations = np.unique(np.r_[x, x + gap])
+        overlap = stations[(stations >= x[0] + gap) & (stations <= x[-1])]
+        delta = np.interp(overlap, x, h) - np.interp(overlap - gap, x, h)
+        lift.append(max(0, delta.max()))
+    assert lift[0] == lift[-1] == 0
+    assert np.isclose(max(lift), cad.TOUCH_RIB)
+    assert np.isclose(max(lift), 0.35)
+    # Cross-check the 3D solids midway through extraction without flexure.
+    shifted = cap.copy().apply_translation([1.5, 0, 0])
+    assert trimesh.boolean.intersection([key, shifted], engine="manifold").volume > 0
+    print(f"Snap fit: {len(travel)} positions, peak clearance needed per rib {max(lift):.2f} mm")
+
+
 def press():
     # Normal approach with J7 closed. Check the entire stroke in a cylindrical
     # opening, bounding the tip by its largest radius over the engaged length.
@@ -95,5 +126,6 @@ def press():
 
 
 if __name__ == "__main__":
+    retention()
     press()
     mug()

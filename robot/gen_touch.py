@@ -70,7 +70,9 @@ def build():
                   lens=cylinder(x+.11,x+.6,4.8,y,z), pupil=cylinder(x+.6,x+.62,3.8,y,z),
                   finger=detail, tip=cap, cutFinger=section, cutTip=half,
                   pressed=pressed,panel=panel,button=button)
-    return dict(scale=SCALE,hinge=hand.HINGE.tolist(),meshes={name:pack(mesh) for name,mesh in meshes.items()})
+    upper = [(round(x, 5), round(h, 5)) for x, h in hand.tongue_profile() if h > 0]
+    return dict(scale=SCALE, hinge=hand.HINGE.tolist(), profile=upper, axisZ=Z,
+                meshes={name: pack(mesh) for name, mesh in meshes.items()})
 
 
 if __name__ == '__main__':
