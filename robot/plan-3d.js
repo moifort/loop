@@ -50,7 +50,7 @@ const positions=[],indices=[];
 let count=0;
 // Class in the low three bits, part number above, frame of the pose above 256: two touching parts are parted by a line.
 let part=0;
-// Layers that can be hidden. The wheels belong to none.
+// Layers that can be hidden, besides the marks and the dimensions. The wheels belong to none.
 const layerOf=n=>n==='wheel'?'':n==='tray-boards'?'boards':n==='motor'||n[0]==='M'?'motors':n[0]==='V'?'sensors':'frame';
 const hidden=new Set(),runs=[];
 function mesh(m,kind,place){
@@ -398,10 +398,13 @@ function annotate(){
   dim(J.J03,J.J04,beside(J.J03,J.J04,over*Math.max(110,44/k)),'380',links);
   dim(J.J04,J.J05,beside(J.J04,J.J05,over*Math.max(110,44/k)),'340',links);
 
+  // Everything drawn so far measures the robot: axes, ground and dimensions go together.
+  if(hidden.has('dims'))art='';
+
   // Leaders keep their length on screen. Labels closer than a line of text push each other apart.
   // End-on, they leave from the edge on the right of the screen. From above, from both long sides.
   const turned=ramp(side,.7,.95)*(1-plan);
-  const marks=MARKS.filter(([,id])=>!hidden.has(id[0]==='V'?'sensors':/^(S|ARM|B)/.test(id)?'frame':'')).map(([name,id,faces,offset,fronts])=>{
+  const marks=MARKS.filter(([,id])=>!hidden.has('marks')&&!hidden.has(id[0]==='V'?'sensors':id[0]==='J'?'motors':/^(S|ARM|B)/.test(id)?'frame':'')).map(([name,id,faces,offset,fronts])=>{
     const[dx,dz]=plan>.5&&course>2.5&&ABOVE[id]||along(...fronts),shift=offset?along(...offset):[0,0];
     const s=plan>.5?Math.sign(dz):Math.abs(E[1])>.35?sy:Math.sign(R[1]),[a,b]=faces();
     const p=P(add(a[1]*s>b[1]*s?a:b,[shift[0],0,shift[1]])),dir=[dx,s*(turned+plan*1.4),dz*(1-.8*turned)],v=[dot(dir,R),-dot(dir,U)],l=Math.hypot(...v)||1;
