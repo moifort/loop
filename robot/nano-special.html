@@ -22,6 +22,16 @@
 #sweep p{max-width:82ch}
 dd{margin:0}
 @media(max-width:690px){#report table{table-layout:fixed}td,th{overflow-wrap:anywhere;font-size:12px}th:first-child{width:32%}#report td button{font-size:12px}figcaption{font-size:11px}}
+#overview{flex:.57}
+#overview img{height:auto;max-height:180px;object-fit:contain}
+#display figure{align-self:center}
+#display figcaption{line-height:1.2}
+#policy{margin:5px 0}
+#policyInfo{min-height:38px;margin-bottom:12px}
+#example{font-size:13px;margin:0 0 12px}
+#example[hidden],#overview[hidden]{display:none}
+#report .warn{font-weight:500}
+@media(max-width:520px){#display{flex-wrap:wrap}#display figure{flex:1 1 43%}#display #overview{flex:0 0 28%}#display figure:first-child{flex-basis:100%}#view{max-height:144px}#shot{max-height:125px;object-fit:contain}#display #overview img{max-height:125px}}
 </style></head>
 <body>
 <header class="site-header"><nav class="site-nav" aria-label="Navigation principale">
@@ -42,18 +52,20 @@ dd{margin:0}
 <a href="nano-special.html" aria-current="page">Prises spéciales</a>
 </nav>
 <div class="intro row"><div><h1>Prises spéciales</h1>
-<p>V02 et V03 · 18 scénarios et 18 variantes dans MuJoCo. Aucun essai matériel.</p></div>
+<p>V01, V02 et V03 · 18 scénarios, 18 variantes et 6 pertes de signal simulées dans MuJoCo. Aucun essai matériel.</p></div>
 <a href="nano-domestic.html#objets">Revoir les huit objets</a></div>
 <section class="lab" aria-label="Relecture du geste">
 <div class="viewer">
 <div class="pair" aria-label="Famille de prises" role="group">
 <button data-group="handle">Anses</button><button data-group="glass">Verre</button><button data-group="cloth">Linge</button>
 </div>
+<button id="example">Rejouer le mug de 175 g</button>
 <p id="denied" hidden></p>
 <div id="trial">
 <div id="display">
 <figure><figcaption>Position simulée</figcaption><svg id="view" role="img" aria-label="Projection des patins et de l’objet"></svg></figure>
-<figure><figcaption>V02 · Image de la paume</figcaption><img id="shot" alt="Image simulée de la caméra de la pince"></figure>
+<figure id="overview"><figcaption>V01 · Scène</figcaption><img id="sceneShot" alt="Zone de travail vue depuis S3"></figure>
+<figure><figcaption>V02 · Paume</figcaption><img id="shot" alt="Image simulée de la caméra de la pince"></figure>
 </div>
 <div id="legend"><span>Patins</span><span id="target"></span><span>Point le plus bas</span></div>
 <svg id="chart" role="img" aria-label="Levée des patins, hauteur de la prise et distance du point bas au niveau de la table"></svg>
@@ -61,6 +73,9 @@ dd{margin:0}
 <div class="row"><button id="play">Lire</button><input id="seek" type="range" min="0" step="1" value="0" aria-label="Instant du geste"><output id="time" for="seek"></output></div>
 </div></div>
 <aside>
+<label for="policy">Contrôle de la prise</label>
+<select id="policy"><option value="strict">V01 + V02 + V03</option><option value="fallback">Trois capteurs · repli sur le verre</option><option value="duo">V02 + V03 · référence</option></select>
+<p id="policyInfo"></p>
 <h2><label for="scenario">Scénario</label></h2><select id="scenario"></select>
 <small id="config"></small>
 <div id="verdict" aria-live="polite"></div><p id="reason"></p>
@@ -70,15 +85,21 @@ dd{margin:0}
 <section id="report">
 <div class="row"><h2 id="caption"></h2><a href="#method">Méthode et limites ↓</a></div>
 <p id="summary"></p>
-<table aria-labelledby="caption"><thead><tr><th>Scénario</th><th>Levée à 1 s</th><th>V02 et V03</th><th>Résultat</th></tr></thead><tbody id="cases"></tbody></table>
+<table aria-labelledby="caption"><thead><tr><th>Scénario</th><th>Levée à 1 s</th><th>Décision</th><th>Résultat</th></tr></thead><tbody id="cases"></tbody></table>
 <details id="sweep"><summary>Six variantes supplémentaires</summary>
 <p id="limits"></p>
-<table aria-label="Sensibilité"><thead><tr><th id="variable"></th><th>Levée à 1 s</th><th>V02 et V03</th><th>Résultat</th></tr></thead><tbody id="extra"></tbody></table>
+<table aria-label="Sensibilité"><thead><tr><th id="variable"></th><th>Levée à 1 s</th><th>Décision</th><th>Résultat</th></tr></thead><tbody id="extra"></tbody></table>
+</details>
+<details id="faults"><summary>Perte d’un capteur · Six essais sur la tasse</summary>
+<p>Chaque signal est coupé séparément. La pince refuse le départ ou suspend sa trajectoire après deux relevés consécutifs sans signal.</p>
+<table aria-label="Pertes de signal"><thead><tr><th>Signal coupé</th><th>Coupure</th><th>Réaction</th><th>Trajet</th></tr></thead><tbody id="failures"></tbody></table>
 </details></section>
 <details id="method"><summary>Méthode et limites</summary>
 <p><b>Le geste.</b> La pince J7 démarre en position autour de la cible. Après la fermeture, elle monte de 30 mm. V03 doit détecter un effort sur les quatre derniers échantillons. V02 doit suivre le même type de repère sans interruption pendant une seconde, avec une dérive de 4 pixels au maximum. Pour les anses, le seuil expérimental passe à 2 pixels après un premier faux positif.</p>
+<p><b>La vue de S3.</b> À 10 Hz, V01 estime la levée depuis un recadrage de la table. Le bandeau gris au-dessus de l’image correspond à la zone où seule la profondeur est disponible. La médiane des quatre dernières mesures doit atteindre 27 mm. V01 ne peut pas annuler un refus de V02 ou de V03. Sans repère sur le verre, le mode de repli autorise le duo à décider seul.</p>
+<p><b>En mouvement.</b> Deux écarts consécutifs de 4 mm ou plus entre la translation commandée et celle estimée par V01 suspendent la trajectoire. Deux pertes successives du repère V02, du contact V03 ou de la mesure V01 active ont le même effet. Le jumeau maintient alors la consigne pendant 0,6 s. Le freinage réel et la reprise de l’objet restent à tester.</p>
 <p><b>Le contrôle indépendant.</b> MuJoCo vérifie les contacts sur les deux patins et une levée d’au moins 27 mm pendant les quatre derniers relevés. Pendant le transport de 100 mm, l’écart maximal admis est de 5 mm en translation et 3 mm en hauteur. À la fin, le point bas doit rester au moins 5 mm au-dessus du plan de la table sur cinq relevés. L’inclinaison des récipients est limitée à 12°. La caméra et le courant simulé ne connaissent ni ces positions ni ces contacts.</p>
 <p><b>Les modèles.</b> La masse des récipients est fixe, sans liquide mobile. Le verre transmet le fond avec une atténuation synthétique, sans réfraction ni reflets réalistes. Le linge est une bande de segments articulés de 20 mm. La pince soulève son bord, puis monte à 150–210 mm en reculant. Le graphique distingue le déplacement du bord et la hauteur du point bas par rapport à la table.</p>
-<p><b>Les limites.</b> Le modèle ne vérifie ni la trajectoire d’insertion, ni le bras complet, ni les plis réels. Trois gabarits sont écartés avant la fermeture. Chaque variante change un paramètre sur une série avec un autre bruit d’image. Les seuils et les matériaux sont des hypothèses de simulation.</p></details>
-<footer><a href="mujoco/special.py">Modèle MuJoCo</a><a href="mujoco/README.md">Protocole</a><a href="nano-bom.html#v03">Plans · V03</a></footer>
-</main><script src="mujoco/special-data.js"></script><script src="mujoco/special.js"></script></body></html>
+<p><b>Les limites.</b> La vue de S3 est fixe. Seuls les patins, la table et la cible sont dans le champ simulé. Le suivi suppose une couleur identifiable ou une bande sur le verre. Le modèle ne vérifie ni la trajectoire d’insertion, ni le bras complet, ni les plis réels. Trois gabarits sont écartés avant la fermeture. Chaque variante change un paramètre sur une série avec un autre bruit d’image. Les seuils et les matériaux sont des hypothèses de simulation.</p></details>
+<footer><a href="mujoco/fused.py">Fusion des capteurs</a><a href="mujoco/special.py">Modèle MuJoCo</a><a href="mujoco/README.md">Protocole</a><a href="nano-bom.html#v03">Plans · V03</a></footer>
+</main><script src="mujoco/special-data.js"></script><script src="mujoco/fused-data.js"></script><script src="mujoco/special.js"></script></body></html>

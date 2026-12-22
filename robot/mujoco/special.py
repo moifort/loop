@@ -152,7 +152,7 @@ def optical_track(rgb):
     return np.array([cols[valid].mean(), np.median(index[valid]) + 2]), "rim"
 
 
-def simulate(group, key, params, seed=2304):
+def simulate(group, key, params, seed=2304, *, supervisor=None):
     result = {"group": group, "id": key, "params": params, "frames": []}
     textile = group == "cloth"
     if (
@@ -170,6 +170,7 @@ def simulate(group, key, params, seed=2304):
     frames = result["frames"]
     signal = []
     decision = None
+    stop = None
     for i in range(4601):
         t = i * 0.001
         lift, vy = ramp(t - 2, 0.6, 0.03)
@@ -181,6 +182,9 @@ def simulate(group, key, params, seed=2304):
                 lift += extra
                 vy += speed
         direction = -1 if textile else 1
+        if stop:
+            lift, travel, _ = stop
+            vx = vy = 0.0
         d.qpos[:2] = direction * travel, lift + anchor
         d.qvel[:2] = direction * vx, vy
         reading = jaw_step(m, d, t, i, rng, signal)
@@ -256,6 +260,8 @@ def simulate(group, key, params, seed=2304):
                 "png": png(rgb),
             }
         )
+        if supervisor:
+            supervisor.observe(m, d, frames[-1])
         if i == 3000:
             decision = decide(frames)
             if len({f["method"] for f in frames}) != 1:
@@ -271,8 +277,16 @@ def simulate(group, key, params, seed=2304):
                 )
             ):
                 decision = "drift"
+            if supervisor:
+                result["duo"] = decision
+                decision = supervisor.start(decision)
             if decision != "confirm":
                 break
+        if supervisor and i > 3000 and not stop and supervisor.interrupt():
+            stop = (lift, travel, i)
+            result["stop"] = frames[-1]["t"]
+        if stop and i >= stop[2] + 600:
+            break
     check = frames[7:11]
     lifted = all(f["height"] >= 27 and f["held"] for f in check)
     carried = all(
@@ -283,7 +297,9 @@ def simulate(group, key, params, seed=2304):
     )
     free = all(f["clearance"] >= 5 and not f["table"] for f in frames[-5:])
     peak = max(f["angle"] for f in frames)
-    if not lifted:
+    if stop:
+        status = "stop"
+    elif not lifted:
         status = "lost"
     elif decision != "confirm":
         status = "doubt"

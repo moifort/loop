@@ -81,7 +81,9 @@ uv run --no-project mujoco/grip_trials.py
 node mujoco/test_domestic.cjs
 ```
 
-## Prises spéciales avec V02 et V03
+## Prises spéciales avec V01, V02 et V03
+
+### Référence V02 et V03
 
 [Relecture et CSV](../nano-special.html) · 18 scénarios dont trois refus géométriques, puis 18 variantes sur une seconde graine de bruit d’image. Le modèle de J7 et l’estimation d’effort sont partagés avec les prises domestiques. La paume suit un mouvement imposé. L’objet est libre. Les patins sont déjà en position. Le bras, l’insertion et la dépose ne sont pas simulés ici.
 
@@ -91,10 +93,23 @@ node mujoco/test_domestic.cjs
 
 **Décision à 1 s.** Après la fermeture, la pince monte de 30 mm en 0,6 s et se stabilise. V03 doit détecter le contact aux quatre derniers relevés à 10 Hz. V02 doit suivre le même type de repère sans interruption avec une dérive maximale de 4 pixels, ramenée à 2 pour les anses. Le juge utilise séparément les contacts et les positions de MuJoCo. Il exige une levée d’au moins 27 mm sur les quatre relevés, les deux contacts et un écart maximal de 5 mm en translation et 3 mm en hauteur pendant le trajet. Le point bas doit rester à 5 mm ou plus du plan de travail sur les cinq derniers relevés, sans contact avec la table. Inclinaison maximale des récipients de 12°. Ces critères sont expérimentaux. Les variantes sont des points de comparaison, sans estimation de fiabilité en conditions réelles.
 
-Depuis `robot/`, avec les mêmes outils que ci-dessus, utiliser `--write` pour reconstruire les données après une modification du modèle.
+### Contrôle de la levée et du transport par V01
+
+Le [comparatif](../nano-special.html) utilise les mêmes conditions initiales et la même commande de J7. La position et le contact réels du modèle servent à évaluer les résultats. Le contrôle reçoit les mesures simulées de V02 et V03, les consignes et les images couleur et profondeur de V01. Aucun poids réel ni capteur supplémentaire.
+
+**Vue de scène.** Caméra fixe sur l’intrados de S3 à 135°, axe à −45°, hauteur 1 140 mm, table à 750 mm. La cible se trouve à 645,81 mm de l’axe du robot ou à 566 mm pour le bord du linge. La pince est horizontale, tournée pour pincer le tissu par-dessus et par-dessous. Le recadrage de 192 × 240 pixels correspond à une focale simulée de 450 pixels, dans les champs de profondeur de 90 × 65° et de couleur de 86 × 55°. Le rendu utilise les intersections de rayons avec les patins, la surface de travail et l’objet. Bruit gaussien de 1,5 mm et perte de 8 % des pixels de profondeur par hypothèse. Les objets ont des couleurs distinctes. Ni le bras complet ni les mouvements de S3 ne sont représentés.
+
+**Décision à 10 Hz.** Sur l’anse, V01 suit le bas du corps coloré du mug. Sur le verre, seule la bande opaque renvoie une profondeur exploitable dans ce modèle. Sur le tissu, V01 suit les côtés du bord supérieur, en excluant les patins. Après accord de V02 et V03, la levée médiane des quatre derniers relevés V01 doit atteindre 27 mm. Le mode strict exige les quatre mesures. Le repli autorise le duo seul sur le verre déclaré sans bande dès le départ. Une perte de V01 en cours de transport ne déclenche jamais ce repli.
+
+**Trajet.** Deux écarts consécutifs de translation de 4 mm ou plus, deux pertes du repère de paume, deux pertes de contact V03 ou deux mesures V01 manquantes pendant le contrôle à trois suspendent la consigne. Le jumeau maintient la position demandée pendant 600 ms. La coupure de chaque capteur est testée avant le départ et à 1,3 s sur la tasse. Les trois premiers essais refusent le départ. Les trois suivants suspendent la commande à 1,4 s après 35,2 mm. La cadence et la suspension instantanée sont des hypothèses. Le freinage avec inertie et la récupération restent à modéliser.
+
+**Résultats.** Cinq transports sur quinze avec les trois capteurs obligatoires. Deux autres aboutissent avec le repli sur le verre. La serviette et le tissu glissant déclenchent un arrêt à 97,2 et 35,2 mm, après dépassement des 5 mm de glissement. Ces arrêts ne sont pas des réussites. Dans les variantes, le mug de 175 g est refusé avec une levée estimée de 24,7 mm à une seconde pour 25,2 mm dans MuJoCo. La bande de 350 g déclenche aussi un arrêt à 97,2 mm. Les seuils ont été choisis lors de ces essais. Il faudra les vérifier sur d’autres scènes.
+
+Depuis `robot/`, utiliser `--write` sur les deux commandes Python dans cet ordre pour reconstruire les données. Sans cette option, elles vérifient les traces enregistrées.
 
 ```sh
 uv run --no-project mujoco/special.py
+uv run --no-project mujoco/fused.py
 node mujoco/test_special.cjs
 ```
 
