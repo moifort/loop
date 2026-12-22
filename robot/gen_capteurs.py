@@ -871,12 +871,12 @@ def build_page():
 
 <details id="v03">
 <summary><b>V03</b><span>Capteur de pression virtuel</span></summary>
-<p>Le courant et le ralentissement de <b>J7</b> indiquent une résistance. Une pince bloquée à vide peut imiter une prise. V03 estime la force de serrage en newtons. La pression sur chaque doigt reste inconnue. <a href="nano-efforts.html#v03">Rejouer les 24 essais de pince</a> · <a href="nano-control.html#v03">Vérifier la prise avec V02</a></p>
+<p>Le courant et le ralentissement de <b>J7</b> indiquent une résistance. Une pince bloquée à vide peut imiter une prise. V03 estime la force de serrage en newtons. La pression sur chaque doigt reste inconnue. <a href="nano-efforts.html#v03">Rejouer les 24 essais de pince</a> · <a href="nano-control.html#v03">Vérifier la prise avec V02</a> · <a href="nano-domestic.html#objets">Objets du quotidien</a></p>
 </details>
 
 <details id="v04">
 <summary><b>V04</b><span>Capteur virtuel d’effort au poignet</span></summary>
-<p>Le jumeau compare les couples de <b>J3 à J5</b> avec et sans appui sur la vitre. Les courants sont simulés. Le roulis J6 et l’étalonnage restent à vérifier. <a href="nano-efforts.html#v04">Rejouer les 36 essais sur vitre</a> · <a href="nano-control.html#v04">Réguler l’appui</a></p>
+<p>Le jumeau compare les couples de <b>J3 à J5</b> avec et sans appui sur la vitre. Les courants sont simulés. Le roulis J6 et l’étalonnage restent à vérifier. <a href="nano-efforts.html#v04">Rejouer les 36 essais sur vitre</a> · <a href="nano-control.html#v04">Réguler l’appui</a> · <a href="nano-domestic.html#approche">Approche du bras</a></p>
 </details>"""
     page = OUT_PAGE.read_text(encoding="utf-8")
     start = "<!-- BEGIN GENERATED SENSORS -->"

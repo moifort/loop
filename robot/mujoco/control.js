@@ -99,6 +99,8 @@
   function init(){
     grip=location.hash!=='#v04';
     trials=grip?controlData.grabs:controlData.windows;
+    $('next').href='nano-domestic.html#'+(grip?'objets':'approche');
+    $('next').textContent=grip?'Tester les objets du quotidien →':'Tester l’approche du bras →';
     $('baseline').href='nano-efforts.html#'+mode();
     for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode()));
     $('scenario').replaceChildren(...trials.map(r=>new Option(labels[r.id],r.id)));

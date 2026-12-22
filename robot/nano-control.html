@@ -6,37 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nano S · Prise et appui</title>
 <link rel="stylesheet" href="ai/lab.css">
-<style>
-:root{--accent:#007263;--warn:#a44417}
-.pair{margin:0 0 16px}
-.pair button{font-size:14px}
-#display{display:flex;align-items:center;justify-content:center;gap:14px;background:#f5f6f7;padding:15px;border-radius:8px;min-height:210px}
-figure{margin:0;flex:1;min-width:0}
-figure svg{width:100%;display:block;border-radius:4px;background:#343638}
-figcaption,#legend,#readouts{font-size:13px;color:var(--soft)}
-figcaption{padding-bottom:8px}
-#legend,#readouts{display:flex;gap:4px 16px;flex-wrap:wrap;margin:12px 0}
-#legend span:before{display:inline-block;content:'';vertical-align:middle;background:currentColor;width:19px;height:3px;margin-right:6px}
-#legend span:nth-child(2){color:var(--accent)}
-#legend span:nth-child(3):before{height:11px;background:#d4ede7}
-#readouts{justify-content:space-between}
-#readouts b{color:var(--ink);font-size:15px;margin-left:4px}
-#chart{cursor:crosshair;max-width:none}
-aside select{width:100%;margin:12px 0 18px;font-size:14px}
-aside p{font-size:13px;margin:6px 0 15px}
-#verdict{font-size:18px;color:var(--accent);line-height:1.3}
-#verdict.warn,.warn{color:var(--warn)}
-#report{padding:20px 0}
-#report .row{justify-content:space-between;flex-wrap:wrap;gap:8px}
-#report p{margin:6px 0 12px;font-size:13px}
-th,td{padding:7px 6px}
-tbody tr:last-child{font-weight:400}
-tbody tr[aria-current]{background:#eef6f4}
-td button{border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;min-height:30px;text-align:left;padding:0}
-.intro,details{scroll-margin-top:64px}
-#time{min-width:84px;text-align:right}
-@media(max-width:690px){#display{padding:9px;min-height:100px;gap:8px}#legend,#readouts{font-size:12px;gap:4px 9px}#readouts b{font-size:13px}th,td{font-size:12px;padding:5px 3px}.extra{display:none}.pair button{font-size:13px}.pair{margin-bottom:10px}#report{padding-top:14px}}
-</style></head>
+<link rel="stylesheet" href="mujoco/control.css"></head>
 <body>
 <header class="site-header"><nav class="site-nav" aria-label="Navigation principale">
 <a class="brand" href="index.html">Nano S</a>
@@ -52,9 +22,11 @@ td button{border:0;background:transparent;text-decoration:underline;text-underli
 <a href="mujoco/validation.html">Vérification des gestes (MuJoCo)</a>
 <a href="nano-efforts.html">V03 · V04 · Efforts virtuels</a>
 <a href="nano-control.html" aria-current="page">Prise et appui</a>
+<a href="nano-domestic.html">Approche et objets</a>
 </nav>
 <div class="intro row"><div><h1>Prise et appui</h1>
 <p>Jumeau MuJoCo · Images et courants simulés. Aucun essai sur matériel.</p></div>
+<a id="next" href="nano-domestic.html#objets">Tester les objets du quotidien →</a>
 <a id="baseline" href="nano-efforts.html#v03">Revoir les efforts virtuels</a></div>
 <section class="lab" aria-label="Relecture du geste">
 <div class="viewer">

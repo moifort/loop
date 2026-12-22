@@ -32,6 +32,27 @@ uv run --no-project mujoco/control.py
 node mujoco/test_control.cjs
 ```
 
+## Approche du bras et objets du quotidien
+
+[Approche V04](../nano-domestic.html#approche) · 14 scénarios. Le moteur de calcul de `control.py` est commun aux deux gestes. La référence suit la régulation précédente dès 2,6 s. Dans le nouveau geste, le bras aborde la vitre avec un retrait de 9 mm puis cherche le contact à 3 mm/s au maximum. Le départ du balayage exige 15 mesures de suite entre 2,6 et 3,4 N. La pause de recherche dure 5,2 s. Les courbes partagent le même départ et les phases ne sont donc pas synchronisées.
+
+- Avant départ, calcul du couple maximal sur le trajet nominal pour un contact nul ou de 3,5 N avec ±0,7 N de frottement. Refus au-delà de 95 % du nominal prévu, ou de 80 ms de retard annoncé. Ces valeurs sont des hypothèses d’étude. Le modèle ne connaît pas la position réelle de la vitre pour décider.
+- À 50 Hz, le contrôleur vérifie les mesures retardées. Une perte de signal, un courant au-delà de 95 % du nominal, une estimation supérieure à 4,2 N ou un contact de plus de 0,55 N avant la phase lente déclenchent un retrait. Dix mesures sous 0,3 N en fin de course ou pendant le balayage indiquent une perte de contact. L’essai de télémétrie coupe le signal du nouveau geste à 6,16 s. Sa référence correspond au geste initial sans panne.
+- À 338 g avec une vitre avancée de 3 mm, le pic baisse de 5,99 à 3,08 N. Le geste à 500 g est écarté avant départ. La simulation impose le maintien de la pose nominale lors d’un défaut et une correction de −15 mm. Elle ne modélise ni freinage d’urgence, ni défaillance de l’actionneur, ni chute du socle. Un retrait calculé ne prouve pas la sécurité du matériel.
+- Le CSV indique les efforts en N et les rapports au nominal sur J3 à J5. Les phases 0 à 4 désignent l’approche, la recherche, le balayage, le dégagement et le retrait sur défaut. Les cases vides signalent une mesure indisponible ou une phase non exécutée.
+
+[Objets V02 et V03](../nano-domestic.html#objets) · 8 gabarits et 4 conditions chacun. Les masses et formes sont des exemples modifiables dans `domestic.py`. La largeur utile est contrôlée avec 2 mm de jeu. Le mug de 82 mm ne passe pas entre les doigts. Pour chaque objet admissible, le solveur de contact MuJoCo laisse libres les trois translations et les trois rotations. La pince commence déjà autour de l’objet et suit un mouvement prescrit. Les collisions concernent les patins, la table et l’objet. La paume, le reste du bras et l’anse de la tasse sont exclus.
+
+La position de l’objet sert à calculer la référence et les images par lancer de rayons. La décision utilise seulement les mesures de J7 et le suivi couleur de V02. La levée précède une translation de 100 mm en 1 s et un maintien de 0,6 s. Sur 28 prises lancées, 19 transports sont réussis, 5 levées échouent et 4 levées de la télécommande grise restent sans confirmation. Les critères géométriques sont vérifiés tous les 100 ms. Le résultat ne mesure ni la fragilité des objets, ni la qualité de dépose, ni un taux de réussite en conditions réelles.
+
+Depuis `robot/` avec Chrome, Node.js, playwright-core et uv, contrôler les données puis les deux pages. Ajouter `--write` à la commande Python pour mettre à jour les enregistrements.
+
+```sh
+uv run --no-project mujoco/domestic.py
+node mujoco/test_domestic.cjs
+node mujoco/test_control.cjs
+```
+
 ## Vérification des scénarios
 
 Le [rapport interactif](validation.html) regroupe les 16 trajets et les 5 poses manuelles intégrés au site. Les positions ajoutées dans le stockage local d’un autre navigateur ne sont pas incluses. Le CSV du rapport reprend les 96 sélections de trajet et les 15 calculs statiques. Les 160 intégrations distinctes sont dans [tracking.csv](tracking.csv).

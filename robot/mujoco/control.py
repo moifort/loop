@@ -256,39 +256,27 @@ def corrected(q, shift):
     return np.array([shoulder - a, elbow - b, a + b - shoulder - elbow])
 
 
-def wipe(data, params, closed, gain=4):
+def contact_plant(data, params):
+    """Shared motor/contact model. Return one causal 20 ms integration step."""
     geometry, q, load = data
-    t, gap, tip, _, _, _, _, _, path = geometry
+    _, gap, tip, _, _, _, _, _, path = geometry
     velocity, acc = derivatives(q)
     _, load_acc = derivatives(load)
-    offset, slope, stiffness, mass, delay, bias = params
+    offset, slope, stiffness, mass, _, bias = params
     m = mj.MjModel.from_xml_path(str(HERE / "nano.xml"))
     d = mj.MjData(m)
     wrist = m.body("wrist").id
     rng = np.random.default_rng(4201)
     vz = np.gradient(tip[:, 2], 0.02)
-    command = shift = rate = 0.0
+    shift = rate = 0.0
     prev = np.zeros(3)
     prev_speed = np.zeros(3)
-    raw, obs, rows = [], [], []
-    stopped = None
-    missing = 0
-    for i, now in enumerate(t):
-        # Causal command. Only the delayed current-based measurement is available.
-        if closed and 2.6 <= now < 17.4 and stopped is None:
-            measured = obs[i - delay]
-            missing = missing + 1 if measured < 0.3 and command >= 3.95 else 0
-            if missing >= 10:
-                stopped = now
-            else:
-                command = np.clip(
-                    command + 0.02 * np.clip(gain * (3 - measured), -8, 8), -4, 4
-                )
-        # Do not unwind a negative correction while the pad is still loaded.
-        if stopped is not None:
-            command = -4
-        if now >= 17.4 and gap[i] >= 0.012:
-            command = 0.0
+    raw = []
+
+    def step(i, now, command, hold=False):
+        nonlocal shift, rate, prev, prev_speed
+        if hold:
+            velocity[i] = acc[i] = load_acc[i] = vz[i] = 0
         # First order velocity servo with finite speed and acceleration.
         speed = np.clip((command - shift) / 0.055, -8, 8)
         prev_rate = rate
@@ -335,19 +323,45 @@ def wipe(data, params, closed, gain=4):
                 jac[[0, 2], 4:].T / GAIN[:, None], residual / GAIN, rcond=None
             )[0][0]
         )
-        obs.append(max(0, np.mean(raw[-5:])))
-        rows.append(
-            [
-                now,
-                force,
-                obs[-1],
-                shift,
-                command,
-                *np.abs(required / LIMIT),
-                *np.rad2deg(delta),
-                *amps,
-            ]
-        )
+        return [
+            now,
+            force,
+            max(0, np.mean(raw[-5:])),
+            shift,
+            command,
+            *np.abs(required / LIMIT),
+            *np.rad2deg(delta),
+            *amps,
+        ]
+
+    return step
+
+
+def wipe(data, params, closed, gain=4):
+    t, gap = data[0][:2]
+    delay = params[4]
+    step = contact_plant(data, params)
+    rows = []
+    command = 0.0
+    stopped = None
+    missing = 0
+    for i, now in enumerate(t):
+        # Causal command. Only the delayed current-based measurement is available.
+        if closed and 2.6 <= now < 17.4 and stopped is None:
+            measured = rows[i - delay][2]
+            missing = missing + 1 if measured < 0.3 and command >= 3.95 else 0
+            if missing >= 10:
+                stopped = now
+            else:
+                command = np.clip(
+                    command + 0.02 * np.clip(gain * (3 - measured), -8, 8), -4, 4
+                )
+        # Do not unwind a negative correction while the pad is still loaded.
+        if stopped is not None:
+            command = -4
+        if now >= 17.4 and gap[i] >= 0.012:
+            command = 0.0
+        rows.append(step(i, now, command))
     rows = np.array(rows)
     hold = (t >= 2.8) & (t <= 17.2)
     error = np.abs(rows[hold, 1] - 3)
