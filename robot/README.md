@@ -312,9 +312,11 @@ Ouvrir [la liste interactive des objets](nano-s.html#charges). La colonne « Ess
 
 Les [deux plans](nano-bom.html#ensemble) montrent Nano déployé puis replié, de face, de profil et de trois quarts. Les trois sections viennent des STL ajourés. Le bras et la pince reprennent les dix maillages du SO-101 adapté dans le simulateur. Le capot et les carters en pointillés laissent voir le plateau, la batterie, les cartes, les roues Mecanum et les articulations. Les servos J3 à J5 et la courroie de J3 reprennent l’implantation proposée sur la fiche du bras. Les fixations restent à définir.
 
+Sous le plan déployé, une [vue 3D](nano-bom.html#plan-3d) reprend les mêmes maillages, le même trait, les cotes et les repères. Glisser pour tourner. Pincer, double-cliquer ou utiliser + et − pour zoomer. Maj ou le bouton droit déplace la vue. Les cotes propres à la face et au profil apparaissent quand la vue est de face ou de profil. Un clic sur un repère ouvre la fiche de la pièce. `plan-3d.js` dessine la vue, `gen_plan_3d.py` exporte les maillages allégés dans `plan-3d-data.js`.
+
 Du sol au sommet du S, les maillages donnent 770 mm en position repliée et 1 288 mm en position déployée. Le contour initial montait à 1 293 mm. Les joues arrondies de la fourche S3 expliquent l’écart. L’axe de J3 reste à 1 245 mm en position déployée.
 
-Depuis le dossier `robot`, relancer `gen_views.py` après une modification des STL ou du bras. Les projections du socle sont conservées dans la page. Pour les recalculer, fournir le STEP goBILDA indiqué dans `gen_chassis.py`. Les commandes figurent en tête des scripts.
+Depuis le dossier `robot`, relancer `gen_views.py` après une modification des STL ou du bras. Les projections du socle sont conservées dans la page. Pour les recalculer, fournir le STEP goBILDA indiqué dans `gen_chassis.py`. Relancer ensuite `gen_plan_3d.py` avec le même STEP pour la vue 3D. Les commandes figurent en tête des scripts.
 
 ## Socle monobloc de 65 × 27 cm
 

@@ -76,6 +76,7 @@ files += [
          "README.md", "camera_coverage.py", "camera-coverage.csv", "sensor_details.py",
          "ai/camera-placement.csv", "ai/camera-holdout.csv",
          "camera_trials.py", "camera-trials.csv", "sensor_clearance.py", "gen_s1.py",
+         "plan-3d.js", "plan-3d-data.js", "gen_plan_3d.py",
          "gen_views.py", "gen_capteurs.py", "gen_s1_plan.py", "gen_blueprints.py", "nano_ribs.py",
          "nano-ai.html", "ai/README.md", "ai/reach.py", "ai/check.py", "ai/test.cjs",
          "ai/results.js", "ai/policy.json", "ai/lab.css", "ai/tips.js",

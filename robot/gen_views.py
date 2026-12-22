@@ -64,7 +64,8 @@ def arm(folded):
     return links, [(-x, z) for x, _, z in pivots]
 
 
-def build(pose, *, include_saddle=True):
+def parts(pose, *, include_saddle=True):
+    """Every solid of the assembly, placed: fixed ones, then moving ones."""
     folded = pose == "folded"
     links, pivots = arm(folded)
     joints = dict(zip(HUB_HALF, [(0, 723), (-261, 984), *pivots]))
@@ -92,6 +93,11 @@ def build(pose, *, include_saddle=True):
     saddle.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
     saddle.apply_translation([0, 52, 0])
     fixed = ([saddle] if include_saddle else []) + [arcs[0], pin([-10, 0, 723], [10, 0, 723], 31)]
+    return fixed, moving, joints, arcs
+
+
+def build(pose, *, include_saddle=True):
+    fixed, moving, joints, arcs = parts(pose, include_saddle=include_saddle)
     return trimesh.util.concatenate(fixed + moving), joints, arcs
 
 
@@ -510,11 +516,15 @@ def main():
         html,
     )
     assert count == 1
+    # The orbit view is written in the page itself, its meshes come from gen_plan_3d.py.
+    orbit = re.search(r"<!-- orbit:start -->.*?<!-- orbit:end -->", html, re.DOTALL)[0]
     section = (
         '<section id="ensemble">\n<div class="bar"><h2>Plan</h2><a href="#capteurs">Capteurs ↓</a></div>\n'
         "<!-- Adapted SO-101 projections from nano-s.html. TheRobotStudio, SO-ARM100, Apache 2.0. See nano-s.html for source and license. -->\n"
         f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><!-- trays:start -->{trays}<!-- trays:end --></defs></svg>\n'
         + deployed
+        + "\n"
+        + orbit
         + "\n"
         + folded
         + "\n</section>"

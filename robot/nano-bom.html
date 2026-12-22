@@ -267,6 +267,20 @@ dialog.part{width:min(1000px,94vw);padding:0;overflow:auto}
 .chassis-view .tick{stroke-width:1.2}
 .chassis-view .cap{font-size:14px}
 .chassis-view button[data-zoom]{flex-shrink:0}
+/* Orbit view of the deployed assembly, drawn by plan-3d.js */
+.orbit{position:relative}
+.orbit[hidden]{display:none}
+.orbit .viewport{position:relative;height:clamp(430px,62vw,720px);overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.orbit .viewport:active{cursor:grabbing}
+.orbit .viewport canvas,.orbit .viewport svg{position:absolute;inset:0;width:100%;height:100%}
+.orbit .viewport text{font-size:15px}
+.orbit .zoombar svg{width:14px;height:14px}
+.orbit.moved .zoombar [data-step="0"]{display:grid}
+.orbit .views{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 26px;margin-top:10px}
+.orbit .views button{font:570 14px var(--mono);color:var(--muted);padding:4px 0}
+.orbit .views [aria-pressed=true]{color:#111;text-decoration:underline;text-underline-offset:4px}
+@media print{.orbit{display:none}}
+@media screen and (max-width:720px){#ensemble .orbit .zoombar{width:fit-content;margin:8px 0 0 auto}}
 .inline-zoom{position:relative}
 .inline-zoom .viewport{overflow:hidden;touch-action:pan-x pan-y}
 .inline-zoom .viewport>svg{display:block;transform-origin:0 0}
@@ -628,6 +642,14 @@ body.view-bom main>section:not(#bom),body.view-bom footer,body:not(.view-bom) #b
 <text transform="translate(1129.5 671.7) rotate(0)" font-size="16" fill="#111" stroke="none" font-weight="570" text-anchor="middle">Trois quarts</text>
 </svg></div>
 </figure>
+<!-- orbit:start -->
+<figure class="figure orbit" id="plan-3d" hidden>
+<div class="zoombar" role="group" aria-label="Zoom · Déployé en 3D"><button type="button" data-step="1" aria-label="Zoomer">+</button><button type="button" data-step="-1" aria-label="Dézoomer">−</button><button type="button" data-step="0" aria-label="Revenir à la vue de départ" title="Vue de départ"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button></div>
+<div class="viewport" tabindex="0" role="application" aria-label="Déployé en 3D · glisser pour tourner, pincer pour zoomer"><canvas aria-hidden="true"></canvas><svg class="art" fill="none" stroke="#151515" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-label="Cotes et repères"></svg></div>
+<div class="views" role="group" aria-label="Orientation"><button type="button" data-view="face">Face</button><button type="button" data-view="side">Profil</button><button type="button" data-view="iso">Trois quarts</button><button type="button" data-view="top">Dessus</button></div>
+<script defer src="plan-3d-data.js"></script><script defer src="plan-3d.js"></script>
+</figure>
+<!-- orbit:end -->
 <figure class="figure inline-zoom">
 <div class="zoombar" role="group" aria-label="Zoom · Replié"><button type="button" data-step="1" aria-label="Zoomer">+</button><button type="button" data-step="-1" aria-label="Dézoomer">−</button><button type="button" data-step="0" aria-label="Revenir au plan entier" title="Plan entier"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button></div>
 <div class="viewport"><svg class="art" role="img" aria-label="Replié · face, profil et 3/4 cotés" viewBox="0 15 1186.6 502.1" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#151515" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
