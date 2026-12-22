@@ -30,7 +30,7 @@ function setPose(q){
   const hold=(at,deg)=>v=>{const[x,y,z]=add(at,spin(v,deg));return fold([-x,y,z])};
   const hand=hold(wrist,tool),wristRoll=([x,y,z])=>{const[v,w]=rotate(y,z,roll);return hand([x,v,w])};
   // Moving jaw about its own hinge, Rodrigues' formula.
-  const hinge=[84.5,0,15.5],n=[0,-1,0],t=jaw*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
+  const hinge=D.hinge,n=[0,-1,0],t=jaw*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
   const grip=p=>{const v=add(p,hinge,-1),x=[n[1]*v[2]-n[2]*v[1],n[2]*v[0]-n[0]*v[2],n[0]*v[1]-n[1]*v[0]],d=dot(n,v)*(1-c);return wristRoll(add(hinge,v.map((e,i)=>e*c+x[i]*s+n[i]*d)))};
   frames=[v=>v,fold,hold(shoulder,a),hold(elbow,b),hand,wristRoll,grip];
   tilted=fold;
@@ -97,16 +97,6 @@ function envelope(){
   const line=far.filter(Boolean).map(f=>f.p);
   return[...line,line[0]];
 }
-// Dashed covers of the two arm links, from cover() in nano-s.html.
-const covers=()=>[['J03','J04',26,340,.074,24,33],['J04','J05',40,281,-.0153,22,29]].map(([a,b,x0,x1,slope,h,depth])=>{
-  const o=joints[a],d=add(joints[b],o,-1),l=Math.hypot(...d),ax=d.map(v=>v/l),nx=[ax[2],0,-ax[0]],r=h-3,pts=[];
-  for(let i=0;i<48;i++){
-    const t=i*Math.PI/24,u=(Math.cos(t)>=0?x1-r:x0+r)+r*Math.cos(t),v=r*Math.sin(t)+u*slope;
-    for(const y of[-depth,depth])pts.push(tilted(add(add(add(o,ax,u),nx,v),[0,y,0])));
-  }
-  return pts;
-});
-
 // ---------------------------------------------------------------- programs
 const HEAD='#version 300 es\nprecision highp float;precision highp int;\n';
 function program(vs,fs){
@@ -258,7 +248,7 @@ function draw(){
   gl.bindVertexArray(vao);
   for(const[f,start,n]of[[0,0,shells],[1,shells,index.length-shells]]){
     gl.bindFramebuffer(gl.FRAMEBUFFER,fb[f]);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    // The J7 servo takes the place of the V02 board: the camera is brought in front of it.
+    // The cameras are drawn over the motors next to them.
     gl.uniform1f(solidPass.u('lift'),f?45:0);
     gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,start*4);
   }
@@ -289,14 +279,8 @@ function draw(){
   fig.querySelector('[data-step="-1"]').disabled=zoom<=.6;
 }
 
-function hull(points){
-  const p=points.map(q=>[...P(q),q]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
-  const half=list=>{const out=[];for(const c of list){while(out.length>1){const[a,b]=out.slice(-2);if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])>0)break;out.pop()}out.push(c)}return out.slice(0,-1)};
-  const ring=[...half(p),...half(p.reverse())].map(q=>q[2]);
-  return[...ring,ring[0]];
-}
 function dashes(){
-  const lines=[envelope(),...covers().map(hull)],out=[],half=.42;
+  const lines=[envelope()],out=[],half=.42;
   for(const line of lines){
     let s=0;
     for(let i=1;i<line.length;i++){
@@ -350,7 +334,7 @@ const MARKS=[
   ['S3','S03',rib('S03'),0,[[-.9,-.4],[-1,-.2],[-1,-.2]]],
   ['A','ARM',sides(s=>tilted(add(mix(joints.J03,joints.J04,.5),[0,s*20,0]))),0,[[.5,.7],[.9,.45],[-1,.25]]],
   ['V01','V01',sides(s=>frames[1]([-160,s*45,1144])),0,[[-1,-.5],[-.6,1],[-.6,1]]],
-  ['V02','V02',sides(s=>frames[5]([94,5+s*7,0])),0,[[-1,-.7],[-1,.5],[1,.1]]],
+  ['V02','V02',sides(s=>frames[5](add(D.lens,[0,s*7,0]))),0,[[-1,-.7],[-1,.5],[1,.1]]],
   ['V05','V05',sides(s=>[-260,s*25,156]),0,[[-1,.3],[-.6,1],[-.6,1]]],
   ['V06','V06',sides(()=>[326,0,70]),0,[[1,.5],[1,.5],[1,.5]]],
   ['V11','V11',sides(s=>[-309,s*119,70]),0,[[-1,-.15],[-1,-.15],[-1,-.15]]],
