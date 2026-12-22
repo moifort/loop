@@ -550,12 +550,21 @@ function spread(on){
   if(!on)scrollTo({top:top0,behavior:'instant'});
 }
 addEventListener('keydown',e=>{if(e.key==='Escape'&&full()&&!document.querySelector('dialog[open]'))spread(false)});
+const boxes=[...fig.querySelectorAll('[data-layer]')],LAYERS=boxes.map(b=>b.dataset.layer);
+function layers(){
+  for(const b of boxes)b.setAttribute('aria-pressed',!hidden.has(b.dataset.layer));
+  fig.querySelector('[data-all]').setAttribute('aria-pressed',!hidden.size||(hidden.size<LAYERS.length?'mixed':false));
+  request();
+}
 fig.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if('full'in b.dataset){spread(!full());return}
-  if(b.dataset.layer){
-    const n=b.dataset.layer,off=!hidden.delete(n);if(off)hidden.add(n);
-    b.setAttribute('aria-pressed',!off);request();return;
+  const n=b.dataset.layer,only=b.dataset.only;
+  if(n){if(!hidden.delete(n))hidden.add(n);layers();return}
+  if(only||'all'in b.dataset){
+    const show=only?[only]:hidden.size?LAYERS:[];
+    hidden.clear();for(const l of LAYERS)if(!show.includes(l))hidden.add(l);
+    layers();return;
   }
   if(b.dataset.pose){take(b.dataset.pose);return}
   if(b.dataset.view)go(...VIEWS[b.dataset.view],true);
