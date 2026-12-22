@@ -17,7 +17,7 @@ const add=(a,b,k=1)=>a.map((v,i)=>v+k*b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*
 // 0 folded, 1 the S is up, 2 the arm is out, 3 the arm is raised.
 const STOPS={folded:0,rest:2,raised:3},A=Object.fromEntries(Object.entries(D.poses).map(([n,p])=>[n,p.angles]));
 const mix=(a,b,t)=>a.map((v,i)=>v+t*(b[i]-v)),rotate=(x,y,deg)=>{const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return[x*c-y*s,x*s+y*c]};
-let course=STOPS.raised,frames,joints,J,tilted;
+let course=STOPS.rest,frames,joints,J,tilted;
 function setPose(q){
   course=q;
   const lift=ramp(q,0,1),reach=ramp(q,1,2),up=ramp(q,2,3),late=ramp(reach,.15,1);
