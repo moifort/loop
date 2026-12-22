@@ -448,8 +448,19 @@ function take(name){
   shift=requestAnimationFrame(tick);
   go(yaw,pitch,true);
 }
+const full=()=>fig.classList.contains('full');
+let top0=0;
+function spread(on){
+  if(on)top0=scrollY;
+  fig.classList.toggle('full',on);fig.querySelector('[data-full]').textContent=on?'Quitter le plein écran':'Plein écran';
+  still();zoom=1;panX=panY=0;
+  // The plan leaves the flow while it is spread: bring the page back where it was.
+  if(!on)scrollTo({top:top0,behavior:'instant'});
+}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&full()&&!document.querySelector('dialog[open]'))spread(false)});
 fig.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if('full'in b.dataset){spread(!full());return}
   if(b.dataset.pose){take(b.dataset.pose);return}
   if(b.dataset.view)go(...VIEWS[b.dataset.view],true);
   else if(b.dataset.step==='0')go(...VIEWS.iso,true);
@@ -474,9 +485,9 @@ view.addEventListener('pointermove',e=>{
 });
 for(const t of['pointerup','pointercancel'])view.addEventListener(t,e=>held.delete(e.pointerId));
 view.addEventListener('contextmenu',e=>e.preventDefault());
-// A plain wheel scrolls the page, as on the other plans. A trackpad pinch arrives as ctrl+wheel.
+// A plain wheel scrolls the page, as on the other plans, and zooms once the plan fills it. A trackpad pinch arrives as ctrl+wheel.
 view.addEventListener('wheel',e=>{
-  if(!e.ctrlKey&&!e.metaKey)return;
+  if(!e.ctrlKey&&!e.metaKey&&!full())return;
   e.preventDefault();still();zoomAt(...point(e),zoom*Math.exp(-clamp(e.deltaY,-40,40)*.01));
 },{passive:false});
 let z0=0;
