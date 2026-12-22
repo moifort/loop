@@ -26,6 +26,7 @@ from control import (
     wipe,
 )
 from effort import HERE, LIMIT, SMALL, sensor
+from grip_upgrade import LOOKBACK, align, track
 
 OUTPUT = HERE / "domestic-data.js"
 PANES = {
@@ -269,9 +270,20 @@ def outline(d, geom, kind, half):
     return edge(coords) + edge(coords[::-1])
 
 
-def transport(key, variant):
-    shape, (x, h, w), mass, friction, color = ITEMS[key]
-    offset, factor = VARIANTS[variant]
+def transport(
+    key,
+    variant,
+    *,
+    center=False,
+    pad=1.0,
+    contours=False,
+    seed=2304,
+    setup=None,
+    specimen=None,
+    calibration=0,
+):
+    shape, (x, h, w), mass, friction, color = specimen or ITEMS[key]
+    offset, factor = setup or VARIANTS[variant]
     mu = friction * factor
     opening = 1000 * (0.0605 * np.sin(np.pi / 3) + 0.02109 * (1 - np.cos(np.pi / 3)))
     result = {
@@ -318,16 +330,48 @@ def transport(key, variant):
     d = mj.MjData(m)
     d.qpos[2] = np.pi / 3
     rng = np.random.default_rng(3701)
-    pixels = np.random.default_rng(2304)
+    pixels = np.random.default_rng(seed)
     signal, frames = [], []
     decision = None
     obj = m.geom("target").id
     pads = {m.geom(k).id for k in ["fixed", "moving"]}
+    correction = 0
+    if pad != 1:
+        # Keep the object/table pair and the original jaw clearance unchanged.
+        for k in pads:
+            m.geom_friction[k, 0] = min(1.0, mu * pad)
+    if center and shape == "cylinder":
+        # Observe before insertion. The transport model starts after alignment.
+        preview = mj.MjData(m)
+        preview.qpos[:] = d.qpos
+        preview.qpos[0] = -LOOKBACK / 1000
+        mj.mj_forward(m, preview)
+        shot = image(m, preview, np.random.default_rng(seed + 11))
+        estimate = align(shot, h, w + calibration)
+        result["align"] = estimate
+        result["preview"] = png(shot)
+        if estimate is None:
+            return {**result, "status": "uncertain", "frames": []}
+        correction = estimate
+    if center or contours or pad != 1:
+        result.update(
+            correction=correction, padMu=float(m.geom_friction[m.geom("fixed").id, 0])
+        )
+    anchor = 0.0
+    if contours and shape == "box":
+        preview = mj.MjData(m)
+        preview.qpos[:] = d.qpos
+        preview.qpos[0] = -LOOKBACK / 1000
+        mj.mj_forward(m, preview)
+        shot = image(m, preview, np.random.default_rng(seed + 11))
+        if observe(shot) is None:
+            anchor = max(0.0, h / 2 - 26)
+            result["anchor"] = anchor
     for i in range(4601):
         t = i * 0.001
         lift, vy = ramp(t - 2, 0.6, 0.03)
         travel, vx = ramp(t - 3, 1, 0.10) if decision == "confirm" else (0.0, 0.0)
-        d.qpos[:2] = travel, lift
+        d.qpos[:2] = travel + correction * 0.001, lift - anchor * 0.001
         d.qvel[:2] = vx, vy
         q, speed = d.qpos[2], d.qvel[2]
         motor = np.clip(
@@ -348,7 +392,7 @@ def transport(key, variant):
             continue
         target = d.body("item")
         rgb = image(m, d, pixels)
-        point = observe(rgb)
+        point, method = track(rgb) if contours else (observe(rgb), "color")
         touched = set()
         for c in d.contact:
             if obj in c.geom:
@@ -378,8 +422,12 @@ def transport(key, variant):
                 "png": png(rgb) if i in (2000, 2500, 3000, 3500, 4000, 4600) else None,
             }
         )
+        if contours:
+            frames[-1]["method"] = method
         if i == 3000:
             decision = decide(frames)
+            if contours and len({f["method"] for f in frames}) > 1:
+                decision = "unknown"
             if decision != "confirm":
                 break
     lifted = all(f["height"] >= 27 and f["held"] for f in frames[7:11])

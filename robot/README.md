@@ -67,7 +67,7 @@ Depuis le dossier `robot`, relancer les mesures avec `uv run --python 3.13 --wit
 
 #### [V03 · Capteur de pression virtuel](nano-bom.html#v03)
 
-Les [24 simulations V03](nano-efforts.html#v03) utilisent le courant synthétique, la vitesse et la position du [moteur J7](https://ftservo.github.io/ftservo-wiki/en/products/models/st-3215-c018/main/). Le doigt rencontre une résistance sur les trois largeurs testées. Une butée à vide produit aussi un signal. Sur [dix levées simulées avec V02](nano-control.html#v03), la vue de paume écarte les deux fausses prises de J7, mais confirme seulement trois des six levées réussies. Sur [huit objets du quotidien](nano-domestic.html#objets), le jumeau termine 19 transports sur 28 prises lancées. Les quatre cas du mug sont hors ouverture. Étalonner la force sur banc. La pression locale reste inconnue.
+Les [24 simulations V03](nano-efforts.html#v03) utilisent le courant synthétique, la vitesse et la position du [moteur J7](https://ftservo.github.io/ftservo-wiki/en/products/models/st-3215-c018/main/). Le doigt rencontre une résistance sur les trois largeurs testées. Une butée à vide produit aussi un signal. Sur [dix levées simulées avec V02](nano-control.html#v03), la vue de paume écarte les deux fausses prises de J7, mais confirme seulement trois des six levées réussies. Sur [huit objets du quotidien](nano-domestic.html#objets), le jumeau passe de 19 à 27 transports réussis sur 28 avec le recentrage des cylindres, des patins à frottement supposé doublé et le suivi des contours. La bouteille glisse encore à faible adhérence. Les quatre cas du mug sont hors ouverture. Étalonner la force sur banc. La pression locale reste inconnue.
 
 #### [V04 · Capteur virtuel d’effort au poignet](nano-bom.html#v04)
 

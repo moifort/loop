@@ -21,27 +21,40 @@ const {chromium} = require('playwright-core');
         await page.waitForSelector('[data-mode='+mode+'][aria-pressed=true]');
         const buttons=page.locator('tbody button');
         assert.equal(await buttons.count(),grip?32:14);
-        for(let i=0;i<await buttons.count();i++){
-          await buttons.nth(i).click();
-          const state=await page.evaluate(()=>({
-            id:document.querySelector('#scenario').value,
-            variant:document.querySelector('#variant').value,
-            status:document.querySelector('#verdict').textContent,
-            overflow:document.documentElement.scrollWidth>innerWidth,
-            bad:/NaN|undefined|Infinity/.test(document.querySelector('.lab').textContent+Array.from(document.querySelectorAll('.lab svg'),s=>s.outerHTML).join('')),
-            disabled:document.querySelector('#play').disabled,
-            shapes:document.querySelectorAll('figure polygon').length,
-            lines:document.querySelectorAll('#chart polyline').length
-          }));
-          assert(!state.overflow&&!state.bad,state.id);
-          assert.equal(state.disabled,state.id==='mug');
-          if(state.disabled)continue;
-          assert(state.lines>0);
-          if(grip)assert.equal(state.shapes,3);
-          if(state.id==='overload')assert.equal(state.status,'Charge refusée');
-          if(state.id==='dropout')assert.equal(state.status,'Mesures perdues');
-          if(state.id==='remote')assert.equal(state.status,'Non confirmée');
-          if(state.id==='cup'&&state.variant==='offset')assert.equal(state.status,'Prise perdue');
+        for (const config of grip?['reference','center','pads','edges','all']:['approach']) {
+          if(grip)await page.click('[data-config='+config+']');
+          for(let i=0;i<await buttons.count();i++){
+            await buttons.nth(i).click();
+            const state=await page.evaluate(()=>({
+              id:document.querySelector('#scenario').value,
+              variant:document.querySelector('#variant').value,
+              status:document.querySelector('#verdict').textContent,
+              overflow:document.documentElement.scrollWidth>innerWidth,
+              bad:/NaN|undefined|Infinity/.test(document.querySelector('.lab').textContent+Array.from(document.querySelectorAll('.lab svg'),s=>s.outerHTML).join('')),
+              disabled:document.querySelector('#play').disabled,
+              shapes:document.querySelectorAll('figure polygon').length,
+              lines:document.querySelectorAll('#chart polyline').length
+            }));
+            assert(!state.overflow&&!state.bad,state.id);
+            assert.equal(state.disabled,state.id==='mug');
+            if(state.disabled)continue;
+            assert(state.lines>0);
+            if(grip)assert.equal(state.shapes,3);
+            if(state.id==='overload')assert.equal(state.status,'Charge refusée');
+            if(state.id==='dropout')assert.equal(state.status,'Mesures perdues');
+            if(state.id==='remote')assert.equal(state.status,['edges','all'].includes(config)?'Transport réussi':'Non confirmée');
+            if(state.id==='cup'&&state.variant==='offset')assert.equal(state.status,['reference','edges'].includes(config)?'Prise perdue':'Transport réussi');
+            if(state.id==='bottle'&&state.variant==='offset'&&config==='pads')assert.equal(state.status,'Chute');
+            if(state.id==='bottle'&&state.variant==='slick')assert.equal(state.status,'Prise perdue');
+          }
+        }
+        if(grip){
+          await page.click('[data-example=gray]');
+          assert.match(await page.textContent('#metrics'),/Contours/);
+          await page.click('[data-example=offset]');
+          assert.match(await page.textContent('#metrics'),/8,0 mm/);
+          await page.click('[data-example=slick]');
+          assert.equal(await page.textContent('#verdict'),'Prise perdue');
         }
         await page.selectOption('#scenario',grip?'bottle':'lighter');
         if(grip)await page.selectOption('#variant','dry');
@@ -54,10 +67,10 @@ const {chromium} = require('playwright-core');
         const [download]=await Promise.all([page.waitForEvent('download'),page.click('#csv')]);
         const csv=(await fs.readFile(await download.path(),'utf8')).trim().split(/\r?\n/);
         assert.equal(csv.length,grip?28:1262);
-        assert(csv.every(row=>row.split(',').length===(grip?12:10)));
+        assert(csv.every(row=>row.split(',').length===(grip?16:10)));
       }
     }
     assert.deepEqual(errors,[]);
-    console.log('46 scenarios at two widths, playback, decisions, shapes and CSV OK');
+    console.log('174 scenarios at two widths, playback, decisions, shapes and CSV OK');
   } finally {await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

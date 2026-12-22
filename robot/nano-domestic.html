@@ -19,6 +19,17 @@ figure img{display:block;width:100%;border-radius:4px}
 #report .selected{background:#e2eee9}
 #report td button{font-weight:500;line-height:1.35}
 @media(max-width:690px){#report table{table-layout:fixed}td,th{overflow-wrap:anywhere;font-size:12px}th:first-child{width:28%}#report td button{font-size:12px}#report p{font-size:12px}}
+#configs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+#configs[hidden]{display:none}
+#configs button{flex:1;padding:7px 4px;min-width:80px;font-size:12px}
+#configs strong{display:block;font-size:16px}
+#configs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
+#configs button span{font-weight:400;font-size:12px}
+#display figure{position:relative}
+#display .aim{position:absolute;width:10px;height:10px;transform:translate(-50%,50%);border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #111}
+#focus{margin-top:10px}
+#focus button{background:transparent;border:0;text-align:left;text-decoration:underline;text-underline-offset:3px;padding:4px 12px 4px 0;font-size:13px}
+@media(max-width:690px){#configs{gap:4px}#configs button{min-width:27%;padding:5px 3px}#configs strong{font-size:14px}#display .before{display:none}}
 </style></head>
 <body>
 <header class="site-header"><nav class="site-nav" aria-label="Navigation principale">
@@ -43,6 +54,7 @@ figure img{display:block;width:100%;border-radius:4px}
 <section class="lab" aria-label="Relecture du geste">
 <div class="viewer">
 <div class="pair"><button data-mode="approche">V04 · Approche</button><button data-mode="objets">V02 + V03 · Objets</button></div>
+<div id="configs" role="group" aria-label="Transports réussis par configuration" hidden></div>
 <div id="display"></div>
 <div id="legend"></div>
 <svg id="chart" role="img"></svg>
@@ -60,6 +72,7 @@ figure img{display:block;width:100%;border-radius:4px}
 </aside>
 </section>
 <section id="report"><div class="row"><h2 id="caption"></h2><a href="#method">Méthode et limites ↓</a></div>
+<div id="focus" hidden>Revoir un cas · <button data-example="offset">Bouteille décalée</button><button data-example="slick">Bouteille glissante</button><button data-example="gray">Télécommande grise</button></div>
 <p id="summary"></p>
 <table aria-labelledby="caption"><thead></thead><tbody></tbody></table>
 </section>
@@ -68,12 +81,17 @@ figure img{display:block;width:100%;border-radius:4px}
 <p><b>V04 · Avant de bouger.</b> Le jumeau vérifie les couples de J3 à J5 sans contact puis à 3,5 N, dans les deux sens de frottement. Il refuse le départ au-delà de 95 % du couple nominal prévu ou de 80 ms de retard annoncé. Pour la perte de télémétrie, la panne est injectée sur la nouvelle approche uniquement. La charge de référence inclut le support et le tampon. La vitre est verticale ou inclinée de 4 mm par mètre. Les raideurs testées vont de 0,6 à 1,6 N/mm.</p>
 <p><b>Au contact.</b> La pointe se place 9 mm en retrait du trajet initial. Elle cherche ensuite la vitre à 3 mm/s au maximum. Le balayage commence à 7,8 s si l’appui estimé reste entre 2,6 et 3,4 N pendant les 15 dernières mesures à 50 Hz. La recherche ajoute 5,2 s au geste. L’objectif pendant le balayage est de rester entre 2,5 et 3,5 N.</p>
 <p>Contact prématuré, perte de mesures, appui excessif, courant trop élevé ou absence persistante de contact déclenchent un retrait. Le modèle fige alors la trajectoire de référence et demande un décalage de −15 mm. Le freinage réel et la stabilité du socle restent à vérifier. Les seuils sont des hypothèses d’essai. Ces calculs ne valident pas la sécurité du robot.</p>
-<p><b>V02 et V03 · Objets.</b> La pince est déjà positionnée autour de l’objet. Les objets sont des boîtes et des cylindres rigides libres de tourner et de glisser. Les formes, masses, couleurs et coefficients de frottement sont des hypothèses. Les anses, la déformation de l’éponge, les liquides et la fragilité de la vaisselle sont exclus. Le test vérifie l’ouverture avec 2 mm de jeu avant la fermeture.</p>
-<p>La levée de 30 mm doit maintenir l’objet à au moins 27 mm pendant les quatre dernières vues. V03 doit détecter une résistance et V02 suivre une couleur sur les onze images de la levée, avec une dérive de 4 pixels au maximum. Après confirmation, la pince parcourt 100 mm puis attend 0,6 s. Le test vérifie les deux contacts, la levée et un écart de déplacement de 5 mm au maximum à 10 Hz. L’essai finit avant la dépose.</p>
+<p><b>V02 et V03 · Objets.</b> Chaque configuration rejoue les mêmes 28 prises et 4 refus de gabarit. La simulation dynamique débute avec la pince positionnée autour de l’objet. Le trajet d’insertion n’est pas simulé. Les objets sont des boîtes et des cylindres rigides libres de tourner et de glisser. Les formes, masses, couleurs et coefficients de frottement sont des hypothèses. Les anses, la déformation de l’éponge, les liquides et la fragilité de la vaisselle sont exclus. Le test vérifie l’ouverture avec 2 mm de jeu avant la fermeture.</p>
+<p>La levée de 30 mm doit maintenir l’objet à au moins 27 mm pendant les quatre dernières vues. V03 doit détecter une résistance et V02 suivre une couleur ou un contour sur les onze images de la levée, avec une dérive de 4 pixels au maximum. Après confirmation, la pince parcourt 100 mm puis attend 0,6 s. Le test vérifie les deux contacts, la levée et un écart de déplacement de 5 mm au maximum à 10 Hz. L’essai finit avant la dépose.</p>
 <p>Les décalages de 4 et 8 mm suivent l’axe de la pince. La dernière condition divise le frottement par quatre en prise centrée. Chaque case représente un seul calcul déterministe. La vue extérieure projette les deux patins et l’objet. La caméra en paume affiche la dernière vue enregistrée par étape. Les résultats ne prédisent pas un taux de réussite réel.</p>
+<p><b>Recentrage.</b> V02 observe les cylindres 40 mm avant la prise. Elle compare la silhouette colorée à des projections du gabarit connu, avec une tolérance de ±3 mm sur le diamètre. L’alignement est limité à ±10 mm. Un résultat ambigu doit bloquer la prise.</p>
+<p><b>Patins.</b> Le modèle double le coefficient de frottement des deux patins, plafonné à 1, sans modifier l’ouverture, la force commandée ni le contact avec la table. Le gain est hypothétique. Avec les patins seuls, la bouteille décalée de 8 mm tombe après la levée. Le recentrage corrige ce cas.</p>
+<p><b>Contours.</b> Sur la télécommande grise, la pince se positionne à 26 mm du bout. Si la couleur ne suffit pas, V02 suit deux bords longs et l’extrémité visible. Un glissement le long des seuls bords longs pourrait passer inaperçu. Le cercle blanc indique le point suivi.</p>
+<p id="stress"></p>
 </details>
 <footer><a href="nano-bom.html#capteurs">Capteurs</a><a href="nano-s.html#charges">Charges du simulateur</a><a href="mujoco/README.md">Reproduire les essais</a><a href="nano-documentation.zip" download>Dossier hors ligne</a></footer>
 </main>
 <script src="mujoco/domestic-data.js"></script>
+<script src="mujoco/grip-data.js"></script>
 <script src="mujoco/domestic.js"></script>
 </body></html>

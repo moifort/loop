@@ -18,7 +18,28 @@
     lost:'Mesures perdues',early:'Contact prématuré',limit:'Limite dépassée',unstable:'Appui instable',
     held:'Transport réussi',slip:'Prise perdue',unknown:'Non confirmée',wide:'Trop large',fall:'Chute'};
   const variants=['dry','small','offset','slick'];
-  const {items,panes}=domesticData;
+  const {items:reference,panes}=domesticData;
+  const configNames={reference:'Référence',center:'Recentrage',pads:'Patins',edges:'Contours',all:'Les trois'};
+  const runs={reference};
+  for(const [key,records] of Object.entries(gripData.runs)){
+    runs[key]=records.map((r,i)=>{
+      if(r.frames===null)r.frames=reference[i].frames;
+      else for(const f of r.frames)if(f.png!=null)f.png=gripData.images[f.png];
+      if(r.preview!=null)r.preview=gripData.images[r.preview];
+      return r;
+    });
+  }
+  let config='all',items=runs.all;
+  const tested=reference.filter(r=>r.frames.length).length;
+  const {stress}=gripData;
+  const maxError=Math.max(...stress.residuals);
+  const missed=Object.values(stress.tones).flat().filter(v=>v==='unknown').length;
+  $('stress').textContent='Essais complémentaires · '+stress.residuals.length+' poses avec diamètre annoncé décalé de 2 mm. Erreur maximale après recentrage de '+mm(maxError)+'. Sur 24 essais en gris, '+missed+' levées restent sans confirmation, toutes au plus faible contraste. Les 12 glissements sont refusés. À faible adhérence, la bouteille ne passe que lorsque le frottement est triplé dans le modèle.';
+  function configure(key){
+    config=key;
+    items=runs[key];
+    choose(saved.objets);
+  }
   const objects=items.filter(r=>r.variant==='dry');
   const saved={objets:'bottle',approche:'lighter'};
   const ok=r=>['done','held'].includes(r.status);
@@ -33,6 +54,7 @@
       lost:'La mesure de courant ne parvient plus au contrôleur.',
       early:'Le bras rencontre la vitre avant la phase de recherche.',
       held:'La prise est confirmée après 30 mm de levée. L’objet suit le trajet de 100 mm et reste entre les deux doigts.',
+      fall:'La pince soulève la bouteille, puis la perd pendant le déplacement. Le recentrage évite cette chute dans le même essai.',
       slip:'La levée a échoué. Le robot ne lance pas le transport.',
       unknown:'L’objet est soulevé, mais sa couleur est trop proche du gris pour le suivi de V02. Le transport est refusé.',
       wide:'L’ouverture est insuffisante pour saisir le corps du mug. La prise par l’anse reste à étudier.'
@@ -40,7 +62,11 @@
     return text[r.status]+(r.event!=null?' Retrait à '+fmt(r.event,2)+' s.':'');
   }
   function report(){
-    $('caption').textContent=grip?'8 objets · 4 conditions':'14 scénarios d’approche';
+    $('configs').hidden=$('focus').hidden=!grip;
+    if(grip){
+      for(const b of $('configs').children)b.setAttribute('aria-pressed',String(b.dataset.config===config));
+    }
+    $('caption').textContent=grip?configNames[config]+' · 8 objets, 4 conditions':'14 scénarios d’approche';
     const count=(arr,test)=>arr.filter(test).length;
     $('summary').textContent=grip?
       `${count(items,ok)} transports réussis sur ${count(items,r=>r.frames.length)} prises simulées. Les 4 cas du mug sont exclus avant fermeture. Sélectionnez une case pour la revoir.`:
@@ -67,7 +93,7 @@
     saved[mode()]=id;
     const r=trial=grip?items.find(a=>a.id===id&&a.variant===$('variant').value):panes.find(a=>a.id===id);
     $('scenario').value=id;
-    $('config').textContent=grip?r.mass+' g · '+r.size.join(' × ')+' mm · friction '+fmt(r.mu,3):
+    $('config').textContent=grip?r.mass+' g · '+r.size.join(' × ')+' mm'+(r.frames.length?' · friction des patins '+fmt(r.padMu??r.mu,3):''):
       r.mass+' g · '+(id==='late'?240:40)+' ms de retard · cible 3 N';
     $('verdict').textContent=labels[r.status];
     $('verdict').classList.toggle('warn',!ok(r));
@@ -81,6 +107,13 @@
       ['Couple prévu au maximum',pct(r.forecast)],['Ancien pic de couple',pct(r.oldUsage)],
       ['Nouveau pic de couple',pct(r.usage)],['Pic d’appui',force(r.peak)],['Temps dans la cible',pct(r.duty)]
     ];
+    if(grip&&f){
+      const old=reference.find(a=>a.id===id&&a.variant===r.variant);
+      metrics.splice(0,2,['Résultat initial',labels[old.status]],
+        ['Suivi V02',f.method==='edges'?'Contours':f.pixel?'Couleur':'Cible perdue']);
+      if(r.align!=null)metrics.splice(1,0,['Correction axiale',mm(r.align)]);
+      if(r.anchor)metrics.splice(1,0,['Distance du bout',mm(r.size[1]/2-r.anchor)]);
+    }
     $('metrics').innerHTML=metrics.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
     last=grip?r.frames.length-1:Math.max((r.old.length-1)*2,r.rows.length-1);
     period=grip?100:20;
@@ -130,7 +163,10 @@
         '<path d="M-98 '+floor+'h360" stroke="#969da1" stroke-width="2"/>'+
         '<path d="M-88 0H'+(f.travel*.94)+'" stroke="#4c5156" stroke-width="10" transform="translate(0 '+(-f.lift)+')"/>'+
         shapes.join('')+'</svg></figure>';
-      $('display').innerHTML=scene+photo(shot,'V02 · '+fmt(shot.t)+' s');
+      const before=r.preview?photo({png:r.preview},'Avant la prise').replace('<figure>','<figure class="before">'):'';
+      const aim=shot.pixel?'<i class="aim" style="left:'+100*shot.pixel[0]/128+'%;bottom:'+100*(72-shot.pixel[1])/72+'%"></i>':'';
+      const view=photo(shot,'V02 · '+fmt(shot.t)+' s').replace('<img','<div style="position:relative"><img').replace('</figure>',aim+'</div></figure>');
+      $('display').innerHTML=before+scene+view;
 
       $('phase').textContent=sec<.6?'Levée de contrôle':i<10?'Vérification de la prise':i===last?labels[r.status]:sec<2?'Transport':'Maintien';
       $('readouts').innerHTML=token('Effort J7',force(f.force))+token('Hauteur',mm(f.height))+token('Rotation',fmt(f.rotation)+'°');
@@ -213,9 +249,26 @@
       ['status,time_s,old_N,old_peak_ratio,contact_N,v04_N,shift_mm,peak_ratio,current_ratio,phase',
       ...Array.from({length:last+1},(_,i)=>[r.status,(i*.02).toFixed(2),...(i%2===0&&r.old[i/2]?r.old[i/2].slice(1):[null,null]),...(r.rows[i]?.slice(1)||Array(6).fill(null))].join(','))];
     if(last<0)csv.push([r.status,...Array(11).fill(null)].join(','));
+    if(grip){
+      const metadata=[config,r.padMu??r.mu,r.align??'',r.anchor??''];
+      for(let i=0;i<csv.length;i++)csv[i]+=','+(i?metadata.join(','):'configuration,pad_mu,correction_mm,anchor_shift_mm');
+    }
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([csv.join('\r\n')],{type:'text/csv'}));
-    a.download=[mode(),r.id,r.variant].filter(Boolean).join('-')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    a.download=[mode(),r.id,r.variant,grip?config:null].filter(Boolean).join('-')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+  $('configs').innerHTML=Object.entries(configNames).map(([k,name])=>
+    '<button data-config="'+k+'">'+name+'<strong>'+runs[k].filter(ok).length+' <span>/ '+tested+'</span></strong></button>').join('');
+  $('configs').onclick=e=>{
+    const button=e.target.closest('button');
+    if(button)configure(button.dataset.config);
+  };
+  $('focus').onclick=e=>{
+    const key=e.target.dataset.example;
+    if(!key)return;
+    $('variant').value=key==='gray'?'dry':key;
+    choose(key==='gray'?'remote':'bottle');
+    document.querySelector('.intro').scrollIntoView();
   };
   init();
   new ResizeObserver(chart).observe($('chart'));

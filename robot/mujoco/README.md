@@ -53,6 +53,34 @@ node mujoco/test_domestic.cjs
 node mujoco/test_control.cjs
 ```
 
+## Comparaison des prises améliorées
+
+Dans [Approche et objets](../nano-domestic.html#objets), les boutons rejouent les mêmes 28 prises et 4 refus de gabarit pour chaque configuration. Le critère de réussite et la commande de fermeture de J7 sont inchangés. Le mug de 82 mm ne passe toujours pas. Les trois améliorations sont simulées, sans modification de la nomenclature.
+
+| Configuration | Transports réussis sur 28 | Observation |
+|---|---:|---|
+| Référence | 19 | Cinq prises perdues et quatre levées sans confirmation |
+| Recentrage seul | 21 | La bouteille et la tasse passent à +8 mm |
+| Patins seuls | 22 | À +8 mm, la bouteille tombe après la confirmation |
+| Contours seuls | 23 | Quatre transports de la télécommande |
+| Les trois | 27 | La bouteille glisse encore à faible adhérence |
+
+**Recentrage.** Pour un cylindre vertical de hauteur connue, la caméra observe le gabarit coloré 40 mm avant la prise. Elle compare les pixels à une bibliothèque de silhouettes calculées tous les millimètres, avec une tolérance de ±3 mm sur le diamètre. Une estimation ambiguë ou hors de ±10 mm bloque la prise. La translation mesurée place la pince avant fermeture. La position réelle de l’objet reste réservée à la simulation physique et à l’évaluation. L’insertion et ses collisions ne sont pas simulées.
+
+**Patins.** Le coefficient de frottement des deux contacts est doublé et plafonné à 1. Les dimensions, la table et l’objet gardent leurs paramètres. Sur les quinze essais complémentaires à faible adhérence, les premiers gains testés permettant le transport sont ×1,5 pour la briquette, ×2 pour la tasse et ×3 pour la bouteille. Le facteur ×2 a été retenu comme hypothèse comparative. Les essais ne prédisent pas les propriétés d’un matériau réel.
+
+**Contours.** Si la vue initiale d’une boîte ne donne aucune cible colorée, la prise est placée à 26 mm du bout, sans dépasser le centre. La caméra recherche deux bords longitudinaux et une extrémité visible. Les deux bords longs seuls laissaient passer un glissement. La décision exige un suivi cohérent sur les onze images de la levée, avec une dérive d’au plus quatre pixels. La méthode suppose un objet gris plus sombre que le fond. Une occultation ou un fond complexe restent à tester.
+
+**Vérifications.** Sur 24 prises cylindriques avec une erreur de diamètre de ±2 mm et des positions de −8,5 à +7,3 mm hors de la grille, l’erreur maximale de recentrage vaut 0,6 mm. Les essais en gris couvrent quatre tons et trois positions. Les douze glissements sont refusés. Neuf des douze levées stables sont confirmées. Les trois autres ont le contraste le plus faible. Les essais réutilisent des géométries simples et ne fournissent aucune probabilité de réussite sur matériel.
+
+Depuis `robot/`, avec les outils indiqués plus haut, régénérer les données domestiques avant les variantes si le modèle change. Sans `--write`, les commandes contrôlent les résultats enregistrés, y compris les 32 cas de référence.
+
+```sh
+uv run --no-project mujoco/domestic.py
+uv run --no-project mujoco/grip_trials.py
+node mujoco/test_domestic.cjs
+```
+
 ## Vérification des scénarios
 
 Le [rapport interactif](validation.html) regroupe les 16 trajets et les 5 poses manuelles intégrés au site. Les positions ajoutées dans le stockage local d’un autre navigateur ne sont pas incluses. Le CSV du rapport reprend les 96 sélections de trajet et les 15 calculs statiques. Les 160 intégrations distinctes sont dans [tracking.csv](tracking.csv).
