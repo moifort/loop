@@ -746,6 +746,17 @@ def touch_sheet():
     front=Camera(90,0)
     tx,ty,outer,_=mesh_svg_paths(hand.touch_insert(),front,535,168+hand.TOUCH_Z*16,16,px=12)
     return f"""<h4 id="doigt-tactile">Embout tactile · Doigt fixe</h4>
+<figure id="touch-detail" aria-label="Embout tactile en 3D">
+<div class="tip-views" role="group" aria-label="Vues de l’embout"></div>
+<div class="tip-stage"><canvas role="img" tabindex="0" aria-describedby="tip-keys"></canvas></div>
+<div class="tip-bar">
+<span id="tip-keys">Glisser pour tourner</span>
+<label class="tip-fit" hidden><span class="tip-min">Assemblé</span><input type="range" min="0" max="12" step="0.1" value="0" aria-label="Écarter l’embout du doigt"><span class="tip-max">Séparé</span></label>
+<div class="tip-tools"><button type="button" class="tip-reset">Vue initiale</button><button type="button" data-mag="-1" aria-label="Réduire">−</button><button type="button" data-mag="1" aria-label="Agrandir">+</button></div>
+</div>
+<figcaption class="tip-description" aria-live="polite"></figcaption>
+</figure>
+<h4>Cotes de l’embout · mm</h4>
 <figure class="figure inline-zoom"><div class="viewport">
 <svg role="img" aria-label="Embout en silicone conducteur, coupe du tenon, face de contact et bouton enfoncé" viewBox="0 0 1110 340" fill="none" stroke="#181818" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" font-family="ui-monospace,monospace">
 <defs><pattern id="a06-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V7" stroke="#999" stroke-width="1"/></pattern></defs>
