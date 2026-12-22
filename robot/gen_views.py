@@ -30,13 +30,18 @@ BASE_HALF, WHEEL_Y = 135, 102
 HUB_HALF = {"J01": 31, "J02": 31, "J03": 56, "J04": 33, "J05": 32}
 
 
-def arm(folded):
-    """Decode Nano's adapted SO-101 links and reproduce links() and toolPose() in nano-s.html."""
+def arm(folded, angles=None):
+    """Decode Nano's adapted SO-101 links and reproduce links() and toolPose() in nano-s.html.
+
+    angles: absolute angles of the arm, forearm and hand, to replace those of the pose.
+    """
     source = (HERE / "nano-s.html").read_text()
     encoded = json.loads(re.search(r"const soMeshes=(.*?);", source, re.DOTALL)[1])
     assert len(encoded) == 10
     a, b = (-68.3, -194.65) if folded else (-160, -154)
     tool = b + (-94 if folded else 57)
+    if angles:
+        a, b, tool = angles
     shoulder = np.array([0.0, 0.0, 1245.0])
 
     def spin(angle):
@@ -64,10 +69,10 @@ def arm(folded):
     return links, [(-x, z) for x, _, z in pivots]
 
 
-def parts(pose, *, include_saddle=True):
+def parts(pose, *, include_saddle=True, angles=None):
     """Every solid of the assembly, placed: fixed ones, then moving ones."""
     folded = pose == "folded"
-    links, pivots = arm(folded)
+    links, pivots = arm(folded, angles)
     joints = dict(zip(HUB_HALF, [(0, 723), (-261, 984), *pivots]))
     arcs = [trimesh.load(HERE / key / f"{key}-petg.stl") for key in ("s1", "s2", "s3")]
     for arc, height in zip(arcs, (462, 984, 984)):

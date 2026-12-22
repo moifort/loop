@@ -1,4 +1,4 @@
-"""Export Nano's deployed assembly to plan-3d-data.js for the orbit view of nano-bom.html.
+"""Export Nano with its arm raised to plan-3d-data.js for the orbit view of nano-bom.html.
 
 uv run --python 3.13 --with numpy --with scipy --with shapely --with scikit-image --with trimesh --with numba --with mapbox-earcut --with fast-simplification --with cadquery-ocp==8.0.1.1 python gen_plan_3d.py "3606-0000-0096 assembly.STEP"
 The solids are the ones gen_views.py projects, with the goBILDA STEP of gen_chassis.py.
@@ -24,7 +24,9 @@ from OCP.TopoDS import TopoDS, TopoDS_Compound
 
 # Triangles kept per lattice section: below this the ribs start to facet.
 ARC_FACES = (26000, 16000, 16000)
-SCALE = 24  # int16 steps per mm, enough for ±1365 mm
+SCALE = 15  # int16 steps per mm, enough for ±2184 mm
+# Arm, forearm and hand in one line, 10° off the vertical: J3 is at its -80° stop, J4 and J5 at 0°.
+RAISED = (-260, -260, -260)
 
 
 def solid(shape, tolerance, angle):
@@ -83,7 +85,7 @@ def pack(mesh, name):
 
 
 def main():
-    fixed, moving, joints, arcs = parts("deployed")
+    fixed, moving, joints, arcs = parts("deployed", angles=RAISED)
     # Leaders land on a rib of the face turned to the viewer: one anchor per side.
     near = section_marks(arcs, False)
     for arc in arcs:
@@ -91,6 +93,12 @@ def main():
     far = {k: v * [1, -1, 1] for k, v in section_marks(arcs, False).items()}
     for arc in arcs:
         arc.vertices[:, 1] *= -1
+    # Middle of the jaws, 116 mm past the wrist, and highest point of the hand.
+    lean = np.radians(RAISED[2])
+    wrist = np.array(joints["J05"])
+    grip = wrist + 116 * np.array([-np.cos(lean), np.sin(lean)])
+    hand = np.concatenate([m.vertices for m in moving])
+    peak = hand[hand[:, 2].argmax()]
     top = max(arcs, key=lambda arc: arc.bounds[1, 2])
     lattice = {id(arc): (f"S{i}", n) for i, (arc, n) in enumerate(zip(arcs, ARC_FACES), 1)}
     meshes = []
@@ -110,6 +118,8 @@ def main():
         "hubs": HUB_HALF,
         "marks": {k: np.round([near[k], far[k]], 1).tolist() for k in near},
         "top": np.round(top.vertices[top.vertices[:, 2].argmax()], 1).tolist(),
+        "grip": np.round(grip, 1).tolist(),
+        "peak": np.round(peak, 1).tolist(),
         "servos": {"J03": shoulder_drive(), "J04": servo(True), "J05": servo(False)},
     }
     out = HERE / "plan-3d-data.js"

@@ -1,4 +1,4 @@
-// Orbit view of the deployed Nano S, in the line style of the sheets around it.
+// Orbit view of Nano S unfolded, arm raised, in the line style of the sheets around it.
 // Solids are drawn white into an offscreen buffer (normal, part, depth). Lines come from the jumps
 // in that buffer, as trace() does in gen_views.py. Dimensions and marks are an SVG laid over it.
 // Drawing axes, in mm: X to the right of the front view, Y away from the viewer, Z up.
@@ -8,7 +8,7 @@ const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,depth:false});
 if(!gl||typeof PLAN3D==='undefined')return;
 fig.hidden=false;
 
-const D=PLAN3D,ZMAX=1288,BX=325,BY=135,TARGET=[120,0,600],DEPTH=1700,MAX=14;
+const D=PLAN3D,ZMAX=1288,BX=325,BY=135,TARGET=[0,0,D.peak[2]/2-20],DEPTH=2600,MAX=14;
 const VIEWS={face:[0,0],side:[90,0],iso:[38,22],top:[0,89.9]};
 const J=Object.fromEntries(Object.entries(D.joints).map(([k,[x,z]])=>[k,[x,0,z]]));
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ramp=(v,a,b)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -187,13 +187,13 @@ function resize(){
 // ---------------------------------------------------------------- camera
 let yaw=VIEWS.iso[0],pitch=VIEWS.iso[1],zoom=1,panX=0,panY=0,queued=0,move=0;
 let R,U,E,k,ox,oy;
-const fit=()=>Math.min(W/1500,H/1780);
+const fit=()=>Math.min((W-180)/760,H/(D.peak[2]+400));
 function camera(){
   const y=yaw*Math.PI/180,p=pitch*Math.PI/180;
   E=[Math.cos(p)*Math.sin(y),-Math.cos(p)*Math.cos(y),Math.sin(p)];
   R=[Math.cos(y),Math.sin(y),0];
   U=[-Math.sin(p)*Math.sin(y),Math.sin(p)*Math.cos(y),Math.cos(p)];
-  k=fit()*zoom;ox=W/2+panX-dot(TARGET,R)*k;oy=H/2+panY+dot(TARGET,U)*k;
+  k=fit()*zoom;ox=W/2+(W<700?42:0)+panX-dot(TARGET,R)*k;oy=H/2+panY+dot(TARGET,U)*k;
 }
 const P=p=>[ox+dot(p,R)*k,oy-dot(p,U)*k];
 function request(){if(!queued)queued=requestAnimationFrame(()=>{queued=0;draw()})}
@@ -276,15 +276,17 @@ function dim(A,B,off,value,o=1){
   const r=ang*Math.PI/180;
   word([(a2[0]+b2[0])/2+Math.sin(r)*6,(a2[1]+b2[1])/2-Math.cos(r)*6],value,'middle',ang,'',o);
 }
+// The arm stands on end when seen from above: its marks take their own directions there.
+const ABOVE={J03:[-.7,1],J01:[.1,1],J06:[.8,1],ARM:[-.6,-1],J04:[.1,-1],J05:[.8,-1]};
 // Mark, anchor on the near (0) or far (1) face, direction of its leader in the front view.
 const hub=(id,dx=0,dz=0)=>[-1,1].map(s=>add(J[id],[dx,s*D.hubs[id],dz]));
 const mid=J.J03.map((v,i)=>(v+J.J04[i])/2);
 const MARKS=[
   ['J3','J03',hub('J03',-16,13),[-1,.45]],['J2','J02',hub('J02'),[.9,.4]],['J1','J01',hub('J01'),[.8,.6]],
-  ['J4','J04',[-1,1].map(s=>add(J.J04,[14,s*33,-20])),[.55,-.8]],['J5','J05',[-1,1].map(s=>add(J.J05,[14,s*31,-20])),[.5,-.8]],
-  ['J6 / J7','J06',[-1,1].map(s=>[690,s*14,850]),[-.75,-.7]],
+  ['J4','J04',[-1,1].map(s=>add(J.J04,[-14,s*33,-14])),[-1,.25]],['J5','J05',[-1,1].map(s=>add(J.J05,[-14,s*31,-14])),[-1,.25]],
+  ['J6 / J7','J06',[-1,1].map(s=>[D.grip[0],s*14,D.grip[1]]),[-1,.25]],
   ['S1','S01',D.marks.S01,[.8,-.6]],['S2','S02',D.marks.S02,[-.8,-.7]],['S3','S03',D.marks.S03,[-.8,.7]],
-  ['A','ARM',[-1,1].map(s=>add(mid,[0,s*20,0])),[.4,-.9]],
+  ['A','ARM',[-1,1].map(s=>add(mid,[0,s*20,0])),[-1,.25]],
   ['B1','B01',[-1,1].map(s=>[-85,s*70,89]),[-1,.5]],['R1','R01',[-1,1].map(s=>[261,s*121,69]),[.6,.8]],
 ];
 function annotate(){
@@ -292,7 +294,7 @@ function annotate(){
   const face=Math.abs(E[1]),side=Math.abs(E[0]),flat=ramp(face,.985,.998),edge=ramp(side,.985,.998),plan=ramp(E[2],.75,.95);
   const sy=E[1]<=0?-1:1,sx=E[0]>=0&&plan<.5?1:-1;
   // Ground, axes and centre marks belong to the straight views.
-  for(const[o,x0,x1,d]of[[flat,-455,750,0],[edge,-195,195,1]]){
+  for(const[o,x0,x1,d]of[[flat,-455,455,0],[edge,-195,195,1]]){
     if(o<.03)continue;
     const g=x=>P(d?[0,x,0]:[x,0,0]);
     stroke(g(x0),g(x1),'#151515',1.6,'',o);stroke(P([0,0,-20]),P([0,0,ZMAX+30]),'#777',.8,'14 4 2 4',o);
@@ -315,23 +317,27 @@ function annotate(){
   dim([-250,sy*102,48],[250,sy*102,48],[0,0,-198],'500',flat);
   dim([sx*250,-102,48],[sx*250,102,48],[0,0,-198],'204',edge);
   // Heights stand clear of the drawing, on the left and right of the screen.
-  const reach=[...[-BX,BX].flatMap(x=>[-BY,BY].map(y=>[x,y,0])),[-309,0,984],[...J.J05],[710,0,850]],xs=reach.map(p=>dot(p,R));
+  const reach=[...[-BX,BX].flatMap(x=>[-BY,BY].map(y=>[x,y,0])),[-309,0,984],J.J05,[D.peak[0],0,D.peak[2]]],xs=reach.map(p=>dot(p,R));
   const up=ramp(U[2],.35,.6),col=(d)=>R.map(v=>v*d),lo=Math.min(...xs),hi=Math.max(...xs);
   const L=col(lo),Q=col(hi);
-  dim(L,add(L,[0,0,ZMAX]),col(-Math.max(150,66/k)),'1 288',up);
-  if(up>.03)stroke(P(add(L,add(col(-80),[0,0,ZMAX]))),P(D.top),'#999',.9,'',up);
-  dim(Q,add(Q,[0,0,723]),col(60),'723',flat);
-  dim(Q,add(Q,[0,0,1245]),col(140),'1 245',flat);
-  dim([-325,0,ZMAX],[710.8,0,ZMAX],[0,0,132],'1 035,8',flat);
+  const total=Math.round(D.peak[2]).toString().replace(/(?=...$)/,' '),out=Math.max(170,82/k);
+  dim(L,add(L,[0,0,ZMAX]),col(-out),'1 288',up);
+  dim(L,add(L,[0,0,D.peak[2]]),col(-out-34/k),total,up);
+  if(up>.03)for(const p of[D.top,D.peak])stroke(P(add(L,add(col(-out/2),[0,0,p[2]]))),P(p),'#999',.9,'',up);
+  dim(Q,add(Q,[0,0,723]),col(Math.max(60,84/k)),'723',flat);
+  dim(Q,add(Q,[0,0,1245]),col(Math.max(60,84/k)+36/k),'1 245',flat);
   dim([0,-56,ZMAX],[0,56,ZMAX],[0,0,75],'112',edge);
   const links=ramp(face,.5,.75);
-  dim(J.J03,J.J04,[40,0,95],'380',links);
-  dim(J.J04,J.J05,[60,0,115],'340',links);
+  // Square to the arm, on the side away from its marks.
+  const beside=(a,b,d)=>{const v=add(b,a,-1),l=Math.hypot(...v);return[v[2]/l*d,0,-v[0]/l*d]};
+  dim(J.J03,J.J04,beside(J.J03,J.J04,Math.max(110,44/k)),'380',links);
+  dim(J.J04,J.J05,beside(J.J04,J.J05,Math.max(110,44/k)),'340',links);
 
   // Leaders keep their length on screen. Labels closer than a line of text push each other apart.
   // End-on, they leave from the edge on the right of the screen. From above, from both long sides.
   const turned=ramp(side,.7,.95)*(1-plan);
-  const marks=MARKS.map(([name,id,at,[dx,dz]])=>{
+  const marks=MARKS.map(([name,id,at,front])=>{
+    const[dx,dz]=plan>.5&&ABOVE[id]||front;
     const s=plan>.5?Math.sign(dz):Math.abs(E[1])>.35?sy:Math.sign(R[1]);
     const a=at[s<0?0:1],p=P(id==='R01'&&E[0]<-.35&&plan<.5?[-a[0],a[1],a[2]]:a),dir=[dx,s*(turned+plan*1.4),dz*(1-.8*turned)],v=[dot(dir,R),-dot(dir,U)],l=Math.hypot(...v)||1;
     const n=v.map(x=>x/l),len=Math.min(62,34+W*.03);
