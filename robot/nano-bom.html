@@ -276,14 +276,14 @@ dialog.part{width:min(1000px,94vw);padding:0;overflow:auto}
 .orbit.moved .zoombar [data-step="0"]{display:grid}
 .orbit:not(.full) [data-full] path+path,.orbit.full [data-full] path:first-child{display:none}
 /* Controls drawn as the title block of the sheet: one ruled strip, a cell per group. */
-.orbit .panel{display:flex;flex-wrap:wrap;gap:1px;padding:1px;margin-top:10px;background:#151515}
+.orbit .panel{display:flex;flex-wrap:wrap;gap:1px;padding:1px;margin-top:28px;background:var(--line)}
 .orbit .views{display:flex;flex:1 1 auto;flex-wrap:wrap;gap:0 14px;padding:4px 10px 3px;background:#fff}
 .orbit .views span{flex:0 0 100%;font:400 11px/14px var(--mono);color:var(--muted)}
-.orbit .views button{font:570 12px/22px var(--mono);color:var(--muted);padding:0;white-space:nowrap}
+.orbit .views button{font:400 12px/22px var(--mono);color:var(--muted);padding:0;white-space:nowrap}
 .orbit .views [aria-pressed=true]{color:#111;text-decoration:underline;text-underline-offset:4px}
-.orbit .layers button::before{content:'';display:inline-block;width:11px;height:11px;box-sizing:border-box;margin-right:5px;vertical-align:-1px;border:1px solid currentColor}
+.orbit .layers button::before{content:'';display:inline-block;width:11px;height:11px;box-sizing:border-box;margin-right:5px;vertical-align:-1px;border:1px solid #999}
 .orbit .layers button,.orbit .layers button:hover,.orbit .layers [aria-pressed=true]{text-decoration:none}
-.orbit .layers [aria-pressed=true]::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' fill='none' stroke='%23111' stroke-width='1.5'%3E%3Cpath d='M1.3 4.6 3.6 7 7.8 1.8'/%3E%3C/svg%3E") center/9px no-repeat}
+.orbit .layers [aria-pressed=true]::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' fill='none' stroke='%23111' stroke-width='1.1'%3E%3Cpath d='M1.3 4.6 3.6 7 7.8 1.8'/%3E%3C/svg%3E") center/9px no-repeat}
 .orbit .viewport canvas{object-fit:contain}
 /* Full page: the drawing and its two rows of buttons, nothing else. */
 @media screen{
