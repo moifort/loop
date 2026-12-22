@@ -134,7 +134,7 @@ def build_luxury_gripper_mesh():
     return trimesh.util.concatenate(gripper_parts(23))
 
 
-def mesh_svg_paths(mesh, cam, ox, oy, scale, px=4.0, step_mm=1.5):
+def mesh_svg_paths(mesh, cam, ox, oy, scale, px=4.0, step_mm=1.5, tolerance=0.28):
     """Hidden-line CAD silhouette + interior rims matching gen_views.py / gen_s1_plan.py."""
     p = cam.project(mesh.vertices) * [1, -1, -1]
     x0, y0 = p[:, :2].min(0) - 2
@@ -144,7 +144,7 @@ def mesh_svg_paths(mesh, cam, ox, oy, scale, px=4.0, step_mm=1.5):
     mask = depth > -1e4
     outlines = []
     for loop in find_contours(mask, 0.5):
-        line = LineString(loop[:, ::-1] / px).simplify(0.28)
+        line = LineString(loop[:, ::-1] / px).simplify(tolerance)
         if line.length > 2.0:
             outlines.append("M" + " ".join(f"{u:.1f},{v:.1f}" for u, v in line.coords) + "Z")
     import gen_s1_plan
@@ -749,9 +749,33 @@ def touch_sheet():
             profile.reverse()
         return " ".join(f"L{x0+(x-hand.TOUCH_SEAT)*scale:.2f} {y0-z*scale:.2f}" for x,z in profile)
 
+    def axial_section(x0, y0, scale, back, compression=0):
+        """Trace both materials at Y=0, including the nominal button stroke."""
+        def project(rings):
+            points = []
+            for sign in (1, -1):
+                for x, _, z, _, height, _ in (rings if sign == 1 else reversed(rings)):
+                    dx = x - hand.TOUCH_SEAT
+                    dx -= compression * max(0, x - hand.TIP_X) / (hand.TOUCH_X - hand.TIP_X)
+                    points.append(f"{x0+dx*scale:.2f} {y0-(z+sign*height-hand.TOUCH_Z)*scale:.2f}")
+            return points
+
+        cap = hand.touch_sections()
+        base = [r for r in hand.fixed_sections() if r[0] < hand.TOUCH_SEAT
+                and x0 + (r[0] - hand.TOUCH_SEAT)*scale >= back]
+        stem = project(base + [cap[0]])
+        n = len(stem) // 2
+        top = "L".join(stem[:n])
+        bottom = "L".join(stem[n:])
+        upper_y, lower_y = stem[0].split()[1], stem[-1].split()[1]
+        hard = f"M{back} {upper_y}L{top}{key_path(x0,y0,scale)}L{bottom}L{back} {lower_y}"
+        soft = "M" + "L".join(project(cap)) + key_path(x0,y0,scale,True) + "Z"
+        return (f'<path d="{hard}" fill="url(#a06-hatch)"/>'
+                f'<path d="{soft}" fill="#313131"/>')
+
     # Draw the front elevation from the union of the projected sections.
     front=Camera(90,0)
-    tx,ty,outer,_=mesh_svg_paths(hand.touch_insert(),front,535,168+hand.TOUCH_Z*16,16,px=12)
+    tx,ty,outer,_=mesh_svg_paths(hand.touch_insert(),front,535,168+hand.TOUCH_Z*16,16,px=36,tolerance=0.04)
     return f"""<h4 id="doigt-tactile">Embout tactile amovible · Doigt fixe</h4>
 <figure id="touch-detail" aria-label="Embout tactile en 3D">
 <div class="tip-views" role="group" aria-label="Vues de l’embout"></div>
@@ -768,8 +792,7 @@ def touch_sheet():
 <svg role="img" aria-label="Embout en silicone conducteur, coupe du tenon, face de contact et bouton enfoncé" viewBox="0 0 1110 340" fill="none" stroke="#181818" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" font-family="ui-monospace,monospace">
 <defs><pattern id="a06-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V7" stroke="#999" stroke-width="1"/></pattern></defs>
 <path d="M370 12V324M706 12V324" stroke="#ddd" stroke-width="1"/>
-<path d="M26 83H132L168 97{key_path(168,169,18)}V223L132 227H26" fill="url(#a06-hatch)"/>
-<path d="M168 97L240 88H303Q312 88 312 97V241Q312 250 303 250H240L168 223{key_path(168,169,18,True)}Z" fill="#313131"/>
+{axial_section(168,169,18,26)}
 <path d="M28 169H335" stroke="#999" stroke-dasharray="10 4 2 4" stroke-width=".9"/>
 <g fill="#111" stroke="none" font-size="15" text-anchor="middle">
 <text x="88" y="156" stroke="white" stroke-width="6" paint-order="stroke">Tenon</text>
@@ -778,7 +801,7 @@ def touch_sheet():
 {d((168,97),(312,97),(0,-54),"8",size=15)}
 {d((240,250),(312,250),(0,32),"4",size=15)}
 <g transform="translate({tx} {ty}) scale(16)"><path d="{outer}" fill="#f3f3f3" stroke-width=".105"/></g>
-<circle cx="535" cy="168" r="72" fill="#555"/>
+<circle cx="535" cy="168" r="{hand.TOUCH_NECK*16:g}" fill="#555"/>
 <circle cx="535" cy="168" r="64" fill="#1e1e1e" stroke="white" stroke-width="1"/>
 <path d="M535 85V256M394 168H684" stroke="#aaa" stroke-width=".9" stroke-dasharray="8 4 2 4"/>
 {d((471,168),(599,168),(0,-125),"Ø 8",size=15)}
@@ -786,8 +809,7 @@ def touch_sheet():
 <rect x="900" y="80" width="60" height="176" rx="6" fill="#fafafa"/>
 <path d="M876 80V256" stroke-dasharray="6 4" stroke="#999"/>
 <path d="M960 168H973L978 146L988 190L998 146L1008 190L1013 168H1027M1027 118V218"/>
-<path d="M726 99H748L780 104{key_path(780,168,16)}V216L748 227H726" fill="url(#a06-hatch)"/>
-<path d="M780 104L844 96H892Q900 96 900 104V232Q900 240 892 240H844L780 216{key_path(780,168,16,True)}Z" fill="#313131"/>
+{axial_section(780,168,16,726,0.5)}
 <path d="M725 168H957" stroke="#999" stroke-dasharray="8 4 2 4" stroke-width=".9"/>
 {d((844,96),(876,96),(0,-53),"2",size=15)}
 {d((876,256),(900,256),(0,30),"1,5",size=15)}
@@ -804,9 +826,9 @@ def touch_sheet():
 <div><span>Prise</span><b>X 123 mm</b></div>
 <div class="wide"><span>Remplacement sans colle</span><b>Pince ouverte et moteurs coupés, saisir le bord large et tirer dans l’axe. Enfiler le nouvel embout jusqu’en butée. Vérifier qu’il reste en place sous une légère traction.</b></div>
 <div class="wide"><span>Retenue à valider</span><b>Deux bourrelets de 0,35 mm se logent dans les rainures du tenon. La géométrie a été vérifiée sur 81 positions. Mesurer l’effort d’arrachement à sec, mouillé et après usure.</b></div>
-<div class="wide"><span>Bouton mécanique</span><b>Pince fermée, approche de face. Pour une ouverture de 12 mm, une course de 1,5 mm et un écrasement supposé de 0,5 mm, il reste 2 mm entre les parties rigides et le panneau. À ±1 mm sur les deux axes, le jeu latéral tombe à 0,09 mm avant déformation.</b></div>
+<div class="wide"><span>Bouton mécanique</span><b>Pince fermée, approche de face. Pour une ouverture de 12 mm, une course de 1,5 mm et un écrasement supposé de 0,5 mm, il reste 2 mm entre les parties rigides et le panneau. À ±1 mm sur les deux axes, le jeu radial minimal passe de 0,09 à 0,34 mm avec le col affiné, sans gonflement du silicone.</b></div>
 <div class="wide"><span>Écran capacitif</span><b>Silicone conducteur à bords arrondis. Tester le couplage sur batterie, avec et sans électrode interne isolée. La détection reste à vérifier sur chaque appareil. <a href="https://www.st.com/resource/en/application_note/an4316-how-to-tune-touch-sensing-applications-on-stm32-mcus-stmicroelectronics.pdf#page=6">Doigt de référence ST · AN4316</a></b></div>
-<div class="wide"><span>Prise avec embout</span><b>27 trajets sur 27 avec le mug sec dans MuJoCo, de 400 à 650 g. Géométrie rigide, sans déformation du silicone. La marge de J5 reste faible à 650 g.</b></div>
+<div class="wide"><span>Prise avec embout</span><b>Les deux profils passent les 27 trajets du mug sec dans MuJoCo, à masse égale. À 650 g, J5 atteint 0,969 N·m pour une limite de 0,981 N·m. La marge reste faible.</b></div>
 <div class="wide"><span>Commande envisagée</span><b>Repérer la cible avant l’approche. V02 ne voit pas le contact final. Surveiller l’effort du bras avec V04, retirer le doigt puis vérifier la réponse de l’appareil avec V01.</b></div>
 </div>"""
 
@@ -831,7 +853,7 @@ def hand_sheet():
         elements.append(f'<g transform="translate({tx} {ty}) scale({scale})">{paths}</g>')
 
     def tip(cam, x, y, scale):
-        tx, ty, contour, _ = mesh_svg_paths(hand.touch_insert(), cam, x, y, scale, px=12)
+        tx, ty, contour, _ = mesh_svg_paths(hand.touch_insert(), cam, x, y, scale, px=18, tolerance=0.08)
         elements.append(f'<g transform="translate({tx} {ty}) scale({scale})"><path d="{contour}" fill="#303030" stroke-width=".14"/></g>')
 
     def label(x, y, msg, anchor="middle", size=14):

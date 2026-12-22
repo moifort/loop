@@ -152,15 +152,29 @@ TOUCH_RADIUS = 4.0
 TOUCH_SEAT = TIP_X - 4
 
 
+# Sweep a single shoulder from the end of the gripping flat to the round pad.
+# The two materials meet partway along the same curve, with no external lip.
+TOUCH_NECK = 4.25
+TOUCH_ROUND_X = TOUCH_X - 2.25
+
+
+def touch_shoulder(x):
+    start, _, cz, ry, rz, power = contact_sections(False)[2]
+    u = min(1.0, (x - start) / (TOUCH_ROUND_X - start))
+    t = u * u * (3 - 2 * u)
+    return (x, 0, cz + (TOUCH_Z - cz) * t, ry + (TOUCH_NECK - ry) * t,
+            rz + (TOUCH_NECK - rz) * t, power + (2 - power) * t)
+
+
 def touch_sections():
-    """Outer envelope of the conductive silicone, with a flat face and rounded rim."""
-    return [
-        (TOUCH_SEAT, 0, -7.7, 7.5, 3.5, 3),
-        (TIP_X, 0, TOUCH_Z, 4.5, 4.5, 2),
-        (TOUCH_X - 0.5, 0, TOUCH_Z, 4.5, 4.5, 2),
-        (TOUCH_X - 0.15, 0, TOUCH_Z, 4.35, 4.35, 2),
-        (TOUCH_X, 0, TOUCH_Z, TOUCH_RADIUS, TOUCH_RADIUS, 2),
-    ]
+    """Flush silicone continuation, circular over the full engaged stroke."""
+    profile = [touch_shoulder(x) for x in np.linspace(TOUCH_SEAT, TOUCH_ROUND_X, 12)]
+    fillet = TOUCH_NECK - TOUCH_RADIUS
+    for theta in np.linspace(0, math.pi / 2, 6):
+        x = TOUCH_X - fillet * (1 - math.sin(theta))
+        r = TOUCH_RADIUS + fillet * math.cos(theta)
+        profile.append((x, 0, TOUCH_Z, r, r, 2))
+    return profile
 
 
 # Nominal slip-on boot. The two silicone ribs flex over the rounded nose
@@ -196,6 +210,14 @@ def touch_insert():
     return carve(loft(*touch_sections()), touch_tongue())
 
 
+def fixed_sections(tactile=True):
+    """Last part of the grip, including the rigid shoulder of the boot."""
+    if not tactile:
+        return contact_sections(False)
+    transition = [touch_shoulder(x) for x in (133.5, 134, 134.5)]
+    return contact_sections(False)[:3] + transition + touch_sections()
+
+
 def fixed_finger(tactile=True):
     # Narrow the root under V02 before it reaches the near wall of the mug.
     return loft(
@@ -205,7 +227,7 @@ def fixed_finger(tactile=True):
         (100, 0, -13.1, 10.2, 5, 2.5),
         (106, 0, -10.2, 9.5, 4.6, 2.8),
         (110, 0, -8.2, 9.1, 4.2, 3.5),
-        *(contact_sections(False)[:3] + touch_sections() if tactile else contact_sections(False)),
+        *fixed_sections(tactile),
     )
 
 

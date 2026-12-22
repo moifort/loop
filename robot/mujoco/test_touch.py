@@ -98,6 +98,10 @@ def press():
 
     poses = list(product((-1, 0, 1), repeat=2))
     assert all(fits(12, o) for o in poses)
+    assert np.isclose(radius, 4.25)
+    assert 6 - radius - np.sqrt(2) >= 0.33
+    assert np.isclose(x - hard, 2)
+    assert np.isclose(cad.TOUCH_RADIUS, 4)
     assert not fits(10, (1, 1))
     print("Button Ø12: 9/9 fit. Minimum radial clearance", 6 - radius - np.sqrt(2))
     print("Hard parts to panel at full press:", x - hard, "mm")

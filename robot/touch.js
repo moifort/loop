@@ -15,14 +15,14 @@ const views=[
    text:'L’embout noir se remplace sans colle. Ouvrir la vue « Coupe » pour voir comment il tient sur le doigt fixe.',
    labels:[['Pivot J7',[93.5,-22.46,15.5],.29,0],['Doigt mobile',[130,-3,9],.78,0,'jaw'],['Poignet',[42,-25,0],.12,1],['Doigt fixe',[122,-7,-9],.57,1],['Embout',[143,0,-8.2],.87,1]]},
   {name:'Monté',pieces:'finger tip',angle:[42,23],slide:true,
-   text:'La surface ronde sert à appuyer. Elle dépasse de 4 mm le bout rigide et laisse libre la zone de serrage.',
-   labels:[['Zone de prise',[125,-3,-3.4],.24,0],['Face Ø 8 mm',[143,0,-8.2],.85,1,true],['Silicone',[140,-4,-7],.52,1,true]]},
+   text:'Le silicone graphite prolonge la courbe du doigt. Le col de 8,5 mm se termine par une face plane de 8 mm, à 4 mm devant le tenon.',
+   labels:[['Zone de prise',[125,-3,-3.4],.24,0],['Face Ø 8 mm',[143,0,-8.2],.85,1,true],['Col Ø 8,5 mm',[141,-4,-7],.46,1,true]]},
   {name:'Éclaté',pieces:'finger tip',angle:[29,21],slide:true,gap:12,
    text:'Aligner le logement rectangulaire avec la languette du doigt. Pousser jusqu’à ce que le bord du silicone rejoigne le doigt, sans jour.',
    labels:[['Doigt fixe',[122,-4,-3.5],.18,0],['Tenon rainuré',[136.6,-2.5,-7.05],.48,1,'tenon'],['Silicone conducteur',[140,-2,-4.2],.8,0,true]]},
   {name:'Logement',pieces:'tip',angle:[-55,19],
    text:'Deux reliefs souples sont moulés dans le logement. La forme rectangulaire du tenon empêche l’embout de tourner.',
-   labels:[['Entrée du tenon',[135,0,-8.2],.22,1],['Bord arrondi',[142.5,0,-3.7],.78,0]]},
+   labels:[['Entrée du tenon',[135,0,-8.2],.22,1],['Bord arrondi',[142.8,0,-3.96],.78,0]]},
   {name:'Coupe',pieces:'cutFinger cutTip',angle:[18,19],slide:true,
    text:'Les deux bourrelets en silicone épousent les rainures du tenon. Déplacer le curseur pour voir comment ils se dégagent. La déformation est schématique.',
    labels:[['Rainure',[136.6,0,-9.35],.45,1],['Bourrelet · 0,35 mm',[136.6,0,-7.05],.76,0,true]]},
@@ -88,9 +88,11 @@ function raster(w,h,objects,scale,thumb){
       const dx=(uy*vz-uz*vy)/det,dy=(uz*vx-ux*vz)/det,nz=1/Math.sqrt(1+dx*dx+dy*dy),nx=dx*nz,ny=dy*nz;
       const cut=section&&raw[a+1]===0&&raw[b+1]===0&&raw[c+1]===0;
       const light=clamp(.5*nz-.3*nx-.76*ny,0,1);
-      const end=black&&raw[a]>142.9&&raw[b]>142.9&&raw[c]>142.9;
+      const faceX=name==='pressed'?142.5:143;
+      const end=black&&raw[a]===faceX&&raw[b]===faceX&&raw[c]===faceX;
+      const rim=black&&!end&&!cut&&Math.min(raw[a],raw[b],raw[c])>=faceX-.25;
       const blend=black&&taperFace(raw,a,b,c);
-      const shade=cut?(black?105:254):end?52:black?58+67*light:name==='center'?65:name==='glass'?92:name==='pupil'?30:name==='button'?160+52*light:219+36*light;
+      const shade=cut?(black?105:254):end?42:rim?64+104*light:black?50+67*light:name==='center'?65:name==='glass'?92:name==='pupil'?30:name==='button'?160+52*light:219+36*light;
       for(let y=ymin;y<=ymax;y++){
         const d=y-y0;
         for(let x=xmin,j=y*w+x;x<=xmax;x++,j++){
@@ -99,7 +101,7 @@ function raster(w,h,objects,scale,thumb){
           const depth=z0-dx*e-dy*d;
           if(depth<z[j])continue;
           z[j]=depth;id[j]=part+1;
-          tone[j]=blend?58+67*clamp(smooth[a]+((smooth[b]-smooth[a])*nu+(smooth[c]-smooth[a])*nv)/det,0,1):
+          tone[j]=blend&&!rim?48+67*clamp(smooth[a]+((smooth[b]-smooth[a])*nu+(smooth[c]-smooth[a])*nv)/det,0,1):
             cut&&!thumb&&(x+y)%(7*scale)<scale?(black?210:160):shade;
           norm[j*3]=nx;norm[j*3+1]=ny;norm[j*3+2]=nz;
         }
@@ -287,7 +289,7 @@ canvas.onkeydown=e=>{
   else return;
   e.preventDefault();
 };
-select(0);
+select(1);
 new ResizeObserver(()=>{
   buttons.forEach((button,i)=>{
     const view=views[i];

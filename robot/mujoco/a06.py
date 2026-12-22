@@ -87,6 +87,17 @@ class A06(Hand):
         for name, groups in meshes(self.tactile).items():
             node = root.find(f".//body[@name='{name}']")
             node.remove(node.find("geom"))
+            if self.tactile and name == "palm":
+                # Freeze the local contact rig at the inertial properties compiled
+                # for the original removable tip (20cbcbb). Otherwise every
+                # extra loft interval adds a gram to this translating body.
+                # The separate inverse-dynamics arm retains its own inertias.
+                ET.SubElement(
+                    node, "inertial", mass="0.020",
+                    pos="0.1016376651 0.0001307935 -0.0061262976",
+                    diaginertia="2.08007743e-5 2.06966615e-5 3.08624944e-6",
+                    quat="0.48026800 0.52415237 0.51798780 0.47570536",
+                )
             pivot = cad.HINGE if name == "finger" else np.zeros(3)
             node.set("pos", metres(pivot))
             for label, parts in groups:
