@@ -384,6 +384,10 @@ function annotate(){
     word([x-5,y-5],'Ø 618','middle',E[1]<0?-45:45,'',o);
   }
   dim([0,-56,ZMAX],[0,56,ZMAX],[0,0,75],'112',edge*still);
+  // Depth of the J1 and J2 motors behind the plane of their joint, once zoomed in.
+  const close=flat*ramp(zoom,1.7,2.3)*(open||folded);
+  dim([0,0,723],[84.9,0,723],[0,0,62],'85',close);
+  dim(tilted([-261,0,984]),tilted([-261,0,900.1]),[-66,0,0],'84',close);
   const links=ramp(face,.5,.75)*open,over=1;
   // Square to the arm, on the side away from its marks.
   const beside=(a,b,d)=>{const v=add(b,a,-1),l=Math.hypot(...v);return[v[2]/l*d,0,-v[0]/l*d]};

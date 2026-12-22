@@ -16,10 +16,24 @@ from concurrent.futures import ProcessPoolExecutor
 import cadquery as cq
 import numpy as np
 import trimesh
+from shapely import Point, Polygon
 
 from gen_blueprints import outline
 from gen_views import HERE, HUB_HALF, arm, parts, section_marks
-from nano_arm import HINGE, J6_X, PALM_LENS, forearm, jaw, palm, scene_bezel, shoulder_mount, upper_arm, wrist
+from nano_arm import (
+    HINGE,
+    J6_X,
+    PALM_LENS,
+    carve,
+    forearm,
+    jaw,
+    palm,
+    plate,
+    scene_bezel,
+    shoulder_mount,
+    upper_arm,
+    wrist,
+)
 from sensor_clearance import V01_PITCH, V01_RECESS, V01_THETA
 
 sys.path.insert(0, str(HERE / "socle"))
@@ -59,7 +73,7 @@ def turned(y0, y1, r, x=0, z=0):
     return cq.Workplane("XZ", origin=(x, y1, z)).circle(r).extrude(y1 - y0)
 
 
-def st3200():
+def st3200(horns=True):
     """Feetech ST-3200 from page 6 of its sheet. Output axis on Y, spline towards -Y, case towards -X."""
 
     def case(y0, y1, inset=0.0):
@@ -88,12 +102,44 @@ def st3200():
         spline,
         turned(25.5, 26.9, 4),
         turned(26.9, 29.9, 3),
-        # Round flanges carrying the arm, on the output and on the idler behind it.
-        horn(-31, -26.4),
-        horn(26.9, 31),
     ]
+    if horns:  # Round flanges carrying the arm, on the output and on the idler behind it.
+        solids += [horn(-31, -26.4), horn(26.9, 31)]
     solids += [turned(a, b, 1.7, x, z) for x, z in SCREWS for a, b in ((-21.8, -20.5), (23.5, 24.8))]
     return cad(solids)
+
+
+def drive_unit():
+    """ST-3200 with a 3:1 planetary stage on its axis, the same unit for J1 and J2.
+
+    Output face at Y0, motor towards +Y, case towards -X. Module 1: sun 24, planets 12, fixed ring 48,
+    output on the planet carrier. A quarter of the stage is cut away to show the gears.
+    """
+
+    def toothed(teeth, x=0.0, z=0.0, turn=0.0, bore=0.0, grow=0.0):
+        a = np.arange(4 * teeth) * np.pi / (2 * teeth) + np.radians(turn) - np.pi / (4 * teeth)
+        r = teeth / 2 + np.where(np.arange(4 * teeth) % 4 < 2, 0.9 + grow, -1.0 + grow)
+        shape = Polygon(np.column_stack((x + r * np.cos(a), z + r * np.sin(a))))
+        return shape.difference(Point(x, z).buffer(bore)) if bore else shape
+
+    quarter = trimesh.creation.box(bounds=[[-40, -1, -40], [0, 19.4, 0]])
+    bearing = plate(Point(0, 0).buffer(31, 48).difference(Point(0, 0).buffer(24.5, 48)), 0, 8)
+    carrier = plate(Point(0, 0).buffer(24, 48).difference(Point(0, 0).buffer(5, 24)), 0, 9)
+    ring = plate(Point(0, 0).buffer(30, 48).difference(toothed(48, grow=0.2)), 8, 19.5)
+    turns = np.radians([80, 200, 320])
+    planets = [plate(toothed(12, 18 * np.cos(t), 18 * np.sin(t), 15, 2.5), 9.6, 19) for t in turns]
+    pins = [plate(Point(18 * np.cos(t), 18 * np.sin(t)).buffer(2.4), 8, 19.4) for t in turns]
+    flange = Point(0, 0).buffer(34, 48).difference(Point(0, 0).buffer(8.5, 24))
+    screws = [
+        plate(Point(31.5 * np.cos(t), 31.5 * np.sin(t)).buffer(1.9), 17.6, 19.5)
+        for t in np.radians(range(15, 375, 60))
+    ]
+    motor = st3200(False)
+    motor.apply_translation([0, 45, 0])
+    return trimesh.util.concatenate(
+        [carve(bearing, quarter), carve(carrier, quarter), carve(ring, quarter), *planets, *pins]
+        + [plate(toothed(24, bore=3.9), 9.6, 19), plate(flange, 19.5, 22.5), *screws, motor]
+    )
 
 
 def horn(y0, y1):
@@ -294,9 +340,12 @@ def main():
 
     # Names in M are motors seen through the shells, VX sensors seen through them, V the other sensors.
     # J3 sits on its axis between the cheeks, its case along the fork, out of the arm's travel.
-    big, small = st3200(), st3215()
+    big, small, unit = st3200(), st3215(), drive_unit()
     same = np.eye(3)
     for name, motor, frame, axes, at in (
+        # J1 in the top of S1, J2 in the top of S2, coaxial with their joint, behind its hub.
+        ("M1", unit, 0, [[0, 1, 0], [1, 0, 0], [0, 0, -1]], [10, 0, 723]),
+        ("M2", unit, 1, [[0, 1, 0], [0, 0, -1], [-1, 0, 0]], [-261, 0, 975]),
         ("M3", big, 1, same, [0, 0, 1245]),
         ("M4", big, 2, same, [380, 0, 0]),
         ("M5", small, 3, same, [340, 0, 0]),
