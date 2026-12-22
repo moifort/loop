@@ -58,8 +58,10 @@ for (const count of [0, 4, 6, 8]) {
         assert(sim.minGap > 0 && P.dist(sim.p, sim.goal) <= 0.05);
         success++;
       } else {
-        assert.equal(sim.minGap, 0);
-        assert.equal(sim.reason, mode === 'step' ? 'Bord franchi' : 'Contact avec un obstacle');
+        // With four probes, the drawer at -0.25 m stops the robot 37 mm short: the trip still fails.
+        const short = count === 4 && mode === 'drawer' && offset === -0.25;
+        assert.equal(sim.minGap === 0, !short);
+        assert.equal(sim.reason, short ? 'Passage bloqué' : mode === 'step' ? 'Bord franchi' : 'Contact avec un obstacle');
       }
     }
   console.log(count + ' V06 · ' + success + '/25');

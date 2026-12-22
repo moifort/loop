@@ -234,7 +234,7 @@ const data = {
   poses: poses.map((p) => p[0]),
   seconds: survey.ticks / 10,
 };
-assert.equal(map.frames, 687);
+assert.equal(map.frames, 637);
 assert(
   lateral.length > 0 &&
     coverage.counts[1] < coverage.counts[2] &&
@@ -261,9 +261,9 @@ if (discovery) {
     assert(run.minGap > 0);
     assert.deepEqual(memory.grid, survey.grid);
   }
-  assert.deepEqual(coverage.counts, [17768, 921, 5177, 8008]);
-  assert.deepEqual(sweep, [344, 121, 60, 0]);
-  assert.equal(lidar.length + vision.length + lateral.length, 42446);
+  assert.deepEqual(coverage.counts, [17768, 919, 5002, 7464]);
+  assert.deepEqual(sweep, [319, 104, 47, 0]);
+  assert.equal(lidar.length + vision.length + lateral.length, 38595);
   console.log('Online survey', coverage.counts, sweep, cloud.lateral.length);
   process.exit(0);
 }

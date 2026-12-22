@@ -19,7 +19,7 @@ def main():
     env = drive.Room()
     check_env(env, skip_render_check=True)
     assert env.model.nu == 4 and env.model.nq == 7
-    assert np.isclose(drive.MASS, 20.024)
+    assert np.isclose(drive.MASS, 21.61)
     assert np.isclose(report["iz"], drive.IZ)
     assert report["seeds"] == drive.SEEDS
     assert report["history"][-1][1] < report["history"][0][1]

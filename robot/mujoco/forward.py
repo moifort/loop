@@ -5,6 +5,7 @@
 """Simulate bounded Feetech motor torques. No hardware connection."""
 import argparse
 import base64
+from concurrent.futures import ProcessPoolExecutor
 import csv
 import json
 from pathlib import Path
@@ -179,6 +180,9 @@ def simulate(models, drive_inv, held, positions, tcp, scale, disabled=False, par
                             rpm[:,4:]*100,rpm[:,:4].max(axis=1)*100,
                             # A dropped arm can exceed the int16 range: store up to 327 mm, keep the true peak.
                             np.minimum(np.array(errors)*100,32767),clipping))
+    # So can the angle of a joint it drags past its reference: shown at ±188° at most, only in a lost run.
+    assert np.abs(q).max()<3.2767 or max(errors)>100
+    pack[:,:9] = np.clip(pack[:,:9],-32767,32767)
     assert np.isfinite(pack).all() and np.abs(pack).max() < 32768
     result = dict(peak=round(float(max(errors)),2),at=int(np.argmax(errors))*20,
                   limited=[round(int(n)*STEP,3) for n in bound],
@@ -187,30 +191,41 @@ def simulate(models, drive_inv, held, positions, tcp, scale, disabled=False, par
     return result
 
 
+def trace(case, data, drive, drive_inv, xml):
+    """Simulate one scenario with each payload at both paces."""
+    empty = mj.MjModel.from_xml_string(xml)
+    summary = []
+    samples, held, q = sample_targets(case)
+    tcp, offset = reference_points(empty,samples,held,q,data)
+    factor = pace(case["id"])
+    runs = {}
+    for grams in (0,250,500,750,1000):
+        loaded = mj.MjModel.from_xml_string(model_xml(drive,grams/1000,offset))
+        assert np.isclose(loaded.body_mass.sum()-empty.body_mass.sum(),grams/1000)
+        for scale in sorted({1,factor}):
+            r = simulate([empty,loaded],drive_inv,held,q,tcp,scale,parked=case["id"] in (3,4))
+            runs[f'{grams}/{scale}'] = r
+            summary.append([case['label'],grams,scale,r['peak'],round(r['at']*scale/1000,3),
+                            *r['limited']])
+    return runs, summary
+
+
 def generate(data):
     drive = X_DRIVE/(data['wheelR']*.001)
     drive_inv = np.linalg.pinv(drive.T)
     xml = model_xml(drive)
     empty = mj.MjModel.from_xml_string(xml)
     assert empty.nq==9 and empty.nu==11
-    assert np.isclose(empty.body_mass.sum(),18.51)
+    assert np.isclose(empty.body_mass.sum(),21.61)
     records, summary = {}, []
-    for case in data['cases']:
-        key = f"{case['id']}/{case['variant']}"
-        samples, held, q = sample_targets(case)
-        tcp, offset = reference_points(empty,samples,held,q,data)
-        factor = pace(case["id"])
-        runs = {}
-        for grams in (0,250,500,750,1000):
-            loaded = mj.MjModel.from_xml_string(model_xml(drive,grams/1000,offset))
-            assert np.isclose(loaded.body_mass.sum()-empty.body_mass.sum(),grams/1000)
-            for scale in sorted({1,factor}):
-                r = simulate([empty,loaded],drive_inv,held,q,tcp,scale,parked=case["id"] in (3,4))
-                runs[f'{grams}/{scale}'] = r
-                summary.append([case['label'],grams,scale,r['peak'],round(r['at']*scale/1000,3),
-                                *r['limited']])
-        records[key] = runs
-        print(key,case['label'],[runs[f'500/{s}']['peak'] for s in (1,factor)],flush=True)
+    with ProcessPoolExecutor(6) as pool:
+        jobs = [pool.submit(trace,case,data,drive,drive_inv,xml) for case in data['cases']]
+        for case, job in zip(data['cases'],jobs,strict=True):
+            runs, rows = job.result()
+            key = f"{case['id']}/{case['variant']}"
+            records[key] = runs
+            summary += rows
+            print(key,case['label'],[runs[f'500/{s}']['peak'] for s in (1,pace(case['id']))],flush=True)
     assert len(records)==16
     (HERE/'nano-motors.xml').write_text(xml)
     with (HERE/'tracking.csv').open('w',encoding='utf-8-sig',newline='') as f:

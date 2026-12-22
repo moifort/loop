@@ -415,7 +415,9 @@ def generate(poses):
     for w in windows:
         ref = np.array(w["ref"]["rows"])
         loop = np.array(w["loop"]["rows"])
-        assert np.all(ref[:, 3] == 0) and np.max(np.abs(loop[:, 3])) <= 4.001
+        # The command never leaves ±4 mm. The servo may overshoot it by its own lag, 0.03 mm in the oscillating case.
+        assert np.all(ref[:, 3] == 0) and np.max(np.abs(loop[:, 4])) <= 4
+        assert np.max(np.abs(loop[:, 3])) <= 4.05
         assert np.max(np.abs(np.diff(loop[:, 3]))) <= 0.1601
         np.testing.assert_array_equal(ref[:130], loop[:130])
         if w["id"] != "missing":

@@ -9,7 +9,7 @@
     <geom type="box" name="strip" pos="0 0 0.0025" size="0.04 2.5 0.0025" priority="2" contype="1" conaffinity="2" friction="0.78 .001 .0001" solref="0.004 1" solimp=".9 .99 .001" />
     <body name="nano" pos="0 0 .0003">
       <freejoint />
-      <inertial mass="19.195999999999998" pos="0.00821303614475 -2.74679620754e-05 0.172807839453" fullinertia="0.901237894991 1.29337430445 0.488602666004 -7.567597684e-05 -0.0415946149161 9.86435975641e-05" />
+      <inertial mass="20.782" pos="0.0086574132874 -2.5371715908e-05 0.138794960013" fullinertia="0.815378016715 1.10292498821 0.448725360923 -7.59102857979e-05 -0.0585185507512 0.000116577738571" />
       <geom name="shell" type="box" size=".325 .135 .072" pos="0 0 .096" contype="2" conaffinity="1" />
       <geom name="folded" type="box" size=".184 .055 .290" pos="-.08 0 .436" contype="2" conaffinity="1" />
       <body name="hub0" pos="0.25 0.102 0.048">

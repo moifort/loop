@@ -6,8 +6,8 @@ const assert = require('node:assert/strict');
 
 function study(){
   const cases=buildSizingCases();
-  const axes=['j1','j2','j3','elbow'];
-  const ratio=[3,2,2,1,1];
+  const axes=['j1','j2','j3'];
+  const ratio=[3,3,3,1,1];
   const rated=66.7*.0980665;
   const capacity=ratio.map((r,i)=>i===4 ? .980665 : rated*r*(r===1?1:.9));
   const angles=p=>[p.tilt,p.twist||0,p.a+180,p.b-p.a,p.tool-p.b,p.roll||0,p.jaw||0];
@@ -18,7 +18,7 @@ function study(){
   const max=(rows,key)=>ratio.map((_,i)=>Math.max(...rows.map(r=>r[key][i])));
   function evaluate(grams,extra){
     const kg=grams/1000;
-    const model=sizingModel(kg,'plan',360);
+    const model=sizingModel(kg,'plan',300);
     if(extra!==null)for(const key of axes)model[key]=.210+extra/1000;
     const heavy={...model};
     for(const key of ['s2','s3','j2','j3','upper','elbow','fore','wrist','grip'])heavy[key]*=1.1;
@@ -56,14 +56,14 @@ function study(){
       });
       return {label,peak,stress,rpm,slowdown,samples,wheel};
     });
-    const stability=compareMargins(rows,8,wx,wy);
+    const stability=compareMargins(rows,10.8,wx,wy);
     const margins=[0,1,2].map(i=>Math.min(...stability.map(r=>r.minima[i])));
-    const empty=rows[0].samples[0].nominal.m-kg+8;
+    const empty=rows[0].samples[0].nominal.m-kg+10.8;
     return {grams,extra,empty,margins,peak:max(rows,'peak'),stress:max(rows,'stress'),
       rpm:max(rows,'rpm'),slowdown:max(rows,'slowdown'),
       cases:rows.map(({label,peak,stress,slowdown,wheel},i)=>({label,peak,stress,slowdown:slowdown[0],wheel,margin:stability[i].minima[2]}))};
   }
-  const variants=[0,150,300].flatMap(extra=>[0,250,500].map(g=>evaluate(g,extra)));
+  const variants=[150,270,350].flatMap(extra=>[0,250,500].map(g=>evaluate(g,extra)));
   const base=evaluate(500,null);
   return {count:cases.reduce((k,row)=>k+row[2].length,0),range,ratio,capacity,variants,
     base:{empty:base.empty,peak:base.peak,margins:base.margins}};
@@ -79,28 +79,25 @@ function study(){
     await page.setContent(html.replace(marker,'window.studyFeetech='+study.toString()+';'+marker));
     const data=await page.evaluate(()=>window.studyFeetech());
     assert.equal(data.count,12529);
-    assert.deepEqual(data.base.margins.map(v=>v.toFixed(1)),['19.8','14.9','3.5']);
+    assert.deepEqual(data.base.margins.map(v=>v.toFixed(1)),['30.1','25.7','14.9']);
     const json=JSON.stringify(data,(_,v)=>typeof v==='number'?+v.toFixed(5):v);
     assert.equal(data.variants.length,9);
     for(const v of data.variants){
       assert.equal(v.cases.length,17);
-      assert(Math.abs(v.empty-(17.91+4*v.extra/1000))<1e-6);
+      assert(Math.abs(v.empty-(20.8+3*v.extra/1000))<1e-6);
       const kitchen=v.cases.find(c=>c.label==='Lave-vaisselle');
       assert.equal(kitchen.wheel,0);
       const mug=v.cases.find(c=>c.label==='Table de côté');
       assert(mug.wheel>42 && mug.wheel<43);
       assert(v.cases.filter(c=>c!==kitchen && c!==mug).every(c=>c.margin>10));
-      // The fixed-base reach fails the reserve goals with heavy mounts.
-      const overloaded=v.grams===500 && v.extra===300;
-      assert(mug.margin>(overloaded?8.8:15));
-      assert.equal(v.margins[2]<0,overloaded);
-      assert.equal(v.margins[1]<20,overloaded||v.grams===500&&v.extra===150||v.grams===250&&v.extra===300);
-      assert(v.stress.every((x,i)=>x>=v.peak[i]-1e-8 && (x>data.capacity[i])===(overloaded && i===0)));
+      // Every load and mount mass keeps both reserve goals and stays under nominal torque.
+      assert(mug.margin>25 && v.margins[1]>=20 && v.margins[2]>=10);
+      assert(v.stress.every((x,i)=>x>=v.peak[i]-1e-8 && x<data.capacity[i]));
       assert(v.slowdown[0]<1 && v.rpm[0]<38);
       assert(v.cases.every(c=>c.wheel<45));
     }
     const selected=data.variants[5];
-    assert.deepEqual(selected.peak.map(x=>x.toFixed(2)),['15.33','6.69','8.44','3.59','0.83']);
+    assert.deepEqual(selected.peak.map(x=>x.toFixed(2)),['15.60','6.66','8.23','3.59','0.83']);
     assert(Math.max(...selected.cases.map(c=>c.wheel))>43);
     // The four historical static poses still include the old -179.2° sofa code.
     assert.deepEqual(data.range.slice(0,2),[[-180,180],[-179.2,90]]);

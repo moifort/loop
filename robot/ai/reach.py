@@ -67,7 +67,7 @@ def scene(props=()):
     )
     root.find("worldbody").extend(props)
     m = mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
-    assert m.nu == 11 and np.isclose(m.body_mass.sum(), 18.51)
+    assert m.nu == 11 and np.isclose(m.body_mass.sum(), 21.61)
     return m
 
 

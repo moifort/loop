@@ -23,11 +23,11 @@ const {pathToFileURL}=require('node:url');
       }
     },grams);
     const click=sel=>page.locator(sel).first().click();
-    assert.equal(await text('#motorPeak'),'Pic de 0,48 mm');
+    assert.equal(await text('#motorPeak'),'Pic de 0,52 mm');
     await click('[data-factor="1"]');
     assert(await page.locator('#play').isEnabled());
     await click('#motorPeak');
-    assert.equal(await text('#motorError'),'Écart · 3,06 mm');
+    assert.equal(await text('#motorError'),'Écart · 3,34 mm');
     assert.equal(await text('#motorState'),'Sans saturation');
     assert(await page.locator('#tracking').isVisible());
     const gap=await page.locator('#targetLine').evaluate(line=>line.getTotalLength());
@@ -121,7 +121,7 @@ const {pathToFileURL}=require('node:url');
     }
     await page.goto(url+'#n2-desk');await page.reload();
     assert.equal(await text('#taskStatus'),'Mug sur la table');
-    assert.equal(await text('#motorPeak'),'Pic de 0,43 mm');
+    assert.equal(await text('#motorPeak'),'Pic de 0,41 mm');
     assert(await page.locator('[data-task="6"][aria-pressed=true]').isVisible());
     assert(await page.locator('#scenarioTools').isHidden());
     await page.evaluate(()=>document.getElementById('taskZoom').click());
@@ -157,7 +157,7 @@ const {pathToFileURL}=require('node:url');
         }
       }
     }
-    assert.equal(await text('#motorPeak'),'Pic de 0,31 mm');
+    assert.equal(await text('#motorPeak'),'Pic de 0,30 mm');
     assert.deepEqual(await page.locator('#steps button').allTextContents(),['Prise','Levée','Rotation','Dépose','Retrait']);
     await click('#steps button:nth-child(4)');
     assert.equal(await text('#taskStatus'),'Mug dans le panier du bas');
@@ -167,13 +167,13 @@ const {pathToFileURL}=require('node:url');
     assert.equal(await text('#taskStatus'),'Mug dans le panier du bas');
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.goto(url+'#moteurs');await page.reload();
-    assert.equal(await text('#motorError'),'Écart · 3,06 mm');
+    assert.equal(await text('#motorError'),'Écart · 3,34 mm');
     await click('#play');
     await page.waitForFunction(()=>+document.getElementById('seek').value>25120);
     await click('#play');
     await click('[data-base="whole"]');
     await click('#motorPeak');
-    assert.equal(await text('#motorError'),'Écart · 2,76 mm');
+    assert.equal(await text('#motorError'),'Écart · 2,66 mm');
     // The removed Table simulation's links open the mug transfer.
     await page.goto(url+'#table-face');await page.reload();
     assert(await page.locator('[data-task="6"][aria-pressed=true]').isVisible());
@@ -191,7 +191,7 @@ const {pathToFileURL}=require('node:url');
       assert(await page.locator('#pickupMode').isHidden());
       assert(await page.locator('#motorPanel').isVisible());
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-      assert.equal(await text('#motorPeak'),'Pic de 0,33 mm');
+      assert.equal(await text('#motorPeak'),'Pic de 0,36 mm');
       await click('#manualToggle');
       assert.equal(await page.inputValue('#poseCode'),code);
       await click('#trialReplay');
@@ -210,7 +210,7 @@ const {pathToFileURL}=require('node:url');
     }
     await page.goto(url+'#vitre');await page.reload();
     assert(await page.locator('#motorPanel').isVisible());
-    assert.equal(await text('#motorPeak'),'Pic de 0,44 mm');
+    assert.equal(await text('#motorPeak'),'Pic de 0,41 mm');
     assert.match(await text('#taskMetric'),/Fenêtre de 2,71 m/);
     assert.equal(await page.locator('#model').evaluate(canvas=>canvas.getContext('webgl2').getError()),0);
     assert.match(await text('#play'),/Simuler/);
@@ -292,7 +292,8 @@ const {pathToFileURL}=require('node:url');
     const kitchen=audit.cases.find(c=>c.key==='3/-30');
     assert.deepEqual(kitchen.ranges[0],[-90,-30]);
     assert(kitchen.minima.tool[0]>0 && kitchen.minima.transit[0]>0);
-    assert(kitchen.runs.every(r=>r.limited===(r.grams===1000)));
+    // At 750 g, J1 reaches its limit for 0.25 s at the original pace only.
+    assert(kitchen.runs.every(r=>r.limited===(r.grams===1000||r.grams===750&&!r.auto)));
     for(const key of ['1/0','6/90']){
       const c=audit.cases.find(entry=>entry.key===key);
       assert(c.ranges[3][0]>=-95 && c.ranges[3][1]<=92);

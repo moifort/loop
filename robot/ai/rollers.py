@@ -52,12 +52,14 @@ def chassis():
         sq = np.square(size)
         pieces.append((m, np.array([x, y, z]), np.diag(m * (sq.sum() - sq) / 12)))
 
-    box(8, 0, 0, 0.040, [0.45, 0.18, 0.04])
+    box(8, 0, 0, 0.0405, [0.375, 0.16, 0.017])
+    for y in (-0.117, 0.117):
+        box(1.4, 0, y, 0.048, [0.3, 0.02, 0.03])
     box(3, 0, 0, 0.075, [0.65, 0.27, 0.15])
     box(2, 0, 0, 0.0695, [0.22, 0.14, 0.075])
     box(0.4, 0, 0, 0.043, [0.32, 0.1, 0.03])
-    box(1.579, -0.1791814, 0, 0.482415, [0.31, 0.112, 0.55])
-    box(0.36, 0, 0, 0.723, [0.08, 0.06, 0.05])
+    box(0.835, -0.1791814, 0, 0.482415, [0.31, 0.112, 0.55])
+    box(0.48, 0, 0, 0.723, [0.08, 0.06, 0.05])
     for sx, sy in WHEELS:
         box(0.055, sx * 0.25, sy * 0.06, 0.048, [0.04, 0.04, 0.04])
     total = sum(m for m, _, _ in pieces)
@@ -263,6 +265,7 @@ def run(model, start, goal, policy, brake=False, collect=None, phase=0.0, durati
     stop_dist = 0.0
     reason = "time"
     pos, tilt = state(d)
+    push = 1.0
     for cycle in range(round(duration / PERIOD)):
         obs = base.observation(pos, goal)
         c, s = math.cos(pos[2]), math.sin(pos[2])
@@ -290,6 +293,10 @@ def run(model, start, goal, policy, brake=False, collect=None, phase=0.0, durati
             if crossing and any(0 < pos[0] + dx < 0.097 for dx in [-0.25, 0.25]):
                 limit = 1.1
             action = np.clip(action, -limit, limit)
+            # Wheels held by a step: raise the reference little by little, up to 1.6 times.
+            stalled = np.abs(hubs).mean() < 0.35 * np.abs(action).mean() and np.abs(action).max() > 1
+            push = min(1.6, push + 0.15) if crossing and stalled and limit > 2 else max(1.0, push - 0.3)
+            action = action * push
         if brake and cycle * PERIOD >= 3.0:
             if stop is None:
                 stop = pos.copy()

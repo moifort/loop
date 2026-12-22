@@ -16,7 +16,7 @@ def main():
     report = json.loads((rig.HERE / "rollers-data.js").read_text().split(" = ", 1)[1].strip()[:-1])
     model = mj.MjModel.from_xml_path(str(rig.HERE / "rollers.xml"))
     assert (model.nq, model.nv, model.nu) == (51, 50, 4)
-    assert np.isclose(model.body_mass.sum(), 20.024)
+    assert np.isclose(model.body_mass.sum(), 21.61)
     assert (rig.HERE / "rollers.xml").read_text().strip() == rig.scene("low").strip()
     for i in range(4):
         assert np.isclose(model.body_subtreemass[model.body(f"hub{i}").id], 0.207)
@@ -37,7 +37,7 @@ def main():
             assert f.shape == (round(r["seconds"] / rig.PERIOD) + 1, 64)
             assert np.isfinite(f).all() and r["torque"] <= rig.LIMIT
             np.testing.assert_allclose(np.linalg.norm(f[:, 3:7], axis=1), 1, atol=0.00002)
-            np.testing.assert_allclose(f[0, 55:59].sum(), 20.024 * 9.81, rtol=0.02)
+            np.testing.assert_allclose(f[0, 55:59].sum(), 21.61 * 9.81, rtol=0.02)
             assert np.all((0 <= f[:, 60:64]) & (f[:, 60:64] <= 10))
             if r["reason"] == "ok":
                 assert r["rpm"] <= 45

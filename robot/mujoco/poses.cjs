@@ -3,9 +3,8 @@ const {chromium}=require('playwright-core');
 const fs=require('node:fs');
 const path=require('node:path');
 function extract(){
-  const model=sizingModel(.5,'plan',360);
-  model.j1=model.j2=model.j3=.36;
-  model.ballast=8;
+  const model=sizingModel(.5,'plan',300);
+  model.ballast=10.8;
   const routes=buildSizingCases().filter(([, ,poses])=>poses.length>1);
   for(const entry of recordings){
     const poses=sampleTrajectory(entry.id,entry);

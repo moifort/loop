@@ -18,7 +18,7 @@ OUTPUT = HERE / "effort-data.js"
 # Nominal torque divided by nominal current is only a scale for synthetic signals.
 SMALL = 0.980665 / 0.9
 LARGE = 66.7 * 0.0980665 / 3.77
-GAIN = np.array([LARGE * 2 * 0.9, LARGE, SMALL])
+GAIN = np.array([LARGE * 3 * 0.9, LARGE, SMALL])
 LIMIT = GAIN * [3.77, 3.77, 0.9]
 MODES = ["ideal", "noise", "bias"]
 

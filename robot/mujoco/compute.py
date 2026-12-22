@@ -21,8 +21,8 @@ HERE = Path(__file__).resolve().parent
 SITE = HERE.parent / "nano-s.html"
 SO = "https://raw.githubusercontent.com/TheRobotStudio/SO-ARM100/141aea7bcac2744d92998e30268c413202a56f96/Simulation/SO101/so101_old_calib.xml"
 XL = "https://raw.githubusercontent.com/Vector-Wangel/XLeRobot/7af6d56384391a04f5e9ec4978639eb59c0bf113/software/src/robots/xlerobot_mecanum/xlerobot.py"
-RATIOS = np.array([3, 2, 2, 1, 1])
-CAP = np.array([66.7*3*.9, 66.7*2*.9, 66.7*2*.9, 66.7, 10])*.0980665
+RATIOS = np.array([3, 3, 3, 1, 1])
+CAP = np.array([66.7*3*.9, 66.7*3*.9, 66.7*3*.9, 66.7, 10])*.0980665
 
 
 def source(url, checksum):
