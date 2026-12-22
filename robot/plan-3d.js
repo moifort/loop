@@ -17,7 +17,7 @@ const add=(a,b,k=1)=>a.map((v,i)=>v+k*b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*
 // 0 folded, 1 the S is up, 2 the arm is out, 3 the arm is raised.
 const STOPS={folded:0,rest:2,raised:3},A=Object.fromEntries(Object.entries(D.poses).map(([n,p])=>[n,p.angles]));
 const mix=(a,b,t)=>a.map((v,i)=>v+t*(b[i]-v)),rotate=(x,y,deg)=>{const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return[x*c-y*s,x*s+y*c]};
-let course=STOPS.rest,frames,joints,J,tilted;
+let course=STOPS.rest,frames,joints,J,tilted,bend;
 function setPose(q){
   course=q;
   const lift=ramp(q,0,1),reach=ramp(q,1,2),up=ramp(q,2,3),late=ramp(reach,.15,1);
@@ -34,6 +34,8 @@ function setPose(q){
   const grip=p=>{const v=add(p,hinge,-1),x=[n[1]*v[2]-n[2]*v[1],n[2]*v[0]-n[0]*v[2],n[0]*v[1]-n[1]*v[0]],d=dot(n,v)*(1-c);return wristRoll(add(hinge,v.map((e,i)=>e*c+x[i]*s+n[i]*d)))};
   frames=[v=>v,fold,hold(shoulder,a),hold(elbow,b),hand,wristRoll,grip];
   tilted=fold;
+  // Turns of the joints a cable goes round: J1, J3 in the front view, J6.
+  bend={fold:180*(1-lift),arm:180-a,roll};
   const flip=([x,y,z])=>[-x,y,z];
   // Joint centres before and after the fold of the S.
   joints={J02:[-261,0,984],J03:flip(shoulder),J04:flip(elbow),J05:flip(wrist)};
@@ -45,13 +47,13 @@ const along=(folded,rest,raised,from=.3,to=1.7)=>mix(mix(folded,rest,ramp(course
 
 // ---------------------------------------------------------------- geometry
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
-const LATTICE=1,SOLID=2,TRAY=3,WHEEL=4,MOTOR=5,SENSOR=6;
+const LATTICE=1,SOLID=2,TRAY=3,WHEEL=4,MOTOR=5,SENSOR=6,CABLE=7;
 const positions=[],indices=[];
 let count=0;
 // Class in the low three bits, part number above, frame of the pose above 256: two touching parts are parted by a line.
 let part=0;
 // Layers that can be hidden, besides the marks and the dimensions. The wheels belong to none.
-const layerOf=n=>n==='wheel'?'':n==='tray-boards'?'boards':n==='motor'||n[0]==='M'?'motors':n[0]==='V'?'sensors':'frame';
+const layerOf=n=>n==='wheel'?'':n==='tray-boards'||n==='power'?'boards':n==='motor'||n[0]==='M'?'motors':n[0]==='V'?'sensors':'frame';
 const hidden=new Set(),runs=[];
 function mesh(m,kind,place){
   const v=new Int16Array(bytes(m.v)),f=new Uint16Array(bytes(m.f)),n=v.length/3,out=new Float32Array(n*4),id=(++part%31)*8+kind+256*(m.frame||0);
@@ -63,14 +65,76 @@ function mesh(m,kind,place){
   runs.push({layer:layerOf(m.name),n:f.length,inner:inside(m)});
   positions.push(out);indices.push(Uint32Array.from(f,i=>i+count));count+=n;
 }
-// M: motors, VX: cameras, both inside a shell. V: sensors in the open.
-const inside=m=>/^(M|VX)/.test(m.name),kindOf=m=>({M:MOTOR,V:SENSOR,S:LATTICE,t:TRAY})[m.name[0]]||SOLID;
+// M: motors, K: mounts, VX: cameras and index sensors, all inside a shell. V: sensors in the open.
+const inside=m=>/^(M|K|VX)/.test(m.name),kindOf=m=>({M:MOTOR,K:MOTOR,V:SENSOR,S:LATTICE,t:TRAY,p:TRAY})[m.name[0]]||SOLID;
 for(const m of D.meshes)if(!inside(m))mesh(m,kindOf(m));
 // One corner of the running gear, mirrored to the others as in socle/running_gear.py: the rollers form an X.
 for(const sx of[-1,1])for(const sy of[-1,1])for(const m of D.corner)mesh(m,m.name==='wheel'?WHEEL:TRAY,([x,y,z])=>[sx*(x+250),sy*y,z]);
 // What sits inside comes last, for a pass of its own.
 for(const m of D.meshes)if(inside(m))mesh(m,kindOf(m));
 const join=(list,Type)=>{const out=new Type(list.reduce((n,a)=>n+a.length,0));let i=0;for(const a of list){out.set(a,i);i+=a.length}return out};
+
+// Cables: a smooth line through the points of each run and the loops of the joints, then a tube.
+const LOOPS=[[[0,0,723],[0,1,0],[0,0,1],[1,0,0]],[[-261,0,984],[0,1,0],[-1,0,0],[0,0,-1]]];
+const RAD=Math.PI/180;
+const bends={
+  // Round the reducer of J1 or J2: a fixed leg, a U-turn that rolls by half the angle, a leg back to the hub.
+  loop(n,i){
+    const L=D.loop,[o,e1,e2,e3]=LOOPS[n],turn=n?0:bend.fold,f=L.fixed[i],m=L.moving[i],r=(f-m)/2,from=L.phi[i],top=from+L.span+turn/2,to=from+turn,out=[];
+    const at=(deg,a)=>out.push((n?frames[1]:v=>v)(add(add(add(o,e1,L.r*Math.cos(deg*RAD)),e2,L.r*Math.sin(deg*RAD)),e3,a)));
+    const leg=(a,b,z)=>{const c=Math.max(1,Math.round(Math.abs(b-a)/9));for(let j=0;j<=c;j++)at(a+(b-a)*j/c,z)};
+    leg(Math.min(from+5,top-1),top,f);
+    for(let j=1;j<8;j++)at(top+r*Math.sin(j*Math.PI/8)/L.r/RAD,(f+m)/2+r*Math.cos(j*Math.PI/8));
+    leg(top,Math.min(to+5,top-1),m);
+    return out;
+  },
+  // Round J3, between the arm and the cheek of S3: the turn tightens as the arm rises, its length is kept.
+  wrap(i){
+    const end=[36,30,30][i],length=[113,81,81][i],y=[-37.4,-35.4,-39][i],from=112,sweep=bend.arm-from,out=[];
+    const mid=Math.min((length/(sweep*RAD)-.2*end)/.8,[43.5,36,36][i]),c=Math.ceil(sweep/10);
+    for(let j=0;j<=c;j++){const t=j/c,r=end+(mid-end)*ramp(Math.min(t,1-t),0,.4),q=(from+sweep*t)*RAD;out.push(frames[1]([r*Math.cos(q),y,1245+r*Math.sin(q)]))}
+    return out;
+  },
+  // Round the collar of J6.
+  roll(i){
+    const out=[],from=[166,188,177][i];
+    for(let j=0;j<=6;j++){const q=(from+bend.roll*j/6)*RAD;out.push(frames[4]([48+3.6*j,27.5*Math.cos(q),27.5*Math.sin(q)]))}
+    return out;
+  },
+};
+const axisOf=cable=>cable.path.flatMap(([a,...rest])=>typeof a==='string'?bends[a](...rest):rest[0].map(frames[a]));
+// Centripetal Catmull-Rom, then points every 6 mm.
+function smooth(p){
+  p=p.filter((v,i)=>!i||Math.hypot(...add(v,p[i-1],-1))>1.5);
+  const out=[p[0]],end=(a,b)=>add(a,add(a,b,-1));
+  for(let i=0;i<p.length-1;i++){
+    const b=p[i],c=p[i+1],a=p[i-1]||end(b,c),d=p[i+2]||end(c,b),gap=(u,v)=>Math.sqrt(Math.hypot(...add(u,v,-1)));
+    const t1=gap(a,b),t2=t1+gap(b,c),t3=t2+gap(c,d),n=Math.max(1,Math.ceil((t2-t1)**2/6)),lerp=(u,v,s,e,t)=>u.map((x,j)=>(x*(e-t)+v[j]*(t-s))/(e-s));
+    for(let j=1;j<=n;j++){
+      const t=t1+(t2-t1)*j/n,A=lerp(a,b,0,t1,t),B=lerp(b,c,t1,t2,t),C=lerp(c,d,t2,t3,t);
+      out.push(lerp(lerp(A,B,0,t2,t),lerp(B,C,t1,t3,t),t1,t2,t));
+    }
+  }
+  return out;
+}
+const SIDES=8,unit=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function tubes(){
+  const v=[],lists=[[],[]];
+  // Kept for the clearance checks, with the frames of the pose.
+  D.lines=D.cables.map(c=>smooth(axisOf(c)));
+  D.frames=frames.map(f=>[[0,0,0],[1,0,0],[0,1,0],[0,0,1]].map(f));
+  D.cables.forEach((c,n)=>{
+    const line=D.lines[n],id=(n%31+1)*8%248+CABLE;let side;
+    line.forEach((p,i)=>{
+      const t=unit(add(line[Math.min(i+1,line.length-1)],line[Math.max(i-1,0)],-1));
+      side=unit(side?add(side,t,-dot(side,t)):cross(t,Math.abs(t[2])<.8?[0,0,1]:[1,0,0]));
+      const up=cross(t,side),at=v.length/4;
+      for(let j=0;j<SIDES;j++){const q=2*Math.PI*j/SIDES;v.push(...add(add(p,side,c.r*Math.cos(q)),up,c.r*Math.sin(q)),id)}
+      if(i)for(let j=0;j<SIDES;j++){const k=(j+1)%SIDES;lists[c.in].push(at+j,at+k,at+j-SIDES,at+k,at+k-SIDES,at+j-SIDES)}
+    });
+  });
+  return{v:new Float32Array(v),index:new Uint32Array(lists.flat()),split:lists[0].length};
+}
 
 // Removable cover: rounded sweep of the B1 outline, with its rounded ends.
 const shell=(()=>{
@@ -118,7 +182,7 @@ const solidPass=program(`layout(location=0) in vec4 a;uniform mat3 cam;uniform m
 void main(){int w=int(a.w+.5);q=cam*(pose[w>>8]*vec4(a.xyz,1)).xyz;id=float(w&255);gl_Position=vec4(q.xy*fit.xy+fit.zw,-(q.z+((w&7)==${SENSOR}?lift:0.))/${DEPTH}.,1);}`,
 `in vec3 q;flat in float id;out vec4 o;
 void main(){vec3 n=normalize(cross(dFdx(q),dFdy(q)));o=vec4(n*.5+.5,id/255.);}`);
-// One texel wide lines on the nearer side of each jump. r: inner line, g: silhouette of the robot, b: sensor, in blue.
+// One texel wide lines on the nearer side of each jump. r: inner line, g: silhouette of the robot, b: sensor, in blue, or cable, in rust.
 const edgePass=program(FULL,`uniform sampler2D nm,dp;uniform float mm;out vec4 o;
 void main(){
   ivec2 c=ivec2(gl_FragCoord.xy),hi=textureSize(nm,0)-1;
@@ -146,7 +210,8 @@ void main(){
   // Fine work, as the lighter strokes of the base on the sheets.
   if(kind==${WHEEL})thin*=.62;
   if(kind>=${MOTOR})thin*=mix(1.,.7,smoothstep(.2,.6,mm));
-  o=vec4(thin,thick,kind==${SENSOR}?1.:0.,1);
+  if(kind==${CABLE})thin=max(thin,.5);
+  o=vec4(thin,thick,kind==${SENSOR}?1.:kind==${CABLE}?.4:0.,1);
 }`);
 // Motors and cameras show through the shell that holds them, whose own lines turn grey there.
 // A part standing well clear in front still hides them.
@@ -162,17 +227,17 @@ void main(){
 const inkPass=program(FULL,`uniform sampler2D e;uniform float ss,thin,thick;out vec4 o;
 void main(){
   vec2 c=gl_FragCoord.xy*ss;ivec2 hi=textureSize(e,0)-1;
-  int R=int(ceil(thick+.5));float ink=0.,blue=0.,cover=0.,total=0.;
+  int R=int(ceil(thick+.5));float ink=0.,blue=0.,rust=0.,cover=0.,total=0.;
   for(int y=-R;y<=R;y++)for(int x=-R;x<=R;x++){
     ivec2 t=ivec2(floor(c))+ivec2(x,y);
     float d=distance(vec2(t)+.5,c);
     vec4 v=texelFetch(e,clamp(t,ivec2(0),hi),0);
     float line=max(v.r*smoothstep(thin+.6,thin-.6,d),v.g*smoothstep(thick+.6,thick-.6,d));
-    ink=max(ink,line);if(v.b>.5)blue=max(blue,line);
+    ink=max(ink,line);if(v.b>.7)blue=max(blue,line);else if(v.b>.2)rust=max(rust,line);
     if(d<ss*.75){cover+=v.a;total+=1.;}
   }
   float a=max(ink,cover/max(total,1.));
-  o=vec4(a*mix(vec3(1),mix(vec3(.08),vec3(.03,.36,.66),blue>=ink?1.:0.),ink),a);
+  o=vec4(a*mix(vec3(1),blue>=ink?vec3(.03,.36,.66):rust>=ink?vec3(.72,.29,.06):vec3(.08),ink),a);
 }`);
 // Dashed ribbons, hidden behind the solids.
 const dashPass=program(`layout(location=0) in vec4 a;layout(location=1) in float s;out float at;out float z;
@@ -190,6 +255,17 @@ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,j
 gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
 const index=join(indices,Uint32Array);
 gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index,gl.STATIC_DRAW);
+const cableVao=gl.createVertexArray(),cableBuffer=gl.createBuffer(),cableIndex=gl.createBuffer();
+let laid=null,cable;
+gl.bindVertexArray(cableVao);gl.bindBuffer(gl.ARRAY_BUFFER,cableBuffer);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,cableIndex);
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
+// The cables follow the joints: laid again when the pose has changed.
+function lay(){
+  if(laid===course)return;
+  laid=course;cable=tubes();
+  gl.bindVertexArray(cableVao);gl.bindBuffer(gl.ARRAY_BUFFER,cableBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER,cable.v,gl.DYNAMIC_DRAW);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,cable.index,gl.DYNAMIC_DRAW);
+}
 const dashVao=gl.createVertexArray(),dashBuffer=gl.createBuffer();
 gl.bindVertexArray(dashVao);gl.bindBuffer(gl.ARRAY_BUFFER,dashBuffer);
 gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,20,0);
@@ -241,6 +317,7 @@ const bind=(p,name,unit,t)=>{gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(g
 function draw(){
   if(!W||!H)return;
   camera();
+  if(!hidden.has('cables'))lay();
   const w=canvas.width*ss,h=canvas.height*ss,texel=1/(k*dpr*ss);
   gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);
   gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);
@@ -248,13 +325,14 @@ function draw(){
   gl.uniformMatrix3fv(solidPass.u('cam'),false,[R[0],U[0],E[0],R[1],U[1],E[1],R[2],U[2],E[2]]);
   gl.uniformMatrix4fv(solidPass.u('pose'),false,frames.flatMap(f=>{const o=f([0,0,0]);return[...[[1,0,0],[0,1,0],[0,0,1]].flatMap(e=>[...add(f(e),o,-1),0]),...o,1]}));
   gl.uniform4f(solidPass.u('fit'),2*k/W,2*k/H,2*ox/W-1,1-2*oy/H);
-  gl.bindVertexArray(vao);
   for(const f of[0,1]){
+    gl.bindVertexArray(vao);
     gl.bindFramebuffer(gl.FRAMEBUFFER,fb[f]);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     // The cameras are drawn over the motors next to them.
     gl.uniform1f(solidPass.u('lift'),f?45:0);
     let start=0;
     for(const r of runs){if(r.inner===!!f&&!hidden.has(r.layer))gl.drawElements(gl.TRIANGLES,r.n,gl.UNSIGNED_INT,start*4);start+=r.n}
+    if(!hidden.has('cables')){gl.bindVertexArray(cableVao);gl.drawElements(gl.TRIANGLES,f?cable.index.length-cable.split:cable.split,gl.UNSIGNED_INT,f?cable.split*4:0)}
   }
   gl.disable(gl.DEPTH_TEST);
 
@@ -341,6 +419,8 @@ const MARKS=[
   ['V02','V02',sides(s=>frames[5](add(D.lens,[0,s*7,0]))),0,[[-1,-.7],[-1,.5],[1,.1]]],
   ['V05','V05',sides(s=>[-260,s*25,156]),0,[[-1,.3],[-.6,1],[-.6,1]]],
   ['V06','V06',sides(()=>[326,0,70]),0,[[1,.5],[1,.5],[1,.5]]],
+  ['V07','V07',sides(s=>[150,39+s*8,123]),0,[[1,.7],[1,.55],[1,.55]]],
+  ['P6','P06',sides(s=>[258,s*18,180]),0,[[.7,.9],[.7,.9],[.7,.9]]],
   ['V11','V11',sides(s=>[-311,s*121,70]),0,[[-1,-.15],[-1,-.15],[-1,-.15]]],
   ['B1','B01',sides(s=>[-110,s*106,62]),0,[[.3,1],[.3,1],[.3,1]]],
   ['R1','R01',sides(s=>[261*(E[0]<-.35&&E[2]<.85?-1:1),s*121,69]),0,[[.6,.8],[.6,.8],[.6,.8]]],
@@ -404,7 +484,7 @@ function annotate(){
   // Leaders keep their length on screen. Labels closer than a line of text push each other apart.
   // End-on, they leave from the edge on the right of the screen. From above, from both long sides.
   const turned=ramp(side,.7,.95)*(1-plan);
-  const marks=MARKS.filter(([,id])=>!hidden.has('marks')&&!hidden.has(id[0]==='V'?'sensors':id[0]==='J'?'motors':/^(S|ARM|B)/.test(id)?'frame':'')).map(([name,id,faces,offset,fronts])=>{
+  const marks=MARKS.filter(([,id])=>!hidden.has('marks')&&!hidden.has(id[0]==='V'?'sensors':id[0]==='J'?'motors':id[0]==='P'?'boards':/^(S|ARM|B)/.test(id)?'frame':'')).map(([name,id,faces,offset,fronts])=>{
     const[dx,dz]=plan>.5&&course>2.5&&ABOVE[id]||along(...fronts),shift=offset?along(...offset):[0,0];
     const s=plan>.5?Math.sign(dz):Math.abs(E[1])>.35?sy:Math.sign(R[1]),[a,b]=faces();
     const p=P(add(a[1]*s>b[1]*s?a:b,[shift[0],0,shift[1]])),dir=[dx,s*(turned+plan*1.4),dz*(1-.8*turned)],v=[dot(dir,R),-dot(dir,U)],l=Math.hypot(...v)||1;

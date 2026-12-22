@@ -1,8 +1,8 @@
 """Export Nano and its three poses to plan-3d-data.js for the orbit view of nano-bom.html.
 
 uv run --python 3.13 --with numpy --with scipy --with shapely --with scikit-image --with trimesh --with numba --with mapbox-earcut --with fast-simplification --with manifold3d --with cadquery==2.7.0 python gen_plan_3d.py "3606-0000-0096 assembly.STEP"
-Sections come from gen_views.py, the arm and the gripper from nano_arm.py, the base and its LiDAR
-from socle/, V01 from sensor_clearance.py. The STEP is the goBILDA wheel used by socle/draw.py.
+Sections come from gen_views.py, the arm and the gripper from nano_arm.py, the joint hardware, the
+power units and the cables from nano_harness.py, the base and its LiDAR from socle/, V01 from sensor_clearance.py. The STEP is the goBILDA wheel used by socle/draw.py.
 Rerun whenever one of them changes. plan-3d.js draws them.
 """
 
@@ -37,10 +37,11 @@ from nano_arm import (
 from sensor_clearance import V01_PITCH, V01_RECESS, V01_THETA
 
 sys.path.insert(0, str(HERE / "socle"))
+import nano_harness as kit
 import running_gear as gear
 
 # Triangles kept per lattice section: below this the ribs start to facet.
-ARC_FACES = (26000, 16000, 16000)
+ARC_FACES = (28000, 18000, 18000)
 SCALE = 24  # int16 steps per mm, enough for ±1365 mm
 # Fold of the S at J1, then absolute angles of the arm, forearm and hand, roll and jaw, as in arm().
 # At rest the arm hangs in a V, 60° between its links, the hand in line with the forearm: J3 is at 60°,
@@ -291,7 +292,16 @@ def base_part(name):
     if name == "wheel":
         return wheel_mesh(sys.argv[1])
     if name == "tray":
-        return cad([shape for shapes in gear.structure().values() for shape in shapes])
+        # Way of the cables from the buses up into S1, still to be carried into socle/frame.py.
+        way = cq.Workplane("XY", origin=(146, 0, 100)).circle(11).extrude(110).val()
+        shapes = gear.structure()
+        return cad(
+            [
+                shape.cut(way) if key in ("bridge", "saddle") else shape
+                for key, group in shapes.items()
+                for shape in group
+            ]
+        )
     if name in ("drive", "motor"):
         return cad(
             [
@@ -319,8 +329,13 @@ def main():
     for arc in arcs:
         arc.vertices[:, 1] *= -1
     poses = {name: {"angles": angles, **extremes(name, angles, arcs)} for name, angles in POSES.items()}
-    lattice = {id(arc): (f"S{i}", n) for i, (arc, n) in enumerate(zip(arcs, ARC_FACES), 1)}
     meshes = []
+    # Sections hollowed for the drive units and the cables, then cut where they are printed in pieces.
+    for i, (arc, n, tools) in enumerate(zip(arcs, ARC_FACES, kit.pockets()), 1):
+        for j, piece in enumerate(kit.split(carve(arc, *tools), f"S{i}")):
+            share = round(n * len(piece.faces) / len(arc.faces))
+            meshes.append(pack(piece.simplify_quadric_decimation(face_count=share), f"S{i}.{j + 1}", int(i > 1)))
+        meshes.append(pack(kit.seam_screws(f"S{i}"), f"KS{i}", int(i > 1)))
 
     # The simulator's shoulder bar, moving[13], leaves its middle to the motor.
     def stub(sign):
@@ -330,10 +345,9 @@ def main():
 
     body = [*moving[:2], moving[12], stub(-1), stub(1), *moving[14:]]
     for i, mesh in enumerate(fixed + body):
-        name, n = lattice.get(id(mesh), (f"P{i}", None))
         # Placed as open, S2 and S3 turning about J1.
-        frame = 0 if i < len(fixed) else 1
-        meshes.append(pack(mesh.simplify_quadric_decimation(face_count=n) if n else mesh, name, frame))
+        if not any(mesh is arc for arc in arcs):
+            meshes.append(pack(mesh, f"P{i}", 0 if i < len(fixed) else 1))
 
     # Arm and hand, in the frames of plan-3d.js: 2 arm, 3 forearm, 4 hand, 5 hand after J6, 6 moving jaw.
     for name, mesh, frame in (
@@ -362,6 +376,28 @@ def main():
         ("M7", small, 5, same, HINGE),
     ):
         meshes.append(pack(place(motor, axes, at), name, frame))
+    # Mounts, locks, stops and index sensors of J1 and J2, then of the arm. K: structure seen through a shell.
+    stop, lug = kit.joint_stop()
+    index, magnet = kit.joint_index()
+    for n, joint, frame in ((1, kit.J1, 0), (2, kit.J2, 1)):
+        for name, mesh, turn in (
+            (f"K{n}", trimesh.util.concatenate([kit.joint_frame(), stop]), frame),
+            (f"KL{n}", lug, 1),
+            (f"ML{n}", kit.joint_lock(), frame),
+            (f"VX8{n}", index, frame),
+            (f"VX9{n}", magnet, 1),
+        ):
+            mesh = kit.at_joint(mesh, joint)
+            if n == 2:  # Cables on the same side as at J1.
+                mesh = trimesh.Trimesh(mesh.vertices * [1, -1, 1], mesh.faces[:, ::-1])
+            meshes.append(pack(mesh, name, turn))
+    for names, solids, turns in (
+        (("K3", "K3A"), kit.shoulder_kit(), (1, 2)),
+        (("K4", "K4A"), kit.elbow_kit(), (2, 3)),
+    ):
+        meshes += [pack(m, n, f) for m, n, f in zip(solids, names, turns)]
+    meshes.append(pack(cad(kit.power()), "power"))
+    meshes.append(pack(cad(kit.inertial()), "V07"))
     meshes.append(pack(camera_scene(), "VX1", 1))
     meshes.append(pack(camera_palm(), "VX2", 5))
     meshes.append(pack(base["V05"], "V05"))
@@ -385,6 +421,8 @@ def main():
         "poses": poses,
         "hinge": HINGE.tolist(),
         "lens": PALM_LENS.tolist(),
+        "loop": kit.LOOP,
+        "cables": kit.cables(),
     }
     # Heights of the S quoted at the top of the page, folded then open.
     page = HERE / "nano-bom.html"

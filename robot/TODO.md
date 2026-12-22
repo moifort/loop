@@ -189,6 +189,8 @@ Prochain essai proposé · Relier la détection du vide [V11](nano-bom.html#v11)
 
 - [ ] Adapter les supports des moteurs · [Implantation](nano-feetech.html#plan)
   - Vérifier que les pièces et les câbles ont assez de place quand le bras se plie.
+  - Faire tourner J1 de ±180° avec les quatre câbles, pli de 5 mm compris, et mesurer leur usure. Le tracé est dans le [plan 3D](nano-bom.html#ensemble).
+  - Couper le courant sous charge et vérifier que les verrous de J1 à J4 tiennent.
 - [ ] Peser le corps de Nano · [S1](nano-bom.html#sheet-S01) · [S2](nano-bom.html#sheet-S02) · [S3](nano-bom.html#sheet-S03)
   - Imprimer les trois tronçons de 35,25° en PETG HF. Vérifier les nervures et la jonction du pont et des joues de S3.
   - Vérifier le passage des câbles de S2 et les 82 mm entre les joues de S3 avec J3 équipé. Définir les perçages et les fixations.
