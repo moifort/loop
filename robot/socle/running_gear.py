@@ -201,16 +201,17 @@ def probe_mounts():
     """Sheet metal carrying the probes V06 and V11 on the deck, 3 mm thick, for the 3D plan.
 
     At each end a beam ahead of the wheels stands on two feet: V06 in the middle, a tab at 45° behind
-    each V11. On the flanks, one bracket per V06. The lens faces stay at the positions of ai/perception.js.
+    each V11. On the flanks, one bracket per V06. V06 stays at the positions of ai/perception.js, V11 is 3 mm further out.
     """
     objs = []
     for i in sides:
-        beam = box(303.5, 0, 62, 3, 212, 14)
+        beam = box(303.5, 0, 62, 3, 224, 14)
         for j in sides:
             # Foot between the drive and the bearing block, then the upright.
             beam = beam.union(box(294.5, j * 53, 32, 21, 14, 3)).union(box(303.5, j * 53, 32, 3, 14, 31))
-            tab = cq.Workplane("XY").box(3, 9, 14).rotate((0, 0, 0), (0, 0, 1), 45 * j)
-            beam = beam.union(tab.translate((304, j * 110.6, 69)))
+            # Tab parallel to the V11 board, which looks 20° down.
+            tab = box(-6.3, 0, -7, 3, 9, 14).rotate((0, 0, 0), (0, 1, 0), 20).rotate((0, 0, 0), (0, 0, 1), 45 * j)
+            beam = beam.union(tab.translate((309.1, j * 119.1, 69)))
             beam = beam.cut(hole(289.5, j * 53, 31, 2.1, 5))
             objs.append(screw(289.5, j * 53, 35, 2).val())
         # Spacer up to the V06 board at the tip, bored for its cable.

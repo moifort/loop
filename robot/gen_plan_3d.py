@@ -361,7 +361,8 @@ def main():
     ends = [(325, 0, 0, 0), (-325, 0, 180, 0)]
     meshes.append(pack(probes(ends + [(x, s * 135, s * 90, 0) for x in (-165, 165) for s in (-1, 1)]), "V06"))
     dip = math.degrees(math.atan2(69, 190))
-    corners = [(i * 307, j * 117, math.degrees(math.atan2(j, i)), dip) for i in (-1, 1) for j in (-1, 1)]
+    # 3 mm further into the corner than in ai/perception.js, to clear the wheels.
+    corners = [(i * 309.1, j * 119.1, math.degrees(math.atan2(j, i)), dip) for i in (-1, 1) for j in (-1, 1)]
     meshes.append(pack(probes(corners), "V11"))
 
     meshes += [pack(base[name], name) for name in ("tray", "tray-boards", "tray-mounts")]
