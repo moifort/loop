@@ -294,11 +294,13 @@ def base_part(name):
         return cad([shape for shapes in gear.structure().values() for shape in shapes])
     if name == "drive":
         return cad([shape for shapes in gear.drive().values() for shape in shapes])
+    if name == "tray-mounts":
+        return cad(gear.probe_mounts())
     return cad(gear.boards()) if name == "tray-boards" else cad(gear.scanner(), 0.1, 0.2)
 
 
 def main():
-    names = ("wheel", "tray", "drive", "tray-boards", "V05")
+    names = ("wheel", "tray", "drive", "tray-boards", "tray-mounts", "V05")
     with ProcessPoolExecutor(3) as pool:
         base = dict(zip(names, pool.map(base_part, names)))
     fixed, moving, _, arcs = parts("deployed", include_saddle=False)
@@ -362,7 +364,7 @@ def main():
     corners = [(i * 307, j * 117, math.degrees(math.atan2(j, i)), dip) for i in (-1, 1) for j in (-1, 1)]
     meshes.append(pack(probes(corners), "V11"))
 
-    meshes += [pack(base[name], name) for name in ("tray", "tray-boards")]
+    meshes += [pack(base[name], name) for name in ("tray", "tray-boards", "tray-mounts")]
     # One corner of the running gear, mirrored to the three others by plan-3d.js.
     corner = [pack(base[name], name) for name in ("drive", "wheel")]
     data = {

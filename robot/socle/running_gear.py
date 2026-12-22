@@ -197,6 +197,39 @@ def scanner(x=-260, beam=153):
     return [v.val() for v in (plinth, column, plate, body, rotor, *hardware)]
 
 
+def probe_mounts():
+    """Sheet metal carrying the probes V06 and V11 on the deck, 3 mm thick, for the 3D plan.
+
+    At each end a beam ahead of the wheels stands on two feet: V06 in the middle, a tab at 45° behind
+    each V11. On the flanks, one bracket per V06. The lens faces stay at the positions of ai/perception.js.
+    """
+    objs = []
+    for i in sides:
+        beam = box(303.5, 0, 62, 3, 212, 14)
+        for j in sides:
+            # Foot between the drive and the bearing block, then the upright.
+            beam = beam.union(box(294.5, j * 53, 32, 21, 14, 3)).union(box(303.5, j * 53, 32, 3, 14, 31))
+            tab = cq.Workplane("XY").box(3, 9, 14).rotate((0, 0, 0), (0, 0, 1), 45 * j)
+            beam = beam.union(tab.translate((304, j * 110.6, 69)))
+            beam = beam.cut(hole(289.5, j * 53, 31, 2.1, 5))
+            objs.append(screw(289.5, j * 53, 35, 2).val())
+        # Spacer up to the V06 board at the tip, bored for its cable.
+        beam = beam.union(box(312.5, 0, 62, 15.2, 20, 14)).cut(
+            cq.Workplane("YZ", origin=(300, 0, 69)).circle(4.5).extrude(22)
+        )
+        objs.append(beam.val())
+        for j in sides:
+            bracket = box(165, 118.2, 32, 20, 24.4, 3).union(box(165, 128.9, 32, 20, 3, 44))
+            bracket = bracket.cut(cq.Workplane("XZ", origin=(165, 131, 69)).circle(4.5).extrude(5))
+            for x in (159, 171):
+                bracket = bracket.cut(hole(x, 111, 31, 2.1, 5))
+                objs.append(screw(x, 111, 35, 2).val().mirror("XZ") if j < 0 else screw(x, 111, 35, 2).val())
+            objs.append(bracket.val().mirror("XZ") if j < 0 else bracket.val())
+        if i < 0:  # First pass, built on the +X side.
+            objs = [o.mirror("YZ") for o in objs]
+    return objs
+
+
 def check_scanner(module, cart, x=-260):
     from itertools import combinations
 
