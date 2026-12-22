@@ -16,7 +16,7 @@ Au banc · Tester deux moteurs ensemble avant d’acheter les autres.
   - Vus du dessus, les galets des quatre roues forment un X. Nano peut rouler de côté sans tourner.
 - [x] Dessiner l’ossature roulante · [Socle B1](nano-bom.html#sheet-B01) · [13 planches et le détail V05](socle/ossature.pdf)
   - Les coupes et les éclatés montrent la jonction S1, les quatre entraînements, les galets, le lest, les cartes et leurs liaisons.
-  - Le [calcul de pesanteur](socle/charges.csv) donne jusqu’à 21,4 N·m en flexion sur les 16 trajectoires. La tenue de l’assemblage reste à vérifier.
+  - Le [calcul de pesanteur](socle/charges.csv) donne jusqu’à 22,0 N·m en flexion sur les 16 trajectoires. La tenue de l’assemblage reste à vérifier.
 - [x] Choisir les moteurs · [Étude Feetech](nano-feetech.html)
   - On a retenu deux modèles Feetech pour les onze moteurs de Nano.
 - [x] Préparer les plans · [BOM](nano-bom.html#bom)
@@ -194,7 +194,8 @@ Prochain essai proposé · Relier la détection du vide [V11](nano-bom.html#v11)
   - Couper le courant sous charge et vérifier que les verrous de J1 à J4 tiennent.
 - [ ] Peser le corps de Nano · [S1](nano-bom.html#sheet-S01) · [S2](nano-bom.html#sheet-S02) · [S3](nano-bom.html#sheet-S03)
   - Imprimer les trois tronçons de 35,25° en PETG HF. Vérifier les nervures et la jonction du pont et des joues de S3.
-  - Vérifier le passage des câbles de S2 et les 82 mm entre les joues de S3 avec J3 équipé. Définir les perçages et les fixations.
+  - Vérifier le passage des câbles de S2 et les 82 mm entre les joues de S3 avec J3 équipé. Définir les perçages et les fixations. [Coupe de J3](nano-j3.html).
+  - Dessiner le train planétaire commun à J1, J2 et J3 en acier, avec déport de denture sur les satellites. Mesurer son jeu, son rendement et sa température.
   - Peser S1, S2 et S3 complètes avant de recalculer la stabilité.
 - [ ] Valider un module de traction · [Planches 05 à 09](socle/ossature.pdf#page=5)
   - Confirmer le recul de 20 mm du servo, les 27,5 mm de passage, les prises et le dégagement du palier. Mesurer les portées et contrôler la retenue de l’arbre, du manchon 25T et de la bride.
@@ -202,7 +203,7 @@ Prochain essai proposé · Relier la détection du vide [V11](nano-bom.html#v11)
 - [ ] Valider le pied de S1 · [Planches 10 et 11](socle/ossature.pdf#page=10)
   - Relier les bossages des douilles aux nervures de S1. Vérifier les appuis avant de percer. Dimensionner pont, joues, vis et tirants. Contrôler flexion, torsion, chocs et desserrage.
 - [ ] Vérifier le lest, la batterie et les cartes · [Socle B1](nano-bom.html#chassis)
-  - Immobiliser les 8 kg d’acier indépendamment de la batterie. Vérifier le passage des câbles, les fixations, le refroidissement, le jeu de 2 mm côté pont et l’accès aux deux cartes TTL.
+  - Immobiliser les 10,8 kg d’acier, plaque et deux barres latérales, indépendamment de la batterie. Vérifier le passage des câbles, les fixations, le refroidissement, le jeu de 2 mm côté pont et l’accès aux deux cartes TTL.
 - [ ] Vérifier l’alimentation et l’arrêt d’urgence · [Énergie](nano-feetech.html#power)
   - Tester les protections quand le bras et les roues fonctionnent ensemble.
 - [ ] Alléger le socle

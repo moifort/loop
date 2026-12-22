@@ -1,6 +1,8 @@
 # Nano S · Épaule J3 · Étude P1
 
-[Planche interactive](../nano-j3.html) · [Plans et BOM](../nano-bom.html) · [Assemblages STEP](nano-j3.zip)
+**Étude abandonnée.** Elle portait sur un moteur WHJ30. L’épaule actuelle utilise un ST-3200 avec un réducteur planétaire 3:1 : voir la [coupe de J3](../nano-j3.html). Ce dossier est gardé comme archive.
+
+[Plans et BOM](../nano-bom.html) · [Assemblages STEP](nano-j3.zip)
 
 ## Périmètre
 

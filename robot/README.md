@@ -24,7 +24,7 @@ Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-
 
 ### Perception de Nano S avant achat
 
-Dans Plans, la section [Capteurs](nano-bom.html#capteurs) suit les pièces. Elle regroupe les [caméras V01 et V02](nano-bom.html#vision), les capteurs virtuels V03 et V04 et le [LiDAR V05](nano-bom.html#v05). Les fiches sont repliées par défaut. Les plans montrent S3, la pince et les [liaisons vers C02](nano-bom.html#optique). Les capteurs et supports restent hors des 18,51 kg du modèle. Les cartes et câbles sont des schémas de principe.
+Dans Plans, la section [Capteurs](nano-bom.html#capteurs) suit les pièces. Elle regroupe les [caméras V01 et V02](nano-bom.html#vision), les capteurs virtuels V03 et V04 et le [LiDAR V05](nano-bom.html#v05). Les fiches sont repliées par défaut. Les plans montrent S3, la pince et les [liaisons vers C02](nano-bom.html#optique). Les capteurs et supports restent hors des 21,61 kg du modèle. Les cartes et câbles sont des schémas de principe.
 
 Les [coupes de côté](nano-bom.html#champs) replacent la pince courte dans deux poses du simulateur à 500 g, sans corriger leurs trajectoires. Les cônes indiquent le champ théorique. Les masques de V02 sont calculés séparément sur la nouvelle géométrie, jusqu’au plan de prise. Les résultats des 15 trajets de vision concernent encore la prise à 145 mm.
 
@@ -48,7 +48,7 @@ Six capteurs restent le point de départ. Sur cinq obstacles à cinq positions, 
 
 #### [V11 · Détection du vide](nano-bom.html#v11)
 
-Deux sondes aux extrémités manquent les approches latérales. Quatre sondes au centre des côtés manquent les approches diagonales. La variante à étudier place une sonde près de chaque coin à 69 mm de haut. Avec une visée au sol à 190 mm et une consigne limitée à 9 cm/s, le modèle s’arrête dans les 72 essais. La plus petite marge atteint seulement 23 mm. Les 72 essais complémentaires aux angles intermédiaires donnent 72 arrêts et une marge minimale de 55,8 mm sur cette série. Ces contrôles se limitent au scénario de marche de l’exercice 03. Le mode Découverte ne déclenche pas le freinage V11. Le montage et la protection physique contre les chutes restent à vérifier.
+Deux sondes aux extrémités manquent les approches latérales. Quatre sondes au centre des côtés manquent les approches diagonales. La variante à étudier place une sonde près de chaque coin à 69 mm de haut. Avec une visée au sol à 190 mm et une consigne limitée à 9 cm/s, le modèle s’arrête dans les 72 essais. La plus petite marge atteint seulement 17 mm. Les 72 essais complémentaires aux angles intermédiaires donnent 72 arrêts et une marge minimale de 55,8 mm sur cette série. Ces contrôles se limitent au scénario de marche de l’exercice 03. Le mode Découverte ne déclenche pas le freinage V11. Le montage et la protection physique contre les chutes restent à vérifier.
 
 #### Historique de V05
 
@@ -153,7 +153,7 @@ Pendant le nettoyage sous le canapé, le socle reste fixe. Pour la vitre, il rec
 | [Remplir le lave-vaisselle](nano-s.html#lave-vaisselle) | Nano sort un mug retourné de l’évier. La partie haute du S tourne de 60° vers la gauche. Le bras dépose le mug dans le panier du bas. | Socle fixe à 30°. Plan de travail à 90 cm, fond de cuve à 75 cm, panier sorti à 24 cm. Mug de 64 mm de diamètre. |
 | [Vider la machine à laver](nano-s.html#linge) | Nano sort une serviette du lave-linge. Le haut du S pivote de 50° vers le bac. La pince descend et libère la serviette au fond. | Socle fixe, hublot ouvert. Le pli est à 11 cm dans le tambour. Le bac mesure 19 cm de haut. |
 | [Chaussures](nano-s.html#chaussures) | Nano déplace les chaussures une par une sur un tapis à 80 cm, avec un retour à vide. | Prise par une languette accessible. Les deux chaussures reposent côte à côte sur le tapis de 5 mm. |
-| [Cuisine → salon](nano-s.html#salon) | Nano roule bras replié de la cuisine au salon, sur 3,86 m en 28 s. Il contourne l’îlot, passe en diagonale entre la table basse et la plante, puis s’arrête devant le fauteuil. | À vide, 18,5 kg. Sol facile (2 %) ou difficile (6 % de résistance au roulement). Calcul MuJoCo `mujoco/salon.py`. Aucun des 11 moteurs ne sature. Les roues montent à 22,7 % du couple nominal et à 38,8 tr/min sur 45 : la vitesse est la limite, pas le couple. Pic de 2,4 W pour les quatre roues. Passage le plus étroit : 12,5 cm. |
+| [Cuisine → salon](nano-s.html#salon) | Nano roule bras replié de la cuisine au salon, sur 3,86 m en 28 s. Il contourne l’îlot, passe en diagonale entre la table basse et la plante, puis s’arrête devant le fauteuil. | À vide, 21,6 kg. Sol facile (2 %) ou difficile (6 % de résistance au roulement). Calcul MuJoCo `mujoco/salon.py`. Aucun des 11 moteurs ne sature. Les roues montent à 26,6 % du couple nominal et à 38,9 tr/min sur 45 : la vitesse est la limite, pas le couple. Pic de 2,8 W pour les quatre roues. Passage le plus étroit : 12,5 cm. |
 
 Pour le canapé, le simulateur montre la bascule à +150°. L’étude calcule aussi −150°. La simulation compare deux mises en place indépendantes, avec le canapé aligné sur la trajectoire du doigt pour chaque côté. Le changement de côté ne simule pas le déplacement entre ces positions. La course négative de J1, les butées et le passage des câbles restent à confirmer.
 
@@ -161,7 +161,7 @@ Pour la **Table**, la pince descend verticalement sur le verre, à 66 cm de l’
 
 Pour **Débarrasser la table**, le socle est parallèle à la table et J2 reste à +90°. Nano soulève le mug de 24,5 cm. Le fond du mug passe à 9,5 cm au-dessus du plan de travail. Le socle s’arrête avant la descente dans la cuve. Nano ouvre la pince et la remonte. Le geste dure 25 s, ou 62,5 s à cadence adaptée. La prise est supposée sans glissement.
 
-Pour **Remplir le lave-vaisselle**, le socle garde la même position et le même cap pendant 20 s, ou 50 s à cadence adaptée. Une fois le mug levé à 99,5 cm, seul J2 tourne, de −30° à −90°. J1 incline ensuite le S pendant que le bras descend vers le panier. La rotation seule change la direction du bras et conserve la hauteur du mug. La porte est déjà ouverte et le panier tiré. Le modèle suppose que la pince tient le mug. Avec 8 kg de lest et 500 g en pince, la marge statique minimale vaut 19,8 mm. À 1 kg, J1 puis J5 saturent et la dépose échoue.
+Pour **Remplir le lave-vaisselle**, le socle garde la même position et le même cap pendant 20 s, ou 50 s à cadence adaptée. Une fois le mug levé à 99,5 cm, seul J2 tourne, de −30° à −90°. J1 incline ensuite le S pendant que le bras descend vers le panier. La rotation seule change la direction du bras et conserve la hauteur du mug. La porte est déjà ouverte et le panier tiré. Le modèle suppose que la pince tient le mug. Avec 10,8 kg de lest et 500 g en pince, la marge statique minimale vaut 30,1 mm. À 1 kg, J1 puis J5 saturent et la dépose échoue.
 
 Le [rapport de simulation](mujoco/validation.html) détaille les jeux mesurés sur les maillages avec le modèle Feetech. Les longueurs des deux segments sont de 380 et 340 mm. Les mesures par échantillonnage ne couvrent pas les positions intermédiaires. Le contact, les déformations et la tenue des objets restent à vérifier.
 
@@ -171,11 +171,11 @@ Le S est déjà abaissé à −180°. Nano saisit un pli de 16 mm sur la serviet
 
 | Posture | Orientation du socle | J2 de la prise à la dépose | Marge statique minimale |
 |---|---:|---:|---:|
-| De côté | 90° | −90° à −40° | +41,9 mm |
-| S retourné | 155° | −25° à −75° | +52,5 mm |
-| S déployé | 75° | −105° à −55° | +44,0 mm |
+| De côté | 90° | −90° à −40° | +50,2 mm |
+| S retourné | 155° | −25° à −75° | +59,2 mm |
+| S déployé | 75° | −105° à −55° | +52,0 mm |
 
-Ces mesures utilisent le modèle Feetech à cadence adaptée, avec 8 kg de lest et 500 g en pince. En S retourné, le bac et la charnière changent de côté pour conserver la course de J2. Le jeu entre les doigts et le décor reste supérieur à 54,8 mm sur les 701 positions contrôlées par posture. À l’approche, J5 atteint −94,7° pour une limite de −95°. La hauteur de la pile et la position du pli sont donc à vérifier sur le prototype. La simulation suppose que la serviette suit la pince sans se déformer ni glisser.
+Ces mesures utilisent le modèle Feetech à cadence adaptée, avec 10,8 kg de lest et 500 g en pince. En S retourné, le bac et la charnière changent de côté pour conserver la course de J2. Le jeu entre les doigts et le décor reste supérieur à 54,8 mm sur les 701 positions contrôlées par posture. À l’approche, J5 atteint −94,7° pour une limite de −95°. La hauteur de la pile et la position du pli sont donc à vérifier sur le prototype. La simulation suppose que la serviette suit la pince sans se déformer ni glisser.
 
 ### Chaussures et prise au sol
 
@@ -195,13 +195,13 @@ Le curseur **Linge ou chaussure** du panneau **Stabilité** vaut 500 g par défa
 | Première chaussure | 1,12 s | 9,88 s | 46 mm |
 | Deuxième chaussure | 18,12 s | 26,88 s | 46 mm |
 
-Le [calcul Feetech](nano-feetech.html) applique aussi une décélération théorique de 0,5 m/s² aux poses figées, avec un haut alourdi de 10 %, 8 kg de lest et 500 g par objet. Pour la serviette, le socle reste à l’arrêt pendant tout le geste.
+Le [calcul Feetech](nano-feetech.html) applique aussi une décélération théorique de 0,5 m/s² aux poses figées, avec un haut alourdi de 10 %, 10,8 kg de lest et 500 g par objet. Pour la serviette, le socle reste à l’arrêt pendant tout le geste.
 
 | Posture | Marge avec décélération théorique, serviette | Marge avec décélération théorique, chaussures |
 |---|---:|---:|
-| De côté | +31,3 mm | +37,0 mm |
-| S retourné | +42,8 mm | +65,7 mm |
-| S déployé | +33,4 mm | +37,9 mm |
+| De côté | +40,4 mm | +45,3 mm |
+| S retourné | +50,2 mm | +70,2 mm |
+| S déployé | +42,2 mm | +46,1 mm |
 
 ## Centre de gravité et stabilité statique
 
@@ -209,7 +209,7 @@ Ouvrir [Stabilité](nano-s.html#stabilite). La scène est en pause au minimum de
 
 ### Portée 3D selon la charge
 
-Ouvrir [Portée 3D](nano-s.html#portee). La vue démarre à la table avec le S en PETG à 10 %, un coude de 405 g, une charge de 500 g et 8 kg de lest. Depuis **Manuel** ou une vue avec **Stabilité** active, elle reprend les masses du simulateur. Le bouton **PETG · 500 g · 8 kg de lest** rappelle les hypothèses de départ.
+Ouvrir [Portée 3D](nano-s.html#portee). La vue démarre à la table avec le S en PETG à 10 %, un coude de 405 g, une charge de 500 g et 10,8 kg de lest. Depuis **Manuel** ou une vue avec **Stabilité** active, elle reprend les masses du simulateur. Le bouton **PETG · 500 g · 10,8 kg de lest** rappelle les hypothèses de départ.
 
 - Choisir la table de face ou de côté, le canapé, la vitre, le lave-vaisselle, le bac à linge, les chaussures ou l’espace libre. Le socle reste à la position de départ de la scène ou de la pose manuelle.
 - Modifier la charge et le lest. Les points verts correspondent à au moins 20 mm de marge statique. Décocher **Points verts seuls** montre aussi les poses avec moins de 20 mm de marge positive en orange et les poses à la limite ou en dehors des appuis en rouge.
@@ -258,7 +258,7 @@ Ouvrir [les essais canapé et table](nano-s.html#poses). Cliquer sur un nom pour
 | Table, origine | +53,0 mm | +40,9 mm | +29,3 mm | 7,49 / 4,71 N·m |
 | Table, socle réorienté | +79,6 mm | +74,1 mm | +68,7 mm | 3,43 / 4,71 N·m |
 
-Les marges négatives indiquent une sortie des appuis. Le [modèle motorisé](mujoco/README.md) utilise le S imprimé, les moteurs Feetech et 8 kg de lest. Ses résultats diffèrent de cette configuration sans lest.
+Les marges négatives indiquent une sortie des appuis. Le [modèle motorisé](mujoco/README.md) utilise le S imprimé, les moteurs Feetech et 10,8 kg de lest. Ses résultats diffèrent de cette configuration sans lest.
 
 - **Canapé** — Le socle et J2 se placent à −105°. La pince atteint 59,2 cm sous le canapé ou 55,7 cm avec 35 mm de recul. La pose historique à −179,2° dépasse la butée de J2 et reste exclue de la lecture de référence.
 - **Table** — La pose d’origine conserve 29,3 mm de marge statique avec 500 g, hors lest. Orienter le socle à −60°, régler J2 à 19,8° et les déplacements à +229 et −61 mm conserve l’orientation de la pince et décale son extrémité de 0,44 mm. Le doigt reste à 0,36 mm au-dessus du plateau. Cette distance ne laisse quasiment aucune tolérance en hauteur.
@@ -323,9 +323,9 @@ Ouvrir [la liste interactive des objets](nano-s.html#charges). La colonne « Ess
 
 Le [plan 3D](nano-bom.html#ensemble) montre Nano dans trois positions : déplié avec le bras au repos, bras levé, fermé. Les boutons sous le plan changent la position et la vue. Les trois sections viennent des STL ajourés. Le bras, le poignet et la pince sont redessinés autour des moteurs dans `nano_arm.py`. Le socle est l’ossature B1 de `socle/` : plancher, longerons, joues, selle, cartes, batterie, modules de traction et roues. Le capot et les carters sont en pointillés.
 
-Les moteurs J1 à J7 se voient à travers les coques. Le ST-3200 de J3 est en prise directe sur l’axe, entre les joues de S3, boîtier couché dans la fourche hors de la course du bras, tenu par un support entre les joues. Celui de J4 est couché dans le bout du bras, celui de J5 dans le bout de l’avant-bras. Chaque pièce suivante les prend en fourche. La visserie reste à définir.
+Les moteurs J1 à J7 se voient à travers les coques. Le ST-3200 de J3 est logé dans la racine du bras, entre les joues de S3, et tourne avec lui. Celui de J4 est couché dans le bout du bras, celui de J5 dans le bout de l’avant-bras. Chaque pièce suivante les prend en fourche. La visserie reste à définir.
 
-J1 et J2 reçoivent le même bloc, dans l’axe de leur articulation : un ST-3200 et un étage planétaire 3:1 (module 1, soleil 24, satellites 12, couronne 48, sortie sur le porte-satellites). Le bloc de J1 est dans le haut de S1, celui de J2 dans le haut de S2, juste derrière le moyeu Ø 62. Ils finissent à 85 et 84 mm du plan de l’articulation. Ces cotes apparaissent de face, une fois zoomé. Un quart de la couronne est ouvert sur le dessin pour montrer les engrenages. Une poulie de 72 dents (Ø 68,8) demande au moins 46 mm d’entraxe et ne loge pas à côté du moteur dans la section de 96 × 112 mm. À 90 % de rendement, le bloc donne 17,66 N·m nominaux : 64 % pour les 11,34 N·m de J1 et 40 % pour les 7,12 N·m de J2 à 500 g. Le coin du boîtier demande une poche locale dans la paroi, qui passe de 11 à environ 6 mm, et l’extrémité de S1 et S2 est à ouvrir au droit du moyeu. Dents, roulement et freinage à dimensionner.
+J1, J2 et J3 reçoivent le même bloc, dans l’axe de leur articulation : un ST-3200 et un étage planétaire 3:1 (module 1, soleil 24, satellites 12, couronne 48, sortie sur le porte-satellites). Le bloc de J1 est dans le haut de S1, celui de J2 dans le haut de S2, juste derrière le moyeu Ø 62. Ils finissent à 85 et 84 mm du plan de l’articulation. Ces cotes apparaissent de face, une fois zoomé. Un quart de la couronne est ouvert sur le dessin pour montrer les engrenages. Une transmission par courroie ne loge pas à côté du moteur dans la section de 96 × 112 mm. À 90 % de rendement, le bloc donne 17,66 N·m nominaux : 95 % pour les 16,79 N·m de J1, 40 % pour les 7,08 N·m de J2 et 49 % pour les 8,65 N·m de J3, à 500 g avec le haut alourdi de 10 %. À J3, le bloc de 74,9 mm tient entre les joues écartées de 82 mm. Sa sortie est vissée à une joue par six M4, l’autre joue porte un pivot Ø 16 sur roulement. [Coupe de J3](nano-j3.html). Le coin du boîtier demande une poche locale dans la paroi, qui passe de 11 à environ 6 mm, et l’extrémité de S1 et S2 est à ouvrir au droit du moyeu. Dents, roulement et freinage à dimensionner.
 
 La [pince courte A06](nano-bom.html#sheet-A06) garde les entraxes du bras de 380 et 340 mm. Le doigt mobile fermé s’arrête à 139 mm de J5. L’embout tactile du doigt fixe atteint 143 mm. La prise à 123 mm porte la distance J3–prise à 843 mm, bras droit. J7 reste à X 93,5 et Z 15,5 mm pour dégager V02. L’écart sur X entre J7 et la prise est de 29,5 mm. Le doigt fixe s’affine entre 85 et 100 mm. Les appuis font 20 mm de long. Celui du doigt mobile descend de 1,6 mm vers la pointe.
 
@@ -349,7 +349,7 @@ Sur le banc du mug sec, les deux formes passent les 27 transports avec le même 
 
 [Contrôle géométrique](check_gripper.py) · Avec les dépendances de `gen_capteurs.py`, lancer `python check_gripper.py` dans `robot/`. De 0 à 60° par pas de 1°, aucun contact entre le doigt mobile et la paume. Le rayon central de V02 reste libre. À 60°, roulis −60°, l’insertion rectiligne de 90 mm dans l’anse du mug de 82 mm passe pour les neuf combinaisons de décalages X et Z de −2, 0 et +2 mm. La marge de 1,9 mm est vérifiée en agrandissant le corps et chaque branche de l’anse de 1,9 mm dans toutes les directions. Ce contrôle à vide exclut le serrage, les efforts, les câbles, les tolérances et le repli du bras. Les anciens essais de repli et les calculs à 145 mm restent liés au modèle précédent.
 
-**À trancher** : la BOM et l’étude Feetech comptent encore des courroies : 3:1 en J1, 2:1 en J2 et J3. En direct, le moteur donne 6,54 N·m nominaux pour 8,88 N·m demandés à 500 g. Le banc A06 utilise le nouveau pivot. Les anciens scénarios du simulateur général conservent leurs cotes de référence.
+**Réductions.** La CAO, la BOM, l’étude Feetech et les simulateurs utilisent les mêmes rapports : 3:1 à J1, J2 et J3, prise directe à J4 et J5. En direct, J3 aurait demandé 132 % du couple nominal. Le jeu des trains et leur rendement réel restent à mesurer. Le banc A06 utilise le nouveau pivot. Les anciens scénarios du simulateur général conservent leurs cotes de référence.
 
 Les capteurs sont en bleu. V01, V02 et V05 suivent leurs fiches. Les six V06 sont aux positions simulées dans `ai/perception.js`, à 69 mm du sol. Les quatre V11 sont avancés de 6 mm vers les coins par rapport à la simulation, à X ±311,2 et Y ±121,2 mm, pour dégager les roues : il reste 4,6 mm entre la carte et la roue, 4,9 mm avec le capot. À chaque bout du plancher, une traverse en tôle de 3 mm passe devant les roues sur deux pieds vissés. Elle porte un V06 au milieu et un V11 sur une patte à 45° à chaque coin. Quatre équerres portent les V06 des flancs. L’ensemble pèse environ 140 g en aluminium, à 4,4 mm au moins des roues et 2,5 mm du capot. Ces supports sont dans `probe_mounts()`, dans `socle/running_gear.py`. Les planches, le STEP et la masse du socle ne les comptent pas encore. V07 est dessiné dans le socle, à une place proposée. V09 et V10 n’ont pas encore de place définie et ne sont pas dessinés. V03, V04 et V08 utilisent les moteurs.
 
@@ -358,7 +358,7 @@ Glisser pour tourner. Pincer, double-cliquer ou utiliser + et − pour zoomer. M
 **Axes, énergie et câbles.** `nano_harness.py` décrit ce qui relie les pièces. Ce sont des propositions, à valider avant de les reporter dans les STL, la CAO du socle et le simulateur.
 
 - **J1 et J2** · Une poche dans S1 et dans S2 reçoit le moteur et son réducteur 3:1. La poche garde 4,5 mm de paroi, contre 11 mm ailleurs. Deux platines tiennent l’ensemble. Une butée à anneau flottant permet ±180°. Un verrou à ressort bloque l’arbre arrière quand le courant est coupé. Un capteur à effet Hall repère la position de sortie.
-- **J3** · Deux roulements 16 × 24 × 5 dans les joues de S3 portent le bras. Un verrou et deux butées sont du côté opposé aux câbles.
+- **J3** · Le palier du réducteur porte un côté du bras, un roulement 16 × 24 × 5 dans la joue de S3 porte l’autre. Le verrou à 24 encoches et les deux butées sont du côté du roulement, à l’intérieur de la boucle des câbles.
 - **J4** · Une couronne crantée sur le bras et un verrou dans l’avant-bras. Aucun roulement ajouté, faute de place : les deux flasques du moteur portent l’avant-bras.
 - **Câbles** · Huit brins montent dans le S : quatre fils de puissance de Ø 2,3, deux câbles de bus de Ø 2,3, l’USB de V01 et celui de V02. Une paire de puissance alimente J1 à J3, l’autre J4 à J7. À J1 et J2, les brins font une boucle qui roule autour du réducteur. À J3, ils forment une boucle libre de longueur constante entre le bras et la joue de S3 : `slack()` calcule sa forme pour chaque angle du bras. À J4 et J5, ils passent sur le côté, devant l’axe, et dépassent la largeur du bras d’environ 5 mm. `plan-3d.js` recalcule les boucles à chaque position. La puissance plie à 8 mm de rayon à J1 et J2 et à 15 mm à J3. Longueurs, diamètres et points à régler : [Câblage](nano-bom.html#cablage), mesurés sur le tracé du plan 3D et à reprendre s’il change.
 - **Énergie** · Contacteur, fusible principal, prise de charge et interrupteur sur une tablette entre les roues avant. Régulateur 12 V sur un longeron, fusibles et convertisseur 5 V sur l’autre. L’arrêt d’urgence sort du capot derrière S1, dans le secteur que la selle masque déjà au LiDAR.
@@ -446,9 +446,9 @@ Ces résultats historiques précèdent le trajet de la table à l’évier. Ils 
 
 **Résultat avec 1,6 mm et 10 % à 27 cm** — Avec le lest précédent de 5,5 kg, la masse totale atteint 19,239 kg avec l’objet. La marge minimale est de +21,2 mm à l’arrêt, +16,1 mm en alourdissant le haut de 10 % et +0,8 mm avec le freinage simulé. Le cycle de pliage et les deux bascules canapé manquent les objectifs. Les scénarios table, vitre, lave-vaisselle, linge et chaussures les atteignent. Avec 8 kg de lest, les trois marges passent à +30,5, +25,8 et +12,0 mm pour 21,739 kg au total. Ces chiffres ne valident pas la faisabilité du lest à 40 mm du sol.
 
-**Masses et moteurs du plan** — Le profil **Plan · trancheur + 15 %** reprend le filament mesuré au trancheur, augmenté de 15 % pour les inserts, la visserie et les câbles : S1 835 g, S2 511 g et S3 576 g. J1 à J4 utilisent chacun un [Feetech ST-3200-C001](nano-bom.html#bom) de 210 g avec 150 g de transmission, soit 360 g par axe. Les réductions de 3:1 à J1, 2:1 à J2 et J3 et l’entraînement direct au coude donnent 17,66, 11,77, 11,77 et 6,54 N·m en sortie. Le poignet, le roulis et les roues gardent le ST-3215 de 0,98 N·m nominaux. Le modèle MuJoCo pèse 18,51 kg à vide, contre 20,02 kg avec les anciennes hypothèses.
+**Masses et moteurs du plan** — Le profil **Plan · trancheur + 15 %** reprend le filament mesuré au trancheur, augmenté de 15 % pour les inserts, la visserie et les câbles : S1 835 g, S2 511 g et S3 576 g. J1 à J4 utilisent chacun un [Feetech ST-3200-C001](nano-bom.html#bom) de 210 g. J1, J2 et J3 ajoutent 270 g de réducteur, palier, verrou et vis, soit 480 g par axe. J4 ajoute 90 g de montage, soit 300 g. Les trois réducteurs 3:1 donnent 17,66 N·m en sortie et l’entraînement direct au coude 6,54 N·m. Le poignet, le roulis et les roues gardent le ST-3215 de 0,98 N·m nominaux. Le lest passe de 8 à 10,8 kg pour compenser ces masses en hauteur. Le modèle MuJoCo pèse 21,61 kg à vide.
 
-Avec ces masses, 8 kg de lest et 500 g en pince sur la base de 27 cm, le lave-vaisselle fixe les marges minimales des 13 trajectoires et 4 poses de l’étude Feetech. Il reste 19,8 mm à l’arrêt, 14,9 mm avec le haut alourdi de 10 % et 3,5 mm si on applique en plus le freinage théorique. Le socle ne freine pas dans ce geste. La variante alourdie manque l’objectif statique de 20 mm. Les maxima de maintien atteignent 15,33 N·m à J1, 6,69 à J2, 8,44 à l’épaule, 3,59 au coude et 0,83 au poignet. MuJoCo rejoue désormais les charges de 0, 250, 500, 750 g et 1 kg. Jusqu’à 500 g, aucun moteur ne sature. Au-delà, le poignet J5 sature le premier : à 750 g pendant la vitre, le pliage et les poses canapé N2, avec 83 à 287 mm d’écart. À 1 kg, J1 et J3 saturent aussi sous le canapé. Le simulateur affiche une alerte rouge quand la stabilité statique ou un moteur dépasse sa limite.
+Avec ces masses, 10,8 kg de lest et 500 g en pince sur la base de 27 cm, le lave-vaisselle fixe les marges minimales des 13 trajectoires et 4 poses de l’étude Feetech. Il reste 30,1 mm à l’arrêt, 25,7 mm avec le haut alourdi de 10 % et 14,9 mm si on applique en plus le freinage théorique. Les objectifs de 20 et 10 mm sont tenus. Les maxima de maintien atteignent 15,60 N·m à J1, 6,66 à J2, 8,23 à l’épaule, 3,59 au coude et 0,83 au poignet. Avec le haut alourdi, J1 monte à 95 % de son couple nominal. MuJoCo rejoue désormais les charges de 0, 250, 500, 750 g et 1 kg. Jusqu’à 500 g, aucun moteur ne sature. Au-delà, le poignet J5 sature le premier : à 750 g pendant la vitre, le pliage et les poses canapé N2, avec 83 à 287 mm d’écart. À 1 kg, J1 sature aussi sous le canapé. J2 et J3 ne saturent dans aucun essai. Le simulateur affiche une alerte rouge quand la stabilité statique ou un moteur dépasse sa limite.
 
 Il s’agit d’une estimation géométrique avant tranchage. Les logements de moteurs, la découpe des pièces pour le plateau d’impression, les raccords, les renforts et les câbles modifieront les masses et leurs centres. Comparer les résultats au trancheur puis aux pesées. La rigidité, les liaisons et la tenue des couches sous charge restent à tester. Les résultats de collision de la maquette initiale ne couvrent pas le nouveau moteur de coude.
 

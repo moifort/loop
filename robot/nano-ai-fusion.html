@@ -35,7 +35,7 @@
 <label id="blindLabel"><input type="checkbox" id="blind"> Montrer les surfaces manquées</label>
 <p id="hint">Les points roses viennent du décor de référence. Ils servent à mesurer les angles morts.</p>
 <h2>Revoir l’exploration</h2>
-<div class="row playback"><button id="play">Rejouer</button><input id="time" type="range" min="0" max="3434" value="3434" aria-label="Instant du trajet"><output id="clock"></output></div>
+<div class="row playback"><button id="play">Rejouer</button><input id="time" type="range" min="0" max="3182" value="3182" aria-label="Instant du trajet"><output id="clock"></output></div>
 <p>Temps du trajet initial. Les arrêts pour les vues latérales ne sont pas chronométrés.</p>
 <button id="export">Exporter les points en PLY</button>
 </aside>
@@ -56,7 +56,7 @@
 <p>Le bras tendu touche le premier encadrement du séjour. Le repli long dépasse de l’autre côté. Avec le repli compact, les trois passages restent libres dans ce modèle. Vérifier la pince, la charge et les mouvements entre postures avant tout essai physique.</p>
 </section>
 <details><summary>Protocole et limites</summary>
-<p>Le jumeau reprend les 343,4 s du trajet 04, avec un cap fixe. Le C1 balaie à 10 Hz. La carte utilise la pose estimée à la capture, après correction de l’odométrie. V01 fournit 687 images de profondeur simulées de 56 × 36 pixels, inclinées de 45°. Le bruit simulé vaut 5 mm. Les mesures situées sous 3 cm sont écartées.</p>
+<p>Le jumeau reprend les 318,2 s du trajet 04, avec un cap fixe. Le C1 balaie à 10 Hz. La carte utilise la pose estimée à la capture, après correction de l’odométrie. V01 fournit 637 images de profondeur simulées de 56 × 36 pixels, inclinées de 45°. Le bruit simulé vaut 5 mm. Les mesures situées sous 3 cm sont écartées.</p>
 <p>Les deux vues à ±90° autour de J2 simulent des arrêts sur le trajet déjà cartographié. La caméra tourne avec S3. La vue de face reprend les instants de l’exercice 04. Un disque de 55 cm de rayon autour de J2 doit avoir été observé libre sur la carte de 04. La simulation vérifie séparément le dégagement tous les 5° sur la géométrie du jumeau. Le masque du socle et du bas du S est approximatif. Le temps de rotation, les couples et la stabilité restent à mesurer.</p>
 <p>La relecture montre l’instant de confirmation de chaque point avec sa position moyenne finale. Les mesures du C1 restent dans leur plan sans extrusion. Pour noter la couverture, on échantillonne les faces exposées du mobilier jusqu’à la hauteur de V01. Pour mesurer les dessus, on utilise les emplacements connus des six meubles et on cherche une bande de hauteur dominante. La reconnaissance automatique des objets reste à faire.</p>
 <p>Le contrôle de passage rejoue les positions du socle toutes les 100 ms. Le corps est approché par des arcs de rayon 261 mm avec une enveloppe de 56 mm, le bras par des segments de rayon 24 mm et le poignet par 40 mm. Les angles épaule, coude et poignet sont de −75°, −130°, +15° en repli long et −65°, −120°, +75° en repli compact. Ces contrôles utilisent le décor connu, y compris au-dessus du champ de V01. La carte seule ne garantit pas le passage.</p>

@@ -27,7 +27,7 @@ def decimal(number):
 
 data = embedded("nano-feetech.html", "results")
 rows, groups, refs = embedded("nano-bom.html", "parts")
-headers = ["Charge (g)", "Montage par axe (g)", "Scénario", "Masse à vide (kg)"]
+headers = ["Charge (g)", "Montage J1 à J3 par axe (g)", "Scénario", "Masse à vide (kg)"]
 headers += [f"J{i} {label} (N·m)" for label in ["référence de calcul", "haut +10 %"] for i in range(1, 6)]
 headers += ["Freinage haut +10 % (mm)", "Roue (tr/min)", "Facteur de durée J1 brut"]
 results = [headers]
@@ -48,8 +48,7 @@ for i in [*range(1, 8), 0]:
                   "nano-feetech.html#" + (key if 1 <= i <= 5 else "motion" if i else "speed")])
 for key, part, count, model, section in [
     ("C04", "Adaptateur série", 2, "Waveshare Bus Servo Adapter (A)", "power"),
-    ("J01", "Transmission", 1, "24 et 72 dents, courroie", "plan"),
-    ("J02 et J03", "Transmissions", 2, "24 et 48 dents, courroie", "plan"),
+    ("J01 à J03", "Réducteurs planétaires 3:1", 3, "Module 1, 24 / 12 / 48 dents", "plan"),
     ("J01 et J02", "Référence de sortie", 2, "Capteur à définir", "software"),
     ("J01 à J04", "Paliers, retenue sous charge et supports", 1, "Lot à dimensionner", "bench"),
     ("C01", "Distribution protégée 12 V", 1, "Lot à dimensionner", "power"),
@@ -72,7 +71,7 @@ files += [f"socle/{name}" for name in (
     "frame.py", "draw.py", "loads.py",
 )]
 files += [
-         "index.html", "nano-essais-ossature.zip", "TODO.md", "nano-todo.html", "nano-bom.html", "nano-capteurs.html", "nano-feetech.html", "nano-s.html",
+         "index.html", "nano-essais-ossature.zip", "TODO.md", "nano-todo.html", "nano-bom.html", "nano-j3.html", "nano-capteurs.html", "nano-feetech.html", "nano-s.html",
          "README.md", "camera_coverage.py", "camera-coverage.csv", "sensor_details.py",
          "ai/camera-placement.csv", "ai/camera-holdout.csv",
          "camera_trials.py", "camera-trials.csv", "sensor_clearance.py", "gen_s1.py",

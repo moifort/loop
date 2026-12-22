@@ -200,7 +200,7 @@ node mujoco/test_adaptive.cjs
 
 Le [rapport interactif](validation.html) regroupe les 16 trajets et les 5 poses manuelles intégrés au site. Les positions ajoutées dans le stockage local d’un autre navigateur ne sont pas incluses. Le CSV du rapport reprend les 96 sélections de trajet et les 15 calculs statiques. Les 160 intégrations distinctes sont dans [tracking.csv](tracking.csv).
 
-- Les deux cadences et les cinq charges, de 0 à 1 kg, sont comparées sur chaque trajectoire. Les seuils de vitesse et couple proviennent de la dynamique inverse. La saturation correspond à un écrêtage de la commande de couple en dynamique directe. La marge de stabilité repose sur les positions simulées à chaque image enregistrée. Elle est statique, avec 8 kg de lest, des ensembles J1 à J4 de 360 g et un châssis de 650 × 270 mm. La charge varie avec les phases de prise et dépose.
+- Les deux cadences et les cinq charges, de 0 à 1 kg, sont comparées sur chaque trajectoire. Les seuils de vitesse et couple proviennent de la dynamique inverse. La saturation correspond à un écrêtage de la commande de couple en dynamique directe. La marge de stabilité repose sur les positions simulées à chaque image enregistrée. Elle est statique, avec 10,8 kg de lest, des ensembles de 480 g à J1, J2 et J3, de 300 g à J4 et un châssis de 650 × 270 mm. La charge varie avec les phases de prise et dépose.
 - Les distances utilisent les triangles de la vue 3D et python-fcl. À 500 g et à cadence adaptée, on contrôle les 1 251 positions de la table de côté, les 1 001 positions de chacun des trajets de la vitre et du lave-vaisselle et les 701 positions de chacune des trois postures du linge. Pour les autres gestes, on contrôle une image sur sept. Les cinq poses fixes sont contrôlées directement. Les intervalles entre deux images restent inconnus. Le test ignore les marquages au sol, la rotation des roues et les interférences internes aux articulations voisines. Zéro indique une intersection ou un contact, sans mesure de pression. Le point le plus bas des maillages mobiles est comparé au sol.
 - Les objets suivent la pince par hypothèse. Les écarts entre les doigts et les objets restent sous la résolution des traces. Le test entre objet et mobilier en transit exclut les 5 premiers millimètres au-dessus de chaque surface de contact, ainsi que la prise et la dépose elles-mêmes. Il ne valide ni le serrage, ni le glissement, ni la libération de l’objet.
 - Sur les 16 gestes, les consignes vont de −105° à +90° pour J2, de −133,2° à +47,8° pour J4 et de −94,7° à +79,3° pour J5. Ces amplitudes respectent les courses de référence. Les zéros, les butées et le chemin des câbles restent à vérifier sur le montage Nano.
@@ -239,7 +239,7 @@ Les 16 trajets passent les deux cadences à 0, 250 et 500 g, soit 96 sélections
 
 - Table vers comptoir (retirée du simulateur). La pince descend verticalement sur un verre à 66 cm de l’axe du bras, coude en haut. À 64 cm, J4 dépassait +50° avec le verre porté à 1 m. À 66 cm, J4 reste entre +7° et +47° et J5 entre +55° et +70°. Le socle roule de 1 m vers le comptoir.
 - [Évier vers lave-vaisselle](../nano-s.html#lave-vaisselle). Le socle est placé en biais à 30° entre l’évier et la porte ouverte. Les roues compensent la réaction du bras. Le calcul vérifie les deux coordonnées du socle sur chaque position enregistrée, sans les réinitialiser. Le cap est constant par construction. La prise du mug retourné se termine à 3,4 s. De 5,4 à 10,8 s, seul J2 tourne de −30° à −90°. Le bas du mug passe à 9,5 cm au-dessus du plan de travail. J1 et le bras prennent ensuite le relais pour atteindre le panier à 24 cm du sol. Le mug est relâché à 16,3 s. Ces temps sont ceux de la cadence initiale.
-- [Débarrasser la table](../nano-s.html#n2-desk). La trajectoire suppose le mug tenu debout à 3,4 s. Les [essais de prise par l’anse](../nano-special.html#anses) vérifient séparément cette hypothèse. À 5,4 s, le fond du mug atteint 99,5 cm. Le socle roule sur 2,40 m en 14 s, à cap constant de −90°. J2 reste à +90°. Nano descend le mug dans l’évier, ouvre la pince à 21,4 s puis la retire. Ces temps correspondent à la cadence initiale. À 500 g et à cadence adaptée, la marge statique minimale est de 32,8 mm avec 8 kg de lest. Sur les 1 251 positions contrôlées, le jeu minimal entre les doigts et les meubles est de 59,1 mm. Au relâchement, le fond du mug descend de 0,41 mm sous le plan de la cuve dans la trace motorisée. Le modèle conserve cet écart de suivi et ne calcule pas la réaction de la cuve.
+- [Débarrasser la table](../nano-s.html#n2-desk). La trajectoire suppose le mug tenu debout à 3,4 s. Les [essais de prise par l’anse](../nano-special.html#anses) vérifient séparément cette hypothèse. À 5,4 s, le fond du mug atteint 99,5 cm. Le socle roule sur 2,40 m en 14 s, à cap constant de −90°. J2 reste à +90°. Nano descend le mug dans l’évier, ouvre la pince à 21,4 s puis la retire. Ces temps correspondent à la cadence initiale. À 500 g et à cadence adaptée, la marge statique minimale est de 42,8 mm avec 10,8 kg de lest. Sur les 1 251 positions contrôlées, le jeu minimal entre les doigts et les meubles est de 59,1 mm. Au relâchement, le fond du mug descend de 0,41 mm sous le plan de la cuve dans la trace motorisée. Le modèle conserve cet écart de suivi et ne calcule pas la réaction de la cuve.
 - [Lave-linge vers bac](../nano-s.html#linge). Les roues compensent la réaction du bras, comme pour le lave-vaisselle. J1 reste à −180°. Une fois la serviette dégagée du hublot, J2 pivote de 50° pendant que le bras s’allonge vers le bac. En S retourné, la porte et le bac sont inversés. La consigne de J5 atteint −94,74° à l’approche pour une butée de −95°. Le modèle suppose un pli accessible et ignore les accrochages du tissu.
 - [Chaussures](../nano-s.html#chaussures), posture S déployé, calculée dans l’étude. Le simulateur montre la posture de côté. Le socle est déjà à 75° et J2 à −105°. La pince reste orientée vers le bas. Les emplacements de prise et de dépose et la translation de 80 cm sont conservés.
 - Les deux trajets opposés sous le canapé adoptent un départ en biais. Les anciens codes restent dans l’étude de dimensionnement historique. Le simulateur ne modifie pas les poses personnelles sauvegardées dans le navigateur.
@@ -265,7 +265,7 @@ Les codes N2 enregistrent la consigne à atteindre. Le trajet pour y arriver et 
 - Canapé · Opposé (retirée du simulateur) · `N2/sofa/-180/-105/-28/36.4/-24.2/-180/0/29/685/-105`. J1 est abaissé à −180°. Le socle et J2 restent à −105° pour conserver le bras perpendiculaire au bord. La translation de 36 cm porte la pince à 59,2 cm sous le canapé.
 - Canapé · Recul de 35 mm (retirée du simulateur) · `N2/sofa/-180/-105/-28/36.4/-24.2/-180/0/-6/685/-105`. Les angles restent identiques. Le socle recule de 35 mm par rapport à la variante opposée. La pince atteint 55,7 cm.
 
-Pour la pose de côté, à 500 g et à cadence adaptée, les 101 échantillons de la simulation motorisée donnent au minimum 10,4 mm entre le bras et l’assise et 9,4 mm entre la pince et le sol. La marge statique minimale sur les 701 positions simulées est de 31,5 mm avec le modèle moteur, le S imprimé standard et 8 kg de lest. Elle mesure la distance entre la projection du centre de gravité et le bord des appuis. Elle exclut les accélérations, les efforts de contact et le glissement des roues.
+Pour la pose de côté, à 500 g et à cadence adaptée, les 101 échantillons de la simulation motorisée donnent au minimum 10,4 mm entre le bras et l’assise et 9,4 mm entre la pince et le sol. La marge statique minimale sur les 701 positions simulées est de 38,4 mm avec le modèle moteur, le S imprimé standard et 10,8 kg de lest. Elle mesure la distance entre la projection du centre de gravité et le bord des appuis. Elle exclut les accélérations, les efforts de contact et le glissement des roues.
 
 À 500 g et à cadence adaptée, les 101 positions de chaque approche opposée donnent un jeu minimal de 8,45 mm avec l’assise, ou 16,49 mm avec recul. L’avant-bras reste à 8,40 mm du sol. MuJoCo ne modélise pas la réaction du mobilier. Ces distances échantillonnées ne garantissent ni le passage réel ni la pression de nettoyage.
 
@@ -279,30 +279,30 @@ Les valeurs sont les distances 3D maximales entre la cible et le point situé 14
 
 | Cas | Durée initiale | Écart maximal | Durée adaptée | Écart maximal |
 |---|---:|---:|---:|---:|
-| Pliage complet | 14 s | 2,76 mm | 28 s | 0,71 mm |
-| Canapé à ±150° | 14 s | 2,56 mm | 28 s | 0,67 mm |
-| Chaussures, S retourné | 28 s | 3,06 mm | 70 s | 0,48 mm |
-| Linge, S retourné | 14 s | 1,64 mm | 35 s | 0,26 mm |
-| Chaussures, de côté | 28 s | 2,29 mm | 70 s | 0,36 mm |
-| Linge, de côté | 14 s | 1,71 mm | 35 s | 0,27 mm |
-| Vitre | 20 s | 1,73 mm | 40 s | 0,44 mm |
-| Lave-vaisselle | 20 s | 1,91 mm | 50 s | 0,31 mm |
-| Linge, S déployé | 14 s | 1,63 mm | 35 s | 0,26 mm |
-| Chaussures, S déployé | 28 s | 2,36 mm | 70 s | 0,37 mm |
-| Table vers comptoir | 17 s | 3,09 mm | 42,5 s | 0,52 mm |
-| Table de côté | 25 s | 2,45 mm | 62,5 s | 0,43 mm |
-| Canapé de côté N2 | 14 s | 1,28 mm | 28 s | 0,33 mm |
-| Canapé opposé N2 corrigé et variante avec recul | 14 s | 0,74 mm | 28 s | 0,19 mm |
+| Pliage complet | 14 s | 2,66 mm | 28 s | 0,69 mm |
+| Canapé à ±150° | 14 s | 2,80 mm | 28 s | 0,73 mm |
+| Chaussures, S retourné | 28 s | 3,34 mm | 70 s | 0,52 mm |
+| Linge, S retourné | 14 s | 1,65 mm | 35 s | 0,26 mm |
+| Chaussures, de côté | 28 s | 2,55 mm | 70 s | 0,41 mm |
+| Linge, de côté | 14 s | 1,73 mm | 35 s | 0,27 mm |
+| Vitre | 20 s | 1,62 mm | 40 s | 0,41 mm |
+| Lave-vaisselle | 20 s | 1,88 mm | 50 s | 0,30 mm |
+| Linge, S déployé | 14 s | 1,65 mm | 35 s | 0,26 mm |
+| Chaussures, S déployé | 28 s | 2,62 mm | 70 s | 0,42 mm |
+| Table vers comptoir | 17 s | 3,35 mm | 42,5 s | 0,52 mm |
+| Table de côté | 25 s | 2,37 mm | 62,5 s | 0,41 mm |
+| Canapé de côté N2 | 14 s | 1,40 mm | 28 s | 0,36 mm |
+| Canapé opposé N2 corrigé et variante avec recul | 14 s | 0,81 mm | 28 s | 0,21 mm |
 
-Ces valeurs utilisent les masses du plan : S imprimé au trancheur + 15 % (S1 835 g, S2 511 g, S3 576 g), J1 à J4 en ST-3200-C001 de 360 g avec transmission, 18,51 kg à vide.
+Ces valeurs utilisent les masses du plan : S imprimé au trancheur + 15 % (S1 835 g, S2 511 g, S3 576 g), J1 à J4 en ST-3200-C001, 480 g avec réducteur 3:1 à J1, J2 et J3, 300 g à J4 en prise directe, 10,8 kg de lest, 21,61 kg à vide.
 
 ### Au-delà de 500 g
 
-Les charges de 750 g et 1 kg montrent où Nano cède. Le poignet J5, un ST-3215 de 0,98 N·m, sature le premier. À 750 g, il reste limité pendant la montée de la vitre (227 mm d’écart) et des trois poses canapé N2 (83 à 86 mm), et 4 s pendant le pliage (287 mm). À 1 kg, J1 et J3 saturent aussi sous le canapé et le bras décroche de 270 à 355 mm. Le transfert vers le comptoir, le linge et les chaussures restent sous 4,4 mm jusqu’à 1 kg. Sur la table, J3 atteint 98 % de son couple à 1 kg.
+Les charges de 750 g et 1 kg montrent où Nano cède. Le poignet J5, un ST-3215 de 0,98 N·m, sature le premier. À 750 g, il reste limité pendant la montée de la vitre (227 mm d’écart) et des trois poses canapé N2 (83 à 86 mm), et 4 s pendant le pliage (287 mm). À 1 kg, J1 sature aussi sous le canapé et le bras décroche de 216 à 304 mm. Le transfert vers le comptoir, le linge et les chaussures restent sous 4,4 mm jusqu’à 1 kg. J2 et J3 ne saturent dans aucun essai.
 
-Sur le trajet de la table à l’évier, à 1 kg, J1 sature pendant 1,36 s à cadence initiale. L’écart atteint 12,82 mm. À cadence adaptée, il reste sous 0,66 mm sans saturation.
+Sur le trajet de la table à l’évier, à 1 kg, J1 sature pendant 0,66 s à cadence initiale. L’écart atteint 5,08 mm. À cadence adaptée, il reste sous 0,66 mm sans saturation.
 
-Dans le lave-vaisselle, à cadence adaptée, J1 atteint 87 % du nominal à 500 g et 98 % à 750 g. La marge statique minimale passe de 19,8 à 11,0 mm avec 8 kg de lest. À 1 kg, J1 puis J5 saturent. L’écart atteint 537 mm et le mug manque le panier. Après la perte de suivi, les positions ne tiennent pas compte des contacts avec le mobilier.
+Dans le lave-vaisselle, à cadence adaptée, J1 atteint 89 % du nominal à 500 g et 99 % à 750 g. La marge statique minimale passe de 30,1 à 22,4 mm avec 10,8 kg de lest. À 1 kg, J1 puis J5 saturent. L’écart atteint 635 mm et le mug manque le panier. Après la perte de suivi, les positions ne tiennent pas compte des contacts avec le mobilier.
 
 [Résultats complets en CSV](tracking.csv). La colonne de limitation donne, pour chaque actionneur, le temps cumulé durant lequel le régulateur demandait plus que le couple disponible. Les quatre roues sont calculées séparément. La vue 3D affiche le maximum des quatre par colonne.
 
@@ -313,7 +313,7 @@ Dans le lave-vaisselle, à cadence adaptée, J1 atteint 87 % du nominal à 500 g
 - Le couple en sortie est limité au nominal et, dans le sens moteur, par une courbe linéaire entre blocage et vitesse à vide. Le freinage reste limité au nominal. Une vitesse peut dépasser momentanément la valeur à vide par inertie. Les réductions de J1 à J3 et leur rendement reprennent [l’étude Feetech](../nano-feetech.html). Cette commande idéale ne reproduit pas le firmware Feetech.
 - La prise et la dépose commutent entre deux modèles de même structure. La charge, de masse choisie, est solidaire de la pince pendant le transport, avec la position de son centre de masse déduite du scénario. L’état mécanique est conservé. Les chocs, le glissement, les efforts de serrage et les prises manquées ne sont pas modélisés. Les objets affichés suivent le décalage de la pince. Les traces de nettoyage décrivent le parcours programmé.
 - Le navigateur relit des positions absolues simulées, interpolées entre les mesures enregistrées tous les 20 ms de la chronologie initiale, soit 20, 40 ou 50 ms de temps physique. La résolution des positions enregistrées est de 0,1 mm pour les translations et 0,0001 rad pour les angles. L'écart est calculé avant cet arrondi. Le pas d’intégration est distinct de la cadence d’affichage.
-- [Contrôles numériques](check_forward.py). À 1 ms au lieu de 2 ms, le pic du pliage initial passe de 2,76 à 2,79 mm, celui du linge de côté de 1,71 à 1,74 mm et celui des chaussures de côté de 2,29 à 2,30 mm. Un essai sans commande vérifie la dérive sous l’effet de la pesanteur. Ce contrôle vérifie la simulation, sans valider le matériel.
+- [Contrôles numériques](check_forward.py). À 1 ms au lieu de 2 ms, le pic du pliage initial passe de 2,66 à 2,69 mm, celui du linge de côté de 1,73 à 1,77 mm et celui des chaussures de côté de 2,55 à 2,57 mm. Un essai sans commande vérifie la dérive sous l’effet de la pesanteur. Ce contrôle vérifie la simulation, sans valider le matériel.
 
 ## Trajet imposé · Dynamique inverse
 

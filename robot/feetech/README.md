@@ -4,7 +4,7 @@ Ouvrir [l’accueil / suivi](../index.html), [les plans et la BOM](../nano-bom.h
 
 ## Ce que contient le dossier
 
-- [Rapport à 500 g](output/pdf/nano-feetech.pdf), avec 150 g de montage par axe sur J1 à J4.
+- [Rapport à 500 g](output/pdf/nano-feetech.pdf), avec 270 g de réducteur et de montage à J1, J2 et J3 et 90 g à J4.
 - [Résultats](resultats.csv) des 17 cas pour chaque couple charge et masse de montage.
 - [Extrait motorisation](bom.csv) synchronisé avec la BOM principale. Aucun devis local du navigateur n’est inclus.
 - Les fiches [ST-3200-C001](fiches/ST-3200-C001.pdf) et [ST-3215-C018](fiches/ST-3215-C018.pdf) sont les originaux de Shenzhen Feetech RC Model. Les liens vers les sources sont dans la section Documents de la page Feetech.
@@ -18,7 +18,7 @@ node feetech/check.cjs
 uv run --no-project feetech/models.py
 ```
 
-Le script charge le simulateur dans un navigateur sans interface et vérifie les chiffres de la référence avant de comparer les neuf variantes aux résultats embarqués. La largeur de 270 mm, la géométrie du S, les masses et les angles viennent de nano-s.html. La réserve de masse par axe est une hypothèse globale pour les montages, sans déport de leur centre de gravité. La marge de freinage n’inclut pas les accélérations articulaires. Pour le lave-vaisselle, les roues restent immobiles. Le freinage est un test théorique appliqué à toutes les poses. La vitesse de roue est calculée sur la trajectoire à cap constant, sans transitions.
+Le script charge le simulateur dans un navigateur sans interface et vérifie les chiffres de la référence avant de comparer les neuf variantes aux résultats embarqués. La largeur de 270 mm, la géométrie du S, les masses et les angles viennent de nano-s.html. La masse de montage par axe varie de 150 à 350 g sur J1 à J3. C’est une hypothèse, sans déport de leur centre de gravité. La marge de freinage n’inclut pas les accélérations articulaires. Pour le lave-vaisselle, les roues restent immobiles. Le freinage est un test théorique appliqué à toutes les poses. La vitesse de roue est calculée sur la trajectoire à cap constant, sans transitions.
 
 Pour reconstruire les livrables après examen des résultats, exécuter dans cet ordre les trois commandes suivantes puis vérifier les cinq pages imprimées.
 
