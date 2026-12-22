@@ -251,11 +251,6 @@ dialog.part{width:min(1000px,94vw);padding:0;overflow:auto}
 .extension{stroke-width:.85;opacity:.65}
 .axis{stroke:#777;stroke-width:.85;stroke-dasharray:12 4 2 4}
 #ensemble{padding-top:0}
-/* The figures of the robot close the title block of the plan. */
-#ensemble .specs{margin-top:-1px;border-radius:0}
-#ensemble .specs>div{gap:0;padding:4px 10px 3px}
-#ensemble .specs span{font:400 11px/14px var(--mono);text-transform:none;letter-spacing:0}
-#ensemble .specs b{font:400 12px/22px var(--mono)}
 #ensemble .figure svg,.chassis-view .viewport svg{max-height:none}
 .chassis-view+.chassis-view{margin-top:32px;padding-top:20px;border-top:1px solid var(--line)}
 .chassis-view text{font-size:11.5px;fill:#151515}
@@ -267,7 +262,7 @@ dialog.part{width:min(1000px,94vw);padding:0;overflow:auto}
 .chassis-view .cap{font-size:14px}
 .chassis-view button[data-zoom]{flex-shrink:0}
 /* Orbit view of the deployed assembly, drawn by plan-3d.js */
-.orbit{display:grid;grid-template-columns:minmax(0,1fr) auto}
+.orbit{display:grid;grid-template-columns:minmax(0,1fr)}
 .orbit .viewport,#ensemble .orbit .zoombar{grid-area:1/1}
 #ensemble .orbit .zoombar{position:static;place-self:start end;flex-direction:row;margin:8px 8px 0 0;box-shadow:none}
 #ensemble .orbit .zoombar button+button{border:0;border-left:1px solid var(--line)}
@@ -278,34 +273,48 @@ dialog.part{width:min(1000px,94vw);padding:0;overflow:auto}
 .orbit .zoombar svg{width:14px;height:14px}
 .orbit.moved .zoombar [data-step="0"]{display:grid}
 .orbit:not(.full) [data-full] path+path,.orbit.full [data-full] path:first-child{display:none}
-/* Controls drawn as the title block of the sheet: a ruled column over the full height, a cell per group. */
-.orbit .panel{display:flex;flex-direction:column;gap:1px;padding:1px;background:var(--line)}
-.orbit .views{display:flex;flex:1 1 auto;flex-direction:column;align-items:flex-start;padding:10px 14px;background:#fff}
-.orbit .views span{margin-bottom:4px;font:400 11px/14px var(--mono);color:var(--muted)}
-.orbit .views button{font:400 12px/28px var(--mono);color:var(--muted);padding:0;white-space:nowrap}
+/* Title block of the sheet: position, view and figures on the left, check boxes over the full height on the right. */
+.orbit .panel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:1px;padding:1px;margin-top:28px;background:var(--line)}
+.orbit .views,.orbit .specs>div{display:flex;flex-flow:row wrap;align-content:flex-start;gap:0 14px;padding:4px 10px 3px;background:#fff}
+.orbit .views{grid-column:span 2}
+.orbit .specs{display:contents}
+.orbit .specs span,.orbit .specs b{flex:0 0 100%;font:400 12px/22px var(--mono);text-transform:none;letter-spacing:0}
+.orbit .panel .layers{display:grid;grid-area:1/5/span 2;grid-template:14px repeat(3,1fr)/auto auto;grid-auto-flow:column}
+.orbit .layers span{grid-column:1/-1}
+.orbit .layers button{text-align:left}
+.orbit .views span,.orbit .specs span{flex:0 0 100%;font:400 11px/14px var(--mono);color:var(--muted)}
+.orbit .views button{font:400 12px/22px var(--mono);color:var(--muted);padding:0;white-space:nowrap}
 .orbit .views [aria-pressed=true]{color:#111;text-decoration:underline;text-underline-offset:4px}
 .orbit .layers button::before{content:'';display:inline-block;width:11px;height:11px;box-sizing:border-box;margin-right:5px;vertical-align:-1px;border:1px solid #999}
 .orbit .layers button,.orbit .layers button:hover,.orbit .layers [aria-pressed=true]{text-decoration:none}
 .orbit .layers [aria-pressed=true]::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' fill='none' stroke='%23111' stroke-width='1.1'%3E%3Cpath d='M1.3 4.6 3.6 7 7.8 1.8'/%3E%3C/svg%3E") center/9px no-repeat}
 .orbit .viewport canvas{object-fit:contain}
-/* Full page: the drawing and its column of buttons, nothing else. */
+/* Full page: the drawing and its buttons, nothing else. */
 @media screen{
  body:has(.orbit.full){overflow:hidden}
- #ensemble .orbit.full{position:fixed;inset:0;z-index:30;display:grid;grid-template-rows:minmax(0,1fr);margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);border:0;border-radius:0;background:#fff}
+ #ensemble .orbit.full{position:fixed;inset:0;z-index:30;display:grid;grid-template-rows:minmax(0,1fr) auto;margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);border:0;border-radius:0;background:#fff}
+ .orbit.full .panel{grid-template-columns:auto auto;justify-self:end;margin:0}
+ .orbit.full .specs{display:none}
+ .orbit.full .views{grid-column:1}
+ .orbit.full .panel .layers{grid-area:1/2/span 2}
  .orbit.full .viewport{height:auto;touch-action:none}
 }
-/* On a phone the column lies down under the drawing. */
-@media screen and (max-width:560px){
- .orbit{grid-template-columns:minmax(0,1fr)}
- #ensemble .orbit.full{grid-template-rows:minmax(0,1fr) auto}
- #ensemble .orbit .zoombar{margin-right:0}
- #ensemble .orbit.full .zoombar{margin-right:8px}
- .orbit .views{flex-flow:row wrap;gap:0 14px;padding:3px 10px}
- .orbit .views span{display:none}
- .orbit .views button{line-height:30px;text-align:left}
- .orbit .layers{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between}
+@media screen and (max-width:960px){
+ .orbit:not(.full) .panel{grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+ .orbit:not(.full) .views{grid-column:span 1}
+ .orbit:not(.full) .panel .layers{grid-area:1/3/span 3;grid-template:14px repeat(6,1fr)/auto}
 }
-@media print{.orbit .panel,.orbit .zoombar{display:none}}
+/* On a phone the check boxes lie down under the rest. */
+@media screen and (max-width:680px){
+ .orbit .panel,.orbit:not(.full) .panel{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .orbit.full .panel{justify-self:stretch}
+ .orbit .views,.orbit:not(.full) .views,.orbit.full .views{grid-column:1/-1;padding:3px 10px}
+ .orbit .views span{display:none}
+ .orbit .views button{line-height:30px}
+ .orbit .panel .layers,.orbit:not(.full) .panel .layers,.orbit.full .panel .layers{grid-area:auto/1/auto/-1;grid-template:none/repeat(3,auto);grid-auto-flow:row;justify-content:space-between}
+ #ensemble .orbit:not(.full) .zoombar{margin-right:0}
+}
+@media print{.orbit .panel .views,#ensemble .orbit .zoombar{display:none}.orbit .panel{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .inline-zoom{position:relative}
 .inline-zoom .viewport{overflow:hidden;touch-action:pan-x pan-y}
 .inline-zoom .viewport>svg{display:block;transform-origin:0 0}
@@ -388,16 +397,16 @@ body.view-bom main>section:not(#bom),body.view-bom footer,body:not(.view-bom) #b
 <div class="panel">
 <div class="views" role="group" aria-label="Position"><span>Position</span><button type="button" data-pose="rest" title="Déplié, bras au repos">Bras au repos</button><button type="button" data-pose="raised">Bras levé</button><button type="button" data-pose="folded">Fermé</button></div>
 <div class="views" role="group" aria-label="Vue"><span>Vue</span><button type="button" data-view="face">Face</button><button type="button" data-view="side">Profil</button><button type="button" data-view="iso" aria-label="Trois quarts" title="Trois quarts">3/4</button><button type="button" data-view="top">Dessus</button></div>
-<div class="views layers" role="group" aria-label="Afficher"><span>Afficher</span><button type="button" data-layer="sensors" aria-pressed="true">Capteurs</button><button type="button" data-layer="motors" aria-pressed="true">Moteurs</button><button type="button" data-layer="boards" aria-pressed="true">Électronique</button><button type="button" data-layer="frame" aria-pressed="true">Ossature</button><button type="button" data-layer="marks" aria-pressed="true">Références</button><button type="button" data-layer="dims" aria-pressed="true">Cotes</button></div>
-</div>
-<script defer src="plan-3d-data.js"></script><script defer src="plan-3d.js"></script>
-</figure>
 <div class="specs">
 <div><span>Socle</span><b>650 × 270 mm</b></div>
 <div><span>Hauteur du S</span><b>770 / 1 288 mm</b></div>
 <div><span>Masse hors capteurs</span><b>18,51 kg</b></div>
 <div><span>Charge pince</span><b>500 g</b></div>
 </div>
+<div class="views layers" role="group" aria-label="Afficher"><span>Afficher</span><button type="button" data-layer="sensors" aria-pressed="true">Capteurs</button><button type="button" data-layer="motors" aria-pressed="true">Moteurs</button><button type="button" data-layer="boards" aria-pressed="true">Électronique</button><button type="button" data-layer="frame" aria-pressed="true">Ossature</button><button type="button" data-layer="marks" aria-pressed="true">Références</button><button type="button" data-layer="dims" aria-pressed="true">Cotes</button></div>
+</div>
+<script defer src="plan-3d-data.js"></script><script defer src="plan-3d.js"></script>
+</figure>
 </section>
 <!-- Section drawings and measurements generated by gen_s1_plan.py. -->
 <template id="s1-views" data-size="305 × 112 × 604" data-windows="59" data-volume="1430" data-mass="1830" data-sample-size="105 × 112 × 187" data-sample-volume="198" data-pieces="4" data-filament="726" data-print="1705">

@@ -310,7 +310,7 @@ Ouvrir [la liste interactive des objets](nano-s.html#charges). La colonne « Ess
 
 ## Plans d’ensemble
 
-Le [plan 3D](nano-bom.html#ensemble) montre Nano dans trois positions : déplié avec le bras au repos, bras levé, fermé. Les boutons à droite du plan, en dessous sur téléphone, changent la position et la vue. Les trois sections viennent des STL ajourés. Le bras, le poignet et la pince sont redessinés autour des moteurs dans `nano_arm.py`. Le socle est l’ossature B1 de `socle/` : plancher, longerons, joues, selle, cartes, batterie, modules de traction et roues. Le capot et les carters sont en pointillés.
+Le [plan 3D](nano-bom.html#ensemble) montre Nano dans trois positions : déplié avec le bras au repos, bras levé, fermé. Les boutons sous le plan changent la position et la vue. Les trois sections viennent des STL ajourés. Le bras, le poignet et la pince sont redessinés autour des moteurs dans `nano_arm.py`. Le socle est l’ossature B1 de `socle/` : plancher, longerons, joues, selle, cartes, batterie, modules de traction et roues. Le capot et les carters sont en pointillés.
 
 Les moteurs J1 à J7 se voient à travers les coques. Le ST-3200 de J3 est en prise directe sur l’axe, entre les joues de S3, boîtier couché dans la fourche hors de la course du bras, tenu par un support entre les joues. Celui de J4 est couché dans le bout du bras, celui de J5 dans le bout de l’avant-bras. Chaque pièce suivante les prend en fourche. La visserie reste à définir.
 
