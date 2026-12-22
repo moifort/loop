@@ -94,6 +94,7 @@ files += [
          "nano-ai-discovery.html", "ai/discovery.css", "ai/discovery.js", "ai/discovery-ui.js",
          "ai/test_home.cjs", "ai/home-data.js", "socle/check_scans.py",
          "mujoco/grip_upgrade.py", "mujoco/grip_trials.py", "mujoco/grip-data.js",
+         "nano-motion.html", "mujoco/motion.py", "mujoco/motion-data.js", "mujoco/motion.js", "mujoco/test_motion.cjs",
          "nano-adaptive.html", "mujoco/adaptive.py", "mujoco/adaptive-data.js", "mujoco/adaptive.js", "mujoco/test_adaptive.cjs",
          "nano-recovery.html", "mujoco/recovery.py", "mujoco/recovery-data.js", "mujoco/recovery.js", "mujoco/test_recovery.cjs",
          "mujoco/fused.py", "mujoco/fused-data.js",

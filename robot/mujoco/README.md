@@ -138,6 +138,22 @@ uv run --no-project mujoco/recovery.py
 node mujoco/test_recovery.cjs
 ```
 
+## Geste complet
+
+[Relecture des 36 cas](../nano-motion.html) · Trois positions par cas. L’essai part à 90 mm de la prise, après positionnement du socle. Le contrôle de gabarit écarte trois cas par position. Les 99 trajectoires restantes reprennent les conditions de `adaptive.py`. Les décalages de 0, 2 et 3 mm déplacent la paume selon −Z de la scène, vers le bas pour le linge ou latéralement pour les récipients. Les angles, les points de prise et les seuils restent identiques entre ces trois essais.
+
+- Les sections de `sculpted_finger` et le pivot J7 de `gen_capteurs.py` remplacent les deux patins. Huit enveloppes convexes par doigt. Contrôle géométrique toutes les millisecondes avant fermeture, puis contacts dynamiques avec frottement et contrôle V01, V02 et V03. La mesure V03 utilise la hauteur du pivot du modèle actif. Le premier contact anticipé ou un choc doigt-table interrompt la simulation.
+- J1 et J2 restent à zéro. Le bras vise horizontalement la cible à 566 mm pour le linge et à 585 mm pour les récipients, table à 750 mm. V01 suit le déplacement du socle. Le roulis J6 de 30° sur la grande anse correspond à 90° d’orientation de la scène moins 60° d’inclinaison locale. La cinématique inverse retient la solution à coude négatif. La position du poignet est vérifiée par cinématique directe. Le modèle garde 120 g pour la pince dont 35 g mobiles.
+- Les forces et moments de contact ramenés au poignet sont moyennés sur 10 ms. MuJoCo calcule les couples nécessaires avec les inerties de `nano-motors.xml` sans ajouter une seconde fois la charge. Comparaison toutes les 10 ms aux courses de référence, au nominal et à la courbe de vitesse de `forward.py`. Un dépassement élimine le geste du bilan. La trajectoire imposée continue pour le diagnostic. Les courbes et le CSV conservent les pics par axe, le premier dépassement et les points à 100 ms. La projection liée à la paume utilise l’image à 100 ms la plus proche ou celle du choc.
+- Sans décalage, 23 contacts précoces et aucun transport validé. À 2 mm, la chaussette et la lavette passent. À 3 mm, la chaussette dépasse le nominal de J5 au serrage. Le mug de 650 g demande environ 1,05 N·m en maintien contre 0,981 N·m au nominal. Le modèle ne simule ni la saturation en boucle fermée, ni la paume et les collisions des autres segments, ni le trajet depuis le rangement. Les trois décalages sont exploratoires. Les 33 gestes ne sont pas indépendants.
+
+Depuis `robot/`, la première commande recalcule et compare au fichier livré. Ajouter `--write` pour le régénérer. La seconde vérifie la relecture et l’export avec Chrome et playwright-core.
+
+```sh
+uv run --no-project mujoco/motion.py
+node mujoco/test_motion.cjs
+```
+
 ## Prise par objet
 
 Le [comparatif](../nano-adaptive.html) reprend les 36 essais avec V01 obligatoire et sans seconde tentative. Il compare le premier geste à la référence de `recovery-data.js`. Les deux prises initiales du mug sec de 400 g aboutissent au même réglage. Elles ne constituent donc pas deux validations indépendantes. Les cas sans changement de stratégie réutilisent la trace de référence.

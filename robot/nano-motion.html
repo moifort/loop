@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nano S · Geste complet</title>
+<link rel="stylesheet" href="ai/lab.css">
+<link rel="stylesheet" href="mujoco/control.css"><style>
+#links{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+#links button,#config{font-size:13px}
+#hand{display:block;width:100%;height:clamp(195px,26vw,300px);background:#f5f6f7;border-radius:8px}
+#phase{font-weight:550}
+#config,small{color:var(--soft)}
+#chart{cursor:default}
+#readouts{margin-bottom:3px}
+#motors tr button{padding:0 3px}
+#motors td,#motors th{font-size:12px;padding:4px}
+#motors caption{text-align:left;font-weight:550;font-size:13px}
+.ok{color:var(--accent);font-weight:600}#report table{table-layout:fixed}
+#report th:first-child{width:32%}
+#report td{overflow-wrap:anywhere}
+#report td button{font-size:inherit}
+@media(max-width:600px){#report td,#report th,#links button{font-size:11.5px}#report th:first-child{width:29%}#time{min-width:76px}}
+</style></head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navigation principale">
+<a class="brand" href="index.html">Nano S</a>
+<a href="index.html">Suivi</a>
+<a href="nano-bom.html">Plans</a><a href="nano-bom.html#bom">BOM</a>
+<a href="nano-s.html#simulation">Simulateur</a>
+<a class="cur" href="nano-feetech.html" aria-current="page">Essais</a>
+<a href="nano-ai.html">AI Lab</a>
+</nav></header>
+<main>
+<nav class="exercises" aria-label="Sous-sections Essais">
+<a href="nano-feetech.html">Moteurs &amp; Mécanique (Feetech)</a>
+<a href="mujoco/validation.html">Vérification des gestes (MuJoCo)</a>
+<a href="nano-efforts.html">V03 · V04 · Efforts virtuels</a>
+<a href="nano-control.html">Prise et appui</a>
+<a href="nano-domestic.html">Approche et objets</a>
+<a href="nano-special.html">Prises spéciales</a>
+<a href="nano-recovery.html">Reprise automatique</a>
+<a href="nano-adaptive.html">Prise par objet</a>
+<a href="nano-motion.html" aria-current="page">Geste complet</a>
+</nav>
+<div class="intro row"><div><h1>Geste complet</h1>
+<p>Du roulis du poignet au transport · 36 cas, trois positions d’entrée dans MuJoCo.</p></div>
+<a href="nano-adaptive.html">Revoir le modèle à patins</a></div>
+<section class="lab" aria-label="Relecture du geste">
+<div class="viewer">
+<div id="links"><button data-id="4">Mug chargé</button><button data-id="8">Flacon</button><button data-id="12">Chaussette</button><button data-id="13">Lavette</button><button data-id="15">Serviette</button></div>
+<div class="pair" id="offset" role="group" aria-label="Décalage d’entrée"><button>Sans décalage</button><button>2 mm</button><button>3 mm</button></div>
+<svg id="hand" viewBox="-95 -105 251 215" role="img" aria-label="Projection sur le plan d’ouverture des doigts"></svg>
+<small>Vue liée au poignet · Doigts en noir, objet en vert. Seul le calcul 3D confirme le contact.</small>
+<div id="readouts"><span id="phase"></span><span id="value"></span></div>
+<svg id="chart" viewBox="0 0 490 109" role="img" aria-label="Couple demandé en valeur absolue et seuil nominal"></svg>
+<div class="row"><button id="play">Lire</button><input id="seek" type="range" min="0" step="1" value="0" aria-label="Instant du geste"><output id="time" for="seek"></output></div>
+</div>
+<aside>
+<h2><label for="scenario">Scénario</label></h2>
+<select id="scenario"></select>
+<div id="config"></div>
+<div id="verdict" aria-live="polite"></div><p id="reason"></p>
+<dl id="metrics"></dl>
+<table id="motors"><caption>Couples sur la portion simulée · N·m</caption><thead><tr><th>Axe</th><th>Pic</th><th>Nominal</th><th>Part</th></tr></thead><tbody id="axes"></tbody></table>
+<small>Choisir un axe pour voir sa courbe. Le calcul du geste continue après un dépassement moteur.</small>
+<button id="csv">Exporter la trace · CSV</button>
+</aside></section>
+<section id="report">
+<div class="row"><h2>Résultats par objet</h2><select id="category" aria-label="Famille d’objets"><option value="all">Tous les objets</option><option value="handle">Anses</option><option value="cloth">Linge</option><option value="glass">Verre</option></select></div>
+<p id="summary"></p>
+<table aria-label="Issue de chaque entrée"><thead><tr><th>Scénario</th><th>0 mm</th><th>2 mm</th><th>3 mm</th></tr></thead><tbody id="cases"></tbody></table>
+<p>Un geste passe si la pince entre sans choc, transporte l’objet sur 100 mm dans les tolérances et respecte les limites de J1 à J6. Le tableau indique le premier motif de refus de la prise, puis les axes hors limites. Trois cas hors gabarit restent exclus. Certaines poses convergent vers le même geste.</p>
+<details><summary>Modèle, hypothèses et limites</summary>
+<p><b>Insertion.</b> Départ à 90 mm de la pose de prise, pince ouverte à 60°. Une seconde pour orienter J6, une seconde pour avancer. Décalage de la pince vers le bas pour le linge, sur le côté pour les récipients. Chaque doigt reprend neuf sections du plan, 52 points par section et huit volumes convexes. Le pivot J7 est à 15,5 mm de hauteur. L’ancien modèle à patins utilisait 21,09 mm.</p>
+<p><b>Contact.</b> Contrôle toutes les millisecondes contre la table et l’objet. Arrêt au premier contact prématuré. Après fermeture, V01, V02 et V03 contrôlent la levée de 30 mm et le transport. Le calcul exige au moins 27 mm de levée, deux contacts, au plus 3 mm d’écart vertical et 5 mm de glissement. La garde finale doit atteindre 5 mm. Les liquides sont des masses fixes et le linge est une bande articulée.</p>
+<p><b>Bras.</b> Table à 750 mm. La cible se trouve à 566 mm de la verticale de J3 pour le linge et à 585 mm pour les récipients. Ce dernier choix rapproche le socle pour maintenir la portée du bras et déplace V01. J1 et J2 restent fixes. La dynamique inverse calcule aussi leurs efforts de maintien. Les efforts de contact sont moyennés sur 10 ms. Les limites tiennent compte du couple, de la vitesse et de la course. La relecture et le CSV conservent un point tous les 100 ms, les pics et le premier dépassement.</p>
+<p><b>Limites.</b> La trajectoire du poignet est imposée. Les moteurs ne corrigent pas le mouvement en retour. Le modèle vérifie les contacts des doigts, sans traiter la paume, les collisions du reste du bras, le trajet depuis le rangement ni la dépose. Les frottements, la souplesse et les courants restent à mesurer. Ces cas ne donnent pas un taux de réussite réel.</p>
+</details></section>
+<footer><a href="mujoco/motion.py">Modèle MuJoCo</a><a href="mujoco/README.md">Protocole</a><a href="nano-bom.html#v03">Plans · V03</a></footer>
+</main><script src="mujoco/motion-data.js"></script><script src="mujoco/motion.js"></script></body></html>

@@ -47,7 +47,7 @@ CASES = {"handle": HANDLES, "glass": GLASS, "cloth": CLOTH}
 COLORS = {"handle": ".11 .53 .55", "glass": ".57 .71 .76", "cloth": ".78 .36 .15"}
 
 
-def build(group, params):
+def build(group, params, hand=None):
     textile = group == "cloth"
     tilt = 0.0
     if textile:
@@ -92,16 +92,18 @@ def build(group, params):
             {handle}</body>"""
     axis = "0 0 1" if textile else "0 1 0"
     grav = "0 0 -9.81" if textile else "0 -9.81 0"
-    m = mj.MjModel.from_xml_string(f"""
+    xml = f"""
     <mujoco>
     <compiler angle="radian"/>
     <option timestep=".001" gravity="{grav}" integrator="implicitfast" cone="elliptic" impratio="10"/>
     <default><geom friction="{mu / 2} .001 .001" solref=".005 1" condim="4" rgba=".3 .32 .34 1"/></default>
     <worldbody>{table}{palm_xml(axis)}{item}</worldbody>
-    </mujoco>""")
+    </mujoco>"""
+    m = mj.MjModel.from_xml_string(hand.geometry(xml) if hand else xml)
     m.geom_rgba[0, :3] = 0.72
-    m.geom_friction[1:3, 0] = mu
-    m.geom_rgba[3:, :3] = np.fromstring(COLORS[group], sep=" ")
+    first = m.geom("patch0" if textile else "vessel").id
+    m.geom_friction[1:first, 0] = mu
+    m.geom_rgba[first:, :3] = np.fromstring(COLORS[group], sep=" ")
     d = mj.MjData(m)
     d.qpos[2] = np.pi / 3
     return m, d, tilt * 0.001
@@ -155,13 +157,14 @@ def optical_track(rgb):
 def sample(m, d, group, params, pixels, reading, t, lift, travel):
     textile = group == "cloth"
     force, contact = reading
+    first = m.geom("patch0" if textile else "vessel").id
     touched = set()
     table = False
     for c in d.contact:
         a, b = sorted(c.geom)
-        if b >= 3 and a in [1, 2]:
-            touched.add(a)
-        if a == 0 and b >= 3:
+        if b >= first and 0 < a < first:
+            touched.add(m.geom_bodyid[a])
+        if a == 0 and b >= first:
             table = True
     if group == "glass":
         rgb = optical(m, d, params, pixels)
@@ -170,8 +173,8 @@ def sample(m, d, group, params, pixels, reading, t, lift, travel):
         rgb = image(m, d, pixels)
         point, how = track(rgb)
     if textile:
-        height = (d.geom_xpos[3, 2] + 0.004 - params[1] * 0.0005) * 1000
-        movement = 145 - d.geom_xpos[3, 0] * 1000
+        height = (d.geom_xpos[first, 2] + 0.004 - params[1] * 0.0005) * 1000
+        movement = 145 - d.geom_xpos[first, 0] * 1000
         low = min(
             (
                 d.geom_xpos[k, 2]
@@ -179,15 +182,15 @@ def sample(m, d, group, params, pixels, reading, t, lift, travel):
                 - np.abs(d.geom_xmat[k].reshape(3, 3)[2]) @ m.geom_size[k]
             )
             * 1000
-            for k in range(3, m.ngeom)
+            for k in range(first, m.ngeom)
         )
         angle = max(abs(d.qpos[10:])) * 180 / np.pi
     else:
-        axis = d.geom_xmat[3].reshape(3, 3)[:, 2]
-        height = d.geom_xpos[3, 1] * 1000
-        movement = d.geom_xpos[3, 0] * 1000 - 145
+        axis = d.geom_xmat[first].reshape(3, 3)[:, 2]
+        height = d.geom_xpos[first, 1] * 1000
+        movement = d.geom_xpos[first, 0] * 1000 - 145
         angle = np.degrees(np.arccos(np.clip(axis[1], -1, 1)))
-        radius, half = m.geom_size[3, :2]
+        radius, half = m.geom_size[first, :2]
         low = height + 1000 * (
             half - half * abs(axis[1]) - radius * np.hypot(axis[0], axis[2])
         )
@@ -203,7 +206,7 @@ def sample(m, d, group, params, pixels, reading, t, lift, travel):
             m.geom_size[k],
             group,
         )
-        for k in range(1, m.ngeom)
+        for k in range(1, m.ngeom) if k >= first or first == 3
     ]
     return {
         "outlines": shapes,
@@ -242,7 +245,7 @@ def gate(group, frames):
     return baseline, decision
 
 
-def simulate(group, key, params, seed=2304, *, supervisor=None, offset_mm=0, grip=None):
+def simulate(group, key, params, seed=2304, *, supervisor=None, offset_mm=0, grip=None, hand=None):
     result = {"group": group, "id": key, "params": params, "frames": []}
     textile = group == "cloth"
     if (
@@ -254,11 +257,15 @@ def simulate(group, key, params, seed=2304, *, supervisor=None, offset_mm=0, gri
         and params[4] < 24
     ):
         return {**result, "status": "blocked"}
-    m, d, anchor = build(group, params)
+    m, d, anchor = build(group, params, hand)
     if grip:
         anchor, offset_mm = grip.position(m, d, anchor, offset_mm)
         if anchor is None:
             return {**result, "status": "blocked"}
+    if hand:
+        anchor, offset_mm = hand.insert(m, d, anchor, offset_mm)
+        if hand.hit:
+            return {**result, "status": "collision"}
     rng = np.random.default_rng(3701)
     pixels = np.random.default_rng(seed)
     frames = result["frames"]
@@ -283,6 +290,10 @@ def simulate(group, key, params, seed=2304, *, supervisor=None, offset_mm=0, gri
         d.qvel[:2] = direction * vx, vy
         limit = grip.closing_limit(t) if grip else 0.48
         reading = jaw_step(m, d, t, i, rng, signal, closing_limit=limit)
+        if hand:
+            hand.record(m, d, i)
+            if hand.hit:
+                return {**result, "status": "collision"}
         if i < 2000 or i % 100:
             continue
         frames.append(sample(m, d, group, params, pixels, reading, t - 2, lift, travel))

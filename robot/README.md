@@ -73,7 +73,9 @@ Les [prises spéciales](nano-special.html) comparent le duo V02 et V03 avec le c
 
 La [reprise automatique](nano-recovery.html) conserve l’objet dans MuJoCo entre les deux tentatives. Sur 56 scénarios dont trois gabarits exclus, 16 transports aboutissent directement. Neuf autres réussissent après dépose et recentrage, dont six après rétablissement du signal et trois sur la tasse décalée. Les 36 scénarios et variantes de départ restent à dix réussites. La confirmation de l’appui utilise les contacts et les vitesses du simulateur. Elle reste à développer sur le robot.
 
-La [prise par objet](nano-adaptive.html) compare les 36 cas de départ avec et sans adaptation du premier geste. Trois gabarits restent exclus. Sur 33 gestes, 22 transports réussissent contre 10 avec le contrôle à trois capteurs de référence. Le poignet incline les patins sous la traverse de la grande anse. Sur le linge, la pince recule de 9 mm et lève la serviette de 220 mm. La classe et les dimensions sont fournies au modèle. Les 30 essais supplémentaires donnent 18 réussites. La trajectoire d’insertion et la tenue du bras complet restent à vérifier.
+La [prise par objet](nano-adaptive.html) compare les 36 cas de départ avec et sans adaptation du premier geste. Trois gabarits restent exclus. Sur 33 gestes, 22 transports réussissent contre 10 avec le contrôle à trois capteurs de référence. Le poignet incline les patins sous la traverse de la grande anse. Sur le linge, la pince recule de 9 mm et lève la serviette de 220 mm. La classe et les dimensions sont fournies au modèle. Les 30 essais supplémentaires donnent 18 réussites. Ces résultats concernent les patins seuls.
+
+Le [geste complet](nano-motion.html) reprend les deux doigts du plan et les efforts de J1 à J6. À 0 mm, 23 des 33 entrées touchent l’objet avant le serrage. À 2 mm, toutes passent cette étape mais seules la chaussette et la lavette terminent le transport dans les limites. À 3 mm, seule la lavette passe. Le mug de 650 g dépasse le nominal estimé de J5 même en maintien. La trajectoire reste imposée et la paume est exclue des collisions.
 
 #### [V04 · Capteur virtuel d’effort au poignet](nano-bom.html#v04)
 

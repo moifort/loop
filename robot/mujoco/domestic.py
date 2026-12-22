@@ -303,8 +303,9 @@ def jaw_step(m, d, t, i, rng, signal, *, closing_limit=0.48):
     if i % 10:
         return None
     amps = sensor(motor / SMALL, "noise", rng)
-    lever = 0.0605 * np.cos(q) + 0.02109 * np.sin(q)
-    gap = 1000 * (0.0605 * np.sin(q) + 0.02109 * (1 - np.cos(q)))
+    pivot = m.body("finger").pos[2]
+    lever = 0.0605 * np.cos(q) + pivot * np.sin(q)
+    gap = 1000 * (0.0605 * np.sin(q) + pivot * (1 - np.cos(q)))
     signal.append((-amps * SMALL + 0.025 * speed + drag) / lever)
     force = max(0, np.mean(signal[-5:]))
     detected = bool(gap > 2 and abs(speed) < 0.15 and force >= 1)

@@ -28,13 +28,15 @@ RAYS = {
 }
 
 
-def render(m, d, group, params, rng, missing=False):
+def render(m, d, group, params, rng, missing=False, camera=None):
     """Sensor boundary. Geom IDs and poses are private to the renderer."""
     cloth = group == "cloth"
     offset = (213 + 8) / np.sqrt(2)
     height = 4 if cloth else params[4 if group == "handle" else 1] / 2
     distance = (566 if cloth else 645.81) + offset
     origin = np.array([145 - distance, 984 + offset - 750 - height, 0])
+    if camera is not None:
+        origin[0], origin[2] = 145 - camera[0] - offset, camera[1]
     ids = np.empty(U.size, np.int32)
     depth = np.empty(U.size)
     eye = origin[[0, 2, 1]] if cloth else origin
@@ -102,7 +104,8 @@ def measure(rgb, depth, group, *, front=False):
 
 
 class Fusion:
-    def __init__(self, group, p, seed=2304, loss=None, *, fallback=False, front=False):
+    def __init__(self, group, p, seed=2304, loss=None, *, fallback=False, front=False, camera=None):
+        self.camera = camera
         self.group = group
         self.p = p
         self.rng = np.random.default_rng(seed + 501)
@@ -119,7 +122,7 @@ class Fusion:
             f.update(pixel=None, method="none")
         if fault == "force":
             f.update(contact=False, force=0.0)
-        rgb, depth = render(m, d, self.group, self.p, self.rng, fault == "scene")
+        rgb, depth = render(m, d, self.group, self.p, self.rng, fault == "scene", self.camera)
         point = measure(rgb, depth, self.group, front=self.front)
         if not self.frames:
             self.ref = point
