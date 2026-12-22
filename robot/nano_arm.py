@@ -8,7 +8,9 @@ import math
 
 import numpy as np
 import trimesh
-from shapely import LineString, Polygon, box
+from scipy.interpolate import PchipInterpolator
+from shapely import LineString, Point, Polygon, box, unary_union
+from shapely.affinity import rotate
 
 # J7 sits above V02, 9 mm further out than on the first gripper: the board and the motor no longer meet.
 HINGE = np.array([93.5, 0.0, 15.5])
@@ -71,6 +73,31 @@ def loft(*stations):
     return mesh
 
 
+def ease(*stations, step=2.0):
+    """Add sections between the given ones, with a continuous slope."""
+    rows = np.array(stations, float)
+    x = np.unique(np.concatenate([
+        np.linspace(a, b, max(1, math.ceil((b - a) / step)) + 1) for a, b in zip(rows[:-1, 0], rows[1:, 0])
+    ]))
+    return np.column_stack([x, PchipInterpolator(rows[:, 0], rows[:, 1:])(x)])
+
+
+def sleek(*stations, step=2.0):
+    return loft(*ease(*stations, step=step))
+
+
+def pebble(shape, y0, y1, radius=1.4, steps=6):
+    """Convex XZ outline extruded along Y, its outer edge rounded. Y1 is the outer side."""
+    side, rings = math.copysign(1, y1 - y0), [(y0, 0.0)]
+    for angle in np.linspace(0, math.pi / 2, steps):
+        rings.append((y1 - side * radius * (1 - math.sin(angle)), radius * (1 - math.cos(angle))))
+    points = []
+    for y, inset in rings:
+        ring = np.array(shape.buffer(-inset, 32).exterior.coords)
+        points.append(np.column_stack((ring[:, 0], np.full(len(ring), y), ring[:, 1])))
+    return trimesh.Trimesh(np.vstack(points)).convex_hull
+
+
 def fork(length, radius, inner, outer, x=0.0, z=0.0):
     """Two cheeks round an axis, bored for the motor flanges."""
     arm = LineString([(x, z), (x + length, z)]).buffer(radius, 24)
@@ -111,21 +138,20 @@ def forearm():
 
 def wrist():
     """Fork on the J5 motor, then the J6 motor across the wrist, its long side towards +Y."""
-    shell = loft(
+    shell = sleek(
         (20, 4, 0, 25, 14, 3.4),
         (22.5, 4.2, 0, 29.4, 17.6, 3.4),
         (29, 4.4, 0, 30.6, 19, 3.6),
         (45, 4.2, 0, 30.4, 19, 3.6),
-        (50.5, 2, 0, 27, 18.6, 3),
-        (53.5, 0, 0, 21.4, 17.8, 2.4),
+        (50.5, 2, 0, 27.4, 18.8, 3),
+        (55, 0.4, 0, 24.6, 18.5, 2.6),
+        (59.2, 0, 0, 23.6, 18.3, 2.6),
+        (60.2, 0, 0, 22.6, 17.4, 2.6),
     )
-    collar = loft(
-        (53.4, 0, 0, 20.6, 17.4, 2.1),
-        (54.8, 0, 0, 23.4, 19.4, 2.2),
-        (59.0, 0, 0, 23.4, 19.4, 2.2),
-        (60.2, 0, 0, 20.8, 17.6, 2.1),
-    )
-    return join(shell, collar, *fork(30, 14.5, 19.5, 26))
+    cheeks = [
+        pebble(LineString([(0, 0), (30, 0)]).buffer(14.5, 32), s * 19.5, s * 26, 2.4) for s in (-1, 1)
+    ]
+    return join(shell, *cheeks)
 
 
 GRASP_X = 123.0
@@ -134,15 +160,16 @@ PAD_SLOPE = 0.08
 
 
 def contact_sections(upper):
-    """20 mm of working surface followed by a rounded end, in the closed pose."""
+    """20 mm of working surface followed by an elliptical end, in the closed pose."""
     sign = 1 if upper else -1
+    profile = [(dx, 9, 4, 0, 5) for dx in (-10, 0, 10)]
+    for angle in np.linspace(0, math.pi / 2, 8)[1:]:
+        c = math.cos(angle)
+        profile.append((10 + 6 * math.sin(angle), 3 + 6 * c, 1.5 + 2.5 * c, 2 * (1 - c), 2.5 + 2.5 * c))
     return [
         (GRASP_X + dx, 0, sign * (3.4 + relief + radius - (PAD_SLOPE * dx if upper else 0)),
          half_width, radius, exponent)
-        for dx, half_width, radius, relief, exponent in (
-            (-10, 9, 4, 0, 5), (0, 9, 4, 0, 5), (10, 9, 4, 0, 5),
-            (14, 7, 3, 1, 2.5), (16, 3, 1.5, 2, 2.5)
-        )
+        for dx, half_width, radius, relief, exponent in profile
     ]
 
 
@@ -220,62 +247,74 @@ def fixed_sections(tactile=True):
 
 def fixed_finger(tactile=True):
     # Narrow the root under V02 before it reaches the near wall of the mug.
-    return loft(
+    root = ease(
         (74, 0, -14.2, 18, 8.2, 3),
-        (85, 0, -15.8, 14, 7.2, 2.8),
-        (94, 0, -15.6, 11.5, 5.3, 2.6),
-        (100, 0, -13.1, 10.2, 5, 2.5),
-        (106, 0, -10.2, 9.5, 4.6, 2.8),
-        (110, 0, -8.2, 9.1, 4.2, 3.5),
-        *fixed_sections(tactile),
+        (85, 0, -15.8, 14.2, 7.1, 2.8),
+        (94, 0, -15.8, 11.4, 5.1, 2.6),
+        (100, 0, -13.2, 10.1, 4.8, 2.6),
+        (106, 0, -10.1, 9.4, 4.3, 3),
+        *contact_sections(False)[:2],
     )
+    root = root[root[:, 0] < GRASP_X - 10]
+    return loft(*root, *fixed_sections(tactile))
 
 
 def palm_components(tactile=True):
-    """Palm around V02 with the lower finger, and the J7 motor in a housing above the camera."""
-    shell = loft(
-        (60.5, 0, 0.5, 22.8, 19.4, 2.5),
-        (64.0, 0, -0.6, 26.4, 22.4, 3.0),
-        (74.0, 0, -1.4, 27.0, 22.6, 3.2),
-        (86.0, 0, -2.4, 24.4, 20.6, 3.0),
-        (91.5, 0, -3.4, 21.0, 17.4, 2.8),
-        (94.0, 0, -4.2, 17.0, 14.0, 2.6),
+    """One pod round V02 and the J7 motor, narrowing to the pivot, with the lower finger."""
+    shell = sleek(
+        (60.5, 0, 3.0, 22.0, 23.4, 3.2),
+        (61.2, 0, 3.3, 24.0, 25.4, 3.4),
+        (63.0, 0, 3.5, 25.6, 27.0, 3.6),
+        (67.0, 0, 3.7, 26.6, 28.0, 3.8),
+        (74.0, 0, 3.8, 26.4, 27.9, 3.8),
+        (81.0, 0, 4.7, 24.0, 26.7, 4.4),
+        (88.0, 0, 6.2, 20.6, 24.5, 5.2),
+        (93.0, 0, 7.4, 18.5, 22.9, 6.4),
+        (94.0, 0, 7.5, 17.7, 22.1, 6.4),
+        step=1.5,
     )
-    # The housing widens to the palm at the back and leaves the pivot cheeks free in front.
-    housing = plate(box(60.8, 1.8, 107.6, 29.6).buffer(-7).buffer(7, 16), -17.4, 17.4)
-    finger = fixed_finger(tactile)
-    return shell, housing, finger
+    # The case of J7 runs on over the camera and stops as a rounded brow between the pivot cheeks.
+    case = box(60.8, 1.8, 107.6, 29.6).buffer(-7).buffer(7, 24)
+    housing = join(*(pebble(case, 0, s * 17.8, 1.6) for s in (-1, 1)))
+    return shell, housing, fixed_finger(tactile)
+
+
+# The lever turns up from 0 to 60°. Its pocket in the pod leaves 0.8 mm all round.
+LEVER = LineString([(HINGE[0], HINGE[2]), (HINGE[0] + 0.1, HINGE[2])]).buffer(9.5, 48).union(
+    LineString([(HINGE[0] + 17, HINGE[2] - 1), (HINGE[0] + 17.1, HINGE[2] - 1)]).buffer(5.2, 32)
+).convex_hull
 
 
 def palm(tactile=True):
     shell, housing, finger = palm_components(tactile)
-    # Room for the pivots of the moving finger.
-    pivot = LineString([(HINGE[0], HINGE[2]), (HINGE[0] + 24, HINGE[2] + 2)]).buffer(10.3, 24)
-    return carve(join(shell, housing, finger), *(plate(pivot, *sorted((s * 18, s * 30))) for s in (-1, 1)))
+    pocket = unary_union([rotate(LEVER, a, origin=(HINGE[0], HINGE[2])) for a in range(0, 61, 5)]).buffer(0.8, 32)
+    pockets = [plate(pocket, *sorted((s * 17.8, s * 32))) for s in (-1, 1)]
+    return carve(join(shell, housing, finger), *pockets)
 
 
 def jaw_components():
-    """Moving finger, closed, on a fork outside the J7 housing."""
-    # Keep the transverse web above the closing face to connect the two cheeks.
-    web = loft(
-        (112.2, 0, 15.6, 19.0, 5.2, 3.0),
-        (114.0, 0, 15.4, 20.6, 5.8, 3.0),
-        (115.0, 0, 14.6, 17.0, 5.2, 2.5),
-        (118.0, 0, 12.4, 10.0, 4.7, 2.5),
-        (122.0, 0, 10.2, 7.8, 3.9, 2.5),
-        (126.0, 0, 8.4, 6.4, 2.7, 2.5),
+    """Moving finger, closed: two levers flush with the pod that sweep into one finger."""
+    # The web stays above the closing face and in front of the brow of J7.
+    web = sleek(
+        (112.2, 0, 15.5, 22.0, 4.5, 3.2),
+        (114.4, 0, 15.4, 20.6, 5.2, 2.9),
+        (117.0, 0, 13.9, 15.4, 4.9, 2.5),
+        (120.0, 0, 12.2, 10.8, 4.4, 2.5),
+        (124.0, 0, 10.0, 9.2, 3.4, 2.5),
+        (129.0, 0, 8.5, 8.4, 2.6, 2.6),
+        (135.0, 0, 7.6, 6.5, 2.0, 2.6),
+        step=1.5,
     )
     finger = loft((112, 0, 11.2, 8.7, 4.5, 3), *contact_sections(True))
-    cheeks = []
-    for s in (-1, 1):
-        lever = LineString([(HINGE[0], HINGE[2]), (HINGE[0] + 20, HINGE[2])]).buffer(5.6, 16)
-        lever = lever.union(LineString([(HINGE[0], HINGE[2]), (HINGE[0] + 0.1, HINGE[2])]).buffer(9.5, 32))
-        cheeks.append(plate(lever, *sorted((s * 18.5, s * 22.4))))
+    cheeks = [pebble(LEVER, s * 18.5, s * 22.4, 2.4) for s in (-1, 1)]
     return finger, web, *cheeks
 
 
 def jaw():
-    return join(*jaw_components())
+    # A shallow ring round each pivot screw.
+    hx, _, hz = HINGE
+    ring = Point(hx, hz).buffer(5.4, 48).difference(Point(hx, hz).buffer(4.6, 48))
+    return carve(join(*jaw_components()), *(plate(ring, *sorted((s * 21.9, s * 24))) for s in (-1, 1)))
 
 
 def shoulder_mount():

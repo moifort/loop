@@ -842,13 +842,22 @@ def hand_sheet():
     closed = gripper_parts(0)
     elements = [
         """<template id="hand-design">
+<figure class="figure orbit" id="grip-plan">
+<div class="zoombar" role="group" aria-label="Zoom · Pince en 3D"><button type="button" data-step="1" aria-label="Zoomer">+</button><button type="button" data-step="-1" aria-label="Dézoomer">−</button><button type="button" data-step="0" aria-label="Revenir à la vue de départ" title="Vue de départ"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 5.5A5.6 5.6 0 1 1 2.4 9M2.6 2v3.8h3.8"/></svg></button></div>
+<div class="viewport" tabindex="0" role="application" aria-label="Pince A06 en 3D · glisser pour tourner, pincer pour zoomer"><canvas aria-hidden="true"></canvas><svg class="art" fill="none" stroke="#151515" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-label="Cotes et repères"></svg></div>
+<div class="panel">
+<div class="views" role="group" aria-label="Ouverture"><button type="button" data-opening="0">Fermée</button><button type="button" data-opening="28">Ouverte 28°</button><button type="button" data-opening="60">Ouverte 60°</button></div>
+<div class="views" role="group" aria-label="Vue"><button type="button" data-view="side">Profil</button><button type="button" data-view="top">Dessus</button><button type="button" data-view="face">Face</button><button type="button" data-view="iso" aria-label="Trois quarts" title="Trois quarts">3/4</button></div>
+<div class="views layers" role="group" aria-label="Afficher"><button type="button" data-layer="sensors" aria-pressed="true">Capteur</button><button type="button" data-layer="motors" aria-pressed="false">Moteurs</button><button type="button" data-layer="frame" aria-pressed="true">Coques</button><button type="button" data-layer="marks" aria-pressed="true">Références</button><button type="button" data-layer="dims" aria-pressed="true">Cotes</button></div>
+</div>
+</figure>
 <figure class="figure inline-zoom"><div class="viewport">
 <svg role="img" aria-label="Pince courte A06, implantation de J7 et cotes des doigts" viewBox="0 0 1110 640" fill="none" stroke="#151515" stroke-linecap="round" stroke-linejoin="round" font-family="ui-monospace,monospace">
 <path d="M578 14V613M16 321H1092" stroke="#ddd"/>"""
     ]
 
     def view(mesh, cam, x, y, scale):
-        tx, ty, contours, lines = mesh_svg_paths(mesh, cam, x, y, scale, px=7, step_mm=0.7)
+        tx, ty, contours, lines = mesh_svg_paths(mesh, cam, x, y, scale, px=9, step_mm=0.6, tolerance=0.1)
         paths = f'<path fill="white" fill-rule="evenodd" stroke-width="{1.4 / scale}" d="{contours}"/><path stroke-width="{0.87 / scale}" d="{lines}"/>'
         elements.append(f'<g transform="translate({tx} {ty}) scale({scale})">{paths}</g>')
 
@@ -891,14 +900,14 @@ def hand_sheet():
     callout(259, 478, 222, 582, 186, "Bague")
     callout(421, 530, 438, 579, 464, "Fourche")
     label(290, 621, "Dessus")
-    view(trimesh.util.concatenate(gripper_parts(28)), iso, 730, 126, 3.55)
-    tip(iso, 730, 126, 3.55)
+    view(trimesh.util.concatenate(gripper_parts(28)), iso, 730, 116, 3.55)
+    tip(iso, 730, 116, 3.55)
     elements.append(
         '<g style="filter:grayscale(1)">'
-        + flush_pill_svg(iso, 730, 126, 3.55, V02_PALM_POS, [1, 0, 0], [0, 1, 0], 16, 12, 4.8, "#111")
+        + flush_pill_svg(iso, 730, 116, 3.55, V02_PALM_POS, [1, 0, 0], [0, 1, 0], 16, 12, 4.8, "#111")
         + "</g>"
     )
-    px, py = proj_pt(iso, V02_PALM_POS, 730, 126, 3.55)
+    px, py = proj_pt(iso, V02_PALM_POS, 730, 116, 3.55)
     callout(px, py, 989, 117, 1018, "V02")
     label(842, 303, "Trois quarts · J7 à 28°")
     # Magnify the working faces in the same projection as the closed profile.
@@ -918,7 +927,7 @@ def hand_sheet():
 <div><span>Pivot J7 depuis J5</span><b>93,5 mm sur X</b></div>
 <div><span>Appuis</span><b>20 × 18 mm · 4,6°</b></div>
 <div><span>Jeu central à 0°</span><b>6,8 mm</b></div>
-<div class="wide"><span>Étude A06</span><b>Racine affinée sous V02. Traverse de la fourche avancée pour dégager le boîtier de J7.</b></div>
+<div class="wide"><span>Étude A06</span><b>Coque d’un seul volume autour de J7 et de V02. Leviers encastrés, fondus dans le doigt mobile. Appuis, pivot et caméra inchangés.</b></div>
 <div class="wide"><span>Contrôle géométrique</span><b>Les neuf insertions dans l’anse du mug passent avec 1,9 mm de marge simulée. Aucun contact avec la paume sur les 61 positions de J7 à vide. <a href="nano-a06.html">Pince sans embout · 137 essais</a></b></div>
 <div class="wide"><span>Références</span><b><a href="#pince-detail">Caméra V02</a> · <a href="nano-profiles.html">Essais du prototype à pivot de 84,5 mm</a></b></div>
 </div>""")

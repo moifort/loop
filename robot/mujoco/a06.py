@@ -50,6 +50,22 @@ RAYS = RAYS.reshape(-1, 3)
 RAYS /= np.linalg.norm(RAYS, axis=1, keepdims=True)
 
 
+PALM_INERTIA = {
+    False: dict(
+        mass="0.017",
+        pos="0.094596745985 0.000153874758 -0.005709361642",
+        diaginertia="1.512235884e-05 1.502317021e-05 3.04572341e-06",
+        quat="0.473669774261 0.532550685678 0.51566508797 0.4755168022",
+    ),
+    True: dict(
+        mass="0.020",
+        pos="0.1016376651 0.0001307935 -0.0061262976",
+        diaginertia="2.08007743e-5 2.06966615e-5 3.08624944e-6",
+        quat="0.48026800 0.52415237 0.51798780 0.47570536",
+    ),
+}
+
+
 @lru_cache
 def meshes(tactile=False):
     # Keep concave areas between the housing, fingertips and cheeks open.
@@ -87,17 +103,12 @@ class A06(Hand):
         for name, groups in meshes(self.tactile).items():
             node = root.find(f".//body[@name='{name}']")
             node.remove(node.find("geom"))
-            if self.tactile and name == "palm":
-                # Freeze the local contact rig at the inertial properties compiled
-                # for the original removable tip (20cbcbb). Otherwise every
-                # extra loft interval adds a gram to this translating body.
-                # The separate inverse-dynamics arm retains its own inertias.
-                ET.SubElement(
-                    node, "inertial", mass="0.020",
-                    pos="0.1016376651 0.0001307935 -0.0061262976",
-                    diaginertia="2.08007743e-5 2.06966615e-5 3.08624944e-6",
-                    quat="0.48026800 0.52415237 0.51798780 0.47570536",
-                )
+            if name == "palm":
+                # Freeze the local contact rig at the properties compiled for the
+                # first A06 drawing (20cbcbb). Otherwise every extra loft interval
+                # adds a gram to this translating body, and shapes cannot be
+                # compared. The inverse-dynamics arm keeps its own inertias.
+                ET.SubElement(node, "inertial", **PALM_INERTIA[self.tactile])
             pivot = cad.HINGE if name == "finger" else np.zeros(3)
             node.set("pos", metres(pivot))
             for label, parts in groups:

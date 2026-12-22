@@ -168,7 +168,10 @@ function envelope(){
 }
 // ---------------------------------------------------------------- programs
 const HEAD='#version 300 es\nprecision highp float;precision highp int;\n';
+// Kept for grip-plan.js, which draws the gripper alone with the same lines and colours.
+const INK=globalThis.PLAN_INK=[];
 function program(vs,fs){
+  INK.push([HEAD+vs,HEAD+fs]);
   const p=gl.createProgram();
   for(const[type,src]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
     const s=gl.createShader(type);gl.shaderSource(s,HEAD+src);gl.compileShader(s);
