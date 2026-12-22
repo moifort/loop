@@ -154,7 +154,7 @@ def optical_track(rgb):
     return np.array([cols[valid].mean(), np.median(index[valid]) + 2]), "rim"
 
 
-def sample(m, d, group, params, pixels, reading, t, lift, travel):
+def sample(m, d, group, params, pixels, reading, t, lift, travel, camera=None):
     textile = group == "cloth"
     force, contact = reading
     first = m.geom("patch0" if textile else "vessel").id
@@ -166,7 +166,9 @@ def sample(m, d, group, params, pixels, reading, t, lift, travel):
             touched.add(m.geom_bodyid[a])
         if a == 0 and b >= first:
             table = True
-    if group == "glass":
+    if camera is not None:
+        rgb, point, how = camera(m, d, pixels)
+    elif group == "glass":
         rgb = optical(m, d, params, pixels)
         point, how = optical_track(rgb)
     else:
@@ -292,6 +294,7 @@ def simulate(group, key, params, seed=2304, *, supervisor=None, offset_mm=0, gri
         reading = jaw_step(
             m, d, t, i, rng, signal, closing_limit=limit,
             contact_arm=hand.contact_arm if hand else 0.0605,
+            motor_log=getattr(hand, "motor_log", None),
         )
         if hand:
             hand.record(m, d, i)
@@ -299,7 +302,8 @@ def simulate(group, key, params, seed=2304, *, supervisor=None, offset_mm=0, gri
                 return {**result, "status": "collision"}
         if i < 2000 or i % 100:
             continue
-        frames.append(sample(m, d, group, params, pixels, reading, t - 2, lift, travel))
+        frames.append(sample(m, d, group, params, pixels, reading, t - 2, lift, travel,
+                             getattr(hand, "camera", None)))
         if supervisor:
             supervisor.observe(m, d, frames[-1])
         if i == 3000:

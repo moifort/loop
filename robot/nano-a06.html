@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nano S · Pince A06</title>
+<link rel="stylesheet" href="ai/lab.css">
+<link rel="stylesheet" href="mujoco/control.css"><style>
+#bench{border-block:1px solid var(--line);padding-block:20px;align-items:start}
+#bench aside{padding-block:0}
+#bench .viewer{min-width:0;padding-block:0}
+#bench h2{margin-bottom:8px}
+#bench figure img{display:block;width:100%;image-rendering:pixelated;border-radius:4px}
+#bench figure{max-width:320px}
+#bench figcaption{padding:5px 0}
+#bench .pair{margin:10px 0 15px}
+#bench select{width:100%;max-width:100%;margin:0 0 10px}
+#bench ul{padding-left:18px}
+#bench [hidden]{display:none}
+#curve{width:100%;display:block}
+#photos{display:flex;gap:12px}
+#bench dl{font-size:13px}
+#bench dd{white-space:nowrap}
+#bench label, #matrix label{font-size:13px;color:var(--soft)}
+#chartLegend{font-size:13px;display:flex;gap:15px;margin-bottom:8px}
+#chartLegend span:before{display:inline-block;content:'';width:16px;border-top:2px solid currentColor;vertical-align:middle;margin-right:6px}
+#chartLegend span+span{color:var(--accent)}
+#chartLegend span+span:before{border-top-style:dashed}
+#focus{margin:5px 0 12px;color:var(--soft);font-size:13px}
+#report .row{justify-content:space-between}
+#report table{table-layout:fixed}
+#report th:first-child{width:29%}
+#report th,#report td{font-size:13px}
+#report td{vertical-align:middle}
+#report h2{margin-top:8px}
+#report .strip{display:block;margin:4px 0 0 auto;background:#ebeeee;height:5px;max-width:170px}
+.strip i{display:block;background:var(--accent);height:100%}
+#grid td small{display:block}
+#grid td.good{background:#edf6f3;color:var(--accent)}
+#grid th:first-child{width:16%}
+#matrix select{max-width:155px}
+#grid{margin-bottom:18px}
+#report .row select{flex:0 1 auto}
+#trials{margin-top:18px}
+#trials th:first-child{width:40%}
+#trials td button{font-size:inherit}
+#trials td:first-child{text-align:left}
+#bench,#matrix{scroll-margin-top:68px}
+@media(max-width:690px){
+#bench aside{padding-top:18px}
+#photos{gap:6px}
+#bench figcaption,#report td,#report th,#report small{font-size:11.5px}
+#bench .row{flex-wrap:wrap}
+#report td,#report th{overflow-wrap:anywhere}
+#bench .pair button{font-size:12px}
+}
+</style></head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navigation principale">
+<a class="brand" href="index.html">Nano S</a>
+<a href="index.html">Suivi</a>
+<a href="nano-bom.html">Plans</a><a href="nano-bom.html#bom">BOM</a>
+<a href="nano-s.html#simulation">Simulateur</a>
+<a class="cur" href="nano-feetech.html" aria-current="page">Essais</a>
+<a href="nano-ai.html">AI Lab</a>
+</nav></header>
+<main>
+<nav class="exercises" aria-label="Sous-sections Essais">
+<a href="nano-feetech.html">Moteurs &amp; Mécanique (Feetech)</a>
+<a href="mujoco/validation.html">Vérification des gestes (MuJoCo)</a>
+<a href="nano-efforts.html">V03 · V04 · Efforts virtuels</a>
+<a href="nano-control.html">Prise et appui</a>
+<a href="nano-domestic.html">Approche et objets</a>
+<a href="nano-special.html">Prises spéciales</a>
+<a href="nano-recovery.html">Reprise automatique</a>
+<a href="nano-adaptive.html">Prise par objet</a>
+<a href="nano-motion.html">Geste complet</a>
+<a href="nano-profiles.html">Profils de pince</a>
+<a href="nano-a06.html" aria-current="page">Pince A06</a>
+</nav>
+<div class="intro row"><div><h1>Pince A06</h1>
+<p>MuJoCo · Serrage, levée de 30 mm et transport de 100 mm · 137 essais</p></div>
+<a href="nano-bom.html#sheet-A06">Plan de la pince</a></div>
+<section class="lab" id="bench" aria-label="Détail d’un essai">
+<div class="viewer">
+<h2>Vision de la paume · V02</h2>
+<div id="photos"></div><p id="focus"></p>
+<div id="plot">
+<h2>Serrage · Force sur le doigt mobile</h2>
+<div id="chartLegend"><span>Contact MuJoCo</span><span>Estimation V03</span></div>
+<svg id="curve" role="img" aria-label="Force de contact et estimation par le moteur J7, en newtons" viewBox="0 0 610 174"></svg>
+</div>
+</div>
+<aside>
+<label for="case">Objet et condition</label><select id="case"></select>
+<div class="pair" id="modes" aria-label="Commande de J7"><button>Direct</button><button>Progressif</button><button>Doux</button></div>
+<h2 id="verdict" aria-live="polite"></h2>
+<p id="reason"></p>
+<dl id="readings"></dl>
+</aside>
+</section>
+<section id="report">
+<h2>Mug · Transport dans les limites des moteurs</h2>
+<p>Neuf positions par masse et par commande. Chaque case compte les trajets réussis sur 100 mm, sans dépassement moteur.</p>
+<table><thead><tr><th>Serrage J7</th><th>400 g</th><th>525 g</th><th>650 g</th><th>Total</th></tr></thead><tbody id="counts"></tbody></table>
+<div id="matrix" class="row"><h2>Décalage à l’entrée</h2><div class="row"><select id="control" aria-label="Serrage de la grille"><option>Direct</option><option>Progressif</option><option selected>Doux</option></select>
+<select id="mass" aria-label="Masse du mug"><option>400 g</option><option>525 g</option><option>650 g</option></select></div></div>
+<p>Écarts en millimètres autour de la pose prévue. La deuxième ligne donne le pic de couple du poignet J5 en N·m.</p>
+<table id="grid"><thead><tr><th>Z / X</th><th>−2</th><th>0</th><th>+2</th></tr></thead><tbody></tbody></table>
+<p>À 650 g, même en serrage doux, J5 dépasse sa limite à X +2 et Z −2 mm. Le mug parcourt les 100 mm mais le trajet est rejeté.</p>
+<h2>Objets du quotidien</h2>
+<p id="summary"></p>
+<p>Les réussites concernent uniquement des objets à anse. Le doigt mobile heurte les récipients de 45 et 54 mm pendant l’approche. Sur le linge, la prise est refusée ou le trajet interrompu.</p>
+<details><summary>Voir les 36 cas et ouvrir un essai</summary>
+<table id="trials"><thead><tr><th>Objet</th><th>Transport</th><th>Pic J5<br>N·m</th><th>Repère V02<br>à la levée</th></tr></thead><tbody></tbody></table></details>
+</section>
+<details><summary>Protocole et limites</summary>
+<p>La prise se situe à 123 mm de J5. Le pivot J7 est à 93,5 mm sur X. Les contacts utilisent des enveloppes convexes par tronçon des doigts, de la paume, du carter et de la fourche. Le poignet suit une trajectoire imposée. Les efforts de contact sont ensuite appliqués au modèle du bras pour contrôler J1 à J6. La simulation peut donc finir un geste qui dépasse les limites du robot.</p>
+<p>Le serrage direct plafonne à 0,48 N·m. Le progressif commence à 0,24 N·m puis remonte à 0,48 N·m pendant la levée. Le doux reste limité à 0,16 N·m. Ces trois réglages sont comparés sur les grandes anses. V03 déduit la force du courant simulé avec un bras de levier nominal de 29,5 mm. La courbe de référence additionne les forces normales sur le doigt mobile.</p>
+<p>V02 vise la prise depuis X 94, Y +5, Z −5 mm. Le calcul projette 128 × 72 rayons sur 100° × 68°. La distance affichée est la médiane des profondeurs des pixels de l’objet au serrage. Le suivi utilise seulement les images couleur bruitées. Le test de flou ajoute un filtre gaussien de 2 pixels après coup. Il ne mesure pas la netteté d’une caméra réelle.</p>
+<p>Avant le départ, V03 doit détecter le contact, V02 doit suivre le repère et V01 doit confirmer la levée. Pour compter un succès, l’objet doit rester tenu avec un écart maximal de 5 mm sur le trajet et de 3 mm en hauteur, une garde finale de 5 mm au moins et une inclinaison maximale de 12° pour les récipients. Les textiles peuvent monter davantage pour dégager la table.</p>
+<p>Le suivi V02 utilise le centre de la zone colorée. Un repère peut rester visible pendant que l’objet se déplace entre les doigts. La présence du repère ne suffit donc pas à valider la prise.</p>
+<p>Les 56 essais sur objets incluent les trois commandes pour dix grandes anses ou variantes. Les 81 essais de décalage reprennent le même mug avec un autre bruit d’image. La stratégie recentre les deux approches du mug de 400 g sur la même pose. Le réglage doux a été choisi après des essais centrés. Les variantes partagent des géométries. Ces comptes ne prédisent pas un taux de réussite réel. Inerties estimées, frottements imposés, liquide immobile, câbles et flexion du bras exclus.</p>
+</details>
+<footer><a href="nano-profiles.html">Profils précédents</a><a href="nano-bom.html#pince-detail">Optique V02</a><a href="mujoco/a06-data.js" download>Données des 137 essais</a></footer>
+</main><script src="mujoco/a06-data.js"></script><script src="mujoco/a06.js"></script>
+</body></html>

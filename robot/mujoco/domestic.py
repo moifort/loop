@@ -292,12 +292,14 @@ def palm_xml(lift_axis="0 1 0"):
 """
 
 
-def jaw_step(m, d, t, i, rng, signal, *, closing_limit=0.48, contact_arm=0.0605):
+def jaw_step(m, d, t, i, rng, signal, *, closing_limit=0.48, contact_arm=0.0605, motor_log=None):
     q, speed = d.qpos[2], d.qvel[2]
     motor = np.clip(
         8 * (np.pi / 3 * max(0, 1 - t / 1.6) - q) - 0.085 * speed, -closing_limit, 0.48
     )
     drag = 0.025 * np.tanh(speed / 0.04)
+    if motor_log is not None:
+        motor_log.append(float(motor))
     d.qfrc_applied[2] = motor - drag
     mj.mj_step(m, d)
     if i % 10:

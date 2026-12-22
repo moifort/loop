@@ -178,10 +178,10 @@ def trial(index, shift=0):
     return hand, r
 
 
-def arm_model():
+def arm_model(pivot=PIVOT):
     root = ET.parse(HERE / "nano-motors.xml").getroot()
     jaw = root.find(".//body[@name='finger']")
-    jaw.set("pos", metres(PIVOT * [-1, -1, 1]))
+    jaw.set("pos", metres(pivot * [-1, -1, 1]))
     jaw.find("joint").set("axis", "0 1 0")
     jaw.find("inertial").attrib.update(
         mass=".035", pos="-.03 0 0", diaginertia=".0001 .0004 .0004"
@@ -193,7 +193,7 @@ def arm_model():
 ARM = arm_model()
 
 
-def arm(h):
+def arm(h, model=ARM):
     # Table at 750 mm. Horizontal tool, stationary pedestal. Both scene bases are right-handed.
     basis = (
         np.diag([-1.0, -1.0, 1.0])
@@ -225,14 +225,14 @@ def arm(h):
     assert np.isfinite(q).all() and np.all(np.diff(times) > 0)
     v = np.gradient(q, times, axis=0)
     a = np.gradient(v, times, axis=0)
-    d = mj.MjData(ARM)
-    tip = ARM.body("gripper").id
+    d = mj.MjData(model)
+    tip = model.body("gripper").id
     for j, (f, t) in enumerate(loads):
         d.qpos[:], d.qvel[:], d.qacc[:] = q[j], v[j], a[j]
-        mj.mj_inverse(ARM, d)
+        mj.mj_inverse(model, d)
         assert np.max(abs(d.xpos[tip] - goals[j])) < 1e-8
         effort = d.qfrc_inverse.copy()
-        mj.mj_applyFT(ARM, d, f, t, d.xpos[tip], tip, effort)
+        mj.mj_applyFT(model, d, f, t, d.xpos[tip], tip, effort)
         torques.append(effort[2:8])
     tau = np.array(torques)
     speed = v[:, 2:8] * GEARS[:6]

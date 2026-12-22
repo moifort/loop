@@ -159,7 +159,7 @@ def fixed_finger():
     )
 
 
-def palm():
+def palm_components():
     """Palm around V02 with the lower finger, and the J7 motor in a housing above the camera."""
     shell = loft(
         (60.5, 0, 0.5, 22.8, 19.4, 2.5),
@@ -172,12 +172,17 @@ def palm():
     # The housing widens to the palm at the back and leaves the pivot cheeks free in front.
     housing = plate(box(60.8, 1.8, 107.6, 29.6).buffer(-7).buffer(7, 16), -17.4, 17.4)
     finger = fixed_finger()
+    return shell, housing, finger
+
+
+def palm():
+    shell, housing, finger = palm_components()
     # Room for the pivots of the moving finger.
     pivot = LineString([(HINGE[0], HINGE[2]), (HINGE[0] + 24, HINGE[2] + 2)]).buffer(10.3, 24)
     return carve(join(shell, housing, finger), *(plate(pivot, *sorted((s * 18, s * 30))) for s in (-1, 1)))
 
 
-def jaw():
+def jaw_components():
     """Moving finger, closed, on a fork outside the J7 housing."""
     # Keep the transverse web above the closing face to connect the two cheeks.
     web = loft(
@@ -194,7 +199,11 @@ def jaw():
         lever = LineString([(HINGE[0], HINGE[2]), (HINGE[0] + 20, HINGE[2])]).buffer(5.6, 16)
         lever = lever.union(LineString([(HINGE[0], HINGE[2]), (HINGE[0] + 0.1, HINGE[2])]).buffer(9.5, 32))
         cheeks.append(plate(lever, *sorted((s * 18.5, s * 22.4))))
-    return join(finger, web, *cheeks)
+    return finger, web, *cheeks
+
+
+def jaw():
+    return join(*jaw_components())
 
 
 def shoulder_mount():
@@ -202,7 +211,7 @@ def shoulder_mount():
     back = trimesh.creation.box(bounds=[[-55, -41, -14], [-49.4, 41, 14]])
     saddles = [trimesh.creation.box(bounds=[[-50, -20, z - 1.5], [-22, 20, z + 1.5]]) for z in (-16.7, 16.7)]
     feet = [
-        trimesh.creation.box(bounds=[[-55, s * 41 - 5 * (s > 0), -14], [-30, s * 41 + 5 * (s < 0), 14]])
+        trimesh.creation.box(bounds=[[-55, s * 41 - 5 * (s > 0), -14], [-47, s * 41 + 5 * (s < 0), 14]])
         for s in (-1, 1)
     ]
     webs = [
