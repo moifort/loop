@@ -1,4 +1,4 @@
-"""Export Nano with its arm raised to plan-3d-data.js for the orbit view of nano-bom.html.
+"""Export Nano and its three poses to plan-3d-data.js for the orbit view of nano-bom.html.
 
 uv run --python 3.13 --with numpy --with scipy --with shapely --with scikit-image --with trimesh --with numba --with mapbox-earcut --with fast-simplification --with cadquery-ocp==8.0.1.1 python gen_plan_3d.py "3606-0000-0096 assembly.STEP"
 The solids are the ones gen_views.py projects, with the goBILDA STEP of gen_chassis.py.
@@ -13,7 +13,7 @@ import numpy as np
 import trimesh
 from gen_blueprints import outline, read_step, servo, shoulder_drive
 from gen_chassis import chassis
-from gen_views import HERE, HUB_HALF, parts, section_marks
+from gen_views import HERE, HUB_HALF, parts, section_marks, so_links
 from OCP.BRep import BRep_Builder, BRep_Tool
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
 from OCP.BRepTools import BRepTools
@@ -24,9 +24,16 @@ from OCP.TopoDS import TopoDS, TopoDS_Compound
 
 # Triangles kept per lattice section: below this the ribs start to facet.
 ARC_FACES = (26000, 16000, 16000)
-SCALE = 15  # int16 steps per mm, enough for ±2184 mm
-# Arm, forearm and hand in one line, 10° off the vertical: J3 is at its -80° stop, J4 and J5 at 0°.
-RAISED = (-260, -260, -260)
+SCALE = 24  # int16 steps per mm, enough for ±1365 mm
+# Fold of the S at J1, then absolute angles of the arm, forearm and hand, roll and jaw, as in arm().
+# Raised, they are in one line 10° off the vertical: J3 is at its -80° stop, J4 and J5 at 0°.
+POSES = {
+    "folded": (180, -68.3, -194.65, -288.65, -90, 0),
+    "rest": (0, -160, -154, -97, 0, 24),
+    "raised": (0, -260, -260, -260, 0, 24),
+}
+# Frame of each SO-101 link in plan-3d.js: arm, forearm, hand, hand after J6, moving jaw.
+FRAMES = (2, 2, 3, 3, 3, 4, 4, 5, 5, 6)
 
 
 def solid(shape, tolerance, angle):
@@ -69,7 +76,7 @@ def wheel_mesh(step):
     return trimesh.util.concatenate(solids)
 
 
-def pack(mesh, name):
+def pack(mesh, name, frame=0):
     assert np.abs(mesh.vertices).max() * SCALE < 32767, name
     v = np.round(mesh.vertices * SCALE).astype("<i2")
     v, back = np.unique(v, axis=0, return_inverse=True)
@@ -79,13 +86,14 @@ def pack(mesh, name):
     print(f"{name}: {len(f)} triangles, {len(v)} vertices")
     return {
         "name": name,
+        "frame": frame,
         "v": base64.b64encode(v.tobytes()).decode(),
         "f": base64.b64encode(f.tobytes()).decode(),
     }
 
 
 def main():
-    fixed, moving, joints, arcs = parts("deployed", angles=RAISED)
+    fixed, moving, _, arcs = parts("deployed")
     # Leaders land on a rib of the face turned to the viewer: one anchor per side.
     near = section_marks(arcs, False)
     for arc in arcs:
@@ -93,18 +101,23 @@ def main():
     far = {k: v * [1, -1, 1] for k, v in section_marks(arcs, False).items()}
     for arc in arcs:
         arc.vertices[:, 1] *= -1
-    # Middle of the jaws, 116 mm past the wrist, and highest point of the hand.
-    lean = np.radians(RAISED[2])
-    wrist = np.array(joints["J05"])
-    grip = wrist + 116 * np.array([-np.cos(lean), np.sin(lean)])
-    hand = np.concatenate([m.vertices for m in moving])
-    peak = hand[hand[:, 2].argmax()]
-    top = max(arcs, key=lambda arc: arc.bounds[1, 2])
+    # Highest points of the S and of the hand, for the heights of each pose.
+    poses = {}
+    for name, angles in POSES.items():
+        _, moved, _, bows = parts("folded" if name == "folded" else "deployed", angles=angles[1:4])
+        top = max(bows, key=lambda arc: arc.bounds[1, 2]).vertices
+        hand = np.concatenate([m.vertices for m in moved[2:12]])
+        tops = [np.round(v[v[:, 2].argmax()], 1).tolist() for v in (top, hand)]
+        poses[name] = {"angles": angles, "top": tops[0], "peak": tops[1]}
     lattice = {id(arc): (f"S{i}", n) for i, (arc, n) in enumerate(zip(arcs, ARC_FACES), 1)}
     meshes = []
-    for i, mesh in enumerate(fixed + moving):
+    # The arm's links come in their own frames. The rest is placed, S2 and S3 turning about J1.
+    for i, mesh in enumerate(fixed + moving[:2] + moving[12:]):
         name, n = lattice.get(id(mesh), (f"P{i}", None))
-        meshes.append(pack(mesh.simplify_quadric_decimation(face_count=n) if n else mesh, name))
+        frame = 0 if i < len(fixed) else 1
+        meshes.append(pack(mesh.simplify_quadric_decimation(face_count=n) if n else mesh, name, frame))
+    for i, (v, faces) in enumerate(so_links()):
+        meshes.append(pack(trimesh.Trimesh(v, faces, process=False), f"L{i}", FRAMES[i]))
     empty = TopoDS_Compound()
     BRep_Builder().MakeCompound(empty)
     meshes.append(pack(solid(chassis(empty), 0.15, 0.3), "tray"))
@@ -114,12 +127,9 @@ def main():
         "meshes": meshes,
         "wheel": wheel,
         "shell": np.round(np.array(outline("B01").exterior.coords), 1).tolist(),
-        "joints": {k: [round(float(x), 2), round(float(z), 2)] for k, (x, z) in joints.items()},
         "hubs": HUB_HALF,
         "marks": {k: np.round([near[k], far[k]], 1).tolist() for k in near},
-        "top": np.round(top.vertices[top.vertices[:, 2].argmax()], 1).tolist(),
-        "grip": np.round(grip, 1).tolist(),
-        "peak": np.round(peak, 1).tolist(),
+        "poses": poses,
         "servos": {"J03": shoulder_drive(), "J04": servo(True), "J05": servo(False)},
     }
     out = HERE / "plan-3d-data.js"

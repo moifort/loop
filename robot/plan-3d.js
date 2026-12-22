@@ -1,4 +1,4 @@
-// Orbit view of Nano S unfolded, arm raised, in the line style of the sheets around it.
+// Orbit view of Nano S, folded, unfolded or arm raised, in the line style of the sheets around it.
 // Solids are drawn white into an offscreen buffer (normal, part, depth). Lines come from the jumps
 // in that buffer, as trace() does in gen_views.py. Dimensions and marks are an SVG laid over it.
 // Drawing axes, in mm: X to the right of the front view, Y away from the viewer, Z up.
@@ -8,21 +8,51 @@ const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,depth:false});
 if(!gl||typeof PLAN3D==='undefined')return;
 fig.hidden=false;
 
-const D=PLAN3D,ZMAX=1288,BX=325,BY=135,TARGET=[0,0,D.peak[2]/2-20],DEPTH=2600,MAX=14;
+const D=PLAN3D,BX=325,BY=135,DEPTH=2600,MAX=14;
 const VIEWS={face:[0,0],side:[90,0],iso:[38,22],top:[0,89.9]};
-const J=Object.fromEntries(Object.entries(D.joints).map(([k,[x,z]])=>[k,[x,0,z]]));
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ramp=(v,a,b)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 const add=(a,b,k=1)=>a.map((v,i)=>v+k*b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+
+// ---------------------------------------------------------------- poses
+// One course runs through the three poses, in the order of cyclePose() in nano-s.html:
+// 0 folded, 1 the S is up, 2 the arm is out, 3 the arm is raised.
+const STOPS={folded:0,rest:2,raised:3},A=Object.fromEntries(Object.entries(D.poses).map(([n,p])=>[n,p.angles]));
+const mix=(a,b,t)=>a.map((v,i)=>v+t*(b[i]-v)),rotate=(x,y,deg)=>{const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return[x*c-y*s,x*s+y*c]};
+let course=STOPS.raised,frames,joints,J,tilted;
+function setPose(q){
+  course=q;
+  const lift=ramp(q,0,1),reach=ramp(q,1,2),up=ramp(q,2,3),late=ramp(reach,.15,1);
+  let[,a,b,,,]=mix(mix(A.folded,A.rest,reach),A.raised,up);
+  const [,,,,roll,jaw]=mix(A.folded,A.rest,late),tool=mix([b-94],[b+57],late)[0]*(1-up)+A.raised[3]*up;
+  // Simulator axes, X to the left of the front view, until the last step of each frame.
+  const spin=(v,deg)=>{const[x,z]=rotate(v[0],v[2],deg);return[x,v[1],z]};
+  const shoulder=[0,0,1245],elbow=add(shoulder,spin([380,0,0],a)),wrist=add(elbow,spin([340,0,0],b));
+  const fold=([x,y,z])=>{const[v,w]=rotate(y,z-723,180*(1-lift));return[x,v,w+723]};
+  const hold=(at,deg)=>v=>{const[x,y,z]=add(at,spin(v,deg));return fold([-x,y,z])};
+  const hand=hold(wrist,tool),wristRoll=([x,y,z])=>{const[v,w]=rotate(y+2.05,z,roll);return hand([x,v-2.05,w])};
+  // Moving jaw about its own hinge, Rodrigues' formula.
+  const hinge=[84.5,15.74488,21.09095],n=[0,-.9988154,-.0486603],t=jaw*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
+  const grip=p=>{const v=add(p,hinge,-1),x=[n[1]*v[2]-n[2]*v[1],n[2]*v[0]-n[0]*v[2],n[0]*v[1]-n[1]*v[0]],d=dot(n,v)*(1-c);return wristRoll(add(hinge,v.map((e,i)=>e*c+x[i]*s+n[i]*d)))};
+  frames=[v=>v,fold,hold(shoulder,a),hold(elbow,b),hand,wristRoll,grip];
+  tilted=fold;
+  const flip=([x,y,z])=>[-x,y,z];
+  // Joint centres before and after the fold of the S.
+  joints={J02:[-261,0,984],J03:flip(shoulder),J04:flip(elbow),J05:flip(wrist)};
+  J={J01:[0,0,723],...Object.fromEntries(Object.entries(joints).map(([k,p])=>[k,fold(p)]))};
+}
+const near=n=>1-clamp(Math.abs(course-STOPS[n])*8,0,1);
+// Value of a setting along the course, from its value in each pose.
+const along=(folded,rest,raised,from=.3,to=1.7)=>mix(mix(folded,rest,ramp(course,from,to)),raised,ramp(course,2,3));
 
 // ---------------------------------------------------------------- geometry
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
 const LATTICE=1,SOLID=2,TRAY=3,WHEEL=4;
 const positions=[],indices=[];
 let count=0;
-// Class in the low three bits, part number above: two touching parts are parted by a line.
+// Class in the low three bits, part number above, frame of the pose above 256: two touching parts are parted by a line.
 let part=0;
 function mesh(m,kind,place){
-  const v=new Int16Array(bytes(m.v)),f=new Uint16Array(bytes(m.f)),n=v.length/3,out=new Float32Array(n*4),id=(++part%31)*8+kind;
+  const v=new Int16Array(bytes(m.v)),f=new Uint16Array(bytes(m.f)),n=v.length/3,out=new Float32Array(n*4),id=(++part%31)*8+kind+256*(m.frame||0);
   for(let i=0;i<n;i++){
     let p=[v[3*i]/D.scale,v[3*i+1]/D.scale,v[3*i+2]/D.scale];
     if(place)p=place(p);
@@ -67,11 +97,11 @@ function envelope(){
   return[...line,line[0]];
 }
 // Dashed covers of the two arm links, from arm_detail() in gen_views.py.
-const covers=[['J03','J04',26,340,.074,24,33],['J04','J05',40,281,-.0153,22,29]].map(([a,b,x0,x1,slope,h,depth])=>{
-  const o=J[a],d=add(J[b],o,-1),l=Math.hypot(...d),ax=d.map(v=>v/l),nx=[ax[2],0,-ax[0]],r=h-3,pts=[];
+const covers=()=>[['J03','J04',26,340,.074,24,33],['J04','J05',40,281,-.0153,22,29]].map(([a,b,x0,x1,slope,h,depth])=>{
+  const o=joints[a],d=add(joints[b],o,-1),l=Math.hypot(...d),ax=d.map(v=>v/l),nx=[ax[2],0,-ax[0]],r=h-3,pts=[];
   for(let i=0;i<48;i++){
     const t=i*Math.PI/24,u=(Math.cos(t)>=0?x1-r:x0+r)+r*Math.cos(t),v=r*Math.sin(t)+u*slope;
-    for(const y of[-depth,depth])pts.push(add(add(add(o,ax,u),nx,v),[0,y,0]));
+    for(const y of[-depth,depth])pts.push(tilted(add(add(add(o,ax,u),nx,v),[0,y,0])));
   }
   return pts;
 });
@@ -90,8 +120,8 @@ function program(vs,fs){
   return{use(){gl.useProgram(p)},u:n=>cache[n]??=gl.getUniformLocation(p,n)};
 }
 const FULL='void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(p,0,1);}';
-const solidPass=program(`layout(location=0) in vec4 a;uniform mat3 cam;uniform vec4 fit;out vec3 q;flat out float id;
-void main(){q=cam*a.xyz;id=a.w;gl_Position=vec4(q.xy*fit.xy+fit.zw,-q.z/${DEPTH}.,1);}`,
+const solidPass=program(`layout(location=0) in vec4 a;uniform mat3 cam;uniform mat4 pose[7];uniform vec4 fit;out vec3 q;flat out float id;
+void main(){int w=int(a.w+.5);q=cam*(pose[w>>8]*vec4(a.xyz,1)).xyz;id=float(w&255);gl_Position=vec4(q.xy*fit.xy+fit.zw,-q.z/${DEPTH}.,1);}`,
 `in vec3 q;flat in float id;out vec4 o;
 void main(){vec3 n=normalize(cross(dFdx(q),dFdy(q)));o=vec4(n*.5+.5,id/255.);}`);
 // One texel wide lines on the nearer side of each jump. r: inner line, g: silhouette of the robot.
@@ -185,15 +215,17 @@ function resize(){
 }
 
 // ---------------------------------------------------------------- camera
-let yaw=VIEWS.iso[0],pitch=VIEWS.iso[1],zoom=1,panX=0,panY=0,queued=0,move=0;
+let yaw=VIEWS.iso[0],pitch=VIEWS.iso[1],zoom=1,panX=0,panY=0,queued=0,move=0,goal=course,shift=0;
 let R,U,E,k,ox,oy;
-const fit=()=>Math.min((W-180)/760,H/(D.peak[2]+400));
+// Centre of the view, scale and sideways shift that frame each pose. Wide enough before the S swings up.
+const framing=()=>{const narrow=W<700?42:0;return along([0,0,385,Math.min((W-180)/760,H/1230),narrow],[120,0,600,Math.min(W/1500,(W-60)/1400,H/1780),narrow/3],[0,0,1040,Math.min((W-180)/760,H/2519),narrow],0,.5)};
 function camera(){
   const y=yaw*Math.PI/180,p=pitch*Math.PI/180;
   E=[Math.cos(p)*Math.sin(y),-Math.cos(p)*Math.cos(y),Math.sin(p)];
   R=[Math.cos(y),Math.sin(y),0];
   U=[-Math.sin(p)*Math.sin(y),Math.sin(p)*Math.cos(y),Math.cos(p)];
-  k=fit()*zoom;ox=W/2+(W<700?42:0)+panX-dot(TARGET,R)*k;oy=H/2+panY+dot(TARGET,U)*k;
+  const f=framing();k=f[3]*zoom;
+  ox=W/2+f[4]+panX-dot(f.slice(0,3),R)*k;oy=H/2+panY+dot(f.slice(0,3),U)*k;
 }
 const P=p=>[ox+dot(p,R)*k,oy-dot(p,U)*k];
 function request(){if(!queued)queued=requestAnimationFrame(()=>{queued=0;draw()})}
@@ -208,6 +240,7 @@ function draw(){
   gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);
   solidPass.use();
   gl.uniformMatrix3fv(solidPass.u('cam'),false,[R[0],U[0],E[0],R[1],U[1],E[1],R[2],U[2],E[2]]);
+  gl.uniformMatrix4fv(solidPass.u('pose'),false,frames.flatMap(f=>{const o=f([0,0,0]);return[...[[1,0,0],[0,1,0],[0,0,1]].flatMap(e=>[...add(f(e),o,-1),0]),...o,1]}));
   gl.uniform4f(solidPass.u('fit'),2*k/W,2*k/H,2*ox/W-1,1-2*oy/H);
   gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,index.length,gl.UNSIGNED_INT,0);
   gl.disable(gl.DEPTH_TEST);
@@ -225,6 +258,7 @@ function draw(){
   dashes();
   annotate();
   for(const b of fig.querySelectorAll('[data-view]')){const[y,p]=VIEWS[b.dataset.view];b.setAttribute('aria-pressed',Math.abs(((yaw-y+540)%360)-180)<.5&&Math.abs(pitch-p)<.5)}
+  for(const b of fig.querySelectorAll('[data-pose]'))b.setAttribute('aria-pressed',goal===STOPS[b.dataset.pose]);
   fig.classList.toggle('moved',zoom!==1||!!panX||!!panY);
   fig.querySelector('[data-step="1"]').disabled=zoom>=MAX;
   fig.querySelector('[data-step="-1"]').disabled=zoom<=.6;
@@ -237,7 +271,7 @@ function hull(points){
   return[...ring,ring[0]];
 }
 function dashes(){
-  const lines=[envelope(),...covers.map(hull)],out=[],half=.42;
+  const lines=[envelope(),...covers().map(hull)],out=[],half=.42;
   for(const line of lines){
     let s=0;
     for(let i=1;i<line.length;i++){
@@ -276,36 +310,46 @@ function dim(A,B,off,value,o=1){
   const r=ang*Math.PI/180;
   word([(a2[0]+b2[0])/2+Math.sin(r)*6,(a2[1]+b2[1])/2-Math.cos(r)*6],value,'middle',ang,'',o);
 }
-// The arm stands on end when seen from above: its marks take their own directions there.
-const ABOVE={J03:[-.7,1],J01:[.1,1],J06:[.8,1],ARM:[-.6,-1],J04:[.1,-1],J05:[.8,-1]};
-// Mark, anchor on the near (0) or far (1) face, direction of its leader in the front view.
-const hub=(id,dx=0,dz=0)=>[-1,1].map(s=>add(J[id],[dx,s*D.hubs[id],dz]));
-const mid=J.J03.map((v,i)=>(v+J.J04[i])/2);
+// Marks: name, part, the two faces their leader may start from, then per pose (folded, rest, raised)
+// the offset of the anchor and the direction of the leader, both in the front view.
+const sides=f=>()=>[-1,1].map(f),hub=id=>sides(s=>tilted(add(joints[id],[0,s*D.hubs[id],0]))),rib=id=>()=>D.marks[id].map(tilted);
 const MARKS=[
-  ['J3','J03',hub('J03',-16,13),[-1,.45]],['J2','J02',hub('J02'),[.9,.4]],['J1','J01',hub('J01'),[.8,.6]],
-  ['J4','J04',[-1,1].map(s=>add(J.J04,[-14,s*33,-14])),[-1,.25]],['J5','J05',[-1,1].map(s=>add(J.J05,[-14,s*31,-14])),[-1,.25]],
-  ['J6 / J7','J06',[-1,1].map(s=>[D.grip[0],s*14,D.grip[1]]),[-1,.25]],
-  ['S1','S01',D.marks.S01,[.8,-.6]],['S2','S02',D.marks.S02,[-.8,-.7]],['S3','S03',D.marks.S03,[-.8,.7]],
-  ['A','ARM',[-1,1].map(s=>add(mid,[0,s*20,0])),[-1,.25]],
-  ['B1','B01',[-1,1].map(s=>[-85,s*70,89]),[-1,.5]],['R1','R01',[-1,1].map(s=>[261,s*121,69]),[.6,.8]],
+  ['J3','J03',hub('J03'),[[16,-14],[-16,13],[-16,13]],[[1,-.1],[-1,.45],[-1,.45]]],
+  ['J2','J02',hub('J02'),0,[[-.5,.85],[.9,.4],[.9,.4]]],
+  ['J1','J01',sides(s=>[0,s*D.hubs.J01,723]),0,[[.85,.5],[.8,.6],[.8,.6]]],
+  ['J4','J04',sides(s=>tilted(add(joints.J04,[0,s*33,0]))),[[-14,14],[14,-20],[-14,-14]],[[-.15,1],[.55,-.8],[-1,.25]]],
+  ['J5','J05',hub('J05'),[[14,14],[14,-20],[-14,-14]],[[.7,.7],[.5,-.8],[-1,.25]]],
+  ['J6 / J7','J06',sides(s=>add(frames[4]([116,0,0]),[0,s*14,0])),[[0,0],[14,0],[0,0]],[[-.8,-.35],[-.75,-.7],[-1,.25]]],
+  ['S1','S01',()=>D.marks.S01,0,[[.8,-.6],[.8,-.6],[.8,-.6]]],
+  ['S2','S02',rib('S02'),0,[[-.8,.6],[-.8,-.7],[-.8,-.7]]],
+  ['S3','S03',rib('S03'),0,[[-.9,-.4],[-.8,.7],[-.8,.7]]],
+  ['A','ARM',sides(s=>tilted(add(mix(joints.J03,joints.J04,.5),[0,s*20,0]))),0,[[.5,.7],[.4,-.9],[-1,.25]]],
+  ['B1','B01',sides(s=>[-85,s*70,89]),0,[[-1,.15],[-1,.5],[-1,.5]]],
+  ['R1','R01',sides(s=>[261*(E[0]<-.35&&E[2]<.85?-1:1),s*121,69]),0,[[.6,.8],[.6,.8],[.6,.8]]],
 ];
+// Raised, the arm stands on end when seen from above: its marks take their own directions there.
+const ABOVE={J03:[-.7,1],J01:[.1,1],J06:[.8,1],ARM:[-.6,-1],J04:[.1,-1],J05:[.8,-1]};
+const spaced=v=>Math.round(v).toString().replace(/(?=...$)/,' ').trim();
 function annotate(){
   art='';
   const face=Math.abs(E[1]),side=Math.abs(E[0]),flat=ramp(face,.985,.998),edge=ramp(side,.985,.998),plan=ramp(E[2],.75,.95);
   const sy=E[1]<=0?-1:1,sx=E[0]>=0&&plan<.5?1:-1;
+  const rest=near('rest'),raised=near('raised'),folded=near('folded'),open=rest+raised;
+  // Heights come with a settled pose. S top, hand top.
+  const pose=D.poses[folded?'folded':raised?'raised':'rest'],ZMAX=pose.top[2],still=open+folded;
   // Ground, axes and centre marks belong to the straight views.
-  for(const[o,x0,x1,d]of[[flat,-455,455,0],[edge,-195,195,1]]){
+  for(const[o,x0,x1,d]of[[flat,-455,455+295*rest,0],[edge,-195,195,1]]){
     if(o<.03)continue;
     const g=x=>P(d?[0,x,0]:[x,0,0]);
     stroke(g(x0),g(x1),'#151515',1.6,'',o);stroke(P([0,0,-20]),P([0,0,ZMAX+30]),'#777',.8,'14 4 2 4',o);
   }
   // Servos J3 to J5: the arm sheet's drawings, laid in the plane of each joint.
-  const show=ramp(face,.22,.5);
+  const o0=tilted([0,0,0]),axisY=add(tilted([0,1,0]),o0,-1),axisZ=add(tilted([0,0,1]),o0,-1),toward=dot(axisY,E),show=ramp(Math.abs(toward),.22,.5);
   if(show>.03)for(const id of['J03','J04','J05']){
-    const c=J[id],[x,y]=P(add(c,[0,sy*D.hubs[id],0]));
+    const c=joints[id],[x,y]=P(tilted(add(c,[0,Math.sign(toward)*D.hubs[id],0])));
     let t='translate(-125 -152)';
-    if(id!=='J03'){const q=J[id==='J04'?'J03':'J04'];t=`rotate(${Math.atan2(q[2]-c[2],c[0]-q[0])*180/Math.PI})`}
-    art+=`<g opacity="${show.toFixed(2)}" transform="matrix(${[R[0]*k,-U[0]*k,0,U[2]*k,x,y].map(v=>v.toFixed(4)).join(' ')})"><g transform="${t}">${D.servos[id].replaceAll('stroke-width=".32"','stroke-width="1.25"')}</g></g>`;
+    if(id!=='J03'){const q=joints[id==='J04'?'J03':'J04'];t=`rotate(${Math.atan2(q[2]-c[2],c[0]-q[0])*180/Math.PI})`}
+    art+=`<g opacity="${show.toFixed(2)}" transform="matrix(${[R[0]*k,-U[0]*k,-dot(axisZ,R)*k,dot(axisZ,U)*k,x,y].map(v=>v.toFixed(4)).join(' ')})"><g transform="${t}">${D.servos[id].replaceAll('stroke-width=".32"','stroke-width="1.25"')}</g></g>`;
   }
   for(const c of Object.values(J)){
     if(flat<.03)break;
@@ -317,29 +361,36 @@ function annotate(){
   dim([-250,sy*102,48],[250,sy*102,48],[0,0,-198],'500',flat);
   dim([sx*250,-102,48],[sx*250,102,48],[0,0,-198],'204',edge);
   // Heights stand clear of the drawing, on the left and right of the screen.
-  const reach=[...[-BX,BX].flatMap(x=>[-BY,BY].map(y=>[x,y,0])),[-309,0,984],J.J05,[D.peak[0],0,D.peak[2]]],xs=reach.map(p=>dot(p,R));
+  const reach=[...[-BX,BX].flatMap(x=>[-BY,BY].map(y=>[x,y,0])),tilted([-309,0,984]),J.J05,frames[4]([100,0,-34]),frames[4]([100,0,34])],xs=reach.map(p=>dot(p,R));
   const up=ramp(U[2],.35,.6),col=(d)=>R.map(v=>v*d),lo=Math.min(...xs),hi=Math.max(...xs);
   const L=col(lo),Q=col(hi);
-  const total=Math.round(D.peak[2]).toString().replace(/(?=...$)/,' '),out=Math.max(170,82/k);
-  dim(L,add(L,[0,0,ZMAX]),col(-out),'1 288',up);
-  dim(L,add(L,[0,0,D.peak[2]]),col(-out-34/k),total,up);
-  if(up>.03)for(const p of[D.top,D.peak])stroke(P(add(L,add(col(-out/2),[0,0,p[2]]))),P(p),'#999',.9,'',up);
+  const out=Math.max(150,82/k);
+  dim(L,add(L,[0,0,ZMAX]),col(-out),spaced(ZMAX),up*still);
+  dim(L,add(L,[0,0,pose.peak[2]]),col(-out-34/k),spaced(pose.peak[2]),up*raised);
+  for(const[p,o]of[[pose.top,up*still],[pose.peak,up*raised]])if(o>.03)stroke(P(add(L,add(col(-out/2),[0,0,p[2]]))),P(p),'#999',.9,'',o);
   dim(Q,add(Q,[0,0,723]),col(Math.max(60,84/k)),'723',flat);
-  dim(Q,add(Q,[0,0,1245]),col(Math.max(60,84/k)+36/k),'1 245',flat);
-  dim([0,-56,ZMAX],[0,56,ZMAX],[0,0,75],'112',edge);
-  const links=ramp(face,.5,.75);
+  dim(Q,add(Q,[0,0,1245]),col(Math.max(60,84/k)+36/k),'1 245',flat*open);
+  dim([-BX,0,ZMAX],[710.8,0,ZMAX],[0,0,132],'1 035,8',flat*rest);
+  if(flat*folded>.03){
+    // Outer diameter of the closed ring.
+    const c=218.5,a=P([-c,0,462-c]),b=P([c,0,462+c]),o=flat*folded,[x,y]=P([c*.45,0,462+c*.45]);
+    stroke(a,b,'#151515',1,'',o);for(const p of[a,b])stroke([p[0]-6,p[1]],[p[0]+6,p[1]],'#666',1.8,'',o);
+    word([x-5,y-5],'Ø 618','middle',E[1]<0?-45:45,'',o);
+  }
+  dim([0,-56,ZMAX],[0,56,ZMAX],[0,0,75],'112',edge*still);
+  const links=ramp(face,.5,.75)*open,over=raised?1:-1;
   // Square to the arm, on the side away from its marks.
   const beside=(a,b,d)=>{const v=add(b,a,-1),l=Math.hypot(...v);return[v[2]/l*d,0,-v[0]/l*d]};
-  dim(J.J03,J.J04,beside(J.J03,J.J04,Math.max(110,44/k)),'380',links);
-  dim(J.J04,J.J05,beside(J.J04,J.J05,Math.max(110,44/k)),'340',links);
+  dim(J.J03,J.J04,beside(J.J03,J.J04,over*Math.max(110,44/k)),'380',links);
+  dim(J.J04,J.J05,beside(J.J04,J.J05,over*Math.max(110,44/k)),'340',links);
 
   // Leaders keep their length on screen. Labels closer than a line of text push each other apart.
   // End-on, they leave from the edge on the right of the screen. From above, from both long sides.
   const turned=ramp(side,.7,.95)*(1-plan);
-  const marks=MARKS.map(([name,id,at,front])=>{
-    const[dx,dz]=plan>.5&&ABOVE[id]||front;
-    const s=plan>.5?Math.sign(dz):Math.abs(E[1])>.35?sy:Math.sign(R[1]);
-    const a=at[s<0?0:1],p=P(id==='R01'&&E[0]<-.35&&plan<.5?[-a[0],a[1],a[2]]:a),dir=[dx,s*(turned+plan*1.4),dz*(1-.8*turned)],v=[dot(dir,R),-dot(dir,U)],l=Math.hypot(...v)||1;
+  const marks=MARKS.map(([name,id,faces,offset,fronts])=>{
+    const[dx,dz]=plan>.5&&course>2.5&&ABOVE[id]||along(...fronts),shift=offset?along(...offset):[0,0];
+    const s=plan>.5?Math.sign(dz):Math.abs(E[1])>.35?sy:Math.sign(R[1]),[a,b]=faces();
+    const p=P(add(a[1]*s>b[1]*s?a:b,[shift[0],0,shift[1]])),dir=[dx,s*(turned+plan*1.4),dz*(1-.8*turned)],v=[dot(dir,R),-dot(dir,U)],l=Math.hypot(...v)||1;
     const n=v.map(x=>x/l),len=Math.min(62,34+W*.03);
     return{name,id,p,x:p[0]+n[0]*len,y:p[1]+n[1]*len,right:n[0]>=0,w:name.length*9+8};
   });
@@ -379,8 +430,21 @@ function go(y,p,reset){
   };
   move=requestAnimationFrame(tick);
 }
+// Run the course to a pose and bring the whole robot back into view.
+function take(name){
+  cancelAnimationFrame(shift);goal=STOPS[name];
+  const from=course,span=matchMedia('(prefers-reduced-motion:reduce)').matches?1:Math.abs(goal-from)*750,t0=performance.now();
+  const tick=now=>{
+    const t=span?clamp((now-t0)/span,0,1):1;
+    setPose(from+(goal-from)*t);request();
+    shift=t<1?requestAnimationFrame(tick):0;
+  };
+  shift=requestAnimationFrame(tick);
+  go(yaw,pitch,true);
+}
 fig.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.pose){take(b.dataset.pose);return}
   if(b.dataset.view)go(...VIEWS[b.dataset.view],true);
   else if(b.dataset.step==='0')go(...VIEWS.iso,true);
   else{still();zoomAt(W/2,H/2,zoom*(+b.dataset.step>0?1.5:1/1.5))}
@@ -419,6 +483,7 @@ view.addEventListener('keydown',e=>{
   if(a)turn(...a);else if(e.key==='+'||e.key==='=')zoomAt(W/2,H/2,zoom*1.3);else if(e.key==='-')zoomAt(W/2,H/2,zoom/1.3);else return;
   e.preventDefault();still();
 });
+setPose(course);
 canvas.addEventListener('webglcontextlost',()=>{fig.hidden=true});
 new ResizeObserver(resize).observe(view);
 })();

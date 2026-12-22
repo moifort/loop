@@ -30,14 +30,22 @@ BASE_HALF, WHEEL_Y = 135, 102
 HUB_HALF = {"J01": 31, "J02": 31, "J03": 56, "J04": 33, "J05": 32}
 
 
-def arm(folded, angles=None):
-    """Decode Nano's adapted SO-101 links and reproduce links() and toolPose() in nano-s.html.
-
-    angles: absolute angles of the arm, forearm and hand, to replace those of the pose.
-    """
+def so_links():
+    """Decode Nano's adapted SO-101 links, each in the frame of its own joint."""
     source = (HERE / "nano-s.html").read_text()
     encoded = json.loads(re.search(r"const soMeshes=(.*?);", source, re.DOTALL)[1])
     assert len(encoded) == 10
+    for data in encoded:
+        words = np.frombuffer(base64.b64decode(data), dtype="<i2")
+        end = 1 + 3 * words[0]
+        yield words[1:end].reshape(-1, 3) / 64, words[end:].reshape(-1, 3)
+
+
+def arm(folded, angles=None):
+    """Place the links as links() and toolPose() do in nano-s.html.
+
+    angles: absolute angles of the arm, forearm and hand, to replace those of the pose.
+    """
     a, b = (-68.3, -194.65) if folded else (-160, -154)
     tool = b + (-94 if folded else 57)
     if angles:
@@ -51,10 +59,7 @@ def arm(folded, angles=None):
     wrist = elbow + spin(b).apply([340, 0, 0])
     pivots = [shoulder, elbow, wrist]
     links = []
-    for i, data in enumerate(encoded):
-        words = np.frombuffer(base64.b64decode(data), dtype="<i2")
-        end = 1 + 3 * words[0]
-        v = words[1:end].reshape(-1, 3) / 64
+    for i, (v, faces) in enumerate(so_links()):
         if i == 9 and not folded:
             hinge = np.array([84.5, 15.74488, 21.09095])
             jaw = Rotation.from_rotvec(np.radians(24) * np.array([0, -0.9988154, -0.0486603]))
@@ -65,7 +70,7 @@ def arm(folded, angles=None):
         group = 0 if i < 2 else 1 if i < 5 else 2
         v = pivots[group] + spin([a, b, tool][group]).apply(v)
         v[:, 0] *= -1  # +X in the simulator points left on the sheet.
-        links.append(trimesh.Trimesh(v, words[end:].reshape(-1, 3), process=False))
+        links.append(trimesh.Trimesh(v, faces, process=False))
     return links, [(-x, z) for x, _, z in pivots]
 
 
