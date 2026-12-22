@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nano S · Efforts virtuels</title>
+<link rel="stylesheet" href="ai/lab.css">
+<style>
+:root{--signal:#ad481b}
+.pair{margin:0 0 16px}
+.pair button{font-size:14px}
+.viewer svg{width:100%;display:block}
+#drawing{background:#f7f8f8;border-radius:8px;max-height:300px}
+#plot{cursor:crosshair;margin:4px 0}
+.legend{margin-top:12px;justify-content:start;gap:8px 18px}
+.legend span:before{content:'';width:22px;border-top:3px solid}
+.legend span:nth-child(2){color:var(--signal)}
+.legend span:nth-child(2):before{border-top-style:dashed}
+.legend span:last-child:before{border:0;height:12px;background:#eef0f1}
+aside label{display:block;color:var(--soft);font-size:13px;margin:12px 0}
+select{display:block;width:100%;margin-top:4px;color:var(--ink);font-size:14px}
+#live{margin:15px 0;font-size:13px;color:var(--soft)}
+#live b{font-size:24px;color:var(--ink);display:block;letter-spacing:-.7px}
+#live div:last-child b,.warn{color:var(--signal)}
+#live div{flex:1}
+.intro,#method{scroll-margin-top:65px}
+#currents{font-size:13px}
+#time{min-width:92px;text-align:right}
+#verdict{margin-top:16px}
+#results{padding:22px 0}
+#results .row{justify-content:space-between}
+#results small{display:block;margin-top:8px}
+tbody tr:last-child{font-weight:400}
+tbody tr[aria-current]{background:#f3f5f5}
+td,th{padding:7px}
+td button{padding:2px 0;text-align:left;background:none;border:0;text-decoration:underline;text-underline-offset:3px;min-height:28px}
+td button:hover{color:var(--signal)}
+@media(max-width:690px){#results .row{flex-wrap:wrap}th,td{font-size:12px;padding:6px 3px}.extra{display:none}.pair{margin:0 0 8px}#drawing{min-height:165px}.legend{gap:4px 9px}.legend span:before{width:15px}}
+</style>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navigation principale">
+<a class="brand" href="index.html">Nano S</a>
+<a href="index.html">Suivi</a>
+<a href="nano-bom.html">Plans</a><a href="nano-bom.html#bom">BOM</a>
+<a href="nano-s.html#simulation">Simulateur</a>
+<a class="cur" href="nano-feetech.html" aria-current="page">Essais</a>
+<a href="nano-ai.html">AI Lab</a>
+</nav></header>
+<main>
+<nav class="exercises" aria-label="Sous-sections Essais">
+<a href="nano-feetech.html">Moteurs &amp; Mécanique (Feetech)</a>
+<a href="mujoco/validation.html">Vérification des gestes (MuJoCo)</a>
+<a href="nano-efforts.html" aria-current="page">V03 · V04 · Efforts virtuels</a>
+</nav>
+<div class="intro row">
+<div><h1>Efforts virtuels</h1><p>60 essais MuJoCo · Les courants sont simulés. Le robot reste à étalonner sur banc.</p></div>
+<a id="plan" href="nano-bom.html#v03">Voir le capteur dans Plans</a>
+</div>
+<section class="lab" aria-label="Relecture des simulations">
+<div class="viewer">
+<div class="pair"><button data-sensor="v03">V03 · Serrage</button><button data-sensor="v04">V04 · Appui sur vitre</button></div>
+<svg id="drawing" viewBox="0 0 640 300" role="img" aria-label="Vue de côté du geste simulé"></svg>
+<div class="row legend"><span>Référence</span><span>Estimation</span><span>Période évaluée</span></div>
+<svg id="plot" role="img" aria-label="Force de référence et estimation en newtons au cours du temps"></svg>
+<div class="row"><button id="play">Lire</button><input id="seek" aria-label="Instant du geste" type="range" min="0" step="1" value="0"><output id="time" for="seek"></output></div>
+</div>
+<aside>
+<h2 id="heading"></h2>
+<label>Scénario<select id="trial"></select></label>
+<label>Courants et modèle<select id="mode">
+<option value="ideal">Idéaux</option><option value="noise" selected>Bruit de mesure</option><option value="bias">Bruit et défauts d’étalonnage</option>
+</select></label>
+<div class="row" id="live"><div>Référence<b id="actual"></b></div><div>Estimation<b id="estimated"></b></div></div>
+<p id="currents"></p>
+<div id="verdict" aria-live="polite"></div><p id="reason"></p>
+<dl>
+<div><dt>Erreur absolue moyenne</dt><dd id="mae"></dd></div>
+<div><dt>Durée avec signal</dt><dd id="duty"></dd></div>
+<div><dt id="peakLabel"></dt><dd id="peak"></dd></div>
+</dl>
+<button id="csv">Exporter la trace · CSV</button>
+</aside>
+</section>
+<section id="results">
+<div class="row"><h2 id="caption"></h2><a href="#method">Méthode et limites ↓</a></div>
+<small id="interval"></small>
+<table aria-labelledby="caption">
+<thead><tr><th>Scénario</th><th>Réf. (N)</th><th>Est. (N)</th><th class="extra">Erreur (N)</th><th class="extra">Signal</th><th>Diagnostic</th></tr></thead>
+<tbody id="trials"></tbody></table>
+<small>La référence et l’estimation sont des moyennes. L’erreur est la moyenne des écarts absolus. Le signal est la part du temps où le détecteur indique un contact.</small>
+</section>
+<details id="method">
+<summary>Comment lire ces essais</summary>
+<p>Chaque ligne rejoue un calcul enregistré. Le trait noir donne la force de référence du modèle. La courbe orange donne l’effort que Nano déduit des courants synthétiques. Le seuil de détection est fixé à 1 N. On considère le signal comme stable s’il est présent sur au moins 90 % de la période grisée. Ces deux critères sont des hypothèses de travail.</p>
+<p><b>V03 · Serrage.</b> Un doigt mobile ferme la pince de 60° à 0°, maintient la consigne puis rouvre. MuJoCo calcule la réaction d’un objet rigide ou souple. Le capteur estime la force à partir du couple de J7 corrigé des frottements et du bras de levier. Il signale un contact tant que la vitesse du doigt reste sous 0,15 rad/s et que l’ouverture dépasse 2 mm. Sans signal, la sortie vaut zéro. Une butée à 32° imite une panne à vide. La pression locale, le glissement et le maintien de l’objet en l’air restent inconnus.</p>
+<p><b>V04 · Appui.</b> La trajectoire de la <a href="nano-s.html#vitre">vitre du simulateur</a> impose le geste entre 1 et 2,03 m. On ajoute un tampon de 0 à 6 mm à la pointe, avec une raideur supposée de 1 N/mm et un coefficient de frottement de 0,2. Le témoin sans tampon ne transmet aucune force. La charge de 338 g représente un exemple de microfibre humide avec support.</p>
+<p>À chaque pose, le jumeau calcule les couples attendus sans contact. L’écart avec les couples estimés sur J3, J4 et J5 permet de séparer l’appui normal et le frottement vertical. Le pic est le rapport maximal au couple nominal sur le geste entier. Au-delà de 100 %, le calcul conserve la trajectoire imposée. L’exécution réelle reste à vérifier. Le roulis J6 et la régulation de l’appui ne sont pas simulés.</p>
+<p><b>Incertitudes.</b> Le rapport couple nominal sur courant nominal sert d’hypothèse. Le mode bruité ajoute un bruit gaussien de 12 mA et arrondit à 5 mA. Le dernier mode ajoute 5 % de gain, augmente les frottements internes et surestime la charge de V04 de 50 g. Chaque mode reprend la même séquence de bruit pour comparer les scénarios. Le filtre utilise les cinq derniers échantillons, à 100 Hz pour V03 et 50 Hz pour V04.</p>
+<p><b>À vérifier sur banc.</b> Mesurer les courants à vide puis sous des forces connues, avec plusieurs ouvertures, postures et charges. Vérifier la cadence, le signe et la résolution de la télémétrie. Le modèle idéal sert à vérifier le calcul. Il ne prédit pas la précision du matériel.</p>
+<a href="mujoco/README.md">Reproduire les calculs</a>
+</details>
+<footer><a href="nano-bom.html#capteurs">Capteurs</a><a href="nano-s.html#vitre">Geste en 3D</a><a href="nano-documentation.zip" download>Dossier hors ligne</a></footer>
+</main>
+<script src="mujoco/effort-data.js"></script>
+<script src="mujoco/effort.js"></script>
+</body></html>

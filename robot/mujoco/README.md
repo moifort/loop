@@ -2,6 +2,21 @@
 
 Ouvrir [Simulation](../nano-s.html#mujoco) dans un navigateur WebGL 2. Les résultats des calculs MuJoCo sont embarqués dans la page pour une relecture hors ligne. Les fichiers XML et Python permettent de reproduire l’étude. Aucun servo physique ne reçoit de consigne.
 
+## Efforts virtuels V03 et V04
+
+La [page Essais](../nano-efforts.html) rejoue 60 calculs enregistrés. Le CSV reprend toute la trace. Les moyennes portent sur le maintien de la pince entre 1,95 et 2,25 s ou le balayage entre 2,8 et 17,2 s. Les seuils de 1 N et de 90 % de présence sur cette période sont des critères exploratoires. Les transitoires restent visibles dans les courbes.
+
+- **V03** utilise une charnière J7 isolée, sans gravité, avec un doigt équivalent de 35 g. Le centre du patin suit un arc autour du pivot. Sa position à fermeture vaut 60,5 mm et −21,09 mm par rapport à l’axe. La commande de position est limitée à 0,48 N·m. La référence vient des contacts MuJoCo entre une sphère de rayon 4 mm et un plan. Les deux souplesses sont des réglages de contact hypothétiques. À vide, avec butée à 32° ou avec objet de 15, 35 et 55 mm, on obtient huit cas par mode. La force estimée est le couple de fermeture corrigé du frottement divisé par la dérivée de l’ouverture par rapport à l’angle. Le repère de contact concerne la pointe. Une prise plus près de l’axe modifierait le résultat. Le signal est coupé sous 1 N, à moins de 2 mm d’ouverture ou dès 0,15 rad/s.
+- **V04** reprend les 1 001 poses de la vitre, la pointe issue du maillage et le centre de charge de la vue 3D. La gravité à 500 g est vérifiée à chaque pose. Un ressort de 1 N/mm représente le tampon. Les saillies de 0, 1, 3 et 6 mm donnent les quatre niveaux d’appui. Les charges sont de 200, 338 et 500 g. La dynamique inverse et `mj_applyFT` donnent les couples requis sur J3 à J5. Une résolution par moindres carrés pondérés sur la jacobienne sépare la réaction normale et le frottement vertical. Le contrôle vérifie que les deux directions sont indépendantes. Les couples restent calculés même au-delà du nominal pour repérer les configurations à écarter. Le geste imposé ne teste ni la stabilité du socle, ni J6, ni la régulation en boucle fermée.
+- **Courants** signés synthétiques. Le rapport couple nominal sur courant nominal inclut la réduction de J3. Les paramètres idéaux, bruités et décalés sont décrits dans la page. Une même séquence de bruit sert à isoler l’effet du scénario. Ces essais ne mesurent ni la précision réelle des servos ni une probabilité de réussite. Vérifier la télémétrie et calibrer le gain, le décalage et les frottements avec un effort de référence.
+
+Depuis `robot/`, avec Chrome, Node.js, playwright-core et uv, la première commande reconstruit les traces en mémoire et contrôle leur identité avec le fichier publié. Ajouter `--write` pour enregistrer de nouvelles traces après modification du modèle.
+
+```sh
+uv run --no-project mujoco/effort.py
+node mujoco/test_effort.cjs
+```
+
 ## Vérification des scénarios
 
 Le [rapport interactif](validation.html) regroupe les 16 trajets et les 5 poses manuelles intégrés au site. Les positions ajoutées dans le stockage local d’un autre navigateur ne sont pas incluses. Le CSV du rapport reprend les 96 sélections de trajet et les 15 calculs statiques. Les 160 intégrations distinctes sont dans [tracking.csv](tracking.csv).

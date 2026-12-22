@@ -164,8 +164,8 @@ Prochain essai proposé · Relier la détection du vide [V11](nano-bom.html#v11)
   - Revoir chaque échec en 3D. À couverture équivalente, privilégier moins de capteurs et moins de masse au poignet. Confirmer sur le matériel les résultats sur verre et les interférences infrarouges.
 - [ ] Simuler les mesures de mouvement et d’effort
   - Prévoir une centrale inertielle au centre du socle et vérifier le retour de position des quatre servos avant d’ajouter des codeurs. Une fois le socle libre de basculer, suivre les forces aux quatre appuis.
-  - Tester [V03 · Capteur de pression virtuel](nano-bom.html#v03) avec le courant, la vitesse et la position de J7. Comparer les fermetures à vide et sur objet. Sur banc, étalonner l’effort à plusieurs ouvertures avec une cellule de force temporaire.
-  - Tester [V04 · Capteur virtuel d’effort au poignet](nano-bom.html#v04) dans MuJoCo. Comparer les couples de J3 à J6 avec et sans contact sur la vitre. Faire varier la posture, les frottements et le bruit de mesure. Sur banc, étalonner l’estimation avec des forces connues avant de décider si un capteur à six axes est nécessaire.
+  - [V03 · 24 simulations de serrage](nano-efforts.html#v03) réalisées. Croiser le courant de J7 et la vue V02 pour distinguer prise et blocage. Étalonner plusieurs ouvertures avec une cellule de force temporaire.
+  - [V04 · 36 simulations sur vitre](nano-efforts.html#v04) réalisées avec J3 à J5. Ajouter le roulis J6, tester une régulation d’appui et vérifier les limites de J5. Étalonner sur banc avant de décider si un capteur à six axes est nécessaire.
 
 ## Priorité 1 · Tester les moteurs
 

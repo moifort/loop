@@ -24,7 +24,7 @@ Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-
 
 ### Perception de Nano S avant achat
 
-Dans Plans, la section [Capteurs](nano-bom.html#capteurs) suit les pièces. Elle regroupe les [caméras V01 et V02](nano-bom.html#vision), les capteurs virtuels V03 et V04 et le [LiDAR V05](nano-bom.html#v05). Les quatre fiches sont repliées par défaut. Les plans montrent S3, la pince et les [liaisons vers C02](nano-bom.html#optique). Les capteurs et supports restent hors des 18,51 kg du modèle. Les cartes et câbles sont des schémas de principe.
+Dans Plans, la section [Capteurs](nano-bom.html#capteurs) suit les pièces. Elle regroupe les [caméras V01 et V02](nano-bom.html#vision), les capteurs virtuels V03 et V04 et le [LiDAR V05](nano-bom.html#v05). Les fiches sont repliées par défaut. Les plans montrent S3, la pince et les [liaisons vers C02](nano-bom.html#optique). Les capteurs et supports restent hors des 18,51 kg du modèle. Les cartes et câbles sont des schémas de principe.
 
 Les [coupes de côté](nano-bom.html#champs) reprennent deux poses du simulateur à 500 g. Sur la table à 75 cm, les deux caméras voient le centre du verre au début du trajet vers le comptoir. Sur la vitre à 8 s, le champ couleur de V01 atteint 89 cm du sol. À 1,22 m, V02 distingue un repère décalé de 5 cm. Le doigt masque le contact. Les cônes indiquent le champ théorique avant masquage.
 
@@ -67,11 +67,11 @@ Depuis le dossier `robot`, relancer les mesures avec `uv run --python 3.13 --wit
 
 #### [V03 · Capteur de pression virtuel](nano-bom.html#v03)
 
-Le prototype utilisera le courant, la vitesse et la position du [moteur J7](https://ftservo.github.io/ftservo-wiki/en/products/models/st-3215-c018/main/). Une hausse du courant accompagnée d’un ralentissement pourra signaler un contact. Étalonner l’effort de serrage selon l’ouverture de la pince. La pression locale sur chaque doigt restera inconnue. Aucun film sensible à prévoir pour ce premier essai.
+Les [24 simulations V03](nano-efforts.html#v03) utilisent le courant synthétique, la vitesse et la position du [moteur J7](https://ftservo.github.io/ftservo-wiki/en/products/models/st-3215-c018/main/). Le doigt rencontre une résistance sur les trois largeurs testées. Une butée à vide produit aussi un signal. Recouper avec la caméra V02 avant de conclure à une prise. Étalonner la force sur banc. La pression locale reste inconnue.
 
 #### [V04 · Capteur virtuel d’effort au poignet](nano-bom.html#v04)
 
-Le prototype estimera les couples de J3 à J6 à partir des courants moteurs. Le jumeau numérique fournira les couples attendus sans contact pour la même trajectoire et la même charge. Après étalonnage, l’écart servira à estimer la force d’appui sur la vitre. Si la précision est insuffisante, étudier un capteur physique à six axes entre J5 et J6.
+Les [36 simulations V04](nano-efforts.html#v04) comparent les couples de J3 à J5 au geste sans contact. Avec les courants bruités, le signal est intermittent à 1 N et stable à 3 N. À 500 g et 6 N, J5 dépasse son couple nominal sur une partie du geste imposé. Le roulis J6, le contrôle de l’appui et la mesure sur banc restent à traiter. Voir la [méthode](mujoco/README.md).
 
 #### [Visibilité en mouvement](camera-coverage.csv)
 

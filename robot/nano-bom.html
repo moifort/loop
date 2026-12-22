@@ -1740,12 +1740,12 @@ body.view-bom main>section:not(#bom),body.view-bom footer,body:not(.view-bom) #b
 
 <details id="v03">
 <summary><b>V03</b><span>Capteur de pression virtuel</span></summary>
-<p>V03 utilisera le moteur <b>J7</b>, sans ajouter de capteur dans les doigts. Si la pince ralentit et que le courant augmente, V03 signalera un contact possible. Après étalonnage, il estimera la force de serrage selon le courant et l’ouverture de la pince, sans mesurer la pression sur chaque doigt.</p>
+<p>Le courant et le ralentissement de <b>J7</b> indiquent une résistance. Une pince bloquée à vide peut imiter une prise. V03 estime la force de serrage en newtons. La pression sur chaque doigt reste inconnue. <a href="nano-efforts.html#v03">Rejouer les 24 essais de pince</a></p>
 </details>
 
 <details id="v04">
 <summary><b>V04</b><span>Capteur virtuel d’effort au poignet</span></summary>
-<p>V04 estimera les couples des moteurs <b>J3 à J6</b> à partir du courant. Il les comparera aux couples prévus par le jumeau numérique pour le même geste sans contact. Après étalonnage, cet écart aidera à estimer la force d’appui sur une vitre. Un capteur physique à six axes reste en option.</p>
+<p>Le jumeau compare les couples de <b>J3 à J5</b> avec et sans appui sur la vitre. Les courants sont simulés. Le roulis J6 et l’étalonnage restent à vérifier. <a href="nano-efforts.html#v04">Rejouer les 36 essais sur vitre</a></p>
 </details>
 <!-- END GENERATED SENSORS -->
 <!-- V05:start -->

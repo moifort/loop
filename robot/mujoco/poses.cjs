@@ -18,7 +18,10 @@ function extract(){
       const r=statics(p,id,ms/duration(id),.5,model);
       const az=p.azimuth||0, dx=-(p.depth||0),dy=p.y||0;
       const x=dx*cos(az)+dy*sin(az), y=dy*cos(az)-dx*sin(az);
-      return {ms,az,base:[x,y],angles:[p.tilt,p.twist||0,p.a+180,p.b-p.a,p.tool-p.b,p.roll||0,p.jaw||0],
+      // Project the same fingertip as the glass scenario, in the unrotated base axes.
+      const tip=id===2?paneTip(p.tool):null;
+      const glass=tip?{tip:[x+p.wrist[0]+tip[0],y+tip[1],p.wrist[1]+tip[2]],plane:-pane.x}:undefined;
+      return {ms,az,glass,base:[x,y],angles:[p.tilt,p.twist||0,p.a+180,p.b-p.a,p.tool-p.b,p.roll||0,p.jaw||0],
         held:r.payload>0,point:r.loadPoint,gravity:r.torques};
     });
     const first=samples[0];
