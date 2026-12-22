@@ -130,6 +130,13 @@ def structure():
                     nut(x, y, z + 1),
                 )
             ]
+    for y in sides:
+        for x in (-120, 0, 90):
+            # Button head inside the rail, shank through its wall into the ballast bar.
+            out[f"tie-side{x}_{y}"] = [
+                (cylinder(83, 5.2, 3, x) if y > 0 else cylinder(-86, 5.2, 3, x)).val(),
+                (cylinder(86, 3, 34, x) if y > 0 else cylinder(-120, 3, 34, x)).val(),
+            ]
     for x, z in axes:
         for y in (-72, 72):
             out[f"shoe{x}_{y}"] = [
@@ -358,6 +365,8 @@ def paths(source, save):
         if not k.startswith("tie")
     }
     moved["ballast"] = (-108, 0, 145)
+    for i in sides:
+        moved[f"ballast-side{i}"] = (0, 45 * i, -35)
     save("stack", layer({k: base[k] for k in moved}, moved), 22, 23)
     save(
         "bottom",

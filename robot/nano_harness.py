@@ -217,26 +217,33 @@ def across(shape, y0, y1, x=0.0, z=0.0):
 
 
 def shoulder_kit():
-    """J3: bearings in the cheeks, lock and stops. In S3 about (0, 1245), then on the arm."""
+    """J3: screws of the drive unit in the +Y cheek, bearing, lock and stops on the -Y side, inside the cable loop.
+
+    In S3 about (0, 1245), then on the arm.
+    """
     fixed, z = [], 1245
-    for s in (-1, 1):
-        for r0, r1 in ((8, 9.4), (10.8, 12.4)):
-            fixed.append(across(disc(r1).difference(disc(r0)), *sorted((s * 42, s * 47)), 0, z))
-        for a in range(0, 360, 36):
-            c = 10.1 * np.array([math.cos(math.radians(a)), math.sin(math.radians(a))])
-            fixed.append(across(disc(1.2, *c), *sorted((s * 43.2, s * 45.8)), 0, z))
+    for r0, r1 in ((8, 9.4), (10.8, 12.4)):
+        fixed.append(across(disc(r1).difference(disc(r0)), -47, -42, 0, z))
+    for a in range(0, 360, 36):
+        c = 10.1 * np.array([math.cos(math.radians(a)), math.sin(math.radians(a))])
+        fixed.append(across(disc(1.2, *c), -45.8, -43.2, 0, z))
+    # Six M4 screws through the cheek into the planet carrier, between its pins.
+    for a in range(20, 380, 60):
+        c = 13 * np.array([math.cos(math.radians(a)), math.sin(math.radians(a))])
+        fixed.append(across(disc(2, *c), 33.5, 51, 0, z))
+        fixed.append(across(disc(3.5, *c), 51, 54.5, 0, z))
     lock = np.array([-19.5, 0])
-    fixed.append(across(disc(6.4, *lock), 41, 54, 0, z))
-    fixed.append(across(disc(1.9, *lock), 36.2, 41, 0, z))
+    fixed.append(across(disc(6.4, *lock), -54, -41, 0, z))
+    fixed.append(across(disc(1.9, *lock), -41, -36.2, 0, z))
     # Travel of the arm: 248 to 440° in the front view, 9° for the lugs on each side.
     for t in (236, 452):
         t = math.radians(t)
-        fixed.append(across(disc(3, 29 * math.cos(t), 29 * math.sin(t)), 37.2, 44, 0, z))
+        fixed.append(across(disc(3, 29 * math.cos(t), 29 * math.sin(t)), -44, -37.2, 0, z))
     wheel = disc(23.5).difference(disc(8.2))
     for i in range(24):
         a = math.radians(15 * i)
         wheel = wheel.difference(disc(2.1, 19.5 * math.cos(a), 19.5 * math.sin(a)))
-    moving = [across(wheel, 33.6, 35.8), across(disc(3, 29, 0), 33.5, 39.8)]
+    moving = [across(wheel, -35.8, -33.6), across(disc(3, 29, 0), -39.8, -33.5)]
     return trimesh.util.concatenate(fixed), trimesh.util.concatenate(moving)
 
 
@@ -399,17 +406,16 @@ def cables():
         lift = {"U2": 5, "B": 0, "P": -5}[name] + (-3 if i in (2, 3) else 0)
         s3 += on_arc(984, [(12, 246 + d, y + (name == "U2")), (24, 264 + d * 0.6 + lift * 0.4, y), (38, 273 + lift, y), (52, 274 + lift, y)])
         pair = (1.55, -1.55)[i % 2] if name != "U2" else 0
-        if i in (2, 3):
-            # First pair of power wires: into the motor of J3.
-            s3 += on_arc(984, [(64, 271 + lift, y + 1)]) + [[-62, -17 + pair, 1257], [-46, -10 + pair, 1264]]
-            add(name, r, *head, [1, s3])
-            continue
-        # The others cross the gap between the arm and the cheek of S3 in a free loop, then follow the arm to the hand.
-        aside = {"U2": 4.2, "B": 0, "P": -4.0}[name]
+        # All cross the gap between the arm and the cheek of S3 in a free loop, then follow the arm to the hand.
+        aside = 7.6 if i in (2, 3) else {"U2": 4.2, "B": 0, "P": -4.0}[name]
         depth = -37.5 + pair
         c, s = math.cos(math.radians(25)), math.sin(math.radians(25))
         s3 += on_arc(984, [(63, 274.5 + aside, (y * 2 + depth) / 3)])
         s3 += [[-64 - aside * s - 24 * c, y * 0.2 + depth * 0.8, 1262 + aside * c - 24 * s]]
+        if i in (2, 3):
+            # First pair of power wires: into the motor of J3, in the root of the arm.
+            add(name, r, *head, [1, s3], ["slack", aside, depth], [2, [[67, depth + 2.5, -aside * 0.6], [76, -26 + pair, -5], [66, -10 + pair, -6], [50, -4 + pair, -6]]])
+            continue
         slot = {"P": 6.5, "B": 0, "U2": -6.5}[name]
         arm = [[67, depth + 2.5, -aside * 0.6 + slot * 0.4], [81, -27 + pair, slot], [97, -15.5 + pair, slot]]
         arm += [[x, w + pair, slot * k] for x, w, k in ((180, -12, 1), (280, -14, 1), (304, -26, 1), (322, -33.5, 1), (345, -36, 0.8), (366, -36.5, 0.7))]
@@ -431,8 +437,8 @@ def cables():
     lead(1, on_arc(984, [(-30, 246, -31)])[0], [-233, -20, 862], [-240, -6, 866], [-249, 0, 874])
     lead(0, [60, -30, 702], [48, 34, 696], [26, 46, 706], [8, 47, 722])
     lead(1, [-240, -30, 924], [-234, 34, 936], [-243, 40, 958], [-261, 47, 976])
-    lead(1, [-66, -34, 1262], [-52, -20, 1268], [-40, -6, 1267], [-34, 0, 1260])
-    lead(1, [-66, -34, 1262], [-62, 0, 1275], [-46, 38, 1270], [-24, 47, 1256])
+    lead(2, [97, -15.5, 0], [82, -8, 4], [66, -3, 6], [50, -2, 5])
+    lead(1, [-66, -34, 1262], [-56, -43, 1266], [-40, -48, 1262], [-26, -48, 1250])
     lead(2, [280, -13, 0], [306, -6, -8], [328, -4, -10], [334, 0, -6])
     lead(3, [120, -12, 0], [100, -4, -3], [82, -2, -5], [73, 0, 0])
     lead(3, [262, -11, 0], [284, -4, -4], [302, -4, -5], [309, 0, -3])

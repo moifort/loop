@@ -105,7 +105,10 @@ def fork(length, radius, inner, outer, x=0.0, z=0.0):
 
 
 def upper_arm():
-    """Fork on the J3 motor, then the case of the J4 motor lying in the far end."""
+    """Collar round the J3 drive unit, its motor lying in the root, then the case of the J4 motor in the far end.
+
+    The unit turns with the arm: its output is screwed to the +Y cheek of S3, the other side pivots in the -Y cheek.
+    """
     shell = loft(
         (28, 0, 0, 27, 14, 3.4),
         (32, 0, 0, 31.5, 19, 3.4),
@@ -117,7 +120,14 @@ def upper_arm():
         (392, 0, 0, 26.2, 18, 8),
         (397.5, 0, 0, 25.8, 16.4, 8),
     )
-    return join(shell, *fork(60, 19, 26.4, 33.5))
+    stage = Point(0, 0).buffer(37.4, 48)
+    collar = pebble(stage, 16.5, 40.4, 2.2)
+    neck = pebble(stage.union(box(70, -22, 88, 22)).convex_hull, 12, 33.5, 5)
+    pivot = plate(LineString([(0, 0), (60, 0)]).buffer(19, 24), -33.5, -30)
+    # Bore of the stage, seat of the motor and way out of its rear shaft.
+    bore = plate(Point(0, 0).buffer(34.4, 48), 18.3, 41)
+    case = trimesh.creation.box(bounds=[[-17, -29.8, -15.4], [49.6, 18.6, 15.4]])
+    return carve(join(shell, collar, neck, pivot), bore, case, plate(Point(0, 0).buffer(4.4), -34, -29))
 
 
 def forearm():
@@ -315,21 +325,6 @@ def jaw():
     hx, _, hz = HINGE
     ring = Point(hx, hz).buffer(5.4, 48).difference(Point(hx, hz).buffer(4.6, 48))
     return carve(join(*jaw_components()), *(plate(ring, *sorted((s * 21.9, s * 24))) for s in (-1, 1)))
-
-
-def shoulder_mount():
-    """Bracket of the J3 motor between the cheeks of S3, about the J3 axis: back plate and two saddles."""
-    back = trimesh.creation.box(bounds=[[-55, -41, -14], [-49.4, 41, 14]])
-    saddles = [trimesh.creation.box(bounds=[[-50, -20, z - 1.5], [-22, 20, z + 1.5]]) for z in (-16.7, 16.7)]
-    feet = [
-        trimesh.creation.box(bounds=[[-55, s * 41 - 5 * (s > 0), -14], [-47, s * 41 + 5 * (s < 0), 14]])
-        for s in (-1, 1)
-    ]
-    webs = [
-        trimesh.creation.box(bounds=[[-55, -20, z - 1.5 - 0.6 * (z > 0)], [-49.4, 20, z + 1.5]])
-        for z in (-15, 16.7)
-    ]
-    return join(back, *saddles, *feet, *webs)
 
 
 def scene_bezel():

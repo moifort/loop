@@ -8,6 +8,8 @@ drive1_-1;Réservation;49.0;38.0;29.0;
 wheel1_1;Réservation;96.0;38.0;96.0;
 drive1_1;Réservation;49.0;38.0;29.0;
 ballast;Acier;375.0;160.0;17.0;7997.8
+ballast-side-1;Acier;300.0;20.0;30.0;1398.0
+ballast-side1;Acier;300.0;20.0;30.0;1398.0
 pad;Réservation;220.0;140.0;2.0;
 pack;Réservation;220.0;140.0;75.0;
 pi;Réservation;76.0;94.0;38.0;
@@ -19,7 +21,7 @@ spacer124_-1;Aluminium;10.0;10.0;30.0;3.6
 post124_-1;Aluminium;20.0;20.0;50.0;49.6
 spacer176_-1;Aluminium;10.0;10.0;30.0;3.6
 post176_-1;Aluminium;20.0;20.0;50.0;49.6
-rail-1;Aluminium;380.0;20.0;30.0;185.2
+rail-1;Aluminium;380.0;20.0;30.0;184.1
 cheek-1;Aluminium;76.0;26.0;133.0;143.4
 bus1;Réservation;70.0;45.0;24.0;
 spacer-174_1;Aluminium;10.0;10.0;30.0;3.6
@@ -29,7 +31,7 @@ spacer124_1;Aluminium;10.0;10.0;30.0;3.6
 post124_1;Aluminium;20.0;20.0;50.0;49.6
 spacer176_1;Aluminium;10.0;10.0;30.0;3.6
 post176_1;Aluminium;20.0;20.0;50.0;49.6
-rail1;Aluminium;380.0;20.0;30.0;185.2
+rail1;Aluminium;380.0;20.0;30.0;184.1
 cheek1;Aluminium;76.0;26.0;133.0;143.4
 bush124;Aluminium;12.0;113.0;12.0;24.2
 bush168;Aluminium;12.0;113.0;12.0;24.2

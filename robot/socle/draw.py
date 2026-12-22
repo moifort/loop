@@ -131,6 +131,7 @@ def through():
 <path d="M56.5 118H82.5V123H61.5V225H56.5Z" fill="#fff"/>
 <path d="M33 193H56V215H33Z" fill="#ddd" fill-opacity=".85" stroke="#111" stroke-dasharray="2 1"/>
 <rect x="86" y="62" width="20" height="50" fill="#fff"/>
+<rect x="107" y="33" width="20" height="30" fill="#ddd"/>
 <path d="M86 32H106V62H86Z M88 34H104V60H88Z" fill="#fff" fill-rule="evenodd"/>
 <rect x="91" y="32" width="10" height="30" fill="#ccc"/>
 <path d="M93 28H99V126H93Z M90 28V24H102V28Z M90 118V123H102V118Z" fill="#111"/>
@@ -151,7 +152,8 @@ def through():
     art += lead((479, 247), (591, 193), 726, "Selle", "jeu à caler")
     art += lead((540, 296), (681, 310), 726, "Pont", "ép. 6")
     art += lead((631, 362), (684, 382), 726, "Tirant", "M6 proposé")
-    art += lead((586, 444), (673, 463), 726, "Lest", "ép. 17")
+    art += lead((586, 444), (673, 490), 726, "Plaque de lest", "ép. 17")
+    art += lead((680, 420), (706, 436), 726, "Barre de lest", "20 × 30")
     art += dimension(327, 553, 32, "113 entre joues")
     art += dimension(248, 632, 510, "192 entre axes")
     return art
@@ -223,12 +225,13 @@ def main():
         s
         + lead(p(-250, 102, 93), (155, 55), 135, "R01", "Ø 96")
         + lead(p(-260, -38, 64), (136, 125), 108, "R02", "ST-3215")
-        + lead(p(5, 69, 49), (358, 63), 325, "B07 · Lest", "375 × 160 × 17")
+        + lead(p(5, 69, 49), (388, 63), 355, "B07 · Lest", "plaque")
         + lead(p(168, 0, 230.54), (696, 40), 717, "Pied S1", "2 vis M6")
         + lead(p(171, -94, 119), (714, 106), 739, "Pont", "4 tirants")
         + lead(p(-235, -120, 48), (179, 397), 151, "Galet", "axe à 45°")
-        + lead(p(-56, -104, 49), (313, 446), 286, "Longeron", "30 × 20 × 2")
-        + lead(p(58, -114, 28), (449, 473), 420, "Plancher", "ép. 4")
+        + lead(p(-110, -96, 62), (292, 446), 265, "Longeron", "30 × 20 × 2")
+        + lead(p(20, -127, 48), (449, 473), 420, "B07 · Barre", "2 × 1,4 kg")
+        + lead((725, 366), (762, 420), 781, "Plancher", "ép. 4")
         + lead(p(250, 71, 61), (758, 143), 777, "R04", "palier")
     )
 
@@ -261,6 +264,7 @@ def stack():
     s += lead((320, 190), (174, 79), 134, "Lest B07", "acier")
     s += lead((307, 313), (158, 269), 120, "Tube", "Y positif")
     s += lead((356, 403), (215, 398), 129, "Tube", "Y négatif")
+    s += lead((311, 439), (236, 502), 150, "Barre B07", "2 × 1,4 kg")
     s += lead((540, 480), (545, 546), 575, "Tôle découpée", "604 × 228 × 4")
     for x in (124, 176):
         for y in (-96, 96):
@@ -539,7 +543,7 @@ SHEETS = [
         "Châssis roulant",
         512,
         main,
-        "Les quatre modules de traction se fixent aux extrémités du plancher. Deux longerons relient les roues au pont de S1. Le lest occupe le fond du châssis.",
+        "Les quatre modules de traction se fixent aux extrémités du plancher. Deux longerons relient les roues au pont de S1. Le lest de 10,8 kg occupe le fond du châssis et le flanc des longerons.",
     ),
     (
         "Dessus, profil et vue en bout",
@@ -551,13 +555,13 @@ SHEETS = [
         "Plancher, longerons et pont",
         586,
         stack,
-        "Deux tubes de 380 × 20 × 30, épaisseur 2. Quatre entretoises de 20 × 20 × 50 portent le pont de 76 × 216 × 6. Le lest de 8 kg est décalé dans l’éclaté.",
+        "Deux tubes de 380 × 20 × 30, épaisseur 2. Quatre entretoises de 20 × 20 × 50 portent le pont de 76 × 216 × 6. Le lest compte une plaque de 8 kg et deux barres de 300 × 20 × 30, 1,4 kg chacune. La plaque est décalée dans l’éclaté.",
     ),
     (
         "Dessous et points de fixation",
         473,
         underside,
-        "Dix passages pour les vis M6 des longerons, dont quatre pour les tirants du pont. Quatre fixations indépendantes pour le lest. Les ancrages des paliers et des brides sont à confirmer.",
+        "Dix passages pour les vis M6 des longerons, dont quatre pour les tirants du pont. Quatre fixations indépendantes pour la plaque de lest. Les deux barres se vissent sur le côté des longerons, trois vis M6 par barre. Les ancrages des paliers et des brides sont à confirmer.",
     ),
     (
         "Transmission d’une roue",
@@ -631,7 +635,7 @@ def write():
             + figure(title, h, fn())
             + f"\n<p>{caption}</p></section>"
         )
-    sections.append("""<p><b>Limites de l’étude.</b> Le jumeau conserve l’implantation initiale. La flexion calculée au pied atteint 21,4 N·m sous le seul effet du poids. La résistance du châssis, les fixations, la fatigue et les efforts de freinage restent à vérifier.</p>
+    sections.append("""<p><b>Limites de l’étude.</b> Le jumeau conserve l’implantation initiale. La flexion calculée au pied atteint 22,0 N·m sous le seul effet du poids. La résistance du châssis, les fixations, la fatigue et les efforts de freinage restent à vérifier.</p>
 <div class="links base-files"><a href="https://www.gobilda.com/content/step_files/3213-3606-0002.zip">R01 · Modèle goBILDA</a><a href="feetech/fiches/ST-3215-C018.pdf#page=6">R02 · Plan Feetech</a><a href="socle/charges.csv" download>Efforts au pied · CSV</a></div>""")
     page = OUT.read_text()
     before, template = page.split('<template id="base-design">')

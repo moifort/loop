@@ -30,7 +30,6 @@ from nano_arm import (
     palm,
     plate,
     scene_bezel,
-    shoulder_mount,
     upper_arm,
     wrist,
 )
@@ -110,8 +109,8 @@ def st3200(horns=True):
     return cad(solids)
 
 
-def drive_unit():
-    """ST-3200 with a 3:1 planetary stage on its axis, the same unit for J1 and J2.
+def drive_unit(whole=False):
+    """ST-3200 with a 3:1 planetary stage on its axis, the same unit for J1, J2 and J3.
 
     Output face at Y0, motor towards +Y, case towards -X. Module 1: sun 24, planets 12, fixed ring 48,
     output on the planet carrier. A quarter of the stage is cut away to show the gears.
@@ -137,6 +136,8 @@ def drive_unit():
     ]
     motor = st3200(False)
     motor.apply_translation([0, 45, 0])
+    if whole:
+        quarter.apply_translation([1000, 0, 0])
     return trimesh.util.concatenate(
         [carve(bearing, quarter), carve(carrier, quarter), carve(ring, quarter), *planets, *pins]
         + [plate(toothed(24, bore=3.9), 9.6, 19), plate(flange, 19.5, 22.5), *screws, motor]
@@ -337,13 +338,13 @@ def main():
             meshes.append(pack(piece.simplify_quadric_decimation(face_count=share), f"S{i}.{j + 1}", int(i > 1)))
         meshes.append(pack(kit.seam_screws(f"S{i}"), f"KS{i}", int(i > 1)))
 
-    # The simulator's shoulder bar, moving[13], leaves its middle to the motor.
-    def stub(sign):
+    # The simulator's shoulder bar, moving[13], leaves its middle to the drive unit.
+    def stub(sign, start):
         return trimesh.creation.cylinder(
-            radius=8, segment=[[0, sign * 34, 1245], [0, sign * 56, 1245]], sections=48
+            radius=8, segment=[[0, sign * start, 1245], [0, sign * 56, 1245]], sections=48
         )
 
-    body = [*moving[:2], moving[12], stub(-1), stub(1), *moving[14:]]
+    body = [*moving[:2], moving[12], stub(-1, 34), stub(1, 41), *moving[14:]]
     for i, mesh in enumerate(fixed + body):
         # Placed as open, S2 and S3 turning about J1.
         if not any(mesh is arc for arc in arcs):
@@ -356,20 +357,19 @@ def main():
         ("A3", wrist(), 4),
         ("A4", palm(), 5),
         ("A5", jaw(), 6),
-        ("P-J3", shoulder_mount().apply_translation([0, 0, 1245]), 1),
         ("P-V01", scene_place(scene_bezel()), 1),
     ):
         meshes.append(pack(mesh, name, frame))
 
     # Names in M are motors seen through the shells, VX sensors seen through them, V the other sensors.
-    # J3 sits on its axis between the cheeks, its case along the fork, out of the arm's travel.
     big, small, unit = st3200(), st3215(), drive_unit()
     same = np.eye(3)
     for name, motor, frame, axes, at in (
         # J1 in the top of S1, J2 in the top of S2, coaxial with their joint, behind its hub.
         ("M1", unit, 0, [[0, 1, 0], [1, 0, 0], [0, 0, -1]], [10, 0, 723]),
         ("M2", unit, 1, [[0, 1, 0], [0, 0, -1], [-1, 0, 0]], [-261, 0, 975]),
-        ("M3", big, 1, same, [0, 0, 1245]),
+        # J3 in the root of the arm, output on the +Y cheek of S3, case towards the elbow.
+        ("M3", unit, 2, [[-1, 0, 0], [0, -1, 0], [0, 0, 1]], [0, 41, 0]),
         ("M4", big, 2, same, [380, 0, 0]),
         ("M5", small, 3, same, [340, 0, 0]),
         ("M6", small, 4, [[0, -1, 0], [1, 0, 0], [0, 0, 1]], [J6_X, 0, 0]),

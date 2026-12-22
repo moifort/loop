@@ -23,7 +23,7 @@ fixed = mass["s1"] + mass["j1"]
 # Simulator X is opposite the front drawing. J1 sits at X=Y=0.
 root = np.array([-0.146, 0])
 s1 = np.array([mass["centers"][0][0] / 1000, 0])
-assert np.isclose(model.body_mass[moving:].sum(), 2.867)
+assert np.isclose(model.body_mass[moving:].sum(), 3.047)
 assert mass["load"] == 0.5 and mass["s1"] == 0.835
 offset = np.array([data["mid"], 0, data["c2"]]) / 1000
 rows = []

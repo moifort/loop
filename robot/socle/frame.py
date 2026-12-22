@@ -60,6 +60,14 @@ for x in (-167, 167):
         deck = deck.cut(hole(x, y, 27, 3.3, 6))
         ballast = ballast.cut(hole(x, y, 31, 2.5, 13))
 add("ballast", ballast, STEEL)
+# Two bars against the outer faces of the rails, clear of the wheels and of the probe brackets.
+bores = [across(x, 48, 3.3, 240) for x in (-120, 0, 90)]
+for i in sides:
+    bar = box(0, 117 * i, 33, 300, 20, 30).edges("|X").fillet(2)
+    for x in (-120, 0, 90):
+        # M6 from inside the rail, tapped 15 mm deep in the bar.
+        bar = bar.cut(cq.Workplane("XZ", origin=(x, 122 if i > 0 else -107, 48)).circle(2.5).extrude(15))
+    add(f"ballast-side{i}", bar, STEEL)
 add("pad", box(0, 0, 49, 220, 140, 2), VOL)
 add("pack", box(0, 0, 51, 220, 140, 75).edges("|Z").fillet(5), VOL)
 add("pi", box(-154, 0, 54, 76, 94, 38), VOL)
@@ -77,6 +85,8 @@ for i in sides:
         if x > 100:
             add(f"post{x}_{i}", box(x, y, 62, 20, 20, 50).cut(bore))
             bridge = bridge.cut(bore)
+    for bore in bores:
+        tube = tube.cut(bore)
     add(f"rail{i}", tube)
     # Flanged cheek, 5 mm web and flange. Bolted, not threaded in the printed part.
     cheek = (
