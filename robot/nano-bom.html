@@ -276,12 +276,12 @@ dialog.part{width:min(1000px,94vw);padding:0;overflow:auto}
 /* Title block of the sheet: position, view and figures on the left, check boxes over the full height on the right. */
 .orbit .panel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:1px;padding:1px;margin-top:28px;background:var(--line)}
 .orbit .views,.orbit .specs>div{display:flex;flex-flow:row wrap;align-content:flex-start;gap:0 14px;padding:4px 10px 3px;background:#fff}
-.orbit .views{grid-column:span 2}
+.orbit .views{grid-column:span 2;align-content:center}
 .orbit .specs{display:contents}
 .orbit .specs span,.orbit .specs b{flex:0 0 100%;font:400 12px/22px var(--mono);text-transform:none;letter-spacing:0}
 .orbit .panel .layers{display:grid;grid-area:1/5/span 2;grid-template:repeat(3,1fr)/auto auto;align-items:center;grid-auto-flow:column}
 .orbit .layers button{text-align:left}
-.orbit .views span,.orbit .specs span{flex:0 0 100%;font:400 11px/14px var(--mono);color:var(--muted)}
+.orbit .specs span{flex:0 0 100%;font:400 11px/14px var(--mono);color:var(--muted)}
 .orbit .views button{font:400 12px/22px var(--mono);color:var(--muted);padding:0;white-space:nowrap}
 .orbit .views [aria-pressed=true]{color:#111;text-decoration:underline;text-underline-offset:4px}
 .orbit .layers button::before{content:'';display:inline-block;width:11px;height:11px;box-sizing:border-box;margin-right:5px;vertical-align:-1px;border:1px solid #999}
@@ -308,7 +308,6 @@ dialog.part{width:min(1000px,94vw);padding:0;overflow:auto}
  .orbit .panel,.orbit:not(.full) .panel{grid-template-columns:repeat(2,minmax(0,1fr))}
  .orbit.full .panel{justify-self:stretch}
  .orbit .views,.orbit:not(.full) .views,.orbit.full .views{grid-column:1/-1;padding:3px 10px}
- .orbit .views span{display:none}
  .orbit .views button{line-height:30px}
  .orbit .panel .layers,.orbit:not(.full) .panel .layers,.orbit.full .panel .layers{grid-area:auto/1/auto/-1;grid-template:none/repeat(3,auto);grid-auto-flow:row;justify-content:space-between}
  #ensemble .orbit:not(.full) .zoombar{margin-right:0}
@@ -394,8 +393,8 @@ body.view-bom main>section:not(#bom),body.view-bom footer,body:not(.view-bom) #b
 <div class="zoombar" role="group" aria-label="Zoom · Nano S en 3D"><button type="button" data-step="1" aria-label="Zoomer">+</button><button type="button" data-step="-1" aria-label="Dézoomer">−</button><button type="button" data-step="0" aria-label="Revenir à la vue de départ" title="Vue de départ"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 5.5A5.6 5.6 0 1 1 2.4 9M2.6 2v3.8h3.8"/></svg></button><button type="button" data-full aria-label="Plein écran" title="Plein écran"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/><path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg></button></div>
 <div class="viewport" tabindex="0" role="application" aria-label="Nano S en 3D · glisser pour tourner, pincer pour zoomer"><canvas aria-hidden="true"></canvas><svg class="art" fill="none" stroke="#151515" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-label="Cotes et repères"></svg></div>
 <div class="panel">
-<div class="views" role="group" aria-label="Position"><span>Position</span><button type="button" data-pose="rest" title="Déplié, bras au repos">Bras au repos</button><button type="button" data-pose="raised">Bras levé</button><button type="button" data-pose="folded">Fermé</button></div>
-<div class="views" role="group" aria-label="Vue"><span>Vue</span><button type="button" data-view="face">Face</button><button type="button" data-view="side">Profil</button><button type="button" data-view="iso" aria-label="Trois quarts" title="Trois quarts">3/4</button><button type="button" data-view="top">Dessus</button></div>
+<div class="views" role="group" aria-label="Position"><button type="button" data-pose="rest" title="Déplié, bras au repos">Bras au repos</button><button type="button" data-pose="raised">Bras levé</button><button type="button" data-pose="folded">Fermé</button></div>
+<div class="views" role="group" aria-label="Vue"><button type="button" data-view="face">Face</button><button type="button" data-view="side">Profil</button><button type="button" data-view="iso" aria-label="Trois quarts" title="Trois quarts">3/4</button><button type="button" data-view="top">Dessus</button></div>
 <div class="specs">
 <div><span>Socle</span><b>650 × 270 mm</b></div>
 <div><span>Hauteur du S</span><b>770 / 1 288 mm</b></div>
