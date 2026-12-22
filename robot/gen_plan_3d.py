@@ -1,75 +1,188 @@
 """Export Nano and its three poses to plan-3d-data.js for the orbit view of nano-bom.html.
 
-uv run --python 3.13 --with numpy --with scipy --with shapely --with scikit-image --with trimesh --with numba --with mapbox-earcut --with fast-simplification --with cadquery-ocp==8.0.1.1 python gen_plan_3d.py "3606-0000-0096 assembly.STEP"
-The solids come from gen_views.py, with the goBILDA STEP of gen_chassis.py.
-Rerun whenever an STL, the arm or the base changes. plan-3d.js draws them.
+uv run --python 3.13 --with numpy --with scipy --with shapely --with scikit-image --with trimesh --with numba --with mapbox-earcut --with fast-simplification --with cadquery==2.7.0 python gen_plan_3d.py "3606-0000-0096 assembly.STEP"
+Sections and arm come from gen_views.py, the base and its LiDAR from socle/, the gripper and the
+cameras from gen_capteurs.py. The STEP is the goBILDA wheel used by socle/draw.py.
+Rerun whenever one of them changes. plan-3d.js draws them.
 """
 
 import base64
 import json
+import math
 import re
 import sys
 
+import cadquery as cq
 import numpy as np
 import trimesh
-from OCP.BRep import BRep_Builder, BRep_Tool
-from OCP.BRepMesh import BRepMesh_IncrementalMesh
-from OCP.BRepTools import BRepTools
-from OCP.TopAbs import TopAbs_FACE, TopAbs_REVERSED, TopAbs_SOLID
-from OCP.TopExp import TopExp_Explorer
-from OCP.TopLoc import TopLoc_Location
-from OCP.TopoDS import TopoDS, TopoDS_Compound
 
-from gen_blueprints import outline, read_step, servo, shoulder_drive
-from gen_chassis import chassis
-from gen_views import HERE, HUB_HALF, parts, section_marks, so_links
+from gen_blueprints import outline
+from gen_capteurs import V02_PALM_POS, gripper_parts
+from gen_views import HERE, HUB_HALF, arm, parts, section_marks, so_links
+from sensor_clearance import V01_PITCH, V01_RECESS, V01_THETA
+
+sys.path.insert(0, str(HERE / "socle"))
+import running_gear as gear
 
 # Triangles kept per lattice section: below this the ribs start to facet.
 ARC_FACES = (26000, 16000, 16000)
 SCALE = 24  # int16 steps per mm, enough for ±1365 mm
 # Fold of the S at J1, then absolute angles of the arm, forearm and hand, roll and jaw, as in arm().
-# Raised, they are in one line 10° off the vertical: J3 is at its -80° stop, J4 and J5 at 0°.
+# At rest the arm hangs in a V, 60° between its links, the hand in line with the forearm: J3 is at 60°,
+# J4 at -120°, J5 at 0°. Raised, all three are in line 10° off the vertical: J3 is at its -80° stop.
 POSES = {
     "folded": (180, -68.3, -194.65, -288.65, -90, 0),
-    "rest": (0, -160, -154, -97, 0, 24),
-    "raised": (0, -260, -260, -260, 0, 24),
+    "rest": (0, -120, -240, -240, 0, 23),
+    "raised": (0, -260, -260, -260, 0, 23),
 }
-# Frame of each SO-101 link in plan-3d.js: arm, forearm, hand, hand after J6, moving jaw.
-FRAMES = (2, 2, 3, 3, 3, 4, 4, 5, 5, 6)
+# Case screws of the ST-3200, from its output axis.
+SCREWS = [(x, z) for x in (-46.1, 12.9) for z in (-12, 12)]
 
 
-def solid(shape, tolerance, angle):
-    """Triangulate a CAD shape and weld it into one mesh."""
-    BRepTools.Clean_s(shape)
-    BRepMesh_IncrementalMesh(shape, tolerance, False, angle, True)
-    points, faces, base = [], [], 0
-    it = TopExp_Explorer(shape, TopAbs_FACE)
-    while it.More():
-        face, place = TopoDS.Face(it.Current()), TopLoc_Location()
-        it.Next()
-        mesh = BRep_Tool.Triangulation_s(face, place)
-        if mesh is None:
-            continue
-        move = place.Transformation()
-        for i in range(1, mesh.NbNodes() + 1):
-            p = mesh.Node(i).Transformed(move)
-            points.append((p.X(), p.Y(), p.Z()))
-        flip = face.Orientation() == TopAbs_REVERSED, TopAbs_SOLID
-        for i in range(1, mesh.NbTriangles() + 1):
-            a, b, c = mesh.Triangle(i).Get()
-            faces.append((a, c, b) if flip else (a, b, c))
-            faces[-1] = tuple(base + n - 1 for n in faces[-1])
-        base += mesh.NbNodes()
-    return trimesh.Trimesh(points, faces, process=True)
+def cad(shapes, tolerance=0.15, angle=0.3):
+    """Triangulate CAD solids into one mesh."""
+    meshes = []
+    for shape in shapes:
+        shape = shape.val() if isinstance(shape, cq.Workplane) else shape
+        points, faces = shape.tessellate(tolerance, angle)
+        meshes.append(trimesh.Trimesh([p.toTuple() for p in points], faces, process=True))
+    return trimesh.util.concatenate(meshes)
+
+
+def slab(x, y, z, a, b, h):
+    return cq.Workplane("XY").box(a, b, h).translate((x, y, z))
+
+
+def turned(y0, y1, r, x=0, z=0):
+    """Cylinder along Y, the axis of the motor outputs."""
+    return cq.Workplane("XZ", origin=(x, y1, z)).circle(r).extrude(y1 - y0)
+
+
+def st3200():
+    """Feetech ST-3200 from page 6 of its sheet. Output axis on Y, spline towards -Y, case towards -X."""
+
+    def case(y0, y1, inset=0.0):
+        body = slab(-16.6, (y0 + y1) / 2, 0, 65 - 2 * inset, y1 - y0, 30 - 2 * inset)
+        return body.edges("|Y").fillet(2.8 - inset)
+
+    def cover(y0, y1):
+        # Stepped back at the four case screws.
+        body = case(y0, y1)
+        for x, z in SCREWS:
+            body = body.cut(slab(x, (y0 + y1) / 2, z, 8, y1 - y0 + 1, 8))
+        return body
+
+    spline = cq.Workplane("XZ", origin=(0, -23.4, 0)).polygon(15, 7.6).circle(1.5).extrude(6.5)
+    solids = [
+        cover(-22.5, -20.5),
+        case(-20.5, -18.0),
+        case(-18, -17.4, 0.5),
+        case(-17.4, -2.5),
+        case(-2.5, -1.9, 0.5),
+        case(-1.9, 17),
+        case(17, 17.6, 0.5),
+        case(17.6, 23.5),
+        cover(23.5, 25.5),
+        turned(-23.4, -22.5, 8),
+        spline,
+        turned(25.5, 26.9, 4),
+        turned(26.9, 29.9, 3),
+        # Round flanges carrying the arm, on the output and on the idler behind it.
+        horn(-31, -26.4),
+        horn(26.9, 31),
+    ]
+    solids += [turned(a, b, 1.7, x, z) for x, z in SCREWS for a, b in ((-21.8, -20.5), (23.5, 24.8))]
+    return cad(solids)
+
+
+def horn(y0, y1):
+    flange = turned(y0, y1, 11).cut(turned(y0, y1, 4))
+    for a in np.radians([45, 135, 225, 315]):
+        flange = flange.cut(turned(y0, y1, 1.6, 7.5 * math.cos(a), 7.5 * math.sin(a)))
+    return flange
+
+
+def st3215():
+    """The servo of the wheels, in socle/running_gear.py, brought back to its output axis."""
+    return cad([shape.translate((0, -37.25, -48)) for shape in gear.drive()["servo"]])
+
+
+def place(mesh, axes, at):
+    """Copy a mesh, its X, Y and Z along the given axes."""
+    out = mesh.copy()
+    rows = np.array(axes, float)
+    assert np.linalg.det(rows) > 0
+    out.vertices = out.vertices @ rows + at
+    return out
+
+
+def widen(v):
+    """Open the root of a link, drawn for a 36 mm servo, onto the 51 mm of the ST-3200. Same outer width."""
+    v = np.array(v, float)
+    near = np.clip((58 - v[:, 0]) / 30, 0, 1)
+    for sign, inner in ((1, 14.7), (-1, 18.7)):
+        side = sign * v[:, 1]
+        moved = 26.2 + (side - inner) * (34 - 26.2) / (33.7 - inner)
+        on = side > inner - 0.5
+        v[on, 1] = sign * (side + near * (np.maximum(moved, side) - side))[on]
+    return v
+
+
+def camera_scene():
+    """V01, Orbbec Gemini 335, in the inner arch of S3 as on its sheet. Lens plane at X0, looking to +X."""
+    body = slab(-15, 0, 0, 30, 90, 25).edges("|X").fillet(11).edges("<X").fillet(2)
+    window = cq.Workplane("YZ", origin=(0, 0, 0)).slot2D(80, 19).extrude(0.8)
+    lenses = []
+    for y, r in ((-25, 4.5), (-11, 1.8), (0, 3.2), (10, 4.0), (25, 4.5)):
+        base = cq.Workplane("YZ", origin=(0.8, y, 0))
+        lenses += [base.circle(r + 1).circle(r).extrude(0.9), base.circle(r * 0.55).extrude(0.6)]
+    mesh = cad([body, window, *lenses, slab(-31, 0, 0, 2, 9, 3.4)])
+    a, p = math.radians(V01_THETA), math.radians(V01_PITCH)
+    look = np.array([math.cos(p), 0, -math.sin(p)])
+    skin = np.array([213 * math.cos(a), 0, 984 + 213 * math.sin(a)])
+    return place(mesh, [look, [0, -1, 0], np.cross(look, [0, -1, 0])], skin - V01_RECESS * look)
+
+
+def camera_palm():
+    """V02, micro module with its 16 × 12 window flush with the palm, in the frame of the hand."""
+    x, y, z = V02_PALM_POS
+    board = slab(81, 0, 0, 1.6, 24, 24).edges("|X").fillet(1.5)
+    sensor = slab(82.9, y, z, 2.2, 10, 10)
+    mount = cq.Workplane("YZ", origin=(84, y, z)).circle(7).circle(6).extrude(3)
+    barrel = cq.Workplane("YZ", origin=(84, y, z)).circle(6).circle(4.2).extrude(9.2)
+    window = cq.Workplane("YZ", origin=(x - 0.8, y, z)).rect(16, 12).extrude(0.8).edges("|X").fillet(4)
+    lens = cq.Workplane("YZ", origin=(x, y, z)).circle(4.8).circle(4.2).extrude(0.6)
+    bridge, plug = slab(82.6, -8, 3, 1.6, 4, 7), slab(79, 0, -9.5, 2.6, 8, 4)
+    return cad([board, sensor, mount, barrel, window, lens, bridge, plug])
+
+
+def proximity():
+    """VL53L5CX probe on a small board, its window at X0, looking to +X."""
+    board = slab(-4, 0, 0, 1.2, 20, 14).edges("|X").fillet(1.5)
+    for y in (-7.5, 7.5):
+        board = board.cut(cq.Workplane("YZ", origin=(-6, y, -4)).circle(1.3).extrude(4))
+    chip = slab(-2.6, 0, 1.5, 1.6, 6.4, 3)
+    eyes = [cq.Workplane("YZ", origin=(-1.8, y, 1.5)).circle(0.8).extrude(0.4) for y in (-1.9, 1.9)]
+    window = cq.Workplane("YZ", origin=(-0.8, 0, 1.5)).slot2D(13, 7).slot2D(11, 5).extrude(0.8)
+    return cad([board, chip, *eyes, window])
+
+
+def probes(spots):
+    """Probes at (x, y), looking out at a heading and a dip in degrees. Height from ai/perception.js."""
+    out = []
+    for x, y, heading, dip in spots:
+        h, d = math.radians(heading), math.radians(dip)
+        look = np.array([math.cos(h) * math.cos(d), math.sin(h) * math.cos(d), -math.sin(d)])
+        side = np.array([-math.sin(h), math.cos(h), 0])
+        out.append(place(proximity(), [look, side, np.cross(look, side)], [x, y, 69]))
+    return trimesh.util.concatenate(out)
 
 
 def wheel_mesh(step):
-    """Lighten the goBILDA assembly: drop the engraving, thin out screws and bearings."""
+    """Lighten the goBILDA wheel of the +X +Y corner: thin out screws, rollers and bearings."""
     solids = []
-    it = TopExp_Explorer(read_step(step), TopAbs_SOLID)
-    while it.More():
-        mesh = solid(it.Current(), 0.25, 0.5)
-        it.Next()
+    for shape in gear.wheel(step):
+        mesh = cad([shape], 0.25, 0.5)
         size = mesh.extents.max()
         if size < 4:
             continue
@@ -94,8 +207,31 @@ def pack(mesh, name, frame=0):
     }
 
 
+def extremes(name, angles):
+    """Highest point of the S, highest and farthest points of the arm, for the dimensions of a pose."""
+    _, _, _, arcs = parts("folded" if name == "folded" else "deployed", angles=angles[1:4])
+    s = max(arcs, key=lambda arc: arc.bounds[1, 2]).vertices
+    links, pivots = arm(False, angles[1:4])
+    hand = trimesh.util.concatenate(gripper_parts(angles[5])).vertices
+    roll, tool = np.radians(angles[4]), np.radians(angles[3])
+    x, y, z = hand.T
+    y, z = y * np.cos(roll) - z * np.sin(roll), y * np.sin(roll) + z * np.cos(roll)
+    px, pz = pivots[2]
+    hand = np.column_stack(
+        (px - x * np.cos(tool) + z * np.sin(tool), y, pz + x * np.sin(tool) + z * np.cos(tool))
+    )
+    limb = np.concatenate([hand, links[1].vertices, links[2].vertices])
+    if name == "folded":
+        limb = limb * [1, -1, -1] + [0, 0, 1446]
+    return {
+        "top": np.round(s[s[:, 2].argmax()], 1).tolist(),
+        "peak": np.round(limb[limb[:, 2].argmax()], 1).tolist(),
+        "reach": np.round(limb[limb[:, 0].argmax()], 1).tolist(),
+    }
+
+
 def main():
-    fixed, moving, _, arcs = parts("deployed")
+    fixed, moving, _, arcs = parts("deployed", include_saddle=False)
     # Leaders land on a rib of the face turned to the viewer: one anchor per side.
     near = section_marks(arcs, False)
     for arc in arcs:
@@ -103,36 +239,67 @@ def main():
     far = {k: v * [1, -1, 1] for k, v in section_marks(arcs, False).items()}
     for arc in arcs:
         arc.vertices[:, 1] *= -1
-    # Highest points of the S and of the hand, for the heights of each pose.
-    poses = {}
-    for name, angles in POSES.items():
-        _, moved, _, bows = parts("folded" if name == "folded" else "deployed", angles=angles[1:4])
-        top = max(bows, key=lambda arc: arc.bounds[1, 2]).vertices
-        hand = np.concatenate([m.vertices for m in moved[2:12]])
-        tops = [np.round(v[v[:, 2].argmax()], 1).tolist() for v in (top, hand)]
-        poses[name] = {"angles": angles, "top": tops[0], "peak": tops[1]}
+    poses = {name: {"angles": angles, **extremes(name, angles)} for name, angles in POSES.items()}
     lattice = {id(arc): (f"S{i}", n) for i, (arc, n) in enumerate(zip(arcs, ARC_FACES), 1)}
     meshes = []
-    # The arm's links come in their own frames. The rest is placed, S2 and S3 turning about J1.
-    for i, mesh in enumerate(fixed + moving[:2] + moving[12:]):
+
+    # The simulator's shoulder bar, moving[13], leaves its middle to the motor.
+    def stub(sign):
+        return trimesh.creation.cylinder(radius=8, segment=[[0, sign * 34, 1245], [0, sign * 56, 1245]], sections=48)
+
+    body = [*moving[:2], moving[12], stub(-1), stub(1), *moving[14:]]
+    for i, mesh in enumerate(fixed + body):
         name, n = lattice.get(id(mesh), (f"P{i}", None))
+        # Placed as open, S2 and S3 turning about J1.
         frame = 0 if i < len(fixed) else 1
         meshes.append(pack(mesh.simplify_quadric_decimation(face_count=n) if n else mesh, name, frame))
-    for i, (v, faces) in enumerate(so_links()):
-        meshes.append(pack(trimesh.Trimesh(v, faces, process=False), f"L{i}", FRAMES[i]))
-    empty = TopoDS_Compound()
-    BRep_Builder().MakeCompound(empty)
-    meshes.append(pack(solid(chassis(empty), 0.15, 0.3), "tray"))
-    wheel = pack(wheel_mesh(sys.argv[1]), "wheel")
+
+    # Arm and hand, in the frames of plan-3d.js: 2 arm, 3 forearm, 4 hand, 5 hand after J6, 6 moving jaw.
+    links = list(so_links())
+    for i, frame in ((1, 2), (2, 3), (3, 3)):
+        v, faces = links[i]
+        meshes.append(pack(trimesh.Trimesh(widen(v) if i < 3 else v, faces, process=False), f"L{i}", frame))
+    for i, part in enumerate(gripper_parts(0)):
+        meshes.append(pack(part, f"G{i}", 4 + i))
+
+    # Names in M are motors seen through the shells, VX sensors seen through them, V the other sensors.
+    # J3 sits on its axis between the cheeks, its case along the fork, out of the arm's travel.
+    big, small = st3200(), st3215()
+    upright = [[0, 0, -1], [0, 1, 0], [1, 0, 0]]
+    same = np.eye(3)
+    for name, motor, frame, axes, at in (
+        ("M3", big, 1, same, [0, 0, 1245]),
+        ("M4", big, 2, upright, [380, 0, 0]),
+        ("M5", small, 3, same, [340, 0, 0]),
+        ("M6", small, 4, [[0, -1, 0], [1, 0, 0], [0, 0, 1]], [43, 0, 0]),
+        ("M7", small, 5, [[0, 0, 1], [0, 1, 0], [-1, 0, 0]], [84.5, 0, 15.5]),
+    ):
+        meshes.append(pack(place(motor, axes, at), name, frame))
+    meshes.append(pack(camera_scene(), "VX1", 1))
+    meshes.append(pack(camera_palm(), "VX2", 5))
+    meshes.append(pack(cad(gear.scanner(), 0.1, 0.2), "V05"))
+    ends = [(325, 0, 0, 0), (-325, 0, 180, 0)]
+    meshes.append(pack(probes(ends + [(x, s * 135, s * 90, 0) for x in (-165, 165) for s in (-1, 1)]), "V06"))
+    dip = math.degrees(math.atan2(69, 190))
+    corners = [(i * 307, j * 117, math.degrees(math.atan2(j, i)), dip) for i in (-1, 1) for j in (-1, 1)]
+    meshes.append(pack(probes(corners), "V11"))
+
+    frame_parts = [shape for shapes in gear.structure().values() for shape in shapes]
+    meshes.append(pack(cad(frame_parts), "tray"))
+    meshes.append(pack(cad(gear.boards()), "tray-boards"))
+    # One corner of the running gear, mirrored to the three others by plan-3d.js.
+    corner = [
+        pack(cad([s for shapes in gear.drive().values() for s in shapes]), "drive"),
+        pack(wheel_mesh(sys.argv[1]), "wheel"),
+    ]
     data = {
         "scale": SCALE,
         "meshes": meshes,
-        "wheel": wheel,
+        "corner": corner,
         "shell": np.round(np.array(outline("B01").exterior.coords), 1).tolist(),
-        "hubs": HUB_HALF,
+        "hubs": {**HUB_HALF, "J05": 26.5},
         "marks": {k: np.round([near[k], far[k]], 1).tolist() for k in near},
         "poses": poses,
-        "servos": {"J03": shoulder_drive(), "J04": servo(True), "J05": servo(False)},
     }
     # Heights of the S quoted at the top of the page, folded then open.
     page = HERE / "nano-bom.html"
@@ -144,7 +311,7 @@ def main():
     page.write_text(html)
     out = HERE / "plan-3d-data.js"
     out.write_text("const PLAN3D=" + json.dumps(data, separators=(",", ":")) + ";\n")
-    print(f"{out.stat().st_size / 1024:.0f} KB")
+    print(f"{out.stat().st_size / 1024:.0f} KB", {k: {n: v for n, v in p.items() if n != "angles"} for k, p in poses.items()})
 
 
 if __name__ == "__main__":

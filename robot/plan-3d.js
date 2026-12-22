@@ -22,15 +22,15 @@ function setPose(q){
   course=q;
   const lift=ramp(q,0,1),reach=ramp(q,1,2),up=ramp(q,2,3),late=ramp(reach,.15,1);
   let[,a,b,,,]=mix(mix(A.folded,A.rest,reach),A.raised,up);
-  const [,,,,roll,jaw]=mix(A.folded,A.rest,late),tool=mix([b-94],[b+57],late)[0]*(1-up)+A.raised[3]*up;
+  const [,,,,roll,jaw]=mix(A.folded,A.rest,late),tool=b+mix([A.folded[3]-A.folded[2]],[0],late)[0];
   // Simulator axes, X to the left of the front view, until the last step of each frame.
   const spin=(v,deg)=>{const[x,z]=rotate(v[0],v[2],deg);return[x,v[1],z]};
   const shoulder=[0,0,1245],elbow=add(shoulder,spin([380,0,0],a)),wrist=add(elbow,spin([340,0,0],b));
   const fold=([x,y,z])=>{const[v,w]=rotate(y,z-723,180*(1-lift));return[x,v,w+723]};
   const hold=(at,deg)=>v=>{const[x,y,z]=add(at,spin(v,deg));return fold([-x,y,z])};
-  const hand=hold(wrist,tool),wristRoll=([x,y,z])=>{const[v,w]=rotate(y+2.05,z,roll);return hand([x,v-2.05,w])};
+  const hand=hold(wrist,tool),wristRoll=([x,y,z])=>{const[v,w]=rotate(y,z,roll);return hand([x,v,w])};
   // Moving jaw about its own hinge, Rodrigues' formula.
-  const hinge=[84.5,15.74488,21.09095],n=[0,-.9988154,-.0486603],t=jaw*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
+  const hinge=[84.5,0,15.5],n=[0,-1,0],t=jaw*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
   const grip=p=>{const v=add(p,hinge,-1),x=[n[1]*v[2]-n[2]*v[1],n[2]*v[0]-n[0]*v[2],n[0]*v[1]-n[1]*v[0]],d=dot(n,v)*(1-c);return wristRoll(add(hinge,v.map((e,i)=>e*c+x[i]*s+n[i]*d)))};
   frames=[v=>v,fold,hold(shoulder,a),hold(elbow,b),hand,wristRoll,grip];
   tilted=fold;
@@ -45,7 +45,7 @@ const along=(folded,rest,raised,from=.3,to=1.7)=>mix(mix(folded,rest,ramp(course
 
 // ---------------------------------------------------------------- geometry
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
-const LATTICE=1,SOLID=2,TRAY=3,WHEEL=4;
+const LATTICE=1,SOLID=2,TRAY=3,WHEEL=4,MOTOR=5,SENSOR=6;
 const positions=[],indices=[];
 let count=0;
 // Class in the low three bits, part number above, frame of the pose above 256: two touching parts are parted by a line.
@@ -59,12 +59,14 @@ function mesh(m,kind,place){
   }
   positions.push(out);indices.push(Uint32Array.from(f,i=>i+count));count+=n;
 }
-for(const m of D.meshes)mesh(m,m.name==='tray'?TRAY:m.name[0]==='S'?LATTICE:SOLID);
-// Same placement as chassis() in gen_chassis.py: opposite hands put the rollers in an X.
-for(const sx of[-1,1])for(const sy of[-1,1]){
-  const h=sx*sy;
-  mesh(D.wheel,WHEEL,([x,y,z])=>[h*y+sx*250-h*15.30044,z+sy*102-3.19654,x+97.45409]);
-}
+// M: motors, VX: cameras, both inside a shell. V: sensors in the open.
+const inside=m=>/^(M|VX)/.test(m.name),kindOf=m=>({M:MOTOR,V:SENSOR,S:LATTICE,t:TRAY})[m.name[0]]||SOLID;
+for(const m of D.meshes)if(!inside(m))mesh(m,kindOf(m));
+// One corner of the running gear, mirrored to the others as in socle/running_gear.py: the rollers form an X.
+for(const sx of[-1,1])for(const sy of[-1,1])for(const m of D.corner)mesh(m,m.name==='wheel'?WHEEL:TRAY,([x,y,z])=>[sx*(x+250),sy*y,z]);
+// What sits inside comes last, for a pass of its own.
+const shells=indices.reduce((n,a)=>n+a.length,0);
+for(const m of D.meshes)if(inside(m))mesh(m,kindOf(m));
 const join=(list,Type)=>{const out=new Type(list.reduce((n,a)=>n+a.length,0));let i=0;for(const a of list){out.set(a,i);i+=a.length}return out};
 
 // Removable cover: rounded sweep of the B1 outline, with its rounded ends.
@@ -119,11 +121,11 @@ function program(vs,fs){
   return{use(){gl.useProgram(p)},u:n=>cache[n]??=gl.getUniformLocation(p,n)};
 }
 const FULL='void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(p,0,1);}';
-const solidPass=program(`layout(location=0) in vec4 a;uniform mat3 cam;uniform mat4 pose[7];uniform vec4 fit;out vec3 q;flat out float id;
-void main(){int w=int(a.w+.5);q=cam*(pose[w>>8]*vec4(a.xyz,1)).xyz;id=float(w&255);gl_Position=vec4(q.xy*fit.xy+fit.zw,-q.z/${DEPTH}.,1);}`,
+const solidPass=program(`layout(location=0) in vec4 a;uniform mat3 cam;uniform mat4 pose[7];uniform vec4 fit;uniform float lift;out vec3 q;flat out float id;
+void main(){int w=int(a.w+.5);q=cam*(pose[w>>8]*vec4(a.xyz,1)).xyz;id=float(w&255);gl_Position=vec4(q.xy*fit.xy+fit.zw,-(q.z+((w&7)==${SENSOR}?lift:0.))/${DEPTH}.,1);}`,
 `in vec3 q;flat in float id;out vec4 o;
 void main(){vec3 n=normalize(cross(dFdx(q),dFdy(q)));o=vec4(n*.5+.5,id/255.);}`);
-// One texel wide lines on the nearer side of each jump. r: inner line, g: silhouette of the robot.
+// One texel wide lines on the nearer side of each jump. r: inner line, g: silhouette of the robot, b: sensor, in blue.
 const edgePass=program(FULL,`uniform sampler2D nm,dp;uniform float mm;out vec4 o;
 void main(){
   ivec2 c=ivec2(gl_FragCoord.xy),hi=textureSize(nm,0)-1;
@@ -134,8 +136,8 @@ void main(){
   vec3 n=a.xyz*2.-1.;
   // Slope of the surface itself, so that a plane seen at a grazing angle stays blank.
   vec2 slope=clamp(n.xy/max(n.z,.12),-8.,8.)*mm;
-  float step=kind==${LATTICE}?5.:kind==${SOLID}?2.2:kind==${TRAY}?1.1:2.;
-  float crease=kind==${LATTICE}?-2.:kind==${SOLID}?.62:kind==${TRAY}?.72:.1;
+  float step=kind>=${MOTOR}?max(.4,mm*.8):kind==${LATTICE}?5.:kind==${SOLID}?2.2:kind==${TRAY}?1.1:2.;
+  float crease=kind>=${MOTOR}?.5:kind==${LATTICE}?-2.:kind==${SOLID}?.62:kind==${TRAY}?.72:.1;
   for(int i=0;i<4;i++){
     ivec2 d=i==0?ivec2(1,0):i==1?ivec2(-1,0):i==2?ivec2(0,1):ivec2(0,-1);
     ivec2 q=clamp(c+d,ivec2(0),hi);
@@ -150,22 +152,34 @@ void main(){
   }
   // Fine work, as the lighter strokes of the base on the sheets.
   if(kind==${WHEEL})thin*=.62;
-  o=vec4(thin,thick,0,1);
+  if(kind>=${MOTOR})thin*=mix(1.,.7,smoothstep(.2,.6,mm));
+  o=vec4(thin,thick,kind==${SENSOR}?1.:0.,1);
+}`);
+// Motors and cameras show through the shell that holds them, whose own lines turn grey there.
+// A part standing well clear in front still hides them.
+const xrayPass=program(FULL,`uniform sampler2D e,dp,me,md;out vec4 o;
+void main(){
+  ivec2 c=ivec2(gl_FragCoord.xy);
+  vec4 shell=texelFetch(e,c,0),motor=texelFetch(me,c,0);
+  float ahead=(texelFetch(md,c,0).r-texelFetch(dp,c,0).r)*${2*DEPTH}.;
+  float veil=ahead>.3?.28*max(shell.r,shell.g):0.;
+  o=motor.a==0.||ahead>115.?shell:vec4(max(motor.r,veil),0,motor.r>veil?motor.b:0.,1);
 }`);
 // Widen both lines to a constant width in screen pixels, with smooth borders. Alpha 0 leaves the page.
 const inkPass=program(FULL,`uniform sampler2D e;uniform float ss,thin,thick;out vec4 o;
 void main(){
   vec2 c=gl_FragCoord.xy*ss;ivec2 hi=textureSize(e,0)-1;
-  int R=int(ceil(thick+.5));float ink=0.,cover=0.,total=0.;
+  int R=int(ceil(thick+.5));float ink=0.,blue=0.,cover=0.,total=0.;
   for(int y=-R;y<=R;y++)for(int x=-R;x<=R;x++){
     ivec2 t=ivec2(floor(c))+ivec2(x,y);
     float d=distance(vec2(t)+.5,c);
     vec4 v=texelFetch(e,clamp(t,ivec2(0),hi),0);
-    ink=max(ink,max(v.r*smoothstep(thin+.6,thin-.6,d),v.g*smoothstep(thick+.6,thick-.6,d)));
+    float line=max(v.r*smoothstep(thin+.6,thin-.6,d),v.g*smoothstep(thick+.6,thick-.6,d));
+    ink=max(ink,line);if(v.b>.5)blue=max(blue,line);
     if(d<ss*.75){cover+=v.a;total+=1.;}
   }
   float a=max(ink,cover/max(total,1.));
-  o=vec4(vec3(a*mix(1.,.08,ink)),a);
+  o=vec4(a*mix(vec3(1),mix(vec3(.08),vec3(.03,.36,.66),blue>=ink?1.:0.),ink),a);
 }`);
 // Dashed ribbons, hidden behind the solids.
 const dashPass=program(`layout(location=0) in vec4 a;layout(location=1) in float s;out float at;out float z;
@@ -190,7 +204,8 @@ gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,1,gl.FLOAT,false,20,16);
 const empty=gl.createVertexArray();
 
 let W=0,H=0,dpr=1,ss=2;
-const tex=[0,1,2].map(()=>gl.createTexture()),fb=[gl.createFramebuffer(),gl.createFramebuffer()];
+// Colour and depth of the shells, then of what they hold, the lines of both, and their sum.
+const tex=Array.from({length:7},()=>gl.createTexture()),fb=Array.from({length:5},()=>gl.createFramebuffer());
 function resize(){
   W=view.clientWidth;H=view.clientHeight;if(!W||!H)return;
   dpr=Math.min(devicePixelRatio||1,3);
@@ -200,15 +215,15 @@ function resize(){
   const w=canvas.width*ss,h=canvas.height*ss;
   tex.forEach((t,i)=>{
     gl.bindTexture(gl.TEXTURE_2D,t);
-    if(i===1)gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,w,h,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+    if(i===1||i===3)gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,w,h,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
     else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
     for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
   });
-  gl.bindFramebuffer(gl.FRAMEBUFFER,fb[0]);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex[0],0);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,tex[1],0);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,fb[1]);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex[2],0);
+  for(const[f,colour,depth]of[[0,0,1],[1,2,3],[2,4],[3,5],[4,6]]){
+    gl.bindFramebuffer(gl.FRAMEBUFFER,fb[f]);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex[colour],0);
+    if(depth)gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,tex[depth],0);
+  }
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   request();
 }
@@ -217,7 +232,7 @@ function resize(){
 let yaw=VIEWS.iso[0],pitch=VIEWS.iso[1],zoom=1,panX=0,panY=0,queued=0,move=0,goal=course,shift=0;
 let R,U,E,k,ox,oy;
 // Centre of the view, scale and sideways shift that frame each pose. Wide enough before the S swings up.
-const framing=()=>{const narrow=W<700?42:0;return along([0,0,385,Math.min((W-180)/760,H/1230),narrow],[120,0,600,Math.min(W/1500,(W-60)/1400,H/1780),narrow/3],[0,0,1040,Math.min((W-180)/760,H/2519),narrow],0,.5)};
+const framing=()=>{const narrow=W<700?42:0;return along([0,0,385,Math.min((W-180)/760,H/1230),narrow],[60,0,655,Math.min((W-180)/960,H/1690),narrow/5],[0,0,1040,Math.min((W-180)/760,H/2519),narrow],0,.5)};
 function camera(){
   const y=yaw*Math.PI/180,p=pitch*Math.PI/180;
   E=[Math.cos(p)*Math.sin(y),-Math.cos(p)*Math.cos(y),Math.sin(p)];
@@ -234,22 +249,33 @@ function draw(){
   if(!W||!H)return;
   camera();
   const w=canvas.width*ss,h=canvas.height*ss,texel=1/(k*dpr*ss);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,fb[0]);gl.viewport(0,0,w,h);
-  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);
   gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);
   solidPass.use();
   gl.uniformMatrix3fv(solidPass.u('cam'),false,[R[0],U[0],E[0],R[1],U[1],E[1],R[2],U[2],E[2]]);
   gl.uniformMatrix4fv(solidPass.u('pose'),false,frames.flatMap(f=>{const o=f([0,0,0]);return[...[[1,0,0],[0,1,0],[0,0,1]].flatMap(e=>[...add(f(e),o,-1),0]),...o,1]}));
   gl.uniform4f(solidPass.u('fit'),2*k/W,2*k/H,2*ox/W-1,1-2*oy/H);
-  gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,index.length,gl.UNSIGNED_INT,0);
+  gl.bindVertexArray(vao);
+  for(const[f,start,n]of[[0,0,shells],[1,shells,index.length-shells]]){
+    gl.bindFramebuffer(gl.FRAMEBUFFER,fb[f]);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    // The J7 servo takes the place of the V02 board: the camera is brought in front of it.
+    gl.uniform1f(solidPass.u('lift'),f?45:0);
+    gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,start*4);
+  }
   gl.disable(gl.DEPTH_TEST);
 
-  gl.bindFramebuffer(gl.FRAMEBUFFER,fb[1]);gl.bindVertexArray(empty);
-  edgePass.use();bind(edgePass,'nm',0,tex[0]);bind(edgePass,'dp',1,tex[1]);gl.uniform1f(edgePass.u('mm'),texel);
+  gl.bindVertexArray(empty);
+  edgePass.use();gl.uniform1f(edgePass.u('mm'),texel);
+  for(const i of[0,1]){
+    gl.bindFramebuffer(gl.FRAMEBUFFER,fb[2+i]);
+    bind(edgePass,'nm',0,tex[2*i]);bind(edgePass,'dp',1,tex[2*i+1]);gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fb[4]);xrayPass.use();
+  ['e','dp','me','md'].forEach((n,i)=>bind(xrayPass,n,i,tex[[4,1,5,3][i]]));
   gl.drawArrays(gl.TRIANGLES,0,3);
 
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);
-  inkPass.use();bind(inkPass,'e',0,tex[2]);
+  inkPass.use();bind(inkPass,'e',0,tex[6]);
   gl.uniform1f(inkPass.u('ss'),ss);
   gl.uniform1f(inkPass.u('thin'),.4*dpr*ss);gl.uniform1f(inkPass.u('thick'),.68*dpr*ss);
   gl.drawArrays(gl.TRIANGLES,0,3);
@@ -291,7 +317,7 @@ function dashes(){
 const n1=v=>v.toFixed(1);
 let art;
 const stroke=(a,b,color='#666',w=1,dash='',o=1)=>{art+=`<path d="M${n1(a[0])} ${n1(a[1])}L${n1(b[0])} ${n1(b[1])}" stroke="${color}" stroke-width="${w}"${dash&&` stroke-dasharray="${dash}"`}${o<1?` opacity="${o.toFixed(2)}"`:''}/>`};
-const word=(p,s,anchor='middle',rot=0,id='',o=1)=>{art+=`<text transform="translate(${n1(p[0])} ${n1(p[1])}) rotate(${n1(rot)})" fill="#111" stroke="none" font-weight="570" text-anchor="${anchor}"${id&&` data-id="${id}"`}${o<1?` opacity="${o.toFixed(2)}"`:''}>${s}</text>`};
+const word=(p,s,anchor='middle',rot=0,id='',o=1)=>{art+=`<text transform="translate(${n1(p[0])} ${n1(p[1])}) rotate(${n1(rot)})" fill="${id[0]==='V'?'#075ca8':'#111'}" stroke="none" font-weight="570" text-anchor="${anchor}"${id&&` data-id="${id}"`}${o<1?` opacity="${o.toFixed(2)}"`:''}>${s}</text>`};
 // Same drafting as the drawings of gen_blueprints.py: extension lines, slanted ticks, value along the line.
 function dim(A,B,off,value,o=1){
   if(o<.03)return;
@@ -313,17 +339,22 @@ function dim(A,B,off,value,o=1){
 // the offset of the anchor and the direction of the leader, both in the front view.
 const sides=f=>()=>[-1,1].map(f),hub=id=>sides(s=>tilted(add(joints[id],[0,s*D.hubs[id],0]))),rib=id=>()=>D.marks[id].map(tilted);
 const MARKS=[
-  ['J3','J03',hub('J03'),[[16,-14],[-16,13],[-16,13]],[[1,-.1],[-1,.45],[-1,.45]]],
+  ['J3','J03',hub('J03'),0,[[1,-.1],[.5,1],[-1,.45]]],
   ['J2','J02',hub('J02'),0,[[-.5,.85],[.9,.4],[.9,.4]]],
   ['J1','J01',sides(s=>[0,s*D.hubs.J01,723]),0,[[.85,.5],[.8,.6],[.8,.6]]],
-  ['J4','J04',sides(s=>tilted(add(joints.J04,[0,s*33,0]))),[[-14,14],[14,-20],[-14,-14]],[[-.15,1],[.55,-.8],[-1,.25]]],
-  ['J5','J05',hub('J05'),[[14,14],[14,-20],[-14,-14]],[[.7,.7],[.5,-.8],[-1,.25]]],
-  ['J6 / J7','J06',sides(s=>add(frames[4]([116,0,0]),[0,s*14,0])),[[0,0],[14,0],[0,0]],[[-.8,-.35],[-.75,-.7],[-1,.25]]],
+  ['J4','J04',sides(s=>tilted(add(joints.J04,[0,s*33,0]))),0,[[-.15,1],[.2,-1],[-1,.25]]],
+  ['J5','J05',hub('J05'),0,[[.7,.7],[-1,.1],[-1,.25]]],
+  ['J6 / J7','J06',sides(s=>add(frames[4]([116,0,0]),[0,s*14,0])),[[0,0],[14,0],[0,0]],[[-.8,-.35],[1,-.1],[-1,.25]]],
   ['S1','S01',()=>D.marks.S01,0,[[.8,-.6],[.8,-.6],[.8,-.6]]],
   ['S2','S02',rib('S02'),0,[[-.8,.6],[-.8,-.7],[-.8,-.7]]],
-  ['S3','S03',rib('S03'),0,[[-.9,-.4],[-.8,.7],[-.8,.7]]],
-  ['A','ARM',sides(s=>tilted(add(mix(joints.J03,joints.J04,.5),[0,s*20,0]))),0,[[.5,.7],[.4,-.9],[-1,.25]]],
-  ['B1','B01',sides(s=>[-85,s*70,89]),0,[[-1,.15],[-1,.5],[-1,.5]]],
+  ['S3','S03',rib('S03'),0,[[-.9,-.4],[-1,-.2],[-1,-.2]]],
+  ['A','ARM',sides(s=>tilted(add(mix(joints.J03,joints.J04,.5),[0,s*20,0]))),0,[[.5,.7],[.9,.45],[-1,.25]]],
+  ['V01','V01',sides(s=>frames[1]([-160,s*45,1144])),0,[[-1,-.5],[-.6,1],[-.6,1]]],
+  ['V02','V02',sides(s=>frames[5]([94,5+s*7,0])),0,[[-1,-.7],[-1,.5],[1,.1]]],
+  ['V05','V05',sides(s=>[-260,s*25,156]),0,[[-1,.3],[-.6,1],[-.6,1]]],
+  ['V06','V06',sides(()=>[326,0,70]),0,[[1,.5],[1,.5],[1,.5]]],
+  ['V11','V11',sides(s=>[-309,s*119,70]),0,[[-1,-.15],[-1,-.15],[-1,-.15]]],
+  ['B1','B01',sides(s=>[-110,s*106,62]),0,[[.3,1],[.3,1],[.3,1]]],
   ['R1','R01',sides(s=>[261*(E[0]<-.35&&E[2]<.85?-1:1),s*121,69]),0,[[.6,.8],[.6,.8],[.6,.8]]],
 ];
 // Raised, the arm stands on end when seen from above: its marks take their own directions there.
@@ -337,18 +368,10 @@ function annotate(){
   // Heights come with a settled pose. S top, hand top.
   const pose=D.poses[folded?'folded':raised?'raised':'rest'],ZMAX=pose.top[2],still=open+folded;
   // Ground, axes and centre marks belong to the straight views.
-  for(const[o,x0,x1,d]of[[flat,-455,455+295*rest,0],[edge,-195,195,1]]){
+  for(const[o,x0,x1,d]of[[flat,-455,455+60*rest,0],[edge,-195,195,1]]){
     if(o<.03)continue;
     const g=x=>P(d?[0,x,0]:[x,0,0]);
     stroke(g(x0),g(x1),'#151515',1.6,'',o);stroke(P([0,0,-20]),P([0,0,ZMAX+30]),'#777',.8,'14 4 2 4',o);
-  }
-  // Servos J3 to J5: the arm sheet's drawings, laid in the plane of each joint.
-  const o0=tilted([0,0,0]),axisY=add(tilted([0,1,0]),o0,-1),axisZ=add(tilted([0,0,1]),o0,-1),toward=dot(axisY,E),show=ramp(Math.abs(toward),.22,.5);
-  if(show>.03)for(const id of['J03','J04','J05']){
-    const c=joints[id],[x,y]=P(tilted(add(c,[0,Math.sign(toward)*D.hubs[id],0])));
-    let t='translate(-125 -152)';
-    if(id!=='J03'){const q=joints[id==='J04'?'J03':'J04'];t=`rotate(${Math.atan2(q[2]-c[2],c[0]-q[0])*180/Math.PI})`}
-    art+=`<g opacity="${show.toFixed(2)}" transform="matrix(${[R[0]*k,-U[0]*k,-dot(axisZ,R)*k,dot(axisZ,U)*k,x,y].map(v=>v.toFixed(4)).join(' ')})"><g transform="${t}">${D.servos[id].replaceAll('stroke-width=".32"','stroke-width="1.25"')}</g></g>`;
   }
   for(const c of Object.values(J)){
     if(flat<.03)break;
@@ -365,11 +388,11 @@ function annotate(){
   const L=col(lo),Q=col(hi);
   const out=Math.max(150,82/k);
   dim(L,add(L,[0,0,ZMAX]),col(-out),spaced(ZMAX),up*still);
-  dim(L,add(L,[0,0,pose.peak[2]]),col(-out-34/k),spaced(pose.peak[2]),up*raised);
-  for(const[p,o]of[[pose.top,up*still],[pose.peak,up*raised]])if(o>.03)stroke(P(add(L,add(col(-out/2),[0,0,p[2]]))),P(p),'#999',.9,'',o);
+  dim(L,add(L,[0,0,pose.peak[2]]),col(-out-34/k),spaced(pose.peak[2]),up*open);
+  for(const[p,o]of[[pose.top,up*still],[pose.peak,up*open]])if(o>.03)stroke(P(add(L,add(col(-out/2),[0,0,p[2]]))),P(p),'#999',.9,'',o);
   dim(Q,add(Q,[0,0,723]),col(Math.max(60,84/k)),'723',flat);
   dim(Q,add(Q,[0,0,1245]),col(Math.max(60,84/k)+36/k),'1 245',flat*open);
-  dim([-BX,0,ZMAX],[710.8,0,ZMAX],[0,0,132],'1 035,8',flat*rest);
+  dim([-BX,0,pose.peak[2]],[pose.reach[0],0,pose.peak[2]],[0,0,Math.max(70,40/k)],spaced(BX+pose.reach[0]),flat*rest);
   if(flat*folded>.03){
     // Outer diameter of the closed ring.
     const c=218.5,a=P([-c,0,462-c]),b=P([c,0,462+c]),o=flat*folded,[x,y]=P([c*.45,0,462+c*.45]);
@@ -377,7 +400,7 @@ function annotate(){
     word([x-5,y-5],'Ø 618','middle',E[1]<0?-45:45,'',o);
   }
   dim([0,-56,ZMAX],[0,56,ZMAX],[0,0,75],'112',edge*still);
-  const links=ramp(face,.5,.75)*open,over=raised?1:-1;
+  const links=ramp(face,.5,.75)*open,over=1;
   // Square to the arm, on the side away from its marks.
   const beside=(a,b,d)=>{const v=add(b,a,-1),l=Math.hypot(...v);return[v[2]/l*d,0,-v[0]/l*d]};
   dim(J.J03,J.J04,beside(J.J03,J.J04,over*Math.max(110,44/k)),'380',links);
@@ -398,8 +421,8 @@ function annotate(){
     if(over>0&&l(a)<l(b)+b.w&&l(b)<l(a)+a.w){const s=(a.y===b.y?i>j:a.y>b.y)?1:-1;a.y+=s*over/2;b.y-=s*over/2}
   }
   for(const m of marks){
-    art+=`<circle cx="${n1(m.p[0])}" cy="${n1(m.p[1])}" r="2.6" fill="#111" stroke="none"/>`;
-    stroke(m.p,[m.x,m.y],'#151515',1);
+    art+=`<circle cx="${n1(m.p[0])}" cy="${n1(m.p[1])}" r="2.6" fill="${m.id[0]==='V'?'#075ca8':'#111'}" stroke="none"/>`;
+    stroke(m.p,[m.x,m.y],m.id[0]==='V'?'#075ca8':'#151515',1);
     word([m.x+(m.right?4:-4),m.y+5],m.name,m.right?'start':'end',0,m.id);
   }
   svg.innerHTML=art;

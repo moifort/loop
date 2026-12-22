@@ -116,8 +116,8 @@ dialog .tool{gap:8px;flex-wrap:wrap}
 dialog .primary,.filter .primary{background:#222;color:#fff;border-color:#222}
 #drawing{height:calc(100% - 60px);overflow:auto;margin-top:10px}
 /* J and S marks on the overall plans open the part's sheet */
-#ensemble .art text[data-id^="J"],#ensemble .art text[data-id^="S"],#ensemble .art text[data-id="ARM"],#ensemble .art text[data-id="R01"],#ensemble .art text[data-id="B01"]{cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
-#ensemble .art text[data-id^="J"]:hover,#ensemble .art text[data-id^="S"]:hover,#ensemble .art text[data-id="ARM"]:hover,#ensemble .art text[data-id="R01"]:hover,#ensemble .art text[data-id="B01"]:hover{fill:#2457d6}
+#ensemble .art text[data-id^="J"],#ensemble .art text[data-id^="V"],#ensemble .art text[data-id^="S"],#ensemble .art text[data-id="ARM"],#ensemble .art text[data-id="R01"],#ensemble .art text[data-id="B01"]{cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+#ensemble .art text[data-id^="J"]:hover,#ensemble .art text[data-id^="V"]:hover,#ensemble .art text[data-id^="S"]:hover,#ensemble .art text[data-id="ARM"]:hover,#ensemble .art text[data-id="R01"]:hover,#ensemble .art text[data-id="B01"]:hover{fill:#2457d6}
 dialog.part{width:min(1000px,94vw);padding:0;overflow:auto}
 .part .line{position:sticky;top:0;z-index:1;background:#fff;padding:16px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
 .part .line h3{margin:0;font-size:20px}
@@ -1613,6 +1613,7 @@ document.addEventListener('click',e=>{
   else if(mark&&mark.dataset.id==='R01')openWheel();
   else if(mark&&mark.dataset.id==='B01')openBase();
   else if(mark&&/^[JS]/.test(mark.dataset.id))openPart(mark.dataset.id);
+  else if(mark&&mark.dataset.id[0]==='V')location.hash={V01:'vision',V02:'vision',V05:'v05',V06:'p-V06',V11:'v11'}[mark.dataset.id];
 });
 for(const d of all('dialog.part'))d.addEventListener('click',e=>{
   if(e.target===d){d.close();return}
