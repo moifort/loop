@@ -66,6 +66,7 @@ page, count = re.subn(r'(<script id="tasks" type="application/json">).*?(</scrip
 assert count == 1
 checklist.write_text(page)
 files = [f"{key}/{key}-{part}.stl" for key in ("s1", "s2", "s3") for part in ("petg", "essai")]
+files += [f"corps/{path.name}" for path in sorted((ROOT / "corps").glob("*.*"))]
 files += [f"socle/{name}" for name in (
     "ossature.pdf", "charges.csv", "running_gear.py", "print.cjs",
     "frame.py", "draw.py", "loads.py",
@@ -80,9 +81,9 @@ files += [
          "README.md", "camera_coverage.py", "camera-coverage.csv", "sensor_details.py",
          "ai/camera-placement.csv", "ai/camera-holdout.csv",
          "camera_trials.py", "camera-trials.csv", "sensor_clearance.py", "gen_s1.py",
-         "plan-3d.js", "plan-3d-data.js", "gen_plan_3d.py", "nano_arm.py", "nano_harness.py", "check_gripper.py",
+         "plan-3d.js", "plan-3d-data.js", "gen_plan_3d.py", "nano_corps.py", "gen_s1_plan.py", "slice_sections.py", "nano_arm.py", "nano_harness.py", "check_gripper.py",
          "gen_touch.py", "touch-data.js", "touch.js", "grip-plan.js",
-         "gen_views.py", "gen_capteurs.py", "gen_s1_plan.py", "gen_blueprints.py", "nano_ribs.py",
+         "gen_views.py", "gen_capteurs.py", "gen_blueprints.py", "nano_ribs.py",
          "nano-ai.html", "ai/README.md", "ai/reach.py", "ai/check.py", "ai/test.cjs",
          "ai/results.js", "ai/policy.json", "ai/lab.css", "ai/tips.js",
          "nano-ai-vision.html", "ai/vision.py", "ai/vision-data.js", "ai/vision.js",

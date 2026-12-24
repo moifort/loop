@@ -1,4 +1,4 @@
-"""Draw technical views from the Nano section STL files and write them into nano-bom.html.
+"""Draw technical views of S1 to S3, from the pieces of corps/, and write them into nano-bom.html.
 
 uv run --python 3.13 --with numpy --with trimesh --with shapely --with scikit-image --with bpy==5.3.1 python robot/gen_s1_plan.py s1 s2 s3
 
@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 import trimesh
 from shapely import MultiLineString, line_merge
+import nano_corps as corps
 from skimage.morphology import closing, disk, skeletonize
 
 HERE = Path(__file__).parent
@@ -151,17 +152,12 @@ def drawing(section, mesh):
 
 
 def measurements(html, section, mesh):
-    sample = trimesh.load(HERE / section / f"{section}-essai.stl")
-
-    def size(part):
-        return " × ".join(str(round(v)) for v in part.extents)
-
-    # A single connected cavity with N windows has genus N - 1.
-    windows = 2 - mesh.euler_number // 2
-    tag = (f'<template id="{section}-views" data-size="{size(mesh)}" data-windows="{windows}" '
-           f'data-volume="{round(mesh.volume / 1000)}" data-mass="{round(mesh.volume * .00128)}" '
-           f'data-sample-size="{size(sample)}" data-sample-volume="{round(sample.volume / 1000)}">')
-    html, count = re.subn(f'<template id="{section}-views"[^>]*>', tag, html)
+    # The cover is on the drawing but counted on its own, as in slice_sections.py.
+    printed = corps.load(*(n for n in corps.SECTIONS[section.upper()] if n.startswith("s"))).volume
+    size = " × ".join(str(round(v)) for v in mesh.extents)
+    tag = f'<template id="{section}-views" data-size="{size}" data-volume="{round(printed / 1000)}"'
+    pattern = rf'<template id="{section}-views" data-size="[^"]*"[^>]*?( data-pieces=[^>]*)>'
+    html, count = re.subn(pattern, rf"{tag}\1>", html)
     assert count == 1
     return html
 
@@ -174,7 +170,7 @@ if __name__ == "__main__":
     if not set(sections) <= {"s1", "s2", "s3"}:
         parser.error("expected s1, s2 or s3")
     for section in sections:
-        mesh = trimesh.load(HERE / section / f"{section}-petg.stl")
+        mesh = corps.section(section)
         html = measurements(html, section, mesh)
         start, end = f"<!-- {section}:start -->", f"<!-- {section}:end -->"
         html, n = re.subn(start + ".*?" + end, start + drawing(section, mesh) + end, html, flags=re.DOTALL)

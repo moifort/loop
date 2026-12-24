@@ -1,7 +1,8 @@
 """Export Nano and its three poses to plan-3d-data.js for the orbit view of nano-bom.html.
 
 uv run --python 3.13 --with numpy --with scipy --with shapely --with scikit-image --with trimesh --with numba --with mapbox-earcut --with fast-simplification --with manifold3d --with cadquery==2.7.0 python gen_plan_3d.py "3606-0000-0096 assembly.STEP"
-Sections come from gen_views.py, the arm and the gripper from nano_arm.py, the joint hardware, the
+With --corps instead of the STEP, only S1 to S3, their covers, hubs and mounts are redrawn in the existing file.
+Sections come from nano_corps.py, the arm and the gripper from nano_arm.py, the joint hardware, the
 power units and the cables from nano_harness.py, the base and its LiDAR from socle/, V01 from sensor_clearance.py. The STEP is the goBILDA wheel used by socle/draw.py.
 Rerun whenever one of them changes. plan-3d.js draws them.
 """
@@ -19,7 +20,7 @@ import trimesh
 from shapely import Point, Polygon
 
 from gen_blueprints import outline
-from gen_views import HERE, HUB_HALF, arm, parts, section_marks
+from gen_views import HERE, HUB_HALF, arm, parts
 from nano_arm import (
     HINGE,
     J6_X,
@@ -36,11 +37,10 @@ from nano_arm import (
 from sensor_clearance import V01_PITCH, V01_RECESS, V01_THETA
 
 sys.path.insert(0, str(HERE / "socle"))
+import nano_corps as corps
 import nano_harness as kit
 import running_gear as gear
 
-# Triangles kept per lattice section: below this the ribs start to facet.
-ARC_FACES = (28000, 18000, 18000)
 SCALE = 24  # int16 steps per mm, enough for ±1365 mm
 # Fold of the S at J1, then absolute angles of the arm, forearm and hand, roll and jaw, as in arm().
 # At rest the arm hangs in a V, 60° between its links, the hand in line with the forearm: J3 is at 60°,
@@ -322,22 +322,7 @@ def main():
     with ProcessPoolExecutor(3) as pool:
         base = dict(zip(names, pool.map(base_part, names)))
     fixed, moving, _, arcs = parts("deployed", include_saddle=False)
-    # Leaders land on a rib of the face turned to the viewer: one anchor per side.
-    near = section_marks(arcs, False)
-    for arc in arcs:
-        arc.vertices[:, 1] *= -1
-    far = {k: v * [1, -1, 1] for k, v in section_marks(arcs, False).items()}
-    for arc in arcs:
-        arc.vertices[:, 1] *= -1
-    poses = {name: {"angles": angles, **extremes(name, angles, arcs)} for name, angles in POSES.items()}
     meshes = []
-    # Sections hollowed for the drive units and the cables, then cut where they are printed in pieces.
-    for i, (arc, n, tools) in enumerate(zip(arcs, ARC_FACES, kit.pockets()), 1):
-        for j, piece in enumerate(kit.split(carve(arc, *tools), f"S{i}")):
-            share = round(n * len(piece.faces) / len(arc.faces))
-            meshes.append(pack(piece.simplify_quadric_decimation(face_count=share), f"S{i}.{j + 1}", int(i > 1)))
-        meshes.append(pack(kit.seam_screws(f"S{i}"), f"KS{i}", int(i > 1)))
-
     # The simulator's shoulder bar, moving[13], leaves its middle to the drive unit.
     def stub(sign, start):
         return trimesh.creation.cylinder(
@@ -376,14 +361,12 @@ def main():
         ("M7", small, 5, same, HINGE),
     ):
         meshes.append(pack(place(motor, axes, at), name, frame))
-    # Mounts, locks, stops and index sensors of J1 and J2, then of the arm. K: structure seen through a shell.
-    stop, lug = kit.joint_stop()
+    # Stops and index sensors of J1 and J2, then the mounts of the arm. K: structure seen through a shell.
+    lug = kit.joint_stop()[1]
     index, magnet = kit.joint_index()
     for n, joint, frame in ((1, kit.J1, 0), (2, kit.J2, 1)):
         for name, mesh, turn in (
-            (f"K{n}", trimesh.util.concatenate([kit.joint_frame(), stop]), frame),
             (f"KL{n}", lug, 1),
-            (f"ML{n}", kit.joint_lock(), frame),
             (f"VX8{n}", index, frame),
             (f"VX9{n}", magnet, 1),
         ):
@@ -417,14 +400,24 @@ def main():
         "corner": corner,
         "shell": np.round(np.array(outline("B01").exterior.coords), 1).tolist(),
         "hubs": {**HUB_HALF, "J03": 56, "J04": 33, "J05": 26},
-        "marks": {k: np.round([near[k], far[k]], 1).tolist() for k in near},
-        "poses": poses,
         "hinge": HINGE.tolist(),
         "lens": PALM_LENS.tolist(),
         "loop": kit.LOOP,
         "slack": kit.slack(),
         "cables": kit.cables(),
     }
+    save(data)
+
+
+def save(data):
+    """Put the S of corps/ in the plan, then write the plan and the heights quoted on its page."""
+    # Hubs, mounts and locks of J1 and J2 come with the S.
+    data["meshes"] = [pack(mesh, name, frame) for name, mesh, frame in corps.meshes()] + [
+        m for m in data["meshes"] if not corps.REPLACED.fullmatch(m["name"])
+    ]
+    data["marks"] = {k: np.round(v, 1).tolist() for k, v in corps.marks().items()}
+    arcs = [corps.section(key) for key in corps.SECTIONS]
+    poses = data["poses"] = {n: {"angles": a, **extremes(n, a, arcs)} for n, a in POSES.items()}
     # Heights of the S quoted at the top of the page, folded then open.
     page = HERE / "nano-bom.html"
     low, high = (f"{poses[k]['top'][2]:,.0f}".replace(",", " ") for k in ("folded", "rest"))
@@ -442,4 +435,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1] == "--corps":
+        text = (HERE / "plan-3d-data.js").read_text()
+        save(json.loads(text[text.index("{") : text.rindex("}") + 1]))
+    else:
+        main()
