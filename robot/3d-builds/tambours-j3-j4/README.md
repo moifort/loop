@@ -63,8 +63,10 @@ Bras tendu, 500 g en main, masses du bras + 15 % :
 | Moteur en charge, ancienne pièce (12,3 N·m) | 0,40 | - | vis M4 entre les deux moitiés de S3 |
 | Moteur en charge, nouvelle pièce | 0,28 | 2,7 mm | même vis M4 |
 | Bras tenu par le verrou, nouvelle pièce | 0,09 | 7,2 mm | logement du doigt du verrou |
+| Moteur en charge, nouvelle pièce pleine à 100 % | 0,35 au plus | 2,0 mm au moins | même vis M4 |
+| Bras tenu par le verrou, nouvelle pièce pleine à 100 % | 0,19 au plus | 5,2 mm au moins | vis du capot J3 |
 
-  Le solveur donne ces chiffres comme approximatifs.
+  Le solveur donne ces chiffres comme approximatifs. Le remplissage ne suffit pas : la joue et la jonction des deux moitiés de S3 sont à redessiner.
 - **J5 dépasse la règle des 80 %.** Il la respecte jusqu'à 440 g. Le banc, plus prudent, donne 95 % (86 % avant). Pistes : STS3250, ou une main plus courte.
 - Bras déplié vers le bas (J3 au-delà de 40° avec J4 presque droit), il touche S1 et S2 : à interdire dans le logiciel.
 - Spires serrées en fin de course (2,2 mm entre axes pour un USB de 2,8) : elles se touchent. Essai au banc.
