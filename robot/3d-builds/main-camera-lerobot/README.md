@@ -1,6 +1,6 @@
 # Main avec la caméra LeRobot, câbles enroulés dans J5 et J6
 
-Étude du 24 décembre 2026. Proposition, pas encore reportée dans le modèle Nano S ni imprimée. Remplace la sonde d'endoscope de `tiroir-main`.
+Étude du 24 décembre 2026. Reportée dans le modèle 3D Builds « Nano S », pas encore imprimée. Remplace la sonde d'endoscope de `tiroir-main`.
 
 ## Caméra
 Module USB UVC 32 × 32 mm de LeRobot / XLeRobot (InnoMaker U20CAM-1080P). Fiche : objectif M12, mise au point à la main, 130° en diagonale.
@@ -71,11 +71,11 @@ Chaque vis a été contrôlée avec un tournevis Ø 4,5 mm.
 Languette imprimée de 1,5 mm, à côté de l'objectif. Pousser le tiroir : elle s'enclenche. Pour l'ouvrir, lever son bout de 1 mm par l'avant et tirer sur le côté. Déformation estimée 1,3 % : PETG conseillé.
 
 ## À reprendre
-- J5 à 99 % du couple nominal avec 500 g (85 % avant). Essayer le STS3250 : mêmes cotes annoncées, 16 kg·cm nominaux.
+- J5 au-dessus de la règle des 80 % avec 500 g : 89 % avec les masses du trancheur, 95 % au banc (86 % avant). Essayer le STS3250 : mêmes cotes annoncées, 16 kg·cm nominaux.
 - Fils : le capot de J5 ouvre le tambour, mais les passages vers J6 restent à la taille des fils. Passer les contacts sertis un par un, puis clipser les boîtiers.
-- Place des prises sur J5, J6 et J7, et fin du câble USB jusqu'à la carte : non dessinées.
+- Place des prises sur J6 et J7 (celle de J5 est faite), et fin du câble USB jusqu'à la carte : non dessinées.
 - Solidité hors doigt fixe et tenue du verrou dans le temps : non vérifiées.
 - Frottement des spires en fin de course et usure du câble : essai au banc.
-- Repère : X vers les doigts, miroir en Y à appliquer pour le modèle 3D Builds.
+- Repère : X vers les doigts. Pour le modèle 3D Builds, inverser X.
 
 `vis.py` contrôle les vis, le montage et le verrou. `source/run.sh main.py` refait les pièces et les contrôles, `champ.py` la vue, `oeil.py paume` l'image réelle de la caméra, `effort.py` la flexion du doigt, `cache.py` la visibilité des fils, `j5.py` le couple.

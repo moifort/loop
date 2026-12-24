@@ -171,7 +171,7 @@ def bobine(ri,ro,course,u,depart):
         if best is None or abs(L-d['longueur'])<best[0]:best=(abs(L-d['longueur']),g,r,L)
     return np.radians(depart)+2*np.pi*N*t,best[2],best[0],best[1]
 FA=(69,-3.5,80,-4,4)                          # way of the thin wires to the plug of J7
-cables=[];larges=[]
+cables=[];larges=[];AXES=[]
 for nom,(ri,ro,course,dep) in dict(j6=(RI,R6,320,196),j5=(RI,R5,190,212)).items():
     th,r,err,g=bobine(ri,ro,course,.5,dep);print(nom,'écart de longueur %.1f mm'%err,'forme %.2f'%g)
     pas=60.2 if nom=='j6' else Y0-1.6
@@ -193,7 +193,7 @@ for nom,(ri,ro,course,dep) in dict(j6=(RI,R6,320,196),j5=(RI,R5,190,212)).items(
             if k:w.append(np.array([[FA[0],-19.2+.3*(k%2),FA[1]+[0,0,2.2,4.0,5.4][k]],[FA[2],-19,FA[3]+[0,0,2.2,4,5.4][k]],[85,-18.8,FA[4]+[0,0,2.2,4,5.4][k]],[91,-18,13+[0,0,2.2,4,5.4][k]]]))
         else:
             w=[np.c_[r*np.cos(th),np.full(len(th),pos),r*np.sin(th)]]
-            w.insert(0,np.array([[-84,-10-.7*k,1],[-66,-13.5-1.2*k,4],[-48,max(pos,-25.4)+(3-.6*k),6],[-36,max(pos,-25.8),3],[-28,max(pos,-26.6),-3.5]]))
+            zc=[-4.1,-1.2,1.45,3.5,4.95][k];w.insert(0,np.array([[-91,-24.4,zc],[-84,-23.4,zc],[-72,-21.4-.35*k,.6*zc+1.5],[-60,-20.6-.75*k,.25*zc+4.5],[-48,max(pos,-25.4)+(3-.6*k),6],[-36,max(pos,-25.8),3],[-28,max(pos,-26.6),-3.5]]))
             rf=[14.05,16.5,18.4,20.0,21.0][k];q=np.linspace(0,1,50)[1:];tf=(270-te)%360;t2=np.radians(te+q*tf);h=np.clip(q*tf/110,0,1);h=h*h*(3-2*h);yf=YF
             rr=14.05+(rf-14.05)*np.clip(q*1.6,0,1)
             w.append(np.c_[rr*np.cos(t2),pos+(yf-pos)*h,rr*np.sin(t2)])
@@ -203,7 +203,7 @@ for nom,(ri,ro,course,dep) in dict(j6=(RI,R6,320,196),j5=(RI,R5,190,212)).items(
         keep=np.r_[True,np.diff(l)>1e-3];tck,_=splprep(P[keep].T,u=l[keep],s=len(P)*.01,k=3);n=int(l[-1]/1.2);P=np.array(splev(np.linspace(0,l[-1],n),tck)).T
         a_,b_,c_=[np.linalg.norm(P[x:len(P)-6+x]-P[y:len(P)-6+y],axis=1) for x,y in((3,0),(6,3),(6,0))];sp=(a_+b_+c_)/2;ar=np.sqrt(np.maximum(sp*(sp-a_)*(sp-b_)*(sp-c_),1e-12));R_=a_*b_*c_/(4*ar);im=R_.argmin()
         print('  ',nom,c,d,'rayon mini %.1f = %.1f d vers'%(R_[im],R_[im]/d),P[im+3].round())
-        cables.append((nom,c,tube(P,d)));larges.append((nom,tube(np.vstack([P[:-1:2],P[-1:]*1.5-P[-2:-1]*.5]),d+1.0,10)))
+        AXES.append((nom,c,d,P+[SX if nom=='j6' else 0,0,0],len(th)));cables.append((nom,c,tube(P,d)));larges.append((nom,tube(np.vstack([P[:-1:2],P[-1:]*1.5-P[-2:-1]*.5]),d+1.0,10)))
     print(nom,'fond de pile à %.1f'%pas)
 cables=[(a,c,(t.apply_translation([SX,0,0]) and t) or t) if a=='j6' else (a,c,t) for a,c,t in cables]
 gros=[(a,M(t)) for a,t in larges]
@@ -222,7 +222,7 @@ if __name__=='__main__':
     import os;os.makedirs('stl',exist_ok=True)
     for n in('paume','tiroir','doigt','poignet','avant','capot'):
         t=trimesh.Trimesh(*mesh(D[n]));t.export(f'stl/{n}.stl');print(n,'étanche',trimesh.load_mesh(f'stl/{n}.stl').is_watertight)
-    pickle.dump(({k:mesh(m) for k,m in D.items()},[(a,b,np.array(t.vertices),np.array(t.faces)) for a,b,t in cables]),open('main.pkl','wb'))
+    pickle.dump(AXES,open('axes.pkl','wb'));pickle.dump(({k:mesh(m) for k,m in D.items()},[(a,b,np.array(t.vertices),np.array(t.faces)) for a,b,t in cables]),open('main.pkl','wb'))
     v=lambda a,b:round((a^b).volume(),1);rot=lambda m,a,c:m.translate([-c[0],0,-c[1]]).rotate([0,-a,0]).translate([c[0],0,c[1]])
     for n in('paume','tiroir','poignet','avant','doigt','capot'):
         q=D[n];b=q.bounding_box();print(f'{n:8} corps {len(q.decompose())} cm3 {q.volume()/1e3:.1f} surf cm2 {q.surface_area()/100:.0f}',[round(x,1) for x in b])

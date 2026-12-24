@@ -1,0 +1,1 @@
+printf '%s\n' "w1 ctl34.py vue 0 0" "w2 ctl34.py vue 60 -120" "w3 ctl34.py vue -80 45" "w5 ctl34.py J3" "w6 ctl34.py J4" "w7 ctl34.py pli" "w4 outils34.py" "v vue34.py" "w9 lap.py" | xargs -P3 -L1 sh -c 'f=$0; bash run.sh "$@" >$f.txt 2>&1'
