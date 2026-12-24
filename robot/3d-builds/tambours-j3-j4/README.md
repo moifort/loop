@@ -45,7 +45,6 @@ J3 est maintenant sur la paire de J4 à J7. Une seule paire traverse J3 au lieu 
 - Les 16 vis sont accessibles.
 - Fils vus dans trois poses : 3 % des directions au pire, sur 1 à 3 points par fil.
 - Équilibre au banc : marge de 24,7 mm à l'arrêt (25,7 avant), 13,9 mm au freinage (14,9 avant).
-- Joue de S3, calcul à la main : 2 MPa sous le verrou, 12 MPa pour un choc latéral de 100 N. Calcul par éléments finis pas encore abouti (`source/tests.py`).
 - Verrou, calcul à la main avec 12 N·m : dent 186 MPa, guide dans le plastique 14 MPa, vis du pivot 162 MPa.
 
 Bras tendu, 500 g en main, masses du bras + 15 % :
@@ -57,6 +56,15 @@ Bras tendu, 500 g en main, masses du bras + 15 % :
 | J5 | 0,87 N·m | **89 %** |
 
 ## À reprendre
+- **S3 ne tient pas au calcul par éléments finis**, imprimé avec 4 parois et 8 % de remplissage. Il faut un facteur de 2, pour 13,3 N·m (1,5 fois le bras tendu avec 500 g). Le premier calcul à la main de la joue (2 MPa) était trop optimiste. Ne pas imprimer S3 en l'état.
+
+| Cas | Facteur | Déplacement | Point faible |
+|---|---|---|---|
+| Moteur en charge, ancienne pièce (12,3 N·m) | 0,40 | - | vis M4 entre les deux moitiés de S3 |
+| Moteur en charge, nouvelle pièce | 0,28 | 2,7 mm | même vis M4 |
+| Bras tenu par le verrou, nouvelle pièce | 0,09 | 7,2 mm | logement du doigt du verrou |
+
+  Le solveur donne ces chiffres comme approximatifs.
 - **J5 dépasse la règle des 80 %.** Il la respecte jusqu'à 440 g. Le banc, plus prudent, donne 95 % (86 % avant). Pistes : STS3250, ou une main plus courte.
 - Bras déplié vers le bas (J3 au-delà de 40° avec J4 presque droit), il touche S1 et S2 : à interdire dans le logiciel.
 - Spires serrées en fin de course (2,2 mm entre axes pour un USB de 2,8) : elles se touchent. Essai au banc.
