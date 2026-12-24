@@ -55,6 +55,25 @@ from those pages and the CSV and PDF exports.
 - Before pushing, check the archive is not older than the pages it copies:
   `git log -1 --format=%ci -- robot/nano-documentation.zip` against the same for `robot/*.html`.
 
+## The robot 3D swarm
+
+Thibaut's standing exception to the global "no agents" rule, for this case only: a 3D problem on Nano that crosses
+several domains (wiring, joints and masses, strength, collisions). A local fix stays inline, with no agent.
+
+1. **Freeze the base.** Commit the work in progress of the task, run `python3 robot/banc/controles.py`, and write down
+   what must not move: base 65 × 27 cm, S 770 mm folded and 1,288 mm unfolded, arm 72 cm, 500 g payload, bare frame.
+2. **Up to four agents propose, read-only**, in parallel, only for the domains concerned: wiring and access (bend radii,
+   fingers, screwdriver), J1 and masses (80 % of the torque at most), strength (S1, J1, J3), collisions over the full
+   travel of J1 to J7, cables and screws included. Each returns three proposals at most, with the measured gain, the
+   screws and parts added or removed, and the effect on the form factor.
+3. **Two agents contradict, read-only.** One redoes the calculations, the other plays the assembler (removal, plugs,
+   screw count). They get the proposals and the raw files, never the reasoning behind the proposals.
+4. **Only the main session edits files**, one change at a time, each through the ten review steps. Ask Thibaut only when a
+   proposal touches the form factor.
+
+Agents share the same estimated masses, torques and frictions: their agreement is not a proof. The report says which
+values are still estimated and which measurement on a real part would settle them.
+
 ## Writing
 
 Slide copy is in French, written in Thibaut's voice: short declarative sentences, plain words, one idea per line,
