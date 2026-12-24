@@ -1,0 +1,14 @@
+Nano S · Tronçons d’essai de l’ossature
+
+Chaque pièce reproduit 35,25° de l’arc fixe, sur 112 mm de profondeur.
+Rayons intérieur et extérieur de 213 et 309 mm. Unités en mm.
+01 correspond au dessin sur la page Plans. Les cinq autres pièces servent de comparaison.
+
+Le dossier 3MF contient les projets Bambu Studio sans G-code.
+Le dossier STL contient les mêmes géométries, posées à plat.
+Les temps et masses sont des prévisions du trancheur pour une pièce par plateau.
+Profil Bambu Lab X2D, buse de 0,4 mm, PETG HF, couches de 0,20 mm,
+4 parois, 5 couches supérieures et inférieures, gyroïde à 10 %, sans supports ni bordure.
+
+Ces pièces servent à comparer les impressions. Elles ne comprennent ni les fixations ni les interfaces moteur.
+La résistance sous charge, la torsion et la tenue dans le temps restent à vérifier.

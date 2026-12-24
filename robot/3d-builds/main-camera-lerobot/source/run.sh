@@ -1,0 +1,1 @@
+exec uv run -q --python 3.13 --with numpy --with scipy --with networkx --with trimesh --with manifold3d --with shapely --with mapbox-earcut --with pyvista --with pillow --with rtree --with embreex python "$@"
