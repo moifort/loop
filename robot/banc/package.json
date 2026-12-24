@@ -1,0 +1,6 @@
+{
+  "name": "nano-banc",
+  "private": true,
+  "description": "Browser driver used by the Nano page tests",
+  "dependencies": { "playwright-core": "1.66.1" }
+}

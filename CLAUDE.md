@@ -55,6 +55,19 @@ from those pages and the CSV and PDF exports.
 - Before pushing, check the archive is not older than the pages it copies:
   `git log -1 --format=%ci -- robot/nano-documentation.zip` against the same for `robot/*.html`.
 
+## The robot bench
+
+`robot/nano-banc.html` is the single entry to Nano's tests: sliders, review after a 3D change, state of every check,
+method and audit. `robot/banc/README.md` explains the commands.
+
+- **A 3D change follows the ten review steps** of `nano-banc.html#relecture`, in order. Report which steps passed, which
+  failed and which could not be checked. A failed step is fixed before going on.
+- **An idea is tried on the bench first** (`uv run --no-project robot/banc/banc.py "Name: lest-=2"`), before any file changes.
+- **Before pushing robot work**, run `python3 robot/banc/controles.py`, or the families it touches. Explain every result
+  that moved before accepting it with `--write`.
+- **A new study joins the catalogue** in `robot/banc/controles.py`. It fails when its criterion is missed, and never
+  rewrites a published result without `--write`.
+
 ## The robot 3D swarm
 
 Thibaut's standing exception to the global "no agents" rule, for this case only: a 3D problem on Nano that crosses

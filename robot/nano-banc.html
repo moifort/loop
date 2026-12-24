@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nano S · Banc d’essai</title>
+<link rel="stylesheet" href="ai/lab.css">
+<link rel="stylesheet" href="banc/banc.css"></head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navigation principale">
+<a class="brand" href="index.html">Nano S</a>
+<a href="index.html">Suivi</a>
+<a href="nano-bom.html">Plans</a><a href="nano-bom.html#bom">BOM</a>
+<a href="nano-s.html#simulation">Simulateur</a>
+<a class="cur" href="nano-feetech.html" aria-current="page">Essais</a>
+<a href="nano-ai.html">AI Lab</a>
+</nav></header>
+<main>
+<nav class="exercises" aria-label="Sections du banc">
+<a href="#essayer">Essayer</a>
+<a href="#relecture">Après une modification 3D</a>
+<a href="#checks">Tous les contrôles</a>
+<a href="#methode">Méthode</a>
+<a href="#audit">Audit</a>
+<a href="nano-efforts.html">Détail des essais</a>
+</nav>
+<div class="intro row"><div><h1>Banc d’essai</h1>
+<p>Bouger un curseur. Nano rejoue ses 20 scénarios et dit s’il tient encore.</p></div></div>
+
+<section id="essayer">
+<div class="presets" aria-label="Réglages prêts"></div>
+<div id="answer"><p id="verdict" aria-live="polite">Calcul…</p><p id="why"></p></div>
+<div id="bench">
+<div><div id="sliders"></div>
+<div class="actions"><button id="random">Tester l’incertitude</button><button id="copy">Copier le réglage</button></div>
+<small id="copied" aria-live="polite"></small></div>
+<div><table id="compare"><thead><tr><th>Haut du robot alourdi de 10 %</th><th>Nano actuel</th><th>Ton réglage</th></tr></thead><tbody></tbody></table>
+<p id="doubt" aria-live="polite"></p>
+<div id="gestures"><h3>Marge au freinage, gestes les plus instables</h3><div id="bars"></div></div></div>
+</div>
+<details><summary>Ce que le calcul couvre</summary>
+<p>Le calcul reprend les poses et les formules du simulateur, à l’arrêt et avec un freinage de 0,5 m/s². Un bras plus long garde les mêmes angles. La main n’arrive donc plus exactement au même endroit, et les chocs avec les meubles ne sont pas vérifiés.</p>
+<p>La masse du bras et de l’avant-bras suit leur longueur. Changer l’écart entre les roues ne change ni la masse du socle ni son dessin. Changer un couple ne change pas la masse du moteur.</p>
+<p>Le test d’incertitude tire 100 robots au hasard, toujours les mêmes. Chaque masse et chaque couple moteur varie de 20 % au plus. Le lest et la charge ne varient pas.</p></details>
+</section>
+
+<section id="relecture" class="block"><h2>Après une modification 3D</h2>
+<p>Dix étapes, de la moins chère à la plus chère. Dès qu’une étape échoue, on corrige et on reprend à la première étape touchée. Les cases restent cochées dans ce navigateur.</p>
+<ol id="review"></ol>
+<div class="actions"><button id="reset">Nouvelle modification</button><button id="summary">Copier le bilan</button></div>
+<small id="reviewed" aria-live="polite"></small></section>
+
+<section id="checks" class="block"><h2>Tous les contrôles</h2>
+<p id="checksum"></p>
+<p>Une seule commande les lance et met ce tableau à jour. Chaque simulation est refaite, puis comparée au résultat publié.</p>
+<code>python3 banc/controles.py</code>
+<div id="catalog"></div></section>
+
+<section id="methode" class="block"><h2>Méthode commune</h2>
+<p>Chaque essai suit la même fiche, écrite avant de lancer le calcul.</p>
+<div class="scroll"><table id="sheet"><thead><tr><th>Champ</th><th>À écrire</th></tr></thead><tbody>
+<tr><td>Question</td><td>Une seule, avec une réponse par oui ou par non. « Nano tient-il avec 6 kg de lest ? »</td></tr>
+<tr><td>Changement</td><td>La valeur modifiée, et elle seule. Le reste vient de la référence.</td></tr>
+<tr><td>Critère</td><td>Le chiffre qui décide, fixé avant de voir le résultat.</td></tr>
+<tr><td>Hypothèses</td><td>Ce qu’on suppose sans l’avoir mesuré : frottement, masse, couple.</td></tr>
+<tr><td>Contre-essai</td><td>Des cas qui n’ont pas servi au réglage.</td></tr>
+<tr><td>Décision</td><td>Adopter, rejeter ou mesurer. Avec la date.</td></tr>
+</tbody></table></div>
+<div class="guide">
+<div><h3>Quatre niveaux de preuve</h3><ol>
+<li><b>Calculé.</b> Une formule sur des poses figées.</li>
+<li><b>Simulé.</b> Un mouvement avec moteurs ou contacts.</li>
+<li><b>Recoupé.</b> Deux calculs indépendants donnent le même chiffre.</li>
+<li><b>Mesuré.</b> Une balance, un capteur ou un essai sur la pièce. Aucun résultat de Nano n’en est là.</li></ol></div>
+<div><h3>Où va chaque chose</h3><ul>
+<li><b>Une valeur du robot</b> change dans <a href="nano-s.html">nano-s.html</a>. Régénérer ensuite le modèle avec <a href="mujoco/README.md">compute.py</a>.</li>
+<li><b>Une idée</b> se teste d’abord ici, sans toucher aux fichiers.</li>
+<li><b>Un nouvel essai</b> s’ajoute au catalogue de <a href="banc/controles.py">controles.py</a>.</li>
+<li><b>Une décision</b> va dans le <a href="index.html">suivi</a>.</li></ul></div>
+</div></section>
+
+<section id="audit" class="block"><h2>Audit des méthodes</h2>
+<p>Les calculs sont soignés et reproductibles. Leur faiblesse est commune : ils partagent les mêmes masses, couples et frottements estimés. Ils peuvent donc tous passer et se tromper ensemble.</p>
+<div class="scroll"><table><thead><tr><th>Type d’essai</th><th>Solide</th><th>Manque</th><th>À faire</th></tr></thead><tbody>
+<tr><td>Équilibre</td><td>Deux calculs séparés donnent les mêmes marges sur 20 scénarios.</td><td>Pente, seuil, poussée d’une personne et secousse du bras. Dans les gestes simulés, le socle glisse mais ne peut pas basculer.</td><td>Libérer le socle dans MuJoCo et le poser sur ses quatre roues. Ajouter une pente de 3° et une poussée de 20 N.</td></tr>
+<tr><td>Moteurs</td><td>Couple limité selon la vitesse. Résultat stable avec un pas de calcul divisé par deux.</td><td>Échauffement, jeu des réducteurs, rendement réel. J1 travaille à 95 % de son couple avec le haut alourdi.</td><td>Mesurer un ST-3200 et son réducteur sous charge pendant 10 minutes. Viser 80 % au plus.</td></tr>
+<tr><td>Prise</td><td>Objets libres, essais ratés conservés, cas hors réglage et reprise.</td><td>Frottement et souplesse des patins supposés. Trajet du bras imposé. Peu de tirages de bruit par cas.</td><td>Mesurer le frottement sur cinq objets. Refaire chaque cas avec 20 tirages et donner un taux de réussite.</td></tr>
+<tr><td>Solidité</td><td>Comparaison des nervures, masses issues du trancheur, efforts au pied de S1.</td><td>Aucun calcul de résistance des pièces complètes dans le projet. Pas de donnée sur la tenue entre couches.</td><td>Calculer S1 à J1 et l’épaule J3, puis casser trois tronçons imprimés.</td></tr>
+<tr><td>Câblage</td><td>Tracés dessinés avec leur diamètre et les boucles aux articulations.</td><td>La règle du rayon de pliage n’était pas vérifiée. Le contrôle ajouté trouve des plis trop serrés.</td><td>Reprendre d’abord les câbles autour de J6, au poignet, puis tester 500 cycles sur une maquette.</td></tr>
+<tr><td>Géométrie</td><td>Collisions testées sur le modèle, pince ouverte sur toute sa course.</td><td>Les positions sont échantillonnées. Câbles, vis et tolérances sont souvent exclus. Pas de contrôle unique sur l’assemblage dessiné.</td><td>Un test de collision de toutes les pièces du plan 3D, sur toute la course de J1 à J7.</td></tr>
+<tr><td>Perception et IA</td><td>Cibles de contrôle séparées de l’apprentissage. Échecs publiés.</td><td>Images de synthèse, départ souvent connu, peu de lumière difficile et de reflets.</td><td>Enregistrer 50 images réelles avec V01 et V02, puis rejouer le même calcul dessus.</td></tr>
+<tr><td>Organisation</td><td>Résultats régénérables et comparés au texte près.</td><td>Aucun lanceur commun jusqu’ici. Des totaux écrits à la main dans plusieurs programmes. Les critères de réussite changent d’une page à l’autre.</td><td>Garder une seule fiche, un seul catalogue et une seule source pour les masses.</td></tr>
+</tbody></table></div>
+<h3>Dans quel ordre avancer</h3>
+<ol>
+<li><b>Peser et mesurer.</b> S1, S2, S3, un axe complet et le couple d’un moteur. C’est ce qui améliore tous les essais à la fois.</li>
+<li><b>Donner de la réserve à J1.</b> Alléger le haut ou augmenter la réduction, jusqu’à 80 % du couple.</li>
+<li><b>Calculer la solidité</b> de la liaison S1 et J1, puis de l’épaule.</li>
+<li><b>Laisser le socle basculer</b> dans la simulation des gestes.</li>
+<li><b>Corriger les câbles mobiles</b> trop pliés.</li>
+<li><b>Refaire les essais de prise</b> avec les frottements mesurés.</li>
+</ol></section>
+<footer><a href="banc/README.md">Mode d’emploi complet</a><a href="mujoco/README.md">Détail des simulations</a><a href="ai/README.md">Détail de l’AI Lab</a><a href="feetech/README.md">Détail des moteurs</a></footer>
+</main>
+<script src="banc/controles-data.js"></script>
+<script src="banc/poses-data.js"></script>
+<script src="banc/calcul.js"></script>
+<script src="banc/relecture.js"></script>
+<script src="banc/banc.js"></script>
+</body></html>

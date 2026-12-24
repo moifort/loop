@@ -4,7 +4,7 @@ Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-
 
 [Suivi du prototype](nano-todo.html) · [Capteurs à vérifier](nano-todo.html#capteurs) · [Idées · Usages et produit](nano-todo.html#idees) · [Pour plus tard · AI Lab 07 à 11](nano-todo.html#suite-ia) · [Liste des tâches en Markdown](TODO.md) · [Rapport de simulation](mujoco/validation.html)
 
-[Banc d'essai des variantes](banc/README.md) · Changer une masse ou une longueur et comparer équilibre, roues et moteurs en une commande.
+[Banc d'essai](nano-banc.html) · Changer une masse, une longueur ou un couple et voir si Nano tient. La page réunit aussi la relecture d'une modification 3D, l'état de tous les contrôles et l'audit des méthodes. [Mode d'emploi](banc/README.md).
 
 ## Nano AI Lab
 
@@ -475,7 +475,7 @@ Dans cette série antérieure au transport du mug, les mouvements limitants sont
 - Pour chaque axe, avec `D` le demi-entraxe, `m` la masse sans lest, `q` la coordonnée horizontale de G, `z` sa hauteur et `B` le lest, la marge vaut `D − (m × |q| + (m × z + B × 40) × a / 9,81) / (m + B)` en mm. On prend le minimum sur les deux axes et toutes les poses. Le freinage applique une accélération horizontale défavorable de 0,5 m/s² à chaque pose figée. Ce calcul quasi statique ignore les accélérations articulaires, les chocs, le glissement et le déplacement du point de contact des galets.
 - Le contrôle FCL de la coque de 27 cm face aux sections mobiles et au bras couvre les treize trajectoires tous les 100 ms et les quatre poses fixes. Le plus petit jeu échantillonné vaut 13,8 mm pendant le repli ou l’ouverture. Pour la pose table réorientée, la distance minimale entre la coque et les boîtes englobantes des pieds de table est de 94,3 mm. Ce contrôle exclut les câbles, les fixations, les tolérances et les instants intermédiaires.
 
-- Avec 500 g, les couples de maintien nominaux atteignent 13,06 N·m sur J1 et 7,73 N·m à l’épaule. L’élargissement et le lest ne réduisent pas ces efforts. Mesurer les masses et les réactions aux roues, puis vérifier les couples, la prise et le freinage sur prototype retenu avant d’en déduire une charge admissible. Les [essais du NIST sur un manipulateur mobile](https://www.nist.gov/publications/mobile-manipulator-stability-measurements) illustrent l’effet d’une charge déportée pendant les déplacements.
+- Avec 500 g, les couples de maintien nominaux atteignent 15,60 N·m sur J1 et 8,23 N·m à l’épaule. L’élargissement et le lest ne réduisent pas ces efforts. Mesurer les masses et les réactions aux roues, puis vérifier les couples, la prise et le freinage sur prototype retenu avant d’en déduire une charge admissible. Les [essais du NIST sur un manipulateur mobile](https://www.nist.gov/publications/mobile-manipulator-stability-measurements) illustrent l’effet d’une charge déportée pendant les déplacements.
 
 ## À quoi servent les petits cylindres ?
 
