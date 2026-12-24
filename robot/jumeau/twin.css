@@ -1,0 +1,36 @@
+.exercises span{color:#a3a3a3;padding:9px 0}
+.switches .pair{margin:0 0 12px;width:min(100%,740px)}
+#scene{background:#eceae6;border-radius:8px;overflow:hidden;min-height:clamp(320px,56vw,560px)}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#view:active{cursor:grabbing}
+#view:focus-visible{outline:2px solid;outline-offset:-4px}
+.timeline{margin:12px 0 6px}
+#time{min-width:92px;text-align:right}
+.legs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+.legs button{padding-inline:6px}
+#state{min-height:42px;margin-bottom:8px}
+.next{margin-top:24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.summary table th{font-size:14px}
+@media(max-width:690px){#scene{min-height:88vw}.switches .pair{width:100%;margin-top:4px}}
+.summary tbody tr:last-child{font-weight:inherit}
+.feeds{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}
+.feeds button{display:block;padding:0;border:0;background:none;text-align:left;font-weight:400;height:auto;color:inherit}
+.feeds canvas{display:block;width:100%;border-radius:8px;margin-bottom:6px}
+.feeds span{display:block;font-size:12px;line-height:1.4}
+.feeds b{display:block;font-size:13px}.v01{color:#075ca8}.v02{color:#0b7a75}.v05{color:#b93815}
+#legend{position:absolute;left:14px;top:12px;font-size:12px;pointer-events:none}#legend[hidden]{display:none}#legend p{margin:0 0 4px;font-size:12px}
+#legend i{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-2px;background:#1d3768}#legend .height{width:60px;background:linear-gradient(90deg,#25387b,#2e6daa,#139ba2,#40ae79,#daa22b,#cc522b)}
+#radar{position:absolute;inset:0;width:100%;height:100%}#radar[hidden]{display:none}
+@media(max-width:690px){.switches button{font-size:11.5px;line-height:1.25;padding-inline:2px}.feeds{grid-template-columns:1fr 1fr}.switches .pair{display:grid;grid-template-columns:repeat(3,1fr)}}
+[hidden]{display:none!important}
+.modes{margin:0;width:300px;max-width:100%}
+#steps{list-style:none;margin:12px 0;padding:0;max-height:236px;overflow-y:auto;border-block:1px solid var(--line)}
+#steps button{display:grid;grid-template-columns:36px 1fr;gap:6px;width:100%;text-align:left;border:0;border-left:3px solid transparent;border-radius:0;padding:7px 6px;font-size:13px;line-height:1.35;color:var(--soft);min-height:0}
+#steps button[aria-current=step]{border-left-color:#111;background:var(--paper);color:var(--ink);font-weight:550}
+#steps .past{color:var(--ink)}
+#download{display:inline-block;margin-top:12px;font-weight:550}
+#pace{min-width:52px;padding-inline:8px}
+.todo{margin:10px 0 0;padding-left:20px;color:var(--soft);font-size:13px}.todo li{margin-bottom:6px}
+.summary+.summary{border-top:1px solid var(--line)}
+.summary td{white-space:nowrap;padding-left:12px}

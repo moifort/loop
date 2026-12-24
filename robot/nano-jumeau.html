@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<style>:root{color-scheme:only light;background:#fff}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nano S · Jumeau numérique</title>
+<link rel="stylesheet" href="ai/lab.css">
+<link rel="stylesheet" href="jumeau/twin.css">
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navigation principale"><a class="brand" href="index.html">Nano S</a><a href="index.html">Suivi</a><a href="nano-bom.html">Plans</a><a href="nano-bom.html#bom">BOM</a><a href="nano-s.html#simulation">Simulateur</a><a class="cur" href="nano-jumeau.html" aria-current="page">Jumeau numérique</a><a href="nano-feetech.html">Essais</a><a href="nano-ai.html">AI Lab</a></nav></header>
+<main>
+<div class="exercises" role="group" aria-label="Pièces"><a href="nano-jumeau.html" aria-current="page">Chambre de Mini</a><span>Entrée</span><span>Cuisine</span><span>Salle à manger</span><span>Salon</span><span>Couloir dressing</span><span>Toilettes</span><span>Chambre parentale</span><span>Salle de bain</span></div>
+<div class="intro row"><div><h1>Chambre de Mini</h1><p>La vraie chambre, scannée avec le LiDAR de l’iPhone le 22 décembre 2026. Chaque objet est recréé séparément dans MuJoCo.</p></div><div class="pair modes" role="group" aria-label="Scénario"><button data-mode="setup" aria-pressed="true">Mise en service</button><button data-mode="motors" aria-pressed="false">Essai des moteurs</button></div></div>
+<section class="lab" aria-label="Jumeau numérique de la chambre">
+<div class="viewer">
+<div class="row switches"><div class="pair" role="group" aria-label="Point de vue"><button data-view="room" aria-pressed="true">Chambre</button><button data-view="top" aria-pressed="false">Dessus</button><button data-view="v01" aria-pressed="false">V01 · Scène</button><button data-view="v02" data-only="motors" aria-pressed="false">V02 · Pince</button><button data-view="v05" aria-pressed="false">V05 · LiDAR</button><button data-view="fusion" aria-pressed="false">Fusion 3D</button><button data-view="plan" data-only="setup" aria-pressed="false">Carte</button></div></div>
+<div id="scene"><canvas id="view" tabindex="0" aria-label="Chambre en 3D. Glisser ou utiliser les flèches pour tourner, toucher le sol pour envoyer Nano."></canvas><canvas id="radar" hidden role="img" aria-label="Tour de LiDAR autour de Nano"></canvas><div id="legend" hidden><p><i></i> C1, à 15,3 cm</p><p><i class="height"></i> V01, de 0 à 125 cm</p><p id="counts"></p></div><p id="fallback" hidden>La vue 3D demande un navigateur avec WebGL 2.</p></div>
+<div class="row timeline"><button id="play">Lire</button><input id="cursor" type="range" min="0" value="0" step="1" aria-label="Instant de l’essai"><button id="pace" data-only="setup" aria-label="Vitesse de lecture" aria-pressed="false">× 1</button><span id="time"></span></div>
+<div class="feeds"><button data-view="v01"><canvas data-feed="v01" aria-hidden="true"></canvas><span><b class="v01">V01 · Scène</b> Gemini 335, dans l’arche de S3 · couleur 86° × 55°</span></button><button data-view="v02" data-only="motors"><canvas data-feed="v02" aria-hidden="true"></canvas><span><b class="v02">V02 · Pince</b> Micro RGB, dans la paume · couleur 100° × 68°</span></button><button data-view="v05"><canvas data-feed="v05" aria-hidden="true"></canvas><span><b class="v05">V05 · LiDAR</b> RPLIDAR C1, à 15,3 cm du sol · 500 points par tour</span></button><button data-view="fusion"><canvas data-feed="fusion" aria-hidden="true"></canvas><span><b>Fusion 3D</b> C1 et profondeur de V01 · la carte que Nano construit</span></button><button data-view="plan" data-only="setup"><canvas data-feed="plan" aria-hidden="true"></canvas><span><b>Carte</b> Vue de dessus · ce que Nano enregistre</span></button></div>
+<small id="hint">Glisser pour tourner · Molette ou pincement pour zoomer · Toucher le sol pour y envoyer Nano, un objet pour le mesurer</small>
+</div>
+<aside>
+<h2 data-only="setup">Mise en service</h2><ol id="steps" data-only="setup"></ol>
+<h2 data-only="motors">Essai de Nano</h2>
+<div class="legs" id="legs" data-only="motors" role="group" aria-label="Étapes de l’essai"></div>
+<p id="state" role="status"></p>
+<dl id="figures"></dl>
+<a id="download" href="jumeau/chambre-mini-carte.json" download="carte-chambre-mini.json" hidden>Télécharger la carte</a>
+<h2 class="next">Objets</h2>
+<label class="choose"><span class="sr">Objet</span><select id="object"><option value="">Choisir un objet</option></select></label>
+<dl id="about"></dl>
+</aside>
+</section>
+<section class="summary" data-only="setup">
+<div><h2>La carte est-elle fiable ?</h2>
+<table id="proof"><tbody></tbody></table></div>
+<div><h2>En production</h2>
+<ol class="todo"><li>Poser Nano devant la porte, 80 cm libres devant lui.</li><li>Tracer le seuil dans l’application. Nano ne cartographie que l’intérieur.</li><li>Lancer. Nano explore seul, sans carte ni position fournie.</li><li>Relire la carte, puis l’accepter. Refaire la visite si les meubles ont bougé.</li></ol></div>
+</section>
+<section class="summary">
+<div><h2>Fidélité au scan</h2>
+<table><tbody>
+<tr><th scope="row">Écart médian avec le scan</th><td>2,1 cm</td></tr>
+<tr><th scope="row">Points à moins de 5 cm</th><td>75 %</td></tr>
+<tr><th scope="row">Points à moins de 10 cm</th><td>87 %</td></tr>
+<tr><th scope="row">Hauteur sous plafond, jumeau et mètre</th><td>2,428 et 2,427 m</td></tr>
+</tbody></table></div>
+<div><h2>Ce qui reste approximatif</h2>
+<p>Les masses et les frottements sont estimés. Les modules en mousse et les tissus sont rigides. Le berceau, le rideau et le plan à langer sont moins précis, avec 5 à 10 cm d’écart. Le ventilateur manque.</p></div>
+</section>
+<details><summary>Comment ça marche</summary>
+<p><b>Mise en service.</b> MuJoCo déplace Nano avec les couples limités de ses moteurs. Le pilote ne connaît ni la pièce ni sa vraie position. Il reçoit une odométrie qui dérive de 1,5 %, les échos du C1 (± 3 cm) et la profondeur de V01 (± 5 mm, 2 images par seconde). Il recale sa position sur les murs à chaque tour du C1.</p>
+<p><b>Exploration.</b> Nano va là où il verra le plus de sol ou de contour inconnu pour le moins de temps. Il n’avance que sur du sol déjà vu, à 4 cm au moins de tout. S3 ne tourne que si le secteur balayé est connu et libre. Deux tours d’horizon sont obligatoires avant d’enregistrer.</p>
+<p><b>Pas encore simulé.</b> Le modèle du socle ne tourne pas sur lui-même : la dérive de cap reste à tester. Personne ne traverse la pièce. V06 et V11 ne sont pas utilisés. Les reflets, la vitre et les tissus sombres restent à vérifier en vrai.</p>
+<p><b>Essai rejoué.</b> MuJoCo a calculé le trajet et les contacts avec les couples limités des moteurs de Nano. La page rejoue ces positions. Nano connaît la pièce d’avance et garde le même cap.</p>
+<p><b>Caméras.</b> Position, visée et champ viennent des <a href="nano-bom.html#vision">plans de V01 et V02</a>. V01 est à 135° sur l’arche de S3, 8 mm en retrait, et vise à 45° vers le bas. V02 est dans la paume et vise le point de prise. Son image est redressée, car la pince est tête en bas quand le bras est replié. Le flou et le bruit de l’image ne sont pas simulés.</p>
+<p><b>LiDAR.</b> V05 est à l’arrière du socle, comme sur la <a href="nano-bom.html#v05">planche du C1</a>. Son faisceau reste horizontal, à 15,3 cm du sol. La page calcule un tour complet à chaque image, avec la portée et l’erreur maximale de la <a href="https://www.slamtec.com/en/c1/spec">fiche SLAMTEC</a> (12 m, ± 3 cm). La bande optique du capot est supposée transparente. La vitre renvoie le faisceau comme un mur, alors qu’une vraie vitre en laisse passer une partie.</p>
+<p><b>Fusion 3D.</b> La méthode est celle de l’exercice <a href="nano-ai-fusion.html">05 · Fusion 3D</a>. Le C1 donne le contour à 15,3 cm du sol, la profondeur de V01 (90° × 65°, 56 × 36 pixels, 2 images par seconde) donne les hauteurs. Un point est gardé par cube de 5 cm après deux observations. V02 n’y entre pas, car elle ne mesure pas la profondeur. La position de Nano vient de la simulation, sans erreur de recalage. Un objet déplacé laisse une trace à son ancienne place.</p>
+<p><b>Forme de Nano.</b> Il est dessiné d’après la Projection 3D de Plans, sans les câbles. MuJoCo calcule les contacts avec des formes simplifiées.</p>
+<p><b>Nano envoyé au doigt.</b> La page cherche un chemin parmi les positions où Nano, bras replié, reste à 2 cm au moins de tout. Ce déplacement est géométrique. Il ne calcule ni moteurs ni contacts, et les objets ne bougent pas.</p>
+</details>
+<footer><a href="nano-s.html#simulation">Simulateur</a><a href="nano-ai-discovery.html">Découverte autonome</a></footer>
+</main>
+<script src="jumeau/chambre-mini-data.js"></script><script src="plan-3d-data.js"></script><script src="jumeau/nano-skin.js"></script><script src="jumeau/lidar.js"></script><script src="jumeau/fusion.js"></script><script src="jumeau/chambre-mini-scan.js"></script><script src="jumeau/plan.js"></script><script src="jumeau/twin.js"></script>
+</body></html>

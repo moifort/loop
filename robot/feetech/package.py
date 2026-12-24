@@ -71,13 +71,17 @@ files += [f"socle/{name}" for name in (
     "ossature.pdf", "charges.csv", "running_gear.py", "print.cjs",
     "frame.py", "draw.py", "loads.py",
 )]
+files += [f"jumeau/{name}" for name in (
+    "chambre-mini-carte.json", "chambre-mini-data.js", "chambre-mini-scan.js", "fusion.js", "lidar.js", "nano-skin.js",
+    "placement.py", "plan.js", "setup_scan.py", "test.cjs", "twin.css", "twin.js",
+)]
 files += [f"banc/{name}" for name in (
     "README.md", "banc.py", "test_banc.py", "calcul.js", "compacter.cjs", "test_calcul.cjs", "extraire.cjs", "poses.json.gz",
     "poses-data.js", "banc.js", "banc.css", "relecture.js", "test_page.cjs", "controles.py", "controles-data.js",
     "pieces.py", "cables.cjs", "package.json",
 )]
 files += [
-         "nano-banc.html", "index.html", "nano-essais-ossature.zip", "TODO.md", "nano-todo.html", "nano-bom.html", "nano-j3.html", "nano-capteurs.html", "nano-feetech.html", "nano-s.html",
+         "nano-banc.html", "nano-jumeau.html", "index.html", "nano-essais-ossature.zip", "TODO.md", "nano-todo.html", "nano-bom.html", "nano-j3.html", "nano-capteurs.html", "nano-feetech.html", "nano-s.html",
          "README.md", "camera_coverage.py", "camera-coverage.csv", "sensor_details.py",
          "ai/camera-placement.csv", "ai/camera-holdout.csv",
          "camera_trials.py", "camera-trials.csv", "sensor_clearance.py", "gen_s1.py",

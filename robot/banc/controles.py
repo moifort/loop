@@ -71,6 +71,7 @@ CHECKS = [
     ("p_vision", "pages", "page", "La page Caméra RGB-D fonctionne-t-elle ?", ["node", "ai/test_vision.cjs"]),
     ("p_drive", "pages", "page", "La page Se déplacer retrouve-t-elle MuJoCo ?", ["node", "ai/test_drive.cjs"]),
     ("p_rollers", "pages", "page", "La page Roues et contacts fonctionne-t-elle ?", ["node", "ai/test_rollers.cjs"]),
+    ("p_jumeau", "pages", "page", "Le jumeau numérique et le menu de toutes les pages fonctionnent-ils ?", ["node", "jumeau/test.cjs"]),
     ("p_banc", "pages", "page", "La page du banc fonctionne-t-elle ?", ["node", "banc/test_page.cjs"]),
 ]
 REPORT = HERE / "controles-data.js"
