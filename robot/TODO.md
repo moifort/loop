@@ -9,7 +9,7 @@ Au banc · Tester deux moteurs ensemble avant d’acheter les autres.
 ## Plans et pièces
 
 - [x] Dessiner Nano · [Plans d’ensemble](nano-bom.html#ensemble)
-  - Les six vues montrent les sections ajourées, le bras et le socle de 65 × 27 cm. Le sommet du S est à 770 mm du sol en position repliée et à 1 288 mm en position déployée.
+  - Le plan 3D montre le tube du S, ses couvercles à J1 et J2, le bras et le socle de 65 × 27 cm. Le sommet du S est à 771 mm du sol en position repliée et à 1 282 mm en position déployée.
 - [x] Adapter le bras · [Plan du bras](nano-bom.html#ensemble)
   - Les deux parties du bras mesurent ensemble 72 cm, sans la pince.
 - [x] Choisir les roues · [Ossature du socle](nano-bom.html#chassis) · [Simulateur](nano-s.html)
@@ -193,10 +193,12 @@ Prochain essai proposé · Relier la détection du vide [V11](nano-bom.html#v11)
   - Faire tourner J1 de ±180° avec tous les câbles et mesurer leur usure.
   - Couper le courant sous charge et vérifier que les verrous de J1 à J4 tiennent.
 - [ ] Peser le corps de Nano · [S1](nano-bom.html#sheet-S01) · [S2](nano-bom.html#sheet-S02) · [S3](nano-bom.html#sheet-S03)
-  - Imprimer les trois tronçons de 35,25° en PETG HF. Vérifier les nervures et la jonction du pont et des joues de S3.
+  - Imprimer le haut de S1 et le couvercle de J1. Essayer le jeu des dents (0,15 mm), le passage des câbles sous la voûte (2,1 mm) et l’arrachement des inserts.
+  - Imprimer ensuite le haut de S2 et le couvercle de J2. Marquer J1 et J2 : les deux couvercles sont en miroir.
+  - Réduire la pièce de S3 côté J2 : 264 mm debout, pour 261 mm dans l’imprimante. Sinon l’imprimer inclinée.
   - Vérifier le passage des câbles de S2 et les 82 mm entre les joues de S3 avec J3 équipé. Définir les perçages et les fixations. [Coupe de J3](nano-j3.html).
   - Dessiner le train planétaire commun à J1, J2 et J3 en acier, avec déport de denture sur les satellites. Mesurer son jeu, son rendement et sa température.
-  - Peser S1, S2 et S3 complètes avant de recalculer la stabilité.
+  - Peser S1, S2 et S3 complètes, puis reporter leurs masses dans les simulateurs. Au trancheur, J1 passe de 95 à 98 % de son couple nominal.
 - [ ] Valider un module de traction · [Planches 05 à 09](socle/ossature.pdf#page=5)
   - Confirmer le recul de 20 mm du servo, les 27,5 mm de passage, les prises et le dégagement du palier. Mesurer les portées et contrôler la retenue de l’arbre, du manchon 25T et de la bride.
   - Vérifier les ancrages, les efforts latéraux et le freinage. Tester la rotation complète de la roue et les deux orientations de galets.

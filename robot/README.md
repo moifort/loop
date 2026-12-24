@@ -323,11 +323,11 @@ Ouvrir [la liste interactive des objets](nano-s.html#charges). La colonne « Ess
 
 ## Plans d’ensemble
 
-Le [plan 3D](nano-bom.html#ensemble) montre Nano dans trois positions : déplié avec le bras au repos, bras levé, fermé. Les boutons sous le plan changent la position et la vue. Les trois sections viennent des STL ajourés. Le bras, le poignet et la pince sont redessinés autour des moteurs dans `nano_arm.py`. Le socle est l’ossature B1 de `socle/` : plancher, longerons, joues, selle, cartes, batterie, modules de traction et roues. Le capot et les carters sont en pointillés.
+Le [plan 3D](nano-bom.html#ensemble) montre Nano dans trois positions : déplié avec le bras au repos, bras levé, fermé. Les boutons sous le plan changent la position et la vue. Les trois sections, leurs couvercles, les moyeux et les cartouches de J1 et J2 viennent des pièces du modèle 3D, dans `corps/`. Le socle, le bras et le tracé des câbles restent ceux des scripts, antérieurs à ce modèle. Le bras, le poignet et la pince sont redessinés autour des moteurs dans `nano_arm.py`. Le socle est l’ossature B1 de `socle/` : plancher, longerons, joues, selle, cartes, batterie, modules de traction et roues. Le capot et les carters sont en pointillés.
 
 Les moteurs J1 à J7 se voient à travers les coques. Le ST-3200 de J3 est logé dans la racine du bras, entre les joues de S3, et tourne avec lui. Celui de J4 est couché dans le bout du bras, celui de J5 dans le bout de l’avant-bras. Chaque pièce suivante les prend en fourche. La visserie reste à définir.
 
-J1, J2 et J3 reçoivent le même bloc, dans l’axe de leur articulation : un ST-3200 et un étage planétaire 3:1 (module 1, soleil 24, satellites 12, couronne 48, sortie sur le porte-satellites). Le bloc de J1 est dans le haut de S1, celui de J2 dans le haut de S2, juste derrière le moyeu Ø 62. Ils finissent à 85 et 84 mm du plan de l’articulation. Ces cotes apparaissent de face, une fois zoomé. Un quart de la couronne est ouvert sur le dessin pour montrer les engrenages. Une transmission par courroie ne loge pas à côté du moteur dans la section de 96 × 112 mm. À 90 % de rendement, le bloc donne 17,66 N·m nominaux : 95 % pour les 16,79 N·m de J1, 40 % pour les 7,08 N·m de J2 et 49 % pour les 8,65 N·m de J3, à 500 g avec le haut alourdi de 10 %. À J3, le bloc de 74,9 mm tient entre les joues écartées de 82 mm. Sa sortie est vissée à une joue par six M4, l’autre joue porte un pivot Ø 16 sur roulement. [Coupe de J3](nano-j3.html). Le coin du boîtier demande une poche locale dans la paroi, qui passe de 11 à environ 6 mm, et l’extrémité de S1 et S2 est à ouvrir au droit du moyeu. Dents, roulement et freinage à dimensionner.
+J1, J2 et J3 reçoivent le même bloc, dans l’axe de leur articulation : un ST-3200 et un étage planétaire 3:1 (module 1, soleil 24, satellites 12, couronne 48, sortie sur le porte-satellites). Le bloc de J1 est dans le haut de S1, celui de J2 dans le haut de S2, juste derrière le moyeu Ø 62. Ils finissent à 85 et 84 mm du plan de l’articulation. Ces cotes apparaissent de face, une fois zoomé. Un quart de la couronne est ouvert sur le dessin pour montrer les engrenages. Une transmission par courroie ne loge pas à côté du moteur dans la section de 96 × 112 mm. À 90 % de rendement, le bloc donne 17,66 N·m nominaux : 95 % pour les 16,79 N·m de J1, 40 % pour les 7,08 N·m de J2 et 49 % pour les 8,65 N·m de J3, à 500 g avec le haut alourdi de 10 %. À J3, le bloc de 74,9 mm tient entre les joues écartées de 82 mm. Sa sortie est vissée à une joue par six M4, l’autre joue porte un pivot Ø 16 sur roulement. [Coupe de J3](nano-j3.html). Avec les masses du corps au trancheur, augmentées de 15 %, le banc donne 98 % à J1. Dents, roulement et freinage à dimensionner.
 
 La [pince courte A06](nano-bom.html#sheet-A06) garde les entraxes du bras de 380 et 340 mm. Le doigt mobile fermé s’arrête à 139 mm de J5. L’embout tactile du doigt fixe atteint 143 mm. La prise à 123 mm porte la distance J3–prise à 843 mm, bras droit. J7 reste à X 93,5 et Z 15,5 mm pour dégager V02. L’écart sur X entre J7 et la prise est de 29,5 mm. Le doigt fixe s’affine entre 85 et 100 mm. Les appuis font 20 mm de long. Celui du doigt mobile descend de 1,6 mm vers la pointe.
 
@@ -359,14 +359,14 @@ Glisser pour tourner. Pincer, double-cliquer ou utiliser + et − pour zoomer. M
 
 **Axes, énergie et câbles.** `nano_harness.py` décrit ce qui relie les pièces. Ce sont des propositions, à valider avant de les reporter dans les STL, la CAO du socle et le simulateur.
 
-- **J1 et J2** · Une poche dans S1 et dans S2 reçoit le moteur et son réducteur 3:1. La poche garde 4,5 mm de paroi, contre 11 mm ailleurs. Deux platines tiennent l’ensemble. Une butée à anneau flottant permet ±180°. Un verrou à ressort bloque l’arbre arrière quand le courant est coupé. Un capteur à effet Hall repère la position de sortie.
+- **J1 et J2** · Le haut de S1 et de S2 garde la section du tube, 112 × 96 mm. Une cartouche porte le moteur et son réducteur 3:1. Un couvercle porteur referme le tube par-dessus : peau de 5 mm, sept dents dans la paroi, serré par les trois M4 de la cartouche. Une fois le couvercle ôté, la cartouche sort d’un bloc. Le couvercle de J2 est le miroir de celui de J1. À J2, la prise du moteur est face au couvercle et son fil passe dessous avec 1,1 mm de jeu. Le calcul donne la même rigidité qu’avec les anciens bossages, à 3 % près sur le côté et 12 à 18 % de mieux d’avant en arrière, pièces supposées parfaitement serrées. Le jeu des dents, le fluage et l’arrachement des inserts restent à essayer. Une butée à anneau flottant permet ±180°. Un verrou à ressort bloque l’arbre arrière quand le courant est coupé. Un capteur à effet Hall repère la position de sortie.
 - **J3** · Le palier du réducteur porte un côté du bras, un roulement 16 × 24 × 5 dans la joue de S3 porte l’autre. Le verrou à 24 encoches et les deux butées sont du côté du roulement, à l’intérieur de la boucle des câbles.
 - **J4** · Une couronne crantée sur le bras et un verrou dans l’avant-bras. Aucun roulement ajouté, faute de place : les deux flasques du moteur portent l’avant-bras.
 - **Câbles** · Huit brins montent dans le S : quatre fils de puissance de Ø 2,3, deux câbles de bus de Ø 2,3, l’USB de V01 et celui de V02. Une paire de puissance alimente J1 à J3, l’autre J4 à J7. À J1 et J2, les brins font une boucle qui roule autour du réducteur. À J3, ils forment une boucle libre de longueur constante entre le bras et la joue de S3 : `slack()` calcule sa forme pour chaque angle du bras. À J4 et J5, ils passent sur le côté, devant l’axe, et dépassent la largeur du bras d’environ 5 mm. `plan-3d.js` recalcule les boucles à chaque position. La puissance plie à 8 mm de rayon à J1 et J2 et à 15 mm à J3. Longueurs, diamètres et points à régler : [Câblage](nano-bom.html#cablage), mesurés sur le tracé du plan 3D et à reprendre s’il change.
 - **Énergie** · Contacteur, fusible principal, prise de charge et interrupteur sur une tablette entre les roues avant. Régulateur 12 V sur un longeron, fusibles et convertisseur 5 V sur l’autre. L’arrêt d’urgence sort du capot derrière S1, dans le secteur que la selle masque déjà au LiDAR.
 - **Reste à reporter** · Percer la selle et le pont en Ø 22 à X 146 pour les câbles. Percer aussi les passages des trois petits fils de capteur et de verrou dans les parois.
 
-Du sol au sommet du S, les maillages donnent 770 mm en position repliée et 1 288 mm en position déployée. Le contour initial montait à 1 293 mm. Les joues arrondies de la fourche S3 expliquent l’écart. L’axe de J3 reste à 1 245 mm en position déployée.
+Du sol au sommet du S, les maillages donnent 771 mm en position repliée et 1 282 mm en position déployée. Les anciens STL donnaient 770 et 1 288 mm. L’écart vient des joues de la fourche S3. L’axe de J3 reste à 1 245 mm en position déployée.
 
 Uniquement lors de la préparation d’un push autorisé qui change la forme du robot, relancer `gen_plan_3d.py` depuis le dossier `robot`, avec le STEP goBILDA qui sert aussi à `socle/draw.py`. L’assemblage est décrit dans `gen_views.py`, `gen_capteurs.py` et `socle/`. Les commandes figurent en tête des scripts.
 
@@ -408,9 +408,27 @@ Ouvrir [le test du monobloc](nano-s.html#monobloc) ou choisir **Stabilité → T
 
 Les centres des roues sont à 33 mm des flancs. Chaque roue et son moteur ont été décalés de 35 mm vers l’extérieur par rapport à la coque de 20 cm. Le plateau central mesure 396 × 228 mm et ses deux extensions 104 × 156 mm. La coque et le plateau gardent les masses estimées du premier modèle en attendant la pesée.
 
-### S1 à S3 · Ossature organique en PETG HF
+### S1 à S3 · Tube en PETG HF
 
-Chaque fiche présente trois vues cotées du même STL, de face, de profil et de trois quarts. Les trois arcs ont un rayon médian de 261 mm et une section nominale de 96 × 112 mm. Les coques ont une paroi nominale de 11 mm. Les ajours se prolongent sur les deux faces et les deux courbures.
+Les pièces à imprimer sont dans `corps/`, dans le repère du robot. `corps/exporter.py` les tire du projet 3D Builds de Nano S. `nano_corps.py` les assemble pour le plan 3D et les fiches.
+
+| Fiche | Arc | Encombrement (mm) | Volume | Découpe | Filament | Impression |
+|---|---:|---|---:|---:|---:|---:|
+| [S1 · section fixe](nano-bom.html#sheet-S01) | 165° | 305 × 112 × 605 | 1 310 cm³ | 4 pièces | 1 277 g | 34 h 34 |
+| [S2 · section basculante](nano-bom.html#sheet-S02) | 88° | 305 × 112 × 305 | 650 cm³ | 2 pièces | 695 g | 20 h 43 |
+| [S3 · fourche](nano-bom.html#sheet-S03) | 99° | 345 × 112 × 294 | 606 cm³ | 2 pièces | 604 g | 17 h 10 |
+| Couvercle porteur de J1 | | 108 × 112 × 32 | 66 cm³ | 1 pièce | 80 g | 2 h 20 |
+| Couvercle porteur de J2 | | 32 × 112 × 108 | 64 cm³ | 1 pièce | 76 g | 2 h 10 |
+
+Bambu Studio estime l’impression sur X2D (buse de 0,4 mm, PETG HF, couches de 0,20 mm, 8 parois, gyroïde à 25 %, sans supports), une pièce par plateau, debout. `s3_1` fait 264 mm debout et dépasse les 261 mm de l’imprimante : elle est comptée inclinée, à 236 mm. Aucune pièce n’est encore imprimée ni pesée.
+
+`slice_sections.py` refait ces estimations. `gen_s1_plan.py s1 s2 s3` trace les vues des fiches. `gen_plan_3d.py --corps` remet le corps à jour dans le plan 3D sans refaire le socle ni le bras.
+
+**À reporter** · Les simulateurs utilisent encore les masses et les STL de l’ancienne ossature décrite ci-dessous.
+
+### Ancienne ossature organique · STL des simulateurs
+
+Les trois arcs ont un rayon médian de 261 mm et une section nominale de 96 × 112 mm. Les coques ont une paroi nominale de 11 mm. Les ajours se prolongent sur les deux faces et les deux courbures.
 
 | Fiche | Arc | Encombrement (mm) | Ajours | Volume du STL | Tronçon d’essai de 35,25° |
 |---|---:|---|---:|---:|---|
@@ -430,7 +448,7 @@ Bambu Studio estime l’impression sur X2D (buse de 0,4 mm, PETG HF, couches de 
 | S2 | 2 pièces | 444 g | 16 h 59 |
 | S3 | 3 pièces | 501 g | 17 h 40 |
 
-`gen_s1.py s1 s2 s3` produit les maillages. Lancer ensuite `gen_s1_plan.py s1 s2 s3` pour tracer les vues et relever les mesures des STL dans les fiches. Les commandes complètes figurent en tête des scripts. Pour régénérer uniquement les deux pièces mobiles, passer `s2 s3` aux deux scripts. `slice_sections.py` refait les estimations d’impression.
+`gen_s1.py s1 s2 s3` produit ces maillages.
 
 ### Simulation du S imprimé avec 500 g en pince
 
@@ -448,7 +466,7 @@ Ces résultats historiques précèdent le trajet de la table à l’évier. Ils 
 
 **Résultat avec 1,6 mm et 10 % à 27 cm** — Avec le lest précédent de 5,5 kg, la masse totale atteint 19,239 kg avec l’objet. La marge minimale est de +21,2 mm à l’arrêt, +16,1 mm en alourdissant le haut de 10 % et +0,8 mm avec le freinage simulé. Le cycle de pliage et les deux bascules canapé manquent les objectifs. Les scénarios table, vitre, lave-vaisselle, linge et chaussures les atteignent. Avec 8 kg de lest, les trois marges passent à +30,5, +25,8 et +12,0 mm pour 21,739 kg au total. Ces chiffres ne valident pas la faisabilité du lest à 40 mm du sol.
 
-**Masses et moteurs du plan** — Le profil **Plan · trancheur + 15 %** reprend le filament mesuré au trancheur, augmenté de 15 % pour les inserts, la visserie et les câbles : S1 835 g, S2 511 g et S3 576 g. J1 à J4 utilisent chacun un [Feetech ST-3200-C001](nano-bom.html#bom) de 210 g. J1, J2 et J3 ajoutent 270 g de réducteur, palier, verrou et vis, soit 480 g par axe. J4 ajoute 90 g de montage, soit 300 g. Les trois réducteurs 3:1 donnent 17,66 N·m en sortie et l’entraînement direct au coude 6,54 N·m. Le poignet, le roulis et les roues gardent le ST-3215 de 0,98 N·m nominaux. Le lest passe de 8 à 10,8 kg pour compenser ces masses en hauteur. Le modèle MuJoCo pèse 21,61 kg à vide.
+**Masses et moteurs du plan** — Le profil **Plan · trancheur + 15 %** reprend le filament mesuré au trancheur, augmenté de 15 % pour les inserts, la visserie et les câbles : S1 835 g, S2 511 g et S3 576 g. J1 à J4 utilisent chacun un [Feetech ST-3200-C001](nano-bom.html#bom) de 210 g. J1, J2 et J3 ajoutent 270 g de réducteur, palier, verrou et vis, soit 480 g par axe. J4 ajoute 90 g de montage, soit 300 g. Les trois réducteurs 3:1 donnent 17,66 N·m en sortie et l’entraînement direct au coude 6,54 N·m. Le poignet, le roulis et les roues gardent le ST-3215 de 0,98 N·m nominaux. Le lest passe de 8 à 10,8 kg pour compenser ces masses en hauteur. Le modèle MuJoCo pèse 21,61 kg à vide. La nomenclature suit le modèle 3D actuel et donne 22,83 kg : S1 1 469 g, S2 799 g, S3 695 g et les couvercles 92 et 87 g. Avec ces masses, le banc garde 27,4 mm de marge à l’arrêt et 15,5 mm au freinage, et J1 monte de 95 à 98 % de son couple nominal.
 
 Avec ces masses, 10,8 kg de lest et 500 g en pince sur la base de 27 cm, le lave-vaisselle fixe les marges minimales des 13 trajectoires et 4 poses de l’étude Feetech. Il reste 30,1 mm à l’arrêt, 25,7 mm avec le haut alourdi de 10 % et 14,9 mm si on applique en plus le freinage théorique. Les objectifs de 20 et 10 mm sont tenus. Les maxima de maintien atteignent 15,60 N·m à J1, 6,66 à J2, 8,23 à l’épaule, 3,59 au coude et 0,83 au poignet. Avec le haut alourdi, J1 monte à 95 % de son couple nominal. MuJoCo rejoue désormais les charges de 0, 250, 500, 750 g et 1 kg. Jusqu’à 500 g, aucun moteur ne sature. Au-delà, le poignet J5 sature le premier : à 750 g pendant la vitre, le pliage et les poses canapé N2, avec 83 à 287 mm d’écart. À 1 kg, J1 sature aussi sous le canapé. J2 et J3 ne saturent dans aucun essai. Le simulateur affiche une alerte rouge quand la stabilité statique ou un moteur dépasse sa limite.
 
