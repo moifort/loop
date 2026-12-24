@@ -4,6 +4,8 @@ Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-
 
 [Suivi du prototype](nano-todo.html) · [Capteurs à vérifier](nano-todo.html#capteurs) · [Idées · Usages et produit](nano-todo.html#idees) · [Pour plus tard · AI Lab 07 à 11](nano-todo.html#suite-ia) · [Liste des tâches en Markdown](TODO.md) · [Rapport de simulation](mujoco/validation.html)
 
+[Banc d'essai des variantes](banc/README.md) · Changer une masse ou une longueur et comparer équilibre, roues et moteurs en une commande.
+
 ## Nano AI Lab
 
 [Exercice 1 · Atteindre une cible](nano-ai.html) permet de rejouer les essais MuJoCo avant et après apprentissage.
