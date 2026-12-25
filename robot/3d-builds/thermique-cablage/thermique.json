@@ -1,0 +1,480 @@
+{
+ "watts": {
+  "retenu": {
+   "station": {
+    "calculateur": 0.15,
+    "convertisseur": 0.05,
+    "carte": 0.15,
+    "roues": 0.0,
+    "lidar": 0.0,
+    "batterie": 0.18,
+    "induction": 2.2
+   },
+   "menage": {
+    "calculateur": 6.0,
+    "convertisseur": 2.5,
+    "carte": 2.0,
+    "roues": 3.7,
+    "lidar": 1.65,
+    "batterie": 0.17
+   },
+   "effort": {
+    "calculateur": 7.5,
+    "convertisseur": 3.3,
+    "carte": 2.4,
+    "roues": 13.0,
+    "lidar": 1.65,
+    "batterie": 0.48
+   },
+   "pointe": {
+    "calculateur": 9.5,
+    "convertisseur": 6.5,
+    "carte": 4.0,
+    "roues": 22.0,
+    "lidar": 1.65,
+    "batterie": 2.3
+   }
+  },
+  "actuel": {
+   "menage": {
+    "calculateur": 6.8,
+    "convertisseur": 2.5,
+    "carte": 3.3,
+    "roues": 4.4,
+    "lidar": 2.7,
+    "batterie": 0.19
+   },
+   "effort": {
+    "calculateur": 8.3,
+    "convertisseur": 3.3,
+    "carte": 3.8,
+    "roues": 13.0,
+    "lidar": 2.7,
+    "batterie": 0.47
+   }
+  }
+ },
+ "regimes": {
+  "aujourd'hui sans ventilateur, menage 20": {
+   "watts": 19.9,
+   "puce": 73.2,
+   "convertisseur": 33.6,
+   "batterie": 24.6,
+   "lidar": 21.0,
+   "moteur": 40.2,
+   "mur": 0.0,
+   "plaque": 24.5,
+   "touche": 60.3
+  },
+  "aujourd'hui sans ventilateur, menage 30": {
+   "watts": 19.9,
+   "puce": 81.9,
+   "convertisseur": 43.2,
+   "batterie": 34.6,
+   "lidar": 31.0,
+   "moteur": 49.8,
+   "mur": 0.0,
+   "plaque": 34.4,
+   "touche": 69.1
+  },
+  "aujourd'hui sans ventilateur, menage 35": {
+   "watts": 19.9,
+   "puce": 86.3,
+   "convertisseur": 48.0,
+   "batterie": 39.5,
+   "lidar": 36.0,
+   "moteur": 54.6,
+   "mur": 0.0,
+   "plaque": 39.3,
+   "touche": 73.5
+  },
+  "aujourd'hui sans ventilateur, effort 20": {
+   "watts": 31.6,
+   "puce": 83.4,
+   "convertisseur": 38.3,
+   "batterie": 26.7,
+   "lidar": 21.6,
+   "moteur": 69.8,
+   "mur": 0.0,
+   "plaque": 28.6,
+   "touche": 67.7
+  },
+  "aujourd'hui sans ventilateur, effort 30": {
+   "watts": 31.6,
+   "puce": 92.0,
+   "convertisseur": 47.8,
+   "batterie": 36.6,
+   "lidar": 31.6,
+   "moteur": 78.8,
+   "mur": 0.0,
+   "plaque": 38.4,
+   "touche": 76.3
+  },
+  "aujourd'hui sans ventilateur, effort 35": {
+   "watts": 31.6,
+   "puce": 96.3,
+   "convertisseur": 52.6,
+   "batterie": 41.6,
+   "lidar": 36.6,
+   "moteur": 83.3,
+   "mur": 0.0,
+   "plaque": 43.3,
+   "touche": 80.6
+  },
+  "retenu nu, menage 20": {
+   "watts": 16.0,
+   "puce": 45.3,
+   "convertisseur": 30.4,
+   "batterie": 23.9,
+   "lidar": 20.6,
+   "moteur": 30.7,
+   "mur": 33.3,
+   "plaque": 25.9,
+   "touche": 34.0
+  },
+  "retenu nu, menage 30": {
+   "watts": 16.0,
+   "puce": 55.1,
+   "convertisseur": 40.1,
+   "batterie": 33.8,
+   "lidar": 30.6,
+   "moteur": 40.5,
+   "mur": 43.0,
+   "plaque": 35.7,
+   "touche": 43.7
+  },
+  "retenu nu, menage 35": {
+   "watts": 16.0,
+   "puce": 59.9,
+   "convertisseur": 45.0,
+   "batterie": 38.8,
+   "lidar": 35.6,
+   "moteur": 45.3,
+   "mur": 47.9,
+   "plaque": 40.6,
+   "touche": 48.6
+  },
+  "retenu nu, effort 20": {
+   "watts": 28.3,
+   "puce": 53.0,
+   "convertisseur": 34.9,
+   "batterie": 26.3,
+   "lidar": 21.0,
+   "moteur": 49.4,
+   "mur": 38.0,
+   "plaque": 31.3,
+   "touche": 38.8
+  },
+  "retenu nu, effort 30": {
+   "watts": 28.3,
+   "puce": 62.6,
+   "convertisseur": 44.6,
+   "batterie": 36.2,
+   "lidar": 31.0,
+   "moteur": 58.9,
+   "mur": 47.6,
+   "plaque": 40.9,
+   "touche": 48.4
+  },
+  "retenu nu, effort 35": {
+   "watts": 28.3,
+   "puce": 67.4,
+   "convertisseur": 49.4,
+   "batterie": 41.1,
+   "lidar": 36.0,
+   "moteur": 63.6,
+   "mur": 52.4,
+   "plaque": 45.7,
+   "touche": 53.2
+  },
+  "retenu, housse lin, menage 20": {
+   "watts": 16.0,
+   "puce": 48.2,
+   "convertisseur": 33.2,
+   "batterie": 26.7,
+   "lidar": 22.0,
+   "moteur": 32.5,
+   "mur": 36.1,
+   "plaque": 28.1,
+   "touche": 28.1
+  },
+  "retenu, housse lin, menage 30": {
+   "watts": 16.0,
+   "puce": 57.8,
+   "convertisseur": 42.9,
+   "batterie": 36.5,
+   "lidar": 32.0,
+   "moteur": 42.2,
+   "mur": 45.8,
+   "plaque": 37.9,
+   "touche": 37.9
+  },
+  "retenu, housse lin, menage 35": {
+   "watts": 16.0,
+   "puce": 62.6,
+   "convertisseur": 47.8,
+   "batterie": 41.4,
+   "lidar": 36.9,
+   "moteur": 47.0,
+   "mur": 50.6,
+   "plaque": 42.8,
+   "touche": 42.8
+  },
+  "retenu, housse lin, effort 20": {
+   "watts": 28.3,
+   "puce": 57.2,
+   "convertisseur": 39.2,
+   "batterie": 30.5,
+   "lidar": 23.2,
+   "moteur": 52.0,
+   "mur": 42.2,
+   "plaque": 34.2,
+   "touche": 34.2
+  },
+  "retenu, housse lin, effort 30": {
+   "watts": 28.3,
+   "puce": 66.7,
+   "convertisseur": 48.8,
+   "batterie": 40.2,
+   "lidar": 33.2,
+   "moteur": 61.4,
+   "mur": 51.7,
+   "plaque": 43.8,
+   "touche": 43.8
+  },
+  "retenu, housse lin, effort 35": {
+   "watts": 28.3,
+   "puce": 71.5,
+   "convertisseur": 53.6,
+   "batterie": 45.1,
+   "lidar": 38.1,
+   "moteur": 66.1,
+   "mur": 56.4,
+   "plaque": 48.5,
+   "touche": 48.5
+  },
+  "retenu nu, station 20": {
+   "watts": 2.7,
+   "puce": 22.0,
+   "convertisseur": 21.6,
+   "batterie": 21.4,
+   "lidar": 20.1,
+   "moteur": 21.4,
+   "mur": 21.8,
+   "plaque": 22.1,
+   "touche": 22.1
+  },
+  "retenu nu, station 30": {
+   "watts": 2.7,
+   "puce": 31.9,
+   "convertisseur": 31.6,
+   "batterie": 31.4,
+   "lidar": 30.1,
+   "moteur": 31.4,
+   "mur": 31.7,
+   "plaque": 32.0,
+   "touche": 32.0
+  },
+  "retenu nu, station 35": {
+   "watts": 2.7,
+   "puce": 36.9,
+   "convertisseur": 36.5,
+   "batterie": 36.3,
+   "lidar": 35.1,
+   "moteur": 36.3,
+   "mur": 36.7,
+   "plaque": 37.0,
+   "touche": 37.0
+  },
+  "retenu, housse lin, station 20": {
+   "watts": 2.7,
+   "puce": 23.0,
+   "convertisseur": 22.7,
+   "batterie": 22.4,
+   "lidar": 20.7,
+   "moteur": 22.2,
+   "mur": 22.8,
+   "plaque": 23.0,
+   "touche": 23.0
+  },
+  "retenu, housse lin, station 30": {
+   "watts": 2.7,
+   "puce": 32.9,
+   "convertisseur": 32.6,
+   "batterie": 32.3,
+   "lidar": 30.7,
+   "moteur": 32.1,
+   "mur": 32.7,
+   "plaque": 32.9,
+   "touche": 32.9
+  },
+  "retenu, housse lin, station 35": {
+   "watts": 2.7,
+   "puce": 37.9,
+   "convertisseur": 37.5,
+   "batterie": 37.3,
+   "lidar": 35.7,
+   "moteur": 37.1,
+   "mur": 37.6,
+   "plaque": 37.8,
+   "touche": 37.8
+  },
+  "retenu, housse lin, induction 10 W 30": {
+   "watts": 10.5,
+   "puce": 38.6,
+   "convertisseur": 38.6,
+   "batterie": 37.4,
+   "lidar": 32.3,
+   "moteur": 37.3,
+   "mur": 39.0,
+   "plaque": 40.4,
+   "touche": 40.4
+  },
+  "sensibilité, servos laissés enfermés": {
+   "watts": 28.3,
+   "puce": 61.9,
+   "convertisseur": 43.7,
+   "batterie": 35.6,
+   "lidar": 31.1,
+   "moteur": 78.0,
+   "mur": 46.9,
+   "plaque": 38.4,
+   "touche": 47.7
+  },
+  "sensibilité, tampon 0,08 W/K": {
+   "watts": 28.3,
+   "puce": 62.4,
+   "convertisseur": 44.4,
+   "batterie": 36.0,
+   "lidar": 31.0,
+   "moteur": 64.1,
+   "mur": 47.4,
+   "plaque": 40.3,
+   "touche": 48.2
+  },
+  "sensibilité, tampon 0,20 W/K": {
+   "watts": 28.3,
+   "puce": 62.7,
+   "convertisseur": 44.8,
+   "batterie": 36.3,
+   "lidar": 30.9,
+   "moteur": 53.5,
+   "mur": 47.7,
+   "plaque": 41.5,
+   "touche": 48.6
+  },
+  "sensibilité, convection x 0,7": {
+   "watts": 28.3,
+   "puce": 64.8,
+   "convertisseur": 46.6,
+   "batterie": 37.6,
+   "lidar": 31.2,
+   "moteur": 61.5,
+   "mur": 49.8,
+   "plaque": 42.8,
+   "touche": 50.6
+  },
+  "sensibilité, contact des pattes / 4": {
+   "watts": 28.3,
+   "puce": 63.9,
+   "convertisseur": 45.7,
+   "batterie": 36.1,
+   "lidar": 31.0,
+   "moteur": 58.8,
+   "mur": 48.9,
+   "plaque": 40.7,
+   "touche": 49.7
+  },
+  "sensibilité, mur de 2 mm": {
+   "watts": 28.3,
+   "puce": 64.1,
+   "convertisseur": 45.8,
+   "batterie": 36.1,
+   "lidar": 31.0,
+   "moteur": 58.8,
+   "mur": 49.3,
+   "plaque": 40.7,
+   "touche": 49.9
+  },
+  "sensibilité, mur en 5754": {
+   "watts": 28.3,
+   "puce": 64.5,
+   "convertisseur": 46.2,
+   "batterie": 36.1,
+   "lidar": 31.0,
+   "moteur": 58.7,
+   "mur": 49.7,
+   "plaque": 40.7,
+   "touche": 50.4
+  },
+  "sensibilité, métal nu, sans peinture": {
+   "watts": 28.3,
+   "puce": 64.0,
+   "convertisseur": 46.2,
+   "batterie": 36.9,
+   "lidar": 31.0,
+   "moteur": 60.5,
+   "mur": 49.0,
+   "plaque": 43.2,
+   "touche": 49.8
+  },
+  "sensibilité, puissances + 30 %": {
+   "watts": 36.8,
+   "puce": 71.7,
+   "convertisseur": 48.4,
+   "batterie": 37.6,
+   "lidar": 31.2,
+   "moteur": 66.7,
+   "mur": 52.2,
+   "plaque": 43.7,
+   "touche": 53.3
+  },
+  "sensibilité, lin sans ouïes": {
+   "watts": 28.3,
+   "puce": 69.1,
+   "convertisseur": 51.1,
+   "batterie": 42.6,
+   "lidar": 35.8,
+   "moteur": 63.7,
+   "mur": 54.1,
+   "plaque": 45.8,
+   "touche": 45.8
+  }
+ },
+ "pointes": {
+  "retenu nu 30, pointe après ménage": {
+   "30s": {
+    "puce": 62.3,
+    "convertisseur": 40.6,
+    "moteur": 43.8
+   },
+   "60s": {
+    "puce": 62.8,
+    "convertisseur": 41.0,
+    "moteur": 46.7
+   },
+   "300s": {
+    "puce": 65.3,
+    "convertisseur": 43.6,
+    "moteur": 61.3
+   }
+  },
+  "servos enfermés 30, pointe après ménage": {
+   "30s": {
+    "puce": 62.1,
+    "convertisseur": 40.4,
+    "moteur": 50.2
+   },
+   "60s": {
+    "puce": 62.6,
+    "convertisseur": 40.8,
+    "moteur": 53.4
+   },
+   "300s": {
+    "puce": 65.1,
+    "convertisseur": 43.4,
+    "moteur": 73.5
+   }
+  }
+ }
+}

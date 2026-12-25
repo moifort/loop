@@ -66,6 +66,8 @@ CHECKS = [
      [*MESH[:-1], "--with", "scikit-image", "--with", "pyamg", "--with", "networkx", "python", "3d-builds/pince/source/controle.py"]),
     ("recharge", "equilibre", "calcul", "La recharge sans contact tient-elle ses cibles de chaleur et de durée ?", [*UV, "3d-builds/recharge/source/etude.py"]),
     ("station", "geometrie", "calcul", "La station et son récepteur entrent-ils dans Nano sans rien toucher ?", [*UV, "3d-builds/recharge/source/place.py"]),
+    ("socle_chaud", "equilibre", "calcul", "Le socle reste-t-il assez froid sans ventilateur ?", [*UV, "3d-builds/thermique-cablage/source/thermique.py"]),
+    ("socle_marge", "equilibre", "calcul", "Nano garde-t-il ses marges avec l'électronique à sa vraie place ?", [*UV, "3d-builds/thermique-cablage/source/equilibre.py"]),
     ("scans", "geometrie", "calcul", "Le LiDAR tient-il dans le socle aux neuf positions ?", [*SOLID, "socle/check_scans.py"]),
     ("p_simulateur", "pages", "page", "Le simulateur rejoue-t-il les seize trajets ?", ["node", "mujoco/test.cjs"]),
     *[(f"p_{k}", "pages", "page", f"La page {title} s'affiche-t-elle avec les bons chiffres ?", ["node", f"mujoco/test_{k}.cjs"])

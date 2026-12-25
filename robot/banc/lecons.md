@@ -5,6 +5,9 @@ Une erreur trouvée devient un contrôle, pour ne pas la refaire. Une ligne par 
 
 | Date | Ce qui s'est passé | Pourquoi on ne l'a pas vu | Contrôle ajouté |
 |---|---|---|---|
+| 25/12/2026 | Le convertisseur choisi sortait 12,5 V, alors que le ST-3200 accepte 12 V au plus. | La tension venait d’un catalogue, sans la comparer à la limite du moteur ni ajouter la tolérance. | Aucun. Réglé à 11,5 V, à mesurer sur la carte d’essai |
+| 25/12/2026 | Les puissances du nouveau socle étaient sous-comptées de 3 W, et le tampon des roues compté trois fois trop bon. | Le calcul prenait un boîtier de servo en métal. Il est en plastique. | `socle_chaud`, avec dix cas de sensibilité |
+| 25/12/2026 | Deux prises de la carte mère se chevauchaient et des tampons flottaient, alors que le contrôle annonçait zéro contact. | Les pièces étaient réunies avant d’être comparées : leur chevauchement disparaissait. | `lie()` et `seul()` dans `geo.py`. Pas dans le catalogue |
 | 25/12/2026 | Le tiroir de la caméra de la tête, noté « libre », ne peut pas être saisi : il affleure la coque. | Le démontage déplaçait la pièce seule, sans main pour la tirer. | `gestes.py saisir`, dans `3d-builds/montage/source`. Pas encore dans le catalogue |
 | 25/12/2026 | La fiche de recharge plaçait le circuit récepteur dans la batterie. Elle disait la place libre. | La taille de la batterie venait du modèle de chaleur, 140 × 140 mm, et non de la 3D, 220 × 140 mm. | `station`, qui compare le modèle de chaleur aux pièces dessinées et cherche les contacts |
 | 25/12/2026 | Une seule sonde au centre de la plaque de recharge laissait un papier aluminium monter à 137 °C. | L’idée était notée sans calcul. | `recharge`, température du papier aluminium quand les sondes coupent |

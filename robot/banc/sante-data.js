@@ -12,7 +12,7 @@ const benchHealth = {
    "valeur": 22.7,
    "date": "2026-12-25",
    "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Pince redessinée",
+   "version": "Socle sans ventilateur",
    "tenu": true,
    "pire": false
   },
@@ -27,7 +27,7 @@ const benchHealth = {
    "valeur": 10.2,
    "date": "2026-12-25",
    "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Pince redessinée",
+   "version": "Socle sans ventilateur",
    "tenu": true,
    "pire": false
   },
@@ -44,7 +44,7 @@ const benchHealth = {
    "valeur": 105.0,
    "date": "2026-12-25",
    "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Pince redessinée",
+   "version": "Socle sans ventilateur",
    "tenu": false,
    "pire": true
   },
@@ -59,7 +59,7 @@ const benchHealth = {
    "valeur": 42.0,
    "date": "2026-12-25",
    "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Pince redessinée",
+   "version": "Socle sans ventilateur",
    "tenu": true,
    "pire": false
   },
@@ -74,7 +74,7 @@ const benchHealth = {
    "valeur": 52.0,
    "date": "2026-12-25",
    "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Pince redessinée",
+   "version": "Socle sans ventilateur",
    "tenu": true,
    "pire": false
   },
@@ -89,7 +89,7 @@ const benchHealth = {
    "valeur": 65.0,
    "date": "2026-12-25",
    "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Pince redessinée",
+   "version": "Socle sans ventilateur",
    "tenu": true,
    "pire": false
   },
@@ -104,7 +104,7 @@ const benchHealth = {
    "valeur": 65.0,
    "date": "2026-12-25",
    "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Pince redessinée",
+   "version": "Socle sans ventilateur",
    "tenu": true,
    "pire": false
   },
@@ -119,7 +119,7 @@ const benchHealth = {
    "valeur": 0.64,
    "date": "2026-12-25",
    "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Pince redessinée",
+   "version": "Socle sans ventilateur",
    "tenu": true,
    "pire": false
   },
@@ -551,6 +551,20 @@ const benchHealth = {
   {
    "date": "2026-12-25",
    "version": "Pince redessinée",
+   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
+   "masse": 22.86,
+   "marge_arret": 22.7,
+   "marge_freinage": 10.2,
+   "j1": 105.0,
+   "j2": 42.0,
+   "j3": 52.0,
+   "j4": 65.0,
+   "j5": 65.0,
+   "charge_max": 0.64
+  },
+  {
+   "date": "2026-12-25",
+   "version": "Socle sans ventilateur",
    "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
    "masse": 22.86,
    "marge_arret": 22.7,
