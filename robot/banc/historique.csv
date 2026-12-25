@@ -6,3 +6,4 @@ date;version;source;masse;marge_arret;marge_freinage;j1;j2;j3;j4;j5;charge_max
 2026-12-25;Pince redessinée;banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57;22.86;22.7;10.2;105;42;52;65;65;0.64
 2026-12-25;Socle sans ventilateur;banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57;22.86;22.7;10.2;105;42;52;65;65;0.64
 2026-12-25;Montage corrigé;banc : s1=1.077, s2=1.052, s3=1.042, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57;22.87;22.8;10.3;105;42;52;65;65;0.64
+2026-12-25;Socle en pièces du commerce;banc : s1=1.077, s2=1.052, s3=1.029, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57, batterie=2.958, lest=10.603, electronique=1.545;24.76;28.8;17.1;105;42;52;65;65;0.64

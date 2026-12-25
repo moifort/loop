@@ -345,7 +345,7 @@ const benchChecks = {
    "question": "Le socle reste-t-il assez froid sans ventilateur ?",
    "command": "uv run --no-project 3d-builds/thermique-cablage/source/thermique.py",
    "state": "ok",
-   "seconds": 15,
+   "seconds": 16,
    "date": "2026-12-25"
   },
   {
@@ -365,7 +365,7 @@ const benchChecks = {
    "question": "Nano se monte-t-il et se répare-t-il, pièce par pièce, du socle au bras ?",
    "command": "uv run --no-project 3d-builds/montage/source/controle.py",
    "state": "ok",
-   "seconds": 129,
+   "seconds": 114,
    "date": "2026-12-25"
   },
   {

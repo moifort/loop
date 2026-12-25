@@ -9,10 +9,10 @@ const benchHealth = {
    "unite": "mm",
    "cle": "marge_arret",
    "preuve": "Calculé",
-   "valeur": 22.8,
+   "valeur": 28.8,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.052, s3=1.042, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Montage corrigé",
+   "source": "banc : s1=1.077, s2=1.052, s3=1.029, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57, batterie=2.958, lest=10.603, electronique=1.545",
+   "version": "Socle en pièces du commerce",
    "tenu": true,
    "pire": false
   },
@@ -24,10 +24,10 @@ const benchHealth = {
    "unite": "mm",
    "cle": "marge_freinage",
    "preuve": "Calculé",
-   "valeur": 10.3,
+   "valeur": 17.1,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.052, s3=1.042, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Montage corrigé",
+   "source": "banc : s1=1.077, s2=1.052, s3=1.029, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57, batterie=2.958, lest=10.603, electronique=1.545",
+   "version": "Socle en pièces du commerce",
    "tenu": true,
    "pire": false
   },
@@ -43,8 +43,8 @@ const benchHealth = {
    "suite": "Réduction 4:1, haut plus léger ou charge limitée au lave-vaisselle",
    "valeur": 105.0,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.052, s3=1.042, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Montage corrigé",
+   "source": "banc : s1=1.077, s2=1.052, s3=1.029, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57, batterie=2.958, lest=10.603, electronique=1.545",
+   "version": "Socle en pièces du commerce",
    "tenu": false,
    "pire": true
   },
@@ -58,8 +58,8 @@ const benchHealth = {
    "preuve": "Calculé",
    "valeur": 42.0,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.052, s3=1.042, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Montage corrigé",
+   "source": "banc : s1=1.077, s2=1.052, s3=1.029, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57, batterie=2.958, lest=10.603, electronique=1.545",
+   "version": "Socle en pièces du commerce",
    "tenu": true,
    "pire": false
   },
@@ -73,8 +73,8 @@ const benchHealth = {
    "preuve": "Calculé",
    "valeur": 52.0,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.052, s3=1.042, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Montage corrigé",
+   "source": "banc : s1=1.077, s2=1.052, s3=1.029, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57, batterie=2.958, lest=10.603, electronique=1.545",
+   "version": "Socle en pièces du commerce",
    "tenu": true,
    "pire": false
   },
@@ -88,8 +88,8 @@ const benchHealth = {
    "preuve": "Calculé",
    "valeur": 65.0,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.052, s3=1.042, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Montage corrigé",
+   "source": "banc : s1=1.077, s2=1.052, s3=1.029, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57, batterie=2.958, lest=10.603, electronique=1.545",
+   "version": "Socle en pièces du commerce",
    "tenu": true,
    "pire": false
   },
@@ -103,8 +103,8 @@ const benchHealth = {
    "preuve": "Calculé",
    "valeur": 65.0,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.052, s3=1.042, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Montage corrigé",
+   "source": "banc : s1=1.077, s2=1.052, s3=1.029, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57, batterie=2.958, lest=10.603, electronique=1.545",
+   "version": "Socle en pièces du commerce",
    "tenu": true,
    "pire": false
   },
@@ -118,8 +118,8 @@ const benchHealth = {
    "preuve": "Calculé",
    "valeur": 0.64,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.052, s3=1.042, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Montage corrigé",
+   "source": "banc : s1=1.077, s2=1.052, s3=1.029, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57, batterie=2.958, lest=10.603, electronique=1.545",
+   "version": "Socle en pièces du commerce",
    "tenu": true,
    "pire": false
   },
@@ -281,43 +281,6 @@ const benchHealth = {
    "score": 0
   },
   {
-   "id": "masse_s",
-   "nom": "Masse de S2 et S3 équipées",
-   "reglages": [
-    "s2",
-    "s3"
-   ],
-   "ecart": 20,
-   "unite": "kg",
-   "exigences": [
-    "j1",
-    "arret",
-    "freinage"
-   ],
-   "comment": "Balance de cuisine, inserts et câbles posés. S3 attend son nouveau dessin.",
-   "attend": "pièces imprimées",
-   "etape": 3,
-   "effets": [
-    {
-     "id": "j1",
-     "ecart": 2,
-     "unite": "%"
-    },
-    {
-     "id": "arret",
-     "ecart": 1.0,
-     "unite": "mm"
-    },
-    {
-     "id": "freinage",
-     "ecart": 1.4,
-     "unite": "mm"
-    }
-   ],
-   "score": 1.44,
-   "estime": 1.087
-  },
-  {
    "id": "masse_poignet",
    "nom": "Masse de J4, J5 et de la pince",
    "reglages": [
@@ -352,7 +315,7 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 1.4,
+   "score": 0.94,
    "estime": 0.53
   },
   {
@@ -383,7 +346,7 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 1.16,
+   "score": 0.58,
    "estime": 0.47
   },
   {
@@ -415,8 +378,45 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 1.16,
+   "score": 0.5,
    "estime": 1.44
+  },
+  {
+   "id": "masse_s",
+   "nom": "Masse de S2 et S3 équipées",
+   "reglages": [
+    "s2",
+    "s3"
+   ],
+   "ecart": 20,
+   "unite": "kg",
+   "exigences": [
+    "j1",
+    "arret",
+    "freinage"
+   ],
+   "comment": "Balance de cuisine, inserts et câbles posés. S3 attend son nouveau dessin.",
+   "attend": "pièces imprimées",
+   "etape": 3,
+   "effets": [
+    {
+     "id": "j1",
+     "ecart": 2,
+     "unite": "%"
+    },
+    {
+     "id": "arret",
+     "ecart": 1.0,
+     "unite": "mm"
+    },
+    {
+     "id": "freinage",
+     "ecart": 1.4,
+     "unite": "mm"
+    }
+   ],
+   "score": 0.39,
+   "estime": 1.087
   },
   {
    "id": "boucles",
@@ -427,6 +427,36 @@ const benchHealth = {
    "etape": 3,
    "effets": [],
    "score": 0
+  },
+  {
+   "id": "voie",
+   "nom": "Écart réel entre les appuis des roues",
+   "reglages": [
+    "voie"
+   ],
+   "ecart": 5,
+   "unite": "mm",
+   "exigences": [
+    "arret",
+    "freinage"
+   ],
+   "comment": "Rouler sur une feuille avec de la craie et mesurer entre les traces. Les galets font bouger le point d’appui.",
+   "attend": "socle monté",
+   "etape": 4,
+   "effets": [
+    {
+     "id": "arret",
+     "ecart": 5.1,
+     "unite": "mm"
+    },
+    {
+     "id": "freinage",
+     "ecart": 5.1,
+     "unite": "mm"
+    }
+   ],
+   "score": 1.3,
+   "estime": 204
   },
   {
    "id": "masse_socle",
@@ -457,38 +487,8 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 2,
+   "score": 1.03,
    "estime": 5.4
-  },
-  {
-   "id": "voie",
-   "nom": "Écart réel entre les appuis des roues",
-   "reglages": [
-    "voie"
-   ],
-   "ecart": 5,
-   "unite": "mm",
-   "exigences": [
-    "arret",
-    "freinage"
-   ],
-   "comment": "Rouler sur une feuille avec de la craie et mesurer entre les traces. Les galets font bouger le point d’appui.",
-   "attend": "socle monté",
-   "etape": 4,
-   "effets": [
-    {
-     "id": "arret",
-     "ecart": 5.1,
-     "unite": "mm"
-    },
-    {
-     "id": "freinage",
-     "ecart": 5.1,
-     "unite": "mm"
-    }
-   ],
-   "score": 2,
-   "estime": 204
   }
  ],
  "historique": [
@@ -583,6 +583,20 @@ const benchHealth = {
    "masse": 22.87,
    "marge_arret": 22.8,
    "marge_freinage": 10.3,
+   "j1": 105.0,
+   "j2": 42.0,
+   "j3": 52.0,
+   "j4": 65.0,
+   "j5": 65.0,
+   "charge_max": 0.64
+  },
+  {
+   "date": "2026-12-25",
+   "version": "Socle en pièces du commerce",
+   "source": "banc : s1=1.077, s2=1.052, s3=1.029, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57, batterie=2.958, lest=10.603, electronique=1.545",
+   "masse": 24.76,
+   "marge_arret": 28.8,
+   "marge_freinage": 17.1,
    "j1": 105.0,
    "j2": 42.0,
    "j3": 52.0,
