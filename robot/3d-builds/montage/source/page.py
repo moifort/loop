@@ -54,11 +54,30 @@ def commun(e, r):
     o['p'] = [[[round(x) for x in p['p']], [round(float(x), 2) for x in p['d']], p['nom']] for p in e.get('prises', [])]; return {k: v for k, v in o.items() if v not in ('', None, [], 0)}
 def sort(v): return [0, 0, 1] if v['nom'] in ECROUS else [round(-x, 2) + 0. for x in v['d']]          # the way out, head first: against the driving direction, and always up for a nut
 def visser(r, e): return [[I[v['nom']], sort(v), v['L'], outil(v, e, v['nom'])] for v in r.get('vis', []) if isinstance(v, dict)]
-S = []
+# how a part comes in when the step has no single checked way (posed on the table, or several parts at once): free directions given by
+# atelier.chemin, by name, checked by arrivees.py. 0 = it is the base, or a sheathed cable laid in its open channel: it does not move
+SGN = lambda n: sum(float(v[:, 1].sum()) for g_, v in zip(geo, VV) if g_[0] == I[n])
+FIXE = [[0, 0, .01]]; ARRIVE = {
+    '1.1': dict(chassis=0, visserie_socle=(0, 0, -60)), '1.2': {'*': ['r', 0, 30, 180]}, '1.12': dict(support=0, prise=(0, 80, 0)), '5.9': None,
+    **{k: {'roue': 0, '*': (0, y, 0)} for k, y in (('4.1', -120), ('4.2', 120), ('4.3', -120), ('4.4', 120))}, '7.5': {'prise': (0, 80, 0), '*': (0, 0, 80)},
+    '8.1': dict(moteur=0, mecanisme=(60, 0, 0)), '8.3': {'*': (0, -80, 0)}, '8.6': dict(moteur=0, mecanisme=(0, 0, -60)), '8.8': {'*': (-80, 0, 0)}, '9.1': dict(s1=0, axes=(0, 150, 0)),
+    '9.8': {'*': (0, -80, 0)}, '10.6': {'*': (0, -80, 0)}, '11.1': {'paume': 0, '*': (0, 110, 0)}, '11.3': {'poignet': 0, '*': (0, 110, 0)}, '12.1': {'avant': 0, '*': (0, 110, 0)},
+    '12.8': {'*': (0, 80, 0)}, '12.9': {'*': (0, 80, 0)}, '12.10': {'*': (40, 0, 69)}, '13.1': dict(bras=0, embase=(0, -80, 0)), '13.4': {'*': (100, 0, 173)}, '13.16': dict(tiroir=0, camera=(60, 0, -60)),
+    **{k: {'*': 0} for k in ('9.5', '10.3', '12.4', '12.6', '13.5', '13.12')}}
+def arrive(k, L):
+    if k not in ARRIVE: return None
+    if ARRIVE[k] is None: return {I[n]: [[0, 80 if SGN(n) > 0 else -80, 0]] for n in L}          # the side sensors: each one from its side
+    R = {}
+    for n in L:
+        v = next((v for a, v in ARRIVE[k].items() if n.startswith(a)), ARRIVE[k].get('*')); R[I[n]] = None if v is None else FIXE if v == 0 else [list(v)]
+    return {n: v for n, v in R.items() if v}
+S = []; BANC = {}
 for e in SQ.ETAPES:
     r = M[e['id']]; t, n = DEFAIRE[e['id']]; o = dict(i=e['id'], s=e['sachet'], t=e['titre'], d=t, m=[I[x] for x in TAB(e.get('mob', []))], v=visser(r, e), **commun(e, r)); n and o.update(nd=n)
     if e.get('banc'): o['b'] = 1 if e['banc'] is None else e['banc']
     if e.get('poser'): o['o'] = e['poser']
+    T_ = BANC.setdefault(e.get('banc', 'robot') or 1, []); L_ = [*TAB(e.get('mob', [])), *BANC.get(e.get('poser'), [])]; T_ += [*L_, *[noms[v[0]] for v in o['v']]]
+    if 'w' not in o and (a := arrive(e['id'], L_)): o['a'] = a
     S.append(o)
 def compte(L):
     C = Counter()

@@ -115,7 +115,7 @@ function peint(cam,w,h,fbo,etape,u,seuls){
   const V=regard(cam,w/h);gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,w,h);gl.clearBufferfv(gl.COLOR,0,[0,0,0,0]);gl.clearBufferfv(gl.COLOR,1,[.5,.5,0,0]);gl.clearBufferfv(gl.DEPTH,0,[1]);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
   gl.useProgram(P1.p);gl.bindVertexArray(vao);gl.uniformMatrix4fv(P1.U.V,false,V);
   const e=etape,neuf=new Map(),visser=new Set(e.v.map(v=>v[0])),um=lisse(Math.min(1,Math.max(0,u*2-1))),uv=lisse(Math.min(1,u*2));
-  if(e.mob.length){const t=e._t??=diag(boite(e.mob)),M=chemin(e.w,um,t);for(const n of e.mob)neuf.set(n,M)}
+  if(e.mob.length){const t=e._t??=diag(boite(e.mob)),M=chemin(e.w,um,t);for(const n of e.mob)neuf.set(n,e.a&&e.a[n]?chemin(e.a[n],um,t):M)}
   for(const v of e.v){const [n,d,L]=v,k=(L+30)*uv,M=T(d[0]*k,d[1]*k,d[2]*k);neuf.set(n,um>0?mul(chemin(e.w,um,e._t||60),M):M)}
   const trace=(n,M,c)=>{gl.uniformMatrix4fv(P1.U.M,false,M);gl.uniform1f(P1.U.id,n+1);for(const [o,k,q] of G.C[n]){gl.uniform3fv(P1.U.c,c||q);gl.drawElements(gl.TRIANGLES,k,gl.UNSIGNED_INT,o*4)}};
   if(!seuls)for(const n of e.la)if(!neuf.has(n))trace(n,ID,e.fin?null:G.P[n]);

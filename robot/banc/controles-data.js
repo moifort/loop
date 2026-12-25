@@ -365,7 +365,7 @@ const benchChecks = {
    "question": "Nano se monte-t-il et se répare-t-il, pièce par pièce, du socle au bras ?",
    "command": "uv run --no-project 3d-builds/montage/source/controle.py",
    "state": "ok",
-   "seconds": 48,
+   "seconds": 129,
    "date": "2026-12-25"
   },
   {
