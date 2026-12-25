@@ -67,7 +67,7 @@ Le contrôle signale encore 19 vis sur 80. Toutes ont été relues : têtes dans
 | Marge au freinage, 10 mm demandés | **8,9** → 11,1 mm |
 | Le même freinage, pièces imprimées 15 % plus lourdes | **8,3 mm, échec** : l’équilibre dépendra de la pesée |
 | J1, couple nominal | 109 % → **104 %, trop** |
-| J5, couple nominal | 103 % → **101 %, trop** |
+| J5, couple nominal | 63 % avec le STS3250 dessiné dans la 3D ; 101 % avec l’ancien servo, que le banc prend par défaut |
 
 Une paire monte, `moteur_j4` avec ses vis (42 → 62 mm³) : fausse alerte, le palonnier du modèle ne tourne pas avec les vis.
 
@@ -76,7 +76,7 @@ Les masses des moyeux en aluminium étaient à 1 g dans les fiches. Elles vienne
 ## Ce qui reste ouvert
 
 - **La résistance n’est pas recalculée.** Une section ajourée perd l’essentiel de sa raideur en torsion : jusqu’à 90 % sur les pièces 2 et 3 de S1 et la pièce 1 de S2 et de S3. Avant de tout imprimer : une pièce 2 de S1, tordue à la main puis chargée. Faire relire par quelqu’un du métier avant de porter une charge près d’une personne.
-- **J1 à 104 %, J5 à 101 %, charge bras tendu 0,49 kg pour 0,5.** Trois écarts plus grands que ceux acceptés, parce que l’aluminium est maintenant compté. À poids réel, la version d’avant faisait 109 % et 103 %. Le levier suivant est l’aluminium des moyeux, pas le plastique.
+- **J1 à 104 %.** L’écart est plus grand que celui accepté, parce que l’aluminium est maintenant compté. À poids réel, la version d’avant faisait 109 %. J5 et la charge bras tendu passent avec le STS3250 : 63 % et 0,66 kg. Le levier suivant est l’aluminium des moyeux, pas le plastique.
 - **La pièce 2 de S3 reste à un facteur 1,0 pour 2 visés.** Ne pas l’imprimer pour porter.
 - L’ancien essai de l’épaule, `test_shoulder`, et trois essais du socle datent d’avant cette version. Ils n’ont pas été refaits.
 - Fils qui s’arrêtent avant leur prise : moteurs de roues, hub USB, caméra de S3, centrale inertielle, une sonde. J6 n’a pas de dérivation. Aucun fil n’arrive à la prise de charge.
@@ -97,9 +97,9 @@ Les masses des moyeux en aluminium étaient à 1 g dans les fiches. Elles vienne
 | 4. Montage | vis et moteurs passés. Non mesuré au doigt |
 | 5. Câblage | **échec** : fils trop courts, J6 sans dérivation, moins de 15 mm autour des prises du bras |
 | 6. Mouvement | aucune collision nouvelle. **Échec** pour les 3 mm d’écart : le doigt passe à 1,7 mm de S1, comme avant |
-| 7. Physique | équilibre passé, **échec** pour J1 et J5 |
+| 7. Physique | équilibre et J5 passés, **échec** pour J1 |
 | 8. Solidité | non faite, comme demandé |
-| 9. Non-régression | sans objet pour les plans du site, gelés. Le bilan de santé signale J1, J5 et la charge |
+| 9. Non-régression | sans objet pour les plans du site, gelés. Le bilan de santé signale J1 ; il notait aussi J5 et la charge avec l’ancien servo |
 | 10. Preuve | impossible sans impression |
 
 ## À l’impression
