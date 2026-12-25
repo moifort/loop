@@ -1,6 +1,6 @@
 """Applies to a copy of the project the corrections found by mounting Nano in simulation, body, arm and head (the base is written by ../../thermique-cablage/source/ecrire.py).
 PROJ=folder/project ./run.sh corrige.py [C1 C2 ...]      each correction once, on the output of ecrire.py; prints the contacts each one adds or removes
-C1 hubs J1 and J2 screwed in the reducer    C2 motor plates J1 and J2    C3 pull tabs    C4 rib of S3-1    C5 two screw heads behind a lip    B1 ways to the motor plugs of the arm    B2 J3 clamped    B3 M2 and M3 that hold    T1 camera drawer"""
+C1 hubs J1 and J2 screwed in the reducer    C2 motor plates J1 and J2    C3 pull tabs    C4 rib of S3-1    C5 two screw heads behind a lip    C6 hub out through the window    C7 a key under the probes    B1 ways to the motor plugs of the arm    B2 J3 clamped    B3 M2 and M3 that hold    T1 camera drawer"""
 import sys
 from atelier import *; import atelier as At
 import base64
@@ -105,7 +105,7 @@ def B2():
     NEUF['bras'] = un(sol('bras') - (U_([E0.sol('moteur_j3').translate([0, t, 0]) for t in (.9, 1.3)]) ^ box(8, 40, -29.5, -20, 1194, 1214)), 'bras'); corps('bras')
 def B3():
     k = sol('s3_2'); c = C0.cylindre
-    for i in range(5): b = E0.bb(f'vis_tambours_s3#{i}'); m = b.mean(0); y0 = -47.9 if i < 2 else -51.; k = k + (c([m[0], -44. - 4. + 0, m[2]], Y, 4, 1.4) if i < 2 else c([m[0], -48.6, m[2]], Y, 3.6, 1.4)) - c([m[0], -52, m[2]], Y, 12, .8)
+    for i in range(5): b = E0.bb(f'vis_tambours_s3#{i}'); m = b.mean(0); y0 = -47.9 if i < 2 else -51.; k = k + (c([m[0], -44. - 4. + 0, m[2]], Y, 4, 1.4) if i < 2 else c([m[0], -48.6, m[2]], Y, 2.85, 1.4)) - c([m[0], -52, m[2]], Y, 12, .8)
     NEUF['s3_2'] = un(k, 's3_2'); corps('s3_2'); note('s3_2', 'Cinq avant-trous Ø 1,6 pour les M2 autoformeuses du capot J3 et du couvercle')
     p = 'vis_tambours_avant_bras'; AJOUT[p] = [c([x, -19.9, z], Y, 7.5, 1, 24) + m3.Manifold.cylinder(1.1, 1.9, 1, 24).rotate([-90, 0, 0]).translate([x, -20.4, z]) for x, z in ((347., 1208.3), (364.65, 1198.05))]; corps(p); note(p, 'Deux M2 x 8 fraisées tiennent le moteur J5, vissées depuis le fond du tambour avant d’enrouler les fils', .6)
     k = sol('bras')
@@ -118,11 +118,24 @@ def T1():
     n = 'vis_tiroir#2'; v = vis_de(E0, n)[0]; NEUF[n] = v.k ^ C0.cylindre(v.p - v.d, v.d, 1 + v.L - 4, 9); corps('vis_tiroir'); note('vis_tiroir', 'La vis du tiroir est une M4 x 8 captive')
     u = np.array([.73, 0, -.69]) / np.hypot(.73, .69); w = np.array([-u[2], 0, u[0]]); loc = sol('s3_1') ^ box(-250, -170, -60, 60, 1130, 1210)      # the support gives way, not S3: what it met on its way in is carved out of it
     NEUF['support_hub'] = un(sol('support_hub') - U_([loc.translate(-u * t + [0, dy, 0] + w * dw) for t in np.arange(.5, 17.6, .5) for dy in (-.3, .3) for dw in (-.3, .3)]), 'support_hub'); corps('support_hub'); note('support_hub', 'Coins entaillés : il se pose dans S3-1 avant la seconde pièce, sans forcer')
+def C6():
+    # the hub tips out through the window of the camera once S3 is closed: both inner edges of the window are broken, 3 mm
+    s = 2 ** -.5; R = np.array([[s, 0, s], [0, 1, 0], [s, 0, -s]])                                                                                  # columns: up along the slope, y, inwards to outwards
+    ch = [m3.Manifold.cube([5.2, y1 - y0, 5.2], True).rotate([0, 45, 0]).translate([b, (y0 + y1) / 2, a]).transform(np.c_[np.c_[R[:, 0], R[:, 1], R[:, 2]], [0, 0, 0]]) for b, a, y0, y1 in ((680.1, -929.3, -40, 40), (711.5, -929.3, -40, 40))]
+    v = sol('s3_1'); NEUF['s3_1'] = un(v - U_(ch), 's3_1'); print('   ôté', round(v.volume() - NEUF['s3_1'].volume()), 'mm3'); corps('s3_1'); note('s3_1', 'Arêtes intérieures de la fenêtre cassées de 3 mm : le hub sort en basculant, S3 fermé', -2.1)
+def C7():
+    # a key goes under each of the six probes of the drawers: they were flush, nothing to pull
+    for q, S in (('avant', (7, 8, 9)), ('arriere', (0, 1, 2))):
+        n = f'cassette_{q}'; k = sol(n); av = k.volume()
+        for i in S:
+            b = E0.bb(f'sondes#{i}'); c = b.mean(0); d = np.array([np.sign(c[0]), 0, 0]) if abs(c[1]) < 20 else np.array([np.sign(c[0]), np.sign(c[1]), 0]) * 2 ** -.5; e = np.array([-d[1], d[0], 0])
+            k = k - m3.Manifold.cube([16, 6, 4.4], True).transform(np.c_[np.c_[d, e, [0, 0, 1]], [c[0], c[1], b[0][2] - 2.1] + d * 7.5])
+        NEUF[n] = un(k, n); print('   ôté', round(av - NEUF[n].volume()), 'mm3'); corps(n); note(n, 'Une encoche de 6 x 4 mm sous chaque sonde : une clé de 2,5 la soulève')
 def C5():
     for n, p, r_, L in (('vis_bras', 'bras_2', 4.4, 8), ('vis_j2s3', 's3_1', 6.3, 6)):          # a lip of plastic closed the counterbore: the key could not get in
         v = vis_de(E0, n)[0]; NEUF[p] = un(sol(p) - C0.cylindre(v.p - v.d * L, v.d, L, r_, 48), p); corps(p)
 if __name__ == '__main__':
-    L = sys.argv[1:] or ['C1', 'C2', 'C3', 'C4', 'C5', 'B1', 'B2', 'B3', 'T1']
+    L = sys.argv[1:] or ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'B1', 'B2', 'B3', 'T1']
     for c in L: print('==', c); globals()[c](); (P_ / '../ordre.json').write_text(json.dumps(ORDRE))
     # contacts added and removed, on the solids at rest; screws in their thread are expected
     N = {n: k for n, k in NEUF.items()}; AV = lambda n: E0.sol(n) if n in TOUT or nu(n) in C0.uses else None; vu = set()

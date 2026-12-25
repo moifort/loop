@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Montage de Nano</title>
+<meta name="claude:search" content="Notice de montage en 3D du robot Nano, étape par étape, comme un livret de briques. On avance avec un curseur, on passe en démontage, ou on choisit une pièce à réparer. Vue 3D au trait noir, pièces du moment en orange, vis, prises et outils à côté.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#171717,#f1f0ee);--soft:light-dark(#595959,#b3b1ad);--line:light-dark(#dedede,#363533);--pan:light-dark(#f4f4f2,#1e1d1c);--or:light-dark(#d9480f,#ff7a3d);--on:light-dark(#fff,#141414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+main{max-width:1280px;margin:auto;padding:20px max(16px,3vw) 48px}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.08;letter-spacing:-.04em;font-weight:640;margin:0}
+h2{font-size:22px;letter-spacing:-.025em;font-weight:620;margin:44px 0 12px}
+p{margin:0}header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:14px}
+header p{color:var(--soft);margin-top:6px;max-width:62ch}
+button,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover,select:hover{border-color:var(--soft)}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.mode{display:flex;background:var(--pan);border-radius:10px;padding:4px}
+.mode button{border:0;background:none;color:var(--soft)}
+.mode [aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:620;box-shadow:0 1px 3px #0003}
+#labo{display:grid;grid-template-columns:minmax(0,1fr) 380px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#vue{position:relative;height:min(68vh,660px);min-height:420px;background:var(--pan);touch-action:pan-y}
+canvas,#trait{position:absolute;inset:0;width:100%;height:100%}#trait{pointer-events:none}
+canvas{cursor:grab}canvas:active{cursor:grabbing}
+#trait text{font:620 13px -apple-system,sans-serif;fill:var(--on);text-anchor:middle;dominant-baseline:central}
+#trait circle{fill:var(--ink)}#trait line{stroke:var(--or);stroke-width:2.5;stroke-dasharray:6 5}#trait path{fill:var(--or)}
+#num{position:absolute;left:18px;top:12px;font-size:clamp(44px,6vw,72px);font-weight:680;letter-spacing:-.05em;line-height:1;pointer-events:none}
+#ou{position:absolute;left:20px;bottom:14px;font-size:14px;color:var(--soft);pointer-events:none}
+#fiche{padding:20px 22px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:12px;height:min(68vh,660px);min-height:420px;overflow-y:auto}
+#sac{color:var(--soft);font-size:14px}#titre{font-size:22px;line-height:1.2;letter-spacing:-.02em;font-weight:620;margin:0}
+#faits{list-style:none;margin:0;padding:0}
+#faits li{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+#faits b{font-weight:400;color:var(--soft)}#faits i{font-style:normal;display:inline-grid;place-items:center;min-width:21px;height:21px;border-radius:11px;background:var(--ink);color:var(--on);font-size:13px;font-weight:620;margin-right:6px}
+#note{font-size:15px}
+#barre{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;gap:8px;align-items:center;margin:12px 0}
+#barre output{color:var(--soft);font-size:14px;white-space:nowrap}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--or);cursor:pointer}
+#joue{background:var(--ink);color:var(--on);border-color:var(--ink);min-width:92px}
+#sacs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
+#sacs button{flex:none;font-size:14px;padding:6px 12px}
+#sacs [aria-current=true]{background:var(--or);border-color:var(--or);color:var(--on);font-weight:620}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-top:1px solid var(--line)}th{font-weight:400;color:var(--soft);border:0}
+td:first-child{font-weight:620}td button{min-height:36px;padding:4px 10px}
+.deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:0 48px}
+.deux ul{margin:0;padding-left:18px}.deux li{margin:6px 0}
+[hidden]{display:none!important}
+@media(max-width:900px){#labo{grid-template-columns:minmax(0,1fr)}#fiche{border-left:0;border-top:1px solid var(--line);height:auto;min-height:230px}#vue{height:54vh;min-height:320px}#barre{grid-template-columns:auto auto auto 1fr}#barre label{grid-column:1/-1;grid-row:2}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;font-weight:400;color:var(--soft)}.stack td:empty{display:none}}
+</style></head><body><main>
+<header><div><h1 id="tete">Monter Nano</h1><p id="chapo"></p></div>
+<div class="mode" role="group" aria-label="Mode"><button id="m0" aria-pressed="true">Monter</button><button id="m1" aria-pressed="false">Démonter</button><button id="m2" aria-pressed="false">Réparer</button></div></header>
+<div id="sacs" aria-label="Sachets"></div>
+<div id="labo"><div id="vue"><canvas id="toile" aria-label="Vue 3D de l’étape"></canvas><svg id="trait" aria-hidden="true"></svg><div id="num"></div><div id="ou"></div></div>
+<div id="fiche" aria-live="polite"><div id="sac"></div><h2 id="titre"></h2><p id="note"></p><ul id="faits"></ul></div></div>
+<div id="barre"><button id="avant" aria-label="Étape précédente">←</button><button id="joue">Lire</button><label><input id="curseur" type="range" min="0" value="0" aria-label="Étape"></label><output id="compte"></output><button id="apres" aria-label="Étape suivante">→</button></div>
+<h2>Les 14 sachets</h2><table class="stack"><thead><tr><th>Sachet</th><th>À la fin</th><th>Vis</th><th>À</th><th>L’essai avant de continuer</th></tr></thead><tbody id="tsacs"></tbody></table>
+<h2>Changer une pièce</h2><table class="stack"><thead><tr><th>Pièce</th><th>Opérations</th><th>Vis à ôter</th><th></th></tr></thead><tbody id="trep"></tbody></table>
+<div class="deux"><div><h2>Sur l’établi</h2><ul id="outils"></ul></div><div><h2>Pas encore dessiné</h2><ul id="reste"></ul></div><div><h2>Ce que la simulation ne dit pas</h2><ul id="limites"></ul></div></div>
+</main>
+<script id="d" type="application/json">/*DATA*/</script>
+<script id="g" type="text/plain">/*GEO*/</script>
+<script>
+{
+const $=i=>document.getElementById(i),D=JSON.parse($('d').textContent),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const calme=matchMedia('(prefers-reduced-motion:reduce)').matches,S=D.etapes,R=D.rep,N=D.noms.length;
+let mode=0,pas=0,rep=0,u=0,joue=false,liste=[],G=null,cam={a:.9,e:.45,r:900,c:[0,0,600]},but={...cam},libre=false;
+
+/* ---- what is on the table at every step */
+const tout=[...Array(N).keys()];
+function monter(){const robot=[],bancs={};return S.map(s=>{const T=s.b?(bancs[s.b]??=[]):robot,m=[...(s.m||[]),...(s.o?bancs[s.o]||[]:[])],avant=T.slice();for(const x of [...m,...s.v.map(v=>v[0])])if(!T.includes(x))T.push(x);return{...s,mob:m,la:avant}})}
+const MONTE=monter();
+function prepare(){
+  if(mode===0)liste=[{fin:1,t:'Nano entier',la:tout,mob:[],v:[],n:'122 étapes. Les pièces en alu et en 3D sont prêtes, les câbles sont déjà dans leurs gaines. Appuyer sur Lire, ou choisir un sachet.'},...MONTE];
+  else if(mode===1)liste=[{fin:1,t:'Nano entier',la:tout,mob:[],v:[],n:'La même liste, lue à l’envers. Le bras part en premier, la plaque en dernier.'},...MONTE.slice().reverse()];
+  else liste=[{fin:1,t:'Changer : '+R[rep].nom,la:tout,mob:[],v:[],n:R[rep].ops.length>1?`${R[rep].ops.length} opérations, puis les mêmes à l’envers.`:'Une opération, puis la même à l’envers.'},...R[rep].ops.map(o=>({...o,mob:o.m,la:o.r}))];
+  $('curseur').max=liste.length-1;
+}
+
+/* ---- WebGL: flat colours, black outlines, current parts in orange and seen through what hides them */
+const toile=$('toile'),gl=toile.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true});
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,'#version 300 es\nprecision highp float;precision highp int;\n'+s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
+const prog=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);const U={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name;U[a]=gl.getUniformLocation(p,a)}return{p,U}};
+let P1,P2,vao,vide,cible=[],taille=[0,0];
+const VS='in vec3 p;uniform mat4 V,M;out vec3 w;void main(){vec4 q=V*(M*vec4(p*.1,1.));w=q.xyz;gl_Position=q;gl_Position.z=q.z*.5;}';
+const FS='in vec3 w;uniform vec3 c;uniform float id;layout(location=0)out vec4 a;layout(location=1)out vec4 b;void main(){vec3 n=normalize(cross(dFdx(w),dFdy(w)));if(n.z<0.)n=-n;float l=.62+.30*n.z+.20*dot(n,normalize(vec3(-.5,.75,.4)));a=vec4(c*min(l,1.12),1.);b=vec4(n.xy*.5+.5,mod(id,256.)/255.,(floor(id/256.)+1.)/255.);}';
+const V2='out vec2 t;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;t=q;gl_Position=vec4(q*2.-1.,0,1);}';
+const F2='in vec2 t;uniform sampler2D A,B,Z,C,E;uniform vec2 px;uniform vec3 ink,acc;out vec4 o;vec4 T(sampler2D s,vec2 d){return texture(s,t+d*px);}void main(){vec4 a=T(A,vec2(0)),b=T(B,vec2(0));float e=0.;vec2 D[4]=vec2[4](vec2(1,0),vec2(-1,0),vec2(0,1),vec2(0,-1));vec3 n=vec3(b.xy*2.-1.,0);n.z=sqrt(max(0.,1.-dot(n.xy,n.xy)));for(int i=0;i<4;i++){vec4 k=T(B,D[i]);if(k.zw!=b.zw)e=1.;else if(b.w>0.){vec3 m=vec3(k.xy*2.-1.,0);m.z=sqrt(max(0.,1.-dot(m.xy,m.xy)));e=max(e,smoothstep(.72,.45,dot(n,m))*.75);}}vec4 r=vec4(a.rgb,b.w>0.?1.:0.);r.rgb=mix(r.rgb,ink,e*.85);r.a=max(r.a,e);vec4 c=T(C,vec2(0));if(c.w>0.&&c.zw!=b.zw){float f=0.;for(int i=0;i<4;i++)if(T(C,D[i]).zw!=c.zw)f=1.;r.rgb=mix(r.rgb,acc,.42+.5*f);r.a=max(r.a,.42+.5*f);}o=vec4(r.rgb*r.a,r.a);}';
+function atelier(){
+  P1=prog(VS,FS);P2=prog(V2,F2);vao=gl.createVertexArray();vide=gl.createVertexArray();gl.bindVertexArray(vao);
+  const l=gl.getAttribLocation(P1.p,'p');gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,G.V,gl.STATIC_DRAW);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.SHORT,false,6,0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,G.F,gl.STATIC_DRAW);
+}
+function tampon(w,h){
+  const tex=(f,i,t,flt)=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,i,w,h,0,f,t,null);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,flt],[gl.TEXTURE_MAG_FILTER,flt],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return x};
+  const f=gl.createFramebuffer(),a=tex(gl.RGBA,gl.RGBA8,gl.UNSIGNED_BYTE,gl.NEAREST),b=tex(gl.RGBA,gl.RGBA8,gl.UNSIGNED_BYTE,gl.NEAREST),z=gl.createRenderbuffer();
+  gl.bindRenderbuffer(gl.RENDERBUFFER,z);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,a,0);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,gl.TEXTURE_2D,b,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,z);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);return{f,a,b,z,w,h};
+}
+const jette=t=>{gl.deleteFramebuffer(t.f);gl.deleteTexture(t.a);gl.deleteTexture(t.b);gl.deleteRenderbuffer(t.z)};
+
+/* ---- small maths, column-major matrices */
+const mul=(a,b)=>{const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o},T=(x,y,z)=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1]),ID=T(0,0,0);
+const RY=(x,z,d)=>{const a=d*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return mul(T(x,0,z),mul(new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1]),T(-x,0,-z)))};
+const lisse=x=>x*x*(3-2*x);
+function chemin(w,u,taille){ /* u = 0 in place, 1 = out */
+  if(!w||!w.length)return T(0,0,Math.min(70,taille*.6+25)*u);
+  let L=w.map(g=>g[0]==='r'?Math.abs(g[3])*4:Math.hypot(...g)),tot=L.reduce((a,b)=>a+b,0),k=Math.min(tot,60+taille*1.05)*u,M=ID;
+  for(let i=0;i<w.length&&k>0;i++){const f=Math.min(1,k/L[i]),g=w[i];M=mul(g[0]==='r'?RY(g[1],g[2],g[3]*f):T(g[0]*f,g[1]*f,g[2]*f),M);k-=L[i]}return M;
+}
+function regard(c,asp){const ca=Math.cos(c.a),sa=Math.sin(c.a),ce=Math.cos(c.e),se=Math.sin(c.e),x=[-sa,ca,0],z=[ca*ce,sa*ce,se],y=[-ca*se,-sa*se,ce],s=1/c.r,k=asp>1?[s/asp,s]:[s,s*asp],d=1/4000,p=c.c,dot=a=>a[0]*p[0]+a[1]*p[1]+a[2]*p[2];return new Float32Array([x[0]*k[0],y[0]*k[1],-z[0]*d,0,x[1]*k[0],y[1]*k[1],-z[1]*d,0,x[2]*k[0],y[2]*k[1],-z[2]*d,0,-dot(x)*k[0],-dot(y)*k[1],dot(z)*d,1])}
+const boite=L=>{const b=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(const n of L)for(let k=0;k<3;k++){b[k]=Math.min(b[k],G.B[n][k]);b[k+3]=Math.max(b[k+3],G.B[n][k+3])}return b},diag=b=>Math.hypot(b[3]-b[0],b[4]-b[1],b[5]-b[2]);
+
+/* ---- drawing */
+function peint(cam,w,h,fbo,etape,u,seuls){
+  const V=regard(cam,w/h);gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,w,h);gl.clearBufferfv(gl.COLOR,0,[0,0,0,0]);gl.clearBufferfv(gl.COLOR,1,[.5,.5,0,0]);gl.clearBufferfv(gl.DEPTH,0,[1]);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+  gl.useProgram(P1.p);gl.bindVertexArray(vao);gl.uniformMatrix4fv(P1.U.V,false,V);
+  const e=etape,neuf=new Map(),visser=new Set(e.v.map(v=>v[0])),um=lisse(Math.min(1,Math.max(0,u*2-1))),uv=lisse(Math.min(1,u*2));
+  if(e.mob.length){const t=e._t??=diag(boite(e.mob)),M=chemin(e.w,um,t);for(const n of e.mob)neuf.set(n,M)}
+  for(const v of e.v){const [n,d,L]=v,k=(L+30)*uv,M=T(d[0]*k,d[1]*k,d[2]*k);neuf.set(n,um>0?mul(chemin(e.w,um,e._t||60),M):M)}
+  const trace=(n,M,c)=>{gl.uniformMatrix4fv(P1.U.M,false,M);gl.uniform1f(P1.U.id,n+1);for(const [o,k,q] of G.C[n]){gl.uniform3fv(P1.U.c,c||q);gl.drawElements(gl.TRIANGLES,k,gl.UNSIGNED_INT,o*4)}};
+  if(!seuls)for(const n of e.la)if(!neuf.has(n))trace(n,ID,e.fin?null:G.P[n]);
+  for(const [n,M] of neuf)trace(n,M,visser.has(n)?vif:acc);
+  return V;
+}
+let acc=[.85,.28,.06],ink=[.09,.09,.09],vif=[.1,.1,.1];
+function couleurs(){const f=(v)=>{const s=document.createElement('i');s.style.color=`var(${v})`;document.body.append(s);const c=getComputedStyle(s).color.match(/[\d.]+/g).slice(0,3).map(Number);s.remove();return c.some(x=>x>1)?c.map(x=>x/255):c};acc=f('--or');const n=f('--ink');const nuit=n[0]>.5;vif=nuit?[1,1,1]:[.16,.16,.17];ink=nuit?[.02,.02,.02]:[.09,.09,.09];const fond=nuit?[.36,.35,.34]:[.88,.88,.86];if(G)G.P=G.C.map(c=>c[0][2].map((x,i)=>x*(nuit?.30:.26)+fond[i]*(nuit?.62:.73)))}
+let sale=true;
+function rendu(){
+  const dpr=Math.min(devicePixelRatio||1,2),k=dpr<1.5?2:1,w=Math.round(toile.clientWidth*dpr),h=Math.round(toile.clientHeight*dpr);if(!w||!h||!G)return;
+  if(toile.width!==w||toile.height!==h){toile.width=w;toile.height=h}
+  if(taille[0]!==w*k||taille[1]!==h*k){cible.forEach(jette);cible=[tampon(w*k,h*k),tampon(w*k,h*k)];if(k>1)cible.push(tampon(w*k,h*k));taille=[w*k,h*k]}
+  const e=liste[pas],V=peint(cam,w*k,h*k,cible[0].f,e,u);peint(cam,w*k,h*k,cible[1].f,e,u,1);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,k>1?cible[2].f:null);if(k>1)gl.drawBuffers([gl.COLOR_ATTACHMENT0]);gl.viewport(0,0,w*k,h*k);gl.disable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(P2.p);gl.bindVertexArray(vide);
+  [[cible[0].a,'A'],[cible[0].b,'B'],[cible[1].b,'C']].forEach(([t,n],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(P2.U[n],i)});
+  gl.uniform2f(P2.U.px,1.0/(w*k)*Math.max(1,dpr*k*.5),1.0/(h*k)*Math.max(1,dpr*k*.5));gl.uniform3fv(P2.U.ink,ink);gl.uniform3fv(P2.U.acc,acc);gl.drawArrays(gl.TRIANGLES,0,3);
+  if(k>1){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,cible[2].f);gl.readBuffer(gl.COLOR_ATTACHMENT0);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);gl.blitFramebuffer(0,0,w*k,h*k,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.LINEAR)}
+  dessus(V,e);
+}
+function dessus(V,e){ /* plugs numbered, way in as a dashed arrow */
+  const W=toile.clientWidth,H=toile.clientHeight,pr=p=>{const f=i=>V[i]*p[0]+V[i+4]*p[1]+V[i+8]*p[2]+V[i+12];return[(f(0)*.5+.5)*W,(.5-f(1)*.5)*H]};let s='';
+  if(e.mob.length&&e.w&&u>.05){const b=boite(e.mob),c=[0,1,2].map(i=>(b[i]+b[i+3])/2),M=chemin(e.w,1,e._t||60),o=[0,1,2].map(i=>M[i]*c[0]+M[i+4]*c[1]+M[i+8]*c[2]+M[i+12]);let a=pr(o),z=pr(c);if(mode)[a,z]=[z,a];const l=Math.hypot(z[0]-a[0],z[1]-a[1]);if(l>24){const x=(z[0]-a[0])/l,y=(z[1]-a[1])/l;s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${z[0]-x*12}" y2="${z[1]-y*12}"/><path d="M${z[0]},${z[1]}l${-x*15-y*7},${-y*15+x*7}l${y*14},${-x*14}z"/>`}}
+  (e.p||[]).forEach((p,i)=>{const [x,y]=pr(p[0]);s+=`<circle cx="${x}" cy="${y}" r="12"/><text x="${x}" y="${y}">${i+1}</text>`});$('trait').innerHTML=s;
+}
+
+/* ---- camera: the side from which the new parts show best */
+const petit={};
+function cadre(e){
+  const nouv=[...e.mob,...e.v.map(v=>v[0])],b=boite(e.la.length||nouv.length?[...e.la,...nouv]:tout),c=[0,1,2].map(i=>(b[i]+b[i+3])/2),gr=diag(b);
+  if(!nouv.length&&!(e.p||[]).length)return{a:.75,e:.24,r:gr*.5,c};
+  let n=nouv.length?boite(nouv):[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(const p of e.p||[])for(let k=0;k<3;k++){n[k]=Math.min(n[k],p[0][k]-18);n[k+3]=Math.max(n[k+3],p[0][k]+18)}
+  const cn=[0,1,2].map(i=>(n[i]+n[i+3])/2),r=Math.min(gr*.56,Math.max(105,diag(n)*.95)),f=Math.min(1,r/(gr*.56)),cc=cn.map((x,i)=>x+(c[i]-x)*f*f);
+  let best=null,F=petit.f??=tampon(128,128);const px=new Uint8Array(128*128*4),vise=[...e.v.map(v=>v[1]),...(e.p||[]).map(p=>p[1])];
+  for(const el of [.5,1.0,.12])for(let i=0;i<8;i++){const q={a:.39+i*Math.PI/4,e:el,r,c:cc},z=[Math.cos(q.a)*Math.cos(el),Math.sin(q.a)*Math.cos(el),Math.sin(el)];peint(q,128,128,F.f,e,0);gl.readBuffer(gl.COLOR_ATTACHMENT1);gl.readPixels(0,0,128,128,gl.RGBA,gl.UNSIGNED_BYTE,px);const S_=e._s??=new Set(nouv.map(x=>x+1));let k=0;for(let j=0;j<px.length;j+=4)if(px[j+3]&&S_.has(px[j+2]+256*(px[j+3]-1)))k++;
+    let s=Math.sqrt(k/163.84)+(el===.5?.6:0)+(q.a<2?.3:0);if(vise.length)s+=2.2*vise.reduce((t,d)=>t+Math.min(.6,d[0]*z[0]+d[1]*z[1]+d[2]*z[2]),0)/vise.length;if(!best||s>best.s)best={s,q}}
+  return best.q;
+}
+
+/* ---- words */
+const OUT=D.outils,vis=e=>{const o=[...new Set(e.v.map(v=>v[3]).filter(Boolean))].map(x=>OUT[x]||x);return e.q?e.q+(o.length?', '+o.join(' et '):''):''};
+function fiche(saute){
+  const e=liste[pas],s=e.fin?null:mode<2?D.sachets[e.s-1]:null,L=[];$('num').textContent=e.fin?'':mode<2?e.i:pas;
+  $('sac').textContent=s?`Sachet ${e.s} · ${s[0]}`:mode===2&&!e.fin?R[rep].nom:'';$('titre').textContent=e.fin?e.t:mode===1?e.d:e.t;$('note').textContent=mode===1&&!e.fin?(e.nd||''):e.n||'';
+  $('ou').textContent=e.fin?'':e.b?'Sur la table':'Sur le robot';
+  const pr=(e.p||[]).map((p,i)=>`<i>${i+1}</i>${esc(p[2])}`).join('<br>');
+  if(mode===0){if(e.g2)L.push(['À deux','un tient, l’autre fixe']);if(e.q)L.push(['Vis',esc(vis(e))]);if(e.h)L.push(['Tient par',esc(e.h)]);if(pr)L.push(['Brancher',pr])}
+  else{if(e.g2)L.push(['À deux','un tient, l’autre retire']);if(pr)L.push(['Débrancher',pr]);if(e.q)L.push(['Dévisser',esc(vis(e))]);if(e.sens)L.push(['Sortir',esc(e.sens)])}
+  if(e.gr>=400)L.push(['Poids',e.gr>=1000?(e.gr/1000).toFixed(1).replace('.',',')+' kg':e.gr+' g']);
+  $('faits').innerHTML=L.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('');
+  $('compte').textContent=pas?`${pas} / ${liste.length-1}`:`${liste.length-1} ${mode===2?'opérations':'étapes'}`;$('curseur').value=pas;$('avant').disabled=!pas;$('apres').disabled=pas===liste.length-1;
+  for(const b of $('sacs').children){const v=mode===2?+b.dataset.k===rep:+b.dataset.k===e.s;if(b.getAttribute('aria-current')!==String(v)){b.setAttribute('aria-current',v);if(v){const q=$('sacs');q.scrollTo({left:b.offsetLeft-q.offsetLeft-60,behavior:calme||saute?'auto':'smooth'})}}}
+}
+let anim=0;
+function va(i,saute){pas=Math.max(0,Math.min(liste.length-1,i));fiche(saute);if(!G)return;const e=liste[pas];but=cadre(e);let d=but.a-cam.a;d-=2*Math.PI*Math.round(d/(2*Math.PI));but.a=cam.a+d;if(saute||calme){cam={...but};u=0;anim=0}else{anim=performance.now();u=mode?0:1}sale=true}
+const DUR=1500;
+function boucle(t){
+  if(G){if(anim){const k=(t-anim)/DUR,f=Math.min(1,k*2.2),g=1-Math.pow(1-f,3);if(!libre){for(const q of ['a','e','r'])cam[q]+=(but[q]-cam[q])*Math.min(1,g*.35+.02);cam.c=cam.c.map((x,i)=>x+(but.c[i]-x)*Math.min(1,g*.35+.02))}const x=Math.min(1,Math.max(0,(k-.3)/.7));u=mode?x:1-x;sale=true;if(k>=1.05){anim=0;if(!libre)cam={...but,c:[...but.c]};if(joue)setTimeout(()=>{if(joue){if(pas<liste.length-1)va(pas+1);else pause()}},mode?250:650)}}
+    if(sale){sale=false;rendu()}}
+  requestAnimationFrame(boucle);
+}
+const pause=()=>{joue=false;$('joue').textContent='Lire'},va_=i=>{pause();libre=false;va(i)};
+function change(m,r){mode=m;if(r!=null)rep=r;for(let i=0;i<3;i++)$('m'+i).setAttribute('aria-pressed',i===m);$('tete').textContent=['Monter Nano','Démonter Nano','Réparer Nano'][m];$('chapo').textContent=['Du socle vers le haut, le bras en dernier. Chaque sachet se prépare sur la table, puis se pose sur le robot.','Du bras vers le socle. Chaque bloc part entier, puis se défait sur la table.','Ce qu’il faut ôter pour atteindre une pièce, sur le robot fini.'][m];
+  const L=m===2?R.map((x,k)=>[k,x.nom]):D.sachets.map((x,k)=>[k+1,`${k+1} · ${x[0]}`]);if(m===1)L.reverse();$('sacs').innerHTML=L.map(([k,t])=>`<button data-k="${k}">${esc(t)}</button>`).join('');prepare();va_(0)}
+$('sacs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;if(mode===2)change(2,k);else va_(liste.findIndex(x=>x.s===k))};
+for(let i=0;i<3;i++)$('m'+i).onclick=()=>change(i);
+$('avant').onclick=()=>va_(pas-1);$('apres').onclick=()=>va_(pas+1);$('curseur').oninput=e=>va_(+e.target.value);
+$('joue').onclick=()=>{if(joue)return pause();joue=true;libre=false;$('joue').textContent='Pause';va(pas===liste.length-1?0:pas+1)};
+addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')va_(pas+1);else if(e.key==='ArrowLeft')va_(pas-1)});
+const pts=new Map();let ecart=0;
+toile.onpointerdown=e=>{toile.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);libre=true};
+toile.onpointerup=toile.onpointercancel=e=>{pts.delete(e.pointerId);ecart=0};
+toile.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size>1){const [a,b]=[...pts.values()],l=Math.hypot(a[0]-b[0],a[1]-b[1]);if(ecart)cam.r=Math.max(30,Math.min(1600,cam.r*ecart/l));ecart=l}else if(e.shiftKey||e.buttons===2){const k=2*cam.r/toile.clientHeight,sa=Math.sin(cam.a),ca=Math.cos(cam.a);cam.c=[cam.c[0]+sa*dx*k,cam.c[1]-ca*dx*k,cam.c[2]+dy*k]}else{cam.a-=dx*.008;cam.e=Math.max(-1.4,Math.min(1.5,cam.e+dy*.008))}sale=true};
+toile.oncontextmenu=e=>e.preventDefault();
+toile.addEventListener('wheel',e=>{e.preventDefault();libre=true;cam.r=Math.max(30,Math.min(1600,cam.r*Math.exp(e.deltaY*.0012)));sale=true},{passive:false});
+$('tsacs').innerHTML=D.sachets.map((s,i)=>`<tr><td data-l="Sachet">${i+1}. ${esc(s[0])}</td><td data-l="À la fin">${esc(s[1])}</td><td data-l="Vis">${esc(s[4]||'aucune')}</td><td data-l="À">${s[3]>1?'deux':'un'}</td><td data-l="L’essai">${esc(s[2])}</td></tr>`).join('');
+$('trep').innerHTML=R.map((r,i)=>`<tr><td data-l="Pièce">${esc(r.nom)}</td><td data-l="Opérations">${r.ops.map(o=>esc(o.t)).join('. ')}.</td><td data-l="Vis">${r.vis||'aucune'}</td><td><button data-r="${i}">Voir</button></td></tr>`).join('');
+$('trep').onclick=e=>{const b=e.target.closest('button');if(b){change(2,+b.dataset.r);scrollTo({top:0,behavior:calme?'auto':'smooth'})}};
+for(const k of ['outils','reste','limites'])$(k).innerHTML=D[k+'_l'].map(x=>`<li>${esc(x)}</li>`).join('');
+/* ---- geometry: deltas on 16 bits, then deflate */
+async function lit(){
+  const b=Uint8Array.from(atob($('g').textContent.trim()),c=>c.charCodeAt(0)),t=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()),nm=D.geo.length;let nv=0,nf=0;for(const g of D.geo){nv+=g[1];nf+=g[2]}
+  const V=new Int16Array(nv*3),F=new Uint32Array(nf*3),zz=x=>(x>>>1)^-(x&1);let o=0;
+  for(let k=0;k<3;k++){let p=0;for(let i=0;i<nv;i++){p=(p+zz(t[o+i]|t[o+nv+i]<<8))<<16>>16;V[i*3+k]=p}o+=2*nv}
+  let q=0,base=0,m=nf*3;for(const [n,a,c] of D.geo){let haut=0;for(let i=0;i<c*3;i++,q++){const d=t[o+q]|t[o+m+q]<<8;F[q]=base+haut-d;if(!d)haut++}base+=a}
+  const C=Array.from({length:N},()=>[]),B=Array.from({length:N},()=>[1e9,1e9,1e9,-1e9,-1e9,-1e9]);let i0=0,v0=0;
+  for(const [n,a,c,col] of D.geo){const h=D.pal[col];C[n].push([i0,c*3,[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)]);for(let i=v0;i<v0+a;i++)for(let k=0;k<3;k++){const x=V[i*3+k]/10;if(x<B[n][k])B[n][k]=x;if(x>B[n][k+3])B[n][k+3]=x}i0+=c*3;v0+=a}
+  G={V,F,C,B,P:[]};couleurs();atelier();va(pas,true);
+}
+const ancre=()=>{const h=location.hash.slice(1).split('-');if(h[0]==='r'&&R[+h[1]-1]){change(2,+h[1]-1);va(+h[2]||0,true)}else if(h[0]==='m'||h[0]==='d'){change(h[0]==='d'?1:0);const i=liste.findIndex(x=>x.i===h[1]+'.'+h[2]);va(Math.max(0,i),true)}else change(0)};
+ancre();addEventListener('hashchange',ancre);const taille_=new ResizeObserver(()=>{sale=true});taille_.observe(toile);
+const theme=new MutationObserver(()=>{couleurs();sale=true});theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{couleurs();sale=true});
+if(!gl)$('ou').textContent='La vue 3D demande WebGL 2. Le texte reste lisible.';else lit().catch(e=>{$('ou').textContent='Vue 3D indisponible : '+e});
+requestAnimationFrame(boucle);window.nano={va:i=>{libre=false;va(i,true)},change,etat:()=>({pas,mode,n:liste.length,pret:!!G})};
+}
+</script></body></html>

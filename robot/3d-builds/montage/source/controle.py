@@ -1,0 +1,43 @@
+# /// script
+# requires-python = ">=3.13"
+# dependencies = ["numpy"]
+# ///
+"""Can Nano still be built and repaired? Catalogue check `montage`.
+uv run --no-project 3d-builds/montage/source/controle.py            the sequence against its last full run (resultats.json), then, if the 3D project is on this machine, every way out again (about a minute)
+... controle.py --write                                             keeps the last full run with hands (out/seq/*-mains*.json) as resultats.json"""
+import glob, hashlib, json, os, re, subprocess, sys
+from collections import Counter
+from pathlib import Path
+ICI = Path(__file__).resolve().parent; os.chdir(ICI); sys.path.insert(0, str(ICI)); import sequence as SQ
+PROJET = Path(os.environ.get('A', ICI.parents[2] / 'archives/montage-20261225')) / 'neuf/project'; F = ICI / 'resultats.json'
+empreinte = lambda e: hashlib.md5(json.dumps({k: v for k, v in e.items() if k not in ('note', 'titre', 'tient')}, sort_keys=True, default=str).encode()).hexdigest()[:10]
+def vis(q): return [(int(m[0]), m[1]) for m in (re.match(r'(\d+) (.+)', x).groups() for x in re.split(r', (?=\d+ )', q))] if q else []
+def court(r):
+    o = dict(pb=r['pb'], masse=r['masse']); p = r.get('prise') or {}
+    if p.get('par') or p.get('juste'): o['main'] = p.get('par') or p.get('juste')
+    if r.get('deux_mains'): o['main'] = 'deux mains'
+    if r.get('vis'): o['vis'] = [dict(nom=v['nom'], outil=v.get('outil'), arc=(v.get('main') or {}).get('arc')) for v in r['vis'] if isinstance(v, dict)]
+    if r.get('prises'): o['prises'] = {p['nom']: p.get('par') for p in r['prises']}
+    return o
+if '--write' in sys.argv:
+    M = {e['id']: e for f in sorted(glob.glob('out/seq/sequence-*-mains.json')) for e in json.load(open(f))}; R = {k: v for f in sorted(glob.glob('out/seq/reparations-mains*.json')) for k, v in json.load(open(f)).items()}
+    F.write_text(json.dumps(dict(etapes={e['id']: dict(cle=empreinte(e), **court(M[e['id']])) for e in SQ.ETAPES}, reparations={k: [dict(titre=x['titre'], **court(x)) for x in v] for k, v in R.items()}), ensure_ascii=False, indent=0) + '\n'); print('écrit', F.name)
+T = json.loads(F.read_text()); L = T['etapes']; mal = []
+vieux = [e['id'] for e in SQ.ETAPES if L.get(e['id'], {}).get('cle') != empreinte(e)]; vieux and mal.append(f'étapes changées depuis le dernier essai avec les mains : {" ".join(vieux)}')
+mal += [f'{k} : {p}' for k, r in L.items() for p in r['pb']] + [f'{k}, {x["titre"]} : {p}' for k, v in T['reparations'].items() for x in v for p in x['pb']]
+C = Counter()
+for e in SQ.ETAPES:
+    n = sum(a for a, _ in vis(e.get('quoi', ''))); [C.update({t: a}) for a, t in vis(e.get('quoi', ''))]
+    d = len(L.get(e['id'], {}).get('vis', []))
+    if d and d != n and e['id'] != '1.1': mal.append(f'{e["id"]} : {n} vis annoncées, {d} dessinées')
+print(f'{len(SQ.ETAPES)} étapes, {len(SQ.SACHETS)} sachets, {sum(C.values())} vis et écrous ; {len(T["reparations"])} réparations, {sum(map(len, T["reparations"].values()))} opérations')
+if PROJET.exists():
+    os.makedirs('out/controle', exist_ok=True); P = []
+    for a, b in ((0, 34), (35, 64), (65, 92), (93, 200)):
+        d = Path(f'out/controle/{a}'); d.mkdir(exist_ok=True); (d / 'sequence.py').write_text((ICI / 'sequence.py').read_text()); P.append((d, subprocess.Popen(['./run.sh', 'verifie.py', f'{d}/sequence.py', str(a), str(b)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)))
+    n = 0
+    for d, p in P:
+        t = p.communicate()[0]; p.returncode and mal.append(f'{d} : arrêt en erreur'); n += len(re.findall(r'(?m)^(?:OK|PB) ', t)); mal += re.findall(r'(?m)^PB .*\n(?:      .*\n?)*', t); m = re.search(r'jamais posées : (\d+)', t); m and m[1] != '0' and mal.append(f'{m[1]} pièces jamais posées')
+    print(f'{n} sorties refaites sur le projet 3D')
+else: print('projet 3D absent de cette machine : sorties non refaites')
+print('\n'.join(mal) or 'OK : tout se monte, tout ressort'); sys.exit(bool(mal))

@@ -1,0 +1,2261 @@
+{
+"etapes": {
+"1.1": {
+"cle": "75601c17f2",
+"pb": [],
+"masse": 1481
+},
+"1.2": {
+"cle": "111ed2b93b",
+"pb": [],
+"masse": 1481,
+"main": "deux mains"
+},
+"1.3": {
+"cle": "ac313425ce",
+"pb": [],
+"masse": 2930,
+"main": "un aimant de levage : la tôle est en acier"
+},
+"1.4": {
+"cle": "f876be2979",
+"pb": [],
+"masse": 15
+},
+"1.5": {
+"cle": "ad401aac5d",
+"pb": [],
+"masse": 7747,
+"main": "deux mains"
+},
+"1.6": {
+"cle": "e1e95622e5",
+"pb": [],
+"masse": 276,
+"vis": [
+{
+"nom": "visserie_socle#16",
+"outil": "douille_10_longue",
+"arc": null
+},
+{
+"nom": "visserie_socle#17",
+"outil": "douille_10_longue",
+"arc": null
+},
+{
+"nom": "visserie_socle#18",
+"outil": "douille_10_longue",
+"arc": null
+},
+{
+"nom": "visserie_socle#19",
+"outil": "douille_10_longue",
+"arc": null
+}
+]
+},
+"1.7": {
+"cle": "1ff444be67",
+"pb": [],
+"masse": 0,
+"vis": [
+{
+"nom": "visserie_socle#15",
+"outil": "douille_10",
+"arc": null
+}
+]
+},
+"1.8": {
+"cle": "3621d0dd67",
+"pb": [],
+"masse": 27
+},
+"1.9": {
+"cle": "95046753d9",
+"pb": [],
+"masse": 4
+},
+"1.10": {
+"cle": "614655e84a",
+"pb": [],
+"masse": 21
+},
+"1.11": {
+"cle": "a27d5a0046",
+"pb": [],
+"masse": 32,
+"vis": [
+{
+"nom": "vis_carrosserie#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_carrosserie#1",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_carrosserie#2",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"1.12": {
+"cle": "ce69fa3d71",
+"pb": [],
+"masse": 52
+},
+"1.13": {
+"cle": "0abcf55221",
+"pb": [],
+"masse": 52,
+"vis": [
+{
+"nom": "vis_carrosserie#3",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"2.1": {
+"cle": "99ab66a29b",
+"pb": [],
+"masse": 57,
+"prises": {
+"moteur droit": "en main, avant de poser"
+}
+},
+"2.2": {
+"cle": "d7468f8147",
+"pb": [],
+"masse": 58,
+"prises": {
+"moteur gauche": "en main, avant de poser"
+}
+},
+"2.3": {
+"cle": "bb98b38137",
+"pb": [],
+"masse": 245
+},
+"2.4": {
+"cle": "21d3ee25ab",
+"pb": [],
+"masse": 57,
+"main": "en retournant l’ensemble"
+},
+"2.5": {
+"cle": "13e42f566c",
+"pb": [],
+"masse": 58,
+"main": "en retournant l’ensemble"
+},
+"2.6": {
+"cle": "a7e42d1df0",
+"pb": [],
+"masse": 7,
+"main": "une clé de 2,5 dans l’encoche, sous la sonde",
+"prises": {
+"sonde centre": "en main, avant de poser"
+}
+},
+"2.7": {
+"cle": "7683d55316",
+"pb": [],
+"masse": 3,
+"prises": {
+"centrale": "en main, avant de poser"
+}
+},
+"2.8": {
+"cle": "c593ff299e",
+"pb": [],
+"masse": 24
+},
+"2.9": {
+"cle": "891cea2f57",
+"pb": [],
+"masse": 0,
+"prises": {
+"moteur gauche, sur la carte": "la prise, place juste"
+}
+},
+"2.10": {
+"cle": "abb6331c7e",
+"pb": [],
+"masse": 98
+},
+"3.1": {
+"cle": "090351406e",
+"pb": [],
+"masse": 57,
+"prises": {
+"moteur droit": "en main, avant de poser"
+}
+},
+"3.2": {
+"cle": "edf68a0386",
+"pb": [],
+"masse": 58,
+"prises": {
+"moteur gauche": "en main, avant de poser"
+}
+},
+"3.3": {
+"cle": "2edf49221a",
+"pb": [],
+"masse": 242
+},
+"3.4": {
+"cle": "94d1a311c6",
+"pb": [],
+"masse": 57
+},
+"3.5": {
+"cle": "93543b96bd",
+"pb": [],
+"masse": 58
+},
+"3.6": {
+"cle": "72b63becf4",
+"pb": [],
+"masse": 7,
+"main": "une clé de 2,5 dans l’encoche, sous la sonde",
+"prises": {
+"sonde centre": "en main, avant de poser"
+}
+},
+"3.7": {
+"cle": "9e95e9a526",
+"pb": [],
+"masse": 4,
+"prises": {
+"LiDAR": "la prise, place juste : passe avec une petite main"
+}
+},
+"3.8": {
+"cle": "f7481f9a57",
+"pb": [],
+"masse": 24
+},
+"3.9": {
+"cle": "e3b2a0fd90",
+"pb": [],
+"masse": 0,
+"prises": {
+"moteur gauche, sur la carte": "la prise, place juste : passe avec une petite main"
+}
+},
+"4.1": {
+"cle": "5e0b75b263",
+"pb": [],
+"masse": 281,
+"vis": [
+{
+"nom": "essieu_avant_gauche#1",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "essieu_avant_gauche#2",
+"outil": "tournevis",
+"arc": 135
+},
+{
+"nom": "essieu_avant_gauche#3",
+"outil": "tournevis",
+"arc": 135
+},
+{
+"nom": "essieu_avant_gauche#4",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"4.2": {
+"cle": "38f931e8fb",
+"pb": [],
+"masse": 281,
+"vis": [
+{
+"nom": "essieu_avant_droite#1",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "essieu_avant_droite#2",
+"outil": "tournevis",
+"arc": 135
+},
+{
+"nom": "essieu_avant_droite#3",
+"outil": "tournevis",
+"arc": 135
+},
+{
+"nom": "essieu_avant_droite#4",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"4.3": {
+"cle": "09cb35d771",
+"pb": [],
+"masse": 281,
+"vis": [
+{
+"nom": "essieu_arriere_gauche#1",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "essieu_arriere_gauche#2",
+"outil": "tournevis",
+"arc": 135
+},
+{
+"nom": "essieu_arriere_gauche#3",
+"outil": "tournevis",
+"arc": 135
+},
+{
+"nom": "essieu_arriere_gauche#4",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"4.4": {
+"cle": "31ce5997a1",
+"pb": [],
+"masse": 281,
+"vis": [
+{
+"nom": "essieu_arriere_droite#1",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "essieu_arriere_droite#2",
+"outil": "tournevis",
+"arc": 135
+},
+{
+"nom": "essieu_arriere_droite#3",
+"outil": "tournevis",
+"arc": 135
+},
+{
+"nom": "essieu_arriere_droite#4",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"5.1": {
+"cle": "0adaa5177f",
+"pb": [],
+"masse": 493
+},
+"5.2": {
+"cle": "cf569e82a1",
+"pb": [],
+"masse": 0,
+"prises": {
+"faisceau avant, carte avant": "la prise, place juste : passe avec une petite main"
+}
+},
+"5.3": {
+"cle": "087e4e7d13",
+"pb": [],
+"masse": 392
+},
+"5.4": {
+"cle": "9ecb1cb25d",
+"pb": [],
+"masse": 289,
+"vis": [
+{
+"nom": "visserie_socle#11",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_socle#13",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"5.5": {
+"cle": "22b62c0b26",
+"pb": [],
+"masse": 289,
+"vis": [
+{
+"nom": "visserie_socle#10",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_socle#12",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"5.6": {
+"cle": "4057a2b392",
+"pb": [],
+"masse": 289,
+"vis": [
+{
+"nom": "visserie_socle#1",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_socle#3",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"5.7": {
+"cle": "13fdf548c6",
+"pb": [],
+"masse": 289,
+"vis": [
+{
+"nom": "visserie_socle#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_socle#2",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"5.8": {
+"cle": "467a495449",
+"pb": [],
+"masse": 0,
+"prises": {
+"sonde de côté": "en main, avant de poser"
+}
+},
+"5.9": {
+"cle": "78ff047536",
+"pb": [],
+"masse": 0
+},
+"6.1": {
+"cle": "7b1d851d97",
+"pb": [],
+"masse": 207
+},
+"6.2": {
+"cle": "b02cb65825",
+"pb": [],
+"masse": 150,
+"vis": [
+{
+"nom": "vis_mur#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_mur#1",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"6.3": {
+"cle": "5b56699b82",
+"pb": [],
+"masse": 135,
+"vis": [
+{
+"nom": "vis_mur#3",
+"outil": "tournevis",
+"arc": 135
+},
+{
+"nom": "vis_mur#4",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_mur#6",
+"outil": "tournevis",
+"arc": 135
+},
+{
+"nom": "vis_mur#7",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"6.4": {
+"cle": "2b64d4f4e3",
+"pb": [],
+"masse": 0,
+"vis": [
+{
+"nom": "vis_mur#5",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"7.1": {
+"cle": "60f598100e",
+"pb": [],
+"masse": 501,
+"vis": [
+{
+"nom": "vis_mur#2",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_socle#14",
+"outil": "douille_10",
+"arc": null
+}
+]
+},
+"7.2": {
+"cle": "b6ee1e83e2",
+"pb": [],
+"masse": 18,
+"prises": {
+"avant, sur la carte mère": "la prise",
+"arrière, sur la carte mère": "la prise, place juste : passe avec une petite main",
+"arrière, sur la carte arrière": "la prise"
+}
+},
+"7.3": {
+"cle": "0291c0e58a",
+"pb": [],
+"masse": 0,
+"prises": {
+"arrêt d’urgence": "la prise, place juste"
+}
+},
+"7.4": {
+"cle": "feeef055cf",
+"pb": [],
+"masse": 27,
+"prises": {
+"charge": "la prise"
+}
+},
+"7.5": {
+"cle": "7e40d19594",
+"pb": [],
+"masse": 76,
+"prises": {
+"S-A": "la prise",
+"S-B": "la prise",
+"USB du S": "la prise, place juste : passe avec une petite main"
+}
+},
+"7.6": {
+"cle": "f60c821ffc",
+"pb": [],
+"masse": 2
+},
+"7.7": {
+"cle": "dd66591618",
+"pb": [],
+"masse": 0
+},
+"7.8": {
+"cle": "4ed023242a",
+"pb": [],
+"masse": 2010,
+"main": "le ruban orange, qui reste dehors"
+},
+"7.9": {
+"cle": "2f47daeeb5",
+"pb": [],
+"masse": 50,
+"prises": {
+"batterie": "la prise",
+"batterie, sur la carte mère": "la prise"
+}
+},
+"8.1": {
+"cle": "e9ff5d33ae",
+"pb": [],
+"masse": 485
+},
+"8.2": {
+"cle": "fd0b51092a",
+"pb": [],
+"masse": 94,
+"vis": [
+{
+"nom": "mecanisme_j1#4",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "mecanisme_j1#5",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "mecanisme_j1#6",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "mecanisme_j1#7",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"8.3": {
+"cle": "568669232a",
+"pb": [],
+"masse": 1
+},
+"8.4": {
+"cle": "fdea18c6df",
+"pb": [],
+"masse": 3,
+"main": "en retournant l’ensemble",
+"vis": [
+{
+"nom": "mecanisme_j1#9",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "mecanisme_j1#10",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"8.5": {
+"cle": "12c9bde2e6",
+"pb": [],
+"masse": 217,
+"vis": [
+{
+"nom": "vis_moyeu_j1#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_moyeu_j1#1",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_moyeu_j1#2",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_moyeu_j1#3",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"8.6": {
+"cle": "d2d539188b",
+"pb": [],
+"masse": 485
+},
+"8.7": {
+"cle": "c8d102c863",
+"pb": [],
+"masse": 93,
+"vis": [
+{
+"nom": "mecanisme_j2#2",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "mecanisme_j2#3",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "mecanisme_j2#6",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "mecanisme_j2#7",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"8.8": {
+"cle": "2426ba67a2",
+"pb": [],
+"masse": 1
+},
+"8.9": {
+"cle": "83f4ecc5dc",
+"pb": [],
+"masse": 3,
+"main": "en retournant l’ensemble",
+"vis": [
+{
+"nom": "mecanisme_j2#9",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "mecanisme_j2#10",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"8.10": {
+"cle": "cc9e269f5e",
+"pb": [],
+"masse": 212,
+"vis": [
+{
+"nom": "vis_moyeu_j2#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_moyeu_j2#1",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_moyeu_j2#2",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_moyeu_j2#3",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"9.1": {
+"cle": "b85ea2a37d",
+"pb": [],
+"masse": 382
+},
+"9.2": {
+"cle": "92c793bc27",
+"pb": [],
+"masse": 168,
+"vis": [
+{
+"nom": "vis_s1#5",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_s1#6",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"9.3": {
+"cle": "21e065f5ba",
+"pb": [],
+"masse": 169,
+"main": "place juste : passe avec une petite main",
+"vis": [
+{
+"nom": "vis_s1#7",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_s1#8",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"9.4": {
+"cle": "eb4bcc5f76",
+"pb": [],
+"masse": 287,
+"vis": [
+{
+"nom": "vis_s1#3",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_s1#4",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"9.5": {
+"cle": "72be92e1ce",
+"pb": [],
+"masse": 1
+},
+"9.6": {
+"cle": "a30fe9baf2",
+"pb": [],
+"masse": 810
+},
+"9.7": {
+"cle": "02c7b132fa",
+"pb": [],
+"masse": 79,
+"vis": [
+{
+"nom": "vis_s1#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_s1#1",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_s1#2",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"9.8": {
+"cle": "62348ebabf",
+"pb": [],
+"masse": 9
+},
+"9.9": {
+"cle": "fe926c8175",
+"pb": [],
+"masse": 1934,
+"main": "deux mains"
+},
+"9.10": {
+"cle": "38dadd1c14",
+"pb": [],
+"masse": 76
+},
+"9.11": {
+"cle": "3522a86d96",
+"pb": [],
+"masse": 21
+},
+"9.12": {
+"cle": "91eb461a89",
+"pb": [],
+"masse": 14,
+"prises": {
+"poignée du pied": "la prise"
+}
+},
+"10.1": {
+"cle": "124f48b849",
+"pb": [],
+"masse": 409
+},
+"10.2": {
+"cle": "d50c4d5bd3",
+"pb": [],
+"masse": 169,
+"vis": [
+{
+"nom": "vis_s2#3",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_s2#4",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"10.3": {
+"cle": "e3cb1c0b9a",
+"pb": [],
+"masse": 1
+},
+"10.4": {
+"cle": "72cb105509",
+"pb": [],
+"masse": 806,
+"main": "place juste"
+},
+"10.5": {
+"cle": "dd24300b5b",
+"pb": [],
+"masse": 76,
+"vis": [
+{
+"nom": "vis_s2#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_s2#1",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_s2#2",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"10.6": {
+"cle": "333caa9b86",
+"pb": [],
+"masse": 9
+},
+"10.7": {
+"cle": "230179071c",
+"pb": [],
+"masse": 1490,
+"main": "deux mains",
+"vis": [
+{
+"nom": "vis_j1s2",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"10.8": {
+"cle": "43ccaeb95a",
+"pb": [],
+"masse": 33
+},
+"11.1": {
+"cle": "f707e7fa64",
+"pb": [],
+"masse": 112,
+"vis": [
+{
+"nom": "visserie_paume#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_paume#1",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"11.2": {
+"cle": "3256cfdfd9",
+"pb": [],
+"masse": 14,
+"main": "en retournant l’ensemble",
+"vis": [
+{
+"nom": "visserie_doigt#2",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_doigt#3",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_doigt#4",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_doigt#5",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_doigt#6",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_doigt#7",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"11.3": {
+"cle": "c701d84995",
+"pb": [],
+"masse": 93,
+"vis": [
+{
+"nom": "visserie_poignet#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_poignet#1",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"11.4": {
+"cle": "4bdd261c52",
+"pb": [],
+"masse": 5
+},
+"12.1": {
+"cle": "ed1c945484",
+"pb": [],
+"masse": 150,
+"vis": [
+{
+"nom": "vis_tambours_avant_bras#4",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_tambours_avant_bras#5",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"12.2": {
+"cle": "8e613507ac",
+"pb": [],
+"masse": 69,
+"vis": [
+{
+"nom": "vis_avant_bras",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"12.3": {
+"cle": "c5af4c1e2b",
+"pb": [],
+"masse": 98,
+"main": "à pleines mains",
+"vis": [
+{
+"nom": "visserie_poignet#6",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_poignet#7",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_poignet#8",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_poignet#9",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"12.4": {
+"cle": "ff65815c6f",
+"pb": [],
+"masse": 0
+},
+"12.5": {
+"cle": "e065cd626a",
+"pb": [],
+"masse": 11,
+"main": "en retournant l’ensemble",
+"vis": [
+{
+"nom": "visserie_poignet#4",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_poignet#5",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"12.6": {
+"cle": "37572b22d2",
+"pb": [],
+"masse": 0
+},
+"12.7": {
+"cle": "41e73ebe33",
+"pb": [],
+"masse": 129,
+"main": "à pleines mains",
+"vis": [
+{
+"nom": "visserie_paume#3",
+"outil": "tournevis",
+"arc": 60
+},
+{
+"nom": "visserie_paume#4",
+"outil": "long",
+"arc": 150
+},
+{
+"nom": "visserie_paume#5",
+"outil": "tournevis",
+"arc": 75
+},
+{
+"nom": "visserie_paume#6",
+"outil": "long",
+"arc": 150
+}
+]
+},
+"12.8": {
+"cle": "0e94bc1ad5",
+"pb": [],
+"masse": 2
+},
+"12.9": {
+"cle": "1ca5ecd2d1",
+"pb": [],
+"masse": 17
+},
+"12.10": {
+"cle": "f7c2650f0b",
+"pb": [],
+"masse": 11
+},
+"13.1": {
+"cle": "0368464805",
+"pb": [],
+"masse": 133,
+"vis": [
+{
+"nom": "vis_tambours_bras#2",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_tambours_bras#3",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_tambours_bras#7",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_tambours_bras#8",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"13.2": {
+"cle": "d573a9508b",
+"pb": [],
+"masse": 110,
+"vis": [
+{
+"nom": "vis_bras",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"13.3": {
+"cle": "4d0f2715be",
+"pb": [],
+"masse": 690
+},
+"13.4": {
+"cle": "e4665cfb3a",
+"pb": [],
+"masse": 497
+},
+"13.5": {
+"cle": "224d2a13f2",
+"pb": [],
+"masse": 0
+},
+"13.6": {
+"cle": "4467bd015b",
+"pb": [],
+"masse": 8,
+"main": "en retournant l’ensemble",
+"vis": [
+{
+"nom": "vis_tambours_avant_bras#2",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_tambours_avant_bras#3",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"13.7": {
+"cle": "a7d91d4870",
+"pb": [],
+"masse": 19,
+"main": "en retournant l’ensemble",
+"vis": [
+{
+"nom": "vis_tambours_bras#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_tambours_bras#1",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_tambours_avant_bras#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_tambours_avant_bras#1",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"13.8": {
+"cle": "99786b2a12",
+"pb": [],
+"masse": 323
+},
+"13.9": {
+"cle": "eeb2d12758",
+"pb": [],
+"masse": 52,
+"main": "en retournant l’ensemble",
+"vis": [
+{
+"nom": "vis_hub#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_hub#1",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"13.10": {
+"cle": "057082cc6b",
+"pb": [],
+"masse": 261,
+"main": "à pleines mains",
+"vis": [
+{
+"nom": "vis_s3#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_s3#1",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"13.11": {
+"cle": "de21ce88a1",
+"pb": [],
+"masse": 1468,
+"main": "deux mains",
+"vis": [
+{
+"nom": "mecanisme_j3#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "mecanisme_j3#1",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "mecanisme_j3#2",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "mecanisme_j3#3",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "mecanisme_j3#4",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "mecanisme_j3#5",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"13.12": {
+"cle": "49ce401ac5",
+"pb": [],
+"masse": 0
+},
+"13.13": {
+"cle": "e947054f9d",
+"pb": [],
+"masse": 20,
+"main": "en retournant l’ensemble",
+"vis": [
+{
+"nom": "vis_tambours_s3#2",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_tambours_s3#3",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_tambours_s3#4",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"13.14": {
+"cle": "0f891c7ded",
+"pb": [],
+"masse": 17,
+"main": "en retournant l’ensemble",
+"vis": [
+{
+"nom": "vis_tambours_bras#4",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_tambours_bras#5",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_tambours_bras#6",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"13.15": {
+"cle": "ad4c83ad8d",
+"pb": [],
+"masse": 2,
+"main": "en retournant l’ensemble",
+"vis": [
+{
+"nom": "vis_tambours_s3#0",
+"outil": "cle_coudee",
+"arc": null
+},
+{
+"nom": "vis_tambours_s3#1",
+"outil": "cle_coudee",
+"arc": null
+}
+]
+},
+"13.16": {
+"cle": "e66edd4e04",
+"pb": [],
+"masse": 113,
+"vis": [
+{
+"nom": "vis_tiroir#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_tiroir#1",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"13.17": {
+"cle": "2058c7a9ee",
+"pb": [],
+"masse": 115,
+"main": "en retournant l’ensemble",
+"vis": [
+{
+"nom": "vis_tiroir#2",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+"14.1": {
+"cle": "0301e4fc1d",
+"pb": [],
+"masse": 2276,
+"main": "deux mains",
+"vis": [
+{
+"nom": "vis_j2s3",
+"outil": "tournevis",
+"arc": 120
+}
+]
+},
+"14.2": {
+"cle": "5cda411c87",
+"pb": [],
+"masse": 33
+},
+"14.3": {
+"cle": "5f4a6c221a",
+"pb": [],
+"masse": 0
+}
+},
+"reparations": {
+"Moteur J3": [
+{
+"titre": "Brancher la poignée J2",
+"pb": [],
+"masse": 33
+},
+{
+"titre": "Descendre S3 et le bras sur le mât de J2, serrer la vis à coin",
+"pb": [],
+"masse": 2274,
+"main": "deux mains",
+"vis": [
+{
+"nom": "vis_j2s3",
+"outil": "tournevis",
+"arc": 120
+}
+]
+},
+{
+"titre": "Poser le pivot J3",
+"pb": [],
+"masse": 17,
+"main": "en retournant l’ensemble",
+"vis": [
+{
+"nom": "vis_tambours_bras#4",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_tambours_bras#5",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_tambours_bras#6",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+{
+"titre": "Enrouler les fils à J3, poser le capot et son roulement",
+"pb": [],
+"masse": 20,
+"main": "en retournant l’ensemble",
+"vis": [
+{
+"nom": "vis_tambours_s3#2",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_tambours_s3#3",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_tambours_s3#4",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+{
+"titre": "Fermer la goulotte de S3",
+"pb": [],
+"masse": 2,
+"main": "en retournant l’ensemble",
+"vis": [
+{
+"nom": "vis_tambours_s3#0",
+"outil": "cle_coudee",
+"arc": null
+},
+{
+"nom": "vis_tambours_s3#1",
+"outil": "cle_coudee",
+"arc": null
+}
+]
+},
+{
+"titre": "Dérouler les cinq fils de J3",
+"pb": [],
+"masse": 0
+},
+{
+"titre": "Pousser le bras dans la fourche de S3",
+"pb": [],
+"masse": 1468,
+"main": "deux mains",
+"vis": [
+{
+"nom": "mecanisme_j3#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "mecanisme_j3#1",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "mecanisme_j3#2",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "mecanisme_j3#3",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "mecanisme_j3#4",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "mecanisme_j3#5",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+{
+"titre": "Débrancher et sortir le moteur J3 par la gauche",
+"pb": [],
+"masse": 480,
+"main": "en retournant l’ensemble"
+}
+],
+"Moteur J5": [
+{
+"titre": "Fermer le tambour J5",
+"pb": [],
+"masse": 11,
+"main": "une clé coudée dans un trou de vis",
+"vis": [
+{
+"nom": "visserie_poignet#4",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_poignet#5",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+{
+"titre": "Enrouler les cinq fils à J5, brancher J5 et la rallonge de J6",
+"pb": [],
+"masse": 0
+},
+{
+"titre": "Enfiler le poignet sur les palonniers de J5",
+"pb": [],
+"masse": 259,
+"main": "à pleines mains",
+"vis": [
+{
+"nom": "visserie_poignet#6",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_poignet#7",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_poignet#8",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_poignet#9",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+{
+"titre": "Dévisser et sortir le moteur J5",
+"pb": [],
+"masse": 81,
+"main": "deux vis remises dans le palonnier, qui servent de poignée",
+"vis": [
+{
+"nom": "vis_tambours_avant_bras#4",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_tambours_avant_bras#5",
+"outil": "tournevis",
+"arc": 150
+}
+]
+}
+],
+"Moteur J6": [
+{
+"titre": "Pousser le tiroir de la caméra : clic",
+"pb": [],
+"masse": 17
+},
+{
+"titre": "Brancher J7, pousser la prise USB-C dans la paume",
+"pb": [],
+"masse": 2
+},
+{
+"titre": "Visser la main sur J6, doigt ouvert",
+"pb": [],
+"masse": 140,
+"main": "à pleines mains",
+"vis": [
+{
+"nom": "visserie_paume#3",
+"outil": "tournevis",
+"arc": 60
+},
+{
+"nom": "visserie_paume#4",
+"outil": "long",
+"arc": 150
+},
+{
+"nom": "visserie_paume#5",
+"outil": "tournevis",
+"arc": 45
+},
+{
+"nom": "visserie_paume#6",
+"outil": "long",
+"arc": 150
+}
+]
+},
+{
+"titre": "Enrouler les fils dans la coupe de J6",
+"pb": [],
+"masse": 0
+},
+{
+"titre": "Fermer le tambour J5",
+"pb": [],
+"masse": 11,
+"main": "une clé coudée dans un trou de vis",
+"vis": [
+{
+"nom": "visserie_poignet#4",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_poignet#5",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+{
+"titre": "Enfiler le poignet sur les palonniers de J5",
+"pb": [],
+"masse": 98,
+"main": "à pleines mains",
+"vis": [
+{
+"nom": "visserie_poignet#6",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_poignet#7",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_poignet#8",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_poignet#9",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+{
+"titre": "Dévisser et sortir le moteur J6",
+"pb": [],
+"masse": 55,
+"main": "en retournant l’ensemble",
+"vis": [
+{
+"nom": "visserie_poignet#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_poignet#1",
+"outil": "tournevis",
+"arc": 150
+}
+]
+}
+],
+"Moteur J2": [
+{
+"titre": "Brancher la poignée J2",
+"pb": [],
+"masse": 33
+},
+{
+"titre": "Descendre S3 et le bras sur le mât de J2, serrer la vis à coin",
+"pb": [],
+"masse": 2274,
+"main": "deux mains",
+"vis": [
+{
+"nom": "vis_j2s3",
+"outil": "tournevis",
+"arc": 120
+}
+]
+},
+{
+"titre": "Brancher le moteur J2",
+"pb": [],
+"masse": 9
+},
+{
+"titre": "Refermer avec le couvercle J2",
+"pb": [],
+"masse": 76,
+"vis": [
+{
+"nom": "vis_s2#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_s2#1",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_s2#2",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+{
+"titre": "Pousser la cartouche J2 par le dos",
+"pb": [],
+"masse": 806,
+"main": "place juste"
+}
+],
+"Moteur J4": [
+{
+"titre": "Fermer le tambour J4",
+"pb": [],
+"masse": 8,
+"main": "une clé coudée dans un trou de vis",
+"vis": [
+{
+"nom": "vis_tambours_avant_bras#2",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_tambours_avant_bras#3",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+{
+"titre": "Coucher les fils, fermer les quatre couvercles",
+"pb": [],
+"masse": 11,
+"main": "place juste : passe avec une petite main",
+"vis": [
+{
+"nom": "vis_tambours_bras#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_tambours_bras#1",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+{
+"titre": "Enrouler les cinq fils à J4, brancher J4 et J3",
+"pb": [],
+"masse": 0
+},
+{
+"titre": "Sortir l’avant-bras de J4",
+"pb": [],
+"masse": 506
+},
+{
+"titre": "Sortir le moteur J4 par la gauche",
+"pb": [],
+"masse": 210
+}
+],
+"Moteur J7": [
+{
+"titre": "Enfiler le doigt mobile",
+"pb": [],
+"masse": 20,
+"main": "par le gant, entre le pouce et l’index",
+"vis": [
+{
+"nom": "visserie_doigt#2",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_doigt#3",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_doigt#4",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_doigt#5",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_doigt#6",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_doigt#7",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+{
+"titre": "Dévisser et sortir le moteur J7",
+"pb": [],
+"masse": 62,
+"main": "deux vis remises dans le palonnier, qui servent de poignée",
+"vis": [
+{
+"nom": "visserie_paume#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_paume#1",
+"outil": "tournevis",
+"arc": 150
+}
+]
+}
+],
+"Batterie": [
+{
+"titre": "Brancher la batterie, interrupteur coupé",
+"pb": [],
+"masse": 50,
+"prises": {
+"batterie": "la prise",
+"batterie, sur la carte mère": "la prise"
+}
+},
+{
+"titre": "Glisser la batterie par la gauche, fermer les sangles",
+"pb": [],
+"masse": 2010,
+"main": "le ruban orange, qui reste dehors"
+}
+],
+"Roue": [
+{
+"titre": "Glisser la roue avant gauche, serrer sa plaquette",
+"pb": [],
+"masse": 289,
+"vis": [
+{
+"nom": "visserie_socle#11",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_socle#13",
+"outil": "tournevis",
+"arc": 135
+}
+]
+},
+{
+"titre": "Dévisser la roue de son moyeu",
+"pb": [],
+"masse": 207,
+"vis": [
+{
+"nom": "essieu_avant_gauche#1",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "essieu_avant_gauche#2",
+"outil": "tournevis",
+"arc": 135
+},
+{
+"nom": "essieu_avant_gauche#3",
+"outil": "tournevis",
+"arc": 135
+},
+{
+"nom": "essieu_avant_gauche#4",
+"outil": "tournevis",
+"arc": 150
+}
+]
+}
+],
+"Moteur de roue": [
+{
+"titre": "Glisser la roue avant gauche, serrer sa plaquette",
+"pb": [],
+"masse": 289,
+"vis": [
+{
+"nom": "visserie_socle#11",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "visserie_socle#13",
+"outil": "tournevis",
+"arc": 135
+}
+]
+},
+{
+"titre": "Débrancher le moteur gauche, par le dessus",
+"pb": [],
+"masse": 0,
+"prises": {
+"moteur gauche, sur la carte": "la prise et le début de sa gaine"
+}
+},
+{
+"titre": "Tirer le moteur par la gauche, avec son câble",
+"pb": [],
+"masse": 58,
+"main": "une vis M3 dans son arbre, qui sert de poignée"
+}
+],
+"Pi 5 et SSD": [
+{
+"titre": "Enficher le Pi et son SSD sur la carte",
+"pb": [],
+"masse": 135,
+"vis": [
+{
+"nom": "vis_mur#3",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_mur#4",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_mur#6",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_mur#7",
+"outil": "tournevis",
+"arc": 150
+}
+]
+}
+],
+"Carte mère": [
+{
+"titre": "Enficher le Pi et son SSD sur la carte",
+"pb": [],
+"masse": 135,
+"vis": [
+{
+"nom": "vis_mur#3",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_mur#4",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_mur#6",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_mur#7",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+{
+"titre": "Visser la carte mère",
+"pb": [],
+"masse": 150,
+"vis": [
+{
+"nom": "vis_mur#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_mur#1",
+"outil": "tournevis",
+"arc": 150
+}
+]
+}
+],
+"Carte de bord": [
+{
+"titre": "Débrancher les huit prises et la grosse, déclipser la carte avant",
+"pb": [],
+"masse": 24
+}
+],
+"LiDAR": [
+{
+"titre": "Clipser le LiDAR sur sa colonne et le brancher",
+"pb": [],
+"masse": 4,
+"prises": {
+"LiDAR": "la prise, place juste : passe avec une petite main"
+}
+}
+],
+"Arrêt d’urgence": [
+{
+"titre": "Clipser l’arrêt d’urgence et sa gaine orange",
+"pb": [],
+"masse": 98
+}
+],
+"Poignée J1": [
+{
+"titre": "Brancher la poignée J1",
+"pb": [],
+"masse": 33
+}
+],
+"Caméra de tête": [
+{
+"titre": "Brancher la caméra, pousser le tiroir, serrer la vis",
+"pb": [],
+"masse": 115,
+"main": "par ses deux joues, du bout des doigts",
+"vis": [
+{
+"nom": "vis_tiroir#2",
+"outil": "tournevis",
+"arc": 150
+}
+]
+}
+],
+"Hub USB": [
+{
+"titre": "Brancher la caméra, pousser le tiroir, serrer la vis",
+"pb": [],
+"masse": 115,
+"main": "par ses deux joues, du bout des doigts",
+"vis": [
+{
+"nom": "vis_tiroir#2",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+{
+"titre": "Dévisser le hub, le sortir par la fenêtre de la caméra",
+"pb": [],
+"masse": 52,
+"main": "tout seul : la fenêtre regarde vers le bas, il glisse dans la main",
+"vis": [
+{
+"nom": "vis_hub#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_hub#1",
+"outil": "tournevis",
+"arc": 150
+}
+]
+}
+],
+"Caméra de main": [
+{
+"titre": "Pousser le tiroir de la caméra : clic",
+"pb": [],
+"masse": 17
+}
+],
+"Gants": [
+{
+"titre": "Enfiler les deux gants",
+"pb": [],
+"masse": 11
+}
+],
+"Moteur J1": [
+{
+"titre": "Brancher la poignée J1",
+"pb": [],
+"masse": 33
+},
+{
+"titre": "Enfiler S2 sur le mât de J1, serrer la vis à coin",
+"pb": [],
+"masse": 3805,
+"main": "deux mains",
+"vis": [
+{
+"nom": "vis_j1s2",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+{
+"titre": "Brancher le moteur J1, clipser la prise",
+"pb": [],
+"masse": 9
+},
+{
+"titre": "Refermer avec le couvercle J1",
+"pb": [],
+"masse": 79,
+"vis": [
+{
+"nom": "vis_s1#0",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_s1#1",
+"outil": "tournevis",
+"arc": 150
+},
+{
+"nom": "vis_s1#2",
+"outil": "tournevis",
+"arc": 150
+}
+]
+},
+{
+"titre": "Descendre la cartouche J1",
+"pb": [],
+"masse": 810
+}
+]
+}
+}

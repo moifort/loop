@@ -9,10 +9,10 @@ const benchHealth = {
    "unite": "mm",
    "cle": "marge_arret",
    "preuve": "Calculé",
-   "valeur": 22.7,
+   "valeur": 22.8,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Socle sans ventilateur",
+   "source": "banc : s1=1.077, s2=1.052, s3=1.042, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
+   "version": "Montage corrigé",
    "tenu": true,
    "pire": false
   },
@@ -24,10 +24,10 @@ const benchHealth = {
    "unite": "mm",
    "cle": "marge_freinage",
    "preuve": "Calculé",
-   "valeur": 10.2,
+   "valeur": 10.3,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Socle sans ventilateur",
+   "source": "banc : s1=1.077, s2=1.052, s3=1.042, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
+   "version": "Montage corrigé",
    "tenu": true,
    "pire": false
   },
@@ -43,8 +43,8 @@ const benchHealth = {
    "suite": "Réduction 4:1, haut plus léger ou charge limitée au lave-vaisselle",
    "valeur": 105.0,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Socle sans ventilateur",
+   "source": "banc : s1=1.077, s2=1.052, s3=1.042, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
+   "version": "Montage corrigé",
    "tenu": false,
    "pire": true
   },
@@ -58,8 +58,8 @@ const benchHealth = {
    "preuve": "Calculé",
    "valeur": 42.0,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Socle sans ventilateur",
+   "source": "banc : s1=1.077, s2=1.052, s3=1.042, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
+   "version": "Montage corrigé",
    "tenu": true,
    "pire": false
   },
@@ -73,8 +73,8 @@ const benchHealth = {
    "preuve": "Calculé",
    "valeur": 52.0,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Socle sans ventilateur",
+   "source": "banc : s1=1.077, s2=1.052, s3=1.042, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
+   "version": "Montage corrigé",
    "tenu": true,
    "pire": false
   },
@@ -88,8 +88,8 @@ const benchHealth = {
    "preuve": "Calculé",
    "valeur": 65.0,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Socle sans ventilateur",
+   "source": "banc : s1=1.077, s2=1.052, s3=1.042, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
+   "version": "Montage corrigé",
    "tenu": true,
    "pire": false
   },
@@ -103,8 +103,8 @@ const benchHealth = {
    "preuve": "Calculé",
    "valeur": 65.0,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Socle sans ventilateur",
+   "source": "banc : s1=1.077, s2=1.052, s3=1.042, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
+   "version": "Montage corrigé",
    "tenu": true,
    "pire": false
   },
@@ -118,8 +118,8 @@ const benchHealth = {
    "preuve": "Calculé",
    "valeur": 0.64,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
-   "version": "Socle sans ventilateur",
+   "source": "banc : s1=1.077, s2=1.052, s3=1.042, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
+   "version": "Montage corrigé",
    "tenu": true,
    "pire": false
   },
@@ -314,7 +314,7 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 1.45,
+   "score": 1.44,
    "estime": 1.087
   },
   {
@@ -569,6 +569,20 @@ const benchHealth = {
    "masse": 22.86,
    "marge_arret": 22.7,
    "marge_freinage": 10.2,
+   "j1": 105.0,
+   "j2": 42.0,
+   "j3": 52.0,
+   "j4": 65.0,
+   "j5": 65.0,
+   "charge_max": 0.64
+  },
+  {
+   "date": "2026-12-25",
+   "version": "Montage corrigé",
+   "source": "banc : s1=1.077, s2=1.052, s3=1.042, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
+   "masse": 22.87,
+   "marge_arret": 22.8,
+   "marge_freinage": 10.3,
    "j1": 105.0,
    "j2": 42.0,
    "j3": 52.0,

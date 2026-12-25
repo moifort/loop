@@ -1,0 +1,3 @@
+#!/bin/sh
+# pictures of the page: capture.sh out-folder width height hash...
+O=$1; W=$2; H=$3; shift 3; mkdir -p "$O"; for h in "$@"; do "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --user-data-dir="$O/profil-$h" --use-angle=metal --hide-scrollbars ${CLAIR:+--blink-settings=preferredColorScheme=1} --window-size=$W,$H --force-device-scale-factor=1 --virtual-time-budget=6000 --screenshot="$O/$h-$W.png" "file://$(cd .. && pwd)/schema.html#$h" >/dev/null 2>&1; rm -rf "$O/profil-$h"; done

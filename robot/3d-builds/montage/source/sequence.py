@@ -2,7 +2,7 @@
 ./run.sh verifie.py sequence.py [first last] [--mains]      the format of a step is in verifie.py; `quoi` = screws as bought (count, size), checked against the screws drawn"""
 import math, numpy as np
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1); NX, NY, NZ = (-1, 0, 0), (0, -1, 0), (0, 0, -1)
-def f(nom, p, d, large, epais, long, travers=X): return dict(nom=nom, p=p, d=d, large=large, epais=epais, long=long, travers=travers)
+def f(nom, p, d, large, epais, long, travers=X, **k): return dict(nom=nom, p=p, d=d, large=large, epais=epais, long=long, travers=travers, **k)
 UA, UB = np.array([.5, 0, .8660254]), np.array([.5, 0, -.8660254])
 SACHETS = {1: ('Le plateau', 'La plaque, le lest et les équerres du pied, sur deux cales', 'Secouer : rien ne bouge.', 2),
            2: ('La cassette avant', 'Un bloc câblé : deux moteurs, trois sondes, centrale, arrêt d’urgence', 'Au PC : deux moteurs, trois sondes et la centrale répondent.', 1),
@@ -21,13 +21,13 @@ SACHETS = {1: ('Le plateau', 'La plaque, le lest et les équerres du pied, sur d
 def cassette(k, nom, s, N):
     """bags 2 and 3; N = numbers of the bodies of the harness: right motor, left motor, corner left, centre, corner right, side left, side right"""
     q, C, c = ('avant', 'cassette_avant', 'cassette avant') if s > 0 else ('arriere', 'cassette_arriere', 'cassette arrière'); F = lambda *i: [f'faisceau_{C}#{N[j]}' for j in i]; e = dict(avant='avant', arriere='arrière')[q]; S = (9, 8, 7) if s > 0 else (2, 1, 0); T = lambda *j: [f'{C}.{TR[q][i]}' for i in j]
-    L = [dict(id=f'{k}.1', banc=f'moteur {e} droit', titre=f'Brancher le câble court sur le moteur {e} droit', mob=[f'moteur_{q}_droite', *F('md')], libre=True, prises=[f('moteur droit', (s * 238, -13, 46.5), Y, 6, 4, 5)], note='Moteur en main, son numéro déjà réglé et collé.'),
-         dict(id=f'{k}.2', banc=f'moteur {e} gauche', titre=f'Brancher le câble long sur le moteur {e} gauche', mob=[f'moteur_{q}_gauche', *F('mg')], libre=True, prises=[f('moteur gauche', (s * 238, 13, 53.5), NY, 6, 4, 5)]),
+    L = [dict(id=f'{k}.1', banc=f'moteur {e} droit', titre=f'Brancher le câble court sur le moteur {e} droit', mob=[f'moteur_{q}_droite', *F('md')], libre=True, prises=[f('moteur droit', (s * 238, -13, 46.5), Y, 6, 4, 5, main=True)], note='Moteur en main, son numéro déjà réglé et collé.'),
+         dict(id=f'{k}.2', banc=f'moteur {e} gauche', titre=f'Brancher le câble long sur le moteur {e} gauche', mob=[f'moteur_{q}_gauche', *F('mg')], libre=True, prises=[f('moteur gauche', (s * 238, 13, 53.5), NY, 6, 4, 5, main=True)]),
          dict(id=f'{k}.3', banc=c, titre=f'Poser la {c}, passer le câble de la sonde de côté gauche', mob=[C, *F('lg')], libre=True, gaines=T('lg'), note='Il passe sous le tablier, de la carte vers la gauche.'),
          dict(id=f'{k}.4', banc=c, titre='Glisser le moteur droit par la droite', poser=f'moteur {e} droit', chemin=[NY], note='Aucune vis : la poche le tient, puis le bloc de roue.'),
          dict(id=f'{k}.5', banc=c, titre='Glisser le moteur gauche par la gauche', poser=f'moteur {e} gauche', chemin=[Y], note='Son câble ressort au-dessus de la cassette.')]
-    son = [dict(id=f'{k}.6', banc=c, titre='Descendre les trois sondes, déjà branchées', mob=[f'sondes#{i}' for i in S] + F('cg', 'c', 'cd'), trajet=[('t', [0, 0, 80])], clip=3.5, gaines=T('cg', 'c', 'cd'), note='Brancher chaque sonde en main, puis la descendre dans sa rainure jusqu’au cran.', prises=[f('sonde centre', (s * 297, 0, 69), (-s, 0, 0), 4.4, 4.4, 4.5, Z)])]
-    haut = [dict(id=f'{k}.7', banc=c, titre='Poser la centrale et la brancher', mob=['imu', *F('app')], libre=True, gaines=T('app'), prises=[f('centrale', (182.5, 35, 63.2), X, 8, 3.6, 8.5, Y)])] if s > 0 else [dict(id=f'{k}.7', banc=c, titre='Clipser le LiDAR sur sa colonne et le brancher', mob=['lidar', *F('app')], libre=True, gaines=T('app'), prises=[f('LiDAR', (-222, 8, 127), X, 10, 4.8, 5, Y)])]
+    son = [dict(id=f'{k}.6', banc=c, titre='Descendre les trois sondes, déjà branchées', mob=[f'sondes#{i}' for i in S] + F('cg', 'c', 'cd'), trajet=[('t', [0, 0, 80])], clip=3.5, sans_prise='une clé de 2,5 dans l’encoche, sous la sonde', gaines=T('cg', 'c', 'cd'), note='Brancher chaque sonde en main, puis la descendre dans sa rainure jusqu’au cran.', prises=[f('sonde centre', (s * 297, 0, 69), (-s, 0, 0), 4.4, 4.4, 4.5, Z, main=True)])]
+    haut = [dict(id=f'{k}.7', banc=c, titre='Brancher la centrale en main, puis la poser', mob=['imu', *F('app')], libre=True, gaines=T('app'), prises=[f('centrale', (182.5, 35, 63.2), X, 8, 3.6, 8.5, Y, main=True)])] if s > 0 else [dict(id=f'{k}.7', banc=c, titre='Clipser le LiDAR sur sa colonne et le brancher', mob=['lidar', *F('app')], libre=True, gaines=T('app'), prises=[f('LiDAR', (-222, 8, 127), X, 10, 4.8, 5, Y)])]
     n0 = 0 if s > 0 else 10; fin = [dict(id=f'{k}.8', banc=c, titre=f'Brancher les sept prises de bord, clipser la carte {e}', mob=[f'carte_{q}', *F('ld')], chemin=[Z], gaines=T('ld'), note=f'Carte tenue au-dessus de la cassette. Numéros {n0 + 1} à {n0 + 7}, les mêmes sur les gaines et sur la carte. Une fois clipsée, les doigts ne passent plus.'),
          dict(id=f'{k}.9', banc=c, titre='Brancher le moteur gauche, par le dessus', prises=[f('moteur gauche, sur la carte', (s * 231, -50.2, 84), Z, 9, 6.2, 6.5, X)], libre=True, note=f'Prise {n0 + 8}, debout au milieu de la carte.')]
     if s > 0: fin.append(dict(id=f'{k}.10', banc=c, titre='Clipser l’arrêt d’urgence et sa gaine orange', mob=['arret_urgence', 'faisceau_arret'], libre=True, note='Sous les crochets, puis basculer. Laisser pendre la prise vers l’arrière.'))
@@ -56,7 +56,7 @@ ETAPES = [
  # 1 ---------------------------------------------------------------- plate, ballast, foot
  dict(id='1.1', banc='plaque', titre='Plaque à l’envers : poser les six vis M6, un ruban sur chaque tête', mob=['chassis', *[f'visserie_socle#{k}' for k in range(4, 10)]], quoi='6 M6 × 35 fraisées', libre=True, note='Graisser le filet, jamais le cône.'),
  dict(id='1.2', titre='Retourner la plaque sur deux cales', poser='plaque', deux_mains=True, note='Deux cales de 150 × 60 × 35 mm, sous les têtes des vis. Rien ne se retourne ensuite.'),
- dict(id='1.3', titre='Poser la tôle de lest de 5 mm', mob=['lest#0'], chemin=[Z], deux_mains=False, tient='les six vis servent de guides', note='2,9 kg. La tenir par ses deux fenêtres : les bords posent sur la plaque.'),
+ dict(id='1.3', titre='Poser la tôle de lest de 5 mm', mob=['lest#0'], chemin=[Z], sans_prise='un aimant de levage : la tôle est en acier', tient='les six vis servent de guides', note='2,9 kg. La présenter sur les six vis et la lâcher à un doigt du fond.'),
  dict(id='1.4', titre='Poser les deux sangles, brins vers le haut', mob=['sangles'], libre=True, note='Maintenant : après, il faut les enfiler dans un tunnel.'),
  dict(id='1.5', titre='Descendre la tôle de 12 mm par les sangles', mob=['lest#1'], chemin=[Z], deux_mains=True, tient='les six vis', note='7,7 kg, à deux. Les sangles servent d’élingue : aucun doigt dessous.'),
  dict(id='1.6', titre='Poser les deux équerres du pied', mob=['equerre_gauche', 'equerre_droite'], chemin=[Z], vis=[f'visserie_socle#{k}' for k in range(16, 20)], quoi='4 écrous M6', tient='les vis M6'),
@@ -75,7 +75,7 @@ ETAPES = [
  dict(id='5.2', titre='Brancher la grosse prise de la carte avant', prises=[f('faisceau avant, carte avant', (204.5, -52.25, 76.1), NX, 14.3, 9, 9, Y)], libre=True, note='Retenir la carte de l’autre main.'),
  dict(id='5.3', titre='Descendre la cassette arrière', poser='cassette arrière', chemin=[Z]),
  *pose_roues(4),
- dict(id='5.8', banc='sondes de côté', titre='Brancher les quatre sondes de côté, en main', mob=['sondes#3', 'sondes#4', 'sondes#5', 'sondes#6'], libre=True, prises=[f('sonde de côté', (165, 115, 70), NY, 4.4, 4.4, 4.5, Z)], note='Le câble sort par le trou du support. Prévoir 20 mm de mou.'),
+ dict(id='5.8', banc='sondes de côté', titre='Brancher les quatre sondes de côté, en main', mob=['sondes#3', 'sondes#4', 'sondes#5', 'sondes#6'], libre=True, prises=[f('sonde de côté', (165, 115, 70), NY, 4.4, 4.4, 4.5, Z, main=True)], note='Le câble sort par le trou du support. Prévoir 20 mm de mou.'),
  dict(id='5.9', titre='Plaquer les sondes de côté sur leurs supports', poser='sondes de côté', chemin=[Y, NY], libre=True, note='Fixation à dessiner. Aujourd’hui : adhésif.'),
  # 6 ---------------------------------------------------------------- cold wall
  dict(id='6.1', banc='mur', titre='Mur à plat : enfiler le joint, coller les pads', mob=['mur_froid', 'joint_mur', 'pads_mur'], libre=True),
@@ -92,7 +92,7 @@ ETAPES = [
       prises=[f('S-A', (-16.5, -93.8, 100), Z, 17, 9, 9.7), f('S-B', (3.5, -93.8, 100), Z, 17, 9, 9.7), f('USB du S', (124, -102.9, 98), X, 14, 13, 9.6, Y)]),
  dict(id='7.6', titre='Poser l’attache du mur et y pousser les deux gaines', mob=['attaches_cables#1'], libre=True, note='Charge en dedans, S au-dessus.'),
  dict(id='7.7', titre='Descendre le socle au sol, à deux, et caler les roues', libre=True, note='15 kg sans la batterie.'),
- dict(id='7.8', titre='Glisser la batterie par la gauche, fermer les sangles', mob=['batterie', 'ruban_batterie'], chemin=[Y], deux_mains=False, tient='les deux sangles', note='2 kg. La pousser par sa face gauche. Le ruban orange reste dehors : on tire dessus pour la sortir.'),
+ dict(id='7.8', titre='Glisser la batterie par la gauche, fermer les sangles', mob=['batterie', 'ruban_batterie'], chemin=[Y], deux_mains=False, sans_prise='le ruban orange, qui reste dehors', tient='les deux sangles', note='2 kg. La pousser par sa face gauche. Le ruban orange reste dehors : on tire dessus pour la sortir.'),
  dict(id='7.9', titre='Brancher la batterie, interrupteur coupé', mob=['faisceau_energie'], gaines=['energie.0'], libre=True, prises=[f('batterie', (-56, 85, 111), Z, 16, 16, 13.5), f('batterie, sur la carte mère', (-56, -93.8, 101), Z, 16, 9, 10.7)], note='Pour l’essai seulement, puis la débrancher jusqu’à la fin.'),
  # 8 ---------------------------------------------------------------- cartridges
  *cartouche(1, 'j1', Z, [1, 0, 0]), *cartouche(6, 'j2', NX, [0, 0, -1]),
