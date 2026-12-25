@@ -169,7 +169,7 @@ Prochain essai proposé · Relier la détection du vide [V11](nano-bom.html#v11)
   - [Reprise automatique](nano-recovery.html) · 9 transports supplémentaires sur 56 scénarios simulés. Remplacer le contrôle direct des contacts MuJoCo par une estimation d’appui. Tester le recentrage sans connaître le décalage initial, la dépose du linge plié et une autre prise du mug lourd.
   - [Prise par objet](nano-adaptive.html) · 22 transports sur 33 gestes simulés. Résultat limité aux patins. Tester le mug à 150 et 200 g, la tolérance de pose à 650 g et le repère V02 sur le linge glissant. Estimer les dimensions depuis V01.
   - [Geste complet](nano-motion.html) · À 2 mm, 2 transports sur 33 passent avec les doigts du plan. Ajouter la paume et le retour des moteurs dans la simulation.
-  - [Pince A06 · 137 essais](nano-a06.html) · À 0,16 N·m, 26/27 transports sur le mug sec. Revoir la marge J5 à 650 g et le biais de V03. Tester une approche sans choc sur les diamètres 45 et 54 mm. Distinguer déformation du linge et glissement. Vérifier la netteté réelle de V02 de 20 à 30 mm.
+  - [Pince A06 · 137 essais](nano-a06.html) · Ancienne pince, remplacée dans 3D Builds. À 0,16 N·m, 26/27 transports sur le mug sec. Revoir la marge J5 à 650 g et le biais de V03. Tester une approche sans choc sur les diamètres 45 et 54 mm. Distinguer déformation du linge et glissement. Vérifier la netteté réelle de V02 de 20 à 30 mm.
   - [V04 · 36 simulations sur vitre](nano-efforts.html#v04) réalisées avec J3 à J5. Après les [onze comparaisons avec régulation](nano-control.html#v04), les [14 approches simulées](nano-domestic.html#approche) couvrent les refus et retraits. Tester le freinage avec inertie, les retards variables et le roulis J6. Étalonner sur banc avant de décider si un capteur à six axes est nécessaire.
 
 ## Priorité 1 · Tester les moteurs
@@ -193,10 +193,17 @@ Prochain essai proposé · Relier la détection du vide [V11](nano-bom.html#v11)
   - Faire tourner J1 de ±180° avec tous les câbles et mesurer leur usure.
   - Couper le courant sous charge et vérifier que les verrous de J1 et J2 tiennent. J3 et J4 n’en ont plus : choisir comment ralentir la chute du bras.
 - [ ] Finir le câblage en nappes · [Faisceaux et démontage](3d-builds/nappes/README.md)
-  - Choisir pour J1 : réduction 4:1, ou charge limitée dans la pose lave-vaisselle. Avec les renforts, J1 atteint 101 à 102 %.
+  - Choisir pour J1 : réduction 4:1, ou charge limitée dans la pose lave-vaisselle. Avec l’ossature allégée et la pince redessinée, J1 est à 105 % au banc.
   - Redessiner la jonction des deux moitiés de S3 : facteur 1,0 pour 2 visés.
   - Confirmer la batterie 24 V et le convertisseur, puis mesurer les vraies prises avant d’imprimer.
   - Agrandir les poches des prises moteurs du bras, dessiner la glissière du LiDAR et le patin de butée de J3.
+- [ ] Imprimer et essayer la pince redessinée · [Méthodes, résultats et montage](3d-builds/pince/README.md)
+  - Peser la paume, le doigt mobile et les deux gants. Suspendre 1 kg au bout du doigt et mesurer sa flèche.
+  - Mesurer le frottement du TPU sur un verre sec, puis mouillé. Mesurer la hauteur et la mise au point de la caméra.
+  - Limiter J7 à 50 % dans le servo avant le premier serrage. Visser le capot de J5 avant de faire tourner le bras.
+  - Rejouer les simulations longues, qui utilisent encore l’ancienne pince.
+- [ ] Vérifier la solidité de l’ossature allégée · [Masses, vis et contrôles](3d-builds/allegement/README.md)
+  - Recalculer la résistance des pièces ajourées. Imprimer la pièce 2 de S1, la tordre à la main, puis la charger.
 - [ ] Peser le corps de Nano · [S1](nano-bom.html#sheet-S01) · [S2](nano-bom.html#sheet-S02) · [S3](nano-bom.html#sheet-S03)
   - Imprimer le haut de S1 et le couvercle de J1. Essayer le jeu des dents (0,15 mm), le passage des câbles sous la voûte (2,1 mm) et l’arrachement des inserts.
   - Imprimer ensuite le haut de S2 et le couvercle de J2. Marquer J1 et J2 : les deux couvercles sont en miroir.

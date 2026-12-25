@@ -83,6 +83,8 @@ Les [profils de pince](nano-profiles.html) comparent le dessin initial et quatre
 
 #### [Pince A06 · 137 essais MuJoCo](nano-a06.html)
 
+Ces essais portent sur l’ancienne pince. La [pince redessinée](3d-builds/pince/README.md) a ses propres simulations de tenue.
+
 Le [banc A06](mujoco/a06.py) conserve la référence sans embout tactile. Il reprend les solides du plan par tronçons convexes, le pivot J7 à 93,5 mm et la prise à 123 mm de J5. Le bras suit une trajectoire imposée. Les efforts calculés aux contacts sont réinjectés dans la dynamique inverse de J1 à J6. Les masses et inerties sont estimées. Un objet peut donc arriver à destination avec un dépassement moteur. Ce résultat ne compte pas comme un succès.
 
 - **Serrage** · Sur le mug sec de 400 g centré, limiter J7 à 0,16 N·m donne 4,73 N estimés par V03 pour 6,50 N aux contacts du doigt mobile au début de la levée. L’estimation utilise un levier nominal de 29,5 mm, à recaler selon le point de contact et le frottement.
@@ -365,6 +367,8 @@ Glisser pour tourner. Pincer, double-cliquer ou utiliser + et − pour zoomer. M
 - **Câbles** · Huit brins montent dans le S : quatre fils de puissance de Ø 2,3, deux câbles de bus de Ø 2,3, l’USB de V01 et celui de V02. Une paire de puissance alimente J1 à J3, l’autre J4 à J7. À J1 et J2, les brins font une boucle qui roule autour du réducteur. À J3, ils forment une boucle libre de longueur constante entre le bras et la joue de S3 : `slack()` calcule sa forme pour chaque angle du bras. À J4 et J5, ils passent sur le côté, devant l’axe, et dépassent la largeur du bras d’environ 5 mm. `plan-3d.js` recalcule les boucles à chaque position. La puissance plie à 8 mm de rayon à J1 et J2 et à 15 mm à J3. Longueurs, diamètres et points à régler : [Câblage](nano-bom.html#cablage), mesurés sur le tracé du plan 3D et à reprendre s’il change.
 - **Énergie** · Contacteur, fusible principal, prise de charge et interrupteur sur une tablette entre les roues avant. Régulateur 12 V sur un longeron, fusibles et convertisseur 5 V sur l’autre. L’arrêt d’urgence sort du capot derrière S1, dans le secteur que la selle masque déjà au LiDAR.
 - **Nouvelle version, dans 3D Builds** · J3 n’a plus de verrou, les deux caméras se débranchent en tirant leur tiroir, et le socle se câble en nappes sur une carte mère. Ce plan 3D ne la montre pas encore. [Faisceaux, démontage et contrôles](3d-builds/nappes/README.md).
+- **Ossature allégée, dans 3D Builds** · Les pièces de S1, S2, S3 et du bras sont ajourées. S1 perd 280 g, S2 en perd 188. Les vis de la platine de J2, de J3 et des couvercles du bras changent. La résistance n’est pas recalculée. [Masses, vis et contrôles](3d-builds/allegement/README.md).
+- **Pince redessinée, dans 3D Builds** · Elle remplace A06. Le doigt mobile passe par-dessus l’objet et deux gants en TPU couvrent les doigts. En simulation, elle tient des objets de 1 à 75 mm et un verre de 500 g. Le servo de J5 devient un STS3250 et le couple de J7 est limité à 50 %. J1 monte à 105 % de son couple nominal au banc, ce qui est trop. Rien n’est imprimé. [Méthodes, résultats et montage](3d-builds/pince/README.md).
 - **Reste à reporter** · Percer la selle et le pont en Ø 22 à X 146 pour les câbles. Percer aussi les passages des trois petits fils de capteur et de verrou dans les parois.
 
 Du sol au sommet du S, les maillages donnent 771 mm en position repliée et 1 282 mm en position déployée. Les anciens STL donnaient 770 et 1 288 mm. L’écart vient des joues de la fourche S3. L’axe de J3 reste à 1 245 mm en position déployée.
