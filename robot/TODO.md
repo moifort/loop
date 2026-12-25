@@ -195,8 +195,13 @@ Prochain essai proposé · Relier la détection du vide [V11](nano-bom.html#v11)
 - [ ] Finir le câblage en nappes · [Faisceaux et démontage](3d-builds/nappes/README.md)
   - Choisir pour J1 : réduction 4:1, ou charge limitée dans la pose lave-vaisselle. Avec l’ossature allégée et la pince redessinée, J1 est à 105 % au banc.
   - Redessiner la jonction des deux moitiés de S3 : facteur 1,0 pour 2 visés.
-  - Confirmer la batterie 24 V et le convertisseur, puis mesurer les vraies prises avant d’imprimer.
   - Agrandir les poches des prises moteurs du bras, dessiner la glissière du LiDAR et le patin de butée de J3.
+- [ ] Essayer le socle sans ventilateur · [Chaleur, câblage et mesures](3d-builds/thermique-cablage/README.md)
+  - Mesurer la puissance du Pi 5 avec le vrai logiciel, puis la température de quatre servos de roue après dix minutes de poussée, avec et sans tampon.
+  - Dessiner le schéma de la carte mère : arrêt d’urgence à deux canaux, courant d’appel, limiteur à 13 V, fusibles. Régler le convertisseur à 11,5 V.
+  - Confirmer la batterie 24 V, puis mesurer les vraies prises avant de plier la tôle.
+  - Essayer l’arrêt d’urgence bras tendu, à vide puis avec 500 g : le bras n’a plus de frein.
+  - Comparer le bruit d’un ST3215-HS et d’un ST3215-C018 sur la même roue. Les roues font plus de bruit que l’ancien ventilateur.
 - [ ] Imprimer et essayer la pince redessinée · [Méthodes, résultats et montage](3d-builds/pince/README.md)
   - Peser la paume, le doigt mobile et les deux gants. Suspendre 1 kg au bout du doigt et mesurer sa flèche.
   - Mesurer le frottement du TPU sur un verre sec, puis mouillé. Mesurer la hauteur et la mise au point de la caméra.
