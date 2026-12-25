@@ -5,6 +5,7 @@ Une erreur trouvée devient un contrôle, pour ne pas la refaire. Une ligne par 
 
 | Date | Ce qui s'est passé | Pourquoi on ne l'a pas vu | Contrôle ajouté |
 |---|---|---|---|
+| 25/12/2026 | Le tiroir de la caméra de la tête, noté « libre », ne peut pas être saisi : il affleure la coque. | Le démontage déplaçait la pièce seule, sans main pour la tirer. | `gestes.py saisir`, dans `3d-builds/montage/source`. Pas encore dans le catalogue |
 | 25/12/2026 | La fiche de recharge plaçait le circuit récepteur dans la batterie. Elle disait la place libre. | La taille de la batterie venait du modèle de chaleur, 140 × 140 mm, et non de la 3D, 220 × 140 mm. | `station`, qui compare le modèle de chaleur aux pièces dessinées et cherche les contacts |
 | 25/12/2026 | Une seule sonde au centre de la plaque de recharge laissait un papier aluminium monter à 137 °C. | L’idée était notée sans calcul. | `recharge`, température du papier aluminium quand les sondes coupent |
 | 25/12/2026 | La pince éjectait tout objet de plus de 40 mm, et son doigt cassait avant que J7 ne cale. Elle était annoncée comme vérifiée. | Le calcul de poutre comptait un doigt plein, imprimé à 15 %. Personne n’avait mesuré l’angle entre les deux contacts. | `pince`, qui rejoue la prise et la solidité |
