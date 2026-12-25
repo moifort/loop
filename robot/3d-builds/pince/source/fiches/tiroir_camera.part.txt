@@ -1,0 +1,12 @@
+partdown 2
+part "Tiroir de la caméra" {
+  material "PETG"
+  made by print(walls: 4, infill: 25)
+  color "#e07b2a"
+  // Se tire par la nervure du côté, languette à lever de 1 mm
+  mass 5.1 g
+
+  corps = import("tiroir_camera.stl")
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

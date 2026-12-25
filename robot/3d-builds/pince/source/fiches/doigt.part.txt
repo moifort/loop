@@ -1,0 +1,14 @@
+partdown 2
+part "Doigt mobile" {
+  material "PETG"
+  made by print(walls: 4, infill: 15)
+  color "#d8d3c6"
+  // PETG HF, 4 parois et 15 %, couché sur le flanc du palier. Gant en TPU, sans vis
+  mass 13.5 g
+
+  // Forme reprise du plan 3D de Nano S, dans son repère
+  corps = import("doigt.stl")
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame j7 = place(origin: [-116.5, 0, 21.5], z: [0, 1, 0], x: [1, 0, 0])
+}

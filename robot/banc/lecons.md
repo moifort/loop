@@ -5,6 +5,8 @@ Une erreur trouvée devient un contrôle, pour ne pas la refaire. Une ligne par 
 
 | Date | Ce qui s'est passé | Pourquoi on ne l'a pas vu | Contrôle ajouté |
 |---|---|---|---|
+| 25/12/2026 | La pince éjectait tout objet de plus de 40 mm, et son doigt cassait avant que J7 ne cale. Elle était annoncée comme vérifiée. | Le calcul de poutre comptait un doigt plein, imprimé à 15 %. Personne n’avait mesuré l’angle entre les deux contacts. | `pince`, qui rejoue la prise et la solidité |
+| 25/12/2026 | Le gant du doigt mobile était trop court : le plastique dur touchait l’objet en premier dès Ø 20. | Le calcul de prise lisait la forme entière, sans regarder quelle matière touchait. Vu sur l’image, pas dans les chiffres. | `pince`, retrait du plastique dur derrière le gant |
 | 25/12/2026 | La pièce 2 de S3 accrochait le bras de 0,07 mm³. J3 calait à 67° dans le simulateur. | Le contrôle des courses ignorait tout ce qui faisait moins de 0,5 mm³. | Seuil à 0,02 mm³ dans `3d-builds/allegement/source/balaye.py`, et le scénario « Se déployer » avant chaque mise en ligne |
 | 25/12/2026 | Une vis était murée derrière une peau neuve, et une prise encliquetée ne pouvait pas entrer. | L'audit regardait la vis en place, pas le chemin du tournevis ni celui de la pièce. | Aucun. Un agent « monteur » l'a trouvé à la main |
 | 25/12/2026 | Les moyeux en aluminium pesaient 1 g dans les fiches, pour 209 g. J1 et J5 paraissaient moins chargés. | Personne ne comparait la fiche au volume de la pièce. | `densite.py`, dans `3d-builds/allegement/source` |

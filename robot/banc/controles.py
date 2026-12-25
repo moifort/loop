@@ -62,6 +62,8 @@ CHECKS = [
     ("pieces", "geometrie", "calcul", "S1, S2 et S3 sont-elles des pièces fermées, d'un seul tenant ?", [*UV, "banc/pieces.py"]),
     ("cables", "geometrie", "calcul", "Les câbles gardent-ils un rayon de pliage suffisant ?", ["node", "banc/cables.cjs"]),
     ("pince_cad", "geometrie", "calcul", "La pince s'ouvre-t-elle sans se toucher ?", [*MESH, "check_gripper.py"]),
+    ("pince", "geometrie", "calcul", "La nouvelle pince tient-elle les objets de 8 à 75 mm sans casser ?",
+     [*MESH[:-1], "--with", "scikit-image", "--with", "pyamg", "--with", "networkx", "python", "3d-builds/pince/source/controle.py"]),
     ("recharge", "equilibre", "calcul", "La recharge sans contact tient-elle ses cibles de chaleur et de durée ?", [*UV, "3d-builds/recharge/source/etude.py"]),
     ("scans", "geometrie", "calcul", "Le LiDAR tient-il dans le socle aux neuf positions ?", [*SOLID, "socle/check_scans.py"]),
     ("p_simulateur", "pages", "page", "Le simulateur rejoue-t-il les seize trajets ?", ["node", "mujoco/test.cjs"]),

@@ -9,10 +9,10 @@ const benchHealth = {
    "unite": "mm",
    "cle": "marge_arret",
    "preuve": "Calculé",
-   "valeur": 23.5,
+   "valeur": 22.7,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.252",
-   "version": "Ossature allégée",
+   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
+   "version": "Pince redessinée",
    "tenu": true,
    "pire": false
   },
@@ -24,10 +24,10 @@ const benchHealth = {
    "unite": "mm",
    "cle": "marge_freinage",
    "preuve": "Calculé",
-   "valeur": 11.1,
+   "valeur": 10.2,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.252",
-   "version": "Ossature allégée",
+   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
+   "version": "Pince redessinée",
    "tenu": true,
    "pire": false
   },
@@ -41,10 +41,10 @@ const benchHealth = {
    "preuve": "Calculé",
    "accepte": 102,
    "suite": "Réduction 4:1, haut plus léger ou charge limitée au lave-vaisselle",
-   "valeur": 104.0,
+   "valeur": 105.0,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.252",
-   "version": "Ossature allégée",
+   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
+   "version": "Pince redessinée",
    "tenu": false,
    "pire": true
   },
@@ -58,8 +58,8 @@ const benchHealth = {
    "preuve": "Calculé",
    "valeur": 42.0,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.252",
-   "version": "Ossature allégée",
+   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
+   "version": "Pince redessinée",
    "tenu": true,
    "pire": false
   },
@@ -71,10 +71,10 @@ const benchHealth = {
    "unite": "%",
    "cle": "j3",
    "preuve": "Calculé",
-   "valeur": 51.0,
+   "valeur": 52.0,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.252",
-   "version": "Ossature allégée",
+   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
+   "version": "Pince redessinée",
    "tenu": true,
    "pire": false
   },
@@ -86,10 +86,10 @@ const benchHealth = {
    "unite": "%",
    "cle": "j4",
    "preuve": "Calculé",
-   "valeur": 63.0,
+   "valeur": 65.0,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.252",
-   "version": "Ossature allégée",
+   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
+   "version": "Pince redessinée",
    "tenu": true,
    "pire": false
   },
@@ -101,14 +101,12 @@ const benchHealth = {
    "unite": "%",
    "cle": "j5",
    "preuve": "Calculé",
-   "accepte": 95,
-   "suite": "Essayer le STS3250 ou raccourcir la main",
-   "valeur": 101.0,
+   "valeur": 65.0,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.252",
-   "version": "Ossature allégée",
-   "tenu": false,
-   "pire": true
+   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
+   "version": "Pince redessinée",
+   "tenu": true,
+   "pire": false
   },
   {
    "id": "charge",
@@ -118,12 +116,12 @@ const benchHealth = {
    "unite": "kg",
    "cle": "charge_max",
    "preuve": "Calculé",
-   "valeur": 0.49,
+   "valeur": 0.64,
    "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.252",
-   "version": "Ossature allégée",
-   "tenu": false,
-   "pire": true
+   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
+   "version": "Pince redessinée",
+   "tenu": true,
+   "pire": false
   },
   {
    "id": "s3",
@@ -161,13 +159,11 @@ const benchHealth = {
    "cible": 3,
    "sens": "min",
    "unite": "mm",
-   "valeur": 1.7,
+   "valeur": 4.0,
    "date": "2026-12-25",
-   "source": "3d-builds/nappes/README.md",
+   "source": "3d-builds/pince/README.md",
    "preuve": "Calculé",
-   "accepte": 1.7,
-   "suite": "Décaler la pose pliée ou creuser S1",
-   "tenu": false,
+   "tenu": true,
    "pire": false
   },
   {
@@ -217,30 +213,6 @@ const benchHealth = {
    "score": 3
   },
   {
-   "id": "couple_j1",
-   "nom": "Couple tenu par J1 avec son réducteur",
-   "reglages": [
-    "couple_j1"
-   ],
-   "ecart": 20,
-   "unite": "N·m",
-   "exigences": [
-    "j1"
-   ],
-   "comment": "Un ST-3200 et son réducteur 3:1 sur un levier. 17 N·m pendant 20 minutes, température relevée.",
-   "attend": "2 moteurs et le réducteur",
-   "etape": 2,
-   "effets": [
-    {
-     "id": "j1",
-     "ecart": 24,
-     "unite": "%"
-    }
-   ],
-   "score": 1,
-   "estime": 17.661
-  },
-  {
    "id": "couple_j5",
    "nom": "Couple tenu par J5",
    "reglages": [
@@ -263,6 +235,30 @@ const benchHealth = {
    ],
    "score": 1,
    "estime": 0.981
+  },
+  {
+   "id": "couple_j1",
+   "nom": "Couple tenu par J1 avec son réducteur",
+   "reglages": [
+    "couple_j1"
+   ],
+   "ecart": 20,
+   "unite": "N·m",
+   "exigences": [
+    "j1"
+   ],
+   "comment": "Un ST-3200 et son réducteur 3:1 sur un levier. 17 N·m pendant 20 minutes, température relevée.",
+   "attend": "2 moteurs et le réducteur",
+   "etape": 2,
+   "effets": [
+    {
+     "id": "j1",
+     "ecart": 24,
+     "unite": "%"
+    }
+   ],
+   "score": 0.96,
+   "estime": 17.661
   },
   {
    "id": "patins",
@@ -318,7 +314,7 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 1.37,
+   "score": 1.45,
    "estime": 1.087
   },
   {
@@ -356,7 +352,7 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 1.35,
+   "score": 1.4,
    "estime": 0.53
   },
   {
@@ -387,7 +383,7 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 1.17,
+   "score": 1.16,
    "estime": 0.47
   },
   {
@@ -419,7 +415,7 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 1.17,
+   "score": 1.16,
    "estime": 1.44
   },
   {
@@ -551,6 +547,20 @@ const benchHealth = {
    "j4": 63.0,
    "j5": 101.0,
    "charge_max": 0.49
+  },
+  {
+   "date": "2026-12-25",
+   "version": "Pince redessinée",
+   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57",
+   "masse": 22.86,
+   "marge_arret": 22.7,
+   "marge_freinage": 10.2,
+   "j1": 105.0,
+   "j2": 42.0,
+   "j3": 52.0,
+   "j4": 65.0,
+   "j5": 65.0,
+   "charge_max": 0.64
   }
  ]
 };

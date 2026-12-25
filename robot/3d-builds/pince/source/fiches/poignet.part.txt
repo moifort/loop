@@ -1,0 +1,15 @@
+partdown 2
+part "Poignet" {
+  material "PETG"
+  made by print(walls: 3, infill: 15)
+  color "#d8d3c6"
+  // PETG HF, 3 parois et 15 %. Dégagé pour J5 à -100°. Le capot J5 ferme son anneau : ne jamais faire tourner le bras sans lui
+  mass 38.5 g
+
+  // Forme reprise du plan 3D de Nano S, dans son repère
+  corps = import("poignet.stl")
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame j5 = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame j6 = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+}

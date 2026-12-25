@@ -1,0 +1,12 @@
+partdown 2
+part "Gant du doigt fixe" {
+  material "TPU 95A"
+  made by print(walls: 2, infill: 15)
+  color "#2f3338"
+  // TPU 95A, 2 parois et 15 %. S’enfile à la main, deux bosses le retiennent. Pièce d’usure
+  mass 5.0 g
+
+  corps = import("gant_fixe.stl")
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
