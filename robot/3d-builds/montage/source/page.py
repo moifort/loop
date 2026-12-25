@@ -1,7 +1,7 @@
 """Assembly page: ../schema.html, one file, from schema.html (template), the checked sequence, the checked repairs and the light scene.
 ./run.sh scene_schema.py out/seq/scene.npz && ./run.sh page.py"""
 import base64, glob, json, re, sys, zlib, numpy as np; from collections import Counter; import sequence as SQ, reparations as RP; from defaire import DEFAIRE
-from atelier import TAB, masse
+from atelier import TAB, masse; from pieces import ECROUS
 Z = np.load('out/seq/scene.npz'); noms = list(dict.fromkeys(Z['noms'].tolist())); I = {n: i for i, n in enumerate(noms)}
 def range_(V, F):
     """triangles in a walk from neighbour to neighbour, vertices in order of first use: small deltas"""
@@ -52,7 +52,8 @@ def commun(e, r):
     r = {**r, 'trajet': e.get('trajet'), 'sans_prise': e.get('sans_prise')}
     o = dict(n=e.get('note', ''), q=e.get('quoi', ''), h=e.get('tient', ''), w=voie(r), gr=r.get('masse', 0), sens=direction(r)); o['g2'] = 1 if r.get('deux_mains') and r.get('masse', 0) > 1200 else 0
     o['p'] = [[[round(x) for x in p['p']], [round(float(x), 2) for x in p['d']], p['nom']] for p in e.get('prises', [])]; return {k: v for k, v in o.items() if v not in ('', None, [], 0)}
-def visser(r, e): return [[I[v['nom']], [round(x, 2) for x in v['d']], v['L'], outil(v, e, v['nom'])] for v in r.get('vis', []) if isinstance(v, dict)]
+def sort(v): return [0, 0, 1] if v['nom'] in ECROUS else [round(-x, 2) + 0. for x in v['d']]          # the way out, head first: against the driving direction, and always up for a nut
+def visser(r, e): return [[I[v['nom']], sort(v), v['L'], outil(v, e, v['nom'])] for v in r.get('vis', []) if isinstance(v, dict)]
 S = []
 for e in SQ.ETAPES:
     r = M[e['id']]; t, n = DEFAIRE[e['id']]; o = dict(i=e['id'], s=e['sachet'], t=e['titre'], d=t, m=[I[x] for x in TAB(e.get('mob', []))], v=visser(r, e), **commun(e, r)); n and o.update(nd=n)

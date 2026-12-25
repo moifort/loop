@@ -31,6 +31,19 @@ for e in SQ.ETAPES:
     d = len(L.get(e['id'], {}).get('vis', []))
     if d and d != n and e['id'] != '1.1': mal.append(f'{e["id"]} : {n} vis annoncées, {d} dessinées')
 print(f'{len(SQ.ETAPES)} étapes, {len(SQ.SACHETS)} sachets, {sum(C.values())} vis et écrous ; {len(T["reparations"])} réparations, {sum(map(len, T["reparations"].values()))} opérations')
+def tetes():
+    """the page and the booklet: every screw must leave on the side of its head, every nut upwards"""
+    import base64, zlib, numpy as np; t = (ICI.parent / 'schema.html').read_text(); lit = lambda i: re.search(rf'<script id="{i}"[^>]*>(.*?)</script>', t, re.S)[1]; D = json.loads(lit('d')); g = np.frombuffer(zlib.decompress(base64.b64decode(lit('g').strip()), -15), np.uint8).astype(int); n = sum(x[1] for x in D['geo']); V = np.zeros((n, 3)); P = {}; a = 0
+    for k in range(3): z = g[2 * k * n:(2 * k + 1) * n] | g[(2 * k + 1) * n:(2 * k + 2) * n] << 8; V[:, k] = np.cumsum((z >> 1) ^ -(z & 1))
+    V = ((V + 32768) % 65536 - 32768) / 10
+    for i, x, *_ in D['geo']: P.setdefault(i, []).append(V[a:a + x]); a += x
+    vu = 0
+    for e in D['etapes'] + [o for r in D['rep'] for o in r['ops']]:
+        for i, s, *_ in e['v']:
+            v = np.concatenate(P[i]); s = np.array(s, float) / np.linalg.norm(s); h = v @ s; r = np.linalg.norm(np.cross(v - (v.max(0) + v.min(0)) / 2, s), axis=1); b = np.ptp(h) * .18; k = r[h > h.max() - b].max() - r[h < h.min() + b].max(); nom = D['noms'][i]; vu += 1          # head wider than the point
+            if k < -.6 or nom in ECROUS and s[2] < .99: mal.append(f"schéma, {e.get('i') or e['t']} : {nom} sort du mauvais côté")
+    print(f'{vu} vis du schéma : la tête sort la première' if not any('mauvais côté' in m for m in mal) else 'vis du schéma à l’envers')
+ECROUS = {f'visserie_socle#{i}' for i in range(14, 20)}; tetes()
 if PROJET.exists():
     os.makedirs('out/controle', exist_ok=True); P = []
     for a, b in ((0, 34), (35, 64), (65, 92), (93, 200)):

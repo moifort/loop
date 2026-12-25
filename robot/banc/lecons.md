@@ -5,6 +5,7 @@ Une erreur trouvée devient un contrôle, pour ne pas la refaire. Une ligne par 
 
 | Date | Ce qui s'est passé | Pourquoi on ne l'a pas vu | Contrôle ajouté |
 |---|---|---|---|
+| 25/12/2026 | Dans le schéma et les plans de montage, 116 vis sur 133 et deux écrous arrivaient du mauvais côté, la pointe en dernier. Le calcul du tournevis et de la main, lui, prenait le bon. | Le calcul donne le sens où l’on visse. La page l’a lu comme le sens de sortie. Les dessins ont été relus pour leur lisibilité, pas vis par vis. | `montage` : dans le schéma, chaque vis sort tête la première, chaque écrou par le haut |
 | 25/12/2026 | Le hub USB de la tête était noté « à remplacer par la fenêtre de la caméra ». S3 fermé, il ne passait pas. | On l’avait essayé avec S3 ouvert, dans l’ordre du montage. Personne n’avait rejoué la réparation sur le robot fini. | `montage`, 20 réparations sur le robot fini |
 | 25/12/2026 | Les moyeux de J1 et J2 n’étaient fixés à rien, dans une version dont le montage était annoncé comme vérifié. | Le contrôle déplaçait des pièces. Il ne demandait pas ce qui les tient. | `montage` : chaque étape dit ce qui tient la pièce, et compte les vis annoncées et dessinées |
 | 25/12/2026 | Trois têtes de vis étaient derrière une lèvre de plastique, vues comme libres. | Le contrôle du tournevis ignorait les 0,5 premiers millimètres devant la tête, et prenait des écrous pour des têtes. | `montage`, qui sépare vis et écrous un par un |
