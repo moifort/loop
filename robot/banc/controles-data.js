@@ -15,7 +15,7 @@ const benchChecks = {
    "question": "Le banc retrouve-t-il les marges et les couples du simulateur ?",
    "command": "uv run --no-project banc/test_banc.py",
    "state": "ok",
-   "seconds": 14,
+   "seconds": 3,
    "date": "2026-12-24"
   },
   {
@@ -25,7 +25,7 @@ const benchChecks = {
    "question": "Les curseurs de la page donnent-ils les mêmes résultats que le banc ?",
    "command": "node banc/test_calcul.cjs",
    "state": "ok",
-   "seconds": 4,
+   "seconds": 1,
    "date": "2026-12-24"
   },
   {
@@ -35,7 +35,7 @@ const benchChecks = {
    "question": "L'étude des moteurs correspond-elle toujours au simulateur ?",
    "command": "node feetech/check.cjs",
    "state": "ok",
-   "seconds": 17,
+   "seconds": 6,
    "date": "2026-12-24"
   },
   {
@@ -315,7 +315,7 @@ const benchChecks = {
    "question": "Le simulateur rejoue-t-il les seize trajets ?",
    "command": "node mujoco/test.cjs",
    "state": "ok",
-   "seconds": 55,
+   "seconds": 28,
    "date": "2026-12-24"
   },
   {
@@ -325,7 +325,7 @@ const benchChecks = {
    "question": "La page Efforts virtuels s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_effort.cjs",
    "state": "ok",
-   "seconds": 35,
+   "seconds": 8,
    "date": "2026-12-24"
   },
   {
@@ -335,7 +335,7 @@ const benchChecks = {
    "question": "La page Prise et appui s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_control.cjs",
    "state": "ok",
-   "seconds": 30,
+   "seconds": 4,
    "date": "2026-12-24"
   },
   {
@@ -345,7 +345,7 @@ const benchChecks = {
    "question": "La page Approche et objets s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_domestic.cjs",
    "state": "ok",
-   "seconds": 64,
+   "seconds": 24,
    "date": "2026-12-24"
   },
   {
@@ -355,7 +355,7 @@ const benchChecks = {
    "question": "La page Prises spéciales s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_special.cjs",
    "state": "ok",
-   "seconds": 66,
+   "seconds": 17,
    "date": "2026-12-24"
   },
   {
@@ -365,7 +365,7 @@ const benchChecks = {
    "question": "La page Reprise automatique s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_recovery.cjs",
    "state": "ok",
-   "seconds": 25,
+   "seconds": 4,
    "date": "2026-12-24"
   },
   {
@@ -375,7 +375,7 @@ const benchChecks = {
    "question": "La page Prise par objet s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_adaptive.cjs",
    "state": "ok",
-   "seconds": 14,
+   "seconds": 3,
    "date": "2026-12-24"
   },
   {
@@ -385,7 +385,7 @@ const benchChecks = {
    "question": "La page Geste complet s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_motion.cjs",
    "state": "ok",
-   "seconds": 46,
+   "seconds": 9,
    "date": "2026-12-24"
   },
   {
@@ -395,7 +395,7 @@ const benchChecks = {
    "question": "La page Profils de pince s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_profiles.cjs",
    "state": "ok",
-   "seconds": 28,
+   "seconds": 11,
    "date": "2026-12-24"
   },
   {
@@ -405,7 +405,7 @@ const benchChecks = {
    "question": "La page Pince A06 s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_a06.cjs",
    "state": "ok",
-   "seconds": 23,
+   "seconds": 2,
    "date": "2026-12-24"
   },
   {
@@ -415,7 +415,7 @@ const benchChecks = {
    "question": "La page Atteindre une cible fonctionne-t-elle ?",
    "command": "node ai/test.cjs",
    "state": "ok",
-   "seconds": 26,
+   "seconds": 3,
    "date": "2026-12-24"
   },
   {
@@ -425,7 +425,7 @@ const benchChecks = {
    "question": "La page Caméra RGB-D fonctionne-t-elle ?",
    "command": "node ai/test_vision.cjs",
    "state": "ok",
-   "seconds": 27,
+   "seconds": 5,
    "date": "2026-12-24"
   },
   {
@@ -435,7 +435,7 @@ const benchChecks = {
    "question": "La page Se déplacer retrouve-t-elle MuJoCo ?",
    "command": "node ai/test_drive.cjs",
    "state": "ok",
-   "seconds": 22,
+   "seconds": 5,
    "date": "2026-12-24"
   },
   {
@@ -445,7 +445,7 @@ const benchChecks = {
    "question": "La page Roues et contacts fonctionne-t-elle ?",
    "command": "node ai/test_rollers.cjs",
    "state": "ok",
-   "seconds": 15,
+   "seconds": 7,
    "date": "2026-12-24"
   },
   {
@@ -455,7 +455,7 @@ const benchChecks = {
    "question": "Le jumeau numérique et le menu de toutes les pages fonctionnent-ils ?",
    "command": "node jumeau/test.cjs",
    "state": "ok",
-   "seconds": 67,
+   "seconds": 48,
    "date": "2026-12-24"
   },
   {
@@ -465,7 +465,7 @@ const benchChecks = {
    "question": "La page du banc fonctionne-t-elle ?",
    "command": "node banc/test_page.cjs",
    "state": "ok",
-   "seconds": 40,
+   "seconds": 13,
    "date": "2026-12-24"
   }
  ]

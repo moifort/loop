@@ -1,0 +1,180 @@
+"""Hand built round the 32 x 32 UVC camera, cables wound inside J5 and J6. Hand frame: J5 at 0, X to the fingers, Z up."""
+import sys,pickle,numpy as np,trimesh,manifold3d as m3
+sys.path.insert(0,'/Users/thibaut/Code/loop/robot')
+import nano_arm as A
+from shapely import Point,box as rect,LineString
+from spire import tambour
+DZ=6.;DX=12.5                                       # everything after J7 moves forward by this
+M=lambda t:m3.Manifold(m3.Mesh(np.asarray(t.vertices,'f4'),np.asarray(t.faces,'u4')))
+def bx(x0,x1,y0,y1,z0,z1):return m3.Manifold.cube([x1-x0,y1-y0,z1-z0]).translate([x0,y0,z0])
+def cx(x0,x1,r,y=0,z=0,n=96):return m3.Manifold.cylinder(x1-x0,r,r,n).rotate([0,90,0]).translate([x0,y,z])
+def cy(y0,y1,r,x=0,z=0,n=96):return m3.Manifold.cylinder(y1-y0,r,r,n).rotate([-90,0,0]).translate([x,y0,z])
+S=lambda *st,step=2.0:M(A.sleek(*st,step=step))
+def servo(axes=np.eye(3),at=(0,0,0)):
+    m=bx(-32.7,12.5,-14.2,14.9,-12.4,12.4)+cy(14.8,18.3,3)+cy(-18.3,-14.1,3)+bx(-14.5,-9.5,-18.3,-14.1,-10,10)
+    T=np.c_[np.array(axes,float).T,np.array(at,float)];return m.transform(T)
+HX,HZ=A.HINGE[0]+DX,A.HINGE[2]+DZ                # J7 axis: 106, 15.5
+L0=np.array([94.6,0,-6.5])                    # front glass of the lens
+PRISE=np.array([A.GRASP_X+DX,0,0])
+R6,R5,RI=31.,27.,12.6
+# ---- bought parts
+m7=servo(at=(HX,0,HZ));m6=servo([[0,-1,0],[1,0,0],[0,0,1]],(36,0,0));m5=servo()
+horn7=cy(18.3,20.4,11,HX,HZ)+cy(-20.4,-18.3,11,HX,HZ)
+horn6=cx(51.6,55.6,11);horn5=cy(-22,-18.3,11)+cy(18.3,19.4,11)
+z0=L0[2]
+pcb=bx(69,70.6,-16,16,z0-16,z0+16)
+for y in(-14,14):
+    for z in(-14,14):pcb=pcb-cx(68,72,1.1,y,z0+z)
+cam_piece=bx(70.6,76.6,-8,8,z0-8,z0+8)+cx(76.6,86,7,0,z0)+cx(86,94.6,8,0,z0)
+prise_usb=bx(64.2,69,-5,5,z0-14.5,z0-9.5)
+camera=pcb+cam_piece+prise_usb
+# ---- palm
+coque=S((61.2,0,0,31.2,31.2,2.1),(63,0,0,32,32,2.15),(66,0,.6,31,31,2.4),(72,0,4.0,28.5,31.6,3),(80,0,5.6,26,31.4,3.8),(88,0,5.8,23.6,31.2,4.6),(95,0,5.8,21.6,30.8,5.4),step=1.5)
+carter=A.box(70,1.2+DZ,HX+14.1,30+DZ).buffer(-7).buffer(7,24)
+carter=M(A.pebble(carter,0,17.8,1.6))+M(A.pebble(carter,0,-17.8,1.6))
+ft=A.fixed_sections(True)
+rac=A.ease((86,0,-20,17,5.6,3.2),(95,0,-20.3,14.5,4.4,3),(104,0,-18.7,12.5,4.6,2.8),(111,0,-14.6,10.6,4.7,2.7),(118.5,0,-10.1,9.4,4.3,3),*[(s[0]+DX,*s[1:]) for s in A.contact_sections(False)[:2]])
+rac=rac[rac[:,0]<A.GRASP_X-10+DX]
+fixe=M(A.loft(*rac,*[(s[0]+DX,*s[1:]) for s in ft]))
+levier=A.LEVER;poche=A.unary_union([A.rotate(levier,a,origin=(A.HINGE[0],A.HINGE[2])) for a in range(0,61,5)]).buffer(.8,32)
+poches=[M(A.plate(poche,*sorted((s*17.8,s*34)))).translate([DX,0,DZ]) for s in(-1,1)]
+large=m3.Manifold.hull_points(np.array([[93.5,y,z0+z] for y in(-8.6,8.6) for z in(-8.6,8.6)]+[[120,y,z] for y in(-47,47) for z in(z0-25,z0+18)]))
+coque=coque-large;plein=coque+carter+fixe
+# room for J7, open on +Y as today; it slides out sideways
+jeu=.35
+vide7=bx(HX-32.7-jeu,HX+12.5+jeu,-15.6,40,HZ-12.4-jeu,HZ+12.7+jeu)
+vide7+=cy(-19.5,-14,11.6,HX,HZ)+bx(HX-16,HX-8,-19.6,-14,HZ-11,HZ+11)
+# camera on a slide, in from +Y: board pinched on its edges by two grooves, lens channel ahead of it
+fente=bx(63.6,73.4,-16.7,40,z0-16.6,z0+16.4)-bx(71.7,80,-30,40,HZ-12.4-jeu-1.2,40)
+canal=bx(73.3,96,-9.2,40,z0-9.2,60)-bx(70,99,-30,40,HZ-12.4-jeu-1.2,40)
+f=PRISE-L0;f=f/np.linalg.norm(f)
+champ=m3.Manifold.hull_points(np.array([[94,y,z0+z] for y in(-8.6,8.6) for z in(-8.6,8.6)]+[[112,y,z] for y in(-28,28) for z in(-9.7,7.0)]))
+passage=bx(64.4,HX-14,-21.4,-16.6,-10,HZ+3.5)+cx(64.4,69,21.6)       # wires up to the plug of J7, along the inside of the -Y wall
+# arc slot in the back plate, for the end of the coil
+def arc(x0,x1,r0,r1,a0,a1):
+    q=np.radians(np.linspace(a0,a1,40));P=np.r_[np.c_[r1*np.cos(q),r1*np.sin(q)],np.c_[r0*np.cos(q[::-1]),r0*np.sin(q[::-1])]]
+    return m3.CrossSection([P]).extrude(x1-x0).transform(np.array([[0,0,1,x0],[1,0,0,0],[0,1,0,0]],float))
+fente6=arc(60,64.5,RI,RI+3.4,245,392)
+moyeu=cx(55.7,61.3,RI)                          # hub of the drum, screwed to the horn
+vis6=m3.Manifold()
+for a in(45,135,225,315):vis6+=cx(55,64,1.6,7.5*np.cos(np.radians(a)),7.5*np.sin(np.radians(a)))+cx(60.4,64,3,7.5*np.cos(np.radians(a)),7.5*np.sin(np.radians(a)))
+paume=plein-vide7-fente-canal-champ-passage-poches[0]-poches[1]-fente6
+paume=paume+moyeu-vis6
+# lid of the side opening carrying the board
+glis=(bx(63.8,73.2,-16.5,40,z0-16.45,z0+16.2)-bx(71.5,80,-30,40,HZ-12.4-jeu-1.4,40))
+glis=glis-bx(60,69.1,-17,14.8,z0-15.0,z0+15.0)-bx(60,69.1,-20,13,z0-15,z0-8)-bx(70.5,71.6,-15,15,z0-15,z0+15)-bx(68.8,70.8,-20,16.3,z0-16.2,z0+16.2)-bx(70,80,-8.6,17,z0-8.6,z0+40)
+porte=(bx(63.8,71.5,16.4,40,z0-16.4,z0+16.2)+(bx(71.4,95,16.4,40,z0-16.4,HZ-13.95)^bx(60,99,-30,40,-60,HZ-12.4-jeu-1.4)))-bx(73.3,96,0,40,HZ-13.95,60)-bx(73.3,99,0,40,-60,z0-9)
+porte=porte-champ
+tiroir=(glis+porte)^plein
+paume=paume.decompose();paume=max(paume,key=lambda m:m.volume())
+tiroir=max(tiroir.decompose(),key=lambda m:m.volume())
+mont=lambda x:DZ*float(np.clip((130-x)/14,0,1)) # the moving finger comes down from its raised axis to the same grip
+toile=A.sleek(*[(x,0,z+mont(x),ry,rz+mont(x)*.12,p) for x,z,ry,rz,p in((112.2,15.5,22,4.5,3.2),(114.4,15.4,20.6,5.2,2.9),(117,13.9,15.4,4.9,2.5),(120,12.2,10.8,4.4,2.5),(124,10,9.2,3.4,2.5),(129,8.5,8.4,2.6,2.6),(135,7.6,6.5,2,2.6))],step=1.5)
+bout=A.loft((112,0,11.2+DZ,8.7,4.5,3),*A.contact_sections(True))
+doigt=(M(toile)+M(bout)).translate([DX,0,0])
+for q in(-1,1):doigt+=M(A.pebble(levier,q*18.5,q*22.4,2.4)).translate([DX,0,DZ])
+# ---- wrist
+W=S((20,4,0,25,14,3.4),(22.5,4.2,0,29.4,17.6,3.4),(29,4.2,0,30.6,20,3.4),(40,2.6,0,31.4,25.5,2.7),(48,.8,0,32.4,31.4,2.2),(51.5,0,0,32.8,32.8,2),(60.2,0,0,32.8,32.8,2),(61,0,0,32.2,32.2,2),step=1.5)
+joueP=M(A.pebble(LineString([(0,0),(30,0)]).buffer(14.5,32),19.5,26,2.4))
+Y0,Y1=-18.6,-28.4                                 # drum of J5
+joueN=M(A.pebble(LineString([(0,0),(10,0)]).buffer(28.4,48).intersection(rect(-30,-28.4,33,28.4)),Y1-.4,-33.6,2.2))+S((24,-23,0,10.6,26,4),(34,-21,0,12.6,26.5,4),(42,-17,0,16.6,27.5,3.4),(50,-13,0,19,28,2.6),step=1.5)
+poignet=W+joueP+joueN+cy(Y1-.5,-22,RI)
+poignet=poignet-cy(Y1-.35,-15,R5+2.1)+cy(Y1-.5,-22,RI)
+vide6=bx(36-14.6,51.3,-13,60,-12.75,12.75)      # J6 slides in from +Y, as today
+poignet=poignet-bx(17.2,22,9,60,-10.4,10.4)-bx(17.2,22,-3.5,60,-3.5,3.5)-vide6-cx(51.3,62,R6)-cx(45,52,6)-cy(-22,-10,11.3)-cy(18,19.6,11.3)
+# way of the wires: spiral groove in the cheek, then the -Y side of J6, then the wall of the J6 drum
+gorge5=(m3.Manifold.cylinder(3.3,RI+9,RI+9,64)-m3.Manifold.cylinder(3.3,RI,RI,64)).rotate([-90,0,0]).translate([0,-31.8,0])
+gorge5=gorge5+bx(0,40,-31.8,Y1-.3,-21.6,-12.6)
+gorge6=bx(30,52,-29,-15.5,-17,-5)
+poignet=poignet-gorge5
+poignet=max(poignet.decompose(),key=lambda m:m.volume())
+# ---- end of the forearm, J5 case and drum wall
+F=trimesh.load_mesh('base/ab2.stl') if False else None
+fa=M(A.forearm()).translate([-340,0,0])^bx(-120,40,-60,60,-60,60)
+fa=fa-bx(-33.1,13,-14.6,40,-12.8,12.8)-bx(-20,-5,-19,-14,-11,11)
+mur=cy(Y1,Y0,R5+1.7);car=S((-96,-13,0,3,7,2.5),(-82,-15,0,6,12,2.8),(-50,-19.6,0,8.8,17,4),(-24,-21,0,7.4,20.5,6),step=1.5)^bx(-98,-10,Y1,0,-40,40)
+fa=fa+(mur+car)-bx(-33.1,13,-14.6,40,-12.8,12.8)-bx(-20,-5,-19,-14,-11,11)-cy(Y1-1,Y0-1.2,R5)-cy(-24,-14,11.6)
+
+avant=max(fa.decompose(),key=lambda m:m.volume())
+# ---- cables: coil half way through the travel
+def tube(P,d,n=14):
+    P=np.array(P,float);q=np.gradient(P,axis=0);q/=np.linalg.norm(q,axis=1)[:,None];ref=np.array([.3,.2,.93]);out=[]
+    a=np.cross(q,ref);a/=np.linalg.norm(a,axis=1)[:,None];b=np.cross(q,a);t=np.linspace(0,2*np.pi,n,endpoint=False)
+    V=np.vstack([p+d/2*(np.cos(t)[:,None]*u+np.sin(t)[:,None]*v) for p,u,v in zip(P,a,b)]);k=len(P);Fc=[]
+    for i in range(k-1):
+        for j in range(n):
+            x,y=i*n+j,i*n+(j+1)%n;Fc+=[[x,y,y+n],[x,y+n,x+n]]
+    c0=len(V);V=np.vstack([V,P[0],P[-1]])
+    for j in range(n):Fc+=[[c0,(j+1)%n,j],[c0+1,(k-1)*n+j,(k-1)*n+(j+1)%n]]
+    m=trimesh.Trimesh(V,Fc,process=False)
+    if m.volume<0:m.invert()
+    return m
+FILS=[('usb',2.8),('puissance',1.8),('puissance',1.8),('bus',1.1),('bus',1.1)]
+def bobine(ri,ro,course,u,depart):
+    """Centre line (angle, radius) of the coil, u from 0 loose to 1 tight, constant length."""
+    d=tambour(ri,ro,2.9,course);N=d['tours_lache']+u*course/360
+    a,b=ri+1.45,ro-1.45;t=np.linspace(0,1,260);best=None
+    # free coil: evenly spread between wall and hub, bulged until its length is right
+    for g in np.linspace(.12,8,400):
+        r=b-(b-a)*t**g;L=np.trapezoid(np.hypot(np.gradient(r,t),r*2*np.pi*N),t)
+        if best is None or abs(L-d['longueur'])<best[0]:best=(abs(L-d['longueur']),g,r,L)
+    return np.radians(depart)+2*np.pi*N*t,best[2],best[0],best[1]
+cables=[];larges=[]
+for nom,(ri,ro,course,dep) in dict(j6=(RI,R6,320,198),j5=(RI,R5,190,212)).items():
+    th,r,err,g=bobine(ri,ro,course,.5,dep);print(nom,'écart de longueur %.1f mm'%err,'forme %.2f'%g)
+    pas=60.2 if nom=='j6' else Y0-1.6
+    te=np.degrees(th[-1])
+    for k,(c,d) in enumerate(FILS):
+        pos=pas-d/2;pas-=d
+        if nom=='j6':
+            w=[np.c_[np.full(len(th),pos),r*np.cos(th),r*np.sin(th)]]
+            rb=10.5;qq=np.linspace(0,np.pi/2,9);y0,zz=w[0][0,1],w[0][0,2]+.6     # quarter turn from the axis of the arm to the tangent of the drum
+            zk=zz+rb+[3.0,2.6,.6,-1.2,-2.4][k]*0
+            coude=np.c_[pos-rb+rb*np.sin(qq),np.full(9,y0-.6),zk-rb+rb*np.cos(qq)]
+            yf=-30.2;rf=[14.05,16.5,18.4,20.0,21.0][k]
+            entree=np.vstack([[[27,yf+.5,-rf+1.0],[34,yf+1.0,-rf+4.5+.3*k]],coude[:-1]])
+            w.insert(0,entree)
+            xf,rf,tf=[(67.2,17.0,246),(65.5,17.6,168),(65.5,19.6,166),(67.6,18.0,172),(67.6,19.6,170)][k]
+            q=np.linspace(0,1,60)[1:];tour=te+q*(((tf-te)%360)+(0 if k else 0));haut=np.clip(q*((tf-te)%360)/112,0,1);haut=haut*haut*(3-2*haut)
+            rr=14.05+(rf-14.05)*np.clip((q-.45)/.4,0,1);t2=np.radians(tour)
+            w.append(np.c_[pos+(xf-pos)*haut,rr*np.cos(t2),rr*np.sin(t2)])
+            if k:w.append(np.array([[71,-19.2+.3*(k%2),-5.5+[0,0,2.2,4.0,5.4][k]],[78,-19,-1.5+[0,0,2.2,4,5.4][k]],[85,-18.8,6+[0,0,2.2,4,5.4][k]],[91,-18,13+[0,0,2.2,4,5.4][k]]]))
+        else:
+            w=[np.c_[r*np.cos(th),np.full(len(th),pos),r*np.sin(th)]]
+            w.insert(0,np.array([[-84,-10-.7*k,1],[-66,-13.5-1.2*k,4],[-48,max(pos,-25.4)+(3-.6*k),6],[-36,max(pos,-25.8),3],[-28,max(pos,-26.6),-3.5]]))
+            rf=[14.05,16.5,18.4,20.0,21.0][k];q=np.linspace(0,1,50)[1:];tf=(270-te)%360;t2=np.radians(te+q*tf);h=np.clip(q*tf/110,0,1);h=h*h*(3-2*h);yf=-30.2
+            rr=14.05+(rf-14.05)*np.clip(q*1.6,0,1)
+            w.append(np.c_[rr*np.cos(t2),pos+(yf-pos)*h,rr*np.sin(t2)])
+            w.append(np.array([[12,yf,-rf],[24,yf+.3,-rf+.3]]))
+        P=np.vstack(w);from scipy.interpolate import splprep,splev
+        l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]
+        keep=np.r_[True,np.diff(l)>1e-3];tck,_=splprep(P[keep].T,u=l[keep],s=len(P)*.01,k=3);n=int(l[-1]/1.2);P=np.array(splev(np.linspace(0,l[-1],n),tck)).T
+        a_,b_,c_=[np.linalg.norm(P[x:len(P)-6+x]-P[y:len(P)-6+y],axis=1) for x,y in((3,0),(6,3),(6,0))];sp=(a_+b_+c_)/2;ar=np.sqrt(np.maximum(sp*(sp-a_)*(sp-b_)*(sp-c_),1e-12));R_=a_*b_*c_/(4*ar);im=R_.argmin()
+        print('  ',nom,c,d,'rayon mini %.1f = %.1f d vers'%(R_[im],R_[im]/d),P[im+3].round())
+        cables.append((nom,c,tube(P,d)));larges.append((nom,tube(P[::2],d+1.0,10)))
+    print(nom,'fond de pile à %.1f'%pas)
+for a,t in larges:                              # clearance of 0.5 mm all round every wire
+    t=M(t)
+    if a=='j6':paume=paume-t;tiroir=tiroir-t;poignet=poignet-t
+    else:avant=avant-t;poignet=poignet-t
+paume,tiroir,poignet,avant=[max(q.decompose(),key=lambda m:m.volume()) for q in(paume,tiroir,poignet,avant)]
+D=dict(paume=paume,tiroir=tiroir,doigt=doigt,poignet=poignet,avant=avant,camera=camera,m7=m7,m6=m6,m5=m5,horn5=horn5,horn6=horn6,horn7=horn7)
+mesh=lambda m:(np.array(m.to_mesh().vert_properties)[:,:3],np.array(m.to_mesh().tri_verts))
+if __name__=='__main__':
+    import os;os.makedirs('stl',exist_ok=True)
+    for n in('paume','tiroir','doigt','poignet','avant'):
+        t=trimesh.Trimesh(*mesh(D[n]));t.export(f'stl/{n}.stl');print(n,'étanche',trimesh.load_mesh(f'stl/{n}.stl').is_watertight)
+    pickle.dump(({k:mesh(m) for k,m in D.items()},[(a,b,np.array(t.vertices),np.array(t.faces)) for a,b,t in cables]),open('main.pkl','wb'))
+    v=lambda a,b:round((a^b).volume(),1);rot=lambda m,a,c:m.translate([-c[0],0,-c[1]]).rotate([0,-a,0]).translate([c[0],0,c[1]])
+    for n in('paume','tiroir','poignet','avant','doigt'):
+        q=D[n];b=q.bounding_box();print(f'{n:8} corps {len(q.decompose())} cm3 {q.volume()/1e3:.1f} surf cm2 {q.surface_area()/100:.0f}',[round(x,1) for x in b])
+    print('fixes',{(a,b):v(D[a],D[b]) for a,b in[('paume','m7'),('paume','camera'),('tiroir','camera'),('tiroir','paume'),('tiroir','m7'),('camera','m7'),('poignet','m6'),('poignet','m5'),('paume','m6'),('paume','horn6'),('paume','poignet'),('avant','m5'),('avant','poignet'),('avant','horn5')]})
+    print('sortie caméra',[v((tiroir+camera).translate([0,t,0]),paume+m7+horn7) for t in(1,3,6,10,15,20,30,40)])
+    print('sortie J7',[v((m7+cy(-20.4,-18.3,11,HX,HZ)).translate([0,t,0]),paume+tiroir+camera) for t in(1,3,6,10,20,30)],'sortie J6',[v(m6.translate([0,t,0]),poignet) for t in(1,5,10,20,40)])
+    print('J7 0..60',[v(rot(doigt,a,(HX,HZ)),paume+tiroir+camera+m7) for a in range(0,61,10)])
+    print('J6 tour',[v((paume+tiroir).rotate([a,0,0]),poignet+m6) for a in range(-180,141,40)])
+    main=poignet+paume+tiroir+doigt+m6
+    print('J5 ±95',[(a,v(main.rotate([0,a,0]),avant+m5)) for a in(-95,-80,-60,-30,0,30,60,80,95)])
+    print('doigt fixe jusqu à x',round(paume.bounding_box()[3],1))
+    cb={k:sum((M(t) for a,b,t in cables if a==k),m3.Manifold()) for k in('j5','j6')}
+    print('câbles',{k:{n:v(cb[k],D[n]) for n in D if v(cb[k],D[n])>.2} for k in cb})

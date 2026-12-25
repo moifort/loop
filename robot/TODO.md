@@ -191,7 +191,12 @@ Prochain essai proposé · Relier la détection du vide [V11](nano-bom.html#v11)
   - Vérifier que les pièces et les câbles ont assez de place quand le bras se plie.
   - Approfondir les poches de J1 et J2 pour élargir les plis, et choisir les fils de puissance. [Câblage](nano-bom.html#cablage)
   - Faire tourner J1 de ±180° avec tous les câbles et mesurer leur usure.
-  - Couper le courant sous charge et vérifier que les verrous de J1 à J4 tiennent.
+  - Couper le courant sous charge et vérifier que les verrous de J1 et J2 tiennent. J3 et J4 n’en ont plus : choisir comment ralentir la chute du bras.
+- [ ] Finir le câblage en nappes · [Faisceaux et démontage](3d-builds/nappes/README.md)
+  - Choisir pour J1 : réduction 4:1, ou charge limitée dans la pose lave-vaisselle. Avec les renforts, J1 atteint 101 à 102 %.
+  - Redessiner la jonction des deux moitiés de S3 : facteur 1,0 pour 2 visés.
+  - Confirmer la batterie 24 V et le convertisseur, puis mesurer les vraies prises avant d’imprimer.
+  - Agrandir les poches des prises moteurs du bras, dessiner la glissière du LiDAR et le patin de butée de J3.
 - [ ] Peser le corps de Nano · [S1](nano-bom.html#sheet-S01) · [S2](nano-bom.html#sheet-S02) · [S3](nano-bom.html#sheet-S03)
   - Imprimer le haut de S1 et le couvercle de J1. Essayer le jeu des dents (0,15 mm), le passage des câbles sous la voûte (2,1 mm) et l’arrachement des inserts.
   - Imprimer ensuite le haut de S2 et le couvercle de J2. Marquer J1 et J2 : les deux couvercles sont en miroir.
