@@ -1,0 +1,10 @@
+partdown 3
+part "Nano · autres câbles" {
+  material "PVC" (density: 1500 kg/m3)
+  bought
+  designation ""
+  color "#5a626c"
+  // Repère seulement, maillage simplifié. La pièce à fabriquer est dans le projet « Nano S »
+  corps = import("nano_cables.stl")
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

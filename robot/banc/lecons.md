@@ -5,6 +5,8 @@ Une erreur trouvée devient un contrôle, pour ne pas la refaire. Une ligne par 
 
 | Date | Ce qui s'est passé | Pourquoi on ne l'a pas vu | Contrôle ajouté |
 |---|---|---|---|
+| 25/12/2026 | La fiche de recharge plaçait le circuit récepteur dans la batterie. Elle disait la place libre. | La taille de la batterie venait du modèle de chaleur, 140 × 140 mm, et non de la 3D, 220 × 140 mm. | `station`, qui compare le modèle de chaleur aux pièces dessinées et cherche les contacts |
+| 25/12/2026 | Une seule sonde au centre de la plaque de recharge laissait un papier aluminium monter à 137 °C. | L’idée était notée sans calcul. | `recharge`, température du papier aluminium quand les sondes coupent |
 | 25/12/2026 | La pince éjectait tout objet de plus de 40 mm, et son doigt cassait avant que J7 ne cale. Elle était annoncée comme vérifiée. | Le calcul de poutre comptait un doigt plein, imprimé à 15 %. Personne n’avait mesuré l’angle entre les deux contacts. | `pince`, qui rejoue la prise et la solidité |
 | 25/12/2026 | Le gant du doigt mobile était trop court : le plastique dur touchait l’objet en premier dès Ø 20. | Le calcul de prise lisait la forme entière, sans regarder quelle matière touchait. Vu sur l’image, pas dans les chiffres. | `pince`, retrait du plastique dur derrière le gant |
 | 25/12/2026 | La pièce 2 de S3 accrochait le bras de 0,07 mm³. J3 calait à 67° dans le simulateur. | Le contrôle des courses ignorait tout ce qui faisait moins de 0,5 mm³. | Seuil à 0,02 mm³ dans `3d-builds/allegement/source/balaye.py`, et le scénario « Se déployer » avant chaque mise en ligne |

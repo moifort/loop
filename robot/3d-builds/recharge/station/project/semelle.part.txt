@@ -1,0 +1,14 @@
+partdown 3
+part "Semelle autocollante" {
+  material "Silicone" (density: 1200 kg/m3)
+  made by cut
+  color "#5b6066"
+  // Feuille silicone de 1,5 mm découpée au cutter. Elle ferme le logement, tient la bobine et empêche de glisser : aucune vis dans le champ
+
+  sketch plan on xy {
+    langue = rect(146 mm, 231 mm, center: [0, 42.5 mm], corner: [22 mm, 22 mm, 0, 0])
+    pied = rect(146 mm, 38 mm, center: [0, 177 mm])
+  }
+  feuille = extrude(plan, 1.5 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

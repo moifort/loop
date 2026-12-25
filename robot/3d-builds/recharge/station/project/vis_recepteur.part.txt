@@ -1,0 +1,18 @@
+partdown 3
+part "Vis du récepteur : 4 M3, 1 M4" {
+  material "304 stainless"
+  bought
+  designation "4 vis M3 × 10 fraisées et 1 vis M4 × 12"
+  color "#8a9099"
+  // Quatre M3 × 10 fraisées dans le plancher taraudé, une M4 × 12 dans le lest taraudé
+
+  sketch tiges_plan on xy(21.6 mm) { tiges = repeat(circle(d: 2.5 mm), at: [[-127 mm, 67 mm], [-127 mm, -67 mm], [7 mm, 67 mm], [7 mm, -67 mm]]) }
+  tiges = extrude(tiges_plan, 9.9 mm)
+  sketch tetes_plan on xy(21.6 mm) { tetes = repeat(circle(d: 6 mm), at: [[-127 mm, 67 mm], [-127 mm, -67 mm], [7 mm, 67 mm], [7 mm, -67 mm]]) }
+  tetes = extrude(tetes_plan, 1.7 mm, draft: 45 deg)
+  sketch m4_plan on xy(41.1 mm) { m4 = circle(d: 3.3 mm, center: [-150 mm, 0]) }
+  m4 = extrude(m4_plan, 12 mm)
+  sketch m4_tete_plan on xy(53.1 mm) { m4_tete = circle(d: 7 mm, center: [-150 mm, 0]) - move(ngon(6, across: 3 mm), by: [-150 mm, 0]) }
+  m4_tete = extrude(m4_tete_plan, 4 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

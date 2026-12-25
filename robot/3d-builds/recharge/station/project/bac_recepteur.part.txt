@@ -1,0 +1,30 @@
+partdown 3
+part "Bac de la bobine, sous le plancher" {
+  material "PETG"
+  made by print(walls: 4, infill: 30)
+  color "#e8c07d"
+
+  // Repère de Nano. Centre de la bobine à X -60 : ses fils remontent derrière la batterie, à X -130
+  param fond_epais = 1 mm in 0.8..2 mm "Épaisseur sous la bobine"
+  let bas = 21.5 mm
+  let plancher = 28 mm
+
+  sketch contour on xy(bas) {
+    carre = rect(152 mm, 152 mm, center: [-60 mm, 0], corner: 14 mm)
+    bosse = rect(44 mm, 38 mm, center: [-131 mm, 0], corner: 10 mm)
+  }
+  bac = extrude(contour, plancher - bas)
+  // Pente tout autour : une barre de seuil glisse au lieu d’accrocher
+  pente = chamfer(edges(bac.bottom, bac.sides), 5 mm)
+  sketch creux_plan on xy(plancher) {
+    logement = rect(121 mm, 121 mm, center: [-60 mm, 0], corner: 6 mm)
+    canal = rect(26 mm, 12 mm, center: [-129 mm, 0], corner: 3 mm)
+  }
+  creux = cut(creux_plan, depth: plancher - bas - fond_epais)
+  // Quatre M3 fraisées, vissées dans le plancher taraudé
+  vis = hole(bac.bottom, at: [[-127 mm, 67 mm], [-127 mm, -67 mm], [7 mm, 67 mm], [7 mm, -67 mm]], d: 3.3 mm, countersink_d: 6.4 mm)
+
+  frame glisse = place(origin: [-60 mm, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [-60 mm, 0, 21.5 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

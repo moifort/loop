@@ -1,0 +1,61 @@
+partdown 3
+part "Borne, imprimée face avant sur le plateau" {
+  material "PETG"
+  made by print(walls: 4, infill: 30)
+  color "#e9e6df"
+
+  param largeur = 150 mm in 150..170 mm "Largeur"
+  param paroi = 2.4 mm in 2..4 mm "Paroi"
+
+  // Prendre un PETG ignifugé (UL94 V-0) pour la borne et le dos : ils entourent le circuit
+  // Profil vu de côté : face avant, pan à 45° pour le petit repère, dos contre le mur
+  sketch profil on yz {
+    profil = polygon([[160 mm, 1.5 mm], [198 mm, 1.5 mm], [198 mm, 138 mm], [192 mm, 138 mm], [160 mm, 106 mm]])
+  }
+  corps = extrude(profil, largeur, both: true)
+  aretes = fillet(edges(corps.side(edge[3]) + corps.side(edge[4]), corps.start + corps.end), 8 mm)
+  creux = shell(open: corps.side(edge[1]), wall: paroi)
+
+  // Tablette au-dessus du tenon de la plaque
+  sketch tablette_plan on xy(9.3 mm) {
+    devant = rect(134 mm, 13 mm, center: [0, 167.9 mm])
+    flancs = rect(147 mm, 5 mm, center: [0, 171.9 mm])
+  }
+  tablette = extrude(tablette_plan, 3 mm)
+  // Passage du tenon
+  sketch passage_plan on xy(9.3 mm) { passage = rect(131.6 mm, 14 mm, center: [0, 165.4 mm]) }
+  passage = cut(passage_plan, depth: 8 mm)
+  sketch fils_plan on xy(12.3 mm) { fils = rect(14 mm, 11 mm, center: [0, 166.5 mm]) }
+  passage_fils = cut(fils_plan, depth: 3 mm)
+  sketch vis_plan on xy(12.3 mm) { trous = repeat(circle(d: 3.4 mm), at: [[-50 mm, 166 mm], [50 mm, 166 mm]]) }
+  trous_vis = cut(vis_plan, depth: 3 mm)
+
+  // Deux colonnes reçoivent les vis du dos
+  sketch colonnes_plan on xz(-195.2 mm) {
+    gauche = rect(9 mm, 8 mm, center: [-68.5 mm, 7.5 mm])
+    droite = rect(9 mm, 8 mm, center: [68.5 mm, 7.5 mm])
+  }
+  colonnes = extrude(colonnes_plan, 21 mm)
+  trous_dos = hole(colonnes.start, at: [[68.5 mm, 7.8 mm], [-68.5 mm, 7.8 mm]], d: 2.5 mm, depth: 10 mm)
+  // Deux fentes en haut reçoivent les languettes du dos
+  sketch fentes_plan on xy(138 mm) { fentes = repeat(rect(22 mm, 3.2 mm), at: [[-40 mm, 196.75 mm], [40 mm, 196.75 mm]]) }
+  fentes = cut(fentes_plan, depth: 2.4 mm)
+
+  // Air : entrée en bas, sortie en haut, sur les deux flancs. Rien ne s’ouvre vers le haut
+  sketch ouies_plan on yz {
+    basses = repeat(slot(from: [0, 34 mm], to: [0, 52 mm], width: 3 mm), at: [[174 mm, 0], [180 mm, 0], [186 mm, 0]])
+    hautes = repeat(slot(from: [0, 96 mm], to: [0, 112 mm], width: 3 mm), at: [[178 mm, 0], [184 mm, 0], [190 mm, 0]])
+  }
+  ouies = cut(ouies_plan)
+  // Prise 48 V, sur le flanc droit
+  frame flanc = place(origin: [75 mm, 182 mm, 22 mm], z: [1, 0, 0], x: [0, 1, 0])
+  trou_prise = hole(flanc, at: [0, 0], d: 11.2 mm, depth: 4 mm)
+
+  // Éclair gravé, à droite du repère
+  sketch eclair_plan on xz(-160 mm) { eclair = polygon([[59.5 mm, 96 mm], [51 mm, 82 mm], [57.2 mm, 82 mm], [54.8 mm, 72 mm], [64.5 mm, 86.5 mm], [58.4 mm, 86.5 mm]]) }
+  eclair = cut(eclair_plan, depth: 0.5 mm)
+  color eclair.floor "#d9480f"
+
+  frame print_bed = place(origin: [0, 160 mm, 54 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

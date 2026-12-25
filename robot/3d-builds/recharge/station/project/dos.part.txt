@@ -1,0 +1,44 @@
+partdown 3
+part "Dos, porte le circuit" {
+  material "PETG"
+  made by print(walls: 4, infill: 30)
+  color "#c9c5bb"
+
+  // PETG ignifugé (UL94 V-0), comme la borne
+  // Le circuit se clipse ici à l’établi. Deux languettes en haut, deux vis en bas
+  sketch plan on xz(-198 mm) {
+    fond = rect(144.6 mm, 131 mm, center: [0, 69.6 mm], corner: [2 mm, 2 mm, 8 mm, 8 mm])
+    languettes = repeat(rect(21 mm, 4 mm), at: [[-40 mm, 136 mm], [40 mm, 136 mm]])
+  }
+  fond = extrude(plan, 2.6 mm)
+  // Appuis du circuit, à 6 mm du fond
+  sketch appuis_plan on xz(-195.5 mm) { appuis = repeat(rect(8 mm, 8 mm), at: [[-44 mm, 22 mm], [44 mm, 22 mm], [-44 mm, 110 mm], [44 mm, 110 mm]]) }
+  appuis = extrude(appuis_plan, 6.5 mm)
+  // Deux crochets fixes en bas, deux clips souples en haut
+  sketch crochets_plan on yz {
+    bas = polygon([[195.5 mm, 12.8 mm], [185.4 mm, 12.8 mm], [185.4 mm, 18 mm], [187 mm, 18 mm], [187 mm, 15.8 mm], [195.5 mm, 15.8 mm]])
+    haut = polygon([[195.5 mm, 116.4 mm], [187 mm, 116.4 mm], [187 mm, 114.6 mm], [184.6 mm, 117.4 mm], [184.6 mm, 118.2 mm], [195.5 mm, 118.2 mm]])
+  }
+  crochets_a = extrude(crochets_plan, 12 mm, from: 22 mm)
+  crochets_b = mirror(crochets_a, across: yz)
+  // Glissière de la carte de coupure, ouverte en haut
+  sketch glissiere_plan on xz(-195.5 mm) {
+    gauche = rect(3 mm, 32 mm, center: [52.7 mm, 80 mm])
+    droite = rect(3 mm, 32 mm, center: [69.7 mm, 80 mm])
+    butee = rect(20 mm, 2 mm, center: [61.2 mm, 65 mm])
+  }
+  glissiere = extrude(glissiere_plan, 9 mm)
+  sketch rainures_plan on xy(98 mm) { rainure = rect(16.4 mm, 1.9 mm, center: [61.2 mm, 189.8 mm]) }
+  rainures = cut(rainures_plan, depth: 32 mm)
+  // Vis du bas, têtes noyées
+  vis = hole(fond.back, at: [[68.5 mm, 7.8 mm], [-68.5 mm, 7.8 mm]], d: 3.4 mm, countersink_d: 6.4 mm)
+  // Accroche au mur, facultative : deux trous de serrure
+  sketch serrures_plan on fond.back {
+    tetes = repeat(circle(d: 8.5 mm), at: [[-60 mm, 118 mm], [60 mm, 118 mm]])
+    tiges = repeat(slot(from: [0, 0], to: [0, 9 mm], width: 4.4 mm), at: [[-60 mm, 118 mm], [60 mm, 118 mm]])
+  }
+  serrures = cut(serrures_plan)
+
+  frame print_bed = place(origin: [0, 198 mm, 70 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

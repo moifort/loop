@@ -1,6 +1,6 @@
 """3D heat model of Nano parked on its charging pad. Finite volumes on a graded grid, steady or transient.
 
-Axes: mm, front +X, left +Y, floor at Z 0. Boxes follow the live 3D Builds project of 25 December 2026.
+Axes: mm, front +X, left +Y, floor at Z 0. Boxes follow the charging station (3d-builds/recharge/station) and the new base layout of 25 December 2026.
 Open air is at room temperature and exchanges through a film; the thin air layers under the robot only conduct and radiate.
 """
 import numpy as np, scipy.sparse as sp, pyamg
@@ -11,7 +11,7 @@ MAT = {
     "bobine": (3., 1., 2.8e6, 8.), "plancher": (170., 170., 2.43e6, 3.5), "lest": (50., 50., 3.7e6, 4.),
     "joint": (.5, .5, 1e6, 4.), "batterie": (5., 1., 2.0e6, 8.), "mousse": (.035, .035, 5e4, 4.),
     "carte": (8., 8., 1.5e6, 9.), "boitier": (20., 20., 2.0e6, 8.), "petg": (.2, .2, 1.5e6, 8.),
-    "piece": (60., 60., 3.6e6, 8.), "lame": (.026, .04, 1.2e3, 5.), "entrefer": (.026, .087, 1.2e3, 5.),
+    "mur": (170., 170., 2.43e6, 8.), "piece": (60., 60., 3.6e6, 8.), "lame": (.026, .04, 1.2e3, 5.), "entrefer": (.026, .087, 1.2e3, 5.),
 }
 
 
@@ -24,31 +24,34 @@ def axe(points, zones, gros):
     return np.array(out)
 
 
-def boites(recepteur="debout", piece=None):
-    """(name, material, x0, x1, y0, y1, z0, z1), painted in order"""
-    R = (-100, -82, -45, 45, 52, 142) if recepteur == "debout" else (75, 109, -45, 45, 49, 67)
-    B = [("sol", "beton", -500, 500, -350, 350, -80, -14), ("sol", "parquet", -500, 500, -350, 350, -14, 0),
-         ("lame", "lame", -325, 325, -135, 135, 0, 28), ("entrefer", "entrefer", -75, 75, -75, 75, 9, 21.5),
-         ("plaque", "plastique", -75, 75, -75, 75, 0, 9), ("bobine_sol", "bobine", -60, 60, -60, 60, 1.5, 7),
-         ("capot", "plastique", -63, 63, -63, 63, 21.5, 28), ("bobine", "bobine", -60, 60, -60, 60, 22.5, 28),
-         ("plancher", "plancher", -296, 296, -80, 80, 28, 32), ("plancher", "plancher", -190, 190, -130, 130, 28, 32),
+DX = 60                                   # the coil centre is the origin: it sits at X -60 on Nano
+
+
+def boites(piece=None):
+    """(name, material, x0, x1, y0, y1, z0, z1), painted in order. Nano's boxes are written in its own axes, then moved by DX"""
+    N = [("lame", "lame", -325, 325, -135, 135, 0, 28)]
+    R = [("plancher", "plancher", -296, 296, -80, 80, 28, 32), ("plancher", "plancher", -190, 190, -130, 130, 28, 32),
          ("joint", "joint", -188, 188, -123, 119, 32, 33), ("lest", "lest", -188, 188, -123, 119, 33, 49),
-         ("mousse", "mousse", -70, 70, -70, 70, 49, 51), ("batterie", "batterie", -70, 70, -70, 70, 51, 126),
-         ("flanc", "petg", -156, 146, -84, -79, 49, 130), ("carte_mere", "carte", -152, 54, -92, -86, 64, 124),
-         ("calculateur", "boitier", 60, 145, -112, -86, 70, 126), ("convertisseur", "boitier", -186, -113, -47, 47, 55, 100),
+         ("mousse", "mousse", -110, 110, -70, 70, 49, 51), ("batterie", "batterie", -110, 110, -70, 70, 51, 127),
+         ("mur", "mur", -182, 112, -84.6, -81.6, 49, 126), ("carte_mere", "carte", -112, 94, -100, -96, 64, 125),
+         ("calculateur", "boitier", 26, 111, -114, -100, 70, 126),
          ("petites_cartes", "carte", -262, -212, -64, -38, 69, 72), ("petites_cartes", "carte", 212, 262, -66, -40, 69, 72),
-         ("recepteur", "carte", *R)]
+         ("support", "petg", -176, -122, -37, 37, 49, 57), ("support", "petg", -207, -112, -40, 54, 54, 57), ("recepteur", "carte", -204, -114, -38, 52, 67, 83)]
+    m = lambda L: [(n, k, a + DX, b + DX, *r) for n, k, a, b, *r in L]
+    B = [("sol", "beton", -500, 500, -350, 350, -80, -14), ("sol", "parquet", -500, 500, -350, 350, -14, 0), *m(N), ("entrefer", "entrefer", -75, 75, -75, 75, 9, 21.5),
+         ("plaque", "plastique", -75, 75, -75, 75, 0, 9), ("bobine_sol", "bobine", -60, 60, -60, 60, 1.5, 7),
+         ("capot", "plastique", -76, 76, -76, 76, 21.5, 28), ("bobine", "bobine", -60, 60, -60, 60, 22.5, 28), *m(R)]
     if piece:
         x, r, e = piece; B.append(("piece", "piece", x - r, x + r, -r, r, 9, 9 + e))
     return B
 
 
 class Nano:
-    def __init__(s, watts, ambiante=20., recepteur="debout", piece=None, housse=False, film=1., fin=1., sol="parquet"):
-        B = boites(recepteur, piece); s.Ta = ambiante; s.watts = watts
+    def __init__(s, watts, ambiante=20., piece=None, housse=False, film=1., fin=1., sol="parquet"):
+        B = boites(piece); s.Ta = ambiante; s.watts = watts
         lim = lambda i: [v for b in B for v in b[2 + 2 * i:4 + 2 * i]]
         fx = [(-80, 80, 7.5 * fin)] + ([(piece[0] - 1.5 * piece[1], piece[0] + 1.5 * piece[1], 2.)] if piece else [])
-        x = axe(lim(0) + [-325, 325], fx, 25 * fin); y = axe(lim(1) + [-135, 135], [(-80, 80, 7.5 * fin)] + ([(-1.5 * piece[1], 1.5 * piece[1], 2.)] if piece else []), 20 * fin)
+        x = axe(lim(0) + [-325 + DX, 325 + DX], fx, 25 * fin); y = axe(lim(1) + [-135, 135], [(-80, 80, 7.5 * fin)] + ([(-1.5 * piece[1], 1.5 * piece[1], 2.)] if piece else []), 20 * fin)
         z = axe(lim(2) + [200], [(-14, 0, 5 * fin), (0, 33, 3 * fin), (33, 145, 9 * fin)], 30 * fin); s.x, s.y, s.z = x, y, z
         dx, dy, dz = (np.diff(v) * 1e-3 for v in (x, y, z)); X, Y, Z = np.meshgrid(*[(v[1:] + v[:-1]) / 2 for v in (x, y, z)], indexing="ij")
         n = X.shape; s.n = n; nom = np.full(n, -1); kh = np.zeros(n); kv = np.zeros(n); C = np.zeros(n); hf = np.zeros(n); s.noms = []
@@ -60,7 +63,7 @@ class Nano:
             nom[c] = s.noms.index(nm); kh[c], kv[c], C[c], hf[c] = k
         s.nom = nom; plein = nom >= 0; V = dx[:, None, None] * dy[None, :, None] * dz[None, None]
         s.id = np.full(n, -1); s.id[plein] = np.arange(plein.sum()); N = int(plein.sum())
-        dedans = (abs(X) < 325) & (abs(Y) < 135) & (Z > 28) & (Z < 150) & ~plein if housse else np.zeros(n, bool); air = N; N += housse
+        dedans = (abs(X - DX) < 325) & (abs(Y) < 135) & (Z > 28) & (Z < 150) & ~plein if housse else np.zeros(n, bool); air = N; N += housse
         q = np.zeros(N); s.C = np.r_[(C * V)[plein], [2e3] if housse else []]
         for nm, w in watts.items():
             c = (nom == s.noms.index(nm)) if nm in s.noms else None

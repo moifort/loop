@@ -1,0 +1,1 @@
+{"views": [{"name": "Vue d’ensemble", "look": "home"}, {"name": "Coupe à la bobine", "look": "right", "section": {"axis": "x", "at": 0.33}}, {"name": "Éclaté", "look": "home", "explode": 0.6}]}

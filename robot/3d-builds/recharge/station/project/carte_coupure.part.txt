@@ -1,0 +1,26 @@
+partdown 3
+part "Carte de coupure à 60 °C, sur le 48 V" {
+  material "FR4 and components" (density: 1500 kg/m3)
+  bought
+  designation "Petite carte de coupure : 1 MOSFET et 3 résistances, sur plaque d’essai de 16 × 38 mm"
+  color "#1f5fa8"
+  // Une sonde à 60 °C bloque la chaîne : le transistor coupe le 48 V, sans programme et sans passer par le module
+  // rough: schéma à dessiner et à essayer
+
+  sketch carte_plan on xz(-190.6 mm) { carte = rect(16 mm, 38 mm, center: [61.2 mm, 85.2 mm]) }
+  carte = extrude(carte_plan, 1.6 mm)
+  sketch bornes_plan on xz(-189.1 mm) { bornes = rect(12.8 mm, 9 mm, center: [61.2 mm, 71.6 mm]) }
+  bornes = extrude(bornes_plan, 8 mm)
+  color bornes "#e8b21e"
+  sketch composants_plan on xz(-189.1 mm) {
+    transistor = rect(6.5 mm, 6 mm, center: [61.2 mm, 83 mm])
+    prise_sondes = rect(8 mm, 6 mm, center: [58.2 mm, 94 mm])
+  }
+  composants = extrude(composants_plan, 2.4 mm)
+  color composants "#24272c"
+  sketch prise_plan on xz(-187 mm) { prise = rect(7.6 mm, 5.6 mm, center: [58.2 mm, 94 mm]) }
+  prise = extrude(prise_plan, 6.2 mm)
+  color prise "#e8b21e"
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

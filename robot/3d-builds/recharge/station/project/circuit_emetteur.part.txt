@@ -1,0 +1,35 @@
+partdown 3
+part "Circuit émetteur, 100 × 100 × 18 mm" {
+  material "FR4 and components" (density: 1500 kg/m3)
+  bought
+  designation "Paire ONEPOINTECH TE03 200 W : 2 circuits et 2 bobines, bridée à l’usine à 29,2 V et 1 A"
+  color "#1f7a4c"
+  // rough: encombrement de la fiche TE03. L’implantation des composants, et des bornes est supposée
+
+  sketch carte_plan on xz(-189 mm) { carte = rect(100 mm, 100 mm, center: [0, 66 mm], corner: 2 mm) }
+  carte = extrude(carte_plan, 1.6 mm)
+  sketch puissance_plan on xz(-187.5 mm) { blocs = repeat(rect(11 mm, 20 mm, corner: 1 mm), at: [[-40 mm, 92 mm], [-27 mm, 92 mm], [-14 mm, 92 mm], [-1 mm, 92 mm]]) }
+  condensateurs = extrude(puissance_plan, 13 mm)
+  color condensateurs "#a33a34"
+  sketch selfs_plan on xz(-187.5 mm) { selfs = repeat(circle(d: 21 mm), at: [[27 mm, 93 mm], [27 mm, 68 mm]]) }
+  selfs = extrude(selfs_plan, 12 mm)
+  color selfs "#3a3f47"
+  sketch radiateur_plan on xz(-187.5 mm) { base = rect(44 mm, 26 mm, center: [-22 mm, 62 mm]) }
+  radiateur = extrude(radiateur_plan, 4 mm)
+  sketch ailettes_plan on xz(-183.6 mm) { ailettes = repeat(rect(1.6 mm, 26 mm), at: row(from: [-43 mm, 62 mm], to: [-1 mm, 62 mm], count: 8)) }
+  ailettes = extrude(ailettes_plan, 8.5 mm)
+  color radiateur "#b9bec4"
+  color ailettes "#b9bec4"
+  sketch puce_plan on xz(-187.5 mm) { puce = rect(10 mm, 10 mm, center: [-34 mm, 36 mm]) }
+  puce = extrude(puce_plan, 1.6 mm)
+  color puce "#24272c"
+  // Bornes de la bobine et du 48 V
+  sketch bornes_plan on xz(-187.5 mm) {
+    bobine = rect(13 mm, 9 mm, center: [0, 41 mm])
+    courant = rect(10 mm, 13 mm, center: [44.5 mm, 58 mm])
+  }
+  bornes = extrude(bornes_plan, 9.5 mm)
+  color bornes "#e8b21e"
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,63 @@
+partdown 3
+part "Repères visuels AprilTag 36h11, n° 0 et 1" {
+  material "Vinyl" (density: 1400 kg/m3)
+  bought
+  designation "2 repères AprilTag 36h11, n° 0 de 84 mm et n° 1 de 42 mm, imprimés sur vinyle mat"
+  color "#fbfbf8"
+  // Le grand guide l’approche, le petit reste visible du dessus quand Nano est posé. Collés sur la borne : leur place par rapport à la bobine ne change jamais
+
+  frame devant = place(origin: [0, 160 mm, 56 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame pan = place(origin: [0, 176 mm, 122 mm], z: [0, -1, 1], x: [1, 0, 0])
+  sketch grand_plan on devant { fond = rect(84 mm, 84 mm, corner: 2 mm) }
+  grand = extrude(grand_plan, 0.3 mm)
+  sketch petit_plan on pan { fond = rect(42 mm, 42 mm, corner: 1 mm) }
+  petit = extrude(petit_plan, 0.3 mm)
+  sketch noir_grand_plan on devant {
+    c0 = rect(67.26 mm, 8.46 mm, center: [0.00 mm, 29.40 mm])
+    c1 = rect(25.26 mm, 8.46 mm, center: [-21.00 mm, 21.00 mm])
+    c2 = rect(33.66 mm, 8.46 mm, center: [16.80 mm, 21.00 mm])
+    c3 = rect(16.86 mm, 8.46 mm, center: [-25.20 mm, 12.60 mm])
+    c4 = rect(8.46 mm, 8.46 mm, center: [4.20 mm, 12.60 mm])
+    c5 = rect(16.86 mm, 8.46 mm, center: [25.20 mm, 12.60 mm])
+    c6 = rect(33.66 mm, 8.46 mm, center: [-16.80 mm, 4.20 mm])
+    c7 = rect(8.46 mm, 8.46 mm, center: [12.60 mm, 4.20 mm])
+    c8 = rect(8.46 mm, 8.46 mm, center: [29.40 mm, 4.20 mm])
+    c9 = rect(33.66 mm, 8.46 mm, center: [-16.80 mm, -4.20 mm])
+    c10 = rect(16.86 mm, 8.46 mm, center: [25.20 mm, -4.20 mm])
+    c11 = rect(8.46 mm, 8.46 mm, center: [-29.40 mm, -12.60 mm])
+    c12 = rect(8.46 mm, 8.46 mm, center: [-12.60 mm, -12.60 mm])
+    c13 = rect(16.86 mm, 8.46 mm, center: [25.20 mm, -12.60 mm])
+    c14 = rect(8.46 mm, 8.46 mm, center: [-29.40 mm, -21.00 mm])
+    c15 = rect(8.46 mm, 8.46 mm, center: [-12.60 mm, -21.00 mm])
+    c16 = rect(8.46 mm, 8.46 mm, center: [4.20 mm, -21.00 mm])
+    c17 = rect(8.46 mm, 8.46 mm, center: [29.40 mm, -21.00 mm])
+    c18 = rect(67.26 mm, 8.46 mm, center: [0.00 mm, -29.40 mm])
+  }
+  noir_grand = extrude(noir_grand_plan, 0.4 mm)
+  color noir_grand "#16181b"
+  sketch noir_petit_plan on pan {
+    c0 = rect(33.66 mm, 4.26 mm, center: [0.00 mm, 14.70 mm])
+    c1 = rect(4.26 mm, 4.26 mm, center: [-14.70 mm, 10.50 mm])
+    c2 = rect(8.46 mm, 4.26 mm, center: [-4.20 mm, 10.50 mm])
+    c3 = rect(12.66 mm, 4.26 mm, center: [10.50 mm, 10.50 mm])
+    c4 = rect(4.26 mm, 4.26 mm, center: [-14.70 mm, 6.30 mm])
+    c5 = rect(4.26 mm, 4.26 mm, center: [-6.30 mm, 6.30 mm])
+    c6 = rect(4.26 mm, 4.26 mm, center: [6.30 mm, 6.30 mm])
+    c7 = rect(4.26 mm, 4.26 mm, center: [14.70 mm, 6.30 mm])
+    c8 = rect(16.86 mm, 4.26 mm, center: [-8.40 mm, 2.10 mm])
+    c9 = rect(8.46 mm, 4.26 mm, center: [12.60 mm, 2.10 mm])
+    c10 = rect(12.66 mm, 4.26 mm, center: [-10.50 mm, -2.10 mm])
+    c11 = rect(4.26 mm, 4.26 mm, center: [14.70 mm, -2.10 mm])
+    c12 = rect(4.26 mm, 4.26 mm, center: [-14.70 mm, -6.30 mm])
+    c13 = rect(4.26 mm, 4.26 mm, center: [2.10 mm, -6.30 mm])
+    c14 = rect(8.46 mm, 4.26 mm, center: [12.60 mm, -6.30 mm])
+    c15 = rect(8.46 mm, 4.26 mm, center: [-12.60 mm, -10.50 mm])
+    c16 = rect(4.26 mm, 4.26 mm, center: [2.10 mm, -10.50 mm])
+    c17 = rect(4.26 mm, 4.26 mm, center: [14.70 mm, -10.50 mm])
+    c18 = rect(33.66 mm, 4.26 mm, center: [0.00 mm, -14.70 mm])
+  }
+  noir_petit = extrude(noir_petit_plan, 0.4 mm)
+  color noir_petit "#16181b"
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

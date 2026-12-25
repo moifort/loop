@@ -1,0 +1,19 @@
+partdown 2
+part "Nano · lest, avec les 2 trous du récepteur" {
+  material "1018 steel" (density: 0.0078499 g/mm3)
+  bought
+  designation "Lest de Nano, commandé avec les deux trous du récepteur"
+  color "#7b828a"
+  // Tôles de 12 et 5 mm. Couloir des nappes à droite, passages des sangles, quatre trous taraudés M4 pour les supports de la carrosserie. 1.068e+04 g
+
+  haute = import("lest_haute.stl")
+  basse = import("lest_basse.stl")
+
+  // Nouveaux pour la recharge : passage des fils et une M4 taraudée
+  sketch passage_plan on xy(49) { passage = circle(d: 16, center: [-130, 0]) }
+  passage = cut(passage_plan, depth: 17.5)
+  sketch m4_plan on xy(49) { m4 = circle(d: 3.3, center: [-150, 0]) }
+  m4 = cut(m4_plan, depth: 9)
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

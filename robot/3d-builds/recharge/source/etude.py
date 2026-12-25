@@ -22,7 +22,8 @@ from chaleur import Nano  # noqa: E402
 REF = HERE.parent / "resultats.json"
 PIECES = {"piece_5c": (10.6, 1.67, 6e6, 100), "piece_1e": (11.6, 2.33, 5e6, 1), "feuille_alu": (30, .03, 3.5e7, 1)}
 PLEIN = 4 * 29.2                          # W, the module at full current on this pack: bound when it does not lower its coil current
-ALLUME = dict(calculateur=3., carte_mere=2.8, convertisseur=.9, petites_cartes=5.7)
+BLOC = 60 * .85                           # W, the same module behind the 60 W supply of the station
+ALLUME = dict(calculateur=3., carte_mere=3.7, petites_cartes=5.7)
 
 
 def watts(b, amperes, k=1, allume=False, bride=True):
@@ -31,6 +32,18 @@ def watts(b, amperes, k=1, allume=False, bride=True):
     cartes = max(0., total - m["cu1"] - m["cu2"] - m["alu"]) / 2
     w = dict(bobine_sol=m["cu1"], bobine=m["cu2"], plancher=m["alu"], recepteur=cartes, batterie=.05 + .07 * (p / 25.6) ** 2)
     return {**w, **(ALLUME if allume else {})}, cartes
+
+
+def coupure(w, seuil=60.):
+    """Hottest a 6 cm foil gets before one of the seven sensors under the cover reaches `seuil`, wherever it lies on the pad, room at 20 °C.
+    The foil is given the heat it takes at the centre of the coil. Worst orientation of the six sensors, 40 mm from the centre."""
+    pire = 0.
+    for x in (0, 30, 55):
+        c = Nano({"piece": w}, 0., piece=(x + .01, .886 * 30, .5)).permanent(); feuille = c.lire()["piece"][0]
+        lu = lambda a, b: c.T[c.id[tuple(np.searchsorted(g, v) - 1 for g, v in ((c.x, a), (c.y, b), (c.z, 7.5)))]]
+        sonde = min(max([lu(.5, .5)] + [lu(40 * np.cos(d + k * np.pi / 3) + .3, 40 * np.sin(d + k * np.pi / 3) + .3) for k in range(6)]) for d in (0, np.pi / 6))
+        pire = max(pire, 20 + feuille * (seuil - 20) / sonde)
+    return pire
 
 
 def etude():
@@ -50,7 +63,6 @@ def etude():
         "nuit_normale": (dict(amperes=1), dict(ambiante=20.)),
         "canicule": (dict(amperes=1), dict(ambiante=35.)),
         "charge_2A": (dict(amperes=2), dict(ambiante=20.)),
-        "recepteur_sur_lest": (dict(amperes=1), dict(ambiante=20., recepteur="lest")),
         "pire_cas": (dict(amperes=1, k=0, allume=True, bride=False), dict(ambiante=35., housse=True, film=.7, sol="tapis")),
     }
     vues = {}
@@ -62,6 +74,8 @@ def etude():
     for n, p in PIECES.items():
         for i, s in enumerate(("", "_plein")):
             c = Nano({"piece": objets[n][i]}, 20., piece=(0, .886 * p[0], max(p[1], .5))).permanent(); R["bobines"][f"{n}{s}_C"] = c.lire()["piece"][0]
+    p = PIECES["feuille_alu"]; R["bobines"]["feuille_alu_bloc_60W_C"] = Nano({"piece": Bobines(piece=p).marche(BLOC)["piece"]}, 20., piece=(0, .886 * p[0], max(p[1], .5))).permanent().lire()["piece"][0]
+    R["bobines"]["feuille_alu_a_la_coupure_C"] = coupure(objets["feuille_alu"][0])
     fin = Nano(watts(b, 1)[0], 20., fin=.5).permanent().lire(); R["controle_maille_C"] = max(abs(fin[k][0] - vues["nuit_normale"].lire()[k][0]) for k in ("batterie", "plancher", "bobine", "recepteur"))
     montee = Nano(watts(b, 1)[0], 20., fin=1.5).montee(12, 1200)
     r = [q["recepteur"][0] - 20 for _, q in montee]; R["montee"] = dict(recepteur_95pct_h=next(h for (h, _), v in zip(montee, r) if v > .95 * r[-1]), batterie_12h=montee[-1][1]["batterie"][0])
@@ -79,6 +93,7 @@ CIBLES = [
     ("Champ au bord de Nano, µT", ("bobines", "champ_bord_plein_uT"), "<=", 27), ("Batterie, nuit normale, °C", ("nuit_normale", "batterie"), "<=", 25),
     ("Batterie, pire cas, °C", ("pire_cas", "batterie"), "<=", 45), ("Dessus de la plaque, pire cas, °C", ("pire_cas", "dessus_plaque"), "<=", 48),
     ("Circuit de Nano, nuit normale, °C", ("nuit_normale", "recepteur"), "<=", 55), ("Recharge à 1 A, h", ("energie", "recharge_1A_h"), "<=", 12),
+    ("Papier aluminium quand les sondes coupent, °C", ("bobines", "feuille_alu_a_la_coupure_C"), "<=", 85),
     ("Écart avec la formule de Maxwell, %", ("bobines", "controle_maxwell"), "<=", 3), ("Effet de la maille, °C", ("controle_maille_C",), "<=", .5),
 ]
 
@@ -89,9 +104,9 @@ def dessine(vues):
     carte = L.from_list("nano", ["#4f86c6", "#a9cbe0", "#f4d779", "#ea8a3a", "#c62f1d"])
     f, ax = plt.subplots(2, 1, figsize=(10, 5.9)); f.patch.set_facecolor("white")
     for a, (n, t) in zip(ax, (("nuit_normale", "Nuit normale · pièce à 20 °C, charge de 27 W, Nano endormi"), ("pire_cas", "Pire cas · 35 °C, housse, tapis, Nano allumé, module mal réglé"))):
-        c = vues[n]; x, z, g = c.coupe(2.); p = a.pcolormesh(x, z, g.T, cmap=carte, vmin=20, vmax=65); a.set(xlim=(-330, 330), ylim=(-20, 150), aspect="equal", title=t, ylabel="mm"); f.colorbar(p, ax=a, label="°C", pad=.01)
+        c = vues[n]; x, z, g = c.coupe(2.); p = a.pcolormesh(x, z, g.T, cmap=carte, vmin=20, vmax=65); a.set(xlim=(-270, 390), ylim=(-20, 150), aspect="equal", title=t, ylabel="mm"); f.colorbar(p, ax=a, label="°C", pad=.01)
         l = c.lire()
-        for k, u, x0, z0 in (("batterie", "batterie", 0, 88), ("lest", "lest", 140, 41), ("recepteur", "circuit", -91, 97), ("dessus_plaque", "plaque", 0, 4)): a.text(x0, z0, f"{u}\n{l[k][0]:.0f} °C" if k in ("batterie", "recepteur") else f"{u} {l[k][0]:.0f} °C", color="white", ha="center", va="center", fontsize=8, bbox=dict(fc="#000000aa", ec="none", pad=1.2))
+        for k, u, x0, z0 in (("batterie", "batterie", 60, 88), ("lest", "lest", 200, 41), ("recepteur", "circuit", -99, 100), ("dessus_plaque", "plaque", 0, 4)): a.text(x0, z0, f"{u}\n{l[k][0]:.0f} °C" if k in ("batterie", "recepteur") else f"{u} {l[k][0]:.0f} °C", color="white", ha="center", va="center", fontsize=8, bbox=dict(fc="#000000aa", ec="none", pad=1.2))
     f.tight_layout(); f.savefig(HERE.parent / "chaleur.png", dpi=110); plt.close(f)
 
 

@@ -1,0 +1,18 @@
+partdown 3
+part "Vis de la station : 4 M3" {
+  material "304 stainless"
+  bought
+  designation "4 vis M3 × 10 : 2 à tête cylindrique, 2 fraisées"
+  color "#8a9099"
+  // Deux M3 × 10 dans le tenon, deux M3 × 10 fraisées dans les colonnes. Filet formé dans le plastique
+
+  sketch tiges_a_plan on xy(4 mm) { tiges = repeat(circle(d: 2.9 mm), at: [[-50 mm, 166 mm], [50 mm, 166 mm]]) }
+  tiges_a = extrude(tiges_a_plan, 8.4 mm)
+  sketch tetes_a_plan on xy(12.3 mm) { tetes = repeat(circle(d: 5.5 mm), at: [[-50 mm, 166 mm], [50 mm, 166 mm]]) }
+  tetes_a = extrude(tetes_a_plan, 2.6 mm)
+  sketch tiges_b_plan on xz(-198 mm) { tiges = repeat(circle(d: 2.9 mm), at: [[-68.5 mm, 7.8 mm], [68.5 mm, 7.8 mm]]) }
+  tiges_b = extrude(tiges_b_plan, 10 mm)
+  sketch tetes_b_plan on xz(-198 mm) { tetes = repeat(circle(d: 6 mm), at: [[-68.5 mm, 7.8 mm], [68.5 mm, 7.8 mm]]) }
+  tetes_b = extrude(tetes_b_plan, 1.5 mm, draft: 45 deg)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

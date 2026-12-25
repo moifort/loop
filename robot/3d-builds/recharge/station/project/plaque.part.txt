@@ -1,0 +1,51 @@
+partdown 3
+part "Plaque, imprimée d’une pièce" {
+  material "PETG"
+  made by print(walls: 4, infill: 30)
+  color "#e9e6df"
+
+  param largeur = 150 mm in 144..170 mm "Largeur"
+  param couvercle = 2 mm in 1.6..3 mm "Épaisseur au-dessus de la bobine"
+  param logement = 121 mm in 110..126 mm "Logement de la bobine"
+  let haut = 9 mm
+  let dessous = 1.5 mm
+
+  // Plan : Nano arrive par l’avant (-Y), le mur est derrière (+Y). Origine au centre de la bobine, sol à Z 0
+  sketch langue_plan on xy(dessous) {
+    langue = rect(largeur, 235 mm, center: [0, 42.5 mm], corner: [24 mm, 24 mm, 0, 0])
+  }
+  langue = extrude(langue_plan, haut - dessous)
+  // Bord en pente à 45° : pas d’arête où buter, et rien à soutenir à l’impression, dessus contre le plateau
+  bord = chamfer(edges(langue.top, langue.side(left) + langue.side(right) + langue.side(bottom) + langue.side(corner[0]) + langue.side(corner[1])), 6.5 mm)
+  // Tenon glissé sous la borne
+  sketch tenon_plan on xy(dessous) { tenon = rect(131 mm, 13 mm, center: [0, 165.5 mm]) }
+  tenon = extrude(tenon_plan, haut - dessous)
+
+  // Logement de la bobine et passage de ses fils, ouverts par-dessous
+  sketch logement_plan on xy(haut - couvercle) {
+    logement = rect(logement, logement, corner: 6 mm)
+    canal = rect(13 mm, 113 mm, center: [0, 115.5 mm])
+  }
+  logement_bobine = cut(logement_plan, depth: 10 mm)
+  // Sept sondes de température sous le couvercle, une au centre et six en cercle : 0,8 mm de plastique au-dessus
+  sketch sonde_plan on xy(haut - 0.8 mm) {
+    cercle = circle(d: 82.4 mm) - circle(d: 77.6 mm)
+    puits = repeat(circle(d: 5 mm), at: [[0.00 mm, 0.00 mm], [34.64 mm, 20.00 mm], [0.00 mm, 40.00 mm], [-34.64 mm, 20.00 mm], [-34.64 mm, -20.00 mm], [-0.00 mm, -40.00 mm], [34.64 mm, -20.00 mm]])
+    rainure = slot(from: [0, 0], to: [4 mm, 72 mm], width: 2.6 mm)
+  }
+  logement_sonde = cut(sonde_plan, depth: 2 mm)
+  // Montée des fils dans la borne
+  sketch montee_plan on tenon.top { montee = rect(13 mm, 11 mm, center: [0, 166.5 mm]) }
+  montee = cut(montee_plan)
+  // Deux vis tiennent la borne, posées de l’intérieur
+  vis_borne = hole(tenon.top, at: [[-50 mm, 166 mm], [50 mm, 166 mm]], d: 2.5 mm, depth: 6 mm)
+  // Repère visuel du centre
+  sketch cible_plan on langue.top { cible = circle(d: 112 mm) - circle(d: 108 mm) }
+  cible = cut(cible_plan, depth: 0.4 mm)
+  color cible.floor "#d9480f"
+
+  // Sens d’arrivée de Nano, de côté
+  frame approche = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 42 mm, 9 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

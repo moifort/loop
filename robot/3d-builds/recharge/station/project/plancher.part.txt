@@ -1,0 +1,27 @@
+partdown 2
+part "Nano · plancher, avec les 5 trous du récepteur" {
+  material "6082-T6" (density: 0.0027 g/mm3, modulus: 70000 MPa, yield: 250 MPa)
+  bought
+  designation "Plancher de Nano, 6082 de 4 mm, commandé avec les cinq trous du récepteur"
+  color "#b9bec5"
+
+  param epaisseur: length = 4 in 3..6 "Épaisseur"
+
+  // Découpe plate : large entre les roues, étroite entre les moteurs
+  sketch contour on xy(28) {
+    large = rect(390, 260, corner: 6)
+    long = rect(592, 160, corner: 6)
+    contour = round(large + long, 5)
+  }
+  plaque = extrude(contour, epaisseur)
+  // Quatre M6 traversent le lest et serrent les équerres du pied, deux serrent le lest à l’arrière
+  vis_lest = hole(plaque.bottom, at: [[128, 72], [176, 72], [128, -72], [176, -72], [-167, 72], [-167, -72]], d: 6.6, countersink_d: 12.6)
+  // Deux M4 par palier de roue, de part et d’autre de l’axe
+  vis_roues = hole(plaque.top, at: [[234, 74], [266, 74], [234, -74], [266, -74], [-234, 74], [-266, 74], [-234, -74], [-266, -74]], thread: "M4")
+
+  // Nouveaux pour la recharge : passage des fils et quatre M3 taraudées
+  passage_fils = hole(plaque.top, at: [[-130, 0]], d: 16)
+  vis_bac = hole(plaque.top, at: [[-127, 67], [-127, -67], [7, 67], [7, -67]], thread: "M3")
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

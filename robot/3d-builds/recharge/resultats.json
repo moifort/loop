@@ -17,67 +17,59 @@
   "piece_1e_plein_W": 1.71,
   "feuille_alu_W": 8.925,
   "feuille_alu_plein_W": 38.897,
-  "piece_5c_C": 43.133,
-  "piece_5c_plein_C": 120.82,
-  "piece_1e_C": 31.814,
-  "piece_1e_plein_C": 71.487,
-  "feuille_alu_C": 109.331,
-  "feuille_alu_plein_C": 409.325
+  "piece_5c_C": 43.078,
+  "piece_5c_plein_C": 120.577,
+  "piece_1e_C": 31.776,
+  "piece_1e_plein_C": 71.321,
+  "feuille_alu_C": 108.499,
+  "feuille_alu_plein_C": 405.696,
+  "feuille_alu_bloc_60W_C": 188.412,
+  "feuille_alu_a_la_coupure_C": 77.751
  },
  "nuit_normale": {
   "chaleur_robot_W": 2.571,
   "circuit_mural_W": 2.232,
-  "dessus_plaque": 20.382,
-  "bobine": 20.323,
-  "plancher": 20.311,
-  "lest": 20.3,
-  "batterie": 20.31,
-  "recepteur": 31.243
+  "dessus_plaque": 20.344,
+  "bobine": 20.246,
+  "plancher": 20.234,
+  "lest": 20.221,
+  "batterie": 20.229,
+  "recepteur": 31.567
  },
  "canicule": {
   "chaleur_robot_W": 2.571,
   "circuit_mural_W": 2.232,
-  "dessus_plaque": 35.382,
-  "bobine": 35.323,
-  "plancher": 35.311,
-  "lest": 35.3,
-  "batterie": 35.31,
-  "recepteur": 46.243
+  "dessus_plaque": 35.344,
+  "bobine": 35.246,
+  "plancher": 35.234,
+  "lest": 35.221,
+  "batterie": 35.229,
+  "recepteur": 46.567
  },
  "charge_2A": {
   "chaleur_robot_W": 4.521,
   "circuit_mural_W": 3.739,
-  "dessus_plaque": 20.785,
-  "bobine": 20.686,
-  "plancher": 20.664,
-  "lest": 20.639,
-  "batterie": 20.772,
-  "recepteur": 38.834
- },
- "recepteur_sur_lest": {
-  "chaleur_robot_W": 2.571,
-  "circuit_mural_W": 2.232,
-  "dessus_plaque": 21.473,
-  "bobine": 22.654,
-  "plancher": 22.761,
-  "lest": 22.486,
-  "batterie": 21.544,
-  "recepteur": 23.775
+  "dessus_plaque": 20.703,
+  "bobine": 20.524,
+  "plancher": 20.5,
+  "lest": 20.472,
+  "batterie": 20.566,
+  "recepteur": 39.378
  },
  "pire_cas": {
   "chaleur_robot_W": 16.654,
   "circuit_mural_W": 3.201,
-  "dessus_plaque": 41.022,
-  "bobine": 41.97,
-  "plancher": 41.952,
-  "lest": 41.923,
-  "batterie": 42.145,
-  "recepteur": 64.741
+  "dessus_plaque": 41.065,
+  "bobine": 41.955,
+  "plancher": 41.936,
+  "lest": 41.907,
+  "batterie": 42.061,
+  "recepteur": 65.424
  },
- "controle_maille_C": 0.04,
+ "controle_maille_C": 0.002,
  "montee": {
-  "recepteur_95pct_h": 1.667,
-  "batterie_12h": 20.307
+  "recepteur_95pct_h": 1.333,
+  "batterie_12h": 20.228
  },
  "energie": {
   "dessine_bas_traite_h": 8.649,

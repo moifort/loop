@@ -1,0 +1,15 @@
+partdown 3
+part "Nano · quatre roues Mecanum" {
+  material "PA66"
+  bought
+  designation ""
+  color "#666a70"
+  // rough: repère seulement, sans les galets
+  frame gauche = place(origin: [0, 120.8 mm, 48 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame droite = place(origin: [0, -120.8 mm, 48 mm], z: [0, -1, 0], x: [1, 0, 0])
+  sketch g on gauche { roues = repeat(circle(d: 96 mm), at: [[-250 mm, 0], [250 mm, 0]]) }
+  sketch d on droite { roues = repeat(circle(d: 96 mm), at: [[-250 mm, 0], [250 mm, 0]]) }
+  gauches = extrude(g, 38 mm, down: true)
+  droites = extrude(d, 38 mm, down: true)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

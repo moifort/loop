@@ -1,0 +1,105 @@
+{
+ "title": "Try it",
+ "about": "Nano se gare, se recharge, repart. Le trajet est piloté, l’arrivée réelle reste à mesurer",
+ "show": "world",
+ "format": "4.156",
+ "physics": 8,
+ "result": "illustrated",
+ "place": {
+  "like": "living_room",
+  "wall": "198 mm"
+ },
+ "design": {
+  "fixed": true,
+  "flexible": [
+   "bac_recepteur",
+   "bobine_receptrice",
+   "support_recepteur",
+   "circuit_recepteur",
+   "cables_recepteur",
+   "passe_fil",
+   "vis_recepteur",
+   "plancher",
+   "lest",
+   "batterie",
+   "nano_mur",
+   "nano_carte_mere",
+   "nano_cassette",
+   "nano_roues",
+   "nano_base",
+   "nano_cables",
+   "cables_station",
+   "nano_corps"
+  ],
+  "standIns": {
+   "bac_recepteur": [],
+   "bobine_receptrice": [],
+   "support_recepteur": [],
+   "circuit_recepteur": [],
+   "cables_recepteur": [],
+   "passe_fil": [],
+   "vis_recepteur": [],
+   "plancher": [],
+   "lest": [],
+   "batterie": [],
+   "nano_mur": [],
+   "nano_carte_mere": [],
+   "nano_cassette": [],
+   "nano_roues": [],
+   "nano_cables": [],
+   "nano_corps": []
+  }
+ },
+ "joints": {
+  "arrivee": {
+   "friction": "5 N",
+   "start": "330 mm",
+   "sound": "motor"
+  }
+ },
+ "camera": {
+  "from": [
+   "-38 deg",
+   "16 deg"
+  ],
+  "at": [
+   "40 mm",
+   "20 mm",
+   "250 mm"
+  ],
+  "span": "1500 mm"
+ },
+ "scenes": [
+  {
+   "title": "Rentrer",
+   "duration": "9 s",
+   "expect": [
+    "joint of arrivee over 300 mm"
+   ],
+   "steps": [
+    {
+     "t": "0.8 s",
+     "for": "3.5 s",
+     "drive": "arrivee",
+     "to": 0,
+     "most": "60 N",
+     "button": "Rentrer"
+    },
+    {
+     "t": "6 s",
+     "for": "3 s",
+     "drive": "arrivee",
+     "to": "330 mm",
+     "most": "60 N",
+     "button": "Repartir"
+    }
+   ],
+   "readouts": [
+    {
+     "name": "Écart au centre",
+     "joint": "arrivee"
+    }
+   ]
+  }
+ ]
+}

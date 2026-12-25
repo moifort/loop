@@ -1,0 +1,30 @@
+partdown 3
+part "Bloc 48 V, 60 W, et ses cordons" {
+  material "PC and components" (density: 1450 kg/m3)
+  bought
+  designation "Bloc Mean Well GST60A48-P1J, 48 V 60 W, et cordon C13"
+  color "#2b2f36"
+  // Mean Well GST60A48-P1J, 125 × 50 × 31,5 mm, vendu avec sa fiche 5,5 × 2,1. Aucun 230 V dans la borne. Il limite aussi la puissance à 60 W
+
+  sketch bloc_plan on xy { bloc = rect(125 mm, 50 mm, center: [472.5 mm, 172 mm], corner: 5 mm) }
+  bloc = extrude(bloc_plan, 31.5 mm)
+  bord = fillet(edges(bloc.top, bloc.sides), 3 mm)
+  // Fiche basse tension et son fil, le long du mur
+  sketch fiche_plan on yz(77 mm) { fiche = circle(d: 10 mm, center: [182 mm, 22 mm]) }
+  fiche = extrude(fiche_plan, 26 mm)
+  sketch broche_plan on yz(66.5 mm) { broche = circle(d: 5.4 mm, center: [182 mm, 22 mm]) }
+  broche = extrude(broche_plan, 11 mm)
+  color broche "#b9bec4"
+  fil = tube(along: [[102 mm, 182 mm, 22 mm], [132 mm, 182 mm, 22 mm], [160 mm, 190 mm, 2.4 mm], [380 mm, 190 mm, 2.4 mm], [395 mm, 172 mm, 14 mm], [412 mm, 172 mm, 14 mm]], d: 4.6 mm, bend: 14 mm)
+  // Cordon secteur jusqu’à la prise murale
+  sketch c13_plan on yz(535 mm) { c13 = rect(27 mm, 20 mm, center: [172 mm, 15.7 mm], corner: 4 mm) }
+  c13 = extrude(c13_plan, 32 mm)
+  secteur = tube(along: [[566 mm, 172 mm, 15.7 mm], [610 mm, 172 mm, 15.7 mm], [610 mm, 172 mm, 252 mm]], d: 7 mm, bend: 24 mm)
+  sketch prise_plan on xz(-198 mm) { plaque = rect(82 mm, 82 mm, center: [610 mm, 272 mm], corner: 8 mm) }
+  prise_murale = extrude(prise_plan, 9 mm)
+  color prise_murale "#f4f3ee"
+  sketch fiche_secteur_plan on xz(-189 mm) { corps = circle(d: 38 mm, center: [610 mm, 272 mm]) }
+  fiche_secteur = extrude(fiche_secteur_plan, 34 mm)
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

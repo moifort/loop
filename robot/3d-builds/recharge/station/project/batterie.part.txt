@@ -1,0 +1,14 @@
+partdown 2
+part "Batterie 12 V" {
+  material "ABS"
+  bought
+  designation ""
+  color "#c98a3d"
+  // masse de la nomenclature
+  mass 2000 g
+
+  // Forme reprise du plan 3D de Nano S, dans son repère
+  corps = import("batterie.step")
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

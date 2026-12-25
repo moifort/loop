@@ -1,0 +1,35 @@
+partdown 3
+part "Circuit récepteur, 90 × 90 × 18 mm" {
+  material "FR4 and components" (density: 1500 kg/m3)
+  bought
+  designation ""
+  color "#1f7a4c"
+  // Sortie réglée à l’usine : 29,2 V, 1 A
+  // rough: encombrement de la fiche TE03. L’implantation des composants et des bornes est supposée
+
+  sketch carte_plan on xy(67 mm) { carte = rect(90 mm, 90 mm, center: [-159.5 mm, 7 mm], corner: 2 mm) }
+  carte = extrude(carte_plan, 1.6 mm)
+  sketch blocs_plan on xy(68.5 mm) { blocs = repeat(rect(10 mm, 18 mm, corner: 1 mm), at: [[-150 mm, 36 mm], [-138 mm, 36 mm], [-126 mm, 24 mm]]) }
+  condensateurs = extrude(blocs_plan, 11 mm)
+  color condensateurs "#a33a34"
+  sketch chimiques_plan on xy(68.5 mm) { chimiques = repeat(circle(d: 12.5 mm), at: [[-141 mm, -24 mm], [-155 mm, -24 mm]]) }
+  chimiques = extrude(chimiques_plan, 14.4 mm)
+  color chimiques "#24272c"
+  sketch selfs_plan on xy(68.5 mm) { selfs = repeat(circle(d: 20 mm), at: [[-175 mm, 34 mm], [-172 mm, -22 mm]]) }
+  selfs = extrude(selfs_plan, 11 mm)
+  color selfs "#3a3f47"
+  sketch radiateur_plan on xy(68.5 mm) { base = rect(46 mm, 26 mm, center: [-160 mm, 6 mm]) }
+  radiateur = extrude(radiateur_plan, 4 mm)
+  sketch ailettes_plan on xy(72.4 mm) { ailettes = repeat(rect(1.6 mm, 26 mm), at: row(from: [-182 mm, 6 mm], to: [-138 mm, 6 mm], count: 8)) }
+  ailettes = extrude(ailettes_plan, 9 mm)
+  color radiateur "#b9bec4"
+  color ailettes "#b9bec4"
+  sketch borne_plan on xy(68.5 mm) {
+    sortie = rect(10 mm, 9 mm, center: [-121 mm, -33.4 mm])
+    bobine = rect(11 mm, 9 mm, center: [-130 mm, 47.4 mm])
+  }
+  borne = extrude(borne_plan, 10 mm)
+  color borne "#e8b21e"
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
