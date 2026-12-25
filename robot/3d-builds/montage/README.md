@@ -7,6 +7,10 @@ Les pièces en aluminium et en 3D sont supposées prêtes, les câbles sont déj
 
 ![Quatre étapes du schéma](schema.jpg)
 
+**[Les plans à imprimer](plans.pdf)** · 52 pages A4 : un dessin par étape, les vis à taille réelle, puis le démontage et les 20 réparations. Imprimer à 100 % et vérifier le trait de 50 mm de la page 2.
+
+![Trois pages des plans](plans.jpg)
+
 ## Résultat
 
 - **14 sachets, 122 étapes, 139 vis et écrous.** Chaque sachet se prépare sur la table, s’essaie seul, puis se pose. Le bras vient en dernier.
@@ -122,6 +126,8 @@ Il faut une copie du projet dans `robot/archives/montage-20261225`, hors git.
 | `reparations.py`, `plan2d.py` | Les réparations, et le chemin du hub qui bascule |
 | `controle.py` | Contrôle `montage` du catalogue. `resultats.json` garde le dernier essai complet |
 | `scene_schema.py`, `page.py`, `defaire.py`, `schema.html` | Le schéma 3D |
+| `plans.py`, `plans.html` | Les plans à imprimer, tirés du schéma : `python3 plans.py` |
+| `pdf_images.py` | Les pages du PDF en images, pour les relire |
 
 ## L’essai qui a précédé : la caméra de la tête
 

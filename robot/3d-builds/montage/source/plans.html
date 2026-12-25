@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Monter Nano, les plans</title>
+<style>
+:root{color-scheme:light;--or:#d9480f;--ink:#171717;--soft:#555;--line:#d5d5d2;--pan:#f4f4f2}
+@page{size:210mm 297mm;margin:0}*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:9pt/1.35 -apple-system,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#toile{position:absolute;left:-9999px}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}
+.page{width:210mm;height:297mm;padding:9mm 10mm 8mm;display:grid;grid-template-rows:7mm minmax(0,1fr) 8mm;break-after:page;overflow:hidden;position:relative}
+.page:last-child{break-after:auto}
+.corps{overflow:hidden}.haut,.bas{display:flex;justify-content:space-between;align-items:flex-start;color:var(--soft);font-size:8.5pt}
+.bas{align-items:flex-end;gap:6mm}.bas b{flex:none}.haut b{color:var(--ink)}
+.quatre{display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:5mm 6mm}
+.neuf{display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:4mm 5mm}
+.pas{display:flex;flex-direction:column;border-top:.5mm solid var(--ink);padding-top:1.5mm;overflow:hidden}
+.pas>.t{display:flex;align-items:center;gap:2.5mm;height:9mm}.pas .n{font-size:22pt;line-height:1;font-weight:700;letter-spacing:-.04em}
+.pas .t span{color:var(--soft);font-size:8pt}.pas .t .deux{background:var(--ink);color:#fff;border-radius:2mm;padding:.6mm 2mm}
+.case{margin-left:auto;width:5mm;height:5mm;border:.35mm solid var(--ink);border-radius:1mm;flex:none}
+.pas>*{flex:none}.vue{position:relative;width:100%;margin:1mm 0 1.6mm;background:var(--pan);overflow:hidden}.vue img{display:block;width:100%}.vue svg{position:absolute;inset:0;width:100%;height:100%}
+.vue .loupe{position:absolute;width:21mm;height:21mm;background:#fff;border:.25mm solid var(--line)}
+.pas h3{font-size:10.5pt;line-height:1.22;letter-spacing:-.01em}.pas p{margin-top:.7mm}
+dl{margin:1mm 0 0;display:grid;grid-template-columns:17mm 1fr;gap:.5mm 1mm}dt{color:var(--soft)}dd{margin:0}
+.pr{display:inline-block;white-space:nowrap;margin-right:2.2mm}.pr i{display:inline-block;width:3.8mm;height:3.8mm;border-radius:50%;background:var(--ink);color:#fff;font:700 7pt/3.8mm -apple-system,Arial;text-align:center;margin-right:.8mm}
+.ouvre{grid-column:1/-1;display:grid;grid-template-columns:112mm 1fr;gap:6mm;border-top:1.2mm solid var(--or);padding-top:2.5mm;overflow:hidden}
+.ouvre .g{font-size:52pt;font-weight:700;line-height:.86;letter-spacing:-.05em;color:var(--or)}.ouvre h2{font-size:20pt;line-height:1.05;letter-spacing:-.03em;margin:1.5mm 0 1.5mm}
+.ouvre .vue{margin:0;align-self:start}.ouvre h4{margin:3mm 0 1mm;font-size:8.5pt;color:var(--soft);font-weight:600}
+.vis{display:flex;flex-wrap:wrap;gap:1.8mm 4mm;align-items:flex-end}.vis div{font-size:8pt;line-height:1.2}.vis svg{display:block;margin-bottom:.8mm;overflow:visible}
+.essai{border:.35mm solid var(--ink);border-radius:1.5mm;padding:1mm 3mm;color:var(--ink);font-size:9pt;display:flex;gap:2.5mm;align-items:center}.essai .case{margin:0;width:4mm;height:4mm}
+.couv{display:flex;flex-direction:column}.couv h1{font-size:64pt;letter-spacing:-.055em;line-height:.9;margin-top:6mm}.couv .s{font-size:14pt;color:var(--soft);margin-top:4mm}.couv .vue{background:none;width:150mm;margin:8mm auto 0}
+.deuxcol{display:grid;grid-template-columns:1fr 1fr;gap:8mm}.texte h2{font-size:17pt;letter-spacing:-.03em;margin-bottom:3mm}.texte h3{font-size:11pt;margin:5mm 0 1.5mm}.texte li{margin:0 0 1mm 4mm}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;padding:1mm 2mm 1mm 0;border-bottom:.2mm solid var(--line)}th{color:var(--soft);font-weight:600}
+.col{overflow:hidden;height:100%}.col .l{display:grid;grid-template-columns:10mm 1fr 4mm;gap:1mm;padding:.5mm 0;border-bottom:.2mm solid var(--line);font-size:8.3pt;line-height:1.22}.col .l b{font-weight:700}.col .l small{color:var(--soft);font-size:7.5pt;display:block}.col .l .case{width:3.2mm;height:3.2mm;border-radius:.6mm;margin-top:.5mm}.col h3{font-size:10pt;margin:2.2mm 0 .5mm;color:var(--or)}.col h3:first-child{margin-top:0}
+.neuf .pas>.t{height:6mm}.neuf .n{font-size:12pt}.neuf h3{font-size:9.3pt}.neuf .pas{font-size:8pt}.neuf dl{grid-template-columns:15.5mm 1fr}.neuf .loupe{width:14mm;height:14mm}
+.piece{background:var(--or);color:#fff!important;font-size:9pt!important;font-weight:700;border-radius:1.2mm;padding:.6mm 2mm;white-space:nowrap}.neuf .debut{border-top-color:var(--or)}
+</style></head><body><canvas id="toile"></canvas><div id="livre"></div>
+<script id="d" type="application/json">/*DATA*/</script>
+<script id="g" type="text/plain">/*GEO*/</script>
+<script>
+{
+/*VUE*/
+/*MOTS*/
+/*LIT*/
+const VERSION='/*VERSION*/';
+/* ---- one still picture: parts in place, screws pulled out, arrow along the way in */
+let cibles={};const plat=document.createElement('canvas'),cx=plat.getContext('2d',{willReadFrequently:true});
+function photo(e,cam,w,h,u,trait=2){
+  const k=2,W=w*k,H=h*k,c=cibles[w+'x'+h]??=[tampon(W,H),tampon(W,H),tampon(W,H)];if(toile.width!==w||toile.height!==h){toile.width=w;toile.height=h}
+  const V=peint(cam,W,H,c[0].f,e,u);peint(cam,W,H,c[1].f,e,u,1);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,c[2].f);gl.drawBuffers([gl.COLOR_ATTACHMENT0]);gl.viewport(0,0,W,H);gl.disable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(P2.p);gl.bindVertexArray(vide);
+  [[c[0].a,'A'],[c[0].b,'B'],[c[1].b,'C']].forEach(([t,n],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(P2.U[n],i)});
+  gl.uniform2f(P2.U.px,trait/W,trait/H);gl.uniform3fv(P2.U.ink,ink);gl.uniform3fv(P2.U.acc,acc);gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,c[2].f);gl.readBuffer(gl.COLOR_ATTACHMENT0);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);gl.blitFramebuffer(0,0,W,H,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.LINEAR);
+  return V;
+}
+const met=(w,h,fond)=>{plat.width=w;plat.height=h;cx.fillStyle=fond;cx.fillRect(0,0,w,h);cx.drawImage(toile,0,0)};
+const milieu=n=>[0,1,2].map(i=>(G.B[n][i]+G.B[n][i+3])/2),bouge=(M,c)=>[0,1,2].map(i=>M[i]*c[0]+M[i+4]*c[1]+M[i+8]*c[2]+M[i+12]);
+const projete=(V,w,h)=>p=>{const f=i=>V[i]*p[0]+V[i+4]*p[1]+V[i+8]*p[2]+V[i+12];return[(f(0)*.5+.5)*w,(.5-f(1)*.5)*h]};
+const nu_=n=>D.noms[n].split('#')[0],mou=n=>/^(faisceau|cables|ruban|gaine)/.test(D.noms[n]),vol=n=>{const b=G.B[n];return(b[3]-b[0])*(b[4]-b[1])*(b[5]-b[2])};
+/* a plug that goes in with a cable already there: show the cable. A bench step that starts from nothing: the biggest part is the base, the others are what we add */
+const CABLE={'2.9':'faisceau_cassette_avant#3','3.9':'faisceau_cassette_arriere#5','5.2':'faisceau_avant','7.3':'faisceau_arret','14.3':'faisceau_energie'},FACE={'1.1':{e:-.62}};
+function dispose(e){
+  if(CABLE[e.i]){const n=D.noms.indexOf(CABLE[e.i]);return{...e,mob:[n],la:e.la.filter(x=>x!==n)}}
+  if(e.i==='5.8'){const a=MONTE.find(x=>x.i==='5.7');return{...e,w:null,la:[...a.la,...a.mob,...a.v.map(v=>v[0])]}}
+  if(!e.la.length&&!e.o&&e.mob.length>1&&!['10.1','13.8'].includes(e.i)){const g=e.mob.filter(n=>!mou(n)).sort((a,b)=>vol(b)-vol(a))[0];if(g!=null)return{...e,w:null,la:[g],mob:e.mob.filter(n=>n!==g)}}
+  return e;
+}
+/* separate blocks that move together: one arrow each */
+function blocs(L){const S_=L.filter(n=>!mou(n)),X=(S_.length?S_:L).map(n=>boite([n])),G_=[];for(const b of X){let a=[b];for(let i=G_.length;i--;)if(G_[i].some(c=>a.some(q=>[0,1,2].every(k=>q[k]<c[k+3]+12&&c[k]<q[k+3]+12))))a=a.concat(G_.splice(i,1)[0]);G_.push(a)}
+  const R_=G_.map(g=>g.reduce((a,b)=>a.map((x,k)=>k<3?Math.min(x,b[k]):Math.max(x,b[k]))));return R_.length<=4?R_:[R_.reduce((a,b)=>a.map((x,k)=>k<3?Math.min(x,b[k]):Math.max(x,b[k])))]}
+/* zoom on what is drawn when it leaves wide margins */
+function serre(e,cam,w,h,u,pts,max=.9){
+  for(let t=0;t<3;t++){const a=w/5|0,b=h/5|0,V=photo(e,cam,a,b,u,1);met(a,b,'#f4f4f2');const px=cx.getImageData(0,0,a,b).data;let x0=a,x1=0,y0=b,y1=0;for(let j=0;j<b;j++)for(let i=0;i<a;i++)if(Math.abs(px[4*(j*a+i)]-244)>3||Math.abs(px[4*(j*a+i)+2]-242)>3){x0=Math.min(x0,i);x1=Math.max(x1,i+1);y0=Math.min(y0,j);y1=Math.max(y1,j+1)}
+    for(const p of pts.map(projete(V,a,b))){x0=Math.min(x0,p[0]-3);x1=Math.max(x1,p[0]+3);y0=Math.min(y0,p[1]-3);y1=Math.max(y1,p[1]+3)}
+    if(x0<1||y0<1||x1>a-1||y1>b-1)return;const f=Math.max((x1-x0)/a,(y1-y0)/b)/max;if(f>.97)return;const mx=(x0+x1)/a-1,my=1-(y0+y1)/b,rx=cam.r*w/h,ca=Math.cos(cam.a),sa=Math.sin(cam.a),ce=Math.cos(cam.e),se=Math.sin(cam.e);
+    cam.c=cam.c.map((c,i)=>c+[-sa,ca,0][i]*mx*rx+[-ca*se,-sa*se,ce][i]*my*cam.r);cam.r*=f}
+}
+const sorties=e=>e.v.map(([n,d,L])=>{const c=milieu(n);return[c,c.map((x,i)=>x+d[i]*(L+30))]});
+function vue(e0,w,h,sort){
+  const e=sort?e0:dispose(e0);delete e._s;delete e._t;const tous=[...e.la,...e.mob,...e.v.map(v=>v[0])],gr=diag(boite(tous)),cam=Object.assign(cadre(e),FACE[e.i]),asp=w/h,flech=[],pts=[...(e.p||[]).map(p=>p[0]),...sorties(e).map(s=>s[1])];
+  if(cam.r>gr*.4&&gr>900){const b=boite(tous);cam.c=[0,1,2].map(i=>(b[i]+b[i+3])/2);cam.r=gr*.52;cam.e=Math.min(cam.e,.5);for(let i=0;i<8;i++)pts.push([b[i&1?3:0],b[i&2?4:1],b[i&4?5:2]])}
+  if(e.mob.length){const b=boite(e.mob);for(let i=0;i<8;i++)pts.push([b[i&1?3:0],b[i&2?4:1],b[i&4?5:2]])}
+  /* everything that matters inside the frame */
+  for(let t=0;t<4&&pts.length;t++){const V=regard(cam,asp),q=pts.map(projete(V,2,2)).map(([x,y])=>[x-1,1-y]),x0=Math.min(...q.map(a=>a[0])),x1=Math.max(...q.map(a=>a[0])),y0=Math.min(...q.map(a=>a[1])),y1=Math.max(...q.map(a=>a[1]));
+    const dedans=x0>-.9&&x1<.9&&y0>-.86&&y1<.86;if(dedans)break;const mx=(x0+x1)/2,my=(y0+y1)/2,rx=cam.r*asp,ca=Math.cos(cam.a),sa=Math.sin(cam.a),ce=Math.cos(cam.e),se=Math.sin(cam.e);
+    cam.c=cam.c.map((c,i)=>c+[-sa,ca,0][i]*mx*rx+[-ca*se,-sa*se,ce][i]*my*cam.r);cam.r*=Math.max(1,(x1-x0)/1.76,(y1-y0)/1.66)}
+  serre(e,cam,w,h,.5,pts);
+  const V=photo(e,cam,w,h,.5),pr=projete(V,w,h);met(w,h,'#f4f4f2');const im=cx.getImageData(0,0,w,h).data,orange=([x,y])=>{x|=0;y|=0;if(x<0||y<0||x>=w||y>=h)return false;const o=4*(y*w+x);return im[o]>120&&im[o]>im[o+2]*2.6&&im[o]>im[o+1]*1.9};
+  let s='';const fl=(a,z,ep)=>{const l=Math.hypot(z[0]-a[0],z[1]-a[1]);if(l<1)return'';const x=(z[0]-a[0])/l,y=(z[1]-a[1])/l,k=ep*3.6;return`<path d="M${z[0]},${z[1]}l${-x*k-y*k*.5},${-y*k+x*k*.5}l${y*k},${-x*k}z"/>`};
+  for(const [c,o] of sorties(e)){const a=pr(o),z=pr(c);s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${z[0]}" y2="${z[1]}" stroke="#171717" stroke-width="2.4" stroke-dasharray="7 6"/>`}
+  if(e.mob.length&&e.w)for(const b of blocs(e.mob)){const c=[0,1,2].map(i=>(b[i]+b[i+3])/2),t=diag(boite(e.mob)),lon=(x,y)=>Math.hypot(x[0]-y[0],x[1]-y[1]);let P=[];for(let i=0;i<=80;i++)P.push(pr(bouge(chemin(e.w,i/80,t),c)));
+    let d=0,Q=[P[0]];for(let i=1;i<P.length;i++){d+=lon(P[i],P[i-1]);Q.push(P[i]);if(d>w*.46)break}
+    if(d<w*.05)continue;
+    /* fine points along the way, stop a little inside the outline of the part */
+    const F=[];for(let i=1;i<Q.length;i++){const n=Math.max(1,lon(Q[i],Q[i-1])/3|0);for(let k=0;k<n;k++)F.push(Q[i-1].map((x,q)=>x+(Q[i][q]-x)*k/n))}F.push(Q.at(-1));
+    let k=F.length-1;while(k>0&&!orange(F[k]))k--;const lg=a=>{let l=0;for(let i=a+1;i<F.length;i++)l+=lon(F[i],F[i-1]);return l};let deb=Math.max(0,k-(sort?0:10));if(lg(deb)<w*.14)deb=0;
+    const L=sort?F.slice(deb):F.slice(deb).reverse(),z=L.at(-1);let q=L.length-2;while(q>0&&lon(z,L[q])<26)q--;const g=L.filter(p=>lon(z,p)>18);if(g.length<2||lon(z,L[0])<w*.09)continue;flech.push(...L);const D_='M'+g.filter((_,i)=>i%4===0||i===g.length-1).map(p=>p.map(x=>x.toFixed(1))).join('L');
+    s+=`<path d="${D_}" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><g fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round">${fl(L[q],z,9)}</g><path d="${D_}" fill="none" stroke="#171717" stroke-width="6.5" stroke-linejoin="round"/><g fill="#171717">${fl(L[q],z,9)}</g>`}
+  const B_=(e.p||[]).map(p=>pr(p[0])),A_=B_.map(p=>[...p]);for(let t=0;t<60;t++)for(let i=0;i<A_.length;i++)for(let k=0;k<i;k++){const dx=A_[i][0]-A_[k][0]||1,dy=A_[i][1]-A_[k][1],l=Math.hypot(dx,dy);if(l<46){const f=(46-l)/2/l;A_[i][0]+=dx*f;A_[i][1]+=dy*f;A_[k][0]-=dx*f;A_[k][1]-=dy*f}}
+  A_.forEach(([x,y],i)=>{if(Math.hypot(x-B_[i][0],y-B_[i][1])>3)s+=`<path d="M${x},${y}L${B_[i]}" stroke="#171717" stroke-width="3"/>`});
+  A_.forEach(([x,y],i)=>{s+=`<circle cx="${x}" cy="${y}" r="19" fill="#171717" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+8}" fill="#fff" font-size="23" font-weight="700" text-anchor="middle">${i+1}</text>`});
+  /* where it is, when the picture is a close-up */
+  let loupe='';const img=plat.toDataURL('image/jpeg',.82);
+  if(cam.r<gr*.27){const m=230*w/900|0,px=cx.getImageData(0,0,w,h).data,coins=[[0,0],[1,0],[0,1],[1,1]].map(([x,y])=>{let k=0;for(let j=0;j<m;j+=5)for(let i=0;i<m;i+=5){const o=4*((y?h-1-j:j)*w+(x?w-1-i:i));if(px[o]!==244||px[o+1]!==244)k++}for(const q of [...flech,...(e.p||[]).map(p=>pr(p[0]))]){if((x?q[0]>w-m:q[0]<m)&&(y?q[1]>h-m:q[1]<m))k+=9e3}return[k,x,y]}).sort((a,b)=>a[0]-b[0])[0];
+    const b=boite(tous),c=[0,1,2].map(i=>(b[i]+b[i+3])/2);const Vl=photo(e,{a:cam.a,e:Math.abs(cam.e)<1?.24:cam.e,r:gr*.5,c},240,240,0,1.5);met(240,240,'#fff');{const q=projete(Vl,240,240)(cam.c),m=Math.max(14,120*cam.r/(gr*.5));cx.strokeStyle='#d9480f';cx.lineWidth=5;cx.beginPath();cx.arc(q[0],q[1],m,0,7);cx.stroke()}loupe=`<img class="loupe" src="${plat.toDataURL('image/jpeg',.82)}" style="${coins[1]?'right':'left'}:0;${coins[2]?'bottom':'top'}:0">`}
+  return`<div class="vue" style="aspect-ratio:${w}/${h}"><img src="${img}"><svg viewBox="0 0 ${w} ${h}">${s}</svg>${loupe}</div>`;
+}
+/* ---- screws at real size */
+const TETE={2:[3.8,2],2.5:[4.5,2.5],3:[5.5,3],4:[7,4],6:[10,6]},FR={2:[3.8,1.2],2.5:[4.7,1.5],3:[5.5,1.7],4:[8,2.3],6:[12,3.3]},BO={4:[7.6,2.2]},EC={6:[10,5]};
+function dessineVis(q){
+  const m=q.match(/^(\d+)\s+(.+)$/),t=m[2].replace(/\u00a0/g,' '),r=t.match(/M([\d,]+)(?: × ([\d,]+))?/),d=+r[1].replace(',','.'),L=r[2]?+r[2]:0;let s,l,h;
+  if(/écrou/.test(t)){[h,l]=EC[d];s=`<rect x=".1" y=".1" width="${l-.2}" height="${h-.2}" rx=".5"/><path d="M.1,${h*.27}H${l-.1}M.1,${h*.73}H${l-.1}"/>`}
+  else{const f=/frais/.test(t),b=/bomb/.test(t),[a,k]=(f?FR:b?BO:TETE)[d];h=a;const c=a/2,x=f?k:k;l=f?L:L+k;
+    s=(f?`<path d="M.1,.1V${a-.1}L${k},${c+d/2}V${c-d/2}z"/>`:b?`<path d="M${k},.1V${a-.1}Q.1,${a*.82} .1,${c}Q.1,${a*.18} ${k},.1z"/>`:`<rect x=".1" y=".1" width="${k}" height="${a-.2}" rx=".3"/>`)+`<rect x="${x}" y="${c-d/2}" width="${l-x-.1}" height="${d}"/>`;for(let i=x+1;i<l-.4;i+=d*.3)s+=`<path d="M${i},${c-d/2}l${d*.12},${d}" stroke-width=".12"/>`}
+  return`<div><svg width="${l}mm" height="${h}mm" viewBox="0 0 ${l} ${h}" fill="#fff" stroke="#171717" stroke-width=".22">${s}</svg><b>${m[1]}</b> ${esc(t)}</div>`;
+}
+const eclate=q=>q?q.split(/, (?=\d+[\s\u00a0])/):[];
+/* ---- pages */
+const livre=$('livre');let num=0;
+const page=(titre,corps,cl,bas='')=>{num++;livre.insertAdjacentHTML('beforeend',`<section class="page"><div class="haut"><span>${titre}</span><span>Monter Nano</span></div><div class="corps ${cl}">${corps}</div><div class="bas"><span>${bas}</span><b>${num}</b></div></section>`);return livre.lastElementChild.querySelector('.corps')};
+const poids=g=>g>=400?(g>=1000?(g/1000).toFixed(1).replace('.',',')+' kg':g+' g'):'';
+const lignes=L=>{L=L.filter(x=>x[1]);return L.length?`<dl>${L.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`:''};
+const prises=e=>(e.p||[]).map((p,i)=>`<span class="pr"><i>${i+1}</i>${esc(p[2])}</span>`).join(' ');
+const etape=e=>`<article class="pas"><div class="t"><b class="n">${e.i}</b><span>${e.b?'Sur la table':'Sur le robot'}</span>${e.g2?'<span class="deux">À deux</span>':''}<i class="case"></i></div>${vue(e,900,800)}<h3>${esc(e.t)}</h3>${e.n?`<p>${esc(e.n)}</p>`:''}${lignes([['Vis',esc(vis(e))],['Brancher',prises(e)],['Tient par',esc(e.h||'')],['Poids',poids(e.gr)]])}</article>`;
+function ouvre(k){
+  const s=D.sachets[k-1],E=MONTE.filter(e=>e.s===k),z=E.at(-1),fin=e=>[...e.la,...e.mob,...e.v.map(v=>v[0])],pris=new Set(E.map(e=>e.o));
+  /* what leaves the bag: the robot so far, or each finished block */
+  const B=z.b?[...new Set(E.filter(e=>e.b&&!pris.has(e.b)).map(e=>e.b))].map(b=>fin(E.findLast(e=>e.b===b))):[fin(z)],n=B.length>1?2:1,t=n>1?560:900;
+  const I=B.map(L=>{const b=boite(L),e0={fin:1,la:L,mob:[],v:[]},cam={a:.75,e:.42,r:diag(b)*.5,c:[0,1,2].map(i=>(b[i]+b[i+3])/2)};serre(e0,cam,t,t,0,[]);photo(e0,cam,t,t,0);met(t,t,'#f4f4f2');return`<img src="${plat.toDataURL('image/jpeg',.84)}">`}).join('');
+  return`<header class="ouvre"><div class="vue" style="aspect-ratio:1;display:grid;align-content:center;grid-template-columns:repeat(${n},1fr)">${I}</div><div><div class="g">${k}</div><h2>${esc(s[0])}</h2><p>${esc(s[1])}.</p><p>${E.length} étapes${s[3]>1?', à deux pour les plus lourdes':''}.</p>${s[4]?`<h4>À sortir du sachet, taille réelle</h4><div class="vis">${eclate(s[4]).map(dessineVis).join('')}</div>`:'<h4>Aucune vis. Tout se clipse ou se glisse.</h4>'}</div></header>`;
+}
+function fabrique(){
+  /* cover */
+  {const b=boite(tout);photo({fin:1,la:tout,mob:[],v:[]},{a:.75,e:.24,r:diag(b)*.43,c:[0,1,2].map(i=>(b[i]+b[i+3])/2)},1300,1650,0);met(1300,1650,'#fff');
+   livre.insertAdjacentHTML('beforeend',`<section class="page"><span></span><div class="couv"><h1>Monter<br>Nano</h1><p class="s">14 sachets, ${S.length} étapes. Du socle vers le haut, le bras en dernier.</p><div class="vue"><img src="${plat.toDataURL('image/jpeg',.88)}"></div></div><div class="bas"><span>${VERSION}</span></div></section>`);num=1}
+  page('Avant de commencer',`<div><h2>Avant de commencer</h2><p>Les pièces en alu et en 3D sont prêtes. Les câbles sont déjà dans leurs gaines. Chaque sachet se prépare sur la table, s’essaie, puis se pose.</p>
+   <h3>Lire un plan</h3><ul><li><b style="color:var(--or)">Orange</b> : la pièce du moment. On la voit aussi à travers ce qui la cache.</li><li>Flèche : le chemin pour la mettre en place.</li><li>Pointillés : le trou où va la vis.</li><li>Pastille noire : une prise à brancher, avec son nom dessous.</li><li>Petite image : où l’on est sur l’ensemble.</li><li>Carré : à cocher une fois fait.</li></ul>
+   <h3>Outils</h3><ul>${D.outils_l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   <h3>Pas encore dessiné</h3><ul>${D.reste_l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+   <div><h3 style="margin-top:0">Les 14 sachets</h3><table><tr><th></th><th>Sachet</th><th>Étapes</th><th>À</th></tr>${D.sachets.map((s,i)=>`<tr><td><b>${i+1}</b></td><td>${esc(s[0])}</td><td>${S.filter(e=>e.s===i+1).length}</td><td>${s[3]>1?'deux':'un'}</td></tr>`).join('')}</table>
+   <h3>Taille réelle</h3><p>Imprimer à 100 %, sans ajuster à la page. Ce trait fait 50 mm, sinon les vis dessinées sont fausses.</p><svg width="50mm" height="6mm" viewBox="0 0 50 6" style="margin-top:2mm;overflow:visible" stroke="#171717" stroke-width=".35"><path d="M0,1V5M50,1V5M0,3H50M10,2V4M20,2V4M30,2V4M40,2V4"/></svg>
+   <h3>Ce que le calcul ne dit pas</h3><ul>${D.limites_l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p style="margin-top:3mm"><b>Rien n’a encore été monté en vrai.</b> Faire relire par quelqu’un de qualifié avant de fabriquer.</p></div>`,'texte deuxcol');
+  /* build */
+  for(let k=1;k<=D.sachets.length;k++){const s=D.sachets[k-1],E=MONTE.filter(e=>e.s===k),t=`<b>Sachet ${k}</b> · ${esc(s[0])}`,P=[[ouvre(k),...E.slice(0,2).map(etape)]];for(let i=2;i<E.length;i+=4)P.push(E.slice(i,i+4).map(etape));
+    P.forEach((c,i)=>page(t,c.join(''),'quatre',i===P.length-1?`<span class="essai"><i class="case"></i><span><b>${k<D.sachets.length?'Essai avant de continuer.':'Dernier essai.'}</b> ${esc(s[2])}</span></span>`:''))}
+  /* take apart: same drawings, read backwards */
+  {const L=[];for(let k=D.sachets.length;k;k--){L.push(`<h3>Sachet ${k} · ${esc(D.sachets[k-1][0])}</h3>`);for(const e of MONTE.filter(e=>e.s===k).reverse()){const q=[e.nd,e.q&&vis(e)].filter(Boolean).map(esc).join(' ');L.push(`<div class="l"><b>${e.i}</b><span>${esc(e.d)}${q?`<small>${q}</small>`:''}</span><i class="case"></i></div>`)}}
+   let c=null,cols=[];const neuve=()=>{const p=page('<b>Démonter</b> · du bras vers le socle. Le numéro renvoie au plan de montage.','<div class="col"></div><div class="col"></div>','deuxcol');cols=[...p.children]};neuve();c=cols.shift();
+   for(let i=0;i<L.length;i++){c.insertAdjacentHTML('beforeend',L[i]);if(c.scrollHeight>c.clientHeight+1){const x=c.lastElementChild;x.remove();const titre=c.lastElementChild?.tagName==='H3'?c.lastElementChild:null;titre?.remove();if(!cols.length)neuve();c=cols.shift();if(titre)c.append(titre);c.append(x)}}}
+  /* repairs */
+  {const seul=Object.fromEntries(R.filter(r=>r.ops.length===1).map(r=>[r.ops[0].t,r.nom])),FIL={'Débrancher le moteur gauche, par le dessus':'faisceau_cassette_avant#3','Dérouler les cinq fils de J3':'cables_s3#0'};
+   const C=R.flatMap(r=>{const n=r.ops.length,deja=n>1&&seul[r.ops[0].t];return r.ops.map((o,i)=>{if(!i&&deja)return'';const f=D.noms.indexOf(FIL[o.t]),e={...o,mob:f<0?o.m:[f],la:f<0?o.r:o.r.filter(x=>x!==f),v:o.v||[]},un=i===(deja?1:0);
+     return`<article class="pas ${un?'debut':''}"><div class="t">${un?`<span class="piece">${esc(r.nom)}</span>`:`<span>${esc(r.nom)}</span>`}<b class="n" style="margin-left:auto">${i+1}/${n}</b></div>${vue(e,700,520,1)}<h3>${esc(o.t)}</h3>${un&&deja?`<p><b>1/${n}, d’abord :</b> ${esc(r.ops[0].t[0].toLowerCase()+r.ops[0].t.slice(1))}. Voir ${esc(deja)}.</p>`:''}${o.n?`<p>${esc(o.n)}</p>`:''}${lignes([['Dévisser',esc(vis(e))],['Débrancher',prises(e)],['Sortir',esc(o.sens||'')],['Poids',poids(o.gr)]])}</article>`}).filter(Boolean)});
+   for(let i=0;i<C.length;i+=9)page('<b>Réparer</b> · ce qu’il faut ôter sur le robot fini. Remonter dans l’ordre inverse.',C.slice(i,i+9).join(''),'neuf')}
+  /* a cell with a lot to say gets a smaller picture */
+  for(const p of document.querySelectorAll('.pas')){const v=p.querySelector('.vue');for(let k=96;k>66&&p.scrollHeight>p.clientHeight+1;k-=4){v.style.width=k+'%';v.style.alignSelf='center'}}
+  const trop=[...document.querySelectorAll('.pas,.ouvre,.corps,.col')].filter(x=>x.scrollHeight>x.clientHeight+2||x.scrollWidth>x.clientWidth+2);console.log('PLANS pages',num,'| trop pleins',trop.length,trop.slice(0,30).map(x=>(x.querySelector('.n,.g')?.textContent||x.className)+' '+(x.scrollHeight-x.clientHeight)).join(', '));
+}
+lit().then(()=>{fabrique();document.title='Monter Nano, les plans'}).catch(e=>console.log('PLANS erreur',e&&e.stack||e));
+}
+</script></body></html>
