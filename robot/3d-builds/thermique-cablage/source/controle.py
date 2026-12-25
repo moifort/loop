@@ -45,23 +45,37 @@ def sort(nom, A, B, d, L, pas=3.):
 fx = lambda *s: {k: v for k, v in FIX.items() if k not in s}; cartes = ('carte_mere', 'calculateur')
 fiches = {k: v for k, v in PH.items() if '.prises.' in k}; haut = {k: v for k, v in fiches.items() if k.split('.')[0] in ('energie', 'charge', 's_tronc', 'arret')}
 haut = {f'{k}.{i}': m for k, v in haut.items() for i, m in enumerate(v.decompose()) if abs(m.bounding_box()[2] - 90.3) < .5 and m.bounding_box()[1] < -80}
-sort('fiches du haut vers le haut', haut, {**fx(), **PG}, Z, 12); bas = {f'{k}.{i}': m for k, v in fiches.items() if k.split('.')[0] in ('avant', 'arriere') for i, m in enumerate(v.decompose()) if m.bounding_box()[1] < -80 and m.bounding_box()[2] < 60 and abs(m.bounding_box()[0]) < 100}
-sort('fiches du bas vers le bas', bas, {**fx(), **q(PG, 'mur_froid', 'vis_mur', 'carte_mere')}, NZ, 7, 1.); sort('carte et calculateur, vis ôtées', {k: v for k, v in q(PG, *cartes).items() if 'bloc' not in k and '.pads.' not in k}, {**fx(), **q(PG, 'mur_froid', 'joint_mur', 'carte_avant', 'carte_arriere')}, NY, 60)
-tours = {'batterie': FIX['batterie']}; sort('mur froid, après la carte', q(PG, 'mur_froid', 'joint_mur', 'pads_mur'), {**fx('visserie_socle'), 'tige M6': FIX['visserie_socle'] - b(-182, -150, -90, -56, 49, 70) + cy((-167, -72, 40), Z, 23, 3), **q(PH, 'cassette_avant', 'cassette_arriere')}, Z, 90); S1 = {n: M_(n, Q0) for n in mobiles if n in Q0 and not M_(n, Q0).is_empty() and M_(n, Q0).bounding_box()[2] < 240}; reste = {**fx('batterie', 'sangles'), **PG, **sans(PH, 'energie'), **S1}
+sort('fiches du haut vers le haut', haut, {**fx(), **PG}, Z, 12);
+bout = {k: U([m for m in v.decompose() if m.bounding_box()[1] < -99]) for k, v in fiches.items() if k.split('.')[0] in ('avant', 'arriere')}; AV = {k: v for k, v in bout.items() if k.startswith('avant')}; AR = {k: v for k, v in bout.items() if k.startswith('arriere')}
+sort('fiche avant de la carte, vers soi', AV, {**fx(), **PG}, NY, 24, 2.); sort('fiche arrière de la carte, vers l’arrière', AR, {**fx(), **PG}, NX, 24, 2.); bas = {**AV, **AR}
+sort('carte et calculateur, vis ôtées', {k: v for k, v in q(PG, *cartes).items() if 'bloc' not in k and '.pads.' not in k}, {**fx(), **q(PG, 'mur_froid', 'joint_mur', 'carte_avant', 'carte_arriere')}, NY, 60)
+S1 = {n: M_(n, Q0) for n in mobiles if n in Q0 and not M_(n, Q0).is_empty() and M_(n, Q0).bounding_box()[2] < 340}
+bloc_ = {**q(PG, 'mur_froid', 'joint_mur', 'pads_mur', *cartes), 'vis_mur': PG['vis_mur.corps.0'] - cy((*VM, 30), Z, 40, 4)}; tige = {**fx('visserie_socle'), 'tige M6': FIX['visserie_socle'] - b(-182, -150, -90, -56, 49, 70) + cy((-167, -72, 40), Z, 23, 3), **q(PG, 'carte_avant', 'carte_arriere'), **q(PH, 'cassette_avant', 'cassette_arriere')}
+sort('mur, carte et calculateur d’un bloc, une M4 et un écrou M6 ôtés', bloc_, {**tige, **S1}, Z, 90)
+tours = {'batterie': FIX['batterie']}; reste = {**fx('batterie', 'sangles'), **PG, **sans(PH, 'energie'), **S1}
 sort('batterie, sangles et énergie ôtées, vers le haut', tours, reste, Z, 33); sort('batterie, puis vers la gauche', {'batterie': FIX['batterie'].translate([0, 0, 33])}, reste, Y, 150, 5.)
 for n in ('avant', 'arriere'): sort(f'carte {n}, fiches ôtées', q(PG, f'carte_{n}'), {**fx(), **q(PG, 'mur_froid')}, Z, 45)
 # 3. screwdriver, 7 x 90 mm in front of each head
 def tourne(nom, p, d, B, L=90): h = heurts({nom: cy(np.array(p) + np.array(d) * .3, d, L, 3.5)}, B, 2.); note(not h, f'tournevis {nom}' + (f' HEURTE {h[:4]}' if h else ''))
 for x, z in PIH: tourne(f'M2,5 ({x:.0f}, {z:.0f})', (x, YC - 8.7, z), NY, {**fx(), **PG, **PH})
 for x, z in VG: tourne(f'M3 ({x:.0f}, {z:.0f})', (x, YP - EC - 2.5, z), NY, {**fx(), **PG, **PH})
-for x, y in ((-20, -96), (80, -115)): tourne(f'M4 du lest ({x}, {y}), avant la carte', (x, y, ZL + EP + 4), Z, {**fx(), **q(PG, 'mur_froid'), **q(PH, 'avant', 'arriere')})
+tourne('M4 du mur dans le lest, carte et calculateur en place', (*VM, ZL + EP + 4), Z, {**fx(), **PG, **sans(PH, 'energie', 'charge', 's_tronc', 'arret')}, 110)
 h = heurts({'clé': cy((-167, -72, 58.5), Z, 60, 8)}, {**fx('visserie_socle'), **q(PG, 'mur_froid')}, 2.); note(not h, f'clé à pipe M6 arrière {h[:3]}')
 # 4. fingers: 15 mm clear on two opposite sides of each plug
 tout = {**fx(), **PG, **sans(PH)}
 for k, m in {**haut, **bas}.items():
+    if k in AR: continue
     x0, y0, z0, x1, y1, z1 = m.bounding_box(); autres = {n: v for n, v in tout.items() if n.split('.')[0] != k.split('.')[0]}; dz = (z0, z1) if z0 > 80 else (z0 - 3, z1 - 3)
+    if k in AV: continue
     for cote, (a, c) in (('dehors', (y0 - 15, y0 - .3)), ('dedans', (y1 + .3, y1 + 15))):
         boite = b(x0 + 1, x1 - 1, a, c, *dz); pris = sum((boite ^ v).volume() for v in autres.values() if bbx(boite.bounding_box(), v.bounding_box())) / boite.volume(); note(pris < .12, f'doigts {k} {cote} : {100 * pris:.0f} % occupé')
+for k, m in bas.items():                                                   # the two plugs on the face and on the end of the board: thumb and finger left and right, or above and below
+    B_ = m.bounding_box(); axes = (0, 2) if k in AV else (1, 2); libre = {}
+    for a in axes:
+        p = []
+        for lo, hi in ((B_[a] - 15, B_[a] - .3), (B_[a + 3] + .3, B_[a + 3] + 15)): c = [B_[0] + 1, B_[1] + 1, B_[2] + 1, B_[3] - 1, B_[4] - 1, B_[5] - 1]; c[a], c[a + 3] = lo, hi; bo = m3.Manifold.cube([c[i + 3] - c[i] for i in range(3)]).translate(c[:3]); p.append(sum((bo ^ v).volume() for n, v in tout.items() if n.split('.')[0] != k.split('.')[0] and bbx(bo.bounding_box(), v.bounding_box())) / bo.volume())
+        libre['xyz'[a]] = max(p)
+    note(min(libre.values()) < .12, f'doigts {k} : ' + ', '.join(f'{a} {100 * v:.0f} %' for a, v in libre.items()) + ' occupé')
 # 4b. the induction receiver of the charging study (its own solids) still fits in the rear bay, and still goes in from above
 R_ = Path(__file__).resolve().parents[2] / 'recharge/station/solides.npz'
 if R_.exists():

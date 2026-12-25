@@ -11,7 +11,7 @@ def prise(h, k, coul=JAUNE): H.setdefault(h, []).append(('prises', k, coul)); g.
 rond = lambda c, u, v, r, n: [tuple(np.array(c) + r * (np.cos(a) * np.array(u) + np.sin(a) * np.array(v))) for a in np.arange(n) * 2 * np.pi / n + .4]
 prise('energie', b(XT['batterie'][0], XT['batterie'][1], YP, YP + 9, 90.3, 101)); prise('energie', b(-64, -48, 77, 93, 84, 111)); XB = sum(XT['batterie']) / 2
 prise('charge', b(XT['charge'][0], XT['charge'][1], YP, YP + 9, 90.3, 100)); prise('s_tronc', b(*XT['s1'], YP, YP + 9, 90.3, 100) + b(*XT['s2'], YP, YP + 9, 90.3, 100))
-for n, (x0, x1) in (('avant', SAV), ('arriere', SAR)): prise(n, b(x0 + .5, x1 - .5, YP + 1, YP + 10.2, 52, 61.8) + (CAV if n == 'avant' else CAR)[2])
+prise('avant', b(XAV[0] + .5, XAV[1] - .5, YPE - 19.8, YPE - 10, 70.4, 79.6) + CAV[2]); prise('arriere', b(-121.8, -112, YPE - 9.6, YPE - .4, ZAR[0] + .5, ZAR[1] - .5) + CAR[2])
 usb = b(PX0 + 88.4, PX0 + 98, YC + 1, YC + 15, 91.5, 104.5); prise('usb', usb)
 yq = YP + 4.5
 # ---- energy : battery to board, over the wall
@@ -36,35 +36,40 @@ P = trace(g, (252, -11, 109), NZ, (xa + 13, -76.6, 108.5), (-1, -.25, 0), 4., je
 eventail('arret', rond((xa + 13, -76.6, 108.5), Y, Z, .9, 4), (-1, -.25, 0), [(xa + e, yq + f, 100) for e, f in ((1.5, 1.5), (-1.5, 1.5), (-1.5, -1.5), (1.5, -1.5))], NZ, 1.3, ORANGE, 1.2)
 # ---- USB of the S
 P = trace(g, (PX0 + 93, YC + 8, 104.5), Z, (146, -72.5, 121), X, 4., jeu=.8, R=12, bout=(4, 4), libre=(5, 5), nom='USB du S'); pose_gaine('usb', P, 4., GRIS)
-# ---- front and rear harnesses : power and data in two sheaths, in the slot of the ballast
-for n, s, (x0, x1), C, npin in (('avant', 1, SAV, CAV, 4), ('arriere', -1, SAR, CAR, 5)):
-    ym, L = C[3], C[4]; xb = 55 if s > 0 else -86; xp = [x0 + 3.15 + 3 * i for i in range(npin)]; ypin = [ym - (npin - 1) * 1.5 + 3 * i for i in range(npin)]
-    best = None; DG = (4.6, 5.4)
-    for yp, yd in ((-100.6, -90.6), (-90.6, -100.6)):
+# ---- front and rear harnesses : power and data in two sheaths; the front one lies in the slot of the ballast, the rear one flies straight above it
+DG = (4.6, 5.4); QUOI = (('puissance', 0, ROUGE), ('données', 1, BLEU))
+for n, s, C, npin in (('avant', 1, CAV, 4), ('arriere', -1, CAR, 5)):
+    ym = C[3]; ypin = [ym - (npin - 1) * 1.5 + 3 * i for i in range(npin)]; best = None; ya = YPE - 5
+    for u in ((0, 1), (1, 0)):
         for zp, zd in ((73.4, 82), (82, 73.4)):
             for ordre in ((0, 1), (1, 0)):
                 occ = g.occ.copy(); L_ = {}; sc = 0
                 for i in ordre:
-                    y, zf = ((yp, zp), (yd, zd))[i]; P = trace(g, (xb, y, 37.2), (s, 0, 0), (s * 196.6, -72, zf), (s * .25, 1, 0), DG[i], jeu=.7, R=3 * DG[i], bout=(6, 4), libre=(4, 6), nom=f"{n}, {('puissance', 'données')[i]}"); L_[i] = (P, y, zf); sc += min(rayon(P).min() / (3 * DG[i]), 1); g.ajoute([tube(P, DG[i] / 2)])
+                    zf = (zp, zd)[i]; a, da = (((55, (-100.6, -90.6)[u[i]], 37.2), X) if s > 0 else ((-136, ya, 85 + (4.6, -4.6)[u[i]]), NX))
+                    P = trace(g, a, da, (s * 196.6, -72, zf), (s * .25, 1, 0), DG[i], jeu=.7, R=3 * DG[i], bout=(6, 4), libre=(4, 6), nom=f"{n}, {('puissance', 'données')[i]}"); L_[i] = (P, a, zf); sc += min(rayon(P).min() / (3 * DG[i]), 1); g.ajoute([tube(P, DG[i] / 2)])
                 g.occ = occ; g.d = None
                 if best is None or sc > best[0] + .01: best = (sc, L_)
                 if sc >= 1.95: break
             if best[0] >= 1.95: break
         if best[0] >= 1.95: break
-    for q, i, col, coul in (('puissance', 0, ROUGE, ROUGE), ('données', 1, BLEU, BLEU)):
-        P, y, zf = best[1][i]; pose_gaine(n, P, DG[i], col)
-        a = xp if q == 'données' else xp[-2:]; yk = YP + (3.6 if q == 'puissance' else 7.6); d = 1.8 if q == 'puissance' else 1.3; m = len(a)
-        eventail(n, [(x, yk, 52) for x in a], NZ, rond((xb, y, 37.2), Y, Z, 1.5, m), (s, 0, 0), d, coul, 1.)
-        eventail(n, rond((s * 196.6, -72, zf), X, Z, 1.5, m), (s * .25, 1, 0), [(s * 204.5, v, 73.9 if q == 'puissance' else 78.3) for v in (ypin if q == 'données' else ypin[-2:])], (s, 0, 0), d, coul, 1.)
+    for q, i, col in QUOI:
+        P, a, zf = best[1][i]; pose_gaine(n, P, DG[i], col); d = 1.8 if i == 0 else 1.3; m = 2 if i == 0 else 4 if s > 0 else 5
+        if s > 0:                                                          # out of the board, down in front of it, into the slot
+            H.setdefault(n, []).append(('fils', U([tube(np.vstack([hermite(p, NY, q_, (.3, .75, -1), .95), hermite(q_, (.3, .75, -1), e, X, .95)[1:]]), d / 2, 8) for p, q_, e in zip([(XAV[0] + 3.15 + 3 * k, YPE - 19.8, 73.5 if i else 76.5) for k in ((2, 3) if i == 0 else range(4))], [((27 + 2.4 * k, -110.5 + 1.6 * k, 59.5) if i == 0 else (15 + 2.4 * k, -108.5 + 1.6 * k, 58.5)) for k in range(m)], rond(a, Y, Z, 1.4, m))]), col)); g.ajoute([H[n][-1][1]])
+        else:
+            zs = [ZAR[0] + 3.15 + 3 * k for k in range(5)]; haut = a[2] > 85; zq = (zs[-2:] if haut else zs[:2]) if i == 0 else zs
+            eventail(n, [(-121.8, ya + (2.3 if (i == 0) else -2.3), z) for z in zq], NX, [(a[0], a[1] + 1.4 * np.cos(t), a[2] + 1.4 * np.sin(t)) for t in np.linspace(-1.2, 1.2, m)], NX, d, col, 1.)
+        eventail(n, rond((s * 196.6, -72, zf), X, Z, 1.5, m), (s * .25, 1, 0), [(s * 204.5, v, 73.9 if i == 0 else 78.3) for v in (ypin if i else ypin[-2:])], (s, 0, 0), d, col, 1.)
 # ---- cassettes
 SO = {'coin_g': lambda s: ((s * 303, 113, 69), (-s, -1, 0)), 'coin_d': lambda s: ((s * 303, -113, 69), (-s, 1, 0)), 'centre': lambda s: ((s * 301.5, 0, 69), (-s, 0, 0)), 'laterale_g': lambda s: ((s * 165, 119.5, 70), NY), 'laterale_d': lambda s: ((s * 165, -119.5, 70), Y)}
 VIA = {'laterale_g': lambda s: [(s * 199, 45, 47), (s * 204, 0, 43)], 'coin_g': lambda s: [(s * 291, 84, 60), (s * 288, 40, 47), (s * 288, 5, 47)]}      # down in the open channels, resting on the plate
 for n, s in (('avant', 1), ('arriere', -1)):
     h = f'cassette_{n}'; H[h] = [('prises', U(mal[n]), JAUNE)]
-    bouts = [b(*sorted((s * 235, s * 241)), y0, y0 + 5, z - 2, z + 2) for z in (46.5, 53.5) for y0 in ((-18, 13) if z > 50 else (-18,))] + [cy(SO[q](s)[0], SO[q](s)[1], 4.5, 2.2) for q in SO]
+    bouts = [b(*sorted((s * 235, s * 241)), y0, y0 + 5, z - 2, z + 2) for y0, z in ((-18, 46.5), (13, 53.5))] + [cy(SO[q](s)[0], SO[q](s)[1], 4.5, 2.2) for q in SO]
     bouts += [b(174, 182.5, 31, 39, 61.4, 65)] if s > 0 else [b(-227, -222, 3, 13, 124.6, 129.4)]; H[h].append(('prises', U(bouts), JAUNE))
-    p, d = T[n]['moteur']; P = trace(g, (s * 238, -13.4, 46.5), Y, p, d, 3.2, jeu=.6, R=7., via=[(s * 243, 1, 60)], bout=(3, 3), libre=(8, 6), nom=f'{n}, moteurs'); pose_gaine(h, P, 3.2, ROUGE)
-    P = np.array([(s * 238, -13.4, 53.5), (s * 238, 13.4, 53.5)]); P = reech(P, 2); pose_gaine(h, P, 3.2, ROUGE)
+    # one cable per wheel motor: plugged in the hand, it follows its motor out of the cassette
+    p, d = T[n]['moteur_g']; P = trace(g, (s * 238, 13.4, 53.5), NY, p, d, 3.2, jeu=.6, R=9.6, via=[(s * 232, -30, 90)] if s > 0 else [(-226, -8, 66)], bout=(3, 6), libre=(8, 6), nom=f'{n}, moteur gauche'); pose_gaine(h, P, 3.2, ROUGE)
+    p, d = T[n]['moteur_d']; P = trace(g, (s * 238, -13.4, 46.5), Y, p, d, 3.2, jeu=.6, R=7., via=[(s * 243, 1, 60)], bout=(3, 3), libre=(8, 6), nom=f'{n}, moteur droit'); pose_gaine(h, P, 3.2, ROUGE)
     for q in ('centre', 'coin_g', 'coin_d', 'laterale_g', 'laterale_d'):
         a, da = SO[q](s); p, d = T[n][q]; P = trace(g, a, da, p, d, 2.8, jeu=.7, R=8.4, via=VIA.get(q, lambda s: [])(s), bout=(5, 5), libre=(9, 6), nom=f'{n}, sonde {q}'); pose_gaine(h, P, 2.8, BLEU)
 p, d = T['avant']['centrale']; pose_gaine('cassette_avant', trace(g, (182.5, 35, 63.2), (1, 0, .1), p, d, 2.8, jeu=.7, R=8.4, bout=(5, 5), libre=(8, 6), nom='avant, centrale'), 2.8, BLEU)
@@ -76,7 +81,7 @@ def a_x(h, x):
         if q.startswith(h) and P[:, 0].min() < x < P[:, 0].max() and D > 4.5: i = np.argmin(abs(P[:, 0] - x)); out.append((P[i], D))
     return out
 clips = []
-for x, h in ((62, 'avant'), (122, 'avant'), (-94, 'arriere'), (-116, 'arriere')):
+for x, h in ((62, 'avant'), (122, 'avant')):
     k = b(x - 4, x + 4, -106.7, -84.3, 32.2, 43)
     for p, D in a_x(h, x): k = k - cy((x - 6, p[1], p[2]), X, 12, D / 2 + .15) - b(x - 6, x + 6, p[1] - D / 2 + .6, p[1] + D / 2 - .6, p[2], 50)
     clips.append(k)
