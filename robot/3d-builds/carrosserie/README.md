@@ -1,6 +1,8 @@
 # Carrosserie du socle
 
-Proposition du 25 décembre 2026, visible dans l’artifact 3D Builds. La hauteur des épaules reste à valider. Les plans et la liste des pièces ne sont pas encore à jour. Rien n’est imprimé.
+Proposition du 25 décembre 2026, masquée le jour même dans l’artifact 3D Builds : pas nécessaire pour l’instant. Les pièces y restent, en `//off` dans `main.asm` et `vis_carrosserie.part`. Les quatre supports restent visibles, ils portent les sondes latérales. Sans la coque, les deux plateaux électriques ne tiennent que par leurs crochets.
+
+La hauteur des épaules reste à valider. Les plans et la liste des pièces ne sont pas encore à jour. Rien n’est imprimé.
 
 ![Salon](salon.jpg)
 ![Une moitié ôtée](ouvert.jpg)
