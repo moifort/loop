@@ -9,10 +9,10 @@ const benchHealth = {
    "unite": "mm",
    "cle": "marge_arret",
    "preuve": "Calculé",
-   "valeur": 22.0,
+   "valeur": 23.5,
    "date": "2026-12-25",
-   "source": "3d-builds/nappes/README.md",
-   "version": "Nappes et renforts",
+   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.252",
+   "version": "Ossature allégée",
    "tenu": true,
    "pire": false
   },
@@ -24,10 +24,10 @@ const benchHealth = {
    "unite": "mm",
    "cle": "marge_freinage",
    "preuve": "Calculé",
-   "valeur": 10.7,
+   "valeur": 11.1,
    "date": "2026-12-25",
-   "source": "3d-builds/nappes/README.md",
-   "version": "Nappes et renforts",
+   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.252",
+   "version": "Ossature allégée",
    "tenu": true,
    "pire": false
   },
@@ -41,12 +41,12 @@ const benchHealth = {
    "preuve": "Calculé",
    "accepte": 102,
    "suite": "Réduction 4:1, haut plus léger ou charge limitée au lave-vaisselle",
-   "valeur": 102.0,
+   "valeur": 104.0,
    "date": "2026-12-25",
-   "source": "3d-builds/nappes/README.md",
-   "version": "Nappes et renforts",
+   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.252",
+   "version": "Ossature allégée",
    "tenu": false,
-   "pire": false
+   "pire": true
   },
   {
    "id": "j2",
@@ -56,10 +56,10 @@ const benchHealth = {
    "unite": "%",
    "cle": "j2",
    "preuve": "Calculé",
-   "valeur": 40.0,
-   "date": "2026-12-22",
-   "source": "banc, référence",
-   "version": "Épaule 3:1",
+   "valeur": 42.0,
+   "date": "2026-12-25",
+   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.252",
+   "version": "Ossature allégée",
    "tenu": true,
    "pire": false
   },
@@ -71,10 +71,10 @@ const benchHealth = {
    "unite": "%",
    "cle": "j3",
    "preuve": "Calculé",
-   "valeur": 49.0,
-   "date": "2026-12-22",
-   "source": "banc, référence",
-   "version": "Épaule 3:1",
+   "valeur": 51.0,
+   "date": "2026-12-25",
+   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.252",
+   "version": "Ossature allégée",
    "tenu": true,
    "pire": false
   },
@@ -86,10 +86,10 @@ const benchHealth = {
    "unite": "%",
    "cle": "j4",
    "preuve": "Calculé",
-   "valeur": 57.0,
-   "date": "2026-12-22",
-   "source": "banc, référence",
-   "version": "Épaule 3:1",
+   "valeur": 63.0,
+   "date": "2026-12-25",
+   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.252",
+   "version": "Ossature allégée",
    "tenu": true,
    "pire": false
   },
@@ -103,12 +103,12 @@ const benchHealth = {
    "preuve": "Calculé",
    "accepte": 95,
    "suite": "Essayer le STS3250 ou raccourcir la main",
-   "valeur": 95.0,
-   "date": "2026-12-24",
-   "source": "3d-builds/tambours-j3-j4/README.md",
-   "version": "Tambours J3 et J4",
+   "valeur": 101.0,
+   "date": "2026-12-25",
+   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.252",
+   "version": "Ossature allégée",
    "tenu": false,
-   "pire": false
+   "pire": true
   },
   {
    "id": "charge",
@@ -118,12 +118,12 @@ const benchHealth = {
    "unite": "kg",
    "cle": "charge_max",
    "preuve": "Calculé",
-   "valeur": 0.59,
-   "date": "2026-12-22",
-   "source": "banc, référence",
-   "version": "Épaule 3:1",
-   "tenu": true,
-   "pire": false
+   "valeur": 0.49,
+   "date": "2026-12-25",
+   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.252",
+   "version": "Ossature allégée",
+   "tenu": false,
+   "pire": true
   },
   {
    "id": "s3",
@@ -318,7 +318,7 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 1.59,
+   "score": 1.37,
    "estime": 1.087
   },
   {
@@ -356,7 +356,7 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 1.43,
+   "score": 1.35,
    "estime": 0.53
   },
   {
@@ -387,7 +387,7 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 1.18,
+   "score": 1.17,
    "estime": 0.47
   },
   {
@@ -419,7 +419,7 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 1.18,
+   "score": 1.17,
    "estime": 1.44
   },
   {
@@ -537,6 +537,20 @@ const benchHealth = {
    "j4": null,
    "j5": null,
    "charge_max": null
+  },
+  {
+   "date": "2026-12-25",
+   "version": "Ossature allégée",
+   "source": "banc : s1=1.077, s2=1.037, s3=1.046, masse_bras=0.287, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.252",
+   "masse": 22.83,
+   "marge_arret": 23.5,
+   "marge_freinage": 11.1,
+   "j1": 104.0,
+   "j2": 42.0,
+   "j3": 51.0,
+   "j4": 63.0,
+   "j5": 101.0,
+   "charge_max": 0.49
   }
  ]
 };
