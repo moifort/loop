@@ -1,100 +1,170 @@
 [
  {
-  "nom": "Battery to board",
-  "longueur": 0.2570921004045124,
-  "awg": 14,
-  "chute": 0.04864182539653374,
-  "chute_pct": 0.20267427248555728,
+  "nom": "Batterie, queue",
+  "longueur": 0.195,
+  "awg": 12,
+  "chute": 0.034,
+  "chute_pct": 0.13,
   "watts": [
-   0.0028300698412528726,
-   0.017687936507830453,
-   0.5350600793618712
+   0.019,
+   0.103,
+   0.539
   ],
-  "fil": 32,
-  "fusible": 20
+  "fil": 41,
+  "fusible": 25
  },
  {
-  "nom": "Board to S, J1 and J2",
-  "longueur": 0.20198279791357995,
-  "awg": 16,
-  "chute": 0.0553432866283209,
-  "chute_pct": 0.4812459706810513,
+  "nom": "24 V vers relais et convertisseur 12 V",
+  "longueur": 0.322,
+  "awg": 12,
+  "chute": 0.05,
+  "chute_pct": 0.2,
   "watts": [
-   0.02213731465132836,
-   0.13835821657080224,
-   0.553432866283209
+   0.017,
+   0.117,
+   0.732
+  ],
+  "fil": 41,
+  "fusible": 25
+ },
+ {
+  "nom": "24 V vers convertisseur 5 V",
+  "longueur": 0.327,
+  "awg": 22,
+  "chute": 0.047,
+  "chute_pct": 0.18,
+  "watts": [
+   0.009,
+   0.023,
+   0.061
+  ],
+  "fil": 7,
+  "fusible": 5
+ },
+ {
+  "nom": "12 V vers porte-fusibles",
+  "longueur": 0.147,
+  "awg": 12,
+  "chute": 0.046,
+  "chute_pct": 0.38,
+  "watts": [
+   0.028,
+   0.213,
+   1.313
+  ],
+  "fil": 41,
+  "fusible": 30
+ },
+ {
+  "nom": "S, J1 et J2",
+  "longueur": 0.306,
+  "awg": 16,
+  "chute": 0.084,
+  "chute_pct": 0.7,
+  "watts": [
+   0.033,
+   0.209,
+   0.837
   ],
   "fil": 22,
   "fusible": 15
  },
  {
-  "nom": "Board to S, J3 to J7",
-  "longueur": 0.20198279791357995,
+  "nom": "S, J3 à J7",
+  "longueur": 0.305,
   "awg": 16,
-  "chute": 0.04427462930265672,
-  "chute_pct": 0.38499677654484105,
+  "chute": 0.067,
+  "chute_pct": 0.56,
   "watts": [
-   0.00553432866283209,
-   0.049808957965488815,
-   0.3541970344212538
+   0.008,
+   0.075,
+   0.534
   ],
   "fil": 22,
   "fusible": 15
  },
  {
-  "nom": "Board to front wheels",
-  "longueur": 0.2609764878175298,
-  "awg": 20,
-  "chute": 0.09752169396765455,
-  "chute_pct": 0.8480147301535178,
-  "watts": [
-   0.006501446264510302,
-   0.05851301638059272,
-   0.5266171474253346
-  ],
-  "fil": 11,
-  "fusible": 7.5
- },
- {
-  "nom": "Board to rear wheels",
-  "longueur": 0.23699502937960124,
-  "awg": 20,
-  "chute": 0.0885603025785694,
-  "chute_pct": 0.7700895876397338,
-  "watts": [
-   0.005904020171904625,
-   0.053136181547141635,
-   0.47822563392427475
-  ],
-  "fil": 11,
-  "fusible": 7.5
- },
- {
-  "nom": "Manual charge",
-  "longueur": 0.4221623141949341,
+  "nom": "12 V vers carte des roues",
+  "longueur": 0.114,
   "awg": 18,
-  "chute": 0.09203138449449563,
-  "chute_pct": 0.31517597429621796,
+  "chute": 0.054,
+  "chute_pct": 0.45,
+  "watts": [
+   0.007,
+   0.065,
+   0.581
+  ],
+  "fil": 16,
+  "fusible": 5
+ },
+ {
+  "nom": "Roues avant, câble de servo",
+  "longueur": 0.389,
+  "awg": 22,
+  "chute": 0.231,
+  "chute_pct": 1.93,
+  "watts": [
+   0.015,
+   0.139,
+   1.249
+  ],
+  "fil": 7,
+  "fusible": 5
+ },
+ {
+  "nom": "Roues arrière, câble de servo",
+  "longueur": 0.314,
+  "awg": 22,
+  "chute": 0.187,
+  "chute_pct": 1.55,
+  "watts": [
+   0.012,
+   0.112,
+   1.007
+  ],
+  "fil": 7,
+  "fusible": 5
+ },
+ {
+  "nom": "Lien entre deux moteurs",
+  "longueur": 0.056,
+  "awg": 22,
+  "chute": 0.017,
+  "chute_pct": 0.14,
+  "watts": [
+   0.001,
+   0.005,
+   0.045
+  ],
+  "fil": 7,
+  "fusible": 5
+ },
+ {
+  "nom": "Charge à la prise",
+  "longueur": 0.557,
+  "awg": 18,
+  "chute": 0.121,
+  "chute_pct": 0.42,
   "watts": [
    0.0,
    0.0,
-   0.4601569224724782
+   0.607
   ],
   "fil": 16,
   "fusible": 7.5
  },
  {
-  "nom": "Emergency stop, one channel",
-  "longueur": 0.3530448909163905,
-  "awg": 26,
-  "chute": 0.0019629295934951315,
-  "chute_pct": 0.039258591869902625,
+  "nom": "Arrêt d'urgence",
+  "longueur": 0.56,
+  "awg": 22,
+  "chute": 0.006,
+  "chute_pct": 0.02,
   "watts": [
-   3.925859186990263e-05,
-   3.925859186990263e-05,
-   3.925859186990263e-05
+   0.0,
+   0.0,
+   0.001
   ],
-  "fil": 2.2,
-  "fusible": 1
+  "fil": 7,
+  "fusible": 5
  }
 ]

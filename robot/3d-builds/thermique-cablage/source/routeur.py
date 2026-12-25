@@ -65,20 +65,21 @@ def reech(P, pas):
 def rayon(P):
     a, b, c = P[:-2], P[1:-1], P[2:]; u, v, w = (np.linalg.norm(x, axis=1) for x in (b - a, c - b, c - a)); return u * v * w / np.maximum(2 * np.linalg.norm(np.cross(b - a, c - b), axis=1), 1e-9)
 
-def trace(g, a, da, b, db, D, jeu=1.5, R=None, via=(), bout=(8, 8), pas=2.5, libre=(9, 9), nom=''):
-    """several straight lengths out of the plugs, the first path that keeps gap and radius wins, else the best one"""
+def trace(g, a, da, b, db, D, jeu=1.5, R=None, via=(), bout=(8, 8), pas=2.5, libre=(9, 9), nom='', vise=1.):
+    """vise: the smoothing aims at vise x R, the path is accepted at R
+    several straight lengths out of the plugs, the first path that keeps gap and radius wins, else the best one"""
     R = R or 3 * D; best = None; g = g.morceau([a, b, *via])
-    cle = CACHE / (hashlib.sha1(repr([np.round(np.array(x, float), 3).tolist() for x in (a, da, b, db, *via, g.lo)] + [D, jeu, R, bout, pas, libre]).encode() + g.occ.tobytes()).hexdigest() + '.pkl')      # same ends, same solids around: same path
+    cle = CACHE / (hashlib.sha1(repr([np.round(np.array(x, float), 3).tolist() for x in (a, da, b, db, *via, g.lo)] + [D, jeu, R, bout, pas, libre] + ([vise] if vise != 1 else [])).encode() + g.occ.tobytes()).hexdigest() + '.pkl')      # same ends, same solids around: same path
     if cle.exists(): best = pickle.loads(cle.read_bytes())
     else:
       for u, v in ((1, 1), (1.7, 1.7), (.6, .6), (1.7, .6), (.6, 1.7), (2.4, 1), (1, 2.4), (2.4, 2.4)):
-          c = _trace(g, a, da, b, db, D, jeu, R, via, (bout[0] * u, bout[1] * v), pas, libre, nom)
+          c = _trace(g, a, da, b, db, D, jeu, R, via, (bout[0] * u, bout[1] * v), pas, libre, nom, vise)
           if best is None or c[0] > best[0]: best = c
           if best[0] >= 0: break
       CACHE.mkdir(exist_ok=True); cle.write_bytes(pickle.dumps(best))
-    _, P, ga, ra = best; L = np.linalg.norm(np.diff(P, axis=0), axis=1).sum(); print(f"{'ok ' if ga > jeu - .8 and ra > R * .97 else '!! '}{nom:26s} Ø{D:<4} L {L:5.0f} mm  rayon {ra:5.1f} / {R:.0f}  jeu {ga:4.1f}", flush=True); return P
+    _, P, ga, ra = best; trace.ok = ga > jeu - .8 and ra > R * .97; L = np.linalg.norm(np.diff(P, axis=0), axis=1).sum(); print(f"{'ok ' if trace.ok else '!! '}{nom:26s} Ø{D:<4} L {L:5.0f} mm  rayon {ra:5.1f} / {R:.0f}  jeu {ga:4.1f}" + ('' if trace.ok else f"  serré en {P[1:-1][rayon(P).argmin()].round().astype(int).tolist()}, près de {P[4:-4][(g.dist(P[4:-4])).argmin()].round().astype(int).tolist()}"), flush=True); return P
 
-def _trace(g, a, da, b, db, D, jeu, R, via, bout, pas, libre, nom):
+def _trace(g, a, da, b, db, D, jeu, R, via, bout, pas, libre, nom, vise=1.):
     """a, b : ends ; da : direction leaving a ; db : direction arriving in b ; D : sheath diameter ; R : minimum bend radius (3 D)
     libre : length at each end where the gap is not asked (the plug itself)"""
     a, b, da, db = (np.array(x, float) for x in (a, b, da, db)); da /= np.linalg.norm(da); db /= np.linalg.norm(db); r = D / 2 + jeu
@@ -90,7 +91,7 @@ def _trace(g, a, da, b, db, D, jeu, R, via, bout, pas, libre, nom):
     C += [pts[-1], b]; P = reech(C, pas); best = None
     for tour in range(5):
         n = len(P); h = np.linalg.norm(np.diff(P, axis=0), axis=1).mean(); fix = np.zeros(n, bool); fix[[0, 1, -2, -1]] = True
-        P[1] = a + da * h; P[-2] = b - db * h; F = P.copy(); lib = np.arange(n) * h; w = ((lib > libre[0]) & (lib[::-1] > libre[1])).astype(float); lim = h * h / (R * 1.12); kd = 4. * 2 ** tour
+        P[1] = a + da * h; P[-2] = b - db * h; F = P.copy(); lib = np.arange(n) * h; w = ((lib > libre[0]) & (lib[::-1] > libre[1])).astype(float); lim = h * h / (R * 1.12 * vise); kd = 4. * 2 ** tour
         def E(x):
             Q = F.copy(); Q[~fix] = x.reshape(-1, 3); G = np.zeros_like(Q); d1 = np.diff(Q, axis=0); L = np.linalg.norm(d1, axis=1); e = 0.
             e += .3 * ((L - h) ** 2).sum() ; t = .6 * ((L - h) / L)[:, None] * d1; G[1:] += t; G[:-1] -= t

@@ -1,101 +1,114 @@
-"""Sheathed harnesses of the base. Every sheath is found by routeur.trace, every wire end sits in a plug."""
+"""Harnesses of the base. Every sheath or cable is found by routeur.trace, every wire end sits in a plug, a terminal or a lug. Standard cables wherever one exists: USB, servo leads 5264-3P."""
 from geo import *
 ROUES = [cy((sx * 250, sy * 102 - 21.5, 48), Y, 43, 51, 48) for sx in (1, -1) for sy in (1, -1)]       # turning wheels, 3 mm of air around them
-g = Grille([k for n, k in FIX.items() if not n.startswith('roue')] + ROUES + solides_neufs() + [U(l) for l in mal.values()] + [CAV[2], CAR[2]])
-print('   batterie', [round(v, 1) for n in FIX if 'batterie' in n for v in FIX[n].bounding_box()]); print(f'grille {time.time() - t0:.0f} s'); H = {}; TR = {}
-def pose_gaine(h, P, D, col, coul=GRAPH, jeu=0.): 
-    k = tube(P, D / 2); H.setdefault(h, []).append(('gaine', k, coul)); H[h] += [('reperes', bague(P, D / 2, 4) + bague(P, D / 2, -4), col)]; TR[f'{h}.{len(TR)}'] = (P, D); g.ajoute([k]); return P
+g = Grille([k for n, k in FIX.items() if not n.startswith('roue')] + ROUES + solides_neufs() + [fus24, xt, xt30]); ZMAX = 146.; g.ajoute([b(-320, 320, -135, 135, ZMAX, 167)]); print(f'grille {time.time() - t0:.0f} s'); H = {}; TR = {}; LONG = {}
+def pose_gaine(h, P, D, col, coul=GRAPH, alias='gaine', rep=True):
+    k = tube(P, D / 2); H.setdefault(h, []).append((alias, k, coul)); TR[f'{h}.{sum(n.startswith(h + chr(46)) for n in TR)}'] = (P, D); g.ajoute([k])
+    if rep: H[h].append(('reperes', bague(P, D / 2, 4) + bague(P, D / 2, -4), col))
+    return P
+def brin(h, a, da, b_, db, d, coul, nom, R=None, alias='fils', autres=(), **k):
+    """one routed wire or standard cable, no sheath; autres: other waypoint lists, tried in order when the first one is too tight"""
+    for v in [k.pop('via', ()), *autres]:
+        P = trace(g, a, da, b_, db, d, R=R or 2.6 * d, nom=nom, via=v, **{**dict(jeu=.5, bout=(4, 4), libre=(6, 6)), **k})
+        if trace.ok: return pose_gaine(h, P, d, None, coul, alias, False)
+    print('  !! aucun passage', nom); return pose_gaine(h, P, d, None, coul, alias, False)
 def eventail(h, ps, dp, qs, dq, d, coul, k=.8):
-    L = max(([hermite(p, dp, q, dq, k * f) for p, q in zip(ps, qs)] for f in (1, .8, .9, 1.15, 1.3, 1.5)), key=lambda l: min(rayon(reech(x, 1.5)).min() for x in l)); H.setdefault(h, []).append(('fils', U([tube(x, d / 2, 8) for x in L]), coul)); ra = min(rayon(reech(x, 1.5)).min() for x in L); print(f"   {'ok' if ra >= 2.4 * d else '!!'} fils {h:18s} Ø{d} {len(L)} brins  rayon {ra:.1f} / {3 * d:.1f}"); return L
+    L = max(([hermite(p, dp, q, dq, k * f) for p, q in zip(ps, qs)] for f in (1, .8, .9, 1.15, 1.3, 1.5, 1.8)), key=lambda l: min(rayon(reech(x, 1.5)).min() for x in l)); k_ = U([tube(x, d / 2, 8) for x in L]); H.setdefault(h, []).append(('fils', k_, coul)); g.ajoute([k_]); ra = min(rayon(reech(x, 1.5)).min() for x in L); print(f"   {'ok' if ra >= 2.4 * d else '!!'} fils {h:18s} Ø{d} {len(L)} brins  rayon {ra:.1f} / {3 * d:.1f}"); return L
 def prise(h, k, coul=JAUNE): H.setdefault(h, []).append(('prises', k, coul)); g.ajoute([k])
-rond = lambda c, u, v, r, n: [tuple(np.array(c) + r * (np.cos(a) * np.array(u) + np.sin(a) * np.array(v))) for a in np.arange(n) * 2 * np.pi / n + .4]
-prise('energie', b(XT['batterie'][0], XT['batterie'][1], YP, YP + 9, 90.3, 101)); prise('energie', b(-64, -48, 77, 93, 84, 111)); XB = sum(XT['batterie']) / 2
-prise('charge', b(XT['charge'][0], XT['charge'][1], YP, YP + 9, 90.3, 100)); prise('s_tronc', b(*XT['s1'], YP, YP + 9, 90.3, 100) + b(*XT['s2'], YP, YP + 9, 90.3, 100))
-prise('avant', b(XAV[0] + .5, XAV[1] - .5, YPE - 19.8, YPE - 10, 70.4, 79.6) + CAV[2]); prise('arriere', b(-121.8, -112, YPE - 9.6, YPE - .4, ZAR[0] + .5, ZAR[1] - .5) + CAR[2])
-usb = b(PX0 + 88.4, PX0 + 98, YC + 1, YC + 15, 91.5, 104.5); prise('usb', usb)
-yq = YP + 4.5
-# ---- energy : battery to board, over the wall
-P = trace(g, (XB, -63, 133.5), Y, (XB, 34, 133.5), Y, 8.5, jeu=1., R=25, bout=(6, 6), libre=(4, 4), nom='énergie'); pose_gaine('energie', P, 8.5, ROUGE)
-fuse = b(XB - 8, XB + 8, 40, 66, 128.8, 140); H['energie'].append(('fusible', fuse, ROUGE)); g.ajoute([fuse]); eventail('energie', [(XB - 2, 34, 133.5), (XB + 2, 34, 133.5)], Y, [(XB - 2.4, 41, 133.5), (XB + 2.4, 41, 133.5)], Y, 3.5, ROUGE)      # 20 A, right at the battery
-eventail('energie', [(XB - 2.4, yq, 101), (XB + 2.4, yq, 101)], Z, [(XB - 2, -63, 133.5), (XB + 2, -63, 133.5)], Y, 3.5, ROUGE, 1.15); eventail('energie', [(XB - 2.4, 66, 133.5), (XB + 2.4, 66, 133.5)], Y, [(XB - 2.4, 85, 111), (XB + 2.4, 85, 111)], NZ, 3.5, ROUGE, 1.)
-g.ajoute([b(-111, 111, -71, 70, 127, 165)])      # nothing but the energy harness above the battery: it lifts out alone
-# ---- S trunk : two sheaths, one per plug, in the slot between the board and the wall
-for n, (x0, x1), z, zf, pr in (('s2', XT['s2'], 114.6, 106.5, 'b'), ('s1', XT['s1'], 130, 135.5, 'a')):
-    xm = (x0 + x1) / 2; xs = xm + (34 if pr == 'b' else 38); P = trace(g, (xs, yq, z), X, (130, -72.5, zf), X, 7., jeu=1., R=22.5, bout=(4, 4), libre=(4, 4), nom=f'S, prise {pr}'); pose_gaine('s_tronc', P, 7., ROUGE)
-    eventail('s_tronc', [(xm - 5, yq, 100), (xm + 5, yq, 100)], Z, [(xs, yq, z + 1.6), (xs, yq, z - 1.6)], X, 3., ROUGE); eventail('s_tronc', [(xm - 1, yq, 100), (xm + 1, yq, 100)], Z, [(xs, yq - 2, z), (xs, yq + 2, z)], X, 1.4, BLEU)
-    eventail('s_tronc', [(130, -74.2, zf), (130, -70.8, zf)], X, [(143, -77.5, zf), (143, -67.5, zf)], X, 3., ROUGE); eventail('s_tronc', [(130, -72.5, zf + 1.8), (130, -72.5, zf - 1.8)], X, [(143, -73.5, zf + 1), (143, -71.5, zf - 1)], X, 1.4, BLEU)
-# ---- manual charge and main switch : through the two windows of the foot brackets, behind the wall
+R12, R5 = 4., 2.3                                                      # outside diameter of the silicone wires: AWG 12, AWG 18
+zt = ZTAB + 4.2
+# ---- battery tail : it stays on the battery. Two lugs, the 25 A main fuse, the yellow plug
+prise('batterie', U([cy((x, BY[1] + 5, ZT), Y, 2, 6) + cy((x, BY[1] + 7, ZT), Y, 4, 3.6) + b(x - 18, x - 6, BY[1] + 5, BY[1] + 9, ZT - 3, ZT + 3) for x in XB_]), ALU)
+prise('batterie', b(XT60[0] + 1.6, XT60[0] + 14.4, XT60[1] + 20, XT60[1] + 38, ZTAB, ZTAB + 8.4)); XM_ = (XT60[0] + 8, XT60[1] + 38, zt)
+f25 = b(-2, 36, BY[1] + 2, BY[1] + 16, 102, 114); prise('batterie', f25, ROUGE); yb = BY[1] + 7
+brin('batterie', (XB_[1] - 18, yb, ZT), NX, (36, yb + 1, ZT), NX, R12, ROUGE, 'batterie +, fusible', R=10, bout=(2, 2))
+brin('batterie', (-2, yb + 1, ZT), NX, (XM_[0] + 4, XM_[1], zt), NY, R12, ROUGE, 'fusible, prise', R=10, via=[(-60, yb + 1, 121)])
+brin('batterie', (XB_[0] - 18, yb, ZT + 1.5), NX, (XM_[0] - 4, XM_[1], zt), NY, R12, NOIR, 'batterie −, prise', R=9.6, bout=(1, 3))
+# ---- 24 V : from the shelf to the relay and to the two converters. Fuses 5 A (logic) and 7.5 A (charge), crimped joints under the sheath
+H['energie'] = [('prises', xt + xt30, JAUNE), ('fusibles', fus24, ROUGE)]; T0 = (-107, 14, 107)
+eventail('energie', [(XT60[0] + 4, XT60[1], zt), (XT60[0] + 12, XT60[1], zt)], NY, [(T0[0] - 2.2, T0[1], T0[2]), (T0[0] + 2.2, T0[1], T0[2])], NY, R12, ROUGE)
+for x, y in FUS: eventail('energie', [(x + 3.5, y, ZTAB + 6), (x + 9.5, y, ZTAB + 6)], NY, [(T0[0] - 2.4, T0[1], T0[2] + 2.6), (T0[0] - 3.2, T0[1], T0[2] + .4)], NY, R5, ROUGE)
+eventail('energie', [(XT30[0] + e, XT30[1] + 14, zt) for e in (3, 7, 11, 14.5)], Y, [(T0[0] + e, T0[1], T0[2] - 2.6 + f) for e, f in ((-1.5, 0), (0, -.6), (1.5, 0), (2.8, .8))], NY, 1.8, BLEU, 1.9)
+T1 = (-126, -44, 126); P = trace(g, T0, NY, T1, (-.75, -1, .25), 9., jeu=1., R=25, bout=(5, 5), libre=(4, 4), nom='24 V'); pose_gaine('energie', P, 9., ROUGE)
+hr = RZ + 51; yr = lambda d: YPL - d; kx, ky = KX[0] + 8, YK + 13; D1 = (-.75, -1, .25)
+brin('energie', (T1[0] - 1.5, T1[1], T1[2] + 2.2), D1, (RX + 8, yr(8), hr), NZ, R12, ROUGE, '24 V, relais', R=10)
+brin('energie', (RX + 8, yr(19), hr), Z, (kx, ky, 98), X, R12, ROUGE, 'relais, convertisseur', R=10)
+brin('energie', (T1[0] - 1.5, T1[1], T1[2] - 2.2), D1, (kx, ky, 74), X, R12, NOIR, '24 V −, convertisseur', R=10)
+P = trace(g, (-116, -72.9, 127), X, (FX_[0] + 7, YI + 7, 67.5), X, 4., jeu=.4, R=12, via=[(CLIPS[0], -72.9, 127), (CLIPS[1], -72.9, 127)], bout=(5, 5), libre=(6, 5), nom='24 V logique'); pose_gaine('energie', P, 4., ROUGE)
+eventail('energie', [(T1[0] + 2, T1[1], T1[2] - 1), (T1[0] + 2.2, T1[1], T1[2] + 1)], D1, [(-116, -73.7, 127), (-116, -72.1, 127)], X, 1.6, ROUGE, 1.2)
+# ---- charging socket and main switch : one sheath from the left front to the shelf, one XT30(2+2)
+xs = XT30[0] + 8.5; prise('charge', b(XT30[0] + 1.6, XT30[0] + 15.4, XT30[1] - 11, XT30[1], ZTAB, ZTAB + 8.4))
 pont = lambda x, y, z1=95: max([g.lo[2] + (i + 1) * g.h for i in np.nonzero(g.occ[int((x - g.lo[0]) / g.h), int((y - g.lo[1]) / g.h), :int((z1 - g.lo[2]) / g.h)])[0]] + [32.])
-zc, za = pont(152, 0), pont(172, -20); print('   tablier de la cassette', round(zc, 1), round(za, 1));
-P = trace(g, (163, 84, 107), (0, -1, -.7), (4, -75.9, 118.5), (-1, 0, 0), 5.5, jeu=1., R=17, via=[(152, 52, zc + 6), (152, 0, zc + 4), (152, -52, max(zc + 5, 78)), (128, -75, 89), (102, -76, 112), (60, -75.9, 118.5)], bout=(8, 8), libre=(6, 6), nom='charge et interrupteur'); pose_gaine('charge', P, 5.5, VIOLET)
-eventail('charge', [(158, 109.4, 119), (162, 109.4, 119)], NY, [(162, 84, 107), (164, 84, 107)], (0, -1, -.7), 2.3, ROUGE); eventail('charge', [(171, 109.4, 119), (174, 109.4, 119)], NY, [(163, 84.8, 108.1), (163, 83.2, 105.9)], (0, -1, -.7), 1.4, BLEU)
-xc = sum(XT['charge']) / 2; eventail('charge', [(4, -76.7, 118.5), (4, -75.1, 118.5)], (-1, 0, 0), [(xc - 5, yq, 100), (xc + 5, yq, 100)], NZ, 2.3, ROUGE, 1.5); eventail('charge', [(4, -75.9, 119.7), (4, -75.9, 117.3)], (-1, 0, 0), [(xc - 1, yq, 100), (xc + 1, yq, 100)], NZ, 1.4, BLEU, 1.5)
-# ---- emergency stop : its own sheath from the button to the board, no live wire beside it
-xa = sum(XT['arret']) / 2; prise('arret', b(xa - 4, xa + 4, YP, YP + 9, 90.3, 100))
-P = trace(g, (252, -11, 109), NZ, (xa + 13, -76.6, 108.5), (-1, -.25, 0), 4., jeu=.8, R=13, via=[(196, -16, 74), (150, -52, 70), (128, -74, 78), (108, -76, 102), (84, -76, 108.5), (54, -76, 109)], bout=(6, 5), libre=(8, 4), nom="arrêt d'urgence"); pose_gaine('arret', P, 4., ORANGE, ORANGE)
-eventail('arret', rond((xa + 13, -76.6, 108.5), Y, Z, .9, 4), (-1, -.25, 0), [(xa + e, yq + f, 100) for e, f in ((1.5, 1.5), (-1.5, 1.5), (-1.5, -1.5), (1.5, -1.5))], NZ, 1.3, ORANGE, 1.2)
-# ---- USB of the S
-P = trace(g, (PX0 + 93, YC + 8, 104.5), Z, (146, -72.5, 121), X, 4., jeu=.8, R=12, bout=(4, 4), libre=(5, 5), nom='USB du S'); pose_gaine('usb', P, 4., GRIS)
-# ---- front and rear harnesses : power and data in two sheaths; the front one lies in the slot of the ballast, the rear one flies straight above it
-DG = (4.6, 5.4); QUOI = (('puissance', 0, ROUGE), ('données', 1, BLEU))
-for n, s, C, npin in (('avant', 1, CAV, 4), ('arriere', -1, CAR, 5)):
-    ym = C[3]; ypin = [ym - (npin - 1) * 1.5 + 3 * i for i in range(npin)]; best = None; ya = YPE - 5
-    for u in ((0, 1), (1, 0)):
-        for zp, zd in ((73.4, 82), (82, 73.4)):
-            for ordre in ((0, 1), (1, 0)):
-                occ = g.occ.copy(); L_ = {}; sc = 0
-                for i in ordre:
-                    zf = (zp, zd)[i]; a, da = (((55, (-100.6, -90.6)[u[i]], 37.2), X) if s > 0 else ((-136, ya, 85 + (4.6, -4.6)[u[i]]), NX))
-                    P = trace(g, a, da, (s * 196.6, -72, zf), (s * .25, 1, 0), DG[i], jeu=.7, R=3 * DG[i], bout=(6, 4), libre=(4, 6), nom=f"{n}, {('puissance', 'données')[i]}"); L_[i] = (P, a, zf); sc += min(rayon(P).min() / (3 * DG[i]), 1); g.ajoute([tube(P, DG[i] / 2)])
-                g.occ = occ; g.d = None
-                if best is None or sc > best[0] + .01: best = (sc, L_)
-                if sc >= 1.95: break
-            if best[0] >= 1.95: break
-        if best[0] >= 1.95: break
-    for q, i, col in QUOI:
-        P, a, zf = best[1][i]; pose_gaine(n, P, DG[i], col); d = 1.8 if i == 0 else 1.3; m = 2 if i == 0 else 4 if s > 0 else 5
-        if s > 0:                                                          # out of the board, down in front of it, into the slot
-            H.setdefault(n, []).append(('fils', U([tube(np.vstack([hermite(p, NY, q_, (.3, .75, -1), .95), hermite(q_, (.3, .75, -1), e, X, .95)[1:]]), d / 2, 8) for p, q_, e in zip([(XAV[0] + 3.15 + 3 * k, YPE - 19.8, 73.5 if i else 76.5) for k in ((2, 3) if i == 0 else range(4))], [((27 + 2.4 * k, -110.5 + 1.6 * k, 59.5) if i == 0 else (15 + 2.4 * k, -108.5 + 1.6 * k, 58.5)) for k in range(m)], rond(a, Y, Z, 1.4, m))]), col)); g.ajoute([H[n][-1][1]])
-        else:
-            zs = [ZAR[0] + 3.15 + 3 * k for k in range(5)]; haut = a[2] > 85; zq = (zs[-2:] if haut else zs[:2]) if i == 0 else zs
-            eventail(n, [(-121.8, ya + (2.3 if (i == 0) else -2.3), z) for z in zq], NX, [(a[0], a[1] + 1.4 * np.cos(t), a[2] + 1.4 * np.sin(t)) for t in np.linspace(-1.2, 1.2, m)], NX, d, col, 1.)
-        eventail(n, rond((s * 196.6, -72, zf), X, Z, 1.5, m), (s * .25, 1, 0), [(s * 204.5, v, 73.9 if i == 0 else 78.3) for v in (ypin if i else ypin[-2:])], (s, 0, 0), d, col, 1.)
-# ---- cassettes
-SO = {'coin_g': lambda s: ((s * 303, 113, 69), (-s, -1, 0)), 'coin_d': lambda s: ((s * 303, -113, 69), (-s, 1, 0)), 'centre': lambda s: ((s * 301.5, 0, 69), (-s, 0, 0)), 'laterale_g': lambda s: ((s * 165, 119.5, 70), NY), 'laterale_d': lambda s: ((s * 165, -119.5, 70), Y)}
-VIA = {'laterale_g': lambda s: [(s * 199, 45, 47), (s * 204, 0, 43)], 'coin_g': lambda s: [(s * 291, 84, 60), (s * 288, 40, 47), (s * 288, 5, 47)]}      # down in the open channels, resting on the plate
+zc = pont(152, 0)
+P = trace(g, (163, 84, 107), (0, -1, -.7), (xs, XT30[1] - 26, zt), Y, 5.5, jeu=1., R=17, via=[(152, 52, zc + 6), (152, 0, zc + 4), (152, -52, max(zc + 5, 78)), (128, -75, 89), (102, -63, 108), (CLIPS[2], -60.6, 118), (0, -60.6, 122), (CLIPS[1], -60.6, 127), (-94, -60.6, 129.5)], bout=(8, 8), libre=(6, 6), nom='charge et interrupteur'); pose_gaine('charge', P, 5.5, VIOLET)
+eventail('charge', [(158, 109.4, 119), (162, 109.4, 119)], NY, [(162, 84, 107), (164, 84, 107)], (0, -1, -.7), 2.3, ROUGE); eventail('charge', [(174, 109.4, 119), (178, 109.4, 119)], NY, [(163, 84.8, 108.1), (163, 83.2, 105.9)], (0, -1, -.7), 1.6, BLEU)
+eventail('charge', [(xs - 1.2, XT30[1] - 26, zt), (xs + 1.2, XT30[1] - 26, zt)], Y, [(xs - 5, XT30[1] - 11, zt), (xs + 5, XT30[1] - 11, zt)], Y, 2.3, ROUGE, 1.); eventail('charge', [(xs, XT30[1] - 26, zt - 1.2), (xs, XT30[1] - 26, zt + 1.2)], Y, [(xs - 1.4, XT30[1] - 11, zt), (xs + 1.4, XT30[1] - 11, zt)], Y, 1.6, BLEU, 1.)
+# ---- emergency stop : two contacts in series with the coil of the relay
+pa = b(-88, -66, -69.6, -64.6, 122, 128.4); prise('arret', pa); ya = -67.1
+P = trace(g, (252, -11, 109), NZ, (-66, ya, 125.2), NX, 4., jeu=.4, R=12, via=[(196, -16, 74), (150, -52, 70), (128, -72, 80), (102, -69, 99), (CLIPS[2], ya, 112), (0, ya, 122), (CLIPS[1], ya, 125.6)], bout=(6, 5), libre=(8, 9), nom="arrêt d'urgence"); pose_gaine('arret', P, 4., ORANGE, ORANGE)
+eventail('energie', [(-88, ya, 124.4), (-88, ya, 126)], NX, [(-100, ya, 125.2), (-100, ya, 126.8)], NX, 1.6, ORANGE)
+brin('energie', (-100, ya, 126), NX, (RX + 18, yr(12), hr), NZ, 3., ORANGE, 'arrêt, relais', R=8, via=[(CLIPS[0], ya, 127)])
+# ---- 12 V : from the converter to the fuse block and to the minus terminal
+zf = FBZ[1] + 1.6; kx = KX[1] - 8; WY = YPL - 4.2; wz = lambda i: TZ + 3.4 + 5.8 * i; wx = TX + 18.6
+def fiche(x): return b(x, x + 8.4, *yy(6.8, 12.4), WZ + WH, WZ + WH + 10), (x + 4.2, YPL - 9.6, WZ + WH + 10)
+FI = {k: fiche(WX[i] + e) for k, i, e in (('s_tronc', 1, 12.4), ('roues_avant', 0, 12.4), ('roues_arriere', 0, 3.2))}
+for k, (f_, _) in FI.items(): prise(k, f_)
+def coude(yk, zk, s_): return b(UX, UX + 8, UY[yk] - 3.6, UY[yk] + 3.6, *sorted((zk - s_ * 7, zk + s_ * 7))), (UX + 4.2, UY[yk], zk + s_ * 7), (0, 0, s_)
+k_, a, da = coude(1, UZ[1], 1); prise('usb', k_, GRIS); P = trace(g, a, da, (146, -72.5, 121), X, 4., jeu=.8, R=12, bout=(4, 4), libre=(5, 5), nom='USB du S'); pose_gaine('usb', P, 4., GRIS)
+brin('mur', (kx, ky, 104), X, (FBX[1] - 10.4, YB, ZE12), NX, R12, JAUNE, '12 V, fusibles', R=10, via=[(-14, -80, 118), (-8, -95, 121), (-24, -107, 122)])
+brin('mur', (kx, ky, 82), X, (wx, WY, wz(4)), NX, R12, NOIR, '12 V −, borne', R=9.6, via=[(-14, -82, 118)])
+ka_ = b(PX0 + 5, PX0 + 17.4, YC - 3.4, YC + 6.6, 126.6, 137); prise('usb_alim', ka_, GRIS)
+# ---- S trunk : two power sheaths and one for the data, to the plug of the foot
+for i, (n, plot, z0, zp) in enumerate((('S-B', 'sb', 140.8, 106.5), ('S-A', 'sa', 140.8, 135.5))):
+    y0 = -101 + 8.6 * i; P = trace(g, ((-40, -24)[i], y0, z0), X, (130, -72.5, zp), X, 7., jeu=.8, R=20, bout=(4, 4), libre=(4, 4), nom=f'S, prise {n}'); pose_gaine('s_tronc', P, 7., ROUGE)
+    eventail('s_tronc', [(130, -74.2, zp), (130, -70.8, zp)], X, [(143, -77.5, zp), (143, -67.5, zp)], X, 3., ROUGE)
+# ---- position sensors of J1 and J2 : open collector, straight on the header of the Pi
+k_ = b(PX0 + 30, PX0 + 38, YC + 2.6, YC + 16.6, 71, 76); prise('s_tronc', k_, NOIR); P = trace(g, (PX0 + 38, YC + 14.5, 73.5), X, (113, -75.2, 116), X, 2.6, jeu=.5, R=7, bout=(3, 5), libre=(6, 5), nom='S, capteurs J1 et J2'); pose_gaine('s_tronc', P, 2.6, BLEU)
+eventail('s_tronc', [(113, -75.2, 116.4)], X, [(143, -71.5, 134.6)], X, 1.3, BLEU, 1.); eventail('s_tronc', [(113, -75.2, 115.6)], X, [(143, -71.5, 107.5)], X, 1.3, BLEU, 1.)
+sup = lambda i, k: (WX[i] + 21.4 + (2.3, 6.1)[k], YPL - 11.2, WZ + WH)
+brin('mur', (PLOT['roues'], YB, zf), Z, sup(0, 0), NZ, R5, JAUNE, '12 V, carte des roues')
+brin('mur', (wx, WY, wz(2)), X, sup(0, 1), NZ, R5, NOIR, '12 V −, carte des roues', via=[(-38, -106, 124)])
+brin('mur', (wx, WY, wz(3)), X, sup(1, 1), NZ, 1.6, NOIR, 'masse, carte du bras')
+for i, (n, plot, z0) in enumerate((('S-B', 'sb', 140.8), ('S-A', 'sa', 140.8))):
+    y0 = -101 + 8.6 * i; brin('s_tronc', (PLOT[plot], YB, zf), Z, ((-40, -24)[i], y0 - .6, z0 + 1.6), X, 3., ROUGE, f'{n} +', R=7.5, libre=(5, 4), bout=(3, 5)); brin('s_tronc', (wx, WY, wz(1 - i)), X, ((-40, -24)[i], y0 + .6, z0 - 1.6), X, 3., NOIR, f'{n} −', R=7.5, libre=(6, 4))
+P = trace(g, FI['s_tronc'][1], Z, (113, -78.4, 119.5), X, 3.4, jeu=.5, R=9, bout=(4, 5), libre=(6, 5), nom='S, données'); pose_gaine('s_tronc', P, 3.4, BLEU, rep=True)
+eventail('s_tronc', [(113, -78.4, 120.2)], X, [(143, -73.5, 134.6)], X, 1.3, BLEU, 1.); eventail('s_tronc', [(113, -78.4, 118.8)], X, [(143, -73.5, 107.5)], X, 1.3, BLEU, 1.)
+# ---- wheels : standard 5264-3P leads, the adapter feeds the right motor of each pair, the right one feeds the left one
+ARR_ = [(CLIPS[0], -78.2, 127.5), (-160, -50, 110), (-205, 0, 80)]; AVANT_ = [(20, -74, 112), (128, -74, 78), (150, -52, 70), (200, -24, 76), (226, -24, 70)]      # in through the slot of the stop button, down beside the link
 for n, s in (('avant', 1), ('arriere', -1)):
-    h = f'cassette_{n}'; H[h] = [('prises', U(mal[n]), JAUNE)]
-    bouts = [b(*sorted((s * 235, s * 241)), y0, y0 + 5, z - 2, z + 2) for y0, z in ((-18, 46.5), (13, 53.5))] + [cy(SO[q](s)[0], SO[q](s)[1], 4.5, 2.2) for q in SO]
-    bouts += [b(174, 182.5, 31, 39, 61.4, 65)] if s > 0 else [b(-227, -222, 3, 13, 124.6, 129.4)]; H[h].append(('prises', U(bouts), JAUNE))
-    # one cable per wheel motor: plugged in the hand, it follows its motor out of the cassette
-    p, d = T[n]['moteur_g']; P = trace(g, (s * 238, 13.4, 53.5), NY, p, d, 3.2, jeu=.6, R=9.6, via=[(s * 232, -30, 90)] if s > 0 else [(-226, -8, 66)], bout=(3, 6), libre=(8, 6), nom=f'{n}, moteur gauche'); pose_gaine(h, P, 3.2, ROUGE)
-    p, d = T[n]['moteur_d']; P = trace(g, (s * 238, -13.4, 46.5), Y, p, d, 3.2, jeu=.6, R=7., via=[(s * 243, 1, 60)], bout=(3, 3), libre=(8, 6), nom=f'{n}, moteur droit'); pose_gaine(h, P, 3.2, ROUGE)
-    for q in ('centre', 'coin_g', 'coin_d', 'laterale_g', 'laterale_d'):
-        a, da = SO[q](s); p, d = T[n][q]; P = trace(g, a, da, p, d, 2.8, jeu=.7, R=8.4, via=VIA.get(q, lambda s: [])(s), bout=(5, 5), libre=(9, 6), nom=f'{n}, sonde {q}'); pose_gaine(h, P, 2.8, BLEU)
-p, d = T['avant']['centrale']; pose_gaine('cassette_avant', trace(g, (182.5, 35, 63.2), (1, 0, .1), p, d, 2.8, jeu=.7, R=8.4, bout=(5, 5), libre=(8, 6), nom='avant, centrale'), 2.8, BLEU)
-p, d = T['arriere']['lidar']; pose_gaine('cassette_arriere', trace(g, (-222, 8, 127), X, p, d, 3.2, jeu=.7, R=9.6, bout=(5, 5), libre=(8, 6), nom='arrière, LiDAR'), 3.2, BLEU)
-# ---- printed clips : combs in the ballast slot, saddles on the edge of the wall
-def a_x(h, x):
+    p_ = FI[f'roues_{n}'][1]; e = b(*sorted((s * 235.2, s * 240.8)), -17.9, -12.9, 38.4, 47.4); prise(f'roues_{n}', e)
+    e2 = b(*sorted((s * 235.2, s * 240.8)), -17.9, -12.9, 48.6, 57.6); e3 = b(*sorted((s * 235.2, s * 240.8)), 12.9, 17.9, 48.6, 57.6); prise(f'lien_{n}', e2 + e3); brin(f'lien_{n}', (s * 238, -12.9, 53), Y, (s * 238, 12.9, 53), Y, 3.2, GRAPH, f'lien {n}', R=8, alias='gaine', bout=(2, 2))
+    brin(f'roues_{n}', p_, Z, (s * 238, -12.9, 43), NY, 3.2, GRAPH, f'roues {n}', R=7.8, vise=1.1 if s > 0 else 1., alias='gaine', autres=[[*AVANT_, *v] for v in (((250, -6, 62), (250, 2, 50)), ((246, -10, 63), (248, 3, 52)), ((228, -6, 62), (227, 1, 52)))] if s > 0 else [[(CLIPS[1], -80, 128), *ARR_], [(CLIPS[1], -84, 130), *ARR_], [(CLIPS[1], -90, 129), *ARR_], ARR_], via=[*AVANT_, (248, -8, 62), (249, 1, 53)] if s > 0 else [(CLIPS[1], -78.2, 127.5), *ARR_])
+# ---- USB : four cables out of the Pi, 90 degree plugs, and its supply
+def usbc(i): x = WX[i] + 16.5; return b(x - 5.5, x + 5.5, YPL - 11.4, YPL - 5.4, WZ - 10.5, WZ - .6), (x + 5.5, YPL - 8.4, WZ - 6.5)
+xa, za = (AL[0] + AL[1]) / 2, (AL[4] + AL[5]) / 2; e = b(-227, -222, 3, 13, 124.6, 129.4); kd = b(UX, UX + 24, UY[0] - 3.6, UY[0] + 3.6, UZ[1] - 7, UZ[1] + 7)
+prise('usb_roues', coude(1, UZ[0], -1)[0] + usbc(0)[0], GRIS); prise('usb_bras', kd + usbc(1)[0], GRIS); prise('lidar', coude(0, UZ[0], -1)[0] + b(xa - 5, xa + 5, AL[2] - 12, AL[2], za - 3, za + 3), GRIS); prise('lidar', b(xa - 5, xa + 5, AL[3], AL[3] + 9, za - 3, za + 3) + e)
+brin('lidar', (-222, 8, 127), X, (xa, AL[3] + 9, za), NY, 3.2, GRAPH, 'LiDAR, adaptateur', R=8.5, alias='gaine', via=[(-214, 30, 108)])
+_, a, da = coude(0, UZ[0], -1); brin('lidar', (xa, AL[2] - 12, za), NY, a, (0, 0, 1), 3.6, GRIS, 'USB du LiDAR', R=10.5, alias='gaine', via=[(-215, -56, 76), (-172, -96, 42), (-70, -96, 41), (-36, -108, 58)])
+_, a, da = coude(1, UZ[0], -1); brin('usb_roues', a, da, usbc(0)[1], NX, 3.6, GRIS, 'USB, carte des roues', R=10.5, alias='gaine')
+brin('usb_bras', (UX + 24, UY[0], UZ[1]), X, usbc(1)[1], NX, 3.6, GRIS, 'USB, carte du bras', R=10.5, via=[(154, -106, 82), (138, -112, 62)], alias='gaine')
+brin('usb_alim', (FX_[1] - 7, YI + 7, 67.5), X, (PX0 + 17.4, YC + 1.6, 132), NX, 4.2, GRIS, '5 V du Pi', R=11, alias='gaine')
+# ---- printed clips on the edge of the wall : the cables that ride above the converter
+def a_x(x):
     out = []
     for q, (P, D) in TR.items():
-        if q.startswith(h) and P[:, 0].min() < x < P[:, 0].max() and D > 4.5: i = np.argmin(abs(P[:, 0] - x)); out.append((P[i], D))
+        for i in np.nonzero((P[:-1, 0] - x) * (P[1:, 0] - x) <= 0)[0]:
+            p = P[i]
+            if YI - 1 < p[1] < -50 and 112 < p[2] < 146: out.append((q, p, D))
     return out
-clips = []
-for x, h in ((62, 'avant'), (122, 'avant')):
-    k = b(x - 4, x + 4, -106.7, -84.3, 32.2, 43)
-    for p, D in a_x(h, x): k = k - cy((x - 6, p[1], p[2]), X, 12, D / 2 + .15) - b(x - 6, x + 6, p[1] - D / 2 + .6, p[1] + D / 2 - .6, p[2], 50)
-    clips.append(k)
-x = 70; PC, DC = a_x('charge', x)[0]; PS, DS = max(a_x('s_tronc', x), key=lambda q: q[0][2]); print('   attache du mur : charge', PC.round(1), 'S', PS.round(1))
-zb, zh = min(PC[2] - 4, 118), max(128.4, PS[2] - DS / 2 - .4); fente = b(x - 6, x + 6, YM - .1, YM + EP + .1, 60, 126); ym = YM + EP / 2
-k = b(x - 5, x + 5, YM - 2.2, YM + EP + 2.2, zb, zh)
-for p, D in ((PC, DC), (PS, DS)): y0, y1 = sorted((p[1], ym)); k += cy((x - 5, p[1], p[2]), X, 10, D / 2 + 1.8) + b(x - 5, x + 5, y0, y1, p[2] - D / 2 - 1.8, p[2] - D / 2 + 1)
-for p, D in ((PC, DC), (PS, DS)): k = k - cy((x - 6, p[1], p[2]), X, 12, D / 2 + .15) - b(x - 6, x + 6, p[1] - D / 2 + .7, p[1] + D / 2 - .7, p[2], p[2] + 9)
-k = k - fente - U([tube(P, D / 2 + .3) for P, D in TR.values()]); seul(k, 'attache du mur'); clips.append(k)
-jeu_ = U([tube(P, D / 2 + .6) for P, D in TR.values()]); H['clips_cables'] = [('corps', U(clips[:-1]) - jeu_ + clips[-1], None)]
+def attache(x, y0, bosse, z0=116.6):
+    """saddle on the edge of the wall: y0 = face the outer leg touches; the inner leg stops above the converter; one open cradle per cable, one bar under them"""
+    C_ = [(q, p, D) for q, p, D in a_x(x) if x > 0 or p[2] > 123.6]; zb = max(min(p[2] - D / 2 for q, p, D in C_) - 2.6, 121.6 if x < 0 else 0); yb_ = max(p[1] for q, p, D in C_); print('   attache', x, [(q, p.round(1).tolist()) for q, p, D in C_])
+    k = b(x - 4, x + 4, y0 - 2, YI + 1.8, 126.05, 128) + b(x - 4, x + 4, y0 - 2, y0 - .05, z0, 127) + b(x - 4, x + 4, YI + .05, YI + 1.8, zb, 127) + b(x - 4, x + 4, YI + .05, yb_, zb, zb + 2.2) + bosse
+    for q, p, D in C_: k += cy((x - 4, p[1], p[2]), X, 8, D / 2 + 1.4) + b(x - 4, x + 4, p[1] - 1.3, p[1] + 1.3, zb if p[1] > YI + 1.3 else 126.05, p[2])
+    for q, p, D in C_: k = k - cy((x - 5, p[1], p[2]), X, 10, D / 2 + .15) - b(x - 5, x + 5, p[1] - D / 2 + .5, p[1] + D / 2 - .5, p[2], p[2] + D)
+    l = sorted((k - U([tube(P, D / 2 + .2) for P, D in TR.values()])).decompose(), key=lambda v: -v.volume()); print('' if len(l) < 2 or l[1].volume() < 40 else f'  !! attache {x} : morceaux {[round(v.volume()) for v in l]}'); return l[0]
+A_ = [attache(CLIPS[0], YM, cy((CLIPS[0], YM - .1, 121), Y, .9, 2), 118.2), attache(CLIPS[1], YPL, cy((CLIPS[1], YPL - .1, 121), Y, .9, 2)), attache(CLIPS[2], YM - 2.2, b(CLIPS[2] - 4, CLIPS[2] + 4, YM - 2.3, YM - 1, 118, 121.2) )]; H['clips_cables'] = [('corps', U(A_), None)]
 # ---- contact check : harnesses against everything, and against each other
 tout = {**FIX, **{f'{h}.{a}': k for h, l in G.items() for a, k, _ in l}}; HU = {h: {} for h in H}
 for h, l in H.items():
     for a, k, _ in l: HU[h][a] = HU[h][a] + k if a in HU[h] else k
+ka = tube(*[v for n, v in TR.items() if n.startswith('arret.')][0][:1], 2.); print('   jeu exact arrêt x charge', round(ka.min_gap(U([k for a, k, _ in H['charge']]), 5), 2), 'x mur', round(ka.min_gap(U([k for n, k in MOD.items() if 'mur' in n] + [k for a, k, _ in G['convertisseur']]), 5), 2))
 bad = 0; noms = list(H)
 for i, h in enumerate(noms):
     for a, k in HU[h].items():
@@ -103,6 +116,6 @@ for i, h in enumerate(noms):
         for n, o in list(tout.items()) + [(f'{q}.{c}', o) for q in noms[i + 1:] for c, o in HU[q].items()]:
             if not bbx(kb, o.bounding_box()): continue
             v = k ^ o; w = v.volume()
-            if w > 1 and not (n.startswith('carte_') and 'prises' in n and a == 'prises'): print(f'  CONTACT {h}.{a} x {n} {w:.1f}', [round(t) for t in v.bounding_box()]); bad += 1
-print('contacts', bad)
-pickle.dump(dict(H={h: [(a, tri_(k).vertices, tri_(k).faces, c) for a, k, c in l] for h, l in H.items()}, G={h: [(a, tri_(k).vertices, tri_(k).faces, c) for a, k, c in l] for h, l in G.items()}, M={n: (tri_(k).vertices, tri_(k).faces) for n, k in modifie().items()}, TR=TR), open('geo.pkl', 'wb')); print(f'{time.time() - t0:.0f} s')
+            if w > 1: print(f'  CONTACT {h}.{a} x {n} {w:.1f}', [round(t) for t in v.bounding_box()]); bad += 1
+print('contacts', bad); haut = sorted(((round(P[:, 2].max() + D / 2, 1), n) for n, (P, D) in TR.items()), reverse=True)[:4]; print('  les plus hauts', haut, '' if haut[0][0] < ZMAX + .5 else '!! champ du LiDAR')
+pickle.dump(dict(H={h: [(a, tri_(k).vertices, tri_(k).faces, c) for a, k, c in l] for h, l in H.items()}, G={h: [(a, tri_(k).vertices, tri_(k).faces, c) for a, k, c in l] for h, l in G.items()}, M={n: (tri_(k).vertices, tri_(k).faces) for n, k in MOD.items()}, TR=TR), open('geo.pkl', 'wb')); print(f'{time.time() - t0:.0f} s')

@@ -45,6 +45,7 @@ BASE = dict(
     lest=dict(ep=17., materiau='acier', remplissage=0.96),
     equerres=True,
     batterie_dessous=dict(ecart=2.0, k=0.026, rayonne=True),   # 2 mm d'air entre le lest et la batterie
+    batterie_boite=dict(x=(-110, 110), y=(-70, 70), h=75, cp=2000.),        # emprise au sol, hauteur mm, capacité J/K
     flancs=None,                   # dict(ep=2, z=(32,145), x=(-190,190), eps=.84, materiau, contact, ailettes=None)
     enveloppe=None,                # dict(materiau, ep, eps, liee=False, ouies=0 cm2, contact)
     housse=None,                   # dict(ep=.8, ecart=5, eps=.9) posée sur une enveloppe
@@ -319,10 +320,10 @@ class Socle:
             am = c['moteur']['aire']; R.conv(i, s.air[z], am, lambda d, f: fc * h_vert(d, f, .035)); R.ray(i, s.ray[z], am, .9)
             q = pl.rect((x - 22, x + 22), (y - 12, y + 12)); m = q > 0; R.lien(pl.haut[m], i, (40. * q[m]) if c['moteur']['G'] is None else c['moteur']['G'] * q[m] / q[m].sum())
         # --- batterie
-        b = s.bat = R.noeud('batterie', 2000., W.get('batterie', 0.)); sup = le or pl; q = sup.rect((-110, 110), (-70, 70)); m = q > 0; cache[sup.nom] += q; B = c['batterie_dessous']
+        b = s.bat = R.noeud('batterie', c['batterie_boite']['cp'], W.get('batterie', 0.)); sup = le or pl; o_ = c['batterie_boite']; q = sup.rect(o_['x'], o_['y']); m = q > 0; lx, ly, lh = (o_['x'][1] - o_['x'][0]) / 1e3, (o_['y'][1] - o_['y'][0]) / 1e3, o_['h'] / 1e3; cote, dessus = 2 * (lx + ly) * lh, lx * ly; cache[sup.nom] += q; B = c['batterie_dessous']
         R.lien(sup.haut[m], b, B['k'] / (B['ecart'] / 1e3) * q[m])
         if B['rayonne']: R.ray(sup.haut[m], b, q[m], 1 / (1 / c['eps_lest'] + 1 / .9 - 1))
-        R.conv(b, s.air['C'], .054, lambda d, f: fc * h_vert(d, f, .075)); R.conv(b, s.air['C'], .0308, lambda d, f: fc * h_horiz(d, f, .035)); R.ray(b, s.ray['C'], .0848, .9)
+        R.conv(b, s.air['C'], cote, lambda d, f: fc * h_vert(d, f, lh)); R.conv(b, s.air['C'], dessus, lambda d, f: fc * h_horiz(d, f, .035)); R.ray(b, s.ray['C'], cote + dessus, .9)
         # --- dessus de la plaque et du lest, tranches
         for t, eps, vu in ((pl, c['eps_plaque'], cache_pl), (le, c['eps_lest'], 0.)):
             if t is None: continue

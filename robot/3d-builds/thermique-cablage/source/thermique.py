@@ -10,18 +10,19 @@ import json, pathlib, sys, time
 from multiprocessing import Pool
 from modele import *
 ICI = pathlib.Path(__file__).parent.parent
-#            Pi 5  24->11.5  5 V   bus+fuses  4 wheel servos  LiDAR+probes  battery   SSD sits on the computer, counted with the board
-W = {'station': dict(calculateur=.15, convertisseur=.05, carte=.15, roues=0., lidar=0., batterie=.18, induction=2.2),
-     'menage': dict(calculateur=6., convertisseur=2.5, carte=2.0, roues=3.7, lidar=1.65, batterie=.17),
-     'effort': dict(calculateur=7.5, convertisseur=3.3, carte=2.4, roues=13., lidar=1.65, batterie=.48),
-     'pointe': dict(calculateur=9.5, convertisseur=6.5, carte=4.0, roues=22., lidar=1.65, batterie=2.3)}
-W0 = {'menage': dict(calculateur=6.8, convertisseur=2.5, carte=3.3, roues=4.4, lidar=2.7, batterie=.19), 'effort': dict(calculateur=8.3, convertisseur=3.3, carte=3.8, roues=13., lidar=2.7, batterie=.47)}
+#            Pi 5, microSD   24->12 at 93.5 %   24->5 V, servo cards, fuses   4 wheel servos   LiDAR    battery, 45 mohm (data sheet) + 5
+W = {'station': dict(calculateur=3., convertisseur=1.2, carte=.8, roues=1.2, lidar=0., batterie=.02, induction=2.2),          # nothing sleeps with off-the-shelf boards: Pi idle, 12 V on, servos powered
+     'menage': dict(calculateur=6., convertisseur=3.5, carte=2.0, roues=3.7, lidar=1.15, batterie=.4),
+     'effort': dict(calculateur=7.5, convertisseur=9., carte=2.4, roues=13., lidar=1.15, batterie=2.2),
+     'pointe': dict(calculateur=9.5, convertisseur=22., carte=4.0, roues=22., lidar=1.15, batterie=11.)}
+W0 = {'menage': dict(calculateur=6.8, convertisseur=2.5, carte=3.3, roues=4.4, lidar=2.7, batterie=.19), 'effort': dict(calculateur=8.3, convertisseur=3.3, carte=3.8, roues=13., lidar=2.7, batterie=.47)}          # the first base, custom board, fan off
 ENF = dict(aire=.0030, G=.03)       # wheel servo as today: 3.6 mm of still air under it, plastic all around
 PAD = dict(aire=.0030, G=.12)       # with one soft pad 31 x 24 mm: the servo case is plastic, so 0.10 to 0.15 W/K, not the 0.4 of a metal case
-MUR = dict(composants=dict(calculateur=dict(support='mur', pos=(57, 96.5), empreinte=(30, 25), interface='pad', aire=.018, haut=.056),
-                           convertisseur=dict(support='mur', pos=(-89, 91.5), empreinte=(34, 37), interface='pad', aire=.004, haut=.037),
-                           carte=dict(support=None, pos=(-9, 94), empreinte=(206, 60), interface='aucun', aire=.025, haut=.06, zone='C')),
-           mur=dict(ep=3., x=(-182, 112), z=(49, 126), materiau='alu1050', pattes=[(-182, -154, -84, -58), (-43, 3, -106, -85), (48, 112, -123, -107)], trous=[(-68, 26, 87, 126), (-112, -88, 49, 66), (5, 44, 49, 58), (-73, -47, 49, 58), (94, 112, 98, 126)]),
+MUR = dict(composants=dict(calculateur=dict(support='mur', pos=(61, 98.5), empreinte=(30, 25), interface='pad', aire=.018, haut=.056),
+                           convertisseur=dict(support='mur', pos=(-85, 86), empreinte=(90, 60), interface='pad', aire=.012, haut=.07),
+                           carte=dict(support=None, pos=(-49, 94), empreinte=(206, 60), interface='aucun', aire=.025, haut=.06, zone='C')),          # 5 V converter, servo cards, fuse block, relay: counted in the air
+           mur=dict(ep=3., x=(-182, 112), z=(49, 126), materiau='alu1050', pattes=[(-182, -154, -84, -61), (-43, 3, -123, -85), (48, 112, -123, -85)], trous=[(-40.5, 24, 108, 126), (94, 112, 98, 126)]),
+           batterie_boite=dict(x=(-90, 90), y=(-54, 113), h=77, cp=2900.), batterie_dessous=dict(ecart=2., k=.08, rayonne=False),          # 2 mm of PETG, imperfect contact
            eps_plaque=.9, eps_lest=.9, eps_equerre=.9)
 LIN = dict(enveloppe=dict(materiau='lin', ep=.8, eps=.9, ouies=120.)); LIN0 = dict(enveloppe=dict(materiau='lin', ep=.8, eps=.9, ouies=0.)); NEUF = dict(moteur=PAD, **MUR)
 CASES = [(f"{n}, {s} {a}", p, w[s], a) for n, p, w in (("aujourd'hui sans ventilateur", dict(moteur=ENF), W0), ('retenu nu', NEUF, W), ('retenu, housse lin', {**NEUF, **LIN}, W)) for s in ('menage', 'effort') for a in (20, 30, 35)]
@@ -29,6 +30,7 @@ CASES += [(f'{n}, station {a}', {**NEUF, **q, 'dessous': 'bouche'}, W['station']
 CASES += [('retenu, housse lin, induction 10 W 30', {**NEUF, **LIN, 'dessous': 'bouche'}, {**W['station'], 'induction': 10.}, 30)]
 S = lambda n, **k: (f'sensibilité, {n}', fusion(NEUF, k), W['effort'], 30)
 CASES += [S('servos laissés enfermés', moteur=ENF), S('tampon 0,08 W/K', moteur=dict(aire=.003, G=.08)), S('tampon 0,20 W/K', moteur=dict(aire=.003, G=.2)), S('convection x 0,7', f_conv=.7), S('contact des pattes / 4', mur=dict(contact=625.)), S('mur de 2 mm', mur=dict(ep=2.)), S('mur en 5754', mur=dict(materiau='alu5754')), S('métal nu, sans peinture', eps_plaque=.09, eps_lest=.28, eps_equerre=.09),
+          ('sensibilité, convertisseur à 90 %', NEUF, {**W['effort'], 'convertisseur': 15.}, 30),
           ('sensibilité, puissances + 30 %', NEUF, {k: v * 1.3 for k, v in W['effort'].items()}, 30), ('sensibilité, lin sans ouïes', {**NEUF, **LIN0}, W['effort'], 30)]
 CLES = ('puce', 'convertisseur', 'batterie', 'lidar', 'moteur', 'mur', 'plaque', 'touche')
 def un(c):
