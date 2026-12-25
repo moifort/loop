@@ -1,0 +1,22 @@
+{
+ "Vector-Wangel/XLeRobot": {
+  "commit": "7af6d56384",
+  "date": "2026-12-08",
+  "message": "robots: retry failed motor reads, as LeKiwi does (#172)"
+ },
+ "huggingface/lerobot": {
+  "commit": "9f4476652d",
+  "date": "2026-12-24",
+  "message": "fix(train): require the training config in a selected local directory (#5605)"
+ },
+ "TheRobotStudio/SO-ARM100": {
+  "commit": "141aea7bca",
+  "date": "2026-11-20",
+  "message": "docs: add BrainUs to South Korea kit vendors (#196)"
+ },
+ "ftservo/FTServo_Python": {
+  "commit": "9e6e342f60",
+  "date": "2026-10-26",
+  "message": "README.zh-CN.md"
+ }
+}

@@ -19,6 +19,8 @@
 <main>
 <nav class="exercises" aria-label="Sections du banc">
 <a href="#essayer">Essayer</a>
+<a href="#exigences">Exigences</a>
+<a href="#boucles">Boucles</a>
 <a href="#relecture">Après une modification 3D</a>
 <a href="#checks">Tous les contrôles</a>
 <a href="#methode">Méthode</a>
@@ -44,6 +46,33 @@
 <p>La masse du bras et de l’avant-bras suit leur longueur. Changer l’écart entre les roues ne change ni la masse du socle ni son dessin. Changer un couple ne change pas la masse du moteur.</p>
 <p>Le test d’incertitude tire 100 robots au hasard, toujours les mêmes. Chaque masse et chaque couple moteur varie de 20 % au plus. Le lest et la charge ne varient pas.</p></details>
 </section>
+
+<section id="exigences" class="block"><h2>Exigences</h2>
+<p id="healthsum"></p>
+<div class="scroll"><table id="targets"><thead><tr><th>Exigence</th><th>Dernière valeur</th><th>Cible</th><th>État</th></tr></thead><tbody></tbody></table></div>
+<h3>D’une version à l’autre</h3><div id="trend"></div>
+<h3>Quoi mesurer d’abord</h3>
+<p>En haut, ce qu’on peut faire le plus tôt. À égalité, ce qui peut le plus changer un verdict : le banc fausse chaque estimation et regarde quelle exigence bouge.</p>
+<div class="scroll"><table id="measures"><thead><tr><th>À mesurer</th><th>Comment</th><th>Effet possible</th><th>Il faut</th></tr></thead><tbody></tbody></table></div>
+<code>uv run --no-project banc/sante.py --write</code></section>
+
+<section id="boucles" class="block"><h2>Boucles d’amélioration</h2>
+<p>Comme en logiciel, de la plus rapide à la plus lente. Une erreur coûte peu en haut du tableau et cher en bas.</p>
+<div class="scroll"><table id="loops"><thead><tr><th>Boucle</th><th>En logiciel</th><th>Ce qu’on fait</th><th>Quand</th><th>État</th></tr></thead><tbody>
+<tr><td>Idée</td><td>Essai en local</td><td>Bouger un curseur, ou lancer <code>banc.py</code>.</td><td>Avant de dessiner</td><td>En place</td></tr>
+<tr><td>Pièce</td><td>Tests unitaires</td><td>Les dix étapes de relecture et les contrôles touchés.</td><td>À chaque changement 3D</td><td>En place</td></tr>
+<tr><td>Version</td><td>Budget de performance</td><td>Noter la version. Un écart nouveau ou aggravé fait échouer le contrôle.</td><td>À chaque version 3D</td><td>En place</td></tr>
+<tr><td>Santé</td><td>Intégration continue</td><td>Relancer les contrôles touchés par les derniers commits.</td><td>Chaque matin de semaine</td><td>Routine</td></tr>
+<tr><td>Audit</td><td>Revue de code</td><td>Chercher ce qu’une famille de contrôles ne voit pas.</td><td>Chaque lundi</td><td>Routine</td></tr>
+<tr><td>Veille</td><td>Mise à jour des libs</td><td>Comparer les versions, puis essayer la nouvelle sur une copie.</td><td>Chaque vendredi</td><td>Routine</td></tr>
+<tr><td>Éprouvette</td><td>Test d’intégration</td><td>Imprimer le plus petit morceau qui peut casser. Le peser, le charger, le casser.</td><td>Avant chaque grande pièce</td><td class="warn">À commencer</td></tr>
+<tr><td>Réception</td><td>Test de contrat</td><td>Peser et essayer chaque moteur reçu. Garder sa fiche.</td><td>À chaque livraison</td><td class="warn">Attend les moteurs</td></tr>
+<tr><td>Moteur sur table</td><td>Préproduction</td><td>Le vrai moteur suit le geste du simulateur. Comparer position, courant et température.</td><td>Avant l’assemblage</td><td class="warn">Attend les moteurs</td></tr>
+<tr><td>Démarrage</td><td>Healthcheck</td><td>Moteurs présents, tension, température, butées. Un défaut empêche de bouger.</td><td>À chaque allumage</td><td class="warn">Attend le robot</td></tr>
+<tr><td>Journal de bord</td><td>Logs et Sentry</td><td>Enregistrer angles, courants, températures et arrêts de chaque essai.</td><td>À chaque essai</td><td class="warn">Attend le robot</td></tr>
+<tr><td>Recalage</td><td>Retour de production</td><td>Remplacer l’estimation par la mesure, puis relancer tous les contrôles.</td><td>Après chaque mesure</td><td class="warn">Attend une mesure</td></tr>
+<tr><td>Leçon</td><td>Test de régression</td><td>Une erreur trouvée devient un contrôle. <a href="banc/lecons.md">Registre des leçons</a>.</td><td>À chaque erreur</td><td>En place</td></tr>
+</tbody></table></div></section>
 
 <section id="relecture" class="block"><h2>Après une modification 3D</h2>
 <p>Dix étapes, de la moins chère à la plus chère. Dès qu’une étape échoue, on corrige et on reprend à la première étape touchée. Les cases restent cochées dans ce navigateur.</p>
@@ -106,6 +135,8 @@
 <script src="banc/controles-data.js"></script>
 <script src="banc/poses-data.js"></script>
 <script src="banc/calcul.js"></script>
+<script src="banc/sante-data.js"></script>
+<script src="banc/sante.js"></script>
 <script src="banc/relecture.js"></script>
 <script src="banc/banc.js"></script>
 </body></html>

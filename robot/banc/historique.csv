@@ -1,0 +1,4 @@
+date;version;source;masse;marge_arret;marge_freinage;j1;j2;j3;j4;j5;charge_max
+2026-12-22;Épaule 3:1;banc, référence;21.61;25.7;14.9;95;40;49;57;86;0.59
+2026-12-24;Tambours J3 et J4;3d-builds/tambours-j3-j4/README.md;;24.7;13.9;;;;;95;
+2026-12-25;Nappes et renforts;3d-builds/nappes/README.md;;22;10.7;102;;;;;

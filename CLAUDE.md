@@ -67,6 +67,12 @@ method and audit. `robot/banc/README.md` explains the commands.
   that moved before accepting it with `--write`.
 - **A new study joins the catalogue** in `robot/banc/controles.py`. It fails when its criterion is missed, and never
   rewrites a published result without `--write`.
+- **Every 3D version is noted** with `sante.py --noter "Name: s3+=0.05"`, using slicer or weighed masses, then
+  `sante.py --write`. Targets and accepted gaps live in `robot/banc/exigences.json`: a gap may shrink, never grow, and only
+  Thibaut changes a target or accepts a new gap.
+- **A mistake becomes a check.** Any error found after a version was reported as verified gets a line in
+  `robot/banc/lecons.md` and, when a script can catch it, a check in the catalogue.
+- **The routines** (`robot/routines/`: health on weekdays, audit on Monday, watch on Friday) commit locally, never push.
 
 ## The robot 3D swarm
 

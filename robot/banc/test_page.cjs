@@ -28,6 +28,8 @@ const {chromium}=require('playwright-core');
       await page.waitForFunction(()=>/robots sur 100/.test(document.querySelector('#doubt').textContent),null,{timeout:60000});
       assert.match(await page.innerText('#doubt'),/^68 robots sur 100/);
       assert.ok(await page.locator('#catalog tbody tr').count()>40);
+      assert.equal(await page.locator('#targets tbody tr').count(),13);assert.match(await page.innerText('#healthsum'),/exigences sur 13 tenues/);
+      assert.equal(await page.locator('#trend svg').count(),3);assert.ok(await page.locator('#measures tbody tr').count()>10);
       const box=page.locator('#review input');
       await box.first().check();await page.reload();
       assert.ok(await box.first().isChecked());assert.match(await page.innerText('#reviewed'),/^1 points? vérifié/);

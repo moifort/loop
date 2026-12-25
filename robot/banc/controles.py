@@ -35,6 +35,7 @@ CHECKS = [
     ("banc", "equilibre", "calcul", "Le banc retrouve-t-il les marges et les couples du simulateur ?", [*UV, "banc/test_banc.py"]),
     ("curseurs", "equilibre", "calcul", "Les curseurs de la page donnent-ils les mêmes résultats que le banc ?", ["node", "banc/test_calcul.cjs"]),
     ("feetech", "equilibre", "calcul", "L'étude des moteurs correspond-elle toujours au simulateur ?", ["node", "feetech/check.cjs"]),
+    ("sante", "equilibre", "calcul", "La dernière version de Nano s'éloigne-t-elle de ses exigences ?", [*UV, "banc/sante.py"]),
     ("moteurs", "mouvement", "simulation", "Le résultat tient-il avec un pas de calcul divisé par deux ?", [*UV, "mujoco/check_forward.py", "{poses}"]),
     ("salon", "mouvement", "simulation", "Le trajet cuisine-salon donne-t-il toujours le même résultat ?", [*UV, "mujoco/salon.py"]),
     ("effort", "prise", "simulation", "Peut-on estimer l'effort avec le courant des moteurs ?", [*UV, "mujoco/effort.py", "--poses", "{poses}"]),

@@ -15,8 +15,8 @@ const benchChecks = {
    "question": "Le banc retrouve-t-il les marges et les couples du simulateur ?",
    "command": "uv run --no-project banc/test_banc.py",
    "state": "ok",
-   "seconds": 3,
-   "date": "2026-12-24"
+   "seconds": 2,
+   "date": "2026-12-25"
   },
   {
    "id": "curseurs",
@@ -26,7 +26,7 @@ const benchChecks = {
    "command": "node banc/test_calcul.cjs",
    "state": "ok",
    "seconds": 1,
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   },
   {
    "id": "feetech",
@@ -35,8 +35,18 @@ const benchChecks = {
    "question": "L'étude des moteurs correspond-elle toujours au simulateur ?",
    "command": "node feetech/check.cjs",
    "state": "ok",
-   "seconds": 6,
-   "date": "2026-12-24"
+   "seconds": 19,
+   "date": "2026-12-25"
+  },
+  {
+   "id": "sante",
+   "family": "equilibre",
+   "kind": "calcul",
+   "question": "La dernière version de Nano s'éloigne-t-elle de ses exigences ?",
+   "command": "uv run --no-project banc/sante.py",
+   "state": "ok",
+   "seconds": 1,
+   "date": "2026-12-25"
   },
   {
    "id": "moteurs",
@@ -275,8 +285,8 @@ const benchChecks = {
    "question": "S1, S2 et S3 sont-elles des pièces fermées, d'un seul tenant ?",
    "command": "uv run --no-project banc/pieces.py",
    "state": "ok",
-   "seconds": 12,
-   "date": "2026-12-24"
+   "seconds": 4,
+   "date": "2026-12-25"
   },
   {
    "id": "cables",
@@ -285,8 +295,8 @@ const benchChecks = {
    "question": "Les câbles gardent-ils un rayon de pliage suffisant ?",
    "command": "node banc/cables.cjs",
    "state": "echec",
-   "seconds": 42,
-   "date": "2026-12-24"
+   "seconds": 20,
+   "date": "2026-12-25"
   },
   {
    "id": "pince_cad",
@@ -295,8 +305,8 @@ const benchChecks = {
    "question": "La pince s'ouvre-t-elle sans se toucher ?",
    "command": "uv run --no-project --python 3.13 --with numpy --with scipy --with shapely --with trimesh --with scikit-image --with numba --with mapbox-earcut --with manifold3d python check_gripper.py",
    "state": "ok",
-   "seconds": 22,
-   "date": "2026-12-24"
+   "seconds": 28,
+   "date": "2026-12-25"
   },
   {
    "id": "scans",
@@ -305,8 +315,8 @@ const benchChecks = {
    "question": "Le LiDAR tient-il dans le socle aux neuf positions ?",
    "command": "uv run --no-project --python 3.13 --with numpy --with scipy --with shapely --with trimesh --with cadquery==2.7.0 --with networkx --with rtree python socle/check_scans.py",
    "state": "ok",
-   "seconds": 139,
-   "date": "2026-12-24"
+   "seconds": 63,
+   "date": "2026-12-25"
   },
   {
    "id": "p_simulateur",
@@ -315,8 +325,8 @@ const benchChecks = {
    "question": "Le simulateur rejoue-t-il les seize trajets ?",
    "command": "node mujoco/test.cjs",
    "state": "ok",
-   "seconds": 28,
-   "date": "2026-12-24"
+   "seconds": 35,
+   "date": "2026-12-25"
   },
   {
    "id": "p_effort",
@@ -325,8 +335,8 @@ const benchChecks = {
    "question": "La page Efforts virtuels s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_effort.cjs",
    "state": "ok",
-   "seconds": 8,
-   "date": "2026-12-24"
+   "seconds": 10,
+   "date": "2026-12-25"
   },
   {
    "id": "p_control",
@@ -335,8 +345,8 @@ const benchChecks = {
    "question": "La page Prise et appui s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_control.cjs",
    "state": "ok",
-   "seconds": 4,
-   "date": "2026-12-24"
+   "seconds": 11,
+   "date": "2026-12-25"
   },
   {
    "id": "p_domestic",
@@ -345,8 +355,8 @@ const benchChecks = {
    "question": "La page Approche et objets s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_domestic.cjs",
    "state": "ok",
-   "seconds": 24,
-   "date": "2026-12-24"
+   "seconds": 20,
+   "date": "2026-12-25"
   },
   {
    "id": "p_special",
@@ -355,8 +365,8 @@ const benchChecks = {
    "question": "La page Prises spéciales s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_special.cjs",
    "state": "ok",
-   "seconds": 17,
-   "date": "2026-12-24"
+   "seconds": 21,
+   "date": "2026-12-25"
   },
   {
    "id": "p_recovery",
@@ -365,8 +375,8 @@ const benchChecks = {
    "question": "La page Reprise automatique s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_recovery.cjs",
    "state": "ok",
-   "seconds": 4,
-   "date": "2026-12-24"
+   "seconds": 10,
+   "date": "2026-12-25"
   },
   {
    "id": "p_adaptive",
@@ -375,8 +385,8 @@ const benchChecks = {
    "question": "La page Prise par objet s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_adaptive.cjs",
    "state": "ok",
-   "seconds": 3,
-   "date": "2026-12-24"
+   "seconds": 16,
+   "date": "2026-12-25"
   },
   {
    "id": "p_motion",
@@ -385,8 +395,8 @@ const benchChecks = {
    "question": "La page Geste complet s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_motion.cjs",
    "state": "ok",
-   "seconds": 9,
-   "date": "2026-12-24"
+   "seconds": 28,
+   "date": "2026-12-25"
   },
   {
    "id": "p_profiles",
@@ -395,8 +405,8 @@ const benchChecks = {
    "question": "La page Profils de pince s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_profiles.cjs",
    "state": "ok",
-   "seconds": 11,
-   "date": "2026-12-24"
+   "seconds": 8,
+   "date": "2026-12-25"
   },
   {
    "id": "p_a06",
@@ -405,8 +415,8 @@ const benchChecks = {
    "question": "La page Pince A06 s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_a06.cjs",
    "state": "ok",
-   "seconds": 2,
-   "date": "2026-12-24"
+   "seconds": 14,
+   "date": "2026-12-25"
   },
   {
    "id": "p_reach",
@@ -415,8 +425,8 @@ const benchChecks = {
    "question": "La page Atteindre une cible fonctionne-t-elle ?",
    "command": "node ai/test.cjs",
    "state": "ok",
-   "seconds": 3,
-   "date": "2026-12-24"
+   "seconds": 14,
+   "date": "2026-12-25"
   },
   {
    "id": "p_vision",
@@ -425,8 +435,8 @@ const benchChecks = {
    "question": "La page Caméra RGB-D fonctionne-t-elle ?",
    "command": "node ai/test_vision.cjs",
    "state": "ok",
-   "seconds": 5,
-   "date": "2026-12-24"
+   "seconds": 8,
+   "date": "2026-12-25"
   },
   {
    "id": "p_drive",
@@ -435,8 +445,8 @@ const benchChecks = {
    "question": "La page Se déplacer retrouve-t-elle MuJoCo ?",
    "command": "node ai/test_drive.cjs",
    "state": "ok",
-   "seconds": 5,
-   "date": "2026-12-24"
+   "seconds": 10,
+   "date": "2026-12-25"
   },
   {
    "id": "p_rollers",
@@ -445,8 +455,8 @@ const benchChecks = {
    "question": "La page Roues et contacts fonctionne-t-elle ?",
    "command": "node ai/test_rollers.cjs",
    "state": "ok",
-   "seconds": 7,
-   "date": "2026-12-24"
+   "seconds": 10,
+   "date": "2026-12-25"
   },
   {
    "id": "p_jumeau",
@@ -455,8 +465,8 @@ const benchChecks = {
    "question": "Le jumeau numérique et le menu de toutes les pages fonctionnent-ils ?",
    "command": "node jumeau/test.cjs",
    "state": "ok",
-   "seconds": 48,
-   "date": "2026-12-24"
+   "seconds": 43,
+   "date": "2026-12-25"
   },
   {
    "id": "p_banc",
@@ -465,8 +475,8 @@ const benchChecks = {
    "question": "La page du banc fonctionne-t-elle ?",
    "command": "node banc/test_page.cjs",
    "state": "ok",
-   "seconds": 13,
-   "date": "2026-12-24"
+   "seconds": 15,
+   "date": "2026-12-25"
   }
  ]
 };

@@ -69,6 +69,30 @@ Aucun contrôle ne réécrit un résultat publié. Quand un écart est voulu, re
 
 **Étude dépassée** · `j3/check.cjs` échoue. Il date de l'étude P1, avec 8 kg de lest et 11 227 poses, avant le réducteur 3:1 et le lest de 10,8 kg. À refaire si la coupe de J3 sert encore de référence.
 
+## Suivre les exigences
+
+Les contrôles du catalogue répondent à « est-ce que quelque chose a bougé ? ». `sante.py` répond à « est-ce assez bon ? ».
+
+```sh
+uv run --no-project banc/sante.py                            # échoue sur un écart nouveau ou aggravé
+uv run --no-project banc/sante.py --noter "S3 v4: s3+=0.05"  # ajoute une version 3D, avec les réglages de banc.py
+uv run --no-project banc/sante.py --write                    # met à jour la page
+```
+
+- **`exigences.json`** · La cible et la dernière valeur connue. `accepte` garde un écart connu : il peut se réduire, jamais grandir. Quand la cible est tenue, retirer `accepte`. Une valeur reprise d'un README indique sa source.
+- **`historique.csv`** · Une ligne par version 3D. Une case vide veut dire non calculé, la valeur précédente reste affichée avec sa date.
+- **`mesures.json`** · Ce qui est encore estimé. Après une mesure, écrire le total dans `mesure`, dans la même unité que `estime`. Au-delà de 5 % d'écart, corriger la valeur dans `nano-s.html` et relancer tous les contrôles.
+- **`lecons.md`** · Chaque erreur trouvée, et le contrôle qui l'empêche de revenir.
+
+## Veille et routines
+
+```sh
+python3 banc/veille.py                                             # versions et dépôts suivis
+python3 banc/veille.py --essayer mujoco=4.2.0 --seul banc,salon    # essai sur une copie
+```
+
+Trois routines utilisent ces outils : [santé](../routines/sante.md) du lundi au vendredi, [audit](../routines/audit.md) le lundi, [veille](../routines/veille.md) le vendredi. Elles commitent en local et ne poussent jamais. Leur trace est dans le [journal](../routines/journal.md).
+
 ## Ajouter un essai
 
 1. Remplir la fiche de [la méthode](../nano-banc.html#methode) : question, changement, critère, hypothèses, contre-essai, décision.
@@ -91,6 +115,8 @@ python3 banc/controles.py --famille equilibre
 | `calcul.js` | Même calcul à l'arrêt, pour la page |
 | `poses.json.gz`, `poses-data.js` | 14 632 poses du simulateur, et leur version réduite pour la page |
 | `test_banc.py`, `test_calcul.cjs` | Accord entre le simulateur, MuJoCo et la page |
+| `sante.py`, `sante.js`, `sante-data.js` | Exigences, historique et mesures à faire |
+| `veille.py`, `veille.json` | Versions des paquets et derniers commits lus |
 | `controles.py` | Catalogue et lanceur de tous les contrôles |
 
 ## Limites

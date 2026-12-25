@@ -78,7 +78,8 @@ files += [f"jumeau/{name}" for name in (
 files += [f"banc/{name}" for name in (
     "README.md", "banc.py", "test_banc.py", "calcul.js", "compacter.cjs", "test_calcul.cjs", "extraire.cjs", "poses.json.gz",
     "poses-data.js", "banc.js", "banc.css", "relecture.js", "test_page.cjs", "controles.py", "controles-data.js",
-    "pieces.py", "cables.cjs", "package.json",
+    "pieces.py", "cables.cjs", "package.json", "sante.py", "sante.js", "sante-data.js", "exigences.json", "mesures.json",
+    "historique.csv", "lecons.md", "veille.py", "veille.json",
 )]
 files += [
          "nano-banc.html", "nano-jumeau.html", "index.html", "nano-essais-ossature.zip", "TODO.md", "nano-todo.html", "nano-bom.html", "nano-j3.html", "nano-capteurs.html", "nano-feetech.html", "nano-s.html",

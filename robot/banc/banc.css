@@ -48,3 +48,13 @@ section{scroll-margin-top:70px}
 #review p code{display:inline;padding:2px 6px;margin:0}
 #review label{display:flex;gap:9px;align-items:baseline;padding:4px 0;cursor:pointer}
 #review input{flex:none;width:16px;height:16px;transform:translateY(3px)}
+#exigences h3{font-size:15px;margin:24px 0 4px;font-weight:600}
+#targets td,#targets th,#measures td,#measures th,#loops td,#loops th{text-align:left;vertical-align:top;padding:8px 14px 8px 0;font-weight:400}
+#targets td:first-child,#measures td:first-child,#loops td:first-child{font-weight:600}
+#targets small{display:block}
+#loops code{display:inline;padding:1px 5px;margin:0}
+#trend{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px 32px;margin-top:8px}
+#trend svg{display:block;width:100%;height:auto;overflow:visible}
+#trend text{font-size:12px;fill:var(--soft)}
+#trend figure{margin:0}
+#trend figcaption{font-size:13px;font-weight:600}

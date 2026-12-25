@@ -1,0 +1,15 @@
+[
+ {"id":"arret","nom":"Marge à l’arrêt, haut alourdi de 10 %","cible":20,"sens":"min","unite":"mm","cle":"marge_arret","preuve":"Calculé"},
+ {"id":"freinage","nom":"Marge au freinage, 0,5 m/s²","cible":10,"sens":"min","unite":"mm","cle":"marge_freinage","preuve":"Calculé"},
+ {"id":"j1","nom":"Couple de J1","cible":80,"sens":"max","unite":"%","cle":"j1","preuve":"Calculé","accepte":102,"suite":"Réduction 4:1, haut plus léger ou charge limitée au lave-vaisselle"},
+ {"id":"j2","nom":"Couple de J2","cible":80,"sens":"max","unite":"%","cle":"j2","preuve":"Calculé"},
+ {"id":"j3","nom":"Couple de J3","cible":80,"sens":"max","unite":"%","cle":"j3","preuve":"Calculé"},
+ {"id":"j4","nom":"Couple de J4","cible":80,"sens":"max","unite":"%","cle":"j4","preuve":"Calculé"},
+ {"id":"j5","nom":"Couple de J5","cible":80,"sens":"max","unite":"%","cle":"j5","preuve":"Calculé","accepte":95,"suite":"Essayer le STS3250 ou raccourcir la main"},
+ {"id":"charge","nom":"Charge portée bras tendu","cible":0.5,"sens":"min","unite":"kg","cle":"charge_max","preuve":"Calculé"},
+ {"id":"s3","nom":"Solidité de S3, pièce 2, à 1,5 fois 500 g","cible":2,"sens":"min","unite":"fois","valeur":1.0,"date":"2026-12-25","source":"3d-builds/nappes/README.md","preuve":"Calculé","accepte":1.0,"suite":"Redessiner la jonction des deux moitiés. Ne pas imprimer S3"},
+ {"id":"s3_fleche","nom":"Flèche de S3 au même effort","cible":2,"sens":"max","unite":"mm","valeur":3.4,"date":"2026-12-25","source":"3d-builds/nappes/README.md","preuve":"Calculé","accepte":3.4,"suite":"Même reprise que la jonction de S3"},
+ {"id":"doigt","nom":"Jeu entre le doigt et S1, bras plié","cible":3,"sens":"min","unite":"mm","valeur":1.7,"date":"2026-12-25","source":"3d-builds/nappes/README.md","preuve":"Calculé","accepte":1.7,"suite":"Décaler la pose pliée ou creuser S1"},
+ {"id":"coque","nom":"Coque avant, appui de 100 N","cible":2,"sens":"min","unite":"fois","valeur":1.9,"date":"2026-12-25","source":"3d-builds/carrosserie/README.md","preuve":"Calculé","accepte":1.9,"suite":"Renforcer le bord de l’ouverture du pied"},
+ {"id":"coque_fleche","nom":"Flèche de la coque avant, appui de 100 N","cible":4,"sens":"max","unite":"mm","valeur":7,"date":"2026-12-25","source":"3d-builds/carrosserie/README.md","preuve":"Calculé","accepte":7,"suite":"Renforcer le bord de l’ouverture du pied"}
+]
