@@ -7,6 +7,8 @@ Les pièces en aluminium et en 3D sont supposées prêtes, les câbles sont déj
 
 ![Quatre étapes du schéma](schema.jpg)
 
+**[Le film du montage](film.mp4)** · les 122 étapes avec les outils, un chapitre par sachet. Il accélère : ni le nombre de tours ni la force ne sont montrés.
+
 **[Les plans à imprimer](plans.pdf)** · 52 pages A4 : un dessin par étape, les vis à taille réelle, puis le démontage et les 20 réparations. Imprimer à 100 % et vérifier le trait de 50 mm de la page 2.
 
 ![Trois pages des plans](plans.jpg)
@@ -124,10 +126,12 @@ Il faut une copie du projet dans `robot/archives/montage-20261225`, hors git.
 | `atelier.py`, `pieces.py`, `prise.py`, `mains.py` | Sorties, tournevis, mains, gaines |
 | `verifie.py` | Rejoue des étapes, avec `--mains` pour les mains |
 | `reparations.py`, `plan2d.py` | Les réparations, et le chemin du hub qui bascule |
+| `arrivees.py` | Vérifie que chaque pièce arrive par un passage libre dans le schéma et le film |
 | `controle.py` | Contrôle `montage` du catalogue. `resultats.json` garde le dernier essai complet |
 | `scene_schema.py`, `page.py`, `defaire.py`, `schema.html` | Le schéma 3D |
 | `plans.py`, `plans.html` | Les plans à imprimer, tirés du schéma : `python3 plans.py` |
 | `pdf_images.py` | Les pages du PDF en images, pour les relire |
+| `film_outils.py`, `film_montage.py`, `film_montage.html` | Le film : l’outil de chaque vis, puis les images. `FIN=8 ./run.sh scene_schema.py out/film/scene.npz` donne la 3D fine |
 
 ## L’essai qui a précédé : la caméra de la tête
 

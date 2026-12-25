@@ -1,5 +1,6 @@
 """Light 3D scene of the whole robot for the assembly page: every loose body, its colour, few triangles.
-./run.sh scene_schema.py out/seq/scene.npz      (vertices in 0.1 mm, robot frame, unfolded)"""
+./run.sh scene_schema.py out/seq/scene.npz      (vertices in 0.1 mm, robot frame, unfolded)
+FIN=8 ./run.sh scene_schema.py out/film/scene.npz      8 times more triangles, for the film"""
 import sys; from atelier import *; from atelier import _Q; import fast_simplification as fs
 def couleurs(n):
     """[(mesh, colour)] of a part, in its own axes"""
@@ -10,11 +11,13 @@ def leger(v, f, n):
     if len(f) <= n: return v, f
     try:                                                                                 # flat faces first, exact to 0.15 mm, then whatever is still too many
         k = m3.Manifold(m3.Mesh(v.astype(np.float32), f.astype(np.uint32)))
-        if k.status() == m3.Error.NoError and not k.is_empty(): g = k.simplify(.15).to_mesh(); v, f = np.array(g.vert_properties)[:, :3], np.array(g.tri_verts)
+        if k.status() == m3.Error.NoError and not k.is_empty(): g = k.simplify(.15 if FIN == 1 else .04).to_mesh(); v, f = np.array(g.vert_properties)[:, :3], np.array(g.tri_verts)
     except Exception: pass
     if len(f) <= n: return v, f
     a, b = fs.simplify(v.astype(np.float32), f.astype(np.int32), target_reduction=1 - n / len(f), agg=7); return np.asarray(a), np.asarray(b)
-def cible(aire, etroit, nom):
+FIN = int(os.environ.get('FIN', 1))
+def cible(aire, etroit, nom): return FIN * cible1(aire, nom) * (4 if FIN > 1 and nom.startswith(('roue', 'mecanisme')) else 1)          # rollers and clutch teeth crumple first
+def cible1(aire, nom):
     if est_vis(nom) or nom.startswith('visserie'): return 40
     if est_souple(nom): return int(np.clip(aire ** .5 * 4, 30, 620))
     return int(np.clip(aire ** .5 * (5 if nom.startswith('roue') else 3.1), 20, 1300))

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Monter Nano, le film</title>
+<style>:root{color-scheme:light;--or:#d9480f;--ink:#171717}body{margin:0;background:#888}#toile{position:absolute;left:-9999px}#vue{width:960px}</style></head><body><canvas id="toile"></canvas><canvas id="vue"></canvas>
+<script id="d" type="application/json">/*DATA*/</script>
+<script>
+{
+/*VUE*/
+/*MOTS*/
+/* ---- geometry: finer than the page's, straight from out/film/scene.npz */
+async function lit(){const J=await(await fetch('scene.json')).json(),t=await(await fetch('scene.bin')).arrayBuffer(),V=new Int16Array(t,0,J.nv*3),F=new Uint32Array(t,J.o,J.nf*3),C=Array.from({length:N},()=>[]),B=Array.from({length:N},()=>[1e9,1e9,1e9,-1e9,-1e9,-1e9]);let i0=0,v0=0;
+  for(const [n,a,c,h] of J.geo){C[n].push([i0,c*3,[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)]);for(let i=v0;i<v0+a;i++)for(let k=0;k<3;k++){const x=V[i*3+k]/10;if(x<B[n][k])B[n][k]=x;if(x>B[n][k+3])B[n][k+3]=x}i0+=c*3;v0+=a}G={V,F,C,B,P:[]};couleurs();atelier()}
+const L_=1920,H_=1080,XC=580,W3=1340,H3=1036,LC=XC-112,IPS=30,FOND='#f4f4f2',OR='#d9480f',NOIR='#171717',GRIS='#6b6b68',LAME=[.42,.45,.49],MANCHE=[.16,.40,.80],COL=[.10,.23,.47];
+const vueC=$('vue');vueC.width=L_;vueC.height=H_;const c2=vueC.getContext('2d');
+/* ---- the tools have smooth normals of their own */
+const VM='in vec3 p,n;uniform mat4 V,M;out vec3 k;void main(){vec4 q=V*(M*vec4(p,1.));gl_Position=q;gl_Position.z=q.z*.5;vec3 m=mat3(M)*n;k=vec3(dot(normalize(vec3(V[0][0],V[1][0],V[2][0])),m),dot(normalize(vec3(V[0][1],V[1][1],V[2][1])),m),-dot(normalize(vec3(V[0][2],V[1][2],V[2][2])),m));}';
+const FM='in vec3 k;uniform vec3 c;uniform float id;layout(location=0)out vec4 a;layout(location=1)out vec4 b;void main(){vec3 n=normalize(k);if(n.z<0.)n=-n;float l=.58+.32*n.z+.28*dot(n,normalize(vec3(-.5,.75,.4)));a=vec4(c*min(l,1.12),1.);b=vec4(n.xy*.5+.5,mod(id,256.)/255.,(floor(id/256.)+1.)/255.);}';
+let PM;
+function objet(v,f){const vao=gl.createVertexArray(),b=gl.createBuffer(),g=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);for(const [a,o] of [['p',0],['n',12]]){const l=gl.getAttribLocation(PM.p,a);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,o)}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,f,gl.STATIC_DRAW);return{vao,b,f:g,n:f.length}}
+/* ---- tools, drawn along +x from the head of the screw: blade 80 (or 150) mm, handle 95 mm, the sizes used by the check */
+function tour(prof,n,plat){const v=[],f=[];for(let s=0;s+1<prof.length;s++){const [x0,r0]=prof[s],[x1,r1]=prof[s+1],nx=r0-r1,nr=x1-x0,l=Math.hypot(nx,nr)||1;for(let i=0;i<n;i++){const A=[i,i+1].map(j=>j*2*Math.PI/n),m=(A[0]+A[1])/2,b=v.length/6;for(const [x,r] of [[x0,r0],[x1,r1]])for(const a of A){const q=plat?m:a;v.push(x,r*Math.cos(a),r*Math.sin(a),nx/l,Math.cos(q)*nr/l,Math.sin(q)*nr/l)}f.push(b,b+1,b+2,b+1,b+3,b+2)}}return objet(new Float32Array(v),new Uint32Array(f))}
+const OUTIL={};
+function outil3d(nom,cle){const k=nom+cle;if(OUTIL[k])return OUTIL[k];const a=cle*.577,P=[];   /* across corners of the hexagon */
+  if(nom==='cle_coudee'){P.push([tour([[-1,0],[-1,a],[20,a],[20,0]],6,1),LAME]);const g=tour([[0,0],[0,a],[65,a],[65,0]],6,1);g.R=1;P.push([g,LAME])}
+  else if(nom.startsWith('douille')){const L=nom.endsWith('longue')?200:80;P.push([tour([[-5,5.9],[-5,7.5],[14,7.5],[14,5],[L,5],[L,0]],28),LAME]);P.push([tour([[L,0],[L,9],[L+3,12]],24),COL],[tour([[L+3,12],[L+88,12],[L+95,9],[L+95,0]],8,1),MANCHE])}
+  else{const L=nom==='long'?150:nom==='tres_long'?250:80;P.push([tour([[-1.2,0],[-1.2,a],[8,a],[8,0]],6,1),LAME],[tour([[8,0],[8,a+.5],[L-9,a+.5],[L-9,4.5],[L,4.5],[L,0]],20),LAME],[tour([[L,0],[L,9],[L+5,12]],24),COL],[tour([[L+5,12],[L+88,12],[L+95,8.5],[L+95,0]],8,1),MANCHE])}
+  return OUTIL[k]=P}
+const LONG={tournevis:175,long:245,tres_long:345,douille_10:175,douille_10_longue:295,cle_coudee:70};
+const base=(R,o)=>new Float32Array([...R[0],0,...R[1],0,...R[2],0,...o,1]),RX=a=>{const c=Math.cos(a),s=Math.sin(a);return new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1])},LX=(d,k)=>T(d[0]*k,d[1]*k,d[2]*k);
+/* ---- one picture. s: parts in place, moving parts and screws, tool */
+function scene(cam,s,w=W3,h=H3,dec=0){
+  const k=w>200?2:1,W=w*k,H=h*k,c=cibP[w+'x'+h]??=[tampon(W,H),tampon(W,H),tampon(W,H)],V=regard(cam,w/h);V[12]+=dec;if(toile.width!==w||toile.height!==h){toile.width=w;toile.height=h}
+  const passe=(f,seuls)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.viewport(0,0,W,H);gl.clearBufferfv(gl.COLOR,0,[0,0,0,0]);gl.clearBufferfv(gl.COLOR,1,[.5,.5,0,0]);gl.clearBufferfv(gl.DEPTH,0,[1]);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.useProgram(P1.p);gl.bindVertexArray(vao);gl.uniformMatrix4fv(P1.U.V,false,V);
+    const trace=(n,M,c)=>{gl.uniformMatrix4fv(P1.U.M,false,M);gl.uniform1f(P1.U.id,n+1);for(const [o,k,q] of G.C[n]){gl.uniform3fv(P1.U.c,c||q);gl.drawElements(gl.TRIANGLES,k,gl.UNSIGNED_INT,o*4)}};
+    if(!seuls)for(const n of s.la)trace(n,ID,s.vif?null:G.P[n]);for(const [n,M,c] of s.mob)trace(n,M,c||acc);
+    gl.useProgram(PM.p);gl.uniformMatrix4fv(PM.U.V,false,V);let id=D.noms.length+10;
+    for(const [ms,M,c] of s.plus||[]){id+=3;if(seuls&&!s.voit)continue;gl.uniformMatrix4fv(PM.U.M,false,M);gl.uniform3fv(PM.U.c,c);gl.uniform1f(PM.U.id,id);gl.bindVertexArray(ms.vao);gl.drawElements(gl.TRIANGLES,ms.n,gl.UNSIGNED_INT,0)}};
+  passe(c[0].f);passe(c[1].f,1);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,c[2].f);gl.drawBuffers([gl.COLOR_ATTACHMENT0]);gl.viewport(0,0,W,H);gl.disable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(P2.p);gl.bindVertexArray(vide);
+  [[c[0].a,'A'],[c[0].b,'B'],[c[1].b,'C']].forEach(([t,n],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(P2.U[n],i)});
+  const e=k===2?w>300?2.4:1.6:1;gl.uniform2f(P2.U.px,e/W,e/H);gl.uniform3fv(P2.U.ink,ink);gl.uniform3fv(P2.U.acc,acc);gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,c[2].f);gl.readBuffer(gl.COLOR_ATTACHMENT0);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);gl.blitFramebuffer(0,0,W,H,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.LINEAR);return V;
+}
+const cibP={},projete=(V,w,h)=>p=>{const f=i=>V[i]*p[0]+V[i+4]*p[1]+V[i+8]*p[2]+V[i+12];return[(f(0)*.5+.5)*w,(.5-f(1)*.5)*h]};
+const bouge=(M,c)=>[0,1,2].map(i=>M[i]*c[0]+M[i+4]*c[1]+M[i+8]*c[2]+M[i+12]),coins=b=>[...Array(8).keys()].map(i=>[b[i&1?3:0],b[i&2?4:1],b[i&4?5:2]]);
+const axes=q=>{const ca=Math.cos(q.a),sa=Math.sin(q.a),ce=Math.cos(q.e),se=Math.sin(q.e);return[[-sa,ca,0],[-ca*se,-sa*se,ce],[ca*ce,sa*ce,se]]},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+/* ---- framing: everything that matters in the frame, seen from the side where it shows best */
+function serre(cam,P,marge=.8,mini=60){const [x,y]=axes(cam),X=P.map(p=>dot(p,x)),Y=P.map(p=>dot(p,y)),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),r=Math.max(mini,(y1-y0)/2/(marge-.06),(x1-x0)/2/(W3/H3)/(marge-.04)),z=dot(cam.c,axes(cam)[2]),z_=axes(cam)[2],u=(x0+x1)/2,v=(y0+y1)/2;return{...cam,r,c:[0,1,2].map(i=>x[i]*u+y[i]*v+z_[i]*z)}}
+const px128=new Uint8Array(155*120*4);
+function oeil(s,cibles,P,vers,marge,pref,mini){ /* cibles: ids that must show; vers: directions better seen from the side or from the front */
+  let best=null;const c=[0,1,2].map(i=>(Math.min(...P.map(p=>p[i]))+Math.max(...P.map(p=>p[i])))/2),S_=new Set(cibles);
+  for(const e of [.5,.95,.15,-.35])for(let i=0;i<12;i++){const q=serre({a:.39+i*Math.PI/6,e,r:100,c},P,marge,mini),z=axes(q)[2];scene(q,s,155,120,0);const f=cibP['155x120'][0];gl.bindFramebuffer(gl.FRAMEBUFFER,f.f);gl.readBuffer(gl.COLOR_ATTACHMENT1);gl.readPixels(0,0,155,120,gl.RGBA,gl.UNSIGNED_BYTE,px128);let k=0;for(let j=0;j<px128.length;j+=4)if(px128[j+3]&&S_.has(px128[j+2]+256*(px128[j+3]-1)))k++;
+    let n=Math.sqrt(k/186)+(e===.5?.5:e===.95?.3:e===.15?.2:-.6);for(const [d,face,profil] of vers){const t=dot(d,z);n+=face*Math.min(.45,t)-profil*Math.max(0,Math.abs(t)-.55)*3}if(pref){let da=q.a-pref.a;da-=2*Math.PI*Math.round(da/(2*Math.PI));n-=.35*Math.abs(da)+.25*Math.abs(q.e-pref.e)}
+    if(!best||n>best.n)best={n,q}}
+  return best.q}
+const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x),mix=(a,b,k)=>a+(b-a)*k;
+function entre(a,b,k){let d=b.a-a.a;d-=2*Math.PI*Math.round(d/(2*Math.PI));return{a:a.a+d*k,e:mix(a.e,b.e,k),r:Math.exp(mix(Math.log(a.r),Math.log(b.r),k)),c:a.c.map((x,i)=>mix(x,b.c[i],k))}}
+/* ---- the steps */
+/*DISPOSE*/
+const FACE_={'1.1':{a:.75,e:-.62},'7.7':{a:.75,e:.35}};
+const fr=x=>String(x).replace('.',',');
+const TNOM=o=>o.replace('tournevis de','Tournevis de').replace('embout','Embout').replace('clé','Clé').replace('douille','Douille');
+const cleDe=t=>+t.match(/[\d,]+$/)[0].replace(',','.');
+let BOBINE=[],montre=new Set();
+const plan=(n,o)=>BOBINE.push({n,...o});
+function etape(e0){
+  const e=e0.i==='7.7'?{...e0,mob:e0.la,la:[]}:dispose(e0),J=OUTILS[e.i]||{},fixe=!!CABLE[e.i],Tm=e.mob.length?diag(boite(e.mob)):60,ch=(u,n)=>e.mob.length&&!fixe?chemin(e.w||e.a?.[n],u,Tm):ID,sort=mob0=>e.w||e.a?.[mob0.find(n=>e.a?.[n]&&!fige(e.a[n]))];
+  const vus=new Set(e.v.map(v=>v[0])),mob=e.mob.filter(n=>!vus.has(n)),poses=new Set(),debut=BOBINE.length,gr=diag(boite([...e.la,...e.mob,...vus]));let cam=null;
+  /* 1. the parts, then the plugs */
+  if(mob.length||!e.v.length){
+    const P=[];if(mob.length)for(const n of mob)for(const p of coins(boite([n]))){P.push(p,bouge(ch(.75,n),p));if((e.w||e.a?.[n]||[[]])[0][0]==='r')P.push(bouge(ch(.5,n),p),bouge(ch(.25,n),p))}for(const p of e.p||[])P.push(p[0]);if(mob.length&&e.la.length&&diag(boite(e.la))<3*Math.max(Tm,60))P.push(...coins(boite(e.la)));const c=[0,1,2].map(i=>(Math.min(...P.map(p=>p[i]))+Math.max(...P.map(p=>p[i])))/2);
+    const vers=(e.p||[]).map(p=>[p[1],1.2,0]),etat=u=>({la:e.la,mob:mob.map(n=>[n,ch(u,n),e.i==='7.7'?G.P[n]:null])}),w_=sort(mob);if(w_&&w_[0][0]!=='r'){const l=Math.hypot(...w_[0]);vers.push([w_[0].map(x=>x/l),.35,.5])}
+    cam=FACE_[e.i]?serre({...FACE_[e.i],r:100,c},P,.74,mini(gr)):oeil(etat(0),mob.map(n=>n+1),P,vers,.74,null,mini(gr));
+    const D1=fixe||!mob.length||mob.every(n=>e.a?.[n]&&fige(e.a[n]))?16:28,co=coin(cam,P);cam.coin=co;plan(10,{e,cam,s:()=>etat(1)});plan(D1,{e,cam,s:f=>etat(1-ease(f/(D1-3)))});
+    (e.p||[]).forEach((p,i)=>plan(16,{e,cam,prise:i+1,s:()=>etat(0)}));plan((e.p||[]).length||e.v.length?8:e.n?26:18,{e,cam,prise:(e.p||[]).length,s:()=>etat(0)})}
+  /* 2. the screws, side by side: the tool brings each one, turns, leaves */
+  const Gp=[];for(const v of e.v){const o=J[D.noms[v[0]]],k=o.outil+v[1].map(x=>Math.round(x*2)).join();(Gp.find(x=>x.k===k)||(Gp.push({k,L:[]}),Gp.at(-1))).L.push([v,o])}
+  let premier=true;const la=[...e.la,...mob];
+  for(const q of Gp){
+    const PV=[],[v0,o0]=q.L[0],Lg=LONG[o0.outil],out=v0[1],A0=axe(v0,o0),t0=outil3d(o0.outil,cleDe(v0[3])),cle=o0.outil==='cle_coudee',id0=D.noms.length+13;for(const [v,o] of q.L){const h=tete(v,o);PV.push(h,h.map((x,i)=>x+out[i]*(Lg+(cle?20:8))))}
+    {const b=boite(la),h=q.L.map(([v,o])=>tete(v,o)),k=[0,1,2,3,4,5].map(i=>i<3?Math.max(b[i],Math.min(...h.map(p=>p[i]))-55):Math.min(b[i],Math.max(...h.map(p=>p[i-3]))+55));if([0,1,2].every(i=>k[i]<k[i+3]))PV.push(...coins(k))}
+    cam=oeil({la,mob:q.L.map(([v])=>[v[0],LX(out,v[2]*.6)]),plus:t0.map(([m,c])=>[m,m.R?mul(A0,KEY):A0,c])},[...q.L.map(([v])=>v[0]+1),id0,id0+3],PV,[[out,.5,1.4]],.8,cam,90);cam.coin=coin(cam,q.L.flatMap(([v,o])=>{const h=tete(v,o);return[0,.2,.4,.6,.8,1,1.2].map(k=>h.map((x,i)=>x+out[i]*Lg*k))}));
+    for(const [v,o] of q.L){const L=v[2],ax=axe(v,o),ot=outil3d(o.outil,cleDe(v[3])),deja=[...poses].map(n=>[n,ID,vif]),pl=(n,s)=>plan(n,{e,cam,vis:v,s}),
+        S2=(k,a,kv=k,av=a)=>{const M=mul(LX(out,k),mul(ax,RX(a)));return{la,mob:[...deja,[v[0],kv?mul(LX(out,kv),tourne(v,o,av)):ID,vif]],voit:cle,plus:ot.map(([m,c])=>[m,m.R?mul(M,KEY):M,c])}};
+      if(cle){const [a0,a1]=o.cle,n=premier?13:7,L1=L+1,K=3;pl(n,f=>S2(L+2+80*(1-ease(f/(n-2))),a1));   /* short strokes in the free sector, lifted to come back */
+        for(let i=0;i<K;i++){pl(9,f=>S2(L1*(1-(i+ease(f/8))/K),mix(a1,a0,ease(f/8))));if(i<K-1)pl(6,f=>{const k=L1*(1-(i+1)/K);return S2(k+7*Math.sin(Math.PI*f/6),mix(a0,a1,ease(f/5)),k,a0)})}pl(7,f=>S2(80*ease(f/6),a0,0))}
+      else{const [n1,n2,n3,d,t]=premier?[13,28,9,110,3]:[6,13,5,70,1.5],T_=-2*Math.PI*t;pl(n1,f=>S2(L+2+d*(1-ease(f/(n1-2))),0));pl(n2,f=>{const k=Math.min(1,f/(n2-2));return S2((L+2)*(1-k),T_*k)});pl(n3,f=>S2(d*ease(f/n3),T_,0))}
+      premier=false;poses.add(v[0])}}
+  if(e.v.length)plan(20,{e,cam:serre({...cam},coins(boite([...mob,...poses])),.62,Math.max(110,mini(gr))),s:()=>({la,mob:[...poses].map(n=>[n,ID,vif])})});
+  /* another block on the table: a cut, the camera does not cross an empty scene */
+  BOBINE[debut].deb=1;BOBINE[debut].coupe=!e.la.some(n=>montre.has(n));montre=new Set([...e.la,...e.mob,...vus]);
+}
+const fige=w=>w[0][0]!=='r'&&Math.hypot(...w[0])<1;
+const mini=gr=>Math.min(gr*.5,Math.max(75,gr*.16)),KEY=(()=>{const a=Math.PI/2,c=0,s=1;return new Float32Array([0,1,0,0,-1,0,0,0,0,0,1,0,20,0,0,1])})();
+const tete=(v,o)=>{const b=G.B[v[0]];return o.outil.startsWith('douille')?[(b[0]+b[3])/2,(b[1]+b[4])/2,b[5]]:o.p};   /* a nut: its top */
+function axe(v,o){const x=v[1],y0=Math.abs(x[2])<.9?[-x[1],x[0],0]:[0,1,0],l=Math.hypot(...y0),y=y0.map(a=>a/l),z=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]];return base([x,y,z],tete(v,o))}
+function tourne(v,o,a){const A=axe(v,o),R=RX(a),I=new Float32Array([A[0],A[4],A[8],0,A[1],A[5],A[9],0,A[2],A[6],A[10],0,0,0,0,1]),t=[A[12],A[13],A[14]];return mul(T(...t),mul(new Float32Array([...A.slice(0,12),0,0,0,1]),mul(R,mul(I,T(-t[0],-t[1],-t[2])))))}
+/* ---- words and little drawings on top */
+const police=(t,g=400)=>{c2.font=`${g} ${t}px "Helvetica Neue",Arial,sans-serif`},texte=(s,x,y,t,g,c=NOIR,al='left')=>{police(t,g);c2.fillStyle=c;c2.textAlign=al;c2.textBaseline='alphabetic';c2.fillText(s,x,y);return c2.measureText(s).width};
+function lignes(s,t,g,l){police(t,g);const L=[''];for(const m of s.split(' ')){const x=L.at(-1)?L.at(-1)+' '+m:m;if(c2.measureText(x).width>l&&L.at(-1))L.push(m);else L[L.length-1]=x}return L}
+function dessineOutil(nom,x,y,k){ /* side view, tip on the left; k pixels per mm */
+  const c=cleDe(nom),R=(a,b,h,f,r=0)=>{c2.fillStyle=f;c2.strokeStyle=NOIR;c2.lineWidth=2;c2.beginPath();c2.roundRect(x+a*k,y-h/2*k,(b-a)*k,h*k,r);c2.fill();c2.stroke()},ac='#8b929b',bl='#2a66cc',bd='#1b3b78';
+  if(nom.startsWith('clé')){c2.lineJoin='round';c2.lineCap='round';for(const [w,s] of [[c*k+4,NOIR],[c*k,ac]]){c2.lineWidth=w;c2.strokeStyle=s;c2.beginPath();c2.moveTo(x+4*k,y+11*k);c2.lineTo(x+4*k,y-7*k);c2.lineTo(x+70*k,y-7*k);c2.stroke()}return}
+  if(nom.startsWith('douille')){R(0,19,15,ac,3);R(19,80,9,ac);R(80,83,18,bd,3);R(83,175,24,bl,10);return}
+  const L=nom.startsWith('embout')?110:80;R(0,8,Math.max(2,c*1.15),ac);R(8,L-9,Math.max(3,c*1.15+1),ac);R(L-9,L,9,ac);R(L,L+4,19,bd,3);R(L+4,L+95,24,bl,10);
+}
+function bandeau(p,f){
+  const e=p.e,s=D.sachets[e.s-1],x=56;c2.fillStyle='#fff';c2.fillRect(0,0,XC,H_);c2.fillRect(0,H3,L_,H_-H3);
+  lignes(`Sachet ${e.s} · ${s[0]}`,27,400,LC).forEach((l,i)=>texte(l,x,78+i*34,27,400,GRIS));texte(e.i,x-4,214,120,700);let y=286;for(const l of lignes(e.t,42,700,LC)){texte(l,x,y,42,700);y+=49}
+  const B=[];if(e.g2)B.push('À deux');if(e.gr>=400)B.push(e.gr>=1000?fr((e.gr/1000).toFixed(1))+' kg':e.gr+' g');B.push(e.b?'Sur la table':'Sur le robot');let bx=x;y-=14;for(const b of B){police(25,600);const w=c2.measureText(b).width+30,plein=b==='À deux';c2.fillStyle=plein?NOIR:'#fff';c2.strokeStyle=NOIR;c2.lineWidth=2;c2.beginPath();c2.roundRect(bx,y,w,42,10);c2.fill();c2.stroke();texte(b,bx+15,y+30,25,600,plein?'#fff':NOIR);bx+=w+10}
+  y+=88;(e.p||[]).forEach((q,i)=>{const la=i<(p.prise||0);c2.fillStyle=la?NOIR:'#c9c9c5';c2.beginPath();c2.arc(x+19,y+4,19,0,7);c2.fill();texte(String(i+1),x+19,y+13,25,700,'#fff','center');lignes(q[2],28,600,LC-52).forEach((l,k)=>{k&&(y+=34);texte(l,x+52,y+14,28,600,la?NOIR:'#8d8d89')});y+=50});
+  /* tools of the step, the one in the hand in black */
+  const O=[...new Set(e.v.map(v=>v[3]))];let yo=H3-22-O.length*196;for(const o of O){const a=p.vis?.[3]===o;c2.globalAlpha=a?1:.4;c2.strokeStyle='#d5d5d2';c2.lineWidth=2;c2.beginPath();c2.moveTo(x,yo);c2.lineTo(x+LC,yo);c2.stroke();dessineOutil(o,x+4,yo+52,o.startsWith('douille')||o.startsWith('embout')?2.2:2.5);let q=O.length>1?eclate(e.q).filter(t=>/écrou/.test(t)===/douille/.test(o)).join(', ')||e.q:e.q;if(O.length>1&&q===e.q)q=q.replace(/^\d+/,e.v.filter(v=>v[3]===o).length);texte(TNOM(o),x,yo+124,32,700);texte(q,x,yo+160,26,400,GRIS);c2.globalAlpha=1;yo+=196}
+  const n=D.sachets.length,l=(L_-112-(n-1)*8)/n;for(let i=0;i<n;i++){const E=MONTE.filter(q=>q.s===i+1),k=E.findIndex(q=>q.i===e.i);c2.fillStyle='#dcdcd8';c2.fillRect(56+i*(l+8),H_-26,l,10);const v=i+1<e.s?1:i+1===e.s?(k+1)/E.length:0;c2.fillStyle=OR;c2.fillRect(56+i*(l+8),H_-26,l*v,10)}
+}
+const eclate=q=>q?q.split(/, (?=\d+[\s\u00a0])/):[];
+function pastilles(p,V){const pr=projete(V,W3,H3);(p.e.p||[]).slice(0,p.prise||0).forEach((q,i)=>{const [x0,y]=pr(q[0]),x=x0+XC;c2.fillStyle=NOIR;c2.strokeStyle='#fff';c2.lineWidth=4;c2.beginPath();c2.arc(x,y,21,0,7);c2.fill();c2.stroke();texte(String(i+1),x,y+9,26,700,'#fff','center')})}
+/* the corner where the least happens */
+function coin(cam,P){const pr=projete(regard(cam,W3/H3),W3,H3),Q=P.map(pr),m=330;let best=null;for(const [x,y,b] of [[1,0,0],[0,0,1.5],[1,1,1.6],[0,1,2]]){const k=Q.filter(q=>(x?q[0]>W3-m:q[0]<m)&&(y?q[1]>H3-m:q[1]<m)).length+b;if(!best||k<best[0])best=[k,x,y]}return best.slice(1)}
+function loupe(p,cam){ /* where the close-up is, on the whole */
+  const e=p.e,L=[...e.la,...e.mob],b=boite(L.length?L:tout),gr=diag(b);if(cam.r>gr*.3)return;const w=250,[cx,cy]=p.cam.coin||[1,0],x=cx?L_-28-w:XC+28,y=cy?H3-28-w:28,c={a:cam.a,e:Math.abs(cam.e)<1?.24:cam.e,r:gr*.5,c:[0,1,2].map(i=>(b[i]+b[i+3])/2)},V=scene(c,{la:e.la,mob:e.mob.map(n=>[n,ID])},w,w,0),q=projete(V,w,w)(cam.c);
+  c2.fillStyle='#fff';c2.strokeStyle='#cfcfcb';c2.lineWidth=2;c2.beginPath();c2.roundRect(x,y,w,w,16);c2.fill();c2.stroke();c2.save();c2.clip();c2.drawImage(toile,x,y);c2.strokeStyle=OR;c2.lineWidth=6;c2.beginPath();c2.arc(x+q[0],y+q[1],Math.max(16,w/2*cam.r/(gr*.5)),0,7);c2.stroke();c2.restore()}
+const fond=()=>{c2.globalAlpha=1;c2.fillStyle=FOND;c2.fillRect(0,0,L_,H_)};
+function carte(k){ /* title of a bag: what comes out of it, the tools to take */
+  const s=D.sachets[k-1],E=MONTE.filter(e=>e.s===k),z=E.at(-1),fin=e=>[...e.la,...e.mob,...e.v.map(v=>v[0])],pris=new Set(E.map(e=>e.o)),B=z.b?[...new Set(E.filter(e=>e.b&&!pris.has(e.b)).map(e=>e.b))].map(b=>fin(E.findLast(e=>e.b===b))):[fin(z)],O=[...new Set(E.flatMap(e=>e.v.map(v=>v[3])))].sort();
+  return f=>{fond();const n=B.length,cols=n>1?2:1,w=n>1?460:900,h=n>2?460:n>1?700:900;B.forEach((L,i)=>{const b=boite(L),c={a:.75+f*.004,e:.42,r:100,c:[0,1,2].map(i=>(b[i]+b[i+3])/2)},q=diag(b)*.5;scene({...c,r:q*(n>1?.95:.9)*Math.max(1,h/w*.0+1)},{la:L,mob:[],vif:1},w,h,0);c2.drawImage(toile,L_-60-cols*w+(i%cols)*w,(H_-60-Math.ceil(n/cols)*h)/2+(i/cols|0)*h)});
+    texte(String(k),64,300,250,700,OR);lignes(s[0],84,700,820).forEach((l,i,A)=>{texte(l,64,420+i*88,84,700)});let y=420+(lignes(s[0],84,700,820).length-1)*88+62;for(const l of lignes(s[1]+'.',36,400,800)){texte(l,64,y,36,400,GRIS);y+=46}
+    y+=34;texte(O.length?'Outils':'Aucun outil : tout se clipse, se glisse ou se branche.',64,y,30,700);y+=22;for(const o of O){dessineOutil(o,64,y+40,2.3);texte(TNOM(o),64+(o.startsWith('embout')?520:o.startsWith('clé')?210:470),y+52,34,600);y+=86}
+    texte(`${E.length} étapes${s[3]>1?', à deux pour les plus lourdes':''}`,64,H_-64,30,400,GRIS)}
+}
+function ouverture(){const O=['tournevis de 1,5','tournevis de 2','tournevis de 2,5','tournevis de 3','embout long de 2,5','clé coudée de 1,5','douille de 10'],b=boite(tout),c=[0,1,2].map(i=>(b[i]+b[i+3])/2);
+  return f=>{fond();scene({a:.55+f*.005,e:.2,r:diag(b)*.47,c},{la:tout,mob:[],vif:1},900,1080,0);c2.drawImage(toile,L_-920,0);texte('Monter Nano',64,190,124,700);texte(`14 sachets, ${S.length} étapes, sept outils`,64,256,42,400,GRIS);O.forEach((o,i)=>{const y=350+i*84;dessineOutil(o,64,y,2.3);texte(TNOM(o),64+520,y+12,34,600)});
+    ['Les trajets et les outils viennent du calcul, pas d’un vrai montage.','Le film accélère : le nombre de tours de vis et la force ne sont pas montrés.'].forEach((t,i)=>texte(t,64,H_-92+i*40,28,400,GRIS))}}
+function finale(){const b=boite(tout),c=[0,1,2].map(i=>(b[i]+b[i+3])/2);return(f,n)=>{fond();scene({a:.55+2*Math.PI*ease(f/(n-1)),e:.2,r:diag(b)*.47,c},{la:tout,mob:[],vif:1},1100,1080,0);c2.drawImage(toile,L_-1120,0);texte('Nano, monté',64,190,110,700);texte(`${S.length} étapes, 139 vis et écrous`,64,256,42,400,GRIS);texte('Pour démonter : la même liste, à l’envers.',64,330,36,400);texte('Rien n’a encore été monté en vrai.',64,H_-92,28,400,GRIS);texte('À faire relire par quelqu’un de qualifié avant de fabriquer.',64,H_-52,28,400,GRIS)}}
+/* ---- reel: every shot with its camera, so that any slice can be drawn on its own */
+let OUTILS={};
+async function prepare_(ids){OUTILS=await(await fetch('outils.json')).json();
+  const E=ids?MONTE.filter(e=>ids.includes(e.i)):MONTE;let sac=0;
+  if(!ids)plan(120,{carte:ouverture(),chap:'Les outils'});
+  for(const e of E){if(e.s!==sac&&!ids){sac=e.s;plan(78,{carte:carte(sac),chap:`${sac}. ${D.sachets[sac-1][0]}`})}etape(e)}
+  if(!ids)plan(150,{carte:finale(),chap:'Nano, monté'});
+  let t=0,c0=null;for(const p of BOBINE){p.t=t;t+=p.n;if(p.carte){c0=null;continue}if(p.coupe)c0=null;p.c0=c0??p.cam;c0=p.cam}return t}
+async function image(t){let i=BOBINE.findIndex(p=>t<p.t+p.n);const p=BOBINE[i],f=t-p.t;if(p.carte){p.carte(f,p.n);return}
+  /* the camera leaves during the first shots that follow a change */
+  let j=i,k=f;while(j>0&&BOBINE[j].cam===BOBINE[j-1].cam&&k<18){j--;k+=BOBINE[j].n}const cam=BOBINE[j].c0===p.cam?p.cam:entre(BOBINE[j].c0,p.cam,ease(k/16));
+  fond();const s=p.s(f),V=scene(cam,s);c2.drawImage(toile,XC,0);p.prise&&pastilles(p,V);loupe(p,cam);bandeau(p,f)}
+const jpeg=()=>new Promise(r=>vueC.toBlob(r,'image/jpeg',.94));
+lit().then(async()=>{PM=prog(VM,FM);const q=new URLSearchParams(location.search),ids=q.get('etapes')?.split(','),t=await prepare_(ids);
+  if(q.has('plan')){await fetch('plan',{method:'POST',body:JSON.stringify({t,chap:BOBINE.filter(p=>p.chap).map(p=>[p.t,p.chap]),etapes:BOBINE.filter(p=>p.deb).map(p=>[p.t,p.e.i])})})}
+  if(q.has('voir')){for(const x of q.get('voir').split(',')){await image(Math.min(t-1,+x));await fetch('image?t='+x,{method:'POST',body:await jpeg()})}}
+  if(q.has('part')){const [a,b]=q.get('part').split('-').map(Number),n=q.get('n');for(let x=a;x<Math.min(b,t);x++){await image(x);const r=await fetch(`f?n=${n}`,{method:'POST',body:await jpeg()});if(!r.ok)throw'serveur'}}
+  await fetch('fin?n='+(q.get('n')||''),{method:'POST',body:'ok '+t})}).catch(e=>fetch('fin?n=',{method:'POST',body:'ERREUR '+(e&&e.stack||e)}));
+}
+</script></body></html>
