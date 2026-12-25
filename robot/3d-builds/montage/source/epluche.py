@@ -2,9 +2,9 @@
 What is left at the end is locked: something must change. ./run.sh epluche.py ZONE"""
 import sys, time; from atelier import *
 Z = dict(
- cassette_avant=['cassette_avant', 'moteur_avant.*', 'essieu_avant.*', 'roue_avant.*', 'palier_avant.*', 'arret_urgence', 'carte_avant', 'imu', 'sondes#[5-9]'],
- cassette_arriere=['cassette_arriere', 'moteur_arriere.*', 'essieu_arriere.*', 'roue_arriere.*', 'palier_arriere.*', 'lidar', 'carte_arriere', 'sondes#[0-4]'],
- socle=['chassis', 'lest', 'equerre.*', 'cassette.*', 'palier.*', 'moteur_(av|ar).*', 'essieu.*', 'roue_.*', 'arret_urgence', 'lidar', 'carte_.*', 'imu', 'sondes', 'support_(av|ar).*', 'vis_carrosserie', 'prise_charge', 'mur_froid', 'joint_mur', 'pads_mur', 'calculateur', 'vis_mur', 'plots_moteurs', 'attaches_cables', 'visserie_socle', 'batterie', 'sangles', 'prise_pied_fixe'],
+ cassette_avant=['cassette_avant', 'moteur_avant.*', 'essieu_avant.*', 'roue_avant.*', 'palier_avant.*', 'arret_urgence', 'lien_avant', 'cable_roues_avant'],
+ cassette_arriere=['cassette_arriere', 'moteur_arriere.*', 'essieu_arriere.*', 'roue_arriere.*', 'palier_arriere.*', 'lidar', 'adaptateur_lidar', 'lien_arriere', 'cable_roues_arriere'],
+ socle=['chassis', 'lest', 'equerre.*', 'cassette.*', 'palier.*', 'moteur_(av|ar).*', 'essieu.*', 'roue_.*', 'arret_urgence', 'lidar', 'adaptateur_lidar', 'support_(av|ar).*', 'vis_carrosserie', 'prise_charge', 'mur_froid', 'joint_mur', 'pads_mur', 'convertisseur.*', 'platine', 'porte_fusibles', 'relais', 'borne_moins', 'cartes_servo', 'cadre_pi', 'bloc_puce', 'calculateur', 'vis_mur', 'berceau_batterie', 'plots_moteurs', 'attaches_cables', 'visserie_socle', 'batterie', 'sangles', 'prise_pied_fixe'],
  s1=['s1_.*', 'vis_s1', 'couvercle_j1', 'mecanisme_j1', 'moteur_j1', 'prise_s1', 'moyeu_j1', 'vis_j1s2', 'index_j1', 'prises_j1', 'poignee_j1', 'axes_pied', 'boutons_pied', 'equerre.*', 'prise_pied.*', 's2_1'],
  s2=['s2_.*', 'vis_s2', 'couvercle_j2', 'mecanisme_j2', 'moteur_j2', 'prise_s2', 'moyeu_j2', 'vis_j2s3', 'index_j2', 'prises_j2', 'poignee_j2', 's3_1', 'moyeu_j1'],
  s3=['s3_.*', 'vis_s3', 'axe_j3', 'mecanisme_j3', 'capot_j3', 'butee_j3', 'roulement_j3', 'couvercle_s3', 'tiroir_gemini', 'vis_tiroir', 'vis_tambours_s3', 'camera_scene', 'support_hub', 'hub_usb', 'vis_hub', 'bras', 'embase_j3', 'pivot_j3', 'vis_tambours_bras', 'moteur_j3', 'moyeu_j2'],

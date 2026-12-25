@@ -13,9 +13,9 @@ Flexible parts (sheaths, wires, straps) never block a rigid part: they are liste
 import os, sys, re, json, pickle, hashlib, itertools, numpy as np, manifold3d as m3, trimesh
 import commun as C0; from prise import *; from scipy.ndimage import distance_transform_edt as edt; from scipy.spatial.transform import Rotation as Ro
 ICI = os.path.dirname(os.path.abspath(__file__)); CACHE = os.environ.get('CACHE', C0.PROJ.rstrip('/') + '/../cache'); os.makedirs(CACHE, exist_ok=True); H = 2.
-SOUPLE = ('cables', 'faisceau', 'nappe', 'gaine', 'usb_pied', 'sangles', 'joint_mur'); est_souple = lambda n: n.startswith(SOUPLE); est_vis = lambda n: n.startswith(('vis', 'axes_pied'))
+SOUPLE = ('cables', 'cable_', 'lien_', 'faisceau', 'nappe', 'gaine', 'usb_pied', 'sangles', 'joint_mur'); est_souple = lambda n: n.startswith(SOUPLE); est_vis = lambda n: n.startswith(('vis', 'axes_pied'))
 IGNORE = ('coque', 'cables_j', 'gaine_s1'); nu = lambda n: n.split('#')[0]; _N = {}
-ECLATE = ('vis', 'axes_pied', 'boutons_pied', 'sondes', 'plots_moteurs', 'sangles', 'attaches_cables', 'pads_mur', 'moyeu_j', 'essieu', 'couvercles', 'prises_j', 'prise_s', 'faisceau_', 'cables_', 'hub_usb', 'index_j', 'mecanisme')          # drawn as one part, handled piece by piece: name#0, name#1...
+ECLATE = ('vis', 'axes_pied', 'boutons_pied', 'plots_moteurs', 'sangles', 'attaches_cables', 'pads_mur', 'cartes_servo', 'cable_lidar', 'moyeu_j', 'essieu', 'couvercles', 'prises_j', 'prise_s', 'faisceau_', 'cables_', 'hub_usb', 'index_j', 'mecanisme')          # drawn as one part, handled piece by piece: name#0, name#1...
 _ORDRE = json.load(open(f'{C0.PROJ}/../ordre.json')) if os.path.exists(f'{C0.PROJ}/../ordre.json') else {}
 def morceaux(n):
     """the loose bodies of a part, in a fixed order"""
@@ -28,7 +28,9 @@ def morceaux(n):
     return _N[n]
 TOUT = [m for n in C0.uses if not n.startswith(IGNORE) for m in ([f'{n}#{i}' for i in range(len(morceaux(n)))] if n.startswith(ECLATE) and len(morceaux(n)) > 1 else [n])]
 POSE = dict(deplie=C0.REST, replie=dict(C0.POSES['replie'], j4=-131)); TAB = lambda s: [n for n in TOUT if any(re.fullmatch(p, n) or re.fullmatch(p, nu(n)) for p in ([s] if isinstance(s, str) else s))]
+PESE = dict(lidar=110.)  # the project file says 1 g for want of a figure: RPLIDAR C1 datasheet
 def masse(n):
+    if n in PESE: return PESE[n]
     if '#' in n: return masse(nu(n)) * morceaux(nu(n))[int(n.split('#')[1])].volume() / sum(k.volume() for k in morceaux(nu(n)))
     t = (C0.P / f'{C0.uses[nu(n)][0]}.txt').read_text(); m = re.search(r'\n  mass ([\d.]+) (k?g)', t); d = re.search(r'density: ([\d.]+) g/mm3', t); return float(m[1]) * (1000 if m[2] == 'kg' else 1) if m else C0.K(n).volume() * (float(d[1]) if d else 1.27e-3)
 titre = lambda n: re.search(r'part "([^"]+)"', (C0.P / f'{C0.uses[nu(n)][0]}.txt').read_text())[1]
@@ -154,7 +156,7 @@ def vis_de(E, n):
         if q_.startswith(('vis_s1', 'vis_s2', 'vis_s3')): k = k ^ (C0.cylindre(p, a, L, tige + .15) + C0.cylindre(p, a, 4.2, prof[:max(j, 1)].max() + .3))          # the nut stays
         R.append(Vis(nom=q_, i=i, p=p, d=a, L=L, m=min((1.6, 2, 2.5, 3, 4, 5, 6), key=lambda x: abs(x - 2 * tige)), tige=2 * tige, tete=2 * prof[:max(j, 1)].max(), ecrou=bool(large[j + 1:].any()), k=k))
     return R
-OUTILS = dict(tournevis=(80, 95, 12.), long=(150, 95, 12.), tres_long=(250, 95, 12.))
+OUTILS = dict(tournevis=(80, 95, 12.), tournevis_125=(125, 95, 12.), long=(150, 95, 12.), tres_long=(250, 95, 12.))
 def repere(d):
     """rotation whose x is the way out of the screw"""
     x = -np.array(d, float) / np.linalg.norm(d); y = np.cross([0, 0, 1.], x); y = np.array([0, 1., 0]) if np.linalg.norm(y) < .1 else y / np.linalg.norm(y); return np.stack([x, y, np.cross(x, y)])
@@ -170,7 +172,9 @@ def acces(E, v, hors=(), recul=True):
     out = -v.d; h = {v.nom} | set(TAB(hors)); lame = max(v.m * .75, 1.5) / 2 + .6; pb = {}
     film = heurte(E, cyl(v.p + out * .02, out, max(v.L, 8), v.tete / 2 - .15, 32), h, .3)                    # material right in front of the head, however thin
     if film: return dict(ok=False, outil=None, arc=0, gene=dict(tete_bouchee=film))
-    for o, (L, m, r) in OUTILS.items():
+    ordre = ('tournevis_125', 'tournevis', 'long', 'tres_long') if v.m == 3 else ('tournevis', 'long', 'tres_long')
+    for o in ordre:
+        L, m, r = OUTILS[o]
         k = cyl(v.p + out * .02, out, L, lame) + cyl(v.p + out * L, out, m, r); x = heurte(E, k, h, 3.)
         if not x: return dict(ok=True, outil=o, vis_sort=not heurte(E, v.k.translate(out * (v.L + 4)), h, 3.) if recul else None, cables=heurte(E, k, h, 3., True))
         pb[o] = x

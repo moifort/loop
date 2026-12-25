@@ -2,9 +2,9 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Montage de Nano</title>
-<meta name="claude:search" content="Notice de montage en 3D du robot Nano, étape par étape, comme un livret de briques. On avance avec un curseur, on passe en démontage, ou on choisit une pièce à réparer. Vue 3D au trait noir, pièces du moment en orange, vis, prises et outils à côté.">
+<meta name="claude:search" content="Notice de montage en 3D du robot Nano, étape par étape, comme un livret de briques. On avance avec un curseur, on passe en démontage, ou on choisit une pièce à réparer. Vue 3D au trait noir, pièces du moment en orange, vis, prises, outils et notes de difficulté de montage et de maintenance sur chaque pièce.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#171717,#f1f0ee);--soft:light-dark(#595959,#b3b1ad);--line:light-dark(#dedede,#363533);--pan:light-dark(#f4f4f2,#1e1d1c);--or:light-dark(#d9480f,#ff7a3d);--on:light-dark(#fff,#141414)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#171717,#f1f0ee);--soft:light-dark(#595959,#b3b1ad);--line:light-dark(#dedede,#363533);--pan:light-dark(#f4f4f2,#1e1d1c);--or:light-dark(#d9480f,#ff7a3d);--on:light-dark(#fff,#141414);--g1:light-dark(#166534,#86efac);--g1b:light-dark(#dcfce7,#143321);--g3:light-dark(#92400e,#fcd34d);--g3b:light-dark(#fef3c7,#3a290b);--g5:light-dark(#991b1b,#fca5a5);--g5b:light-dark(#fee2e2,#3d1515)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
@@ -30,9 +30,13 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
 #fiche{padding:20px 22px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:12px;height:min(68vh,660px);min-height:420px;overflow-y:auto}
 #sac{color:var(--soft);font-size:14px}#titre{font-size:22px;line-height:1.2;letter-spacing:-.02em;font-weight:620;margin:0}
 #faits{list-style:none;margin:0;padding:0}
-#faits li{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+#faits li{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
 #faits b{font-weight:400;color:var(--soft)}#faits i{font-style:normal;display:inline-grid;place-items:center;min-width:21px;height:21px;border-radius:11px;background:var(--ink);color:var(--on);font-size:13px;font-weight:620;margin-right:6px}
 #note{font-size:15px}
+.dif{display:inline-block;padding:1px 8px;border-radius:999px;font-size:13px;font-weight:640;line-height:1.45;white-space:nowrap;margin-right:6px}
+.d1,.d2{background:var(--g1b);color:var(--g1)}.d3{background:var(--g3b);color:var(--g3)}.d4,.d5{background:var(--g5b);color:var(--g5)}
+.leg{color:var(--soft);font-size:14px;margin:0 0 10px}
+.sub{display:block;color:var(--soft);font-size:13px;margin-top:2px}
 #barre{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;gap:8px;align-items:center;margin:12px 0}
 #barre output{color:var(--soft);font-size:14px;white-space:nowrap}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--or);cursor:pointer}
@@ -54,8 +58,11 @@ td:first-child{font-weight:620}td button{min-height:36px;padding:4px 10px}
 <div id="labo"><div id="vue"><canvas id="toile" aria-label="Vue 3D de l’étape"></canvas><svg id="trait" aria-hidden="true"></svg><div id="num"></div><div id="ou"></div></div>
 <div id="fiche" aria-live="polite"><div id="sac"></div><h2 id="titre"></h2><p id="note"></p><ul id="faits"></ul></div></div>
 <div id="barre"><button id="avant" aria-label="Étape précédente">←</button><button id="joue">Lire</button><label><input id="curseur" type="range" min="0" value="0" aria-label="Étape"></label><output id="compte"></output><button id="apres" aria-label="Étape suivante">→</button></div>
-<h2>Les 14 sachets</h2><table class="stack"><thead><tr><th>Sachet</th><th>À la fin</th><th>Vis</th><th>À</th><th>L’essai avant de continuer</th></tr></thead><tbody id="tsacs"></tbody></table>
-<h2>Changer une pièce</h2><table class="stack"><thead><tr><th>Pièce</th><th>Opérations</th><th>Vis à ôter</th><th></th></tr></thead><tbody id="trep"></tbody></table>
+<h2 id="hsacs">Les sachets</h2><table class="stack"><thead><tr><th>Sachet</th><th>À la fin</th><th>Vis</th><th>À</th><th>Difficulté</th><th>L’essai avant de continuer</th></tr></thead><tbody id="tsacs"></tbody></table>
+<h2>Difficulté par pièce · montage et maintenance</h2>
+<p class="leg">Barème sur 5 calculé sur les vis, outils, portages, tambours et accès simulés : <span class="dif d1">1/5 Très facile</span><span class="dif d2">2/5 Facile</span><span class="dif d3">3/5 Moyen</span><span class="dif d4">4/5 Difficile</span><span class="dif d5">5/5 Très difficile</span></p>
+<table class="stack"><thead><tr><th>Pièce</th><th>Zone</th><th>Montage</th><th>Maintenance</th><th></th></tr></thead><tbody id="tpieces"></tbody></table>
+<h2>Changer une pièce</h2><table class="stack"><thead><tr><th>Pièce</th><th>Opérations</th><th>Vis à ôter</th><th>Maintenance</th><th></th></tr></thead><tbody id="trep"></tbody></table>
 <div class="deux"><div><h2>Sur l’établi</h2><ul id="outils"></ul></div><div><h2>Pas encore dessiné</h2><ul id="reste"></ul></div><div><h2>Ce que la simulation ne dit pas</h2><ul id="limites"></ul></div></div>
 </main>
 <script id="d" type="application/json">/*DATA*/</script>
@@ -71,9 +78,9 @@ const tout=[...Array(N).keys()];
 function monter(){const robot=[],bancs={};return S.map(s=>{const T=s.b?(bancs[s.b]??=[]):robot,m=[...(s.m||[]),...(s.o?bancs[s.o]||[]:[])],avant=T.slice();for(const x of [...m,...s.v.map(v=>v[0])])if(!T.includes(x))T.push(x);return{...s,mob:m,la:avant}})}
 const MONTE=monter();
 function prepare(){
-  if(mode===0)liste=[{fin:1,t:'Nano entier',la:tout,mob:[],v:[],n:'122 étapes. Les pièces en alu et en 3D sont prêtes, les câbles sont déjà dans leurs gaines. Appuyer sur Lire, ou choisir un sachet.'},...MONTE];
+  if(mode===0)liste=[{fin:1,t:'Nano entier',la:tout,mob:[],v:[],n:`${D.sachets.length} sachets, ${S.length} étapes. Les pièces en alu et en 3D sont prêtes, les câbles sont déjà en faisceaux gainés. Appuyer sur Lire, ou choisir un sachet.`},...MONTE];
   else if(mode===1)liste=[{fin:1,t:'Nano entier',la:tout,mob:[],v:[],n:'La même liste, lue à l’envers. Le bras part en premier, la plaque en dernier.'},...MONTE.slice().reverse()];
-  else liste=[{fin:1,t:'Changer : '+R[rep].nom,la:tout,mob:[],v:[],n:R[rep].ops.length>1?`${R[rep].ops.length} opérations, puis les mêmes à l’envers.`:'Une opération, puis la même à l’envers.'},...R[rep].ops.map(o=>({...o,mob:o.m,la:o.r}))];
+  else liste=[{fin:1,t:'Changer : '+R[rep].nom,la:tout,mob:[],v:[],dr:R[rep].dr,drr:R[rep].drr,n:R[rep].ops.length>1?`${R[rep].ops.length} opérations, puis les mêmes à l’envers.`:'Une opération, puis la même à l’envers.'},...R[rep].ops.map(o=>({...o,mob:o.m,la:o.r,dr:R[rep].dr,drr:R[rep].drr}))];
   $('curseur').max=liste.length-1;
 }
 
@@ -157,11 +164,14 @@ function cadre(e){
 
 /* ---- words */
 const OUT=D.outils,vis=e=>{const o=[...new Set(e.v.map(v=>v[3]).filter(Boolean))].map(x=>OUT[x]||x);return e.q?e.q+(o.length?', '+o.join(' et '):''):''};
+const DLAB=['','Très facile','Facile','Moyen','Difficile','Très difficile'],badge=(n,txt='')=>`<span class="dif d${n}">${n}/5 · ${DLAB[n]}</span>${txt?`<span>${esc(txt)}</span>`:''}`;
 function fiche(saute){
   const e=liste[pas],s=e.fin?null:mode<2?D.sachets[e.s-1]:null,L=[];$('num').textContent=e.fin?'':mode<2?e.i:pas;
   $('sac').textContent=s?`Sachet ${e.s} · ${s[0]}`:mode===2&&!e.fin?R[rep].nom:'';$('titre').textContent=e.fin?e.t:mode===1?e.d:e.t;$('note').textContent=mode===1&&!e.fin?(e.nd||''):e.n||'';
   $('ou').textContent=e.fin?'':e.b?'Sur la table':'Sur le robot';
   const pr=(e.p||[]).map((p,i)=>`<i>${i+1}</i>${esc(p[2])}`).join('<br>');
+  if(mode<2&&e.dm)L.push(['Difficulté',badge(e.dm,e.dmr)]);
+  if(mode===2&&e.dr)L.push(['Maintenance',badge(e.dr,e.drr)]);
   if(mode===0){if(e.g2)L.push(['À deux','un tient, l’autre fixe']);if(e.q)L.push(['Vis',esc(vis(e))]);if(e.h)L.push(['Tient par',esc(e.h)]);if(pr)L.push(['Brancher',pr])}
   else{if(e.g2)L.push(['À deux','un tient, l’autre retire']);if(pr)L.push(['Débrancher',pr]);if(e.q)L.push(['Dévisser',esc(vis(e))]);if(e.sens)L.push(['Sortir',esc(e.sens)])}
   if(e.gr>=400)L.push(['Poids',e.gr>=1000?(e.gr/1000).toFixed(1).replace('.',',')+' kg':e.gr+' g']);
@@ -191,8 +201,11 @@ toile.onpointerup=toile.onpointercancel=e=>{pts.delete(e.pointerId);ecart=0};
 toile.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size>1){const [a,b]=[...pts.values()],l=Math.hypot(a[0]-b[0],a[1]-b[1]);if(ecart)cam.r=Math.max(30,Math.min(1600,cam.r*ecart/l));ecart=l}else if(e.shiftKey||e.buttons===2){const k=2*cam.r/toile.clientHeight,sa=Math.sin(cam.a),ca=Math.cos(cam.a);cam.c=[cam.c[0]+sa*dx*k,cam.c[1]-ca*dx*k,cam.c[2]+dy*k]}else{cam.a-=dx*.008;cam.e=Math.max(-1.4,Math.min(1.5,cam.e+dy*.008))}sale=true};
 toile.oncontextmenu=e=>e.preventDefault();
 toile.addEventListener('wheel',e=>{e.preventDefault();libre=true;cam.r=Math.max(30,Math.min(1600,cam.r*Math.exp(e.deltaY*.0012)));sale=true},{passive:false});
-$('tsacs').innerHTML=D.sachets.map((s,i)=>`<tr><td data-l="Sachet">${i+1}. ${esc(s[0])}</td><td data-l="À la fin">${esc(s[1])}</td><td data-l="Vis">${esc(s[4]||'aucune')}</td><td data-l="À">${s[3]>1?'deux':'un'}</td><td data-l="L’essai">${esc(s[2])}</td></tr>`).join('');
-$('trep').innerHTML=R.map((r,i)=>`<tr><td data-l="Pièce">${esc(r.nom)}</td><td data-l="Opérations">${r.ops.map(o=>esc(o.t)).join('. ')}.</td><td data-l="Vis">${r.vis||'aucune'}</td><td><button data-r="${i}">Voir</button></td></tr>`).join('');
+$('hsacs').textContent=`Les ${D.sachets.length} sachets (${S.length} étapes)`;
+$('tsacs').innerHTML=D.sachets.map((s,i)=>`<tr><td data-l="Sachet">${i+1}. ${esc(s[0])}</td><td data-l="À la fin">${esc(s[1])}</td><td data-l="Vis">${esc(s[4]||'aucune')}</td><td data-l="À">${s[3]>1?'deux':'un'}</td><td data-l="Difficulté"><span class="dif d${s[5]}">${s[5]}/5</span></td><td data-l="L’essai">${esc(s[2])}</td></tr>`).join('');
+$('tpieces').innerHTML=(D.pieces||[]).map(p=>`<tr><td data-l="Pièce">${esc(p.nom)}</td><td data-l="Zone">${esc(p.zone)}</td><td data-l="Montage"><span class="dif d${p.dm}">${p.dm}/5</span><span class="sub">${esc(p.dmr)}</span></td><td data-l="Maintenance"><span class="dif d${p.dr}">${p.dr}/5</span><span class="sub">${esc(p.drr)}</span></td><td>${p.ri>=0?`<button data-r="${p.ri}">Réparer</button>`:`<button data-e="${esc(p.et)}">Étape ${esc(p.et)}</button>`}</td></tr>`).join('');
+$('tpieces').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r!=null){change(2,+b.dataset.r);scrollTo({top:0,behavior:calme?'auto':'smooth'})}else if(b.dataset.e){change(0);va_(Math.max(0,liste.findIndex(x=>x.i===b.dataset.e)));scrollTo({top:0,behavior:calme?'auto':'smooth'})}};
+$('trep').innerHTML=R.map((r,i)=>`<tr><td data-l="Pièce">${esc(r.nom)}</td><td data-l="Opérations">${r.ops.map(o=>esc(o.t)).join('. ')}.</td><td data-l="Vis">${r.vis||'aucune'}</td><td data-l="Maintenance"><span class="dif d${r.dr}">${r.dr}/5</span><span class="sub">${esc(r.drr)}</span></td><td><button data-r="${i}">Voir</button></td></tr>`).join('');
 $('trep').onclick=e=>{const b=e.target.closest('button');if(b){change(2,+b.dataset.r);scrollTo({top:0,behavior:calme?'auto':'smooth'})}};
 for(const k of ['outils','reste','limites'])$(k).innerHTML=D[k+'_l'].map(x=>`<li>${esc(x)}</li>`).join('');
 /* ---- geometry: deltas on 16 bits, then deflate */

@@ -3,7 +3,7 @@
 # dependencies = ["numpy"]
 # ///
 """Can Nano still be built and repaired? Catalogue check `montage`.
-uv run --no-project 3d-builds/montage/source/controle.py            the sequence against its last full run (resultats.json), then, if the 3D project is on this machine, every way out again and every way in as drawn (about two minutes)
+uv run --no-project 3d-builds/montage/source/controle.py            the sequence against its last full run (resultats.json), then, if the 3D project is on this machine, every way out again and every way in as drawn, and whether every part stays in place (about three minutes)
 ... controle.py --write                                             keeps the last full run with hands (out/seq/*-mains*.json) as resultats.json"""
 import glob, hashlib, json, os, re, subprocess, sys
 from collections import Counter
@@ -46,12 +46,13 @@ def tetes():
 ECROUS = {f'visserie_socle#{i}' for i in range(14, 20)}; tetes()
 if PROJET.exists():
     os.makedirs('out/controle', exist_ok=True); P = []
-    for a, b in ((0, 34), (35, 64), (65, 92), (93, 200)):
+    for a, b in ((0, 13), (14, 31), (32, 54), (55, 200)):
         d = Path(f'out/controle/{a}'); d.mkdir(exist_ok=True); (d / 'sequence.py').write_text((ICI / 'sequence.py').read_text()); P.append((d, subprocess.Popen(['./run.sh', 'verifie.py', f'{d}/sequence.py', str(a), str(b)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)))
     n = 0
     for d, p in P:
         t = p.communicate()[0]; p.returncode and mal.append(f'{d} : arrêt en erreur'); n += len(re.findall(r'(?m)^(?:OK|PB) ', t)); mal += re.findall(r'(?m)^PB .*\n(?:      .*\n?)*', t); m = re.search(r'jamais posées : (\d+)', t); m and m[1] != '0' and mal.append(f'{m[1]} pièces jamais posées')
     q = subprocess.run(['./run.sh', 'arrivees.py'], capture_output=True, text=True); q.returncode and mal.append('arrivees.py : arrêt en erreur'); a = re.findall(r'(?m)^OK ', q.stdout); mal += re.findall(r'(?m)^PB .*', q.stdout)
     print(f'{n} sorties refaites sur le projet 3D, {len(a)} arrivées dessinées sans traverser une pièce')
+    q = subprocess.run(['./run.sh', 'tenu.py'], capture_output=True, text=True); a = re.findall(r'(?m)^PB .*', q.stdout); mal += a; q.returncode and not a and mal.append('tenu.py : arrêt en erreur'); print('tenue des pièces :', (q.stdout.splitlines() or ['rien'])[0])          # nothing comes out alone
 else: print('projet 3D absent de cette machine : sorties non refaites')
 print('\n'.join(mal) or 'OK : tout se monte, tout ressort'); sys.exit(bool(mal))

@@ -1,13 +1,13 @@
 """Applies to a copy of the project the corrections found by mounting Nano in simulation, body, arm and head (the base is written by ../../thermique-cablage/source/ecrire.py).
 PROJ=folder/project ./run.sh corrige.py [C1 C2 ...]      each correction once, on the output of ecrire.py; prints the contacts each one adds or removes
-C1 hubs J1 and J2 screwed in the reducer    C2 motor plates J1 and J2    C3 pull tabs    C4 rib of S3-1    C5 two screw heads behind a lip    C6 hub out through the window    C7 a key under the probes    B1 ways to the motor plugs of the arm    B2 J3 clamped    B3 M2 and M3 that hold    T1 camera drawer"""
+C1 hubs J1 and J2 screwed in the reducer    C2 motor plates J1 and J2    C3 pull tabs    C4 rib of S3-1    C5 two screw heads behind a lip    C6 hub out through the window    B1 ways to the motor plugs of the arm    B2 J3 clamped    B3 M2 and M3 that hold    T1 camera drawer"""
 import sys
 from atelier import *; import atelier as At
 import base64
 P_ = C0.P; k0 = pose_('deplie'); E0 = Etat('.*'); Y, Z1 = np.array([0, 1., 0]), 723.; U_ = lambda l: m3.Manifold.batch_boolean(list(l), m3.OpType.Add); inv = lambda M: np.linalg.inv(np.r_[M, [[0, 0, 0, 1]]])[:3]
 box = lambda x0, x1, y0, y1, z0, z1: m3.Manifold.cube([float(x1 - x0), float(y1 - y0), float(z1 - z0)]).translate([float(x0), float(y0), float(z0)])
-NEUF, AJOUT = {}, {}                                                      # name -> solid in the robot frame, at rest | part -> bodies added to it
-ORDRE = json.loads((P_ / '../ordre.json').read_text()) if (P_ / '../ordre.json').exists() else {}
+NEUF, AJOUT, RETIRE = {}, {}, set()                                       # name -> solid in the robot frame, at rest | part -> bodies added | bodies dropped
+ORDRE = json.loads((P_ / '../ordre.json').read_text()) if (P_ / '../ordre.json').exists() and len(sys.argv) > 1 else {}
 centre = lambda k: np.array(k.bounding_box()).reshape(2, 3).mean(0)
 def stl(nom, k):
     if k.num_tri() > 40000: k = k.simplify(.02)
@@ -15,10 +15,10 @@ def stl(nom, k):
 def sol(n):
     """solid of a body or of a whole part, corrections included"""
     if n in NEUF: return NEUF[n]
-    return U_([sol(x) for x in TAB(n)]) if n not in TOUT else E0.sol(n)
+    return U_([sol(x) for x in TAB(n) if x not in RETIRE]) if n not in TOUT else E0.sol(n)
 def corps(n, fichier=None):
-    """writes the part n back: bodies changed in NEUF, bodies added. The order of the bodies is kept in ordre.json: their number is their name"""
-    M = inv(At._mat(n, k0)); L = [x for x in TOUT if nu(x) == n]; k = [sol(x) for x in L] + AJOUT.get(n, [])
+    """writes the part n back: bodies changed in NEUF, bodies added, bodies retired. Order kept in ordre.json"""
+    M = inv(At._mat(n, k0)); L = [x for x in TOUT if nu(x) == n and x not in RETIRE]; k = [sol(x) for x in L] + AJOUT.get(n, [])
     if len(k) > 1 or n in ORDRE: ORDRE[n] = [centre(x.transform(M)).round(2).tolist() for x in k]
     stl(fichier or C0.MF[C0.uses[n][0]][1][0].replace('.stl', ''), U_(k).transform(M))
 def ajoute_mesh(fichier, n, k): stl(fichier, U_([C0.solid(C0.mesh([f'{fichier}.stl']))[0]] + [x.transform(inv(At._mat(n, k0))) for x in k]))      # one coloured mesh of a part drawn in several
@@ -26,7 +26,8 @@ def texte(n, *R, masse=0):
     f = P_ / f'{C0.uses[n][0]}.txt'; t = f.read_text()
     for a, b in R: assert a in t, (n, a); t = t.replace(a, b)
     if masse:
-        m = re.search(r'\n  mass ([\d.]+) g', t); t = t.replace(m[0], f'\n  mass {float(m[1]) + masse:.4g} g')
+        m = re.search(r'\n  mass ([\d.]+) g', t)
+        if m: t = t.replace(m[0], f'\n  mass {float(m[1]) + masse:.4g} g')
     f.write_text(t)
 def note(n, s, masse=0):
     f = P_ / f'{C0.uses[n][0]}.txt'; t = f.read_text(); i = t.rindex('  // ') if '  // ' in t else t.index('  color "'); i = t.index('\n', i) + 1; f.write_text(t[:i] + f'  // {s}\n' + t[i:]); texte(n, masse=masse) if masse else None
@@ -75,9 +76,10 @@ def C2():
 def C3():
     for j, a in (('j1', 14.2), ('j2', 14.2)):
         L = []
-        for c in sorted(E0.sol(f'poignee_{j}').decompose(), key=lambda c: -c.volume())[:2]:
+        base_k = sol(f'poignee_{j}') if f'poignee_{j}' in NEUF else E0.sol(f'poignee_{j}')
+        for c in sorted(base_k.decompose(), key=lambda c: -c.volume())[:2]:
             b = centre(c); q = m3.Manifold.cube([2, 20.8, 14] if j == 'j1' else [14, 20.8, 2], True).translate([0, -10.4, 0]).rotate([0, a, 0]); L.append(q.translate([b[0], -55.5, b[2]]))
-        ajoute_mesh(f'poignee_{j}_rubans', f'poignee_{j}', L); NEUF[f'poignee_{j}'] = U_([E0.sol(f'poignee_{j}')] + L); note(f'poignee_{j}', 'Une languette souple de 14 x 20 mm par moitié : sans elle, les doigts ne la ressortent pas')
+        ajoute_mesh(f'poignee_{j}_rubans', f'poignee_{j}', L); NEUF[f'poignee_{j}'] = U_([base_k] + L); note(f'poignee_{j}', 'Une languette souple de 14 x 20 mm par moitié : sans elle, les doigts ne la ressortent pas')
     for p, n, a in (('prise_s1', 'prise_s1#2', 26.6), ('prise_s2', 'prise_s2#1', -63.4)):
         c = E0.bb(n).mean(0); t = m3.Manifold.cube([14, 20.8, 2], True).translate([0, -10.4, 0]).rotate([0, a, 0]).translate([c[0], -53.2, c[2]]); NEUF[n] = sol(n) + t
         M = inv(At._mat(p, k0)); ORDRE[p] = [centre(sol(x).transform(M)).round(2).tolist() for x in TOUT if nu(x) == p]; ajoute_mesh(f'{p}_manchons', p, [t]); note(p, 'Languette souple de 14 x 20 mm sur la prise du moteur, pour la ressortir')
@@ -123,26 +125,74 @@ def C6():
     s = 2 ** -.5; R = np.array([[s, 0, s], [0, 1, 0], [s, 0, -s]])                                                                                  # columns: up along the slope, y, inwards to outwards
     ch = [m3.Manifold.cube([5.2, y1 - y0, 5.2], True).rotate([0, 45, 0]).translate([b, (y0 + y1) / 2, a]).transform(np.c_[np.c_[R[:, 0], R[:, 1], R[:, 2]], [0, 0, 0]]) for b, a, y0, y1 in ((680.1, -929.3, -40, 40), (711.5, -929.3, -40, 40))]
     v = sol('s3_1'); NEUF['s3_1'] = un(v - U_(ch), 's3_1'); print('   ôté', round(v.volume() - NEUF['s3_1'].volume()), 'mm3'); corps('s3_1'); note('s3_1', 'Arêtes intérieures de la fenêtre cassées de 3 mm : le hub sort en basculant, S3 fermé', -2.1)
-def C7():
-    # a key goes under each of the six probes of the drawers: they were flush, nothing to pull
-    for q, S in (('avant', (7, 8, 9)), ('arriere', (0, 1, 2))):
-        n = f'cassette_{q}'; k = sol(n); av = k.volume()
-        for i in S:
-            b = E0.bb(f'sondes#{i}'); c = b.mean(0); d = np.array([np.sign(c[0]), 0, 0]) if abs(c[1]) < 20 else np.array([np.sign(c[0]), np.sign(c[1]), 0]) * 2 ** -.5; e = np.array([-d[1], d[0], 0])
-            k = k - m3.Manifold.cube([16, 6, 4.4], True).transform(np.c_[np.c_[d, e, [0, 0, 1]], [c[0], c[1], b[0][2] - 2.1] + d * 7.5])
-        NEUF[n] = un(k, n); print('   ôté', round(av - NEUF[n].volume()), 'mm3'); corps(n); note(n, 'Une encoche de 6 x 4 mm sous chaque sonde : une clé de 2,5 la soulève')
 def C5():
     for n, p, r_, L in (('vis_bras', 'bras_2', 4.4, 8), ('vis_j2s3', 's3_1', 6.3, 6)):          # a lip of plastic closed the counterbore: the key could not get in
         v = vis_de(E0, n)[0]; NEUF[p] = un(sol(p) - C0.cylindre(v.p - v.d * L, v.d, L, r_, 48), p); corps(p)
+def C8():
+    """S1/S2 ergonomic & harness simplifications: S1 rest lugs (solo mount), Ø 4 assembly pin holes, J2 motor plug claws, J2 handle trimmed to 1xXT30+USB-C"""
+    # 1. Two rest lugs on s1_4 sitting cleanly on top of the aluminium foot brackets (Z=244), joined 0.6 mm into s1_4's Y=±56 walls
+    erg = box(162, 174, -61.0, -55.4, 244.0, 250.0) + box(162, 174, 55.4, 61.0, 244.0, 250.0)
+    NEUF['s1_4'] = un(sol('s1_4') + erg, 's1_4'); corps('s1_4'); note('s1_4', 'Deux ergots de repos à Z 244 sur les équerres : ils mettent les trous des axes en face. S1 se pose à deux, son centre de masse est hors de cet appui', .8)
+    # 2. Ø 4.2 mm assembly pin hole in rigid body s1_1/s2_2 -> moyeu_j1/j2 at x=8, z=723 (side -Y): zero hit on cover, stop ring or motor
+    pin1 = C0.cylindre([8.0, -57.0, Z1], Y, 35.0, 2.1, 32)
+    for j, d in JJ.items():
+        T = d['T']; p_ = pin1.transform(T)
+        NEUF[d['coque']] = un(sol(d['coque']) - p_, d['coque']); corps(d['coque'])
+        NEUF[d['pere']] = un(sol(d['pere']) - p_, d['pere']); corps(d['pere'])
+    note('s1_1', 'Trou Ø 4,2 pour la goupille lisse de montage de J1. Le capteur Hall se colle dans sa poche')
+    # 3. Printed retaining claws for prise_s2#1 on s2_2 (at z_loc=+12, clear of the pull ribbon of C3)
+    c1 = E0.bb('prise_s2#1').mean(0)
+    zl = 12.0          # each hook covers the front of the plug by 0.9 mm, 45 degrees outside: arms 1.6 x 13 mm, 1.3 % of strain when they open
+    croc = lambda s, x: m3.Manifold.hull(m3.Manifold.cube([2.2, .5, 5.5], True).translate([x + s * 1.1, -8.95, zl]) + m3.Manifold.cube([.6, 1.6, 5.5], True).translate([x + s * 1.9, -9.45, zl]))
+    gr = U_([
+        m3.Manifold.cube([1.6, 13.0, 5.5], True).translate([-5.8, -3.2, zl]), croc(-1, -3.4),
+        m3.Manifold.cube([1.6, 13.0, 5.5], True).translate([6.2, -3.2, zl]), croc(1, 3.6),
+    ]).rotate([0, -26.6, 0]).translate(c1)
+    NEUF['s2_2'] = un(sol('s2_2') + gr, 's2_2'); corps('s2_2'); note('s2_2', 'Griffes de retenue pour la prise moteur J2, trou Ø 4,2 pour la goupille de montage. Le capteur Hall se colle dans sa poche', .4)
+    # 4. Trim J2 handle to 1xXT30(2+2) (active S-B) + USB-C (naturally asymmetric, -13 g on S3); keep prises_j2_usb.stl intact
+    RETIRE.add('prises_j2#0'); M_pr = At._mat('prises_j2', k0)
+    xt_all = C0.solid(C0.mesh(['prises_j2_xt.stl']))[0].transform(M_pr)
+    xt_keep = max((c for c in xt_all.decompose() if centre(c)[0] > -255), key=lambda c: c.volume())
+    stl('prises_j2_xt', xt_keep.transform(inv(M_pr)))
+    ORDRE['prises_j2'] = [centre(sol(x).transform(inv(M_pr))).round(2).tolist() for x in TOUT if nu(x) == 'prises_j2' and x not in RETIRE]
+    note('prises_j2', 'Une seule XT30(2+2) pour S-B (J3-J7 + hub 5 V) et USB-C : la seconde XT30 (S-A morte) est supprimée')
+    M_pj = At._mat('poignee_j2', k0); clip_m = box(-260.5, -220.0, -80.0, -20.0, 1020.0, 1080.0); clip_r = box(-259.5, -220.0, -80.0, -20.0, 1020.0, 1080.0)
+    pj_m = C0.solid(C0.mesh(['poignee_j2_moities.stl']))[0].transform(M_pj) ^ clip_m
+    pj_r = C0.solid(C0.mesh(['poignee_j2_rubans.stl']))[0].transform(M_pj) ^ clip_r
+    stl('poignee_j2_moities', pj_m.transform(inv(M_pj))); stl('poignee_j2_rubans', pj_r.transform(inv(M_pj)))
+    NEUF['poignee_j2'] = U_([pj_m, pj_r]); note('poignee_j2', 'Poignée J2 réduite à 1 XT30(2+2) + USB-C (détrompage asymétrique naturel, -13 g sur S3)')
+def C9():
+    """Pry notches of 2.5 mm on the covers J4 and J5. The six cover screws stay: without them the covers slide out"""
+    # 2.5 mm hex pry notch on capot_j4 and capot_j5 (away from M3 screws)
+    NEUF['capot_j4'] = un(sol('capot_j4') - box(193.0, 198.5, -43.5, -40.5, 938.2, 941.5), 'capot_j4'); corps('capot_j4'); note('capot_j4', 'Encoche tournevis 2,5 sur le bord supérieur pour le décoller sans clé coudée')
+    NEUF['capot_j5'] = un(sol('capot_j5') - box(364.0, 369.5, -36.5, -33.5, 1185.5, 1188.8), 'capot_j5'); corps('capot_j5'); note('capot_j5', 'Encoche tournevis 2,5 sur le bord inférieur pour le décoller sans clé coudée')
+def C10():
+    """Fasteners: M4x14->M4x16 on the wheels, Gemini M2.5x8->M3x6 (Orbbec data sheet)"""
+    # 1. Wheel hub screws M4 x 14 -> M4 x 16 (shared essieu_roue.stl: modify once, drill r=2.15 through-bore in hub so 5 bodies stay separate)
+    n = 'essieu_avant_gauche'; b0 = sol(f'{n}#0')
+    for i in range(1, 5):
+        k_ = f'{n}#{i}'; v = vis_de(E0, k_)[0]
+        b0 = b0 - C0.cylindre(v.p + v.d * (v.L - 6.0), v.d, 12.0, 2.15, 24)
+        NEUF[k_] = sol(k_) + C0.cylindre(v.p + v.d * (v.L - 1.5), v.d, 3.5, 2.0, 24)
+    NEUF[f'{n}#0'] = un(b0, f'{n}#0'); corps(n); note(n, 'Quatre M4 x 16 (unifiées avec les moyeux J1/J2 et J3)')
+    # 2. Orbbec Gemini 335 datasheet fix: 2 x M3 x 6 CHC (2.7 mm engagement <= 3.0 mm max, 0.7 mm counterbore in tiroir_gemini)
+    tg = sol('tiroir_gemini')
+    for i in (0, 1):
+        k_ = f'vis_tiroir#{i}'; v = vis_de(E0, k_)[0]
+        tg = tg - C0.cylindre(v.p - v.d * 1.0, v.d, 4.7, 3.1, 32) - C0.cylindre(v.p, v.d, 8.0, 1.65, 24)
+        NEUF[k_] = C0.cylindre(v.p + v.d * .7, v.d, 3.0, 2.75, 24) + C0.cylindre(v.p + v.d * 3.6, v.d, 6.1, 1.5, 24)
+    NEUF['tiroir_gemini'] = un(tg, 'tiroir_gemini'); corps('tiroir_gemini'); note('tiroir_gemini', 'Lamages 0,7 mm pour 2 x M3 x 6 (fiche Orbbec Gemini 335, 2,7 mm engagés)')
+    corps('vis_tiroir'); note('vis_tiroir', 'Deux M3 x 6 pour la Gemini 335 (correction fiche constructeur) et une M4 x 8 captive')
+    note('cables_bras', 'Faisceau continu 5 fils silicone souples AWG 18 (dérivation J6 intégrée, 8 repères thermorétractables colorés aux 4 tambours : zéro comptage de tours)')
 if __name__ == '__main__':
-    L = sys.argv[1:] or ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'B1', 'B2', 'B3', 'T1']
+    L = sys.argv[1:] or ['C1', 'C2', 'C8', 'C3', 'C4', 'C5', 'C6', 'B1', 'B2', 'B3', 'T1', 'C9', 'C10']
     for c in L: print('==', c); globals()[c](); (P_ / '../ordre.json').write_text(json.dumps(ORDRE))
     # contacts added and removed, on the solids at rest; screws in their thread are expected
     N = {n: k for n, k in NEUF.items()}; AV = lambda n: E0.sol(n) if n in TOUT or nu(n) in C0.uses else None; vu = set()
     for n, k in N.items():
         a0 = AV(n) if n in TOUT else None
         for m in TOUT:
-            if m == n or est_souple(m) or m == 'axe_j3' and 'B2' in L: continue
+            if m == n or m in RETIRE or est_souple(m) or (m == 'axe_j3' and 'B2' in L): continue
             q = sol(m)
             if not C0.bbx(k.bounding_box(), q.bounding_box()) or (m, n) in vu: continue
             v = (k ^ q).volume(); w = (a0 ^ E0.sol(m)).volume() if a0 is not None else 0; vu.add((n, m))

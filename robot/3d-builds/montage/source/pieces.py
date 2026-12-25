@@ -1,6 +1,6 @@
 """Bodies the model draws in one piece but that are mounted one by one. Only in memory, nothing is written in the project.
 lest#0 5 mm plate, lest#1 12 mm plate | visserie_socle#0-3, #10-13 M4 of the bearings, #4-9 M6 screws, #14-19 their nuts (14 rear right, on the cold wall; 15 rear left; 16-19 under the brackets), #20-23 plates of the bearings (rear right, rear left, front right, front left)
-vis_carrosserie#0-3 whole screws (rear right, rear left, front right, front left)
+vis_carrosserie: one screw, front left support (the three others come back with the shell)
 visserie_poignet #0 #1 M2 of J6 | #2 free horn J5 | #3 driven horn J5 | #4 #5 M3 of cover J5 | #6-9 M3 of horn J5
 visserie_paume #0 #1 M2 of J7 | #2 horn J6 | #3-6 M3 of the palm        visserie_doigt #0 free horn J7 | #1 driven horn J7 | #2 #3 M3 right side | #4-7 M3 left side"""
 import numpy as np, manifold3d as m3
@@ -27,7 +27,7 @@ def decoupe(A):
         b = v[j].bounding_box(); x, y = (b[0] + b[3]) / 2, (b[1] + b[4]) / 2; z0 = 53 if x > 0 else 52 if y < 0 else 49; tige = m3.Manifold.cylinder(200, 3.05, 3.05, 48).translate([x, y, -50]); haut = B(x - 9, x + 9, y - 9, y + 9, z0 - .01, 99); ec.append((v[j] ^ haut) - tige); v[j] = v[j] - (haut - tige)
     A._N['visserie_socle'] = v + ec + pl; _refait(A, 'visserie_socle')
     p = list(A.morceaux('vis_carrosserie')); R = []
-    if len(p) > 4:
+    if any(q.bounding_box()[2] > 51 for q in p):
         for t in [q for q in p if q.bounding_box()[2] > 51]: a = t.bounding_box(); f = min((q for q in p if q.bounding_box()[2] < 51), key=lambda q: abs(q.bounding_box()[0] - a[0]) + abs(q.bounding_box()[1] - a[1])); R.append(m3.Manifold.batch_boolean([t, f], m3.OpType.Add))
         A._N['vis_carrosserie'] = R; _refait(A, 'vis_carrosserie')
     for n, L in (('visserie_poignet', [(2, -Y, 3.06), (3, Y, 4.07)]), ('visserie_paume', [(2, UA, 4.04)]), ('visserie_doigt', [(0, -Y, 3.06), (1, Y, 4.07)])):
