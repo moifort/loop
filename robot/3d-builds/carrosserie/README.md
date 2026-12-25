@@ -1,6 +1,6 @@
 # Carrosserie du socle
 
-Proposition du 25 décembre 2026, à valider. Elle n’est ni dans l’artifact 3D Builds ni dans les plans. Rien n’est imprimé.
+Proposition du 25 décembre 2026, visible dans l’artifact 3D Builds. La hauteur des épaules reste à valider. Les plans et la liste des pièces ne sont pas encore à jour. Rien n’est imprimé.
 
 ![Salon](salon.jpg)
 ![Une moitié ôtée](ouvert.jpg)
@@ -16,6 +16,9 @@ Proposition du 25 décembre 2026, à valider. Elle n’est ni dans l’artifact 
 
 Emprise 650 × 270 mm, selle à Z 137 et garde de 24 mm inchangées. Les deux épaules descendent de 169 à 147 mm.
 À 169 mm, l’épaule avant cache environ 37° au LiDAR, droit devant. À 147 mm, il reste 9 à 10° masqués, comme sans coque.
+
+![Épaules avant et après](epaules.jpg)
+
 Le LiDAR dépasse de 17,5 mm. Son faisceau passe à 6 mm de la peau avant : il faut le caler à ±0,25°.
 
 ## Structure
@@ -40,6 +43,8 @@ Une première découpe demandait 23 h 34 au trancheur. À refaire sur ces pièce
 | Batterie, carte mère, calculateur, poignée du pied, roues, l’autre moitié en place | libre |
 | Jeu avec le S, J1 et J2 | 14,9 mm au moins |
 | J3, S plié | 14,6 mm à 60°. Limiter J3 à 65° par logiciel |
+| Plaque et palier, choc d’une roue, efforts montés de 5 % | facteurs 3,0 et 2,7 pour 2 visés |
+| Équerres du pied, bras tendu et S penché | facteurs 3,0 et 4,3 (le second est une estimation) |
 | Appui de 100 N, milieu | facteur 4,8, avec des joints supposés rigides |
 | Appui de 100 N, arrière | facteur 2,7, 4,2 mm pour 4 visés : estimation |
 | **Appui de 100 N, avant** | **facteur 1,9 pour 2 visés, 7 mm pour 4 : ne passe pas** |
