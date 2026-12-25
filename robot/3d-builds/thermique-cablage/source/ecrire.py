@@ -32,19 +32,19 @@ P = {  # name: (title, material, how made, colour, source, grams, note)
  'pads_mur': ('Pads thermiques du mur', 'Silicone', 'bought', '#9fb4d8', G['pads_mur'], 12, 'Pads souples sous le convertisseur et sous le bloc de la puce'),
  'carte_mere': ('Carte mère du socle', 'ABS', 'bought', '#1f7a4c', G['carte_mere'], 150, 'Convertisseur 24 V vers 11,5 V plaqué au mur, 5 V, quatre fusibles, limiteur de retour des roues, adaptateurs de bus. Prises en haut, plus une en face pour l’avant et une au bout pour l’arrière. La prise de charge est mâle, celles du S femelles : les intervertir est impossible. Volumes réservés, électronique à concevoir, masse estimée'),
  'calculateur': ('Calculateur et stockage', 'ABS', 'bought', '#14513a', G['calculateur'], 135, 'Raspberry Pi 5 enfiché sur la carte, SSD au dos, puce reliée au mur par un bloc d’aluminium. Aucun ventilateur. Masse estimée'),
- 'vis_mur': ('Visserie du mur', '304 stainless', 'bought', '#7b828a', G['vis_mur'], 12, 'Quatre M2,5 x 30 traversent SSD, calculateur et carte ; deux M3 x 8 à gauche ; une M3 pour le bloc ; une M4 x 12 dans le lest'),
+ 'vis_mur': ('Visserie du mur', '304 stainless', 'bought', '#7b828a', G['vis_mur'], 12, 'Quatre M2,5 x 25 traversent SSD, calculateur et carte ; deux M3 x 8 à gauche ; une M3 pour le bloc ; une M4 x 12 et sa rondelle dans le lest'),
  'carte_avant': ('Carte de raccordement avant', 'ABS', 'bought', '#1f7a4c', G['carte_avant'], 22, 'Une prise par câble de la cassette avant, à plat sur les bords ; celle du moteur gauche est debout au centre. Masse estimée'),
  'carte_arriere': ('Carte de raccordement arrière', 'ABS', 'bought', '#1f7a4c', G['carte_arriere'], 22, 'Une prise par câble de la cassette arrière, à plat sur les bords ; celle du moteur gauche est debout au centre. Masse estimée'),
  'plots_moteurs': ('Tampons thermiques des roues', 'Silicone', 'bought', '#9fb4d8', G['plots_moteurs'], 27, 'Un tampon souple de 31 x 24 x 4,5 mm par moteur de roue, serré à 3,3 mm contre le plancher'),
  'faisceau_energie': ('Faisceau de la batterie', 'PA66', 'bought', '#3a3f47', H['energie'], 52, 'Deux fils AWG 14 sous gaine, fusible de 20 A à la sortie de la batterie'),
  'faisceau_charge': ('Faisceau de charge et d’interrupteur', 'PA66', 'bought', '#3a3f47', H['charge'], 28, 'Deux fils AWG 18 et deux fils fins sous gaine, repères violets'),
- 'faisceau_s': ('Faisceaux du S', 'PA66', 'bought', '#3a3f47', H['s_tronc'], 44, 'Deux gaines, une par prise : J1 et J2, J3 à J7. Deux fils AWG 16 et deux fils de données chacune'),
+ 'faisceau_s': ('Faisceaux du S', 'PA66', 'bought', '#3a3f47', H['s_tronc'], 44, 'Deux gaines, une par prise, marquées S-A (J1 et J2) et S-B (J3 à J7). Deux fils AWG 16 et deux fils de données chacune'),
  'faisceau_usb': ('Câble USB du S', 'PA66', 'bought', '#8f969e', H['usb'], 14, 'USB des caméras, du calculateur à la prise du pied'),
  'faisceau_arret': ('Faisceau de l’arrêt d’urgence', 'PA66', 'bought', '#d9480f', H['arret'], 8, 'Gaine orange à part : deux canaux, quatre fils AWG 26'),
  'faisceau_avant': ('Faisceau avant', 'PA66', 'bought', '#3a3f47', H['avant'], 22, 'Deux gaines dans le couloir du lest : puissance en rouge, données en bleu'),
  'faisceau_arriere': ('Faisceau arrière', 'PA66', 'bought', '#3a3f47', H['arriere'], 20, 'Deux gaines droites au-dessus du lest : puissance en rouge, données en bleu'),
- 'faisceau_cassette_avant': ('Câbles de la cassette avant', 'PA66', 'bought', '#3a3f47', H['cassette_avant'], 22, 'Un câble par moteur, cinq sondes et centrale : un câble gainé par appareil, qui reste sur sa cassette. Les sondes se numérotent de 1 à 5'),
- 'faisceau_cassette_arriere': ('Câbles de la cassette arrière', 'PA66', 'bought', '#3a3f47', H['cassette_arriere'], 22, 'Un câble par moteur, cinq sondes et LiDAR : un câble gainé par appareil, qui reste sur sa cassette. Les sondes se numérotent de 6 à 10'),
+ 'faisceau_cassette_avant': ('Câbles de la cassette avant', 'PA66', 'bought', '#3a3f47', H['cassette_avant'], 22, 'Un câble par moteur, cinq sondes et centrale : un câble gainé par appareil, qui reste sur sa cassette. Prises numérotées de 1 à 8, le même numéro sur la gaine et sur la carte'),
+ 'faisceau_cassette_arriere': ('Câbles de la cassette arrière', 'PA66', 'bought', '#3a3f47', H['cassette_arriere'], 22, 'Un câble par moteur, cinq sondes et LiDAR : un câble gainé par appareil, qui reste sur sa cassette. Prises numérotées de 11 à 18, le même numéro sur la gaine et sur la carte'),
  'attaches_cables': ('Attaches des gaines', 'PETG', 'made by print(walls: 4, infill: 40)', '#d97757', H['clips_cables'], 6, 'Deux peignes dans le couloir du lest et une attache sur le mur, posés sans vis')}
 for i, (n, (ti, ma, fa, co, l, gr, no)) in enumerate(P.items()): ecrit(n, ti, ma, fa, co, [(a, T(v, f), c) for a, v, f, c in l], gr, no)
 u = ''.join(f'  use {n} = part("{n}.part")\n' for n in P); q = ''.join(f'  joint pose_{n} = fixed(chassis.o, {n}.o, same_way: true)\n' for n in P)
@@ -57,7 +57,7 @@ for n in ('cassette_avant', 'cassette_arriere', 'arret_urgence', 'support_avant_
     save(k, N / f'{n}.stl.txt')
 f = N / 'arret_urgence.part.txt'; f.write_text(f.read_text().replace('branché sur la carte avant', 'deux contacts branchés sur la carte mère par leur propre gaine'))
 import manifold3d as m3
-cyl = lambda x, y: m3.Manifold.cylinder(9, 2, 2, 32).translate([x, y, 41]); k = man(mesh(SRC / 'lest_haute.stl.txt')) - cyl(-1.5, -115); save(k, N / 'lest_haute.stl.txt')
+cyl = lambda x, y: m3.Manifold.cylinder(9, 2, 2, 32).translate([x, y, 41]); k = man(mesh(SRC / 'lest_haute.stl.txt')) - cyl(-.7, -115); save(k, N / 'lest_haute.stl.txt')
 f = N / 'lest.part.txt'; f.write_text(f.read_text().replace('quatre trous taraudés M4 pour les supports de la carrosserie', 'cinq trous taraudés M4 : quatre supports de la carrosserie, un pour le mur froid'))
 f = N / 'visserie_socle.part.txt'; t = f.read_text(); a = """  sketch ecrous_arriere_plan on xy(49) {
     un = ngon(6, across: 10)
@@ -77,8 +77,8 @@ t = t.replace(w, '''  sketch plaquettes_plan on xy(67.1) {
     tous = repeat(un, at: [[250, 74], [250, -74], [-250, 74], [-250, -74]])
   }
   plaquettes = extrude(plaquettes_plan, 1)
-  sketch tetes_roues_plan on xy(68.1) {''').replace('huit M4 x 40 à rondelle large serrent les paliers et tiennent les cassettes', 'huit M4 x 40 et une plaquette de 54 x 12 x 1 par palier serrent les paliers et tiennent les cassettes').replace('mass 82 g', 'mass 94 g')
-f.write_text(t.replace(a, a.replace('[[-167, 72], [-167, -72]]', '[[-167, 72]]') + a.replace('arriere', 'arriere_mur').replace('xy(49)', 'xy(52)').replace('[[-167, 72], [-167, -72]]', '[[-167, -72]]')).replace('et écrous à embase', 'et écrous, celui de l’arrière droit serre aussi le mur froid'))
+  sketch tetes_roues_plan on xy(68.15) {''').replace('tiges_roues = extrude(tiges_roues_plan, 39.5)', 'tiges_roues = extrude(tiges_roues_plan, 40)').replace('huit M4 x 40 à rondelle large serrent les paliers et tiennent les cassettes', 'huit M4 x 40 et une plaquette de 54 x 12 x 1 par palier serrent les paliers et tiennent les cassettes').replace('mass 82 g', 'mass 94 g')
+f.write_text(t.replace(a, a.replace('[[-167, 72], [-167, -72]]', '[[-167, 72]]') + a.replace('arriere', 'arriere_mur').replace('xy(49)', 'xy(52)').replace('[[-167, 72], [-167, -72]]', '[[-167, -72]]')).replace('et écrous à embase', 'et écrous, celui de l’arrière droit serre aussi le mur froid. Graisser le filet seul, jamais le cône : la tête doit rester bloquée pendant qu’on serre l’écrou'))
 (N / 'ruban_batterie.part.txt').write_text('''partdown 2
 part "Ruban de tirage de la batterie" {
   material "Polyester"

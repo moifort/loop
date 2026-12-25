@@ -16,9 +16,15 @@ ICI = os.path.dirname(os.path.abspath(__file__)); CACHE = os.environ.get('CACHE'
 SOUPLE = ('cables', 'faisceau', 'nappe', 'gaine', 'usb_pied', 'sangles', 'joint_mur'); est_souple = lambda n: n.startswith(SOUPLE); est_vis = lambda n: n.startswith(('vis', 'axes_pied'))
 IGNORE = ('coque', 'cables_j', 'gaine_s1'); nu = lambda n: n.split('#')[0]; _N = {}
 ECLATE = ('vis', 'axes_pied', 'boutons_pied', 'sondes', 'plots_moteurs', 'sangles', 'attaches_cables', 'pads_mur', 'moyeu_j', 'essieu', 'couvercles', 'prises_j', 'prise_s', 'faisceau_', 'cables_', 'hub_usb', 'index_j', 'mecanisme')          # drawn as one part, handled piece by piece: name#0, name#1...
+_ORDRE = json.load(open(f'{C0.PROJ}/../ordre.json')) if os.path.exists(f'{C0.PROJ}/../ordre.json') else {}
 def morceaux(n):
     """the loose bodies of a part, in a fixed order"""
-    if n not in _N: _N[n] = sorted((k for k in C0.K(n).decompose() if k.volume() > 3), key=lambda k: tuple(round(x) for x in k.bounding_box()))
+    if n not in _N:
+        _N[n] = sorted((k for k in C0.K(n).decompose() if k.volume() > 3), key=lambda k: tuple(round(x) for x in k.bounding_box()))
+        if n in _ORDRE:                                                             # corrected part: same numbers as before, new bodies last
+            L, R = _N[n], []
+            for c in _ORDRE[n]: i = min(range(len(L)), key=lambda i: np.linalg.norm(np.array(L[i].bounding_box()).reshape(2, 3).mean(0) - c)); R.append(L.pop(i))
+            _N[n] = R + L
     return _N[n]
 TOUT = [m for n in C0.uses if not n.startswith(IGNORE) for m in ([f'{n}#{i}' for i in range(len(morceaux(n)))] if n.startswith(ECLATE) and len(morceaux(n)) > 1 else [n])]
 POSE = dict(deplie=C0.REST, replie=dict(C0.POSES['replie'], j4=-131)); TAB = lambda s: [n for n in TOUT if any(re.fullmatch(p, n) or re.fullmatch(p, nu(n)) for p in ([s] if isinstance(s, str) else s))]
@@ -156,8 +162,11 @@ def cyl(p, d, L, r, n=24): return C0.cylindre(p, d, L, r, n)
 def acces(E, v, hors=(), recul=True):
     """tries the ordinary screwdriver, longer ones, then an angled key; hors: parts already off"""
     if v.nom in pieces.ECROUS:                                                  # nut: socket from above, hollow, 15 mm outside
-        b = np.array(v.k.bounding_box()).reshape(2, 3); p = np.array([*b.mean(0)[:2], b[1][2]]); u = np.array([0, 0, 1.]); k = cyl(p - u * 5, u, 85, 7.5) - cyl(p - u * 6, u, 60, 5.9) + cyl(p + u * 80, u, 95, 12); x = heurte(E, k, {v.nom} | set(TAB(hors)), 3.)
-        return dict(ok=not x, outil='douille_10' if not x else None, vis_sort=not heurte(E, v.k.translate(u * 40), {v.nom} | set(TAB(hors)), 3.), gene=x, cables=heurte(E, k, {v.nom}, 3., True))
+        b = np.array(v.k.bounding_box()).reshape(2, 3); p = np.array([*b.mean(0)[:2], b[1][2]]); u = np.array([0, 0, 1.]); x = None
+        for L, o in ((80, 'douille_10'), (200, 'douille_10_longue')):              # then on a 200 mm extension
+            k = cyl(p - u * 5, u, L + 5, 7.5) - cyl(p - u * 6, u, 60, 5.9) + cyl(p + u * L, u, 95, 12); x = heurte(E, k, {v.nom} | set(TAB(hors)), 3.)
+            if not x: break
+        return dict(ok=not x, outil=o if not x else None, vis_sort=not heurte(E, v.k.translate(u * 40), {v.nom} | set(TAB(hors)), 3.), gene=x, cables=heurte(E, k, {v.nom}, 3., True))
     out = -v.d; h = {v.nom} | set(TAB(hors)); lame = max(v.m * .75, 1.5) / 2 + .6; pb = {}
     film = heurte(E, cyl(v.p + out * .02, out, max(v.L, 8), v.tete / 2 - .15, 32), h, .3)                    # material right in front of the head, however thin
     if film: return dict(ok=False, outil=None, arc=0, gene=dict(tete_bouchee=film))

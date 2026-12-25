@@ -1,0 +1,7461 @@
+[
+ {
+  "id": "1.1",
+  "banc": "plaque",
+  "titre": "Plaque à l’envers : poser les six vis M6, un ruban sur chaque tête",
+  "mob": [
+   "chassis",
+   "visserie_socle#4",
+   "visserie_socle#5",
+   "visserie_socle#6",
+   "visserie_socle#7",
+   "visserie_socle#8",
+   "visserie_socle#9"
+  ],
+  "quoi": "6 M6 × 35 fraisées",
+  "libre": true,
+  "note": "Graisser le filet, jamais le cône.",
+  "sachet": 1,
+  "pb": [],
+  "masse": 1481,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "1.2",
+  "titre": "Retourner la plaque sur deux cales",
+  "poser": "plaque",
+  "deux_mains": true,
+  "note": "Deux cales de 150 × 60 × 35 mm, sous les têtes des vis. Rien ne se retourne ensuite.",
+  "sachet": 1,
+  "pb": [],
+  "masse": 1481,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "1.3",
+  "titre": "Poser la tôle de lest de 5 mm",
+  "mob": [
+   "lest#0"
+  ],
+  "chemin": [
+   [
+    0,
+    0,
+    1
+   ]
+  ],
+  "deux_mains": {
+   "ok": false,
+   "faces": [],
+   "gene": {
+    "X-": {
+     "chassis": 746.8
+    },
+    "X+": {
+     "chassis": 746.8
+    },
+    "Y-": {
+     "chassis": 297.5
+    },
+    "Y+": {
+     "chassis": 467.5
+    }
+   }
+  },
+  "tient": "les six vis servent de guides",
+  "note": "2,9 kg.",
+  "sachet": 1,
+  "pb": [
+   "pas de place pour deux mains : {'X-': {'chassis': 746.8}, 'X+': {'chassis': 746.8}, 'Y-': {'chassis': 297.5}, 'Y+': {'chassis': 467.5}}"
+  ],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+Z": 260.0,
+    "-X0.71 +Y0.71": 260.0,
+    "-X": 8.0,
+    "-X0.58 +Y0.58 +Z0.58": 8.0,
+    "-Y": 5.0,
+    "-X0.71 +Z0.71": 5.0,
+    "-X0.71 -Y0.71": 5.0,
+    "-X0.71 -Z0.71": 5.0
+   },
+   "masse": 2930,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 2930,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 3.9
+ },
+ {
+  "id": "1.4",
+  "titre": "Poser les deux sangles, brins vers le haut",
+  "mob": [
+   "sangles"
+  ],
+  "libre": true,
+  "note": "Maintenant : après, il faut les enfiler dans un tunnel.",
+  "sachet": 1,
+  "pb": [],
+  "masse": 15,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "1.5",
+  "titre": "Descendre la tôle de 12 mm par les sangles",
+  "mob": [
+   "lest#1"
+  ],
+  "chemin": [
+   [
+    0,
+    0,
+    1
+   ]
+  ],
+  "deux_mains": {
+   "ok": true,
+   "faces": [
+    "X",
+    "Y"
+   ],
+   "gene": {
+    "X-": {},
+    "X+": {},
+    "Y-": {},
+    "Y+": {}
+   }
+  },
+  "tient": "les six vis",
+  "note": "7,7 kg, à deux. Les sangles servent d’élingue : aucun doigt dessous.",
+  "sachet": 1,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+Z": 260.0,
+    "+X0.71 +Z0.71": 23.0,
+    "-Y": 8.0,
+    "+Y0.71 +Z0.71": 8.0,
+    "-X0.58 +Y0.58 +Z0.58": 8.0,
+    "+Y": 5.0,
+    "-X": 5.0,
+    "-X0.71 +Z0.71": 5.0
+   },
+   "masse": 7747,
+   "presque": {},
+   "cables": {
+    "sangles#0": 6314.9,
+    "sangles#1": 6314.9
+   }
+  },
+  "masse": 7747,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 3.4
+ },
+ {
+  "id": "1.6",
+  "titre": "Poser les deux équerres du pied",
+  "mob": [
+   "equerre_gauche",
+   "equerre_droite"
+  ],
+  "chemin": [
+   [
+    0,
+    0,
+    1
+   ]
+  ],
+  "vis": [
+   {
+    "nom": "visserie_socle#16",
+    "M": 6,
+    "L": 6,
+    "p": [
+     128.0,
+     -72.0,
+     53.0
+    ],
+    "d": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "tete": 11.1,
+    "ok": false,
+    "outil": null,
+    "vis_sort": true
+   },
+   {
+    "nom": "visserie_socle#17",
+    "M": 6,
+    "L": 6,
+    "p": [
+     128.0,
+     72.0,
+     53.0
+    ],
+    "d": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "tete": 11.1,
+    "ok": false,
+    "outil": null,
+    "vis_sort": true
+   },
+   {
+    "nom": "visserie_socle#18",
+    "M": 6,
+    "L": 6,
+    "p": [
+     176.0,
+     -72.0,
+     59.0
+    ],
+    "d": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "tete": 11.2,
+    "ok": false,
+    "outil": null,
+    "vis_sort": true
+   },
+   {
+    "nom": "visserie_socle#19",
+    "M": 6,
+    "L": 6,
+    "p": [
+     176.0,
+     72.0,
+     59.0
+    ],
+    "d": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "tete": 11.2,
+    "ok": false,
+    "outil": null,
+    "vis_sort": true
+   }
+  ],
+  "quoi": "4 écrous M6",
+  "tient": "les vis M6",
+  "sachet": 1,
+  "pb": [
+   "vis visserie_socle#16 : {'equerre_droite': 664.7}",
+   "vis visserie_socle#17 : {'equerre_gauche': 664.7}",
+   "vis visserie_socle#18 : {'equerre_droite': 731.0}",
+   "vis visserie_socle#19 : {'equerre_gauche': 731.0}"
+  ],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+Z": 260.0,
+    "+Y": 2.0,
+    "-Y": 2.0,
+    "+Y0.71 +Z0.71": 2.0,
+    "-Y0.71 +Z0.71": 2.0,
+    "+X0.71 +Z0.71": 2.0,
+    "-X0.71 +Z0.71": 2.0,
+    "+X0.71 +Y0.71": 2.0
+   },
+   "masse": 276,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 276,
+  "gaines": [],
+  "prises": [],
+  "s": 1.7
+ },
+ {
+  "id": "1.7",
+  "titre": "Serrer l’écrou arrière gauche",
+  "vis": [
+   {
+    "nom": "visserie_socle#15",
+    "M": 6,
+    "L": 6,
+    "p": [
+     -167.0,
+     72.0,
+     49.0
+    ],
+    "d": [
+     0.0,
+     -0.0,
+     1.0
+    ],
+    "tete": 11.1,
+    "ok": true,
+    "outil": "douille_10",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "1 écrou M6",
+  "libre": true,
+  "note": "Le sixième, à l’arrière droit, attend le mur froid.",
+  "sachet": 1,
+  "pb": [],
+  "masse": 0,
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "1.8",
+  "titre": "Coller les quatre tampons thermiques des moteurs",
+  "mob": [
+   "plots_moteurs"
+  ],
+  "libre": true,
+  "sachet": 1,
+  "pb": [],
+  "masse": 27,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "1.9",
+  "titre": "Pousser les deux peignes dans la rainure du lest",
+  "mob": [
+   "attaches_cables#0",
+   "attaches_cables#2"
+  ],
+  "libre": true,
+  "note": "Fentes vers le haut.",
+  "sachet": 1,
+  "pb": [],
+  "masse": 4,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "1.10",
+  "titre": "Coucher les deux gaines avant dans la rainure",
+  "mob": [
+   "faisceau_avant"
+  ],
+  "gaines": [
+   {
+    "nom": "avant.6",
+    "longueur": 165,
+    "diametre": 4.6,
+    "ouvert": 98,
+    "doigt": 85,
+    "tunnels": [
+     [
+      4,
+      [
+       67,
+       -101,
+       37
+      ],
+      [
+       67,
+       -101,
+       37
+      ]
+     ]
+    ],
+    "serre": -1.2999999999999998
+   },
+   {
+    "nom": "avant.7",
+    "longueur": 163,
+    "diametre": 5.4,
+    "ouvert": 98,
+    "doigt": 88,
+    "tunnels": [
+     [
+      4,
+      [
+       67,
+       -91,
+       37
+      ],
+      [
+       67,
+       -91,
+       37
+      ]
+     ]
+    ],
+    "serre": -1.7000000000000002
+   }
+  ],
+  "libre": true,
+  "note": "Rouge dehors, bleu dedans. Les prises restent libres aux deux bouts.",
+  "sachet": 1,
+  "pb": [],
+  "masse": 21,
+  "vis": [],
+  "prises": [],
+  "s": 1.1
+ },
+ {
+  "id": "1.11",
+  "titre": "Visser trois supports",
+  "mob": [
+   "support_arriere_droite",
+   "support_arriere_gauche",
+   "support_avant_droite"
+  ],
+  "vis": [
+   {
+    "nom": "vis_carrosserie#0",
+    "M": 4,
+    "L": 16,
+    "p": [
+     -148.0,
+     -111.0,
+     56.0
+    ],
+    "d": [
+     -0.0,
+     -0.0,
+     -1.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_carrosserie#1",
+    "M": 4,
+    "L": 16,
+    "p": [
+     -148.0,
+     111.0,
+     56.0
+    ],
+    "d": [
+     -0.0,
+     -0.0,
+     -1.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_carrosserie#2",
+    "M": 4,
+    "L": 16,
+    "p": [
+     148.0,
+     -111.0,
+     56.0
+    ],
+    "d": [
+     -0.0,
+     -0.0,
+     -1.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "3 M4 × 12",
+  "chemin": [
+   [
+    0,
+    0,
+    1
+   ]
+  ],
+  "sachet": 1,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+Z": 260.0,
+    "+X": 260.0,
+    "-X": 260.0,
+    "+Y0.71 +Z0.71": 260.0,
+    "-Y0.71 +Z0.71": 260.0,
+    "+X0.71 +Z0.71": 260.0,
+    "-X0.71 +Z0.71": 260.0,
+    "+X0.71 -Y0.71": 260.0
+   },
+   "masse": 32,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 32,
+  "gaines": [],
+  "prises": [],
+  "s": 3.4
+ },
+ {
+  "id": "1.12",
+  "banc": "charge",
+  "titre": "Monter la prise de charge et l’interrupteur dans le quatrième support",
+  "mob": [
+   "support_avant_gauche",
+   "prise_charge"
+  ],
+  "libre": true,
+  "note": "Fixation à dessiner.",
+  "sachet": 1,
+  "pb": [],
+  "masse": 52,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "1.13",
+  "titre": "Visser ce support à l’avant gauche",
+  "poser": "charge",
+  "vis": [
+   {
+    "nom": "vis_carrosserie#3",
+    "M": 4,
+    "L": 16,
+    "p": [
+     148.0,
+     111.0,
+     56.0
+    ],
+    "d": [
+     -0.0,
+     -0.0,
+     -1.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "1 M4 × 12",
+  "chemin": [
+   [
+    0,
+    0,
+    1
+   ]
+  ],
+  "sachet": 1,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+Z": 260.0,
+    "+Y": 260.0,
+    "+X": 260.0,
+    "-X": 260.0,
+    "+Y0.71 +Z0.71": 260.0,
+    "-Y0.71 +Z0.71": 260.0,
+    "+X0.71 +Z0.71": 260.0,
+    "-X0.71 +Z0.71": 260.0
+   },
+   "masse": 52,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 52,
+  "gaines": [],
+  "prises": [],
+  "s": 1.0
+ },
+ {
+  "id": "2.1",
+  "banc": "moteur avant droit",
+  "titre": "Brancher le câble court sur le moteur avant droit",
+  "mob": [
+   "moteur_avant_droite",
+   "faisceau_cassette_avant#4"
+  ],
+  "libre": true,
+  "prises": [
+   {
+    "nom": "moteur droit",
+    "p": [
+     238,
+     -13,
+     46.5
+    ],
+    "d": [
+     0,
+     1,
+     0
+    ],
+    "large": 6,
+    "epais": 4,
+    "long": 5,
+    "travers": [
+     1,
+     0,
+     0
+    ],
+    "ok": null,
+    "bilan": null
+   }
+  ],
+  "note": "Moteur en main, son numéro déjà réglé et collé.",
+  "sachet": 2,
+  "pb": [],
+  "masse": 57,
+  "vis": [],
+  "gaines": [],
+  "s": 0.0
+ },
+ {
+  "id": "2.2",
+  "banc": "moteur avant gauche",
+  "titre": "Brancher le câble long sur le moteur avant gauche",
+  "mob": [
+   "moteur_avant_gauche",
+   "faisceau_cassette_avant#3"
+  ],
+  "libre": true,
+  "prises": [
+   {
+    "nom": "moteur gauche",
+    "p": [
+     238,
+     13,
+     53.5
+    ],
+    "d": [
+     0,
+     -1,
+     0
+    ],
+    "large": 6,
+    "epais": 4,
+    "long": 5,
+    "travers": [
+     1,
+     0,
+     0
+    ],
+    "ok": null,
+    "bilan": null
+   }
+  ],
+  "sachet": 2,
+  "pb": [],
+  "masse": 58,
+  "vis": [],
+  "gaines": [],
+  "s": 0.0
+ },
+ {
+  "id": "2.3",
+  "banc": "cassette avant",
+  "titre": "Poser la cassette avant, passer le câble de la sonde de côté gauche",
+  "mob": [
+   "cassette_avant",
+   "faisceau_cassette_avant#1"
+  ],
+  "libre": true,
+  "gaines": [
+   {
+    "nom": "cassette_avant.15",
+    "longueur": 204,
+    "diametre": 2.8,
+    "ouvert": 100,
+    "doigt": 82,
+    "tunnels": [],
+    "serre": 0.23412914362336523
+   }
+  ],
+  "note": "Il passe sous le tablier, de la carte vers la gauche.",
+  "sachet": 2,
+  "pb": [],
+  "masse": 245,
+  "vis": [],
+  "prises": [],
+  "s": 0.6
+ },
+ {
+  "id": "2.4",
+  "banc": "cassette avant",
+  "titre": "Glisser le moteur droit par la droite",
+  "poser": "moteur avant droit",
+  "chemin": [
+   [
+    0,
+    -1,
+    0
+   ]
+  ],
+  "note": "Aucune vis : la poche le tient, puis le bloc de roue.",
+  "sachet": 2,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "-Y": 260.0,
+    "-Z": 260.0,
+    "-Y0.71 -Z0.71": 260.0,
+    "+X0.58 -Y0.58 -Z0.58": 17.0,
+    "+X0.71 -Y0.71": 14.0,
+    "-Y0.71 +Z0.71": 2.0,
+    "-X0.71 +Z0.71": 2.0,
+    "-X0.71 -Y0.71": 2.0
+   },
+   "masse": 55,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 57,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.6
+ },
+ {
+  "id": "2.5",
+  "banc": "cassette avant",
+  "titre": "Glisser le moteur gauche par la gauche",
+  "poser": "moteur avant gauche",
+  "chemin": [
+   [
+    0,
+    1,
+    0
+   ]
+  ],
+  "note": "Son câble ressort au-dessus de la cassette.",
+  "sachet": 2,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+Y": 260.0,
+    "-Z": 260.0,
+    "+Y0.71 -Z0.71": 260.0,
+    "+X0.58 +Y0.58 -Z0.58": 17.0,
+    "+X0.71 +Y0.71": 14.0,
+    "-X": 2.0,
+    "+Y0.71 +Z0.71": 2.0,
+    "+X0.71 +Z0.71": 2.0
+   },
+   "masse": 55,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 58,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.5
+ },
+ {
+  "id": "2.6",
+  "banc": "cassette avant",
+  "titre": "Descendre les trois sondes, déjà branchées",
+  "mob": [
+   "sondes#9",
+   "sondes#8",
+   "sondes#7",
+   "faisceau_cassette_avant#7",
+   "faisceau_cassette_avant#6",
+   "faisceau_cassette_avant#5"
+  ],
+  "libre": true,
+  "gaines": [
+   {
+    "nom": "cassette_avant.13",
+    "longueur": 207,
+    "diametre": 2.8,
+    "ouvert": 98,
+    "doigt": 86,
+    "tunnels": [
+     [
+      4,
+      [
+       303,
+       113,
+       69
+      ],
+      [
+       303,
+       113,
+       69
+      ]
+     ]
+    ],
+    "serre": -0.6928932309150695
+   },
+   {
+    "nom": "cassette_avant.12",
+    "longueur": 82,
+    "diametre": 2.8,
+    "ouvert": 100,
+    "doigt": 90,
+    "tunnels": [],
+    "serre": -1.9
+   },
+   {
+    "nom": "cassette_avant.14",
+    "longueur": 107,
+    "diametre": 2.8,
+    "ouvert": 96,
+    "doigt": 92,
+    "tunnels": [
+     [
+      4,
+      [
+       303,
+       -113,
+       69
+      ],
+      [
+       303,
+       -113,
+       69
+      ]
+     ]
+    ],
+    "serre": -0.6928932309150695
+   }
+  ],
+  "note": "Brancher chaque sonde en main, puis la descendre dans sa rainure jusqu’au cran.",
+  "prises": [
+   {
+    "nom": "sonde centre",
+    "p": [
+     297,
+     0,
+     69
+    ],
+    "d": [
+     -1,
+     0,
+     0
+    ],
+    "large": 4.4,
+    "epais": 4.4,
+    "long": 4.5,
+    "travers": [
+     0,
+     0,
+     1
+    ],
+    "ok": null,
+    "bilan": null
+   }
+  ],
+  "sachet": 2,
+  "pb": [],
+  "masse": 7,
+  "vis": [],
+  "s": 1.2
+ },
+ {
+  "id": "2.7",
+  "banc": "cassette avant",
+  "titre": "Poser la centrale et la brancher",
+  "mob": [
+   "imu",
+   "faisceau_cassette_avant#2"
+  ],
+  "libre": true,
+  "gaines": [
+   {
+    "nom": "cassette_avant.24",
+    "longueur": 98,
+    "diametre": 2.8,
+    "ouvert": 100,
+    "doigt": 100,
+    "tunnels": [],
+    "serre": 1.2609893321990993
+   }
+  ],
+  "prises": [
+   {
+    "nom": "centrale",
+    "p": [
+     182.5,
+     35,
+     63.2
+    ],
+    "d": [
+     1,
+     0,
+     0
+    ],
+    "large": 8,
+    "epais": 3.6,
+    "long": 8.5,
+    "travers": [
+     0,
+     1,
+     0
+    ],
+    "ok": null,
+    "bilan": null
+   }
+  ],
+  "sachet": 2,
+  "pb": [],
+  "masse": 3,
+  "vis": [],
+  "s": 0.4
+ },
+ {
+  "id": "2.8",
+  "banc": "cassette avant",
+  "titre": "Brancher les sept prises de bord, clipser la carte avant",
+  "mob": [
+   "carte_avant",
+   "faisceau_cassette_avant#0"
+  ],
+  "chemin": [
+   [
+    0,
+    0,
+    1
+   ]
+  ],
+  "gaines": [
+   {
+    "nom": "cassette_avant.16",
+    "longueur": 96,
+    "diametre": 2.8,
+    "ouvert": 100,
+    "doigt": 100,
+    "tunnels": [],
+    "serre": 3.5339387655258183
+   }
+  ],
+  "note": "Carte tenue au-dessus de la cassette. Numéros 1 à 7, les mêmes sur les gaines et sur la carte. Une fois clipsée, les doigts ne passent plus.",
+  "sachet": 2,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+Z": 260.0,
+    "+Y": 260.0,
+    "-Y": 260.0,
+    "+X": 260.0,
+    "-X": 260.0,
+    "+Y0.71 +Z0.71": 260.0,
+    "-Y0.71 +Z0.71": 260.0,
+    "+X0.71 +Z0.71": 260.0
+   },
+   "masse": 22,
+   "presque": {},
+   "cables": {
+    "faisceau_cassette_avant#3": 76.6
+   }
+  },
+  "masse": 24,
+  "vis": [],
+  "prises": [],
+  "s": 0.9
+ },
+ {
+  "id": "2.9",
+  "banc": "cassette avant",
+  "titre": "Brancher le moteur gauche, par le dessus",
+  "prises": [
+   {
+    "nom": "moteur gauche, sur la carte",
+    "p": [
+     231,
+     -50.2,
+     84
+    ],
+    "d": [
+     0,
+     0,
+     1
+    ],
+    "large": 9,
+    "epais": 6.2,
+    "long": 6.5,
+    "travers": [
+     1,
+     0,
+     0
+    ],
+    "ok": null,
+    "bilan": null
+   }
+  ],
+  "libre": true,
+  "note": "Prise 8, debout au milieu de la carte.",
+  "sachet": 2,
+  "pb": [],
+  "masse": 0,
+  "vis": [],
+  "gaines": [],
+  "s": 0.0
+ },
+ {
+  "id": "2.10",
+  "banc": "cassette avant",
+  "titre": "Clipser l’arrêt d’urgence et sa gaine orange",
+  "mob": [
+   "arret_urgence",
+   "faisceau_arret"
+  ],
+  "libre": true,
+  "note": "Sous les crochets, puis basculer. Laisser pendre la prise vers l’arrière.",
+  "sachet": 2,
+  "pb": [],
+  "masse": 98,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "3.1",
+  "banc": "moteur arrière droit",
+  "titre": "Brancher le câble court sur le moteur arrière droit",
+  "mob": [
+   "moteur_arriere_droite",
+   "faisceau_cassette_arriere#3"
+  ],
+  "libre": true,
+  "prises": [
+   {
+    "nom": "moteur droit",
+    "p": [
+     -238,
+     -13,
+     46.5
+    ],
+    "d": [
+     0,
+     1,
+     0
+    ],
+    "large": 6,
+    "epais": 4,
+    "long": 5,
+    "travers": [
+     1,
+     0,
+     0
+    ],
+    "ok": null,
+    "bilan": null
+   }
+  ],
+  "note": "Moteur en main, son numéro déjà réglé et collé.",
+  "sachet": 3,
+  "pb": [],
+  "masse": 57,
+  "vis": [],
+  "gaines": [],
+  "s": 0.0
+ },
+ {
+  "id": "3.2",
+  "banc": "moteur arrière gauche",
+  "titre": "Brancher le câble long sur le moteur arrière gauche",
+  "mob": [
+   "moteur_arriere_gauche",
+   "faisceau_cassette_arriere#5"
+  ],
+  "libre": true,
+  "prises": [
+   {
+    "nom": "moteur gauche",
+    "p": [
+     -238,
+     13,
+     53.5
+    ],
+    "d": [
+     0,
+     -1,
+     0
+    ],
+    "large": 6,
+    "epais": 4,
+    "long": 5,
+    "travers": [
+     1,
+     0,
+     0
+    ],
+    "ok": null,
+    "bilan": null
+   }
+  ],
+  "sachet": 3,
+  "pb": [],
+  "masse": 58,
+  "vis": [],
+  "gaines": [],
+  "s": 0.0
+ },
+ {
+  "id": "3.3",
+  "banc": "cassette arrière",
+  "titre": "Poser la cassette arrière, passer le câble de la sonde de côté gauche",
+  "mob": [
+   "cassette_arriere",
+   "faisceau_cassette_arriere#4"
+  ],
+  "libre": true,
+  "gaines": [
+   {
+    "nom": "cassette_arriere.22",
+    "longueur": 204,
+    "diametre": 2.8,
+    "ouvert": 100,
+    "doigt": 84,
+    "tunnels": [],
+    "serre": 0.46692453089105745
+   }
+  ],
+  "note": "Il passe sous le tablier, de la carte vers la gauche.",
+  "sachet": 3,
+  "pb": [],
+  "masse": 242,
+  "vis": [],
+  "prises": [],
+  "s": 0.6
+ },
+ {
+  "id": "3.4",
+  "banc": "cassette arrière",
+  "titre": "Glisser le moteur droit par la droite",
+  "poser": "moteur arrière droit",
+  "chemin": [
+   [
+    0,
+    -1,
+    0
+   ]
+  ],
+  "note": "Aucune vis : la poche le tient, puis le bloc de roue.",
+  "sachet": 3,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "-Y": 260.0,
+    "-Y0.71 -Z0.71": 29.0,
+    "-X0.71 -Y0.71": 14.0,
+    "-Z": 2.0,
+    "-Y0.71 +Z0.71": 2.0,
+    "-X0.71 +Z0.71": 2.0,
+    "+X0.71 -Y0.71": 2.0,
+    "-X0.71 -Z0.71": 2.0
+   },
+   "masse": 55,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 57,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.5
+ },
+ {
+  "id": "3.5",
+  "banc": "cassette arrière",
+  "titre": "Glisser le moteur gauche par la gauche",
+  "poser": "moteur arrière gauche",
+  "chemin": [
+   [
+    0,
+    1,
+    0
+   ]
+  ],
+  "note": "Son câble ressort au-dessus de la cassette.",
+  "sachet": 3,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+Y": 260.0,
+    "-X0.71 +Y0.71": 14.0,
+    "-Z": 2.0,
+    "+Y0.71 +Z0.71": 2.0,
+    "-X0.71 +Z0.71": 2.0,
+    "+X0.71 +Y0.71": 2.0,
+    "+Y0.71 -Z0.71": 2.0,
+    "-X0.71 -Z0.71": 2.0
+   },
+   "masse": 55,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 58,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.5
+ },
+ {
+  "id": "3.6",
+  "banc": "cassette arrière",
+  "titre": "Descendre les trois sondes, déjà branchées",
+  "mob": [
+   "sondes#2",
+   "sondes#1",
+   "sondes#0",
+   "faisceau_cassette_arriere#1",
+   "faisceau_cassette_arriere#2",
+   "faisceau_cassette_arriere#0"
+  ],
+  "libre": true,
+  "gaines": [
+   {
+    "nom": "cassette_arriere.20",
+    "longueur": 190,
+    "diametre": 2.8,
+    "ouvert": 98,
+    "doigt": 57,
+    "tunnels": [
+     [
+      4,
+      [
+       -303,
+       113,
+       69
+      ],
+      [
+       -303,
+       113,
+       69
+      ]
+     ]
+    ],
+    "serre": -0.6928932309150695
+   },
+   {
+    "nom": "cassette_arriere.19",
+    "longueur": 81,
+    "diametre": 2.8,
+    "ouvert": 100,
+    "doigt": 60,
+    "tunnels": [],
+    "serre": 0.10000000000000009
+   },
+   {
+    "nom": "cassette_arriere.21",
+    "longueur": 104,
+    "diametre": 2.8,
+    "ouvert": 96,
+    "doigt": 92,
+    "tunnels": [
+     [
+      4,
+      [
+       -303,
+       -113,
+       69
+      ],
+      [
+       -303,
+       -113,
+       69
+      ]
+     ]
+    ],
+    "serre": -0.2598805367946624
+   }
+  ],
+  "note": "Brancher chaque sonde en main, puis la descendre dans sa rainure jusqu’au cran.",
+  "prises": [
+   {
+    "nom": "sonde centre",
+    "p": [
+     -297,
+     0,
+     69
+    ],
+    "d": [
+     1,
+     0,
+     0
+    ],
+    "large": 4.4,
+    "epais": 4.4,
+    "long": 4.5,
+    "travers": [
+     0,
+     0,
+     1
+    ],
+    "ok": null,
+    "bilan": null
+   }
+  ],
+  "sachet": 3,
+  "pb": [],
+  "masse": 7,
+  "vis": [],
+  "s": 1.2
+ },
+ {
+  "id": "3.7",
+  "banc": "cassette arrière",
+  "titre": "Clipser le LiDAR sur sa colonne et le brancher",
+  "mob": [
+   "lidar",
+   "faisceau_cassette_arriere#6"
+  ],
+  "libre": true,
+  "gaines": [
+   {
+    "nom": "cassette_arriere.25",
+    "longueur": 87,
+    "diametre": 3.2,
+    "ouvert": 100,
+    "doigt": 100,
+    "tunnels": [],
+    "serre": 5.002285766601554
+   }
+  ],
+  "prises": [
+   {
+    "nom": "LiDAR",
+    "p": [
+     -222,
+     8,
+     127
+    ],
+    "d": [
+     1,
+     0,
+     0
+    ],
+    "large": 10,
+    "epais": 4.8,
+    "long": 5,
+    "travers": [
+     0,
+     1,
+     0
+    ],
+    "ok": null,
+    "bilan": null
+   }
+  ],
+  "sachet": 3,
+  "pb": [],
+  "masse": 4,
+  "vis": [],
+  "s": 0.4
+ },
+ {
+  "id": "3.8",
+  "banc": "cassette arrière",
+  "titre": "Brancher les sept prises de bord, clipser la carte arrière",
+  "mob": [
+   "carte_arriere",
+   "faisceau_cassette_arriere#7"
+  ],
+  "chemin": [
+   [
+    0,
+    0,
+    1
+   ]
+  ],
+  "gaines": [
+   {
+    "nom": "cassette_arriere.23",
+    "longueur": 98,
+    "diametre": 2.8,
+    "ouvert": 100,
+    "doigt": 100,
+    "tunnels": [],
+    "serre": 2.084115696881632
+   }
+  ],
+  "note": "Carte tenue au-dessus de la cassette. Numéros 11 à 17, les mêmes sur les gaines et sur la carte. Une fois clipsée, les doigts ne passent plus.",
+  "sachet": 3,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+Z": 260.0,
+    "+Y": 260.0,
+    "-Y": 260.0,
+    "+X": 260.0,
+    "-X": 260.0,
+    "-Y0.71 +Z0.71": 260.0,
+    "+X0.71 +Z0.71": 260.0,
+    "-X0.71 +Z0.71": 260.0
+   },
+   "masse": 22,
+   "presque": {},
+   "cables": {
+    "faisceau_cassette_arriere#5": 67.9
+   }
+  },
+  "masse": 24,
+  "vis": [],
+  "prises": [],
+  "s": 0.9
+ },
+ {
+  "id": "3.9",
+  "banc": "cassette arrière",
+  "titre": "Brancher le moteur gauche, par le dessus",
+  "prises": [
+   {
+    "nom": "moteur gauche, sur la carte",
+    "p": [
+     -231,
+     -50.2,
+     84
+    ],
+    "d": [
+     0,
+     0,
+     1
+    ],
+    "large": 9,
+    "epais": 6.2,
+    "long": 6.5,
+    "travers": [
+     1,
+     0,
+     0
+    ],
+    "ok": null,
+    "bilan": null
+   }
+  ],
+  "libre": true,
+  "note": "Prise 18, debout au milieu de la carte.",
+  "sachet": 3,
+  "pb": [],
+  "masse": 0,
+  "vis": [],
+  "gaines": [],
+  "s": 0.0
+ },
+ {
+  "id": "4.1",
+  "banc": "roue avant_gauche",
+  "titre": "Monter le bloc de roue avant gauche",
+  "mob": [
+   "palier_avant_gauche",
+   "essieu_avant_gauche#0",
+   "roue_avant_gauche"
+  ],
+  "vis": [
+   {
+    "nom": "essieu_avant_gauche#1",
+    "M": 4,
+    "L": 14,
+    "p": [
+     239.6,
+     105.0,
+     43.6
+    ],
+    "d": [
+     -0.0,
+     -1.0,
+     0.0
+    ],
+    "tete": 6.8,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "essieu_avant_gauche#2",
+    "M": 4,
+    "L": 14,
+    "p": [
+     245.6,
+     105.0,
+     58.4
+    ],
+    "d": [
+     -0.0,
+     -1.0,
+     -0.0
+    ],
+    "tete": 6.8,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "essieu_avant_gauche#3",
+    "M": 4,
+    "L": 14,
+    "p": [
+     254.4,
+     105.0,
+     37.6
+    ],
+    "d": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "tete": 6.8,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "essieu_avant_gauche#4",
+    "M": 4,
+    "L": 14,
+    "p": [
+     260.4,
+     105.0,
+     52.4
+    ],
+    "d": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "tete": 6.8,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "4 M4 × 14",
+  "libre": true,
+  "note": "Axe et moyeu dans le palier, rondelle 8 × 12 × 1, manchon serré par sa M3 sans tête, puis la roue. Galets : regarder le repère X.",
+  "sachet": 4,
+  "pb": [],
+  "masse": 281,
+  "gaines": [],
+  "prises": [],
+  "s": 0.6
+ },
+ {
+  "id": "4.2",
+  "banc": "roue avant_droite",
+  "titre": "Monter le bloc de roue avant droite",
+  "mob": [
+   "palier_avant_droite",
+   "essieu_avant_droite#0",
+   "roue_avant_droite"
+  ],
+  "vis": [
+   {
+    "nom": "essieu_avant_droite#1",
+    "M": 4,
+    "L": 14,
+    "p": [
+     239.6,
+     -105.0,
+     43.6
+    ],
+    "d": [
+     -0.0,
+     1.0,
+     0.0
+    ],
+    "tete": 6.8,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "essieu_avant_droite#2",
+    "M": 4,
+    "L": 14,
+    "p": [
+     245.6,
+     -105.0,
+     58.4
+    ],
+    "d": [
+     -0.0,
+     1.0,
+     -0.0
+    ],
+    "tete": 6.8,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "essieu_avant_droite#3",
+    "M": 4,
+    "L": 14,
+    "p": [
+     254.4,
+     -105.0,
+     37.6
+    ],
+    "d": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "tete": 6.8,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "essieu_avant_droite#4",
+    "M": 4,
+    "L": 14,
+    "p": [
+     260.4,
+     -105.0,
+     52.4
+    ],
+    "d": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "tete": 6.8,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "4 M4 × 14",
+  "libre": true,
+  "note": "Axe et moyeu dans le palier, rondelle 8 × 12 × 1, manchon serré par sa M3 sans tête, puis la roue.",
+  "sachet": 4,
+  "pb": [],
+  "masse": 281,
+  "gaines": [],
+  "prises": [],
+  "s": 0.1
+ },
+ {
+  "id": "4.3",
+  "banc": "roue arriere_gauche",
+  "titre": "Monter le bloc de roue arrière gauche",
+  "mob": [
+   "palier_arriere_gauche",
+   "essieu_arriere_gauche#0",
+   "roue_arriere_gauche"
+  ],
+  "vis": [
+   {
+    "nom": "essieu_arriere_gauche#1",
+    "M": 4,
+    "L": 14,
+    "p": [
+     -239.6,
+     105.0,
+     43.6
+    ],
+    "d": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "tete": 6.8,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "essieu_arriere_gauche#2",
+    "M": 4,
+    "L": 14,
+    "p": [
+     -245.6,
+     105.0,
+     58.4
+    ],
+    "d": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "tete": 6.8,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "essieu_arriere_gauche#3",
+    "M": 4,
+    "L": 14,
+    "p": [
+     -254.4,
+     105.0,
+     37.6
+    ],
+    "d": [
+     -0.0,
+     -1.0,
+     -0.0
+    ],
+    "tete": 6.8,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "essieu_arriere_gauche#4",
+    "M": 4,
+    "L": 14,
+    "p": [
+     -260.4,
+     105.0,
+     52.4
+    ],
+    "d": [
+     -0.0,
+     -1.0,
+     0.0
+    ],
+    "tete": 6.8,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "4 M4 × 14",
+  "libre": true,
+  "note": "Axe et moyeu dans le palier, rondelle 8 × 12 × 1, manchon serré par sa M3 sans tête, puis la roue.",
+  "sachet": 4,
+  "pb": [],
+  "masse": 281,
+  "gaines": [],
+  "prises": [],
+  "s": 0.1
+ },
+ {
+  "id": "4.4",
+  "banc": "roue arriere_droite",
+  "titre": "Monter le bloc de roue arrière droite",
+  "mob": [
+   "palier_arriere_droite",
+   "essieu_arriere_droite#0",
+   "roue_arriere_droite"
+  ],
+  "vis": [
+   {
+    "nom": "essieu_arriere_droite#1",
+    "M": 4,
+    "L": 14,
+    "p": [
+     -239.6,
+     -105.0,
+     43.6
+    ],
+    "d": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "tete": 6.8,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "essieu_arriere_droite#2",
+    "M": 4,
+    "L": 14,
+    "p": [
+     -245.6,
+     -105.0,
+     58.4
+    ],
+    "d": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "tete": 6.8,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "essieu_arriere_droite#3",
+    "M": 4,
+    "L": 14,
+    "p": [
+     -254.4,
+     -105.0,
+     37.6
+    ],
+    "d": [
+     -0.0,
+     1.0,
+     -0.0
+    ],
+    "tete": 6.8,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "essieu_arriere_droite#4",
+    "M": 4,
+    "L": 14,
+    "p": [
+     -260.4,
+     -105.0,
+     52.4
+    ],
+    "d": [
+     -0.0,
+     1.0,
+     0.0
+    ],
+    "tete": 6.8,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "4 M4 × 14",
+  "libre": true,
+  "note": "Axe et moyeu dans le palier, rondelle 8 × 12 × 1, manchon serré par sa M3 sans tête, puis la roue.",
+  "sachet": 4,
+  "pb": [],
+  "masse": 281,
+  "gaines": [],
+  "prises": [],
+  "s": 0.1
+ },
+ {
+  "id": "5.1",
+  "titre": "Glisser la cassette avant par l’avant, puis la poser : clic",
+  "poser": "cassette avant",
+  "libre": true,
+  "tient": "deux ergots dans les équerres",
+  "note": "À 4 mm au-dessus de la plaque, reculer de 80 mm, poser. Une main sous chaque joue.",
+  "sachet": 5,
+  "pb": [],
+  "masse": 493,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "5.2",
+  "titre": "Brancher la grosse prise de la carte avant",
+  "prises": [
+   {
+    "nom": "faisceau avant, carte avant",
+    "p": [
+     204.5,
+     -52.25,
+     76.1
+    ],
+    "d": [
+     -1,
+     0,
+     0
+    ],
+    "large": 14.3,
+    "epais": 9,
+    "long": 9,
+    "travers": [
+     0,
+     1,
+     0
+    ],
+    "ok": null,
+    "bilan": null
+   }
+  ],
+  "libre": true,
+  "note": "Retenir la carte de l’autre main.",
+  "sachet": 5,
+  "pb": [],
+  "masse": 0,
+  "vis": [],
+  "gaines": [],
+  "s": 0.0
+ },
+ {
+  "id": "5.3",
+  "titre": "Descendre la cassette arrière",
+  "poser": "cassette arrière",
+  "chemin": [
+   [
+    0,
+    0,
+    1
+   ]
+  ],
+  "sachet": 5,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+Z": 260.0,
+    "+Y0.71 +Z0.71": 260.0,
+    "-Y0.71 +Z0.71": 260.0,
+    "-X0.71 +Z0.71": 260.0,
+    "-X0.58 +Y0.58 +Z0.58": 260.0,
+    "-X0.58 -Y0.58 +Z0.58": 260.0,
+    "+Y": 11.0,
+    "-Y": 8.0
+   },
+   "masse": 372,
+   "presque": {},
+   "cables": {
+    "faisceau_cassette_arriere#4": 335.2,
+    "faisceau_cassette_arriere#3": 492.7,
+    "faisceau_cassette_arriere#5": 950.3,
+    "faisceau_cassette_arriere#0": 179.1,
+    "faisceau_cassette_arriere#1": 278.9,
+    "faisceau_cassette_arriere#2": 201.8,
+    "faisceau_cassette_arriere#6": 741.8,
+    "faisceau_cassette_arriere#7": 289.2
+   }
+  },
+  "masse": 392,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 3.6
+ },
+ {
+  "id": "5.4",
+  "titre": "Glisser la roue avant gauche, serrer sa plaquette",
+  "poser": "roue avant_gauche",
+  "mob": [
+   "visserie_socle#23"
+  ],
+  "vis": [
+   {
+    "nom": "visserie_socle#11",
+    "M": 3,
+    "L": 44,
+    "p": [
+     234.0,
+     74.0,
+     72.2
+    ],
+    "d": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "visserie_socle#13",
+    "M": 3,
+    "L": 44,
+    "p": [
+     266.0,
+     74.0,
+     72.2
+    ],
+    "d": [
+     -0.0,
+     -0.0,
+     -1.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "2 M4 × 40",
+  "chemin": [
+   [
+    0,
+    1,
+    0
+   ]
+  ],
+  "tient": "l’axe dans le moteur",
+  "note": "Tourner la roue en poussant : les cannelures du moteur entrent dans le manchon. Serrer à la main, le filet est dans l’aluminium.",
+  "sachet": 5,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+Y": 260.0,
+    "+Y0.71 +Z0.71": 11.0,
+    "-X0.58 +Y0.58 +Z0.58": 11.0,
+    "-X0.71 +Y0.71": 8.0,
+    "+Z": 5.0,
+    "-X0.71 +Z0.71": 5.0,
+    "-X": 2.0,
+    "-X0.58 +Y0.58 -Z0.58": 2.0
+   },
+   "masse": 289,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 289,
+  "gaines": [],
+  "prises": [],
+  "s": 3.6
+ },
+ {
+  "id": "5.5",
+  "titre": "Glisser la roue avant droite, serrer sa plaquette",
+  "poser": "roue avant_droite",
+  "mob": [
+   "visserie_socle#22"
+  ],
+  "vis": [
+   {
+    "nom": "visserie_socle#10",
+    "M": 3,
+    "L": 44,
+    "p": [
+     234.0,
+     -74.0,
+     72.2
+    ],
+    "d": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "visserie_socle#12",
+    "M": 3,
+    "L": 44,
+    "p": [
+     266.0,
+     -74.0,
+     72.2
+    ],
+    "d": [
+     -0.0,
+     -0.0,
+     -1.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "2 M4 × 40",
+  "chemin": [
+   [
+    0,
+    -1,
+    0
+   ]
+  ],
+  "tient": "l’axe dans le moteur",
+  "note": "",
+  "sachet": 5,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "-Y": 260.0,
+    "-Y0.71 +Z0.71": 260.0,
+    "+Z": 5.0,
+    "-X0.58 -Y0.58 +Z0.58": 5.0,
+    "-X": 2.0,
+    "-X0.71 +Z0.71": 2.0,
+    "-X0.71 -Y0.71": 2.0,
+    "-Y0.71 -Z0.71": 2.0
+   },
+   "masse": 289,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 289,
+  "gaines": [],
+  "prises": [],
+  "s": 3.9
+ },
+ {
+  "id": "5.6",
+  "titre": "Glisser la roue arrière gauche, serrer sa plaquette",
+  "poser": "roue arriere_gauche",
+  "mob": [
+   "visserie_socle#21"
+  ],
+  "vis": [
+   {
+    "nom": "visserie_socle#1",
+    "M": 3,
+    "L": 44,
+    "p": [
+     -266.0,
+     74.0,
+     72.2
+    ],
+    "d": [
+     -0.0,
+     -0.0,
+     -1.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "visserie_socle#3",
+    "M": 3,
+    "L": 44,
+    "p": [
+     -234.0,
+     74.0,
+     72.2
+    ],
+    "d": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "2 M4 × 40",
+  "chemin": [
+   [
+    0,
+    1,
+    0
+   ]
+  ],
+  "tient": "l’axe dans le moteur",
+  "note": "",
+  "sachet": 5,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+Y": 260.0,
+    "+Z": 8.0,
+    "+Y0.71 +Z0.71": 8.0,
+    "+X0.58 +Y0.58 +Z0.58": 5.0,
+    "-X0.58 +Y0.58 +Z0.58": 5.0,
+    "+X0.71 +Z0.71": 2.0,
+    "-X0.71 +Z0.71": 2.0,
+    "+X0.71 +Y0.71": 2.0
+   },
+   "masse": 289,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 289,
+  "gaines": [],
+  "prises": [],
+  "s": 3.8
+ },
+ {
+  "id": "5.7",
+  "titre": "Glisser la roue arrière droite, serrer sa plaquette",
+  "poser": "roue arriere_droite",
+  "mob": [
+   "visserie_socle#20"
+  ],
+  "vis": [
+   {
+    "nom": "visserie_socle#0",
+    "M": 3,
+    "L": 44,
+    "p": [
+     -266.0,
+     -74.0,
+     72.2
+    ],
+    "d": [
+     -0.0,
+     -0.0,
+     -1.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "visserie_socle#2",
+    "M": 3,
+    "L": 44,
+    "p": [
+     -234.0,
+     -74.0,
+     72.2
+    ],
+    "d": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "2 M4 × 40",
+  "chemin": [
+   [
+    0,
+    -1,
+    0
+   ]
+  ],
+  "tient": "l’axe dans le moteur",
+  "note": "",
+  "sachet": 5,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "-Y": 260.0,
+    "-Y0.71 +Z0.71": 260.0,
+    "+X0.71 -Y0.71": 23.0,
+    "-X0.58 -Y0.58 +Z0.58": 11.0,
+    "+Z": 5.0,
+    "+X": 5.0,
+    "+X0.58 -Y0.58 +Z0.58": 5.0,
+    "+X0.71 +Z0.71": 2.0
+   },
+   "masse": 289,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 289,
+  "gaines": [],
+  "prises": [],
+  "s": 3.7
+ },
+ {
+  "id": "5.8",
+  "banc": "sondes de côté",
+  "titre": "Brancher les quatre sondes de côté, en main",
+  "mob": [
+   "sondes#3",
+   "sondes#4",
+   "sondes#5",
+   "sondes#6"
+  ],
+  "libre": true,
+  "prises": [
+   {
+    "nom": "sonde de côté",
+    "p": [
+     165,
+     115,
+     70
+    ],
+    "d": [
+     0,
+     -1,
+     0
+    ],
+    "large": 4.4,
+    "epais": 4.4,
+    "long": 4.5,
+    "travers": [
+     0,
+     0,
+     1
+    ],
+    "ok": null,
+    "bilan": null
+   }
+  ],
+  "note": "Le câble sort par le trou du support. Prévoir 20 mm de mou.",
+  "sachet": 5,
+  "pb": [],
+  "masse": 0,
+  "vis": [],
+  "gaines": [],
+  "s": 0.0
+ },
+ {
+  "id": "5.9",
+  "titre": "Plaquer les sondes de côté sur leurs supports",
+  "poser": "sondes de côté",
+  "chemin": [
+   [
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    -1,
+    0
+   ]
+  ],
+  "libre": true,
+  "note": "Fixation à dessiner. Aujourd’hui : adhésif.",
+  "sachet": 5,
+  "pb": [],
+  "masse": 0,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "6.1",
+  "banc": "mur",
+  "titre": "Mur à plat : enfiler le joint, coller les pads",
+  "mob": [
+   "mur_froid",
+   "joint_mur",
+   "pads_mur"
+  ],
+  "libre": true,
+  "sachet": 6,
+  "pb": [],
+  "masse": 207,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "6.2",
+  "banc": "mur",
+  "titre": "Visser la carte mère",
+  "mob": [
+   "carte_mere"
+  ],
+  "vis": [
+   {
+    "nom": "vis_mur#0",
+    "M": 3,
+    "L": 10,
+    "p": [
+     -107.5,
+     -102.4,
+     68.5
+    ],
+    "d": [
+     -0.0,
+     1.0,
+     0.0
+    ],
+    "tete": 5.5,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_mur#1",
+    "M": 3,
+    "L": 10,
+    "p": [
+     -107.5,
+     -102.4,
+     120.5
+    ],
+    "d": [
+     -0.0,
+     1.0,
+     0.0
+    ],
+    "tete": 5.5,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "2 M3 × 8",
+  "chemin": [
+   [
+    0,
+    -1,
+    0
+   ]
+  ],
+  "sachet": 6,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "-Y": 260.0,
+    "-Y0.71 +Z0.71": 260.0,
+    "+X0.71 -Y0.71": 260.0,
+    "-X0.71 -Y0.71": 260.0,
+    "-Y0.71 -Z0.71": 260.0,
+    "+X0.58 -Y0.58 +Z0.58": 260.0,
+    "-X0.58 -Y0.58 +Z0.58": 260.0,
+    "+X0.58 -Y0.58 -Z0.58": 260.0
+   },
+   "masse": 150,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 150,
+  "gaines": [],
+  "prises": [],
+  "s": 1.2
+ },
+ {
+  "id": "6.3",
+  "banc": "mur",
+  "titre": "Enficher le Pi et son SSD sur la carte",
+  "mob": [
+   "calculateur"
+  ],
+  "vis": [
+   {
+    "nom": "vis_mur#3",
+    "M": 2.5,
+    "L": 27,
+    "p": [
+     29.5,
+     -119.6,
+     73.5
+    ],
+    "d": [
+     -0.0,
+     1.0,
+     -0.0
+    ],
+    "tete": 4.5,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_mur#4",
+    "M": 2.5,
+    "L": 27,
+    "p": [
+     29.5,
+     -119.6,
+     122.5
+    ],
+    "d": [
+     -0.0,
+     1.0,
+     -0.0
+    ],
+    "tete": 4.5,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_mur#6",
+    "M": 2.5,
+    "L": 27,
+    "p": [
+     87.5,
+     -119.6,
+     73.5
+    ],
+    "d": [
+     -0.0,
+     1.0,
+     -0.0
+    ],
+    "tete": 4.5,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_mur#7",
+    "M": 2.5,
+    "L": 27,
+    "p": [
+     87.5,
+     -119.6,
+     122.5
+    ],
+    "d": [
+     -0.0,
+     1.0,
+     -0.0
+    ],
+    "tete": 4.5,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "4 M2,5 × 25",
+  "chemin": [
+   [
+    0,
+    -1,
+    0
+   ]
+  ],
+  "note": "Un pad entre la puce et le bloc d’aluminium.",
+  "sachet": 6,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "-Y": 260.0,
+    "+Z": 260.0,
+    "+X": 260.0,
+    "+Y0.71 +Z0.71": 260.0,
+    "-Y0.71 +Z0.71": 260.0,
+    "+X0.71 +Z0.71": 260.0,
+    "-X0.71 +Z0.71": 260.0,
+    "+X0.71 +Y0.71": 260.0
+   },
+   "masse": 135,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 135,
+  "gaines": [],
+  "prises": [],
+  "s": 0.9
+ },
+ {
+  "id": "6.4",
+  "banc": "mur",
+  "titre": "Serrer le bloc de la puce, par derrière le mur",
+  "vis": [
+   {
+    "nom": "vis_mur#5",
+    "M": 3,
+    "L": 12,
+    "p": [
+     57.0,
+     -79.9,
+     98.0
+    ],
+    "d": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "tete": 5.5,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "1 M3 × 8",
+  "libre": true,
+  "sachet": 6,
+  "pb": [],
+  "masse": 0,
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "7.1",
+  "titre": "Poser le mur équipé, d’un seul geste",
+  "poser": "mur",
+  "vis": [
+   {
+    "nom": "vis_mur#2",
+    "M": 4,
+    "L": 16,
+    "p": [
+     -1.5,
+     -115.0,
+     56.8
+    ],
+    "d": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "tete": 9.0,
+    "ok": false,
+    "outil": null,
+    "arc": 0
+   },
+   {
+    "nom": "visserie_socle#14",
+    "M": 6,
+    "L": 6,
+    "p": [
+     -167.0,
+     -72.0,
+     52.0
+    ],
+    "d": [
+     0.0,
+     -0.0,
+     1.0
+    ],
+    "tete": 11.1,
+    "ok": true,
+    "outil": "douille_10",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "1 M4 × 12, 1 écrou M6",
+  "chemin": [
+   [
+    0,
+    0,
+    1
+   ]
+  ],
+  "tient": "la vis M6 arrière",
+  "note": "Écarter les fils de l’avant. L’écrou M6 à la douille longue, puis la M4 avec sa rondelle.",
+  "sachet": 7,
+  "pb": [
+   "vis vis_mur#2 : {'tete_bouchee': {'carte_mere': 5.2}}"
+  ],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+Z": 260.0,
+    "+Y0.71 +Z0.71": 260.0,
+    "-Y0.71 +Z0.71": 260.0,
+    "+X0.71 +Z0.71": 260.0,
+    "-X0.71 +Z0.71": 260.0,
+    "-X0.58 -Y0.58 +Z0.58": 260.0,
+    "-X0.58 +Y0.58 +Z0.58": 90.0,
+    "-X0.71 -Y0.71": 32.0
+   },
+   "masse": 495,
+   "presque": {},
+   "cables": {
+    "faisceau_avant": 268.2,
+    "faisceau_arret": 373.8,
+    "joint_mur": 640.4
+   }
+  },
+  "masse": 501,
+  "gaines": [],
+  "prises": [],
+  "s": 2.3
+ },
+ {
+  "id": "7.2",
+  "titre": "Brancher les gaines avant et arrière",
+  "mob": [
+   "faisceau_arriere"
+  ],
+  "gaines": [
+   {
+    "nom": "arriere.8",
+    "longueur": 82,
+    "diametre": 4.6,
+    "ouvert": 100,
+    "doigt": 100,
+    "tunnels": [],
+    "serre": 5.183038786418234
+   },
+   {
+    "nom": "arriere.9",
+    "longueur": 77,
+    "diametre": 5.4,
+    "ouvert": 100,
+    "doigt": 100,
+    "tunnels": [],
+    "serre": 2.1348993291862826
+   }
+  ],
+  "libre": true,
+  "note": "Avant : en face de la carte. Arrière : au bout de la carte, puis sur la carte arrière.",
+  "prises": [
+   {
+    "nom": "avant, sur la carte mère",
+    "p": [
+     11.95,
+     -119.7,
+     75
+    ],
+    "d": [
+     0,
+     -1,
+     0
+    ],
+    "large": 14.3,
+    "epais": 9.2,
+    "long": 9.8,
+    "travers": [
+     1,
+     0,
+     0
+    ],
+    "ok": null,
+    "bilan": null
+   },
+   {
+    "nom": "arrière, sur la carte mère",
+    "p": [
+     -121.8,
+     -104.9,
+     85
+    ],
+    "d": [
+     -1,
+     0,
+     0
+    ],
+    "large": 17.3,
+    "epais": 9.2,
+    "long": 9.8,
+    "travers": [
+     0,
+     0,
+     1
+    ],
+    "ok": null,
+    "bilan": null
+   },
+   {
+    "nom": "arrière, sur la carte arrière",
+    "p": [
+     -204.5,
+     -51.25,
+     76.1
+    ],
+    "d": [
+     1,
+     0,
+     0
+    ],
+    "large": 17.3,
+    "epais": 9,
+    "long": 9,
+    "travers": [
+     0,
+     1,
+     0
+    ],
+    "ok": null,
+    "bilan": null
+   }
+  ],
+  "sachet": 7,
+  "pb": [],
+  "masse": 18,
+  "vis": [],
+  "s": 0.8
+ },
+ {
+  "id": "7.3",
+  "titre": "Passer la gaine orange par la fenêtre droite, la brancher",
+  "gaines": [
+   {
+    "nom": "arret.4",
+    "longueur": 277,
+    "diametre": 4.0,
+    "ouvert": 100,
+    "doigt": 99,
+    "tunnels": [],
+    "serre": -2.0
+   }
+  ],
+  "libre": true,
+  "prises": [
+   {
+    "nom": "arrêt d’urgence",
+    "p": [
+     18.2,
+     -93.8,
+     100
+    ],
+    "d": [
+     0,
+     0,
+     1
+    ],
+    "large": 8,
+    "epais": 9,
+    "long": 9.7,
+    "travers": [
+     1,
+     0,
+     0
+    ],
+    "ok": null,
+    "bilan": null
+   }
+  ],
+  "sachet": 7,
+  "pb": [],
+  "masse": 0,
+  "vis": [],
+  "s": 1.0
+ },
+ {
+  "id": "7.4",
+  "titre": "Passer la gaine violette par les deux fenêtres, la brancher",
+  "mob": [
+   "faisceau_charge"
+  ],
+  "gaines": [
+   {
+    "nom": "charge.3",
+    "longueur": 326,
+    "diametre": 5.5,
+    "ouvert": 100,
+    "doigt": 100,
+    "tunnels": [],
+    "serre": 2.17608034351798
+   }
+  ],
+  "libre": true,
+  "prises": [
+   {
+    "nom": "charge",
+    "p": [
+     -36.5,
+     -93.8,
+     100
+    ],
+    "d": [
+     0,
+     0,
+     1
+    ],
+    "large": 17,
+    "epais": 9,
+    "long": 9.7,
+    "travers": [
+     1,
+     0,
+     0
+    ],
+    "ok": null,
+    "bilan": null
+   }
+  ],
+  "note": "Prise mâle sur la carte : elle n’entre pas dans celles du S.",
+  "sachet": 7,
+  "pb": [],
+  "masse": 27,
+  "vis": [],
+  "s": 1.0
+ },
+ {
+  "id": "7.5",
+  "titre": "Cliquer la prise du pied dans son équerre, brancher ses trois câbles",
+  "mob": [
+   "prise_pied_fixe",
+   "faisceau_s",
+   "faisceau_usb"
+  ],
+  "gaines": [
+   {
+    "nom": "s_tronc.1",
+    "longueur": 115,
+    "diametre": 7.0,
+    "ouvert": 100,
+    "doigt": 86,
+    "tunnels": [],
+    "serre": 1.6206060481529327
+   },
+   {
+    "nom": "s_tronc.2",
+    "longueur": 116,
+    "diametre": 7.0,
+    "ouvert": 100,
+    "doigt": 100,
+    "tunnels": [],
+    "serre": 1.8307786898662357
+   },
+   {
+    "nom": "usb.5",
+    "longueur": 57,
+    "diametre": 4.0,
+    "ouvert": 100,
+    "doigt": 79,
+    "tunnels": [],
+    "serre": -3.0
+   }
+  ],
+  "libre": true,
+  "note": "S-A et S-B : même marque sur la gaine et sur la carte.",
+  "prises": [
+   {
+    "nom": "S-A",
+    "p": [
+     -16.5,
+     -93.8,
+     100
+    ],
+    "d": [
+     0,
+     0,
+     1
+    ],
+    "large": 17,
+    "epais": 9,
+    "long": 9.7,
+    "travers": [
+     1,
+     0,
+     0
+    ],
+    "ok": null,
+    "bilan": null
+   },
+   {
+    "nom": "S-B",
+    "p": [
+     3.5,
+     -93.8,
+     100
+    ],
+    "d": [
+     0,
+     0,
+     1
+    ],
+    "large": 17,
+    "epais": 9,
+    "long": 9.7,
+    "travers": [
+     1,
+     0,
+     0
+    ],
+    "ok": null,
+    "bilan": null
+   },
+   {
+    "nom": "USB du S",
+    "p": [
+     124,
+     -102.9,
+     98
+    ],
+    "d": [
+     1,
+     0,
+     0
+    ],
+    "large": 14,
+    "epais": 13,
+    "long": 9.6,
+    "travers": [
+     0,
+     1,
+     0
+    ],
+    "ok": null,
+    "bilan": null
+   }
+  ],
+  "sachet": 7,
+  "pb": [],
+  "masse": 76,
+  "vis": [],
+  "s": 1.2
+ },
+ {
+  "id": "7.6",
+  "titre": "Poser l’attache du mur et y pousser les deux gaines",
+  "mob": [
+   "attaches_cables#1"
+  ],
+  "libre": true,
+  "note": "Charge en dedans, S au-dessus.",
+  "sachet": 7,
+  "pb": [],
+  "masse": 2,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "7.7",
+  "titre": "Descendre le socle au sol, à deux, et caler les roues",
+  "libre": true,
+  "note": "15 kg sans la batterie.",
+  "sachet": 7,
+  "pb": [],
+  "masse": 0,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "7.8",
+  "titre": "Glisser la batterie par la gauche, fermer les sangles",
+  "mob": [
+   "batterie",
+   "ruban_batterie"
+  ],
+  "chemin": [
+   [
+    0,
+    1,
+    0
+   ]
+  ],
+  "deux_mains": {
+   "ok": false,
+   "faces": [],
+   "gene": {
+    "X-": {
+     "lest#1": 4998.0,
+     "cassette_arriere": 2442.6,
+     "support_arriere_gauche": 3331.6
+    },
+    "X+": {
+     "lest#1": 4998.0,
+     "cassette_avant": 7248.9,
+     "visserie_socle#7": 483.6,
+     "equerre_gauche": 8583.3,
+     "visserie_socle#17": 344.8,
+     "support_avant_gauche": 3331.6
+    }
+   }
+  },
+  "tient": "les deux sangles",
+  "note": "2 kg. Le ruban orange reste dehors : on tire dessus pour la sortir.",
+  "sachet": 7,
+  "pb": [
+   "pas de place pour deux mains : {'X-': {'lest#1': 4998.0, 'cassette_arriere': 2442.6, 'support_arriere_gauche': 3331.6}, 'X+': {'lest#1': 4998.0, 'cassette_avant': 7248.9, 'visserie_socle#7': 483.6, 'equerre_gauche': 8583.3, 'visser"
+  ],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+Y": 260.0,
+    "+Z": 260.0,
+    "+Y0.71 +Z0.71": 260.0,
+    "-Y0.71 +Z0.71": 14.0,
+    "-Y": 8.0,
+    "-X": 2.0,
+    "+X0.71 +Z0.71": 2.0,
+    "-X0.71 +Z0.71": 2.0
+   },
+   "masse": 2010,
+   "presque": {},
+   "cables": {
+    "sangles#0": 2128.1,
+    "sangles#1": 2128.1
+   }
+  },
+  "masse": 2010,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 1.8
+ },
+ {
+  "id": "7.9",
+  "titre": "Brancher la batterie, interrupteur coupé",
+  "mob": [
+   "faisceau_energie"
+  ],
+  "gaines": [
+   {
+    "nom": "energie.0",
+    "longueur": 101,
+    "diametre": 8.5,
+    "ouvert": 100,
+    "doigt": 100,
+    "tunnels": [],
+    "serre": 4.25
+   }
+  ],
+  "libre": true,
+  "prises": [
+   {
+    "nom": "batterie",
+    "p": [
+     -56,
+     85,
+     111
+    ],
+    "d": [
+     0,
+     0,
+     1
+    ],
+    "large": 16,
+    "epais": 16,
+    "long": 13.5,
+    "travers": [
+     1,
+     0,
+     0
+    ],
+    "ok": null,
+    "bilan": null
+   },
+   {
+    "nom": "batterie, sur la carte mère",
+    "p": [
+     -56,
+     -93.8,
+     101
+    ],
+    "d": [
+     0,
+     0,
+     1
+    ],
+    "large": 16,
+    "epais": 9,
+    "long": 10.7,
+    "travers": [
+     1,
+     0,
+     0
+    ],
+    "ok": null,
+    "bilan": null
+   }
+  ],
+  "note": "Pour l’essai seulement, puis la débrancher jusqu’à la fin.",
+  "sachet": 7,
+  "pb": [],
+  "masse": 50,
+  "vis": [],
+  "s": 0.4
+ },
+ {
+  "id": "8.1",
+  "banc": "J1",
+  "titre": "Moteur J1 : enfiler le disque du verrou sur l’arbre arrière",
+  "mob": [
+   "moteur_j1",
+   "mecanisme_j1#8"
+  ],
+  "libre": true,
+  "note": "Vis centrale fournie avec le servo.",
+  "sachet": 8,
+  "pb": [],
+  "masse": 485,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "8.2",
+  "banc": "J1",
+  "titre": "Enfiler la platine par l’arrière",
+  "mob": [
+   "mecanisme_j1#3"
+  ],
+  "vis": [
+   {
+    "nom": "mecanisme_j1#4",
+    "M": 3,
+    "L": 9,
+    "p": [
+     38.9,
+     -22.6,
+     704.0
+    ],
+    "d": [
+     -1.0,
+     0.0,
+     -0.0
+    ],
+    "tete": 5.5,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "mecanisme_j1#5",
+    "M": 3,
+    "L": 9,
+    "p": [
+     38.9,
+     -8.0,
+     751.4
+    ],
+    "d": [
+     -1.0,
+     -0.0,
+     -0.0
+    ],
+    "tete": 5.5,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "mecanisme_j1#6",
+    "M": 3,
+    "L": 9,
+    "p": [
+     38.9,
+     19.0,
+     700.4
+    ],
+    "d": [
+     -1.0,
+     0.0,
+     -0.0
+    ],
+    "tete": 5.5,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "mecanisme_j1#7",
+    "M": 3,
+    "L": 9,
+    "p": [
+     38.9,
+     26.0,
+     737.0
+    ],
+    "d": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "tete": 5.5,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "4 M3 × 6",
+  "chemin": [
+   [
+    1,
+    0,
+    0
+   ]
+  ],
+  "tient": "la bride du moteur",
+  "sachet": 8,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+X": 260.0,
+    "+X0.71 +Y0.71": 260.0,
+    "+Y": 20.0,
+    "-Y": 2.0,
+    "-Z": 2.0,
+    "+X0.71 -Y0.71": 2.0,
+    "+Y0.71 -Z0.71": 2.0,
+    "-Y0.71 -Z0.71": 2.0
+   },
+   "masse": 94,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 94,
+  "gaines": [],
+  "prises": [],
+  "s": 1.1
+ },
+ {
+  "id": "8.3",
+  "banc": "J1",
+  "titre": "Brancher le moteur et le verrou",
+  "mob": [
+   "prise_s1#1",
+   "cables_socle#1",
+   "cables_socle#2"
+  ],
+  "libre": true,
+  "note": "Maintenant : une fois dans la section, la prise est cachée.",
+  "sachet": 8,
+  "pb": [],
+  "masse": 1,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "8.4",
+  "banc": "J1",
+  "titre": "Visser la butée dans la couronne du réducteur",
+  "mob": [
+   "mecanisme_j1#2"
+  ],
+  "vis": [
+   {
+    "nom": "mecanisme_j1#9",
+    "M": 3,
+    "L": 8,
+    "p": [
+     23.8,
+     -6.0,
+     689.3
+    ],
+    "d": [
+     -0.0,
+     -0.0,
+     1.0
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "mecanisme_j1#10",
+    "M": 3,
+    "L": 8,
+    "p": [
+     23.8,
+     6.0,
+     689.3
+    ],
+    "d": [
+     -0.0,
+     0.0,
+     1.0
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "2 M3 × 8 fraisées",
+  "chemin": [
+   [
+    -1,
+    0,
+    0
+   ]
+  ],
+  "sachet": 8,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "-X": 260.0,
+    "+Y": 260.0,
+    "-Y": 260.0,
+    "-Z": 260.0,
+    "-X0.71 +Y0.71": 260.0,
+    "+Y0.71 -Z0.71": 260.0,
+    "-Y0.71 -Z0.71": 260.0,
+    "+X0.71 -Z0.71": 260.0
+   },
+   "masse": 3,
+   "presque": {
+    "-X 260": {
+     "moteur_j1": 125.5
+    },
+    "+Y 260": {
+     "moteur_j1": 26.0
+    },
+    "-Y 260": {
+     "moteur_j1": 26.0
+    }
+   },
+   "cables": {}
+  },
+  "masse": 3,
+  "gaines": [],
+  "prises": [],
+  "s": 0.5
+ },
+ {
+  "id": "8.5",
+  "banc": "J1",
+  "titre": "Poser le moyeu sur ses deux goupilles et le visser",
+  "mob": [
+   "moyeu_j1",
+   "mecanisme_j1#0",
+   "index_j1#1",
+   "vis_moyeu_j1#4",
+   "vis_moyeu_j1#5"
+  ],
+  "vis": [
+   {
+    "nom": "vis_moyeu_j1#0",
+    "M": 4,
+    "L": 20,
+    "p": [
+     -3.0,
+     8.5,
+     731.5
+    ],
+    "d": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_moyeu_j1#1",
+    "M": 4,
+    "L": 20,
+    "p": [
+     -3.0,
+     -8.5,
+     731.5
+    ],
+    "d": [
+     1.0,
+     -0.0,
+     -0.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_moyeu_j1#2",
+    "M": 4,
+    "L": 20,
+    "p": [
+     -3.0,
+     -8.5,
+     714.5
+    ],
+    "d": [
+     1.0,
+     -0.0,
+     0.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_moyeu_j1#3",
+    "M": 4,
+    "L": 20,
+    "p": [
+     -3.0,
+     8.5,
+     714.5
+    ],
+    "d": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "4 M4 × 16",
+  "chemin": [
+   [
+    -1,
+    0,
+    0
+   ]
+  ],
+  "tient": "les deux goupilles",
+  "note": "Enfiler d’abord l’anneau de butée sur le moyeu. Clé longue, par l’intérieur du mât. Trou de la vis à coin vers le haut, verrou fermé.",
+  "sachet": 8,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+Y": 260.0,
+    "-Y": 260.0,
+    "-Z": 260.0,
+    "+Y0.71 +Z0.71": 260.0,
+    "-Y0.71 +Z0.71": 260.0,
+    "+Y0.71 -Z0.71": 260.0,
+    "-Y0.71 -Z0.71": 11.0,
+    "+Z": 8.0
+   },
+   "masse": 217,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 217,
+  "gaines": [],
+  "prises": [],
+  "s": 1.0
+ },
+ {
+  "id": "8.6",
+  "banc": "J2",
+  "titre": "Moteur J2 : enfiler le disque du verrou sur l’arbre arrière",
+  "mob": [
+   "moteur_j2",
+   "mecanisme_j2#4"
+  ],
+  "libre": true,
+  "note": "Vis centrale fournie avec le servo.",
+  "sachet": 8,
+  "pb": [],
+  "masse": 485,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "8.7",
+  "banc": "J2",
+  "titre": "Enfiler la platine par l’arrière",
+  "mob": [
+   "mecanisme_j2#0"
+  ],
+  "vis": [
+   {
+    "nom": "mecanisme_j2#2",
+    "M": 3,
+    "L": 9,
+    "p": [
+     -289.4,
+     -8.0,
+     945.1
+    ],
+    "d": [
+     0.0,
+     -0.0,
+     1.0
+    ],
+    "tete": 5.5,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "mecanisme_j2#3",
+    "M": 3,
+    "L": 9,
+    "p": [
+     -275.0,
+     26.0,
+     945.1
+    ],
+    "d": [
+     -0.0,
+     0.0,
+     1.0
+    ],
+    "tete": 5.5,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "mecanisme_j2#6",
+    "M": 3,
+    "L": 9,
+    "p": [
+     -242.0,
+     -22.6,
+     945.1
+    ],
+    "d": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "tete": 5.5,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "mecanisme_j2#7",
+    "M": 3,
+    "L": 9,
+    "p": [
+     -238.4,
+     19.0,
+     945.1
+    ],
+    "d": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "tete": 5.5,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "4 M3 × 6",
+  "chemin": [
+   [
+    0,
+    0,
+    -1
+   ]
+  ],
+  "tient": "la bride du moteur",
+  "sachet": 8,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "-Z": 260.0,
+    "+Z": 2.0,
+    "-Y": 2.0,
+    "-Y0.71 +Z0.71": 2.0,
+    "-Y0.71 -Z0.71": 2.0,
+    "+Y": 0.0,
+    "+X": 0.0,
+    "-X": 0.0
+   },
+   "masse": 93,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 93,
+  "gaines": [],
+  "prises": [],
+  "s": 0.9
+ },
+ {
+  "id": "8.8",
+  "banc": "J2",
+  "titre": "Brancher le moteur et le verrou",
+  "mob": [
+   "prise_s2#0",
+   "cables_s2#0",
+   "cables_s2#1"
+  ],
+  "libre": true,
+  "note": "Maintenant : une fois dans la section, la prise est cachée.",
+  "sachet": 8,
+  "pb": [],
+  "masse": 1,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "8.9",
+  "banc": "J2",
+  "titre": "Visser la butée dans la couronne du réducteur",
+  "mob": [
+   "mecanisme_j2#8"
+  ],
+  "vis": [
+   {
+    "nom": "mecanisme_j2#9",
+    "M": 3,
+    "L": 8,
+    "p": [
+     -227.3,
+     -6.0,
+     960.2
+    ],
+    "d": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "tete": 5.6,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "mecanisme_j2#10",
+    "M": 3,
+    "L": 8,
+    "p": [
+     -227.3,
+     6.0,
+     960.2
+    ],
+    "d": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "2 M3 × 8 fraisées",
+  "chemin": [
+   [
+    0,
+    0,
+    1
+   ]
+  ],
+  "sachet": 8,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+Z": 260.0,
+    "-Y": 260.0,
+    "+X": 260.0,
+    "-Z": 260.0,
+    "-Y0.71 +Z0.71": 260.0,
+    "+X0.71 +Z0.71": 260.0,
+    "+X0.71 +Y0.71": 260.0,
+    "+X0.71 -Y0.71": 260.0
+   },
+   "masse": 3,
+   "presque": {
+    "+Z 260": {
+     "moteur_j2": 127.3
+    },
+    "-Y 260": {
+     "moteur_j2": 27.5
+    }
+   },
+   "cables": {}
+  },
+  "masse": 3,
+  "gaines": [],
+  "prises": [],
+  "s": 0.5
+ },
+ {
+  "id": "8.10",
+  "banc": "J2",
+  "titre": "Poser le moyeu sur ses deux goupilles et le visser",
+  "mob": [
+   "moyeu_j2",
+   "mecanisme_j2#1",
+   "index_j2#0",
+   "vis_moyeu_j2#4",
+   "vis_moyeu_j2#5"
+  ],
+  "vis": [
+   {
+    "nom": "vis_moyeu_j2#0",
+    "M": 4,
+    "L": 20,
+    "p": [
+     -269.5,
+     8.5,
+     987.0
+    ],
+    "d": [
+     -0.0,
+     0.0,
+     -1.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_moyeu_j2#1",
+    "M": 4,
+    "L": 20,
+    "p": [
+     -269.5,
+     -8.5,
+     987.0
+    ],
+    "d": [
+     -0.0,
+     -0.0,
+     -1.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_moyeu_j2#2",
+    "M": 4,
+    "L": 20,
+    "p": [
+     -252.5,
+     -8.5,
+     987.0
+    ],
+    "d": [
+     -0.0,
+     -0.0,
+     -1.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_moyeu_j2#3",
+    "M": 4,
+    "L": 20,
+    "p": [
+     -252.5,
+     8.5,
+     987.0
+    ],
+    "d": [
+     -0.0,
+     0.0,
+     -1.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "4 M4 × 16",
+  "chemin": [
+   [
+    0,
+    0,
+    1
+   ]
+  ],
+  "tient": "les deux goupilles",
+  "note": "Enfiler d’abord l’anneau de butée sur le moyeu. Clé longue, par l’intérieur du mât. Trou de la vis à coin vers le haut, verrou fermé.",
+  "sachet": 8,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+Y": 260.0,
+    "-Y": 260.0,
+    "-X": 260.0,
+    "+Y0.71 +Z0.71": 260.0,
+    "+X0.71 +Y0.71": 260.0,
+    "-X0.71 +Y0.71": 260.0,
+    "-X0.71 -Y0.71": 260.0,
+    "+X0.58 +Y0.58 +Z0.58": 260.0
+   },
+   "masse": 212,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 212,
+  "gaines": [],
+  "prises": [],
+  "s": 1.0
+ },
+ {
+  "id": "9.1",
+  "banc": "S1",
+  "titre": "Coucher le pied, y glisser les deux entretoises",
+  "mob": [
+   "s1_4",
+   "axes_pied#2",
+   "axes_pied#5"
+  ],
+  "libre": true,
+  "note": "Un point de colle : elles tombent quand on relève S1.",
+  "sachet": 9,
+  "pb": [],
+  "masse": 382,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "9.2",
+  "banc": "S1",
+  "titre": "Emboîter la deuxième pièce",
+  "mob": [
+   "s1_3"
+  ],
+  "vis": [
+   {
+    "nom": "vis_s1#5",
+    "M": 4,
+    "L": 12,
+    "p": [
+     225.9,
+     55.7,
+     315.7
+    ],
+    "d": [
+     -0.0,
+     -1.0,
+     -0.0
+    ],
+    "tete": 7.6,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_s1#6",
+    "M": 4,
+    "L": 12,
+    "p": [
+     230.8,
+     -55.7,
+     312.2
+    ],
+    "d": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "tete": 7.6,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "2 M4 × 10 bombées",
+  "libre": true,
+  "note": "Manchon courbe : tourner autour du centre de l’arc en poussant. Écrous pressés avant.",
+  "sachet": 9,
+  "pb": [],
+  "masse": 168,
+  "gaines": [],
+  "prises": [],
+  "s": 0.2
+ },
+ {
+  "id": "9.3",
+  "banc": "S1",
+  "titre": "Emboîter la troisième pièce",
+  "mob": [
+   "s1_2"
+  ],
+  "vis": [
+   {
+    "nom": "vis_s1#7",
+    "M": 4,
+    "L": 12,
+    "p": [
+     266.3,
+     55.7,
+     500.9
+    ],
+    "d": [
+     -0.0,
+     -1.0,
+     -0.0
+    ],
+    "tete": 7.6,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_s1#8",
+    "M": 4,
+    "L": 12,
+    "p": [
+     272.3,
+     -55.7,
+     501.6
+    ],
+    "d": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "tete": 7.6,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "2 M4 × 10 bombées",
+  "libre": true,
+  "sachet": 9,
+  "pb": [],
+  "masse": 169,
+  "gaines": [],
+  "prises": [],
+  "s": 0.1
+ },
+ {
+  "id": "9.4",
+  "banc": "S1",
+  "titre": "Emboîter la quatrième pièce, coller le capteur Hall",
+  "mob": [
+   "s1_1",
+   "mecanisme_j1#1"
+  ],
+  "vis": [
+   {
+    "nom": "vis_s1#3",
+    "M": 4,
+    "L": 12,
+    "p": [
+     174.6,
+     55.7,
+     666.8
+    ],
+    "d": [
+     -0.0,
+     -1.0,
+     -0.0
+    ],
+    "tete": 7.6,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_s1#4",
+    "M": 4,
+    "L": 12,
+    "p": [
+     178.6,
+     -55.7,
+     671.3
+    ],
+    "d": [
+     -0.0,
+     1.0,
+     -0.0
+    ],
+    "tete": 7.6,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "2 M4 × 10 bombées",
+  "libre": true,
+  "sachet": 9,
+  "pb": [],
+  "masse": 287,
+  "gaines": [],
+  "prises": [],
+  "s": 0.1
+ },
+ {
+  "id": "9.5",
+  "banc": "S1",
+  "titre": "Coucher la gaine de S1 dans sa goulotte",
+  "mob": [
+   "cables_socle#0",
+   "prise_s1#0",
+   "prise_s1#3",
+   "prise_s1#4",
+   "prise_s1#5"
+  ],
+  "gaines": [
+   {
+    "nom": "cables_socle#0",
+    "longueur": 986,
+    "diametre": 20.0,
+    "ouvert": 89,
+    "doigt": 89,
+    "tunnels": [
+     [
+      22,
+      [
+       151,
+       -5,
+       195
+      ],
+      [
+       151,
+       -5,
+       212
+      ]
+     ],
+     [
+      17,
+      [
+       223,
+       -49,
+       355
+      ],
+      [
+       228,
+       -49,
+       366
+      ]
+     ],
+     [
+      22,
+      [
+       247,
+       -49,
+       452
+      ],
+      [
+       247,
+       -49,
+       468
+      ]
+     ],
+     [
+      17,
+      [
+       239,
+       -49,
+       528
+      ],
+      [
+       235,
+       -49,
+       539
+      ]
+     ],
+     [
+      9,
+      [
+       191,
+       -49,
+       619
+      ],
+      [
+       189,
+       -49,
+       623
+      ]
+     ],
+     [
+      17,
+      [
+       21,
+       46,
+       707
+      ],
+      [
+       10,
+       47,
+       711
+      ]
+     ]
+    ],
+    "serre": -11.209614340198105
+   }
+  ],
+  "libre": true,
+  "note": "Avant la cartouche. La demi-poignée J1 sort par la fenêtre, la poignée du pied par-dessous, entre les entretoises.",
+  "sachet": 9,
+  "pb": [],
+  "masse": 1,
+  "vis": [],
+  "prises": [],
+  "s": 5.4
+ },
+ {
+  "id": "9.6",
+  "banc": "S1",
+  "titre": "Descendre la cartouche J1",
+  "poser": "J1",
+  "chemin": [
+   [
+    0,
+    0,
+    1
+   ]
+  ],
+  "note": "Sortir d’abord la queue du moteur par la fenêtre.",
+  "sachet": 9,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+Z": 260.0,
+    "+Y0.71 +Z0.71": 8.0,
+    "-Y0.71 +Z0.71": 2.0,
+    "+X0.71 +Z0.71": 2.0,
+    "+X0.71 -Y0.71": 2.0,
+    "+X0.58 +Y0.58 +Z0.58": 2.0,
+    "+X0.58 -Y0.58 +Z0.58": 2.0,
+    "+Y": 0.0
+   },
+   "masse": 810,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 810,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 2.8
+ },
+ {
+  "id": "9.7",
+  "banc": "S1",
+  "titre": "Refermer avec le couvercle J1",
+  "mob": [
+   "couvercle_j1"
+  ],
+  "vis": [
+   {
+    "nom": "vis_s1#0",
+    "M": 4,
+    "L": 42,
+    "p": [
+     22.0,
+     -48.0,
+     756.0
+    ],
+    "d": [
+     -0.0,
+     0.0,
+     -1.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_s1#1",
+    "M": 4,
+    "L": 42,
+    "p": [
+     57.0,
+     48.0,
+     756.0
+    ],
+    "d": [
+     -0.0,
+     0.0,
+     -1.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_s1#2",
+    "M": 4,
+    "L": 28,
+    "p": [
+     89.0,
+     -47.5,
+     748.5
+    ],
+    "d": [
+     -0.0,
+     0.0,
+     -1.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "2 M4 × 40, 1 M4 × 25",
+  "chemin": [
+   [
+    0,
+    0,
+    1
+   ]
+  ],
+  "tient": "sept dents",
+  "sachet": 9,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+Z": 260.0,
+    "+Y0.71 +Z0.71": 260.0,
+    "-Y0.71 +Z0.71": 260.0,
+    "+X0.71 +Z0.71": 260.0,
+    "-X0.71 +Z0.71": 260.0,
+    "+X0.58 -Y0.58 +Z0.58": 260.0,
+    "-X0.58 -Y0.58 +Z0.58": 260.0,
+    "-X": 5.0
+   },
+   "masse": 79,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 79,
+  "gaines": [],
+  "prises": [],
+  "s": 1.7
+ },
+ {
+  "id": "9.8",
+  "banc": "S1",
+  "titre": "Brancher le moteur J1, clipser la prise",
+  "mob": [
+   "prise_s1#2"
+  ],
+  "libre": true,
+  "note": "La languette reste dehors.",
+  "sachet": 9,
+  "pb": [],
+  "masse": 9,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "9.9",
+  "titre": "Descendre S1 entre les équerres",
+  "poser": "S1",
+  "chemin": [
+   [
+    0,
+    0,
+    1
+   ]
+  ],
+  "deux_mains": {
+   "ok": true,
+   "faces": [
+    "X",
+    "Y"
+   ],
+   "gene": {
+    "X-": {},
+    "X+": {},
+    "Y-": {},
+    "Y+": {}
+   }
+  },
+  "tient": "une personne tient, l’autre pousse les axes",
+  "note": "1,9 kg. Poignée du pied sortie par l’avant, puis ramenée à droite.",
+  "sachet": 9,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+Z": 260.0,
+    "+Y": 260.0,
+    "-Y": 260.0,
+    "+X": 260.0,
+    "-X": 260.0,
+    "+Y0.71 +Z0.71": 260.0,
+    "-Y0.71 +Z0.71": 260.0,
+    "+X0.71 +Z0.71": 260.0
+   },
+   "masse": 1934,
+   "presque": {},
+   "cables": {
+    "cables_socle#0": 9827.1,
+    "cables_socle#1": 39.7
+   }
+  },
+  "masse": 1934,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 14.3
+ },
+ {
+  "id": "9.10",
+  "titre": "Pousser les deux axes par la gauche",
+  "mob": [
+   "boutons_pied#1",
+   "axes_pied#1",
+   "boutons_pied#3",
+   "axes_pied#4"
+  ],
+  "chemin": [
+   [
+    0,
+    1,
+    0
+   ]
+  ],
+  "sachet": 9,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+Y": 260.0,
+    "+Z": 0.0,
+    "-Y": 0.0,
+    "+X": 0.0,
+    "-X": 0.0,
+    "-Z": 0.0,
+    "+Y0.71 +Z0.71": 0.0,
+    "-Y0.71 +Z0.71": 0.0
+   },
+   "masse": 76,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 76,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 2.6
+ },
+ {
+  "id": "9.11",
+  "titre": "Visser les deux boutons à droite, à la main",
+  "mob": [
+   "boutons_pied#0",
+   "axes_pied#0",
+   "boutons_pied#2",
+   "axes_pied#3"
+  ],
+  "chemin": [
+   [
+    0,
+    -1,
+    0
+   ]
+  ],
+  "sachet": 9,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "-Y": 260.0,
+    "+Z": 260.0,
+    "+X": 260.0,
+    "-X": 260.0,
+    "-Y0.71 +Z0.71": 260.0,
+    "+X0.71 +Z0.71": 260.0,
+    "-X0.71 +Z0.71": 260.0,
+    "+X0.71 -Y0.71": 260.0
+   },
+   "masse": 21,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 21,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 1.7
+ },
+ {
+  "id": "9.12",
+  "titre": "Brancher la poignée du pied",
+  "mob": [
+   "prise_pied_mobile"
+  ],
+  "chemin": [
+   [
+    1,
+    0,
+    0
+   ]
+  ],
+  "prises": [
+   {
+    "nom": "poignée du pied",
+    "p": [
+     177,
+     -72.7,
+     121
+    ],
+    "d": [
+     1,
+     0,
+     0
+    ],
+    "large": 43,
+    "epais": 19.3,
+    "long": 11.8,
+    "travers": [
+     0,
+     0,
+     1
+    ],
+    "ok": null,
+    "bilan": null
+   }
+  ],
+  "sachet": 9,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+X": 260.0,
+    "-Y": 260.0,
+    "-Y0.71 +Z0.71": 260.0,
+    "+X0.71 +Z0.71": 260.0,
+    "+X0.71 -Y0.71": 260.0,
+    "+X0.58 -Y0.58 +Z0.58": 260.0,
+    "+Z": 70.0,
+    "+X0.71 -Z0.71": 50.0
+   },
+   "masse": 14,
+   "presque": {},
+   "cables": {
+    "cables_socle#0": 1208.0
+   }
+  },
+  "masse": 14,
+  "vis": [],
+  "gaines": [],
+  "s": 1.3
+ },
+ {
+  "id": "10.1",
+  "banc": "S2",
+  "titre": "Coucher la première pièce de S2, emboîter la seconde",
+  "mob": [
+   "s2_1",
+   "index_j1#0",
+   "s2_2",
+   "mecanisme_j2#5"
+  ],
+  "vis": [
+   {
+    "nom": "vis_s2#3",
+    "M": 4,
+    "L": 12,
+    "p": [
+     -209.3,
+     -55.7,
+     805.4
+    ],
+    "d": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "tete": 7.6,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_s2#4",
+    "M": 4,
+    "L": 12,
+    "p": [
+     -204.8,
+     55.7,
+     809.4
+    ],
+    "d": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "tete": 7.6,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "2 M4 × 10 bombées",
+  "libre": true,
+  "note": "Aimant et capteur Hall collés avant.",
+  "sachet": 10,
+  "pb": [],
+  "masse": 578,
+  "gaines": [],
+  "prises": [],
+  "s": 0.5
+ },
+ {
+  "id": "10.2",
+  "banc": "S2",
+  "titre": "Coucher la gaine de S2 dans sa goulotte",
+  "mob": [
+   "cables_s2#2",
+   "prise_s2#2",
+   "prise_s2#3",
+   "prise_s2#4",
+   "prise_s2#5"
+  ],
+  "gaines": [
+   {
+    "nom": "cables_s2#2",
+    "longueur": 731,
+    "diametre": 23.6,
+    "ouvert": 100,
+    "doigt": 100,
+    "tunnels": [],
+    "serre": -12.952791901389752
+   }
+  ],
+  "libre": true,
+  "note": "Avant la cartouche. La gaine porte « haut » et « bas ».",
+  "sachet": 10,
+  "pb": [],
+  "masse": 1,
+  "vis": [],
+  "prises": [],
+  "s": 6.1
+ },
+ {
+  "id": "10.3",
+  "banc": "S2",
+  "titre": "Pousser la cartouche J2 par le dos",
+  "poser": "J2",
+  "chemin": [
+   [
+    -1,
+    0,
+    0
+   ]
+  ],
+  "sachet": 10,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "-X": 260.0,
+    "-X0.58 +Y0.58 -Z0.58": 17.0,
+    "+Y0.71 -Z0.71": 14.0,
+    "-X0.71 +Y0.71": 8.0,
+    "+Y": 5.0,
+    "-Z": 2.0,
+    "+Y0.71 +Z0.71": 2.0,
+    "-X0.71 +Z0.71": 2.0
+   },
+   "masse": 806,
+   "presque": {},
+   "cables": {
+    "cables_s2#0": 41.7
+   }
+  },
+  "masse": 806,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 4.9
+ },
+ {
+  "id": "10.4",
+  "banc": "S2",
+  "titre": "Refermer avec le couvercle J2",
+  "mob": [
+   "couvercle_j2"
+  ],
+  "vis": [
+   {
+    "nom": "vis_s2#0",
+    "M": 4,
+    "L": 44,
+    "p": [
+     -294.0,
+     -48.0,
+     962.0
+    ],
+    "d": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_s2#1",
+    "M": 4,
+    "L": 44,
+    "p": [
+     -294.0,
+     48.0,
+     927.0
+    ],
+    "d": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_s2#2",
+    "M": 4,
+    "L": 28,
+    "p": [
+     -286.5,
+     -47.5,
+     895.0
+    ],
+    "d": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "2 M4 × 40, 1 M4 × 25",
+  "chemin": [
+   [
+    -1,
+    0,
+    0
+   ]
+  ],
+  "tient": "sept dents",
+  "sachet": 10,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "-X": 260.0,
+    "-X0.71 +Z0.71": 260.0,
+    "-X0.71 -Y0.71": 260.0,
+    "-X0.71 -Z0.71": 260.0,
+    "-X0.58 -Y0.58 -Z0.58": 260.0,
+    "-Y": 2.0,
+    "-Y0.71 +Z0.71": 2.0,
+    "-Y0.71 -Z0.71": 2.0
+   },
+   "masse": 76,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 76,
+  "gaines": [],
+  "prises": [],
+  "s": 2.4
+ },
+ {
+  "id": "10.5",
+  "banc": "S2",
+  "titre": "Brancher le moteur J2",
+  "mob": [
+   "prise_s2#1"
+  ],
+  "libre": true,
+  "note": "Rien ne tient encore la prise : griffes à dessiner.",
+  "sachet": 10,
+  "pb": [],
+  "masse": 9,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "10.6",
+  "titre": "Enfiler S2 sur le mât de J1, serrer la vis à coin",
+  "poser": "S2",
+  "vis": [
+   {
+    "nom": "vis_j1s2",
+    "M": 4,
+    "L": 29,
+    "p": [
+     -35.5,
+     2.0,
+     766.5
+    ],
+    "d": [
+     0.5,
+     -0.0,
+     -0.866
+    ],
+    "tete": 11.8,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "1 M4 × 25",
+  "chemin": [
+   [
+    -1,
+    0,
+    0
+   ]
+  ],
+  "deux_mains": {
+   "ok": true,
+   "faces": [
+    "Y"
+   ],
+   "gene": {
+    "Y-": {},
+    "Y+": {}
+   }
+  },
+  "tient": "le mât, sur 60 mm ; une personne tient S2",
+  "note": "Verrou fermé, goupille de montage dans J1.",
+  "sachet": 10,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "-X": 260.0,
+    "-X0.71 +Z0.71": 260.0,
+    "-X0.71 +Y0.71": 260.0,
+    "-X0.71 -Y0.71": 260.0,
+    "-X0.71 -Z0.71": 260.0,
+    "-X0.58 +Y0.58 +Z0.58": 260.0,
+    "-X0.58 +Y0.58 -Z0.58": 260.0,
+    "-X0.58 -Y0.58 +Z0.58": 23.0
+   },
+   "masse": 1490,
+   "presque": {},
+   "cables": {
+    "cables_s2#2": 10731.8,
+    "cables_s2#0": 75.4
+   }
+  },
+  "masse": 1490,
+  "gaines": [],
+  "prises": [],
+  "s": 12.0
+ },
+ {
+  "id": "10.7",
+  "titre": "Brancher la poignée J1",
+  "mob": [
+   "prises_j1",
+   "poignee_j1"
+  ],
+  "chemin": [
+   [
+    0,
+    -1,
+    0
+   ]
+  ],
+  "note": "Les deux moitiés se joignent dehors, puis se poussent dans la baie.",
+  "sachet": 10,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "-Y": 260.0,
+    "+X0.71 -Y0.71": 260.0,
+    "-X0.58 -Y0.58 +Z0.58": 8.0,
+    "-Y0.71 +Z0.71": 5.0,
+    "+X0.58 -Y0.58 +Z0.58": 5.0,
+    "-X": 2.0,
+    "-X0.71 +Z0.71": 2.0,
+    "-X0.71 -Y0.71": 2.0
+   },
+   "masse": 33,
+   "presque": {},
+   "cables": {
+    "cables_s2#2": 1331.7
+   }
+  },
+  "masse": 33,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 1.6
+ },
+ {
+  "id": "11.1",
+  "banc": "main",
+  "titre": "Glisser le moteur J7 dans la paume",
+  "mob": [
+   "paume",
+   "moteur_j7",
+   "visserie_doigt#0",
+   "visserie_doigt#1"
+  ],
+  "vis": [
+   {
+    "nom": "visserie_paume#0",
+    "M": 2,
+    "L": 6,
+    "p": [
+     441.6,
+     -17.8,
+     1288.2
+    ],
+    "d": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "tete": 3.8,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "visserie_paume#1",
+    "M": 2,
+    "L": 6,
+    "p": [
+     429.3,
+     -17.8,
+     1267.0
+    ],
+    "d": [
+     -0.0,
+     1.0,
+     0.0
+    ],
+    "tete": 3.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "2 M2 × 6",
+  "chemin": [
+   [
+    0,
+    1,
+    0
+   ]
+  ],
+  "libre": true,
+  "note": "Moteur au zéro avant de poser ses deux palonniers, une vis centrale chacun.",
+  "sachet": 11,
+  "pb": [],
+  "masse": 112,
+  "gaines": [],
+  "prises": [],
+  "s": 0.1
+ },
+ {
+  "id": "11.2",
+  "banc": "main",
+  "titre": "Enfiler le doigt mobile",
+  "mob": [
+   "doigt"
+  ],
+  "vis": [
+   {
+    "nom": "visserie_doigt#2",
+    "M": 3,
+    "L": 7,
+    "p": [
+     430.0,
+     -22.0,
+     1301.8
+    ],
+    "d": [
+     -0.0,
+     1.0,
+     -0.0
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "visserie_doigt#3",
+    "M": 3,
+    "L": 7,
+    "p": [
+     443.7,
+     -22.0,
+     1299.2
+    ],
+    "d": [
+     -0.0,
+     1.0,
+     0.0
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "visserie_doigt#4",
+    "M": 3,
+    "L": 7,
+    "p": [
+     443.7,
+     22.4,
+     1299.2
+    ],
+    "d": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "visserie_doigt#5",
+    "M": 3,
+    "L": 7,
+    "p": [
+     438.2,
+     22.4,
+     1307.4
+    ],
+    "d": [
+     -0.0,
+     -1.0,
+     0.0
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "visserie_doigt#6",
+    "M": 3,
+    "L": 7,
+    "p": [
+     435.5,
+     22.4,
+     1293.6
+    ],
+    "d": [
+     -0.0,
+     -1.0,
+     0.0
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "visserie_doigt#7",
+    "M": 3,
+    "L": 7,
+    "p": [
+     430.0,
+     22.4,
+     1301.8
+    ],
+    "d": [
+     -0.0,
+     -1.0,
+     -0.0
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "6 M3 × 5",
+  "chemin": [
+   [
+    0.5,
+    0.0,
+    0.8660254
+   ]
+  ],
+  "sachet": 11,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.5,
+      0.0,
+      0.866
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+X0.50 +Z0.87": 260.0,
+    "+Z": 260.0,
+    "+X": 260.0,
+    "+X0.71 +Z0.71": 260.0,
+    "-X0.71 +Z0.71": 32.0,
+    "-X": 11.0,
+    "+X0.71 -Z0.71": 11.0,
+    "-X0.71 -Z0.71": 5.0
+   },
+   "masse": 14,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 14,
+  "gaines": [],
+  "prises": [],
+  "s": 2.2
+ },
+ {
+  "id": "11.3",
+  "banc": "poignet",
+  "titre": "Brancher J6 avec sa rallonge, le glisser dans le poignet",
+  "mob": [
+   "poignet",
+   "moteur_j6"
+  ],
+  "vis": [
+   {
+    "nom": "visserie_poignet#0",
+    "M": 2,
+    "L": 6,
+    "p": [
+     381.8,
+     8.3,
+     1268.5
+    ],
+    "d": [
+     -0.5,
+     -0.0,
+     -0.866
+    ],
+    "tete": 3.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "visserie_poignet#1",
+    "M": 2,
+    "L": 6,
+    "p": [
+     399.5,
+     8.3,
+     1258.3
+    ],
+    "d": [
+     -0.5,
+     0.0,
+     -0.866
+    ],
+    "tete": 3.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "2 M2 × 6",
+  "libre": true,
+  "note": "Rallonge de 60 mm : après, la prise est contre le dos du poignet.",
+  "sachet": 11,
+  "pb": [],
+  "masse": 93,
+  "gaines": [],
+  "prises": [],
+  "s": 0.1
+ },
+ {
+  "id": "11.4",
+  "banc": "poignet",
+  "titre": "Poser le palonnier de J6, moteur au zéro",
+  "mob": [
+   "visserie_paume#2"
+  ],
+  "libre": true,
+  "note": "Vis centrale fournie avec le servo.",
+  "sachet": 11,
+  "pb": [],
+  "masse": 5,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "12.1",
+  "banc": "avant-bras",
+  "titre": "Glisser le moteur J5 dans le haut de l’avant-bras",
+  "mob": [
+   "avant_bras_2",
+   "moteur_j5",
+   "visserie_poignet#2",
+   "visserie_poignet#3"
+  ],
+  "vis": [
+   {
+    "nom": "vis_tambours_avant_bras#4",
+    "M": 2,
+    "L": 8,
+    "p": [
+     347.0,
+     -20.4,
+     1208.3
+    ],
+    "d": [
+     -0.0,
+     1.0,
+     0.0
+    ],
+    "tete": 3.8,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_tambours_avant_bras#5",
+    "M": 2,
+    "L": 8,
+    "p": [
+     364.6,
+     -20.4,
+     1198.1
+    ],
+    "d": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "tete": 3.6,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "2 M2 × 8 fraisées",
+  "libre": true,
+  "note": "Moteur au zéro avant de poser les palonniers. Les deux vis se serrent depuis le fond du tambour.",
+  "sachet": 12,
+  "pb": [],
+  "masse": 150,
+  "gaines": [],
+  "prises": [],
+  "s": 0.2
+ },
+ {
+  "id": "12.2",
+  "banc": "avant-bras",
+  "titre": "Emboîter les deux moitiés de l’avant-bras",
+  "mob": [
+   "avant_bras"
+  ],
+  "vis": [
+   {
+    "nom": "vis_avant_bras",
+    "M": 4,
+    "L": 34,
+    "p": [
+     266.2,
+     1.5,
+     1082.1
+    ],
+    "d": [
+     0.866,
+     0.0,
+     -0.5
+    ],
+    "tete": 7.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "1 M4 × 30",
+  "chemin": [
+   [
+    -0.5,
+    -0.0,
+    -0.8660254
+   ]
+  ],
+  "tient": "le manchon",
+  "sachet": 12,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      -0.5,
+      -0.0,
+      -0.866
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "-X0.50 -Z0.87": 260.0,
+    "+Y": 260.0,
+    "-X0.71 -Z0.71": 5.0,
+    "-X0.58 +Y0.58 -Z0.58": 5.0,
+    "-X0.58 -Y0.58 -Z0.58": 2.0,
+    "+Z": 0.0,
+    "-Y": 0.0,
+    "+X": 0.0
+   },
+   "masse": 69,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 69,
+  "gaines": [],
+  "prises": [],
+  "s": 3.1
+ },
+ {
+  "id": "12.3",
+  "banc": "avant-bras",
+  "titre": "Enfiler le poignet sur les palonniers de J5",
+  "poser": "poignet",
+  "vis": [
+   {
+    "nom": "visserie_poignet#6",
+    "M": 3,
+    "L": 7,
+    "p": [
+     366.8,
+     22.4,
+     1212.2
+    ],
+    "d": [
+     -0.0,
+     -1.0,
+     0.0
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "visserie_poignet#7",
+    "M": 3,
+    "L": 7,
+    "p": [
+     361.8,
+     22.4,
+     1203.6
+    ],
+    "d": [
+     -0.0,
+     -1.0,
+     0.0
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "visserie_poignet#8",
+    "M": 3,
+    "L": 7,
+    "p": [
+     358.2,
+     22.4,
+     1217.1
+    ],
+    "d": [
+     -0.0,
+     -1.0,
+     0.0
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "visserie_poignet#9",
+    "M": 3,
+    "L": 7,
+    "p": [
+     353.2,
+     22.4,
+     1208.5
+    ],
+    "d": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "4 M3 × 5",
+  "chemin": [
+   [
+    0.5,
+    0.0,
+    0.8660254
+   ]
+  ],
+  "sachet": 12,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.5,
+      0.0,
+      0.866
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+X0.50 +Z0.87": 260.0,
+    "+Z": 260.0,
+    "+X": 260.0,
+    "+X0.71 +Z0.71": 260.0,
+    "-X0.71 +Z0.71": 260.0,
+    "+X0.71 -Z0.71": 260.0,
+    "-X": 23.0,
+    "+Y0.71 +Z0.71": 20.0
+   },
+   "masse": 98,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 98,
+  "gaines": [],
+  "prises": [],
+  "s": 3.1
+ },
+ {
+  "id": "12.4",
+  "banc": "avant-bras",
+  "titre": "Enrouler les cinq fils à J5, brancher J5 et la rallonge de J6",
+  "mob": [
+   "cables_avant_bras"
+  ],
+  "libre": true,
+  "note": "Moteur à 0°, un tour et demi, USB au fond. Un tour de trop et le fil casse en bout de course.",
+  "sachet": 12,
+  "pb": [],
+  "masse": 0,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "12.5",
+  "banc": "avant-bras",
+  "titre": "Fermer le tambour J5",
+  "mob": [
+   "capot_j5"
+  ],
+  "vis": [
+   {
+    "nom": "visserie_poignet#4",
+    "M": 3,
+    "L": 7,
+    "p": [
+     353.2,
+     -22.0,
+     1208.5
+    ],
+    "d": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "visserie_poignet#5",
+    "M": 3,
+    "L": 7,
+    "p": [
+     366.8,
+     -22.0,
+     1212.2
+    ],
+    "d": [
+     -0.0,
+     1.0,
+     0.0
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "2 M3 × 5",
+  "chemin": [
+   [
+    0,
+    -1,
+    0
+   ]
+  ],
+  "note": "Ce capot porte : ne jamais bouger le bras sans lui.",
+  "sachet": 12,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "-Y": 260.0,
+    "-Y0.71 +Z0.71": 260.0,
+    "-X0.71 -Y0.71": 260.0,
+    "-Y0.71 -Z0.71": 260.0,
+    "+X0.71 -Y0.71": 20.0,
+    "-X0.58 -Y0.58 -Z0.58": 20.0,
+    "+X0.58 -Y0.58 +Z0.58": 17.0,
+    "-X0.58 -Y0.58 +Z0.58": 17.0
+   },
+   "masse": 11,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 11,
+  "gaines": [],
+  "prises": [],
+  "s": 1.9
+ },
+ {
+  "id": "12.6",
+  "banc": "avant-bras",
+  "titre": "Enrouler les fils dans la coupe de J6",
+  "mob": [
+   "cables_poignet",
+   "cables_main"
+  ],
+  "libre": true,
+  "note": "Moteur au zéro, deux tours trois quarts.",
+  "sachet": 12,
+  "pb": [],
+  "masse": 0,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "12.7",
+  "banc": "avant-bras",
+  "titre": "Visser la main sur J6, doigt ouvert",
+  "poser": "main",
+  "vis": [
+   {
+    "nom": "visserie_paume#3",
+    "M": 3,
+    "L": 7,
+    "p": [
+     397.5,
+     -4.9,
+     1265.3
+    ],
+    "d": [
+     -0.5,
+     0.0,
+     -0.866
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "visserie_paume#4",
+    "M": 3,
+    "L": 7,
+    "p": [
+     388.9,
+     -4.9,
+     1270.3
+    ],
+    "d": [
+     -0.5,
+     -0.0,
+     -0.866
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "long",
+    "vis_sort": true
+   },
+   {
+    "nom": "visserie_paume#5",
+    "M": 3,
+    "L": 7,
+    "p": [
+     397.5,
+     4.9,
+     1265.3
+    ],
+    "d": [
+     -0.5,
+     0.0,
+     -0.866
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "visserie_paume#6",
+    "M": 3,
+    "L": 7,
+    "p": [
+     388.9,
+     4.9,
+     1270.3
+    ],
+    "d": [
+     -0.5,
+     -0.0,
+     -0.866
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "long",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "4 M3 × 5",
+  "pose": {
+   "j7": 60
+  },
+  "chemin": [
+   [
+    0.5,
+    0.0,
+    0.8660254
+   ]
+  ],
+  "note": "Le tournevis passe par la place du tiroir caméra.",
+  "sachet": 12,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.5,
+      0.0,
+      0.866
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+X0.50 +Z0.87": 260.0,
+    "+Z": 260.0,
+    "+Y": 260.0,
+    "-Y": 260.0,
+    "+X": 260.0,
+    "+Y0.71 +Z0.71": 260.0,
+    "-Y0.71 +Z0.71": 260.0,
+    "+X0.71 +Z0.71": 260.0
+   },
+   "masse": 129,
+   "presque": {},
+   "cables": {
+    "cables_main": 31.6
+   }
+  },
+  "masse": 129,
+  "gaines": [],
+  "prises": [],
+  "s": 4.0
+ },
+ {
+  "id": "12.8",
+  "banc": "avant-bras",
+  "titre": "Brancher J7, pousser la prise USB-C dans la paume",
+  "mob": [
+   "prise_camera"
+  ],
+  "libre": true,
+  "note": "La prise caméra vient du poignet, enfilée par le bout.",
+  "sachet": 12,
+  "pb": [],
+  "masse": 2,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "12.9",
+  "banc": "avant-bras",
+  "titre": "Pousser le tiroir de la caméra : clic",
+  "mob": [
+   "tiroir_camera",
+   "camera_prise"
+  ],
+  "libre": true,
+  "sachet": 12,
+  "pb": [],
+  "masse": 17,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "12.10",
+  "banc": "avant-bras",
+  "titre": "Enfiler les deux gants",
+  "mob": [
+   "gant_fixe",
+   "gant_mobile"
+  ],
+  "libre": true,
+  "sachet": 12,
+  "pb": [],
+  "masse": 11,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "13.1",
+  "banc": "haut",
+  "titre": "Visser l’embase du pivot J3 sur le bras",
+  "mob": [
+   "bras",
+   "embase_j3"
+  ],
+  "vis": [
+   {
+    "nom": "vis_tambours_bras#2",
+    "M": 3,
+    "L": 6,
+    "p": [
+     16.4,
+     -29.5,
+     1240.6
+    ],
+    "d": [
+     0.011,
+     -1.0,
+     -0.003
+    ],
+    "tete": 6.2,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_tambours_bras#3",
+    "M": 3,
+    "L": 6,
+    "p": [
+     -4.4,
+     -35.5,
+     1228.6
+    ],
+    "d": [
+     0.003,
+     1.0,
+     0.011
+    ],
+    "tete": 5.9,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_tambours_bras#7",
+    "M": 3,
+    "L": 6,
+    "p": [
+     4.4,
+     -29.5,
+     1261.4
+    ],
+    "d": [
+     0.003,
+     -1.0,
+     0.011
+    ],
+    "tete": 6.2,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_tambours_bras#8",
+    "M": 3,
+    "L": 6,
+    "p": [
+     -16.4,
+     -35.5,
+     1249.4
+    ],
+    "d": [
+     0.011,
+     1.0,
+     -0.003
+    ],
+    "tete": 5.9,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "4 M3 × 6 fraisées",
+  "libre": true,
+  "note": "Ses quatre écrous minces se posent avant le moteur.",
+  "sachet": 13,
+  "pb": [],
+  "masse": 133,
+  "gaines": [],
+  "prises": [],
+  "s": 0.3
+ },
+ {
+  "id": "13.2",
+  "banc": "haut",
+  "titre": "Emboîter les deux moitiés du bras",
+  "mob": [
+   "bras_2"
+  ],
+  "vis": [
+   {
+    "nom": "vis_bras",
+    "M": 4,
+    "L": 44,
+    "p": [
+     79.8,
+     -2.5,
+     1063.6
+    ],
+    "d": [
+     0.866,
+     -0.0,
+     0.5
+    ],
+    "tete": 8.0,
+    "ok": false,
+    "outil": null,
+    "arc": 0
+   }
+  ],
+  "quoi": "1 M4 × 40",
+  "chemin": [
+   [
+    0.5,
+    0.0,
+    -0.8660254
+   ]
+  ],
+  "tient": "le manchon",
+  "sachet": 13,
+  "pb": [
+   "vis vis_bras : {'tete_bouchee': {'bras_2': 6.3}}"
+  ],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.5,
+      0.0,
+      -0.866
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+X0.50 -Z0.87": 260.0,
+    "-Z": 2.0,
+    "+Z": 0.0,
+    "+Y": 0.0,
+    "-Y": 0.0,
+    "+X": 0.0,
+    "-X": 0.0,
+    "+Y0.71 +Z0.71": 0.0
+   },
+   "masse": 110,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 110,
+  "gaines": [],
+  "prises": [],
+  "s": 3.3
+ },
+ {
+  "id": "13.3",
+  "banc": "haut",
+  "titre": "Glisser les moteurs J4 et J3 par la gauche",
+  "mob": [
+   "moteur_j4",
+   "moteur_j3"
+  ],
+  "libre": true,
+  "note": "Aucune vis à J4 : c’est l’avant-bras qui le retient. Garder le bras à plat.",
+  "sachet": 13,
+  "pb": [],
+  "masse": 690,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "13.4",
+  "banc": "haut",
+  "titre": "Enfiler l’avant-bras sur J4",
+  "poser": "avant-bras",
+  "chemin": [
+   [
+    0.5,
+    0.0,
+    0.8660254
+   ]
+  ],
+  "libre": true,
+  "note": "Passer d’abord les fils dans l’anneau.",
+  "sachet": 13,
+  "pb": [],
+  "masse": 497,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "13.5",
+  "banc": "haut",
+  "titre": "Enrouler les cinq fils à J4, brancher J4 et J3",
+  "mob": [
+   "cables_bras"
+  ],
+  "libre": true,
+  "note": "J4 à −45°, un tour trois quarts.",
+  "sachet": 13,
+  "pb": [],
+  "masse": 0,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ },
+ {
+  "id": "13.6",
+  "banc": "haut",
+  "titre": "Fermer le tambour J4",
+  "mob": [
+   "capot_j4"
+  ],
+  "vis": [
+   {
+    "nom": "vis_tambours_avant_bras#2",
+    "M": 3,
+    "L": 8,
+    "p": [
+     188.1,
+     -34.7,
+     923.1
+    ],
+    "d": [
+     0.0,
+     1.0,
+     -0.001
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_tambours_avant_bras#3",
+    "M": 3,
+    "L": 8,
+    "p": [
+     191.9,
+     -34.7,
+     908.8
+    ],
+    "d": [
+     -0.0,
+     1.0,
+     0.001
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "2 M3 × 6",
+  "chemin": [
+   [
+    0,
+    -1,
+    0
+   ]
+  ],
+  "note": "Ces deux vis portent tout le couple de J4.",
+  "sachet": 13,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "-Y": 260.0,
+    "-Y0.71 +Z0.71": 260.0,
+    "+X0.71 -Y0.71": 260.0,
+    "-X0.71 -Y0.71": 260.0,
+    "-Y0.71 -Z0.71": 260.0,
+    "+X0.58 -Y0.58 +Z0.58": 17.0,
+    "-X0.58 -Y0.58 +Z0.58": 17.0,
+    "+X0.58 -Y0.58 -Z0.58": 14.0
+   },
+   "masse": 8,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 8,
+  "gaines": [],
+  "prises": [],
+  "s": 1.5
+ },
+ {
+  "id": "13.7",
+  "banc": "haut",
+  "titre": "Coucher les fils, fermer les quatre couvercles",
+  "mob": [
+   "couvercles_bras#0",
+   "couvercles_bras#1",
+   "couvercles_avant_bras#0",
+   "couvercles_avant_bras#1"
+  ],
+  "vis": [
+   {
+    "nom": "vis_tambours_bras#0",
+    "M": 2,
+    "L": 8,
+    "p": [
+     83.7,
+     -32.0,
+     1077.3
+    ],
+    "d": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "tete": 3.6,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_tambours_bras#1",
+    "M": 2,
+    "L": 8,
+    "p": [
+     76.6,
+     -32.0,
+     1089.6
+    ],
+    "d": [
+     -0.0,
+     1.0,
+     0.0
+    ],
+    "tete": 3.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_tambours_avant_bras#0",
+    "M": 2,
+    "L": 6,
+    "p": [
+     285.7,
+     -28.5,
+     1059.4
+    ],
+    "d": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "tete": 3.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_tambours_avant_bras#1",
+    "M": 2,
+    "L": 6,
+    "p": [
+     278.6,
+     -28.5,
+     1047.1
+    ],
+    "d": [
+     -0.0,
+     1.0,
+     0.0
+    ],
+    "tete": 3.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "2 M2 × 8, 2 M2 × 6",
+  "chemin": [
+   [
+    0,
+    -1,
+    0
+   ]
+  ],
+  "sachet": 13,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "-Y": 260.0,
+    "-Y0.71 +Z0.71": 5.0,
+    "-X0.71 -Y0.71": 2.0,
+    "-Y0.71 -Z0.71": 2.0,
+    "-X0.58 -Y0.58 +Z0.58": 2.0,
+    "+X0.58 -Y0.58 -Z0.58": 2.0,
+    "-X0.58 -Y0.58 -Z0.58": 2.0,
+    "+Z": 0.0
+   },
+   "masse": 19,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 19,
+  "gaines": [],
+  "prises": [],
+  "s": 5.3
+ },
+ {
+  "id": "13.8",
+  "banc": "S3",
+  "titre": "Emboîter les deux pièces de S3",
+  "mob": [
+   "s3_1",
+   "index_j2#1",
+   "s3_2"
+  ],
+  "vis": [
+   {
+    "nom": "vis_s3#0",
+    "M": 4,
+    "L": 12,
+    "p": [
+     -178.6,
+     -55.7,
+     1193.3
+    ],
+    "d": [
+     -0.0,
+     1.0,
+     -0.0
+    ],
+    "tete": 7.6,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_s3#1",
+    "M": 4,
+    "L": 12,
+    "p": [
+     -174.6,
+     55.7,
+     1188.8
+    ],
+    "d": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "tete": 7.6,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "2 M4 × 10 bombées",
+  "libre": true,
+  "note": "Manchon courbe : tourner autour du centre de l’arc en poussant. Écrous pressés avant.",
+  "sachet": 13,
+  "pb": [],
+  "masse": 584,
+  "gaines": [],
+  "prises": [],
+  "s": 0.3
+ },
+ {
+  "id": "13.9",
+  "banc": "S3",
+  "titre": "Pousser le bras dans la fourche de S3",
+  "poser": "haut",
+  "vis": [
+   {
+    "nom": "mecanisme_j3#0",
+    "M": 4,
+    "L": 20,
+    "p": [
+     -12.2,
+     55.0,
+     1240.6
+    ],
+    "d": [
+     -0.0,
+     -1.0,
+     0.0
+    ],
+    "tete": 8.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "mecanisme_j3#1",
+    "M": 4,
+    "L": 20,
+    "p": [
+     -10.0,
+     55.0,
+     1253.4
+    ],
+    "d": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "tete": 8.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "mecanisme_j3#2",
+    "M": 4,
+    "L": 20,
+    "p": [
+     -2.3,
+     55.0,
+     1232.2
+    ],
+    "d": [
+     -0.0,
+     -1.0,
+     -0.0
+    ],
+    "tete": 8.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "mecanisme_j3#3",
+    "M": 4,
+    "L": 20,
+    "p": [
+     2.3,
+     55.0,
+     1257.8
+    ],
+    "d": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "tete": 8.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "mecanisme_j3#4",
+    "M": 4,
+    "L": 20,
+    "p": [
+     10.0,
+     55.0,
+     1236.6
+    ],
+    "d": [
+     -0.0,
+     -1.0,
+     0.0
+    ],
+    "tete": 8.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "mecanisme_j3#5",
+    "M": 4,
+    "L": 20,
+    "p": [
+     12.2,
+     55.0,
+     1249.4
+    ],
+    "d": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "tete": 8.0,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "6 M4 × 16",
+  "libre": true,
+  "tient": "la table",
+  "note": "Une rondelle Ø 8 par vis. Elles tirent le moteur de 0,9 mm contre la joue.",
+  "sachet": 13,
+  "pb": [],
+  "masse": 1468,
+  "deux_mains": {
+   "ok": true,
+   "faces": [
+    "X",
+    "Y"
+   ],
+   "gene": {
+    "X-": {},
+    "X+": {},
+    "Y-": {},
+    "Y+": {}
+   }
+  },
+  "gaines": [],
+  "prises": [],
+  "s": 0.9
+ },
+ {
+  "id": "13.10",
+  "banc": "S3",
+  "titre": "Coucher la gaine de S3 dans sa goulotte",
+  "mob": [
+   "cables_s3#0",
+   "cables_s3#1"
+  ],
+  "gaines": [
+   {
+    "nom": "cables_s3#0",
+    "longueur": 594,
+    "diametre": 31.1,
+    "ouvert": 100,
+    "doigt": 100,
+    "tunnels": [],
+    "serre": -16.542907649680807
+   }
+  ],
+  "libre": true,
+  "note": "La demi-poignée J2 sort par l’encoche.",
+  "sachet": 13,
+  "pb": [],
+  "masse": 0,
+  "vis": [],
+  "prises": [],
+  "s": 3.0
+ },
+ {
+  "id": "13.11",
+  "banc": "S3",
+  "titre": "Enrouler les fils à J3, poser le capot et son roulement",
+  "mob": [
+   "capot_j3",
+   "roulement_j3",
+   "butee_j3"
+  ],
+  "vis": [
+   {
+    "nom": "vis_tambours_s3#2",
+    "M": 2,
+    "L": 6,
+    "p": [
+     -18.9,
+     -51.9,
+     1226.1
+    ],
+    "d": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "tete": 3.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_tambours_s3#3",
+    "M": 2,
+    "L": 6,
+    "p": [
+     18.9,
+     -51.9,
+     1226.1
+    ],
+    "d": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "tete": 3.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_tambours_s3#4",
+    "M": 2,
+    "L": 6,
+    "p": [
+     18.9,
+     -51.9,
+     1263.9
+    ],
+    "d": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "tete": 3.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "3 M2 × 6",
+  "chemin": [
+   [
+    0,
+    -1,
+    0
+   ]
+  ],
+  "note": "J3 à 60°, un tour et deux tiers.",
+  "sachet": 13,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "-Y": 260.0,
+    "+X": 2.0,
+    "-X": 2.0,
+    "-Y0.71 +Z0.71": 2.0,
+    "-X0.71 +Z0.71": 2.0,
+    "+X0.71 +Y0.71": 2.0,
+    "+X0.71 -Y0.71": 2.0,
+    "-X0.71 -Y0.71": 2.0
+   },
+   "masse": 20,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 20,
+  "gaines": [],
+  "prises": [],
+  "s": 1.3
+ },
+ {
+  "id": "13.12",
+  "banc": "S3",
+  "titre": "Poser le pivot J3",
+  "mob": [
+   "pivot_j3"
+  ],
+  "vis": [
+   {
+    "nom": "vis_tambours_bras#4",
+    "M": 3,
+    "L": 20,
+    "p": [
+     5.0,
+     -54.3,
+     1245.0
+    ],
+    "d": [
+     -0.0,
+     1.0,
+     -0.0
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_tambours_bras#5",
+    "M": 3,
+    "L": 20,
+    "p": [
+     -2.5,
+     -54.3,
+     1240.7
+    ],
+    "d": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_tambours_bras#6",
+    "M": 3,
+    "L": 20,
+    "p": [
+     -2.5,
+     -54.3,
+     1249.3
+    ],
+    "d": [
+     -0.0,
+     1.0,
+     -0.0
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "3 M3 × 18",
+  "chemin": [
+   [
+    0,
+    -1,
+    0
+   ]
+  ],
+  "note": "Classe 12.9.",
+  "sachet": 13,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "-Y": 260.0,
+    "-X": 2.0,
+    "-X0.71 -Y0.71": 2.0,
+    "-X0.58 -Y0.58 +Z0.58": 2.0,
+    "-X0.58 -Y0.58 -Z0.58": 2.0,
+    "+Z": 0.0,
+    "+Y": 0.0,
+    "+X": 0.0
+   },
+   "masse": 17,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 17,
+  "gaines": [],
+  "prises": [],
+  "s": 0.9
+ },
+ {
+  "id": "13.13",
+  "banc": "S3",
+  "titre": "Fermer la goulotte de S3",
+  "mob": [
+   "couvercle_s3"
+  ],
+  "vis": [
+   {
+    "nom": "vis_tambours_s3#0",
+    "M": 2,
+    "L": 6,
+    "p": [
+     -101.0,
+     -42.2,
+     1260.2
+    ],
+    "d": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "tete": 3.8,
+    "ok": true,
+    "outil": "cle_coudee",
+    "arc": 180
+   },
+   {
+    "nom": "vis_tambours_s3#1",
+    "M": 2,
+    "L": 6,
+    "p": [
+     -62.0,
+     -42.2,
+     1248.6
+    ],
+    "d": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "tete": 3.7,
+    "ok": true,
+    "outil": "cle_coudee",
+    "arc": 75
+   }
+  ],
+  "quoi": "2 M2 × 6",
+  "chemin": [
+   [
+    -1,
+    1,
+    -1
+   ]
+  ],
+  "note": "Clé coudée, par l’intérieur de la fourche.",
+  "sachet": 13,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      -0.577,
+      0.577,
+      -0.577
+     ],
+     20.0
+    ],
+    [
+     [
+      0.707,
+      0.0,
+      0.707
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "-X0.58 +Y0.58 -Z0.58": 140.0,
+    "+Y0.71 -Z0.71": 70.0,
+    "+Y": 50.0,
+    "+X0.71 +Y0.71": 32.0,
+    "-X0.71 +Y0.71": 32.0,
+    "+X0.58 +Y0.58 -Z0.58": 29.0,
+    "+X0.58 +Y0.58 +Z0.58": 23.0,
+    "+Y0.71 +Z0.71": 17.0
+   },
+   "masse": 2,
+   "presque": {
+    "-X0.58 +Y0.58 -Z0.58 5 puis +X0.71 +Z0.71 260": {
+     "bras": 13.1
+    },
+    "-X0.58 +Y0.58 -Z0.58 5 puis +X0.71 -Z0.71 260": {
+     "bras": 68.4,
+     "capot_j3": 13.2,
+     "couvercles_bras#1": 47.4
+    },
+    "-X0.58 +Y0.58 -Z0.58 11 puis +X0.71 +Z0.71 260": {
+     "bras": 13.2
+    },
+    "-X0.58 +Y0.58 -Z0.58 11 puis +X0.71 -Z0.71 260": {
+     "bras": 53.3,
+     "couvercles_bras#1": 31.5
+    }
+   },
+   "cables": {}
+  },
+  "masse": 2,
+  "gaines": [],
+  "prises": [],
+  "s": 3.6
+ },
+ {
+  "id": "13.14",
+  "banc": "S3",
+  "titre": "Glisser le hub USB par la fenêtre, le brancher",
+  "mob": [
+   "support_hub",
+   "hub_usb"
+  ],
+  "vis": [
+   {
+    "nom": "vis_hub#0",
+    "M": 3,
+    "L": 10,
+    "p": [
+     -208.3,
+     -38.0,
+     1192.7
+    ],
+    "d": [
+     -0.725,
+     -0.0,
+     0.688
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_hub#1",
+    "M": 3,
+    "L": 10,
+    "p": [
+     -208.3,
+     38.0,
+     1192.7
+    ],
+    "d": [
+     -0.725,
+     -0.0,
+     0.688
+    ],
+    "tete": 5.7,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "2 M3 × 8",
+  "chemin": [
+   [
+    0.73,
+    0,
+    -0.69
+   ]
+  ],
+  "libre": true,
+  "note": "Hub et convertisseur collés sur leur support avant.",
+  "sachet": 13,
+  "pb": [],
+  "masse": 53,
+  "gaines": [],
+  "prises": [],
+  "s": 0.1
+ },
+ {
+  "id": "13.15",
+  "banc": "caméra",
+  "titre": "Visser la caméra de tête dans son tiroir",
+  "mob": [
+   "tiroir_gemini",
+   "camera_scene"
+  ],
+  "vis": [
+   {
+    "nom": "vis_tiroir#0",
+    "M": 2.5,
+    "L": 10,
+    "p": [
+     -182.4,
+     -22.5,
+     1166.4
+    ],
+    "d": [
+     0.707,
+     0.0,
+     -0.707
+    ],
+    "tete": 5.5,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   },
+   {
+    "nom": "vis_tiroir#1",
+    "M": 2.5,
+    "L": 10,
+    "p": [
+     -182.4,
+     22.5,
+     1166.4
+    ],
+    "d": [
+     0.707,
+     0.0,
+     -0.707
+    ],
+    "tete": 5.5,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "2 M2,5 × 8",
+  "libre": true,
+  "sachet": 13,
+  "pb": [],
+  "masse": 113,
+  "gaines": [],
+  "prises": [],
+  "s": 0.1
+ },
+ {
+  "id": "13.16",
+  "banc": "S3",
+  "titre": "Brancher la caméra, pousser le tiroir, serrer la vis",
+  "poser": "caméra",
+  "vis": [
+   {
+    "nom": "vis_tiroir#2",
+    "M": 4,
+    "L": 10,
+    "p": [
+     -167.7,
+     -0.0,
+     1119.8
+    ],
+    "d": [
+     -0.707,
+     0.0,
+     0.707
+    ],
+    "tete": 7.8,
+    "ok": true,
+    "outil": "tournevis",
+    "vis_sort": true
+   }
+  ],
+  "quoi": "1 M4 × 8",
+  "chemin": [
+   [
+    0.707,
+    0,
+    -0.707
+   ]
+  ],
+  "note": "Le tirer par ses joues.",
+  "sachet": 13,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.707,
+      0.0,
+      -0.707
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+X0.71 -Z0.71": 260.0,
+    "+X0.58 +Y0.58 -Z0.58": 2.0,
+    "+X0.58 -Y0.58 -Z0.58": 2.0,
+    "+Z": 0.0,
+    "+Y": 0.0,
+    "-Y": 0.0,
+    "+X": 0.0,
+    "-X": 0.0
+   },
+   "masse": 115,
+   "presque": {},
+   "cables": {}
+  },
+  "masse": 115,
+  "gaines": [],
+  "prises": [],
+  "s": 1.9
+ },
+ {
+  "id": "14.1",
+  "titre": "Descendre S3 et le bras sur le mât de J2, serrer la vis à coin",
+  "poser": "S3",
+  "vis": [
+   {
+    "nom": "vis_j2s3",
+    "M": 4,
+    "L": 29,
+    "p": [
+     -217.5,
+     2.0,
+     1019.5
+    ],
+    "d": [
+     -0.866,
+     -0.0,
+     -0.5
+    ],
+    "tete": 11.8,
+    "ok": false,
+    "outil": null,
+    "arc": 0
+   }
+  ],
+  "quoi": "1 M4 × 25",
+  "chemin": [
+   [
+    0,
+    0,
+    1
+   ]
+  ],
+  "deux_mains": {
+   "ok": true,
+   "faces": [
+    "X",
+    "Y"
+   ],
+   "gene": {
+    "X-": {},
+    "X+": {},
+    "Y-": {},
+    "Y+": {}
+   }
+  },
+  "tient": "son poids, sur le mât",
+  "note": "2,3 kg, à deux : l’un porte, l’autre visse. Bras replié et sanglé. Goupille de montage dans J2.",
+  "sachet": 14,
+  "pb": [
+   "vis vis_j2s3 : {'tete_bouchee': {'s3_1': 31.3}}"
+  ],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "+Z": 260.0,
+    "+Y": 260.0,
+    "+Y0.71 +Z0.71": 260.0,
+    "-Y0.71 +Z0.71": 260.0,
+    "+X0.71 +Z0.71": 260.0,
+    "-X0.71 +Z0.71": 260.0,
+    "-X0.71 +Y0.71": 260.0,
+    "+X0.58 +Y0.58 +Z0.58": 260.0
+   },
+   "masse": 2277,
+   "presque": {},
+   "cables": {
+    "cables_avant_bras": 3876.7,
+    "cables_poignet": 411.8,
+    "cables_main": 255.1,
+    "cables_bras#0": 4025.7,
+    "cables_bras#1": 190.0,
+    "cables_bras#2": 70.9,
+    "cables_bras#3": 187.4,
+    "cables_bras#4": 187.4,
+    "cables_bras#5": 70.0,
+    "cables_s3#0": 5562.0,
+    "cables_s3#1": 379.0
+   }
+  },
+  "masse": 2277,
+  "gaines": [],
+  "prises": [],
+  "s": 28.0
+ },
+ {
+  "id": "14.2",
+  "titre": "Brancher la poignée J2",
+  "mob": [
+   "prises_j2",
+   "poignee_j2"
+  ],
+  "chemin": [
+   [
+    0,
+    -1,
+    0
+   ]
+  ],
+  "sachet": 14,
+  "pb": [],
+  "sortie": {
+   "ok": true,
+   "chemin": [
+    [
+     [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     260.0
+    ]
+   ],
+   "libre": {
+    "-Y": 260.0,
+    "-Y0.71 +Z0.71": 8.0,
+    "+Z": 5.0,
+    "-X0.58 -Y0.58 -Z0.58": 5.0,
+    "+Y0.71 +Z0.71": 2.0,
+    "+X0.71 +Z0.71": 2.0,
+    "+X0.71 -Y0.71": 2.0,
+    "-X0.71 -Y0.71": 2.0
+   },
+   "masse": 33,
+   "presque": {},
+   "cables": {
+    "cables_s3#0": 821.6
+   }
+  },
+  "masse": 33,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.7
+ },
+ {
+  "id": "14.3",
+  "titre": "Rebrancher la batterie",
+  "libre": true,
+  "note": "Ôter les goupilles de montage. Tenir le bras au premier démarrage.",
+  "sachet": 14,
+  "pb": [],
+  "masse": 0,
+  "vis": [],
+  "gaines": [],
+  "prises": [],
+  "s": 0.0
+ }
+]

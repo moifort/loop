@@ -59,7 +59,7 @@ for n in ('avant', 'arriere'): sort(f'carte {n}, fiches ôtées', q(PG, f'carte_
 def tourne(nom, p, d, B, L=90): h = heurts({nom: cy(np.array(p) + np.array(d) * .3, d, L, 3.5)}, B, 2.); note(not h, f'tournevis {nom}' + (f' HEURTE {h[:4]}' if h else ''))
 for x, z in PIH: tourne(f'M2,5 ({x:.0f}, {z:.0f})', (x, YC - 8.7, z), NY, {**fx(), **PG, **PH})
 for x, z in VG: tourne(f'M3 ({x:.0f}, {z:.0f})', (x, YP - EC - 2.5, z), NY, {**fx(), **PG, **PH})
-tourne('M4 du mur dans le lest, carte et calculateur en place', (*VM, ZL + EP + 4), Z, {**fx(), **PG, **sans(PH, 'energie', 'charge', 's_tronc', 'arret')}, 110)
+tourne('M4 du mur dans le lest, carte et calculateur en place', (*VM, ZL + EP + 4.8), Z, {**fx(), **PG, **sans(PH, 'energie', 'charge', 's_tronc', 'arret')}, 110)
 h = heurts({'clé': cy((-167, -72, 58.5), Z, 60, 8)}, {**fx('visserie_socle'), **q(PG, 'mur_froid')}, 2.); note(not h, f'clé à pipe M6 arrière {h[:3]}')
 # 4. fingers: 15 mm clear on two opposite sides of each plug
 tout = {**fx(), **PG, **sans(PH)}

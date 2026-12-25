@@ -49,7 +49,7 @@ for x in (-154, -45, 3): mur -= b(x, x + 2, YM - 1, YM + EP + 1, ZL - 1, ZL + EP
 def conge(x0, x1, s_):                                                  # inside bend radius, 2 mm
     y = YM if s_ < 0 else YM + EP; return b(x0, x1, min(y, y + s_ * 2), max(y, y + s_ * 2), ZL + EP, ZL + EP + 2) - cy((x0 - 1, y + s_ * 2, ZL + EP + 2), X, x1 - x0 + 2, 2, 40)
 pattes = b(-182, -154, YM, -58, ZL, ZL + EP) + b(-43, 3.01, -123, YM + EP, ZL, ZL + EP) + b(3, 48.01, -123, -108, ZL, ZL + EP) + b(48, 112, -123, YM + EP, ZL, ZL + EP) + conge(-182, -154, 1) + conge(-43, 3, -1) + conge(48, 112, -1)
-VM = (-1.5, -115)                                                       # the only M4 under the wall: in the open in front of the board, so the wall comes and goes with the board and the computer on it
+VM = (-.7, -115)                                                       # the only M4 under the wall: in the open in front of the board, so the wall comes and goes with the board and the computer on it
 pattes -= cy((-167, -72, ZL - 1), Z, 9, 3.3) + cy((*VM, ZL - 1), Z, 9, 2.25)
 # rubber edging where harnesses cross the aluminium
 def joint(x0, x1, z, ouvert=1): return b(x0, x1, YM - 1.2, YM + EP + 1.2, z - 4, z + 1.2) - b(x0 - 1, x1 + 1, YM - .02, YM + EP + .02, z - 5, z)
@@ -71,7 +71,7 @@ bloc = b(CX - 15, CX + 15, YC + 3.1, YM - .8, *BZ) - cy((CX, YM - 7.8, CZ), Y, 8
 ent = U([cy((x, YP, z), Y, 13.7, 2.5) - cy((x, YP - 1, z), Y, 16, 1.25) for x, z in PIH]) + U([cy((x, YP, z), Y, 13.7, 3) - cy((x, YP - 1, z), Y, 16, 1.5) for x, z in VG])
 ent2 = U([(cy((x, YC, z), Y, 11, 2.5) - cy((x, YC - 1, z), Y, 13, 1.35)) + (cy((x, YC - 5, z), Y, 3.5, 2.5) - cy((x, YC - 6, z), Y, 5, 1.35)) for x, z in PIH])
 vis = U([cy((x, YC - 6.5, z), Y, 25, 1.25) + cy((x, YC - 8.7, z), Y, 2.2, 2.25) for x, z in PIH]) + U([cy((x, YP - EC - 2.5, z), Y, 2.5, 2.75) + cy((x, YP - EC, z), Y, 8, 1.5) for x, z in VG])
-vis += cy((*VM, ZL + EP), Z, 4, 3.5) + cy((*VM, ZL - 8), Z, 12, 2) + cy((CX, YM + EP, CZ), Y, 1.7, 2.75) + cy((CX, YM - 7, CZ), Y, 7 + EP, 1.5)
+vis += cy((*VM, ZL + EP), Z, .8, 4.5) + cy((*VM, ZL + EP + .8), Z, 4, 3.5) + cy((*VM, ZL - 8.2), Z, 12, 2) + cy((CX, YM + EP, CZ), Y, 1.7, 2.75) + cy((CX, YM - 7, CZ), Y, 7 + EP, 1.5)
 mur -= U([cy((x, YM - 1, z), Y, 6, 1.25 if (x, z) in PIH else 1.5) for x, z in PIH + VG]) + cy((CX, YM - 1, CZ), Y, 6, 1.6)
 conv = b(-106, -72, YP, YM - .8, 73, 110); mos = b(-40, -30, YP, YP + 4, 64.5, 75) + b(-27, -17, YP, YP + 4, 64.5, 75); frein = b(-14, 2, YP, YP + 6, 64.5, 75)
 padc = b(-106, -72, YM - .8, YM, 73, 110) + b(-41, -16, YP + 4, YM, 64.5, 75) + b(-14, 2, YP + 6, YM, 64.5, 75)
@@ -92,16 +92,17 @@ def carte(s, y0, y1, n_princ, bas):
     x = lambda a, c: (min(s * a, s * c), max(s * a, s * c)); L = n_princ * 3 + 3.3; ym = (y0 + y1) / 2 + bas
     c = b(*x(212, 262), y0, y1, 69.5, 71.1) - b(*x(225, 245.6), y0 - .1, y0 + 4, 69, 71.08 + .1); soc = b(*x(213.5, 223.5), ym - L / 2, ym + L / 2, 71.1, 81); pr = b(*x(204.5, 213.5), ym - L / 2 + .5, ym + L / 2 - .5, 71.6, 80.6); return c, soc, pr, ym, L
 CAV = carte(1, -64, -40.5, 4, 0); CAR = carte(-1, -64, -38.5, 5, 0)
-S_IN = dict(avant=[('centrale', 229, 8.3), ('laterale_g', 238.3, 8.3), ('moteur_d', 248.3, 8.3)], arriere=[('lidar', 229.5, 9.5), ('laterale_g', 239.2, 8.3), ('moteur_d', 249, 8.3)])
+S_IN = dict(avant=[('centrale', 229, 8.3), ('laterale_g', 238.3, 8.3), ('moteur_d', 248.3, 10)], arriere=[('lidar', 229.5, 9.5), ('laterale_g', 239.2, 8.3), ('moteur_d', 249, 10)])
 T = {'avant': {}, 'arriere': {}}; fem = {'avant': [], 'arriere': []}; mal = {'avant': [], 'arriere': []}
 for nom, s, (y0, y1) in (('avant', 1, (-64, -40.5)), ('arriere', -1, (-64, -38.5))):
     for n, x, w in S_IN[nom]:
-        h = 4.6; fem[nom].append(b(s * x - w / 2, s * x + w / 2, y1 - 7, y1, 71.1, 71.1 + h)); mal[nom].append(b(s * x - w / 2 + .5, s * x + w / 2 - .5, y1, y1 + 6, 71.3, 71 + h)); T[nom][n] = ((s * x, y1 + 6, 71.1 + h / 2), NY)
+        h, pr = (6.5, 7) if n == 'moteur_d' else (4.6, 6.2)                      # motors: 9 x 6.2 mm, probes and data: 7.3 x 4.3, one never enters the other
+        fem[nom].append(b(s * x - w / 2, s * x + w / 2, y1 - pr, y1, 71.1, 71.1 + h)); mal[nom].append(b(s * x - w / 2 + .5, s * x + w / 2 - .5, y1, y1 + 6, 71.3, 71 + h)); T[nom][n] = ((s * x, y1 + 6, 71.1 + h / 2), NY)
     for n, y in (('coin_g', y1 - 3.6), ('centre', y0 + 3.9)):
         fem[nom].append(b(*sorted((s * 255, s * 262)), y - 3.9, y + 3.9, 71.1, 75.7)); mal[nom].append(b(*sorted((s * 262, s * 268)), y - 3.6, y + 3.6, 71.3, 75.5)); T[nom][n] = ((s * 268, y, 73.4), (-s, 0, 0))
-    for n, xx in (('laterale_d', s * 229.6), ('coin_d', s * 241)): fem[nom].append(b(xx - 4.1, xx + 4.1, y0 + 4, y0 + 11, 71.1, 75.7)); mal[nom].append(b(xx - 3.6, xx + 3.6, y0 - 2, y0 + 4, 71.3, 75.5)); T[nom][n] = ((xx, y0 - 2, 73.4), Y)
+    for n, xx in (('laterale_d', s * 229.6), ('coin_d', s * 241)): fem[nom].append(b(xx - 4.1, xx + 4.1, y0 + 4, y0 + 10.2, 71.1, 75.7)); mal[nom].append(b(xx - 3.6, xx + 3.6, y0 - 2, y0 + 4, 71.3, 75.5)); T[nom][n] = ((xx, y0 - 2, 73.4), Y)
 for nom, s in (('avant', 1), ('arriere', -1)):                          # left motor: upright socket, its plug goes in from above, board in place
-    x = s * 231; fem[nom].append(b(x - 3.65, x + 3.65, -51.9, -47.6, 71.1, 77)); mal[nom].append(b(x - 3.65, x + 3.65, -51.9, -47.6, 77, 83)); T[nom]['moteur_g'] = ((x, -49.75, 83), NZ)
+    x = s * 231; y = -50.2; fem[nom].append(b(x - 4.5, x + 4.5, y - 3.1, y + 3.1, 71.1, 77.5)); mal[nom].append(b(x - 4.5, x + 4.5, y - 3.1, y + 3.1, 77.5, 84)); T[nom]['moteur_g'] = ((x, y, 84), NZ)
 for nom, C in (('avant', CAV), ('arriere', CAR)):
     s = 1 if nom == 'avant' else -1; xs = sorted((s * 236, s * 246)); G[f'carte_{nom}'] = [('circuit', C[0], VERT), ('prises', C[1] + U(fem[nom]), JAUNE), ('puce', b(*xs, C[3] - .6, C[3] + 4.4, 71.1, 72.6), NOIR)]
 def lie():                                                             # sockets must not share the same place, the union would hide it
@@ -121,7 +122,7 @@ G['plots_moteurs'] = [('corps', U([b(x - 15.5, x + 15.5, y - 12, y + 12, 32, 35.
 # ------------------------------------------------------------------ what changes on the neighbours
 def butees(s):
     """stops printed with the cassette: the board cannot slide when its big plug is pulled"""
-    x = lambda a, c: (min(s * a, s * c), max(s * a, s * c)); y1 = -40.5 if s > 0 else -38.5; k = b(*x(208.7, 211.8), -64.4, -60.2, 66, 70.6) + b(*x(208.7, 211.8), y1 - 3.4, y1, 66, 70.6); return k if s > 0 else k + b(-222, -215, -38.3, -35.8, 66, 70.6)
+    x = lambda a, c: (min(s * a, s * c), max(s * a, s * c)); y1 = -40.5 if s > 0 else -38.5; k = b(*x(206.8, 211.8), -64.4, -60.2, 66, 70.6) + b(*x(206.8, 211.8), y1 - 3.4, y1, 66, 70.6); return k if s > 0 else k + b(-222, -215, -38.3, -35.8, 66, 70.6)
 def fentes(s):
     """the window of each cassette probe is open upwards: the probe goes down with its cable already plugged"""
     R = [b(296, 302.4, -2.8, 2.8, 68, 99)] + [b(-6, 2.4, -2.8, 2.8, 68, 99).rotate([0, 0, 45 * t]).translate([301.45, 111.45 * t, 0]) for t in (1, -1)]; return U(R if s > 0 else [k.mirror([1, 0, 0]) for k in R])

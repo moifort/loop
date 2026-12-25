@@ -1,5 +1,5 @@
 """Bodies the model draws in one piece but that are mounted one by one. Only in memory, nothing is written in the project.
-lest#0 5 mm plate, lest#1 12 mm plate | visserie_socle#0-3, #10-13 M4 of the bearings, #4-9 M6 screws, #14-19 their nuts (14 rear right, on the cold wall; 15 rear left; 16-19 under the brackets)
+lest#0 5 mm plate, lest#1 12 mm plate | visserie_socle#0-3, #10-13 M4 of the bearings, #4-9 M6 screws, #14-19 their nuts (14 rear right, on the cold wall; 15 rear left; 16-19 under the brackets), #20-23 plates of the bearings (rear right, rear left, front right, front left)
 vis_carrosserie#0-3 whole screws (rear right, rear left, front right, front left)
 visserie_poignet #0 #1 M2 of J6 | #2 free horn J5 | #3 driven horn J5 | #4 #5 M3 of cover J5 | #6-9 M3 of horn J5
 visserie_paume #0 #1 M2 of J7 | #2 horn J6 | #3-6 M3 of the palm        visserie_doigt #0 free horn J7 | #1 driven horn J7 | #2 #3 M3 right side | #4-7 M3 left side"""
@@ -22,9 +22,10 @@ def _palonnier(A, n, i, axe, h):
 def decoupe(A):
     if 'lest' in A.TOUT: k = A.C0.K('lest'); A._N['lest'] = [k ^ B(-300, 300, -300, 300, 0, 37), k ^ B(-300, 300, -300, 300, 37, 99)]; _refait(A, 'lest')
     v = list(A.morceaux('visserie_socle')); ec = []
+    bb = lambda k: k.bounding_box(); pl = [k for k in v if bb(k)[3] - bb(k)[0] > 30]; m6 = [k for k in v if abs(bb(k)[0]) < 200]; m4 = [k for k in v if bb(k)[3] - bb(k)[0] <= 30 and abs(bb(k)[0]) >= 200]; assert len(v) == 18 and len(m6) == 6 and len(m4) == 8, 'visserie_socle'; v = m4[:4] + m6 + m4[4:]
     for j in range(4, 10):
         b = v[j].bounding_box(); x, y = (b[0] + b[3]) / 2, (b[1] + b[4]) / 2; z0 = 53 if x > 0 else 52 if y < 0 else 49; tige = m3.Manifold.cylinder(200, 3.05, 3.05, 48).translate([x, y, -50]); haut = B(x - 9, x + 9, y - 9, y + 9, z0 - .01, 99); ec.append((v[j] ^ haut) - tige); v[j] = v[j] - (haut - tige)
-    A._N['visserie_socle'] = v + ec; _refait(A, 'visserie_socle')
+    A._N['visserie_socle'] = v + ec + pl; _refait(A, 'visserie_socle')
     p = list(A.morceaux('vis_carrosserie')); R = []
     if len(p) > 4:
         for t in [q for q in p if q.bounding_box()[2] > 51]: a = t.bounding_box(); f = min((q for q in p if q.bounding_box()[2] < 51), key=lambda q: abs(q.bounding_box()[0] - a[0]) + abs(q.bounding_box()[1] - a[1])); R.append(m3.Manifold.batch_boolean([t, f], m3.OpType.Add))
