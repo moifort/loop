@@ -142,8 +142,10 @@ def vis_de(E, n):
         a0, b0 = large[:2].any(), large[-2:].any()
         if b0 and not a0: a = -a; prof = prof[::-1]; large = large[::-1]
         elif a0 and b0 and prof[-2:].max() < prof[:2].max() and False: pass
+        if q_ in pieces.RETOURNEES and a @ np.sign(t.center_mass * [0, 1, 0]) > 0: a = -a; prof = prof[::-1]; large = large[::-1]          # nut taken for the head
         p = t.center_mass + a * ((t.vertices - t.center_mass) @ a).min(); j = 0
         while j < len(large) and large[j]: j += 1
+        if q_.startswith(('vis_s1', 'vis_s2', 'vis_s3')): k = k ^ (C0.cylindre(p, a, L, tige + .15) + C0.cylindre(p, a, 4.2, prof[:max(j, 1)].max() + .3))          # the nut stays
         R.append(Vis(nom=q_, i=i, p=p, d=a, L=L, m=min((1.6, 2, 2.5, 3, 4, 5, 6), key=lambda x: abs(x - 2 * tige)), tige=2 * tige, tete=2 * prof[:max(j, 1)].max(), ecrou=bool(large[j + 1:].any()), k=k))
     return R
 OUTILS = dict(tournevis=(80, 95, 12.), long=(150, 95, 12.), tres_long=(250, 95, 12.))
@@ -153,9 +155,14 @@ def repere(d):
 def cyl(p, d, L, r, n=24): return C0.cylindre(p, d, L, r, n)
 def acces(E, v, hors=(), recul=True):
     """tries the ordinary screwdriver, longer ones, then an angled key; hors: parts already off"""
+    if v.nom in pieces.ECROUS:                                                  # nut: socket from above, hollow, 15 mm outside
+        b = np.array(v.k.bounding_box()).reshape(2, 3); p = np.array([*b.mean(0)[:2], b[1][2]]); u = np.array([0, 0, 1.]); k = cyl(p - u * 5, u, 85, 7.5) - cyl(p - u * 6, u, 60, 5.9) + cyl(p + u * 80, u, 95, 12); x = heurte(E, k, {v.nom} | set(TAB(hors)), 3.)
+        return dict(ok=not x, outil='douille_10' if not x else None, vis_sort=not heurte(E, v.k.translate(u * 40), {v.nom} | set(TAB(hors)), 3.), gene=x, cables=heurte(E, k, {v.nom}, 3., True))
     out = -v.d; h = {v.nom} | set(TAB(hors)); lame = max(v.m * .75, 1.5) / 2 + .6; pb = {}
+    film = heurte(E, cyl(v.p + out * .02, out, max(v.L, 8), v.tete / 2 - .15, 32), h, .3)                    # material right in front of the head, however thin
+    if film: return dict(ok=False, outil=None, arc=0, gene=dict(tete_bouchee=film))
     for o, (L, m, r) in OUTILS.items():
-        k = cyl(v.p + out * .5, out, L, lame) + cyl(v.p + out * L, out, m, r); x = heurte(E, k, h, 3.)
+        k = cyl(v.p + out * .02, out, L, lame) + cyl(v.p + out * L, out, m, r); x = heurte(E, k, h, 3.)
         if not x: return dict(ok=True, outil=o, vis_sort=not heurte(E, v.k.translate(out * (v.L + 4)), h, 3.) if recul else None, cables=heurte(E, k, h, 3., True))
         pb[o] = x
     R = repere(v.d); A = []                                                     # angled key: 20 mm stem, 65 mm arm swept by 15 degrees
@@ -186,6 +193,7 @@ def geste_vis(E, v, outil='tournevis', taille='moyenne', hors=(), gauche=False):
                 if not bon(P.bilan(Q[0])): break
                 q = Q[0]; arc[s * j] = q
     return dict(ok=not no and len(arc) >= 4, arc=15 * (len(arc) - 1), bilan=b0, q=q0, arcs=arc, R=R, o=o, outil=outil, taille=taille, gauche=gauche, th0=th0)
+import pieces; pieces.decoupe(sys.modules[__name__])
 # ---------------------------------------------------------------- hands on parts
 def saisir(E, mob, d, taille='moyenne', hors=(), n=6, mu=.5, gauche=False, large=105, rng=None):
     """pairs of facing spots a thumb and a finger can reach, able to pull along d; the hand must also fit. d: way out"""
@@ -205,7 +213,7 @@ def saisir(E, mob, d, taille='moyenne', hors=(), n=6, mu=.5, gauche=False, large
     best = None; cd = coude(np.eye(3), np.zeros(3))
     for j in choix:
         for x, y in (J[j], J[j][::-1]):
-            P = Prise(M, [('pouce', a[x], b[x]), ('index' if l[x, y] < 60 else 'majeur', a[y], b[y])], [f, table, lambda q: f(q - d * 12)], [me], jeu=1., coude=cd); Q, F = P.resoudre(autour(P, rng, 10, 16), 30); res['essais'] += 1
+            P = Prise(M, [('pouce', a[x], b[x]), ('index' if l[x, y] < 60 else 'majeur', a[y], b[y])], [f, table, lambda q: f(q + d * 12)], [me], jeu=1., coude=cd); Q, F = P.resoudre(autour(P, rng, 10, 16), 30); res['essais'] += 1
             for q in Q[:3]:
                 bl = P.bilan(q)
                 if best is None or (not bon(bl), F[0]) < best[:2]: best = (not bon(bl), F[0], q, bl, a[x], a[y])

@@ -27,7 +27,7 @@ def verifie(e, avant, mob, vis, apres, mains=False):
         for v in vis_de(F, n):
             a = acces(F, v); o = dict(nom=n, M=v.m, L=round(v.L), p=v.p.round(1).tolist(), d=v.d.round(3).tolist(), tete=round(v.tete, 1), **{k: a[k] for k in ('ok', 'outil', 'vis_sort', 'arc') if k in a}); r['vis'].append(o)
             if not a['ok'] or a.get('vis_sort') is False: r['pb'].append(f'vis {n} : ' + str(a.get('gene') or 'ne peut pas ressortir')[:200])
-            elif mains and a['outil'] in OUTILS:
+            elif mains and a.get('outil') in OUTILS:
                 g = geste_vis(F, v, a['outil']); g['ok'] or (g := geste_vis(F, v, a['outil'], gauche=True)); o['main'] = dict(ok=g['ok'], arc=g['arc'], gauche=g['gauche']); g['ok'] or r['pb'].append(f"vis {n} : la main ne tourne pas ({g['bilan']})")
     r['gaines'] = []
     for n in e.get('gaines', []):
