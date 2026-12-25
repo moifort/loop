@@ -309,6 +309,16 @@ const benchChecks = {
    "date": "2026-12-25"
   },
   {
+   "id": "recharge",
+   "family": "equilibre",
+   "kind": "calcul",
+   "question": "La recharge sans contact tient-elle ses cibles de chaleur et de durée ?",
+   "command": "uv run --no-project 3d-builds/recharge/source/etude.py",
+   "state": "ok",
+   "seconds": 52,
+   "date": "2026-12-25"
+  },
+  {
    "id": "scans",
    "family": "geometrie",
    "kind": "calcul",
@@ -475,7 +485,7 @@ const benchChecks = {
    "question": "La page du banc fonctionne-t-elle ?",
    "command": "node banc/test_page.cjs",
    "state": "ok",
-   "seconds": 15,
+   "seconds": 10,
    "date": "2026-12-25"
   }
  ]
