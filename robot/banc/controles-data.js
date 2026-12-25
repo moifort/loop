@@ -15,7 +15,7 @@ const benchChecks = {
    "question": "Le banc retrouve-t-il les marges et les couples du simulateur ?",
    "command": "uv run --no-project banc/test_banc.py",
    "state": "ok",
-   "seconds": 2,
+   "seconds": 1,
    "date": "2026-12-25"
   },
   {
@@ -55,7 +55,7 @@ const benchChecks = {
    "question": "Le résultat tient-il avec un pas de calcul divisé par deux ?",
    "command": "uv run --no-project mujoco/check_forward.py poses.json",
    "state": "ok",
-   "seconds": 8,
+   "seconds": 7,
    "date": "2026-12-25"
   },
   {
@@ -95,7 +95,7 @@ const benchChecks = {
    "question": "Nano prend-il huit objets du quotidien ?",
    "command": "uv run --no-project mujoco/domestic.py --poses poses.json",
    "state": "ok",
-   "seconds": 7,
+   "seconds": 6,
    "date": "2026-12-25"
   },
   {
@@ -105,7 +105,7 @@ const benchChecks = {
    "question": "Les réglages de prise tiennent-ils hors des cas choisis ?",
    "command": "uv run --no-project mujoco/grip_trials.py",
    "state": "ok",
-   "seconds": 31,
+   "seconds": 28,
    "date": "2026-12-25"
   },
   {
@@ -115,7 +115,7 @@ const benchChecks = {
    "question": "Anses, verre et linge : que donne la prise ?",
    "command": "uv run --no-project mujoco/special.py",
    "state": "ok",
-   "seconds": 10,
+   "seconds": 9,
    "date": "2026-12-25"
   },
   {
@@ -145,7 +145,7 @@ const benchChecks = {
    "question": "Adapter le geste à l'objet aide-t-il ?",
    "command": "uv run --no-project mujoco/adaptive.py",
    "state": "ok",
-   "seconds": 36,
+   "seconds": 35,
    "date": "2026-12-25"
   },
   {
@@ -155,7 +155,7 @@ const benchChecks = {
    "question": "Quelle forme de pince porte le mieux ?",
    "command": "uv run --no-project mujoco/profiles.py",
    "state": "ok",
-   "seconds": 147,
+   "seconds": 120,
    "date": "2026-12-25"
   },
   {
@@ -165,7 +165,7 @@ const benchChecks = {
    "question": "Les doigts dessinés entrent-ils sans heurter l'objet ?",
    "command": "uv run --no-project mujoco/motion.py",
    "state": "ok",
-   "seconds": 41,
+   "seconds": 31,
    "date": "2026-12-25"
   },
   {
@@ -175,7 +175,7 @@ const benchChecks = {
    "question": "La pince retenue lève-t-elle et transporte-t-elle ?",
    "command": "uv run --no-project mujoco/a06.py",
    "state": "ok",
-   "seconds": 152,
+   "seconds": 113,
    "date": "2026-12-25"
   },
   {
@@ -185,7 +185,7 @@ const benchChecks = {
    "question": "L'embout tactile change-t-il la prise ?",
    "command": "uv run --no-project mujoco/test_touch.py",
    "state": "ok",
-   "seconds": 50,
+   "seconds": 39,
    "date": "2026-12-25"
   },
   {
@@ -195,7 +195,7 @@ const benchChecks = {
    "question": "Le bras atteint-il les 128 cibles ?",
    "command": "uv run --no-project ai/check.py",
    "state": "ok",
-   "seconds": 7,
+   "seconds": 6,
    "date": "2026-12-25"
   },
   {
@@ -205,7 +205,7 @@ const benchChecks = {
    "question": "Le socle réussit-il les 48 trajets ?",
    "command": "uv run --no-project ai/check_drive.py",
    "state": "ok",
-   "seconds": 53,
+   "seconds": 65,
    "date": "2026-12-25"
   },
   {
@@ -215,7 +215,7 @@ const benchChecks = {
    "question": "Les roues à galets passent-elles tapis et seuils ?",
    "command": "uv run --no-project ai/check_rollers.py",
    "state": "ok",
-   "seconds": 19,
+   "seconds": 18,
    "date": "2026-12-25"
   },
   {
@@ -225,7 +225,7 @@ const benchChecks = {
    "question": "La caméra suffit-elle à trouver la cible ?",
    "command": "uv run --no-project ai/check_vision.py",
    "state": "ok",
-   "seconds": 29,
+   "seconds": 19,
    "date": "2026-12-25"
   },
   {
@@ -235,7 +235,7 @@ const benchChecks = {
    "question": "Nano évite-t-il un obstacle imprévu ?",
    "command": "node ai/test_perception.cjs",
    "state": "ok",
-   "seconds": 9,
+   "seconds": 8,
    "date": "2026-12-25"
   },
   {
@@ -245,7 +245,7 @@ const benchChecks = {
    "question": "Traverse-t-il l'appartement et s'arrête-t-il au bord d'une marche ?",
    "command": "node ai/test_home.cjs",
    "state": "ok",
-   "seconds": 38,
+   "seconds": 35,
    "date": "2026-12-25"
   },
   {
@@ -255,7 +255,7 @@ const benchChecks = {
    "question": "La carte fait-elle gagner du temps ?",
    "command": "node ai/test_memory.cjs",
    "state": "ok",
-   "seconds": 33,
+   "seconds": 28,
    "date": "2026-12-25"
   },
   {
@@ -265,7 +265,7 @@ const benchChecks = {
    "question": "La carte 3D montre-t-elle ce qui gêne le passage ?",
    "command": "node ai/test_fusion.cjs",
    "state": "ok",
-   "seconds": 7,
+   "seconds": 6,
    "date": "2026-12-25"
   },
   {
@@ -275,7 +275,7 @@ const benchChecks = {
    "question": "Nano explore-t-il sans carte de départ ?",
    "command": "node ai/test_fusion.cjs --discovery",
    "state": "ok",
-   "seconds": 10,
+   "seconds": 8,
    "date": "2026-12-25"
   },
   {
@@ -295,7 +295,7 @@ const benchChecks = {
    "question": "Les câbles gardent-ils un rayon de pliage suffisant ?",
    "command": "node banc/cables.cjs",
    "state": "echec",
-   "seconds": 8,
+   "seconds": 7,
    "date": "2026-12-25"
   },
   {
@@ -305,7 +305,7 @@ const benchChecks = {
    "question": "La pince s'ouvre-t-elle sans se toucher ?",
    "command": "uv run --no-project --python 3.13 --with numpy --with scipy --with shapely --with trimesh --with scikit-image --with numba --with mapbox-earcut --with manifold3d python check_gripper.py",
    "state": "ok",
-   "seconds": 5,
+   "seconds": 3,
    "date": "2026-12-25"
   },
   {
@@ -315,7 +315,7 @@ const benchChecks = {
    "question": "La nouvelle pince tient-elle les objets de 8 à 75 mm sans casser ?",
    "command": "uv run --no-project --python 3.13 --with numpy --with scipy --with shapely --with trimesh --with scikit-image --with numba --with mapbox-earcut --with manifold3d --with scikit-image --with pyamg --with networkx python 3d-builds/pince/source/controle.py",
    "state": "ok",
-   "seconds": 13,
+   "seconds": 10,
    "date": "2026-12-25"
   },
   {
@@ -325,7 +325,7 @@ const benchChecks = {
    "question": "La recharge sans contact tient-elle ses cibles de chaleur et de durée ?",
    "command": "uv run --no-project 3d-builds/recharge/source/etude.py",
    "state": "ok",
-   "seconds": 41,
+   "seconds": 38,
    "date": "2026-12-25"
   },
   {
@@ -335,7 +335,7 @@ const benchChecks = {
    "question": "La station et son récepteur entrent-ils dans Nano sans rien toucher ?",
    "command": "uv run --no-project 3d-builds/recharge/source/place.py",
    "state": "ok",
-   "seconds": 2,
+   "seconds": 1,
    "date": "2026-12-25"
   },
   {
@@ -345,7 +345,7 @@ const benchChecks = {
    "question": "Le socle reste-t-il assez froid sans ventilateur ?",
    "command": "uv run --no-project 3d-builds/thermique-cablage/source/thermique.py",
    "state": "ok",
-   "seconds": 16,
+   "seconds": 15,
    "date": "2026-12-25"
   },
   {
@@ -359,13 +359,23 @@ const benchChecks = {
    "date": "2026-12-25"
   },
   {
+   "id": "montage",
+   "family": "geometrie",
+   "kind": "calcul",
+   "question": "Nano se monte-t-il et se répare-t-il, pièce par pièce, du socle au bras ?",
+   "command": "uv run --no-project 3d-builds/montage/source/controle.py",
+   "state": "ok",
+   "seconds": 48,
+   "date": "2026-12-25"
+  },
+  {
    "id": "scans",
    "family": "geometrie",
    "kind": "calcul",
    "question": "Le LiDAR tient-il dans le socle aux neuf positions ?",
    "command": "uv run --no-project --python 3.13 --with numpy --with scipy --with shapely --with trimesh --with cadquery==2.7.0 --with networkx --with rtree python socle/check_scans.py",
    "state": "ok",
-   "seconds": 20,
+   "seconds": 18,
    "date": "2026-12-25"
   },
   {
@@ -375,7 +385,7 @@ const benchChecks = {
    "question": "Le simulateur rejoue-t-il les seize trajets ?",
    "command": "node mujoco/test.cjs",
    "state": "ok",
-   "seconds": 21,
+   "seconds": 18,
    "date": "2026-12-25"
   },
   {
@@ -385,7 +395,7 @@ const benchChecks = {
    "question": "La page Efforts virtuels s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_effort.cjs",
    "state": "ok",
-   "seconds": 6,
+   "seconds": 5,
    "date": "2026-12-25"
   },
   {
@@ -405,7 +415,7 @@ const benchChecks = {
    "question": "La page Approche et objets s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_domestic.cjs",
    "state": "ok",
-   "seconds": 17,
+   "seconds": 15,
    "date": "2026-12-25"
   },
   {
@@ -415,7 +425,7 @@ const benchChecks = {
    "question": "La page Prises spéciales s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_special.cjs",
    "state": "ok",
-   "seconds": 15,
+   "seconds": 14,
    "date": "2026-12-25"
   },
   {
@@ -425,7 +435,7 @@ const benchChecks = {
    "question": "La page Reprise automatique s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_recovery.cjs",
    "state": "ok",
-   "seconds": 3,
+   "seconds": 2,
    "date": "2026-12-25"
   },
   {
@@ -445,7 +455,7 @@ const benchChecks = {
    "question": "La page Geste complet s'affiche-t-elle avec les bons chiffres ?",
    "command": "node mujoco/test_motion.cjs",
    "state": "ok",
-   "seconds": 10,
+   "seconds": 9,
    "date": "2026-12-25"
   },
   {
@@ -475,7 +485,7 @@ const benchChecks = {
    "question": "La page Atteindre une cible fonctionne-t-elle ?",
    "command": "node ai/test.cjs",
    "state": "ok",
-   "seconds": 2,
+   "seconds": 3,
    "date": "2026-12-25"
   },
   {
@@ -485,7 +495,7 @@ const benchChecks = {
    "question": "La page Caméra RGB-D fonctionne-t-elle ?",
    "command": "node ai/test_vision.cjs",
    "state": "ok",
-   "seconds": 5,
+   "seconds": 4,
    "date": "2026-12-25"
   },
   {
@@ -495,7 +505,7 @@ const benchChecks = {
    "question": "La page Se déplacer retrouve-t-elle MuJoCo ?",
    "command": "node ai/test_drive.cjs",
    "state": "ok",
-   "seconds": 4,
+   "seconds": 5,
    "date": "2026-12-25"
   },
   {
@@ -505,7 +515,7 @@ const benchChecks = {
    "question": "La page Roues et contacts fonctionne-t-elle ?",
    "command": "node ai/test_rollers.cjs",
    "state": "ok",
-   "seconds": 5,
+   "seconds": 4,
    "date": "2026-12-25"
   },
   {
@@ -515,7 +525,7 @@ const benchChecks = {
    "question": "Le jumeau numérique et le menu de toutes les pages fonctionnent-ils ?",
    "command": "node jumeau/test.cjs",
    "state": "ok",
-   "seconds": 38,
+   "seconds": 37,
    "date": "2026-12-25"
   },
   {
