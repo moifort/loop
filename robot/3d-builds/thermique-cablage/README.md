@@ -58,7 +58,7 @@ Pour un Nano discret en mouvement, il faut changer les moteurs de roue ou rouler
 
 | Pièce | Détail |
 |---|---|
-| Mur froid | Aluminium 1050 de 3 mm, 294 × 77 mm, trois pattes pliées, peint en noir mat, 172 g. Une vis M6 du socle, deux M4 × 12 dans le lest |
+| Mur froid | Aluminium 1050 de 3 mm, 294 × 77 mm, trois pattes pliées, peint en noir mat, 189 g. Un écrou M6 du socle et une seule M4 × 12 dans le lest, avec sa rondelle |
 | Carte mère | 206 × 61 mm. Convertisseur, 5 V, quatre fusibles, deux condensateurs de 330 µF, limiteur de retour des roues, adaptateurs de bus |
 | Convertisseur | TDK-Lambda i7A4W033A033V, 18 à 60 V, 33 A, plaqué au mur. **Réglé à 11,5 V** |
 | Calculateur | Raspberry Pi 5 enfiché sur la carte, SSD au dos. Un bloc d’aluminium de 30 × 25 mm relie la puce au mur |
@@ -67,7 +67,7 @@ Pour un Nano discret en mouvement, il faut changer les moteurs de roue ou rouler
 **11,5 V et non 12.** Le ST-3200 accepte 12 V au plus. Le convertisseur est précis à 3,5 %, donc 11,8 V pourrait dépasser.
 L’ancien convertisseur, fixé à 12,5 V, dépassait déjà.
 
-Neuf vis en plus, trois pièces en plus, 230 g en moins. L’ancienne électronique tenait par des clips, mais un pad thermique demande une pression.
+Huit vis en plus, trois pièces en plus, 230 g en moins. L’ancienne électronique tenait par des clips, mais un pad thermique demande une pression.
 Marge au freinage avec la vraie position des pièces : 14,1 mm, contre 14,8 avant et 10 exigés ([`equilibre.py`](source/equilibre.py)).
 
 ## Câblage
@@ -94,7 +94,7 @@ Un faisceau par fonction, d’un seul tenant, une prise à chaque bout. Il se pr
   Aux points d’appui, un tour de [ruban feutre](https://tesa.com/en/industry/tesa-51608.html) évite que les câbles claquent.
 - **Puissance et données dans deux gaines.** La masse des moteurs et celle des données ne se rejoignent que sur la carte mère.
 - **Avant et arrière passent dans le couloir du lest**, tenus par quatre peignes sans vis. Le dessin montre un rang de fils sur deux.
-- **La batterie sort seule** : on débranche son câble, on la lève de 33 mm, puis on la tire vers la gauche. Les autres câbles restent en place.
+- **La batterie sort seule** : on débranche son câble, on ouvre les sangles, puis on tire le ruban orange vers la gauche. Les autres câbles restent en place.
 - Les prises de la carte ont besoin d’une languette de tirage, à coller. Leur modèle reste à choisir.
 
 ### Arrêt d’urgence

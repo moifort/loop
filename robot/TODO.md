@@ -195,7 +195,13 @@ Prochain essai proposé · Relier la détection du vide [V11](nano-bom.html#v11)
 - [ ] Finir le câblage en nappes · [Faisceaux et démontage](3d-builds/nappes/README.md)
   - Choisir pour J1 : réduction 4:1, ou charge limitée dans la pose lave-vaisselle. Avec l’ossature allégée et la pince redessinée, J1 est à 105 % au banc.
   - Redessiner la jonction des deux moitiés de S3 : facteur 1,0 pour 2 visés.
-  - Agrandir les poches des prises moteurs du bras, dessiner la glissière du LiDAR et le patin de butée de J3.
+  - Dessiner la glissière du LiDAR et le patin de butée de J3.
+- [ ] Monter Nano pour de vrai, sachet par sachet · [Schéma 3D](3d-builds/montage/schema.html) · [Étude](3d-builds/montage/README.md)
+  - Dessiner ce qui manque : fixations des sondes de côté, de la prise de charge et des capteurs Hall, griffes de la prise de J2, goupilles de montage de J1 et J2.
+  - Trouver le roulement 49 × 62 × 8 du réducteur, ou adapter la butée à un 61810. Il porte seul le basculement de J1 et J2.
+  - Essayer J1 au levier, 20 N·m puis 53 N·m, avant de poser le S dessus.
+  - Casser trois éprouvettes de PETG imprimées debout, 10 000 cycles à 6 MPa : les coques du bras dépassent la limite supposée.
+  - Commencer par les gestes notés « place juste » dans l’étude.
 - [ ] Essayer le socle sans ventilateur · [Chaleur, câblage et mesures](3d-builds/thermique-cablage/README.md)
   - Mesurer la puissance du Pi 5 avec le vrai logiciel, puis la température de quatre servos de roue après dix minutes de poussée, avec et sans tampon.
   - Dessiner le schéma de la carte mère : arrêt d’urgence à deux canaux, courant d’appel, limiteur à 13 V, fusibles. Régler le convertisseur à 11,5 V.
