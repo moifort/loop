@@ -34,7 +34,7 @@ const courbe = (T, V) => {
   }
 }
 const piste = (...k) => courbe(k.map(a => a[0]), k.map(a => a[1]))
-const BALLE = { x: 440, y: -613.7 }, ICI = BALLE.x + 261, RECUL = 240, GARE = ICI + 950      // where the orange comes to rest, like a full stop after the word, and where Nano stops to reach it. RECUL: it backs away once the orange is on the stand. GARE: its charging plate, straight ahead; everything after happens there
+const BALLE = { x: 440, y: -613.7 }, ICI = BALLE.x + 261, GARE = ICI + 950      // where the orange comes to rest, like a full stop after the word, and where Nano stops to reach it. It stays there to put it on the stand. GARE: its charging plate, straight ahead; everything after happens there
 const PLI = { j1: 180, j2: 0, j3: 111.7, j4: -130, j5: -100, j6: -90, j7: 0 }
 const P = {
   // joints, in degrees. Poses solved on the CAD: the floor and 1.80 m are really reached, and the hand comes straight down with a finger on each side of the orange. The fingers close during the last 25 mm and the hand leaves at once: no stop. The stand is up before the orange comes over it
@@ -46,7 +46,7 @@ const P = {
   j6: piste([1.5, -90], [2.12, 0], [3.096, 0], [3.495, 90], [4.03, 90], [4.2, 0], [5.94, 0], [6.07, -90], [6.75, -90], [6.87, 0], [7.96, 0], [8.22, 90], [8.8, 90], [9.02, 0], [10.52, 0], [10.7, -90]),
   j7: piste([1.8, 0], [2.2, 84], [2.544, 84], [2.767, 62], [3.75, 62], [3.8, 80], [4.03, 80], [4.16, 26], [5.94, 26], [6.07, 0], [6.75, 0], [6.87, 26], [7.96, 26], [8.22, 84], [8.48, 84], [8.53, 67], [8.84, 67], [9.02, 26], [10.52, 26], [10.7, 0]),
   // base on the floor
-  x: piste([0, 0], [1.3, ICI], [3.81, ICI], [3.95, ICI - RECUL], [5.98, ICI - RECUL], [6.34, GARE]), vx: piste([5.7, ICI - RECUL], [6.04, GARE]), y: piste([.06, 0], [.6, -70], [1.2, 0]), cap: piste([0, 0], [.5, -17], [1.12, 0], [7.36, 0], [7.92, 360]),
+  x: piste([0, 0], [1.3, ICI], [5.98, ICI], [6.34, GARE]), vx: piste([5.7, ICI], [6.04, GARE]), y: piste([.06, 0], [.6, -70], [1.2, 0]), cap: piste([0, 0], [.5, -17], [1.12, 0], [7.36, 0], [7.92, 360]),
   suit: piste([0, 0], [.02, 0], [.7, 1]),                                                     // 1: the camera follows the robot right away
   lettres: piste([0, 1], [.62, 0], [11.36, 0], [11.88, 1]),                                // they sink into the floor, and at the end they come back up
   bleu: piste([3.97, 0], [4.3, 1], [11.5, 1], [11.86, 0]), encre: piste([4.1, 0], [4.13, 1], [11.66, 1], [11.7, 0]),
@@ -57,7 +57,7 @@ const P = {
   oeil: piste([7.32, 0], [7.4, 1], [7.88, 1], [7.96, 0]), oeilMain: piste([8.1, 0], [8.2, 1], [8.44, 1], [8.52, 0]), mug: piste([8.2, 0], [8.4, 1], [8.76, 1], [8.88, 0]),
   gare: piste([5.8, 0], [5.98, 1], [6.76, 1], [6.88, 0]), onde: piste([6.31, 0], [6.36, 1], [6.74, 1], [6.82, 0]), charge: piste([6.34, 0], [6.4, .08], [6.6, .92], [6.66, 1]),      // the charging station, the current, and how full Nano is (the ring on the floor and the counter)
   k: piste([9.96, 0], [10.5, 1], [11, 1], [11.66, 0]),
-  socle: piste([3.252, 0], [3.549, 1], [4, 1], [4.2, 0]),                                       // the stand, as high as the hand can put something down
+  socle: piste([3.252, 0], [3.549, 1], [3.96, 1], [4.13, 0]),                                       // the stand, as high as the hand can put something down
 }
 // « Conçu pour durer »: every body slams home at once, like a door (ferme, at CLAQUE); the four wheels snap on one after the other (ROUE_T),
 // the screws drive in from the base up (visse), and all locks at VERROU. HEURTS: when it hits, and how hard
@@ -84,8 +84,8 @@ const CAM = [
   { t: .01, c: 'point', az: -90, el: 3, a: [.06, .08, .94, .84], p: [.06, .08, .95, .78] },
   { t: .72, c: [0, -90, 370], az: -47, el: 13, w: 1240, h: 1080, a: LM, p: PM, m: { c: [60, -40, 370], w: 1480 } },      // three quarters: height, length and width read at once
   { t: 1.36, c: [0, -90, 370], az: -39, el: 13, w: 1240, h: 1080, a: LM, p: PM, m: { c: [60, -40, 370], w: 1480 } },
-  { t: 2.1, c: [-80, -230, 380], az: -29, el: 13, w: 1190, h: 960, a: LM, p: PM },
-  { t: 2.8, c: [-110, -270, 350], az: -22, el: 12, w: 1200, h: 900, a: LM, p: PM },
+  { t: 2.1, c: [-60, -230, 370], az: -34, el: 13, w: 1190, h: 960, a: LM, p: PM, m: { c: [40, -200, 370], w: 1560 } },
+  { t: 2.8, c: [-90, -270, 345], az: -30, el: 12, w: 1200, h: 900, a: LM, p: PM, m: { c: [20, -240, 345], w: 1580 } },
   { t: 3.36, c: [90, -30, 930], az: -52, el: 7, w: 1500, h: 2160, a: [.38, .07, .88, .95], p: [.03, .04, .78, .62] },
   { t: 3.72, c: [130, 0, 970], az: -60, el: 5, w: 1500, h: 2140, a: [.38, .07, .88, .95], p: [.03, .04, .78, .62] },
   { t: 3.95, c: [130, 0, 970], az: -68, el: 5, w: 1500, h: 2140, a: [.38, .07, .88, .95], p: [.03, .04, .78, .62] },
@@ -694,8 +694,8 @@ function cadre(t) {
 const SEC = $$('main > section'), FICHE = SEC[SEC.length - 1], TXT = $$('.txt').map(el => { const s = el.closest('section'), d = (k, v) => +(el.dataset[k] ?? s.dataset[k] ?? v); return { el, i: +s.dataset.i, a: d('a', .12), z: d('z', .86), large: el.classList.contains('large'), fixe: el.classList.contains('sens') } }), fond = $('#bleu'), racineS = document.documentElement, hautBox = $('#haut'), haut = $('#haut b'), cote = $('#cote'), traceFill = $('#trace .prog'), traceB = $('#trace .bille'), traceR = $('#trace .roule')
 const ETI = $$('.eti').map(el => ({ el, de: +el.dataset.de, fin: +el.dataset.fin, b: () => C.filter(b => new RegExp(el.dataset.p).test(b.f + '@' + b.u))[+el.dataset.n || 0], dx: +el.dataset.x, dy: +el.dataset.y, px: +(el.dataset.px ?? el.dataset.x / 2), py: +(el.dataset.py ?? el.dataset.y / 2), ligne: $('#fils').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')), _w: 0, _vis: false, _o: -1, _t: '', _d: '' }))
 const projOut = { x: 0, y: 0 }, proj = v => { v1.copy(v).project(cam); projOut.x = (v1.x + 1) / 2 * W; projOut.y = (1 - v1.y) / 2 * H; return projOut }
-// the size of Nano folded: dimension lines in the robot's own frame. Height and length from the side, then the camera turns and shows the 27 cm of the profile
-const COTES = [['z', 77, [385, 195, 0], [385, 195, 771], .5, 1.42], ['x', 65, [-325, -200, 0], [325, -200, 0], .5, 1.42], ['y', 27, [390, -135, 0], [390, 135, 0], .5, 1.42]].map(([k, cm, a, b, de, fin]) => ({ k, cm, de, fin, a: new V3(...a), b: new V3(...b), ligne: $(`#fils [data-c=${k}]`), el: $(`.mesure[data-c=${k}]`), n: -1, o: 0 }))
+// the size of Nano folded: dimension lines in the robot's own frame. Shown while Nano comes and picks the orange up: the top of the S does not move until it unfolds (771 mm up to t 2.95)
+const COTES = [['z', 77, [385, 195, 0], [385, 195, 771], .5, 2.8], ['x', 65, [-325, -200, 0], [325, -200, 0], .5, 2.8], ['y', 27, [390, -135, 0], [390, 135, 0], .5, 2.8]].map(([k, cm, a, b, de, fin]) => ({ k, cm, de, fin, a: new V3(...a), b: new V3(...b), ligne: $(`#fils [data-c=${k}]`), el: $(`.mesure[data-c=${k}]`), n: -1, o: 0 }))
 function cotes(t, cache) {
   for (const c of COTES) {
     const o = Math.round(sm(c.de, c.de + .08, t) * (1 - sm(c.fin, c.fin + .1, t)) * cache * 1000) / 1000, x = clamp((t - c.de) / .26, 0, 1), u = x * x * (3 - 2 * x)
@@ -707,7 +707,7 @@ function cotes(t, cache) {
     c.ligne.setAttribute('d', `M${f(x0 - nx)} ${f(y0 - ny)}L${f(x0 + nx)} ${f(y0 + ny)}M${f(x0)} ${f(y0)}L${f(x1)} ${f(y1)}M${f(x1 - nx)} ${f(y1 - ny)}L${f(x1 + nx)} ${f(y1 + ny)}`)
     if (!c.w) { c.w = c.el.offsetWidth; c.h = c.el.offsetHeight }
     const w = c.w, h = c.h
-    c.el.style.transform = c.k === 'z' ? `translate3d(${f(Math.min((x0 + x1) / 2 + 14, W - w - 24))}px,${f((y0 + y1) / 2 - h / 2)}px,0)` : `translate3d(${f((x0 + x1) / 2 - w / 2)}px,${f((y0 + y1) / 2 + 12 + Math.abs(y1 - y0) / l * w / 2)}px,0)`
+    c.el.style.transform = c.k === 'z' ? `translate3d(${f(Math.min((x0 + x1) / 2 + (portrait ? 10 : 14), W - w - 8))}px,${f((y0 + y1) / 2 - h / 2)}px,0)` : `translate3d(${f((x0 + x1) / 2 - w / 2)}px,${f((y0 + y1) / 2 + 12 + Math.abs(y1 - y0) / l * w / 2)}px,0)`
   }
 }
 // the brackets around what Nano recognises, and their names
@@ -815,7 +815,7 @@ function tPourY(y) {
   const s = SEC[i]; return Math.min(s._i + clamp((y - s._y) / s._h, 0, 1) * s._d, FIN)
 }
 // the long plays, seconds -> t. 1: Nano fetches the orange, unfolds and puts it 1.80 m up. 2: it opens, closes again and locks. 3: it folds, parks on its plate and charges. 4: it unfolds, looks at the room and takes the mug
-const ALLURES = [null, piste([-.3, -.25], [0, 0], [.7, .5], [1.6, .84], [3.5, 1.4], [4.67, 2.2], [5.3, 2.75], [6.6, 3.27], [7.95, 3.74], [8.2, 3.8], [9, 3.95]), piste([-.3, 3.85], [0, 3.95], [.2, 4.05], [.69, 4.27], [1.02, 4.42], [1.5, 4.64], [1.8, 4.83], [3.2, 5.32], [3.5, 5.42], [4.3, 5.64]), piste([-.3, 5.6], [0, 5.64], [2.3, 6.03], [2.55, 6.09], [4, 6.34], [4.3, 6.37], [6.3, 6.65], [6.6, 6.68]), piste([-.3, 6.66], [0, 6.68], [1.9, 7.08], [3.4, 7.34], [6.6, 7.9], [7.8, 8.08], [9.4, 8.36], [10.4, 8.5], [10.8, 8.55], [11.9, 8.69], [12.2, 8.72])], DUREES = [0, 9, 4.3, 6.6, 12.2]
+const ALLURES = [null, piste([-.3, -.25], [0, 0], [.7, .5], [1.6, .84], [2.6, 1.4], [3.77, 2.2], [4.4, 2.75], [5.7, 3.27], [7.05, 3.74], [7.3, 3.8], [7.8, 3.95]), piste([-.3, 3.85], [0, 3.95], [.2, 4.05], [.69, 4.27], [1.02, 4.42], [1.5, 4.64], [1.8, 4.83], [3.2, 5.32], [3.5, 5.42], [4.3, 5.64]), piste([-.3, 5.6], [0, 5.64], [2.3, 6.03], [2.55, 6.09], [4, 6.34], [4.3, 6.37], [6.3, 6.65], [6.6, 6.68]), piste([-.3, 6.66], [0, 6.68], [1.9, 7.08], [3.4, 7.34], [6.6, 7.9], [7.8, 8.08], [9.4, 8.36], [10.4, 8.5], [10.8, 8.55], [11.9, 8.69], [12.2, 8.72])], DUREES = [0, 7.8, 4.3, 6.6, 12.2]
 const secondes = (x, n) => { let a = 0, b = DUREES[n]; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (ALLURES[n](m) < x) a = m; else b = m } return (a + b) / 2 }
 const rampe = u => { const a = .012, r = .06, k = 1 / (1 - (a + r) / 2); return u < a ? k * u * u / 2 / a : u > 1 - r ? 1 - k * (1 - u) ** 2 / 2 / r : k * (u - a / 2) }      // off at once, a soft stop
 function etapeProche(y) {
