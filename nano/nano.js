@@ -1,0 +1,333 @@
+// Nano, one continuous shot driven by the scroll. The robot is the real CAD (nano.bin, nano.json, built by source/).
+// Robot frame, in mm: x forward, y left, z up. Time t is the section number plus how far it has scrolled.
+import * as T from './vendor/three.js'
+
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)]
+const { clamp, lerp, smoothstep } = T.MathUtils, V3 = T.Vector3, M4 = T.Matrix4, Q4 = T.Quaternion, rad = Math.PI / 180
+const doux = matchMedia('(prefers-reduced-motion: reduce)').matches, petit = matchMedia('(pointer: coarse)').matches
+const sm = (a, b, t) => smoothstep(t, a, b)
+
+/* ---------- the story: tracks of [time, value], eased between keys ---------- */
+const piste = (...k) => t => {
+  if (t <= k[0][0]) return k[0][1]; const n = k.length; if (t >= k[n - 1][0]) return k[n - 1][1]
+  let i = 1; while (k[i][0] < t) i++; const [a, x, ] = k[i - 1], [b, y, lin] = k[i], u = (t - a) / (b - a), e = lin ? u : u * u * u * (u * (u * 6 - 15) + 10); return x + (y - x) * e
+}
+const PLI = { j1: 180, j2: 0, j3: 111.7, j4: -130, j5: -100, j6: -90, j7: 0 }
+const P = {
+  // joints, in degrees. Poses solved on the CAD: floor and one metre are really reached
+  j1: piste([3.08, 180], [3.62, 0], [11.05, 0], [11.06, 180]),
+  j2: piste([2.02, 0], [2.34, -90], [3.3, -90], [3.68, 0], [11.05, 0]),
+  j3: piste([2.14, 111.7], [2.42, 80], [2.66, 56.7], [2.8, 56.7], [3.0, 84], [3.2, 104], [3.52, 100], [3.84, 73.2], [3.92, 73.2], [4.3, 24], [10.9, 24], [10.95, 60], [11.05, 60], [11.06, 111.7]),
+  j4: piste([2.14, -130], [2.42, -118], [2.66, -125.1], [2.8, -125.1], [3.0, -122], [3.2, -132], [3.52, -122], [3.84, -105.9], [3.92, -105.9], [4.3, -46], [10.9, -46], [10.95, -120], [11.05, -120], [11.06, -130]),
+  j5: piste([2.14, -100], [2.42, -52], [2.66, -21.6], [2.8, -21.6], [3.0, -30], [3.2, 0], [3.52, 30], [3.84, 42.7], [3.92, 42.7], [4.1, 0], [11.05, 0], [11.06, -100]),
+  j6: piste([2.14, -90], [2.42, 0], [3.3, 0], [3.7, 90], [3.95, 90], [4.12, 0], [11.05, 0], [11.06, -90]),
+  j7: piste([2.3, 0], [2.5, 48], [2.68, 48], [2.76, 33], [3.88, 33], [3.93, 52], [4.1, 26], [11.05, 26], [11.06, 0]),
+  // base on the floor
+  x: piste([.3, 0], [1.25, 1900], [11.05, 1900], [11.06, 0]), y: piste([1.3, 0], [1.72, -420], [1.98, 0], [11.05, 0], [11.06, -1500], [11.52, -1500], [11.94, 0]), cap: piste([1.34, 0], [1.72, 24], [1.98, 0]),
+  suit: piste([.3, 0], [1.1, 1], [11.05, 1], [11.06, 0]),                                     // 1: the camera follows the robot
+  lettres: piste([1.3, 1], [1.31, 0], [11.3, 0], [11.31, 1]),
+  bleu: piste([4.02, 0], [4.42, 1], [11.5, 1], [11.86, 0]), encre: piste([4.2, 0], [4.24, 1], [11.66, 1], [11.7, 0]),
+  e: piste([4.14, 0], [4.74, 1], [10.6, 1], [10.61, 0]), train: piste([5.72, 0], [6.3, 1], [6.8, 1], [7.2, 0]),
+  fil: piste([8.9, 0], [9.4, 520], [9.8, 520], [10.0, 0]), vue: piste([8.06, 0], [8.42, 1], [8.7, 1], [8.95, 0]),
+  foyer: t => { const i = Math.floor(t); return i < 5 || i > 9 ? [0, 0] : [i, Math.min(sm(.1, .34, t - i), 1 - sm(.84, .99, t - i))] },
+  k: piste([10.02, 0], [10.42, 1], [11.0, 1], [11.62, 0]),
+  socle: piste([3.56, 0], [3.86, 1], [4.0, 1], [4.2, 0]),                                      // the one-metre stand
+}
+const FIN = 12
+
+/* ---------- the camera: what to look at, from where, how much must fit, and in which part of the screen ---------- */
+// t, target, azimuth, elevation, width and height to fit, then screen area [x0 y0 x1 y1] in landscape and in portrait
+const L0 = [0, 0, 1, 1], LD = [.42, .07, .97, .95], PH = [.04, .04, .96, .62]
+const CAM = [
+  { t: 0, c: 'mot', az: -90, el: 3, a: [.06, .08, .94, .86], p: [.08, .1, .92, .82] },
+  { t: .3, c: 'mot', az: -90, el: 3, a: [.06, .08, .94, .86], p: [.08, .1, .92, .82] },
+  { t: 1.2, c: [0, 0, 380], az: -52, el: 13, w: 900, h: 980, a: LD, p: PH },
+  { t: 1.75, c: [0, 0, 330], az: -38, el: 20, w: 940, h: 900, a: LD, p: PH },
+  { t: 2.3, c: [-60, -200, 390], az: -28, el: 14, w: 1180, h: 920, a: LD, p: PH },
+  { t: 2.8, c: [-110, -270, 350], az: -22, el: 12, w: 1200, h: 860, a: LD, p: PH },
+  { t: 3.4, c: [0, -60, 700], az: -50, el: 8, w: 1300, h: 1620, a: LD, p: PH },
+  { t: 3.7, c: [110, 0, 680], az: -62, el: 7, w: 1250, h: 1500, a: LD, p: PH },
+  { t: 4.02, c: [140, 0, 680], az: -76, el: 6, w: 1200, h: 1480, a: LD, p: PH },
+  { t: 4.72, c: [470, 0, 960], az: -62, el: 11, w: 2350, h: 2230, a: [.31, .02, .98, .98], p: [.02, .05, .98, .68], f: 30, m: { c: [440, 0, 800], w: 1950 } },
+  { t: 5.45, c: [60, 0, 1090], az: -70, el: 4, w: 1350, h: 1560, a: [.36, .06, .92, .97], p: PH, f: 26 },
+  { t: 6.32, c: 'j1', az: -26, el: 17, w: 310, h: 180, a: [.44, .16, .97, .84], p: PH, f: 24 },
+  { t: 6.75, c: 'j1', az: -38, el: 13, w: 310, h: 180, a: [.44, .16, .97, .84], p: PH, f: 24 },
+  { t: 7.4, c: [0, 0, 175], az: -52, el: 26, w: 1080, h: 820, a: LD, p: PH, f: 26 },
+  { t: 7.7, c: [0, 0, 175], az: -44, el: 24, w: 1080, h: 820, a: LD, p: PH, f: 26 },
+  { t: 8.45, c: [500, 0, 930], az: -70, el: 8, w: 2560, h: 2160, a: [.3, .02, .97, .98], p: PH, f: 24 },
+  { t: 9.42, c: 'fil', az: 66, el: 5, w: 1500, h: 1500, a: [.4, .05, .98, .95], p: PH, f: 30 },
+  { t: 9.75, c: 'fil', az: 74, el: 5, w: 1500, h: 1500, a: [.4, .05, .98, .95], p: PH, f: 30 },
+  { t: 10.3, c: 'plat', az: -90, el: 89.5, a: [.03, .15, .97, .97], p: [.04, .17, .96, .97] },
+  { t: 10.98, c: 'plat', az: -90, el: 89.5, a: [.03, .15, .97, .97], p: [.04, .17, .96, .97] },
+  { t: 11.6, c: [-760, -760, 380], az: -80, el: 14, w: 3000, h: 1900, a: L0, p: [.02, .06, .98, .9], m: { c: [-320, -600, 720], w: 1750, h: 2400 } },
+  { t: 11.95, c: 'mot', az: -90, el: 3, a: [.06, .08, .94, .86], p: [.08, .1, .92, .82] },
+  { t: 13, c: 'mot', az: -90, el: 3, a: [.06, .08, .94, .86], p: [.08, .1, .92, .82] },
+]
+
+/* ---------- the exploded view: offsets in mm, in the robot frame of the unfolded pose ---------- */
+const CHAINE = 's1_4 s1_3 s1_2 s1_1 J1 s2_1 s2_2 J2 s3_1 s3_2 J3 bras bras_2 J4 avant_bras avant_bras_2 J5 poignet J6 paume doigt'.split(' ')
+const ECART = [0, 62, 62, 62, 96, 96, 62, 96, 96, 62, 100, 104, 60, 84, 84, 50, 66, 70, 60, 70, 66]
+// part name -> [link of the chain it follows, own offset]
+const SUIT = [
+  [/^s\d_\d|^bras(_2)?$|^avant_bras(_2)?$|^poignet$|^paume$|^doigt$/, f => f, [0, 0, 0]],
+  [/^(moteur_j1|mecanisme_j1)/, 'J1', [0, 0, 0]], [/^(moyeu_j1|vis_moyeu_j1|cale)/, 'J1', [-95, 0, 0]], [/^couvercle_j1/, 'J1', [30, -150, 40]],
+  [/^(moteur_j2|mecanisme_j2)/, 'J2', [0, 0, 0]], [/^(moyeu_j2|vis_moyeu_j2)/, 'J2', [0, 0, 95]], [/^couvercle_j2/, 'J2', [-60, -150, 0]],
+  [/^(moteur_j3|mecanisme_j3)/, 'J3', [0, 210, 0]], [/^(capot_j3|roulement_j3|butee_j3)/, 'J3', [0, -150, 0]], [/^(pivot_j3|embase_j3)/, 'J3', [0, -80, 0]], [/^couvercle_s3|^vis_tambours_s3/, 's3_2', [0, -150, 0]],
+  [/^(tiroir_gemini|vis_tiroir)/, 's3_1', [130, 0, -130]], [/^camera_scene/, 's3_1', [190, 0, -190]], [/^(support_hub|vis_hub)/, 's3_1', [-120, 0, 120]], [/^(hub_usb|carte_bras|convertisseur_hub|bornes_s3)/, 's3_1', [-200, 0, 190]],
+  [/^vis_s1|^vis_j1s2/, 's1_2', [0, -120, 0]], [/^vis_s2|^vis_j2s3/, 's2_1', [0, -120, 0]], [/^vis_s3/, 's3_2', [0, -120, 0]],
+  [/^couvercles_bras|^vis_tambours_bras/, 'bras', [0, -140, 0]], [/^vis_bras/, 'bras_2', [0, -90, 0]], [/^(servo_st3200|bague_j4)/, 'J4', [0, 120, 0]], [/^(capot_j4|disque_j4)/, 'J4', [0, -130, 0]],
+  [/^couvercles_avant_bras|^vis_tambours_avant/, 'avant_bras', [0, -140, 0]], [/^vis_avant_bras/, 'avant_bras_2', [0, -90, 0]], [/^servo_j5/, 'J5', [0, 110, 0]], [/^(capot_j5|visserie_poignet)/, 'J5', [0, -120, 0]],
+  [/^visserie_paume/, 'paume', [0, -90, 0]], [/^(camera_prise|prise_camera|tiroir_camera)/, 'paume', [50, 0, -110]], [/^gant_fixe/, 'paume', [60, 0, 60]], [/^gant_mobile/, 'doigt', [60, 0, 60]], [/^visserie_doigt/, 'doigt', [0, -90, 0]],
+]
+// base: [offset], [spread around the middle of the base]
+const BASE = [
+  [/^visserie_socle/, [0, 0, -190], [.1, .3, 0]], [/^chassis/, [0, 0, -120], [0, 0, 0]], [/^lest/, [0, 0, -40], [0, 0, 5]], [/^cassette_avant/, [170, 0, 20]], [/^cassette_arriere/, [-170, 0, 20]],
+  [/^roue/, [0, 0, 0], [.42, 1.5, 0]], [/^essieu/, [0, 0, 0], [.42, 1.05, 0]], [/^palier/, [0, 0, 0], [.42, .55, 0]], [/^servo_st3215/, [0, 0, 110], [.7, 0, 0]], [/^plots/, [0, 0, 60], [.7, 0, 0]], [/^lien/, [0, 0, 150], [.7, 0, 0]],
+  [/^equerre/, [40, 0, 40], [0, 2.6, 0]], [/^axes_pied/, [40, -330, 60]], [/^berceau/, [0, 0, 70]], [/^batterie/, [-60, 0, 250]], [/^sangles/, [-60, 0, 330]], [/^barre_acier/, [40, 0, 180]],
+  [/^platine/, [-120, 0, 90]], [/^porte_fusibles/, [-150, 0, 250]], [/^(relais|resistance|bride|diode|bornes|borne_12v|fusible|vis_platine|convertisseur_5v)/, [-110, -30, 190], [.4, .3, .4]],
+  [/^(calculateur|relais_roues)/, [30, -170, 120]], [/^cartes_servo/, [0, -190, 90]], [/^support_avant_gauche|^bornes_charge/, [90, 120, 110]], [/^prise_charge/, [120, 170, 170]],
+  [/^support_arret/, [190, 0, 110]], [/^arret_urgence/, [190, 0, 210]], [/^embase_lidar|^adaptateur/, [-190, 0, 130]], [/^vis_lidar/, [-190, 0, 170]], [/^lidar/, [-190, 0, 250]], [/^(faisceau|cable_)/, [0, 40, 130], [.1, .1, .3]],
+]
+const FILY = 330                                                                              // the harness slides out sideways, in one piece
+
+/* ---------- renderer and light ---------- */
+const toile = $('#nano'), rendu = new T.WebGLRenderer({ canvas: toile, antialias: true, alpha: true, powerPreference: 'high-performance' })
+rendu.shadowMap.enabled = true; rendu.shadowMap.type = T.BasicShadowMap; rendu.toneMapping = T.NeutralToneMapping; rendu.setClearColor(0, 0); rendu.localClippingEnabled = true
+// soft shadow: 14 taps on a disc turned per pixel, wider as the caster gets further
+T.ShaderChunk.shadowmap_pars_fragment = T.ShaderChunk.shadowmap_pars_fragment.replace(/float depth = textureLod\( shadowMap, shadowCoord\.xy, 0\.0 \)\.r;[\s\S]*?#endif/, `
+  float a0 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * 6.2831853, bl = 0., nb = 0.;
+  for (int i = 0; i < 8; i++) { float r = sqrt((float(i) + .5) / 8.), th = float(i) * 2.3999632 + a0; float d = textureLod(shadowMap, shadowCoord.xy + vec2(cos(th), sin(th)) * r * shadowRadius * 1.4 / shadowMapSize, 0.).r; if (d < shadowCoord.z) { bl += d; nb += 1.; } }
+  if (nb > 0.) { float pen = clamp((shadowCoord.z - bl / nb) * 26., .06, 1.) * shadowRadius; shadow = 0.;
+    for (int i = 0; i < 18; i++) { float r = sqrt((float(i) + .5) / 18.), th = float(i) * 2.3999632 + a0; shadow += step(shadowCoord.z, textureLod(shadowMap, shadowCoord.xy + vec2(cos(th), sin(th)) * r * pen / shadowMapSize, 0.).r); } shadow /= 18.; }`)
+const scene = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 100, 60000), monde = new T.Group(); cam.up.set(0, 0, 1); scene.add(monde)
+const cle = new T.DirectionalLight('#fff', 2.3), contre = new T.DirectionalLight('#fff', .9), ciel = new T.HemisphereLight('#fff', '#dfe3ea', .55); scene.add(cle, cle.target, contre, contre.target, ciel); ciel.position.set(0, 0, 1)
+cle.castShadow = true; cle.shadow.mapSize.set(petit ? 2048 : 4096, petit ? 2048 : 4096); cle.shadow.radius = petit ? 16 : 34; cle.shadow.bias = -.0004; cle.shadow.normalBias = 1.6; Object.assign(cle.shadow.camera, { left: -1700, right: 1700, top: 1700, bottom: -1700, near: 200, far: 8200 })
+{ // studio: big soft boxes around a grey room
+  const s = new T.Scene(), box = (w, h, x, y, z, i) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(i, i, i), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m) }
+  s.add(new T.Mesh(new T.SphereGeometry(50, 24, 12), new T.MeshBasicMaterial({ color: new T.Color(.42, .43, .45), side: T.BackSide })))
+  box(16, 16, 0, 0, 20, 5); box(6, 22, -20, -8, 6, 5.5); box(3, 20, 20, -6, 5, 7); box(20, 4, 0, 22, 8, 3); box(30, 30, 0, 0, -20, .5)
+  const p = new T.PMREMGenerator(rendu); scene.environment = p.fromScene(s, .035).texture; p.dispose()
+}
+const uni = { uE: { value: 0 }, uB: { value: 0 } }
+const mat = (o, ao = 1) => { const m = new T.MeshStandardMaterial(o); m.onBeforeCompile = s => { Object.assign(s.uniforms, uni); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 lum; varying vec2 vLum;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLum = lum;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vLum; uniform float uE, uB;').replace('#include <aomap_fragment>', `
+  float lu = mix(vLum.y, vLum.x, uE); lu = mix(1., lu, ${ao.toFixed(2)}); reflectedLight.indirectDiffuse *= lu * mix(vec3(1.), vec3(.86, .93, 1.12), uB * (1. - lu)); reflectedLight.indirectSpecular *= lu * lu; reflectedLight.directDiffuse *= mix(.55, 1., lu); reflectedLight.directSpecular *= lu;`) }; return m }
+const MATS = [mat({ roughness: .46 }), mat({ roughness: .38 }), mat({ roughness: .42, metalness: .92 }), mat({ roughness: .5 }, .7)]
+
+/* ---------- floor: the key light's shadow, plus a soft contact shadow seen from below ---------- */
+const sol = new T.Mesh(new T.PlaneGeometry(30000, 30000), new T.ShadowMaterial({ opacity: .16 })); sol.receiveShadow = true; scene.add(sol)
+const contact = (() => {
+  const N = petit ? 256 : 512, R = 3400, o = { type: T.HalfFloatType }, a = new T.WebGLRenderTarget(N, N, o), b = new T.WebGLRenderTarget(N, N, o), c = new T.OrthographicCamera(-R / 2, R / 2, R / 2, -R / 2, 0, 700)
+  const prof = new T.MeshDepthMaterial({ side: T.DoubleSide }); prof.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace(/gl_FragColor = vec4\( vec3\( 1\.0 - fragCoordZ \), opacity \);/, 'gl_FragColor = vec4(vec3(0.), pow(1. - fragCoordZ, 5.));') }; prof.depthTest = prof.depthWrite = false; prof.transparent = true
+  const flou = new T.ShaderMaterial({ uniforms: { m: { value: null }, d: { value: new T.Vector2() } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 u;uniform sampler2D m;uniform vec2 d;void main(){float s=0.,w=0.;for(int i=-8;i<=8;i++){float g=exp(-float(i*i)/28.);s+=texture2D(m,u+d*float(i)).a*g;w+=g;}gl_FragColor=vec4(0.,0.,0.,s/w);}', depthTest: false, depthWrite: false, blending: T.NoBlending })
+  const plein = new T.Mesh(new T.PlaneGeometry(2, 2), flou), sc = new T.Scene(), cc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); plein.frustumCulled = false; sc.add(plein)
+  const nappe = new T.Mesh(new T.PlaneGeometry(R, R), new T.MeshBasicMaterial({ map: a.texture, transparent: true, depthWrite: false, opacity: .5 })); nappe.renderOrder = 1; scene.add(nappe)
+  return { nappe, voir(x, y, force) {
+    nappe.position.set(x, y, 1); nappe.material.opacity = force; c.position.set(x, y, 0); c.up.set(0, 1, 0); c.lookAt(x, y, 100); c.updateMatrixWorld(); nappe.scale.x = -1; nappe.material.side = T.DoubleSide
+    const v = [sol.visible, nappe.visible, scene.environment]; sol.visible = nappe.visible = false; scene.overrideMaterial = prof; const sh = rendu.shadowMap.autoUpdate; rendu.shadowMap.autoUpdate = false; rendu.setRenderTarget(a); rendu.clear(); rendu.render(scene, c); scene.overrideMaterial = null
+    for (const [r, k] of [[1, 1], [1.8, .6]]) for (const [de, vers, dx, dy] of [[a, b, 1, 0], [b, a, 0, 1]]) { flou.uniforms.m.value = de.texture; flou.uniforms.d.value.set(dx * r * k * 1.4 / N, dy * r * k * 1.4 / N); rendu.setRenderTarget(vers); rendu.render(sc, cc) }
+    rendu.setRenderTarget(null); rendu.shadowMap.autoUpdate = sh; sol.visible = v[0]; nappe.visible = v[1]
+  } }
+})()
+
+/* ---------- the word: n, a, n drawn with the ring's own radii; the robot is the o ---------- */
+const RG = { cz: 462, R: 309, r: 213 }, EP = RG.R - RG.r, ESP = 104, LN = 540
+const lettres = new T.Group(); monde.add(lettres)
+const matL = new T.MeshStandardMaterial({ color: '#f3f2ef', roughness: .5 })
+const extr = s => { const g = new T.ExtrudeGeometry(s, { depth: 88, bevelEnabled: true, bevelThickness: 12, bevelSize: 10, bevelOffset: -10, bevelSegments: 5, curveSegments: 72 }); g.translate(0, 0, -44); g.rotateX(Math.PI / 2); return g }
+function dessine() {
+  const H = 2 * RG.R, n = new T.Shape(), Ro = LN / 2, Ri = Ro - EP, h = H - Ro
+  n.moveTo(0, 0); n.lineTo(EP, 0); n.lineTo(EP, h); n.absarc(Ro, h, Ri, Math.PI, 0, true); n.lineTo(LN - EP, 0); n.lineTo(LN, 0); n.lineTo(LN, h); n.absarc(Ro, h, Ro, 0, Math.PI - Math.acos((Ro - EP) / Ro), false); n.lineTo(EP, H); n.lineTo(0, H); n.lineTo(0, 0)
+  const a = new T.Shape(), R = RG.R, an = Math.acos((R - EP) / R); a.moveTo(2 * R, 0); a.lineTo(2 * R, 2 * R); a.lineTo(2 * R - EP, 2 * R); a.absarc(R, R, R, an, 2 * Math.PI - an, false); a.lineTo(2 * R - EP, 0); a.lineTo(2 * R, 0); const trou = new T.Path(); trou.absarc(R, R, RG.r, 0, Math.PI * 2, true); a.holes.push(trou)
+  const gn = extr(n), ga = extr(a); return ['n', 'a', 'n'].map(k => { const m = new T.Mesh(k === 'n' ? gn : ga, matL); m.castShadow = m.receiveShadow = true; m.userData.l = k === 'n' ? LN : 2 * RG.R; lettres.add(m); return m })
+}
+const LET = dessine(); let MOT = { c: [0, 0, 0], w: 1, h: 1 }
+function compose(portrait) {
+  const bas = RG.cz - RG.R, w = LET.map(m => m.userData.l), go = -RG.R
+  if (portrait) { const x3 = go - ESP - w[2], pas = 2 * RG.R + 190, x1 = x3; LET[2].position.set(x3, 0, bas); LET[0].position.set(x1, 0, bas + pas); LET[1].position.set(x1 + w[0] + ESP, 0, bas + pas); MOT = { c: [(x3 + RG.R) / 2, 0, (bas + pas + 2 * RG.R) / 2], w: RG.R - x3, h: bas + pas + 2 * RG.R } }
+  else { let x = go; for (const i of [2, 1, 0]) { x -= ESP + w[i]; LET[i].position.set(x, 0, bas) } MOT = { c: [(x + RG.R) / 2, 0, 400], w: RG.R - x, h: 800 } }
+  for (const m of LET) m.userData.z = m.position.z
+}
+
+/* ---------- props: an orange and a stand one metre high, that comes up out of the floor ---------- */
+const orange = new T.Mesh(new T.SphereGeometry(33, 40, 24), new T.MeshStandardMaterial({ color: '#ff6a13', roughness: .55 })); orange.castShadow = orange.receiveShadow = true; monde.add(orange)
+const colonne = new T.Mesh(new T.BoxGeometry(150, 150, 1000).translate(0, 0, -500), new T.MeshStandardMaterial({ color: '#f3f2ef', roughness: .5, clippingPlanes: [new T.Plane(new V3(0, 0, 1), 0)], clipShadows: true })); colonne.castShadow = colonne.receiveShadow = true; monde.add(colonne)
+
+/* ---------- what the three sensors see ---------- */
+const degrade = (g, f) => { const p = g.attributes.position, c = new Float32Array(p.count * 4).fill(1); for (let i = 0; i < p.count; i++) c[i * 4 + 3] = f(p.getX(i), p.getY(i), p.getZ(i)); g.setAttribute('color', new T.BufferAttribute(c, 4)); return g }
+const verre = () => new T.MeshBasicMaterial({ color: '#fff', vertexColors: true, transparent: true, side: T.DoubleSide, depthWrite: false }), pose3 = (g) => { const m = new T.Mesh(g, verre()); m.renderOrder = 3; monde.add(m); return m }
+const champ = (l, a, b) => { const g = new T.CylinderGeometry(1, 0, l, 4, 12, true).rotateY(Math.PI / 4).translate(0, l / 2, 0); g.scale(Math.tan(a / 2 * rad) * l * Math.SQRT2, 1, Math.tan(b / 2 * rad) * l * Math.SQRT2); return pose3(degrade(g, (x, y) => .55 * (1 - y / l) ** 1.3)) }
+const VUES = [champ(820, 58, 86), champ(420, 52, 52), pose3(degrade(new T.CylinderGeometry(0, 1000, .01, 96, 14, true).rotateX(Math.PI / 2), (x, y) => .5 * Math.max(0, 1 - Math.hypot(x, y) / 1000) ** 1.2))]
+
+/* ---------- loading: bytes drive the ring that stands in for the o ---------- */
+async function lire(u, suivi) { const r = await fetch(u); if (!r.ok) throw Error(u); const n = [], l = r.body.getReader(); let c = 0; for (;;) { const { done, value } = await l.read(); if (done) break; n.push(value); c += value.length; suivi?.(c) } return new Blob(n) }
+const D = await (await fetch('nano.json')).json(); await T.MeshoptDecoder.ready
+const brut = await lire('nano.bin', c => document.documentElement.style.setProperty('--charge', Math.min(1, c / D.octets)))
+const buf = new Uint8Array(await new Response(brut.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+const vb = new Uint8Array(D.nv * 12), ib = new Uint8Array(D.ni * 4); T.MeshoptDecoder.decodeVertexBuffer(vb, D.nv, 12, buf.subarray(0, D.ev)); T.MeshoptDecoder.decodeIndexBuffer(ib, D.ni, 4, buf.subarray(D.ev, D.ev + D.ei))
+
+/* ---------- links: the robot folds with its real joints ---------- */
+const m43 = a => { const m = new M4(), e = m.elements; for (let c = 0; c < 4; c++) for (let r = 0; r < 3; r++) e[c * 4 + r] = a[c * 3 + r]; e[15] = 1; return m }
+const LI = D.liens.map(l => ({ ...l, A: l.A && m43(l.A), B: l.B && m43(l.B), W: new M4() })), rz = new M4()
+const nomL = Object.fromEntries(LI.map((l, i) => [l.n, i]))
+function pose(q, out) { LI.forEach((l, i) => { const W = out ? out[i] : l.W; if (l.p < 0) { W.identity(); return } rz.makeRotationZ((q[l.j] || 0) * l.r * rad); W.copy(out ? out[l.p] : LI[l.p].W).multiply(l.A).multiply(rz).multiply(l.B) }); return out }
+const REPOS = { j1: 0, j2: 0, j3: 60, j4: -120, j5: 0, j6: 0, j7: 26 }, neuves = () => LI.map(() => new M4()), W0 = pose(REPOS, neuves()), WE = pose({ ...REPOS, j3: 24, j4: -46 }, neuves())      // at rest, and stretched for the exploded view
+
+/* ---------- bodies: one batch per material, one matrix per body ---------- */
+const C = D.corps.map(b => { const g = D.geo[b.g], loc = m43(b.M), mir = loc.determinant() < 0; if (mir) loc.multiply(new M4().makeScale(1, -1, 1)); const c = new V3(...g.c); if (mir) c.y *= -1; return { ...b, geo: g, mir, loc, c, R: m43([...[0, 1, 2].map(k => [0, 3, 6].map(r => g.R[r + k] * (mir && r === 3 ? -1 : 1) * (mir && k === 1 ? -1 : 1))).flat(), 0, 0, 0]), e: g.e, off: new V3(), fil: b.f.startsWith('cables_') } })
+{ // geometry
+  const uv = new Uint16Array(vb.buffer), i8 = new Int8Array(vb.buffer), u32 = new Uint32Array(ib.buffer); let a = 0, i = 0; for (const g of D.geo) { g.v0 = a; g.i0 = i; a += g.nv; i += g.ni }
+  const cles = new Map(), MB = MATS.map(() => ({ nv: 0, ni: 0, n: 0, l: [] }))
+  for (const b of C) { const k = b.g + (b.mir ? 'm' : '') + '/' + b.mat, B = MB[b.mat]; B.n++; if (!cles.has(k)) { cles.set(k, null); B.nv += b.geo.nv; B.ni += b.geo.ni; B.l.push([k, b]) } }
+  MB.forEach((B, m) => {
+    const L = B.lot = new T.BatchedMesh(B.n, B.nv, B.ni, MATS[m]); L.castShadow = L.receiveShadow = true; L.frustumCulled = false; L.sortObjects = false; L.perObjectFrustumCulled = false; monde.add(L)
+    for (const [k, b] of B.l) {
+      const g = b.geo, s = b.mir ? -1 : 1, p = new Float32Array(g.nv * 3), n = new Int8Array(g.nv * 4), l = new Uint8Array(g.nv * 2), ix = u32.slice(g.i0, g.i0 + g.ni)
+      for (let i = 0; i < g.nv; i++) { const o = g.v0 + i; for (let c = 0; c < 3; c++) { const q = c === 1 ? s : 1; p[i * 3 + c] = q * (g.o[c] + uv[o * 6 + c] / 65535 * g.s); n[i * 4 + c] = q * i8[o * 12 + 8 + c] } l[i * 2] = vb[o * 12 + 6]; l[i * 2 + 1] = vb[o * 12 + 7] }
+      if (b.mir) for (let i = 0; i < ix.length; i += 3) { const x = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = x }
+      const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(p, 3)); G.setAttribute('normal', new T.BufferAttribute(n, 4, true)); G.setAttribute('lum', new T.BufferAttribute(l, 2, true)); G.setIndex(new T.BufferAttribute(ix, 1)); cles.set(k, L.addGeometry(G))
+    }
+  })
+  const col = new T.Color(); for (const b of C) { b.lot = MB[b.mat].lot; b.id = b.lot.addInstance(cles.get(b.g + (b.mir ? 'm' : '') + '/' + b.mat)); b.lot.setColorAt(b.id, col.set(b.c0 = D.corps[C.indexOf(b)].c)) }
+}
+
+// the height shown on screen is read on the shells: for each one, its outermost points in 160 directions
+const CRETE = C.filter(b => /^s[23]_\d$/.test(b.f)); for (const b of CRETE) {
+  const uv = new Uint16Array(vb.buffer), g = b.geo, s = new Set(), v = [], sy = b.mir ? -1 : 1; for (let i = 0; i < g.nv; i++) { const o = (g.v0 + i) * 6; v.push([g.o[0] + uv[o] / 65535 * g.s, sy * (g.o[1] + uv[o + 1] / 65535 * g.s), g.o[2] + uv[o + 2] / 65535 * g.s]) }
+  for (let k = 0; k < 160; k++) { const z = 1 - (k + .5) / 80, r = Math.sqrt(1 - z * z), a = k * 2.3999632, x = Math.cos(a) * r, y = Math.sin(a) * r; let m = -1e9, n = 0; for (let i = 0; i < v.length; i++) { const d = v[i][0] * x + v[i][1] * y + v[i][2] * z; if (d > m) { m = d; n = i } } s.add(n) } b.crete = [...s].map(i => v[i])
+}
+
+/* ---------- where each body goes when the robot opens ---------- */
+const centre = (b, W = WE) => b.c.clone().applyMatrix4(b.loc).applyMatrix4(W[b.l])
+{
+  const parF = {}; for (const b of C) (parF[b.f] ||= []).push(b); const tete = n => ({ J1: 'moteur_j1', J2: 'moteur_j2', J3: 'moteur_j3', J4: 'servo_st3200', J5: 'servo_j5', J6: 'servo_main' })[n] || n
+  const Z = {}; let o = new V3(0, 0, 215), av = null; CHAINE.forEach((n, i) => { const c = centre(parF[tete(n)][0]); if (av) o = o.clone().add(c.clone().sub(av).normalize().multiplyScalar(ECART[i] * .74)); Z[n] = o; av = c })
+  const inv = LI.map((_, i) => new Q4().setFromRotationMatrix(WE[i]).invert()); let g = { moteur_j1: 0, moteur_j2: 0, moteur_j3: 0 }
+  for (const b of C) {
+    const c = centre(b); b.C = c; let v = new V3()
+    if (b.fil || /^bornes_j/.test(b.f)) v.set(0, FILY, 440)
+    else if (b.f === 'servo_main') v.copy(Z[b.u === 'moteur_j6' ? 'J6' : 'paume']).add(new V3(0, 120, 0))
+    else { const s = SUIT.find(r => r[0].test(b.f)); if (s) v.copy(Z[typeof s[1] === 'string' ? s[1] : s[1](b.f)]).add(new V3(...s[2])); else { const r = BASE.find(r => r[0].test(b.f)) || [0, [0, 0, 120]]; v.set(...r[1]); if (r[2]) v.add(new V3(c.x * r[2][0], c.y * r[2][1], (c.z - 41) * r[2][2])) } }
+    if (/^vis/.test(b.f) && !/socle|platine|lidar|hub|tiroir$/.test(b.f)) { const a = new V3(b.R.elements[0], b.R.elements[1], b.R.elements[2]).transformDirection(b.loc).transformDirection(WE[b.l]); if (Math.abs(a.y) > .7) v.y += Math.sign(c.y || -1) * 60; if (/^vis_s/.test(b.f)) v.y = Math.sign(c.y) * 150 }
+    b.monde = v.clone(); b.off = v.applyQuaternion(inv[b.l]); b.q = b.off.clone()
+    // reducer: every wheel of the gear train slides along its own shaft
+    if (/^moteur_j/.test(b.f)) { const y = b.c.y, m = Math.max(...b.e.slice(0, 3)); b.train = new V3(0, y > 30 ? 0 : y > 27 ? 14 : y > 19 ? -46 : m > 60 && y > 12 ? -176 : m < 17 && y > 16 ? -88 : m > 19 && m < 21 ? -128 : y > 11.4 && y < 11.6 || m > 17 && m < 18.5 ? -214 : m > 60 ? -262 : m > 50 || m > 45 ? -312 : -70, 0) .applyMatrix4(new M4().extractRotation(b.loc)); if (b.f === 'moteur_j1') b.avant = new V3(120, -430, 60).applyQuaternion(inv[b.l]) }
+  }
+  const zm = Math.max(...C.map(b => b.C.z)); for (const b of C) { b.dE = b.fil ? .1 : 1 - b.C.z / zm; b.dR = b.C.z / zm; b.h = (Math.sin(b.g * 91.7 + b.C.x) * 43758.5) % 1; b.h -= Math.floor(b.h) }
+}
+
+/* ---------- where each body lies when everything is flat ---------- */
+let feuille = -1, PL
+function aplat(i) {
+  if (feuille === i) return; feuille = i; PL = D.plat[i]; const F = D.faisceau, m = new M4(), K = new M4(), cx = (F.lo[0] + F.hi[0]) / 2, cz = (F.lo[2] + F.hi[2]) / 2, t = PL.s[2]
+  const SF = new M4().makeTranslation(PL.s[0], PL.s[1], F.hi[1] + 3).multiply(new M4().makeRotationZ(t ? Math.PI / 2 : 0)).multiply(new M4().makeRotationX(-Math.PI / 2)).multiply(new M4().makeTranslation(-cx, 0, -cz))
+  C.forEach((b, n) => {
+    b.kp ||= new V3(); b.kq ||= new Q4(); const p = PL.p[n], s = new V3()
+    if (b.fil) { K.copy(SF).multiply(W0[b.l]).multiply(b.loc).decompose(b.kp, b.kq, s); b.dK = .5 + PL.s[0] / PL.w; return }
+    const r = new M4().makeRotationZ(p[2] ? Math.PI / 2 : 0).multiply(new M4().copy(b.R).transpose()); K.makeTranslation(p[0], p[1], b.e[2] / 2 + .5).multiply(r).multiply(m.makeTranslation(-b.c.x, -b.c.y, -b.c.z)); K.decompose(b.kp, b.kq, s); b.px = p[0]; b.py = p[1]; b.pt = p[2]; b.dK = clamp(.5 + p[0] / PL.w, 0, 1)
+  })
+}
+
+/* ---------- the subject of each chapter keeps its colours, the rest goes blue ---------- */
+const SUJET = { 5: b => /^s\d_\d$/.test(b.f), 6: b => /^moteur_j[123]$/.test(b.f), 7: b => (LI[b.l].p < 0 || /^tour/.test(LI[b.l].j)) && !b.fil && !/_j1$|^s1_|^vis_s1/.test(b.f), 8: b => /^(camera_|lidar$)/.test(b.f), 9: b => b.fil || /^bornes_j/.test(b.f) }, BLEU = new T.Color('#2f69ff'), coul = new T.Color()
+for (const b of C) b.suj = Object.fromEntries(Object.entries(SUJET).map(([k, f]) => [k, f(b)]))
+let teinte = ''
+function teinter(t) { const [i, g] = P.foyer(t), k = i + ':' + g.toFixed(3); if (k === teinte) return; teinte = k; for (const b of C) b.lot.setColorAt(b.id, coul.set(b.c0).lerp(BLEU, i && !b.suj[i] ? g * .9 : 0)) }
+
+/* ---------- one frame ---------- */
+const m1 = new M4(), m2 = new M4(), p1 = new V3(), q1 = new Q4(), s1 = new V3(1, 1, 1), v1 = new V3(), base = new M4(), basq = new Q4(), axeZ = new V3(0, 0, 1), roues = [1, 1, -1, -1], GL = [-1, 1, 1, -1]
+const LOCG = new V3(-166.7, 0, 5.4), etat = {}; let survol = null, hauteur = 0
+const J1c = new V3(), FILc = new V3()
+function figure(t) {
+  const q = {}; for (const k of ['j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7']) q[k] = P[k](t)
+  const x = P.x(t), y = P.y(t), cap = P.cap(t), av = x / 48 / rad, cote = y / 48 / rad, tour = cap * 324 / 48
+  ;['avant_gauche', 'arriere_gauche', 'avant_droite', 'arriere_droite'].forEach((n, i) => { q['tour_' + n] = roues[i] * av + roues[i] * GL[i] * cote + -tour })
+  pose(q); base.compose(p1.set(x, y, 0), basq.setFromAxisAngle(axeZ, cap * rad), s1); Object.assign(etat, { x, y, cap })
+  const e = P.e(t), k = P.k(t), tr = P.train(t), fl = P.fil(t), sortie = t > 10.7; uni.uE.value = Math.max(e, k); uni.uB.value = P.bleu(t)
+  teinter(t); if (e === 0 && k === 0) { hauteur = 0; for (const b of CRETE) { m1.copy(base).multiply(LI[b.l].W).multiply(b.loc); const [, , a, , , , c, , , , d, , , , f] = m1.elements; for (const [x, y, z] of b.crete) hauteur = Math.max(hauteur, a * x + c * y + d * z + f) } }
+  for (const b of C) {
+    const L = LI[b.l].W, de = b.dE * .45, ee = e <= 0 ? 0 : e >= 1 ? 1 : sm(de, de + .55, e); v1.copy(b.off).multiplyScalar(ee); if (b.train && tr) v1.addScaledVector(b.train, tr); if (b.avant && tr) v1.addScaledVector(b.avant, tr); if (b.fil && fl) v1.y += fl
+    m1.copy(base).multiply(L).multiply(m2.makeTranslation(v1.x, v1.y, v1.z)).multiply(b.loc)
+    if (k > 0) {
+      const d = (sortie ? b.dR : b.dK) * .5 + b.h * .08, kk = k >= 1 ? 1 : sm(sortie ? .42 - d * .7 : d, sortie ? 1 - d * .7 : d + .42, k); m1.decompose(p1, q1, v1); p1.lerp(v1.set(b.kp.x + x, b.kp.y + y, b.kp.z), kk); p1.z += Math.sin(kk * Math.PI) * (sortie ? 120 : 60) * (.4 + b.h); q1.slerp(b.kq, kk)
+      if (survol === b) p1.z += 60 * survolE; m1.compose(p1, q1, s1)
+    }
+    b.lot.setMatrixAt(b.id, m1); b.M4 = (b.M4 || new M4()).copy(m1)
+  }
+  // the orange: on the floor, in the hand, then on the stand
+  const main = m1.copy(base).multiply(LI[nomL.paume].W), pris = t > 2.75 && t < 3.9, st = P.socle(t); orange.visible = t > 1.6 && t < 4.2; orange.scale.setScalar(1 - sm(4.06, 4.18, t) * .999)
+  if (pris) orange.position.copy(LOCG).applyMatrix4(main); else if (t <= 2.75) orange.position.set(1900 - 261, -600, 33); else orange.position.set(1900 + POSE.x, 0, 1000 * st + 33 * orange.scale.z)
+  colonne.visible = st > .002; colonne.position.set(1900 + POSE.x, 0, 1000 * st)
+  const vu = P.vue(t); VUES.forEach(m => m.visible = vu > 0)
+  if (vu > 0) { const O = (f, d, m) => { const b = C.find(b => b.f === f); m.position.copy(b.c).applyMatrix4(b.M4); v1.copy(d); if (f === 'camera_prise') v1.transformDirection(b.M4); m.quaternion.setFromUnitVectors(p1.set(0, 1, 0), v1.normalize()); m.scale.setScalar(vu); m.material.opacity = vu }; O('camera_scene', new V3(1, 0, -1), VUES[0]); O('camera_prise', new V3(-1, 0, 0), VUES[1]); const l = C.find(b => b.f === 'lidar'); VUES[2].position.copy(l.c).applyMatrix4(l.M4); VUES[2].scale.set(vu, vu, 1); VUES[2].material.opacity = vu }
+  lettres.visible = P.lettres(t) > 0; LET.forEach((m, i) => { const u = t < 5 ? 1 : clamp((t - 11.32 - i * .06) / .3, 0, 1); m.position.z = m.userData.z + 2600 * (1 - u) ** 3 })
+}
+const POSE = { x: 560 }
+
+/* ---------- camera ---------- */
+let W = 1, H = 1, portrait = false, orbite = { a: 0, e: 0, va: 0, ve: 0, ta: 0, te: 0 }
+const cle3 = (k, x, y) => { if (portrait && k.m) k = { ...k, ...k.m }; const f = P.suit(k.t), bx = x * f, by = y * f; let c = k.c, w = k.w, h = k.h; if (c === 'mot') { c = MOT.c; w = MOT.w; h = MOT.h; return { c, w, h, az: k.az, el: k.el, z: portrait ? k.p : k.a } } if (c === 'plat') { w = PL.w + 40; h = PL.h + 40; c = [0, 0, 0] } if (c === 'j1') c = J1c.toArray(); if (c === 'fil') c = FILc.toArray(); return { c: [c[0] + bx, c[1] + by, c[2]], w, h, az: k.az, el: k.el, z: portrait ? k.p : k.a } }
+function cadre(t) {
+  let i = CAM.findIndex(k => k.t > t); if (i < 0) i = CAM.length - 1; if (i < 1) i = 1; const u = clamp((t - CAM[i - 1].t) / (CAM[i].t - CAM[i - 1].t), 0, 1), s = u * u * u * (u * (u * 6 - 15) + 10), a = cle3(CAM[i - 1], etat.x, etat.y), b = cle3(CAM[i], etat.x, etat.y), m = (x, y) => lerp(x, y, s)
+  const c = [0, 1, 2].map(k => m(a.c[k], b.c[k])), z = [0, 1, 2, 3].map(k => m(a.z[k], b.z[k])), az = m(a.az, b.az) + orbite.a, el = clamp(m(a.el, b.el) + orbite.e, -2, 89.5), w = m(a.w, b.w), h = m(a.h, b.h)
+  const zw = (z[2] - z[0]) * W, zh = (z[3] - z[1]) * H, ech = Math.max(w / zw, h / zh), dist = ech * H / 2 / Math.tan(m(CAM[i - 1].f || 20, CAM[i].f || 20) * rad / 2), A = az * rad, E = el * rad      // mm per pixel, then how far back
+  cam.fov = m(CAM[i - 1].f || 20, CAM[i].f || 20); cam.aspect = W / H; cam.setViewOffset(W, H, W / 2 - (z[0] + z[2]) / 2 * W, H / 2 - (z[1] + z[3]) / 2 * H, W, H); cam.near = Math.max(50, dist - 5000); cam.far = dist + 9000
+  cam.position.set(c[0] + Math.cos(A) * Math.cos(E) * dist, c[1] + Math.sin(A) * Math.cos(E) * dist, c[2] + Math.sin(E) * dist); cam.up.set(0, 0, 1); if (el > 80) cam.up.set(-Math.cos(A), -Math.sin(A), 0).lerp(axeZ, clamp((89 - el) / 9, 0, 1) * .5).normalize(); cam.lookAt(...c); cam.updateMatrixWorld(); cam.updateProjectionMatrix()
+  const lx = t > 10 && t < 11.4 ? etat.x * P.suit(t) : c[0]; const bl = P.bleu(t)
+  cle.target.position.set(lx, c[1] * .5, 500); cle.position.set(lx - 1500, -2600, 3900); contre.target.position.copy(cle.target.position); contre.position.set(lx + 2600, 2600, 1500); cle.target.updateMatrixWorld(); contre.target.updateMatrixWorld()
+ciel.groundColor.set('#cfd5de').lerp(bleuC, bl); ciel.color.set('#ffffff').lerp(bleuP, bl * .4); ciel.intensity = lerp(.72, .75, bl); scene.environmentIntensity = lerp(.56, .5, bl); cle.intensity = lerp(1.75, 1.65, bl); contre.intensity = lerp(.55, .9, bl); cle.shadow.radius = (petit ? 14 : 30) * (t > 10 && t < 11.5 ? .4 : 1); sol.material.opacity = lerp(.13, .3, bl) * lerp(1, .0, P.e(t) * (1 - P.k(t))); sol.material.color.set('#0a1430').lerp(bleuN, bl)
+  return { c, dist }
+}
+const bleuC = new T.Color('#1f5bff'), bleuP = new T.Color('#cfdcff'), bleuN = new T.Color('#001a66')
+
+/* ---------- text, labels, blue disc ---------- */
+const SEC = $$('main > section'), fond = $('#bleu'), racineS = document.documentElement, haut = $('#haut b'), trace = $('#trace')
+const ETI = $$('.eti').map(el => ({ el, s: +el.closest('section').dataset.i, b: () => C.filter(b => new RegExp(el.dataset.p).test(b.f + '@' + b.u))[+el.dataset.n || 0], dx: +el.dataset.x, dy: +el.dataset.y, px: +(el.dataset.px ?? el.dataset.x / 2), py: +(el.dataset.py ?? el.dataset.y / 2), ligne: $('#fils').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')) }))
+const proj = (v, o = {}) => { v1.copy(v).project(cam); o.x = (v1.x + 1) / 2 * W; o.y = (1 - v1.y) / 2 * H; return o }
+function habille(t) {
+  SEC.forEach((s, i) => { const x = s._t; if (!x) return; const a = +(s.dataset.a ?? .12), z = +(s.dataset.z ?? .86), o = Math.min(sm(a, a + .14, t - i), 1 - sm(z, z + .12, t - i)); x.style.opacity = o; x.style.visibility = o > .01 ? 'visible' : 'hidden'; x.style.transform = `translateY(${(1 - Math.min(1, sm(a, a + .2, t - i))) * 26 - sm(z, z + .14, t - i) * 26}px)` })
+  const b = P.bleu(t); if (b <= 0) fond.style.visibility = 'hidden'; else { fond.style.visibility = 'visible'; const c = proj(p1.set(etat.x, etat.y, t > 8 ? RG.cz : 723)), R = Math.hypot(Math.max(c.x, W - c.x), Math.max(c.y, H - c.y)) + 20; fond.style.clipPath = b >= 1 ? 'none' : `circle(${b * R}px at ${c.x}px ${c.y}px)` }
+  racineS.classList.toggle('nuit', P.encre(t) > .5); racineS.classList.toggle('fin', vise >= FIN); racineS.style.setProperty('--t', t / FIN); if (haut) haut.textContent = Math.round(hauteur / 10)
+  for (const l of ETI) { const u = t - l.s, o = Math.min(sm(.3, .42, u), 1 - sm(.78, .88, u)) * (Math.abs(orbite.a) > 50 ? 0 : 1); l.el.style.opacity = l.ligne.style.opacity = o; if (o <= 0) { l.el.style.visibility = 'hidden'; continue } l.el.style.visibility = 'visible'
+    const b = l.corps ||= l.b(); if (!b) continue; const c = proj(p1.copy(b.c).applyMatrix4(b.M4)), w = l.el.offsetWidth, k = Math.min(1, W / 1500), dx = portrait ? l.px : l.dx * k, dy = portrait ? l.py : l.dy * k, X = clamp(dx < 0 ? c.x + dx - w : dx > 0 ? c.x + dx : c.x - w / 2, 12, W - w - 12), Y = clamp(c.y + dy - 11, 74, H - 60), g = clamp(c.x, X, X + w), cote = g === X || g === X + w; l.el.style.transform = `translate(${X}px,${Y}px)`; l.ligne.setAttribute('d', `M${c.x} ${c.y}L${g} ${cote ? Y + 11 : dy < 0 ? Y + 23 : Y - 1}`) }
+}
+
+/* ---------- loop: draws only when something moves ---------- */
+let vise = 0, t = -1, sale = true, survolE = 0, survolV = 0
+function lis() { let i = 0; const y = scrollY + 1; for (; i < SEC.length - 1; i++) if (y < SEC[i + 1]._y) break; const s = SEC[i]; vise = i + clamp((scrollY - s._y) / s._h, 0, 1); vise = Math.min(vise, FIN + .5); sale = true }
+function taille() {
+  W = innerWidth; H = toile.clientHeight || innerHeight; portrait = W / H < .9; rendu.setPixelRatio(Math.min(devicePixelRatio, petit ? 2 : 2)); rendu.setSize(W, H, false); compose(portrait); aplat(portrait ? 1 : 0); $('#fils').setAttribute('viewBox', `0 0 ${W} ${H}`)
+  SEC.forEach((s, i) => { s._t = $('.txt', s); s._y = s.offsetTop; s._h = s.offsetHeight }); lis(); sale = true
+}
+function image() {
+  figure(t); const j = C.find(b => b.f === 'moteur_j1'); J1c.copy(j.monde).add(j.C).add(v1.set(5, -430, 60)); FILc.set(330, FILY + 520, 1090); const { c } = cadre(t); const kk = P.k(t), ee = P.e(t)
+  contact.voir(kk > .3 && t < 11.4 ? etat.x : lerp(c[0], etat.x, P.suit(t)), c[1] * .3, lerp(.62, .5, P.bleu(t)) * (1 - ee * (1 - kk))); rendu.render(scene, cam); habille(t)
+}
+function boucle() {
+  requestAnimationFrame(boucle); const d = vise - t; if (Math.abs(d) > .0004) { t += Math.abs(d) > 1.6 || doux ? d : d * .11; sale = true } else if (t !== vise) { t = vise; sale = true }
+  const o = orbite; if (!o.tient) { if (Math.abs(o.a) + Math.abs(o.e) > .02 && bouge) { o.a *= .93; o.e *= .93; sale = true } else if (Math.abs(o.va) > .02) { o.a += o.va; o.va *= .93; sale = true } } bouge = Math.abs(d) > .004
+  const sv = survol ? 1 : 0; if (Math.abs(sv - survolE) > .01) { survolE += (sv - survolE) * .2; sale = true }
+  if (sale) { sale = false; image() }
+}
+let bouge = false
+/* ---------- hand: turn the robot, or point at a part once it is flat ---------- */
+const bulle = $('#bulle'), rayon = new V3()
+function piece(ev) {
+  if (P.k(t) < 1 || feuille < 0) return null; rayon.set(ev.clientX / W * 2 - 1, 1 - ev.clientY / H * 2, .5).unproject(cam).sub(cam.position).normalize(); const d = -cam.position.z / rayon.z, x = cam.position.x + rayon.x * d - etat.x, y = cam.position.y + rayon.y * d - etat.y; let m = null, s = 1e9
+  for (const b of C) { if (b.fil) continue; const a = (b.pt ? b.e[1] : b.e[0]) / 2 + 5, c = (b.pt ? b.e[0] : b.e[1]) / 2 + 5; if (Math.abs(x - b.px) < a && Math.abs(y - b.py) < c && a * c < s) { m = b; s = a * c } }
+  if (!m && Math.abs(x - PL.s[0]) < 340 && Math.abs(y - PL.s[1]) < 560) m = 'fil'; return m
+}
+const NOM = { fil: { titre: 'Le faisceau, du socle à la main', matiere: 'Cuivre et silicone', achat: true } }
+function montre(b, ev) {
+  if (survol !== b && b !== 'fil') { survol = b; survolE = 0; sale = true } if (b === 'fil') survol = null; if (!b) { bulle.hidden = true; return } const f = b === 'fil' ? NOM.fil : D.pieces[b.f]; bulle.hidden = false; $('b', bulle).textContent = f.titre.replace(/^Câbles : /, 'Faisceau : ').replace(/ · pièce/, ', pièce'); $('span', bulle).textContent = [MATIERE[f.matiere] || f.matiere, f.masse && (f.masse >= 1000 ? (f.masse / 1000).toFixed(1).replace('.', ',') + ' kg' : f.masse < 1 ? 'moins d’un gramme' : Math.round(f.masse) + ' g'), f.achat ? 'du commerce' : f.matiere === 'PETG' || f.matiere === 'TPU 95A' ? 'imprimé en 3D' : 'fabriqué sur plan'].filter(Boolean).join(' · ')
+  const w = bulle.offsetWidth; bulle.style.transform = `translate(${clamp(ev.clientX + 18, 10, W - w - 10)}px,${clamp(ev.clientY - 66, 10, H - 80)}px)`
+}
+const MATIERE = { '304 stainless': 'Inox', '1018 steel': 'Acier', 'DD11 steel': 'Acier', Steel: 'Acier', 'TPU 95A': 'TPU souple', FR4: 'Carte électronique', Copper: 'Cuivre', Aluminium: 'Aluminium', '6082-T6': 'Aluminium', '5754-H111': 'Aluminium', 'Aluminium 6082-T6': 'Aluminium', '6061-T6': 'Aluminium', 'Li-ion': 'Lithium-ion', PC: 'Polycarbonate', PA: 'Polyamide', PA66: 'Polyamide', Ceramic: 'Céramique', Nylon: 'Nylon', Epoxy: 'Époxy' }
+let px = 0, py = 0
+addEventListener('pointerdown', e => { if (e.target.closest('a,button,.fiche')) return; if (P.k(t) >= 1) { montre(piece(e), e); return } orbite.tient = true; orbite.va = 0; px = e.clientX; py = e.clientY; racineS.classList.add('tient') })
+addEventListener('pointermove', e => { if (orbite.tient) { const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY; orbite.a -= dx * .28; orbite.va = -dx * .28; if (e.pointerType === 'mouse') orbite.e = clamp(orbite.e + dy * .2, -25, 60); sale = true } else if (e.pointerType === 'mouse') { if (P.k(t) >= 1) montre(piece(e), e); else if (survol || !bulle.hidden) { survol = null; bulle.hidden = true; sale = true } } })
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { orbite.tient = false; racineS.classList.remove('tient') })
+addEventListener('scroll', () => { lis(); if (survol || !bulle.hidden) { survol = null; bulle.hidden = true } }, { passive: true }); addEventListener('resize', taille); document.fonts?.ready.then(taille)
+
+taille(); for (const x of [8.5, 10.7, 3]) { t = x; image() } t = vise; image(); racineS.classList.add('pret'); requestAnimationFrame(boucle)
+window.NANO = { va(x) { vise = t = x; image(); return hauteur }, C, P, CAM, cam, orbite, D, regarde(a) { Object.assign(orbite, a); image() },
+  boite(re, x) { t = vise = x; image(); const o = [1e9, 1e9, -1e9, -1e9], p = {}; for (const b of C) if (new RegExp(re).test(b.f)) for (let i = 0; i < 8; i++) { const e = [i & 1 ? .5 : -.5, i & 2 ? .5 : -.5, i & 4 ? .5 : -.5]; p1.copy(b.c); for (let k = 0; k < 3; k++) p1.addScaledVector(v1.fromArray(b.R.elements, k * 4), e[k] * b.e[k]); proj(p1.applyMatrix4(b.M4), p); o[0] = Math.min(o[0], p.x / W); o[1] = Math.min(o[1], p.y / H); o[2] = Math.max(o[2], p.x / W); o[3] = Math.max(o[3], p.y / H) } return o.map(v => +v.toFixed(3)) } }

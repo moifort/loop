@@ -1,0 +1,69 @@
+@font-face { font-family: Figtree; src: url(figtree.woff2) format('woff2'); font-weight: 300 900; font-display: swap }
+:root { --encre: #0f1013; --doux: #5d626b; --bleu: #1f5bff; --orange: #ff5a1f; --marge: clamp(20px, 6vw, 120px); --charge: 0; --t: 0; color-scheme: light }
+* { box-sizing: border-box; margin: 0; min-width: 0 }
+html { background: #fff; -webkit-text-size-adjust: 100% }
+body { font: 400 17px/1.5 Figtree, 'Avenir Next', system-ui, sans-serif; color: var(--encre); -webkit-font-smoothing: antialiased; overflow-x: clip; cursor: grab }
+.tient body { cursor: grabbing; user-select: none; -webkit-user-select: none }
+a { color: inherit }
+
+#scene { position: fixed; inset: 0; height: 100lvh; background: radial-gradient(120% 90% at 50% 34%, #fff 30%, #eceef1 78%, #dfe2e6) }
+#scene > * { position: absolute; inset: 0; width: 100%; height: 100% }
+#bleu { background: radial-gradient(110% 90% at 60% 34%, #3a70ff, var(--bleu) 46%, #1246dd); visibility: hidden }
+canvas { opacity: 0; transition: opacity .9s; touch-action: pan-y }
+.pret canvas { opacity: 1 }
+#fils { pointer-events: none; overflow: visible }
+#fils path { fill: none; stroke: #fff; stroke-width: 1.25; opacity: 0 }
+
+header { position: fixed; z-index: 5; inset: 0 0 auto; padding: 22px max(20px, 2.4vw); display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none }
+header a { pointer-events: auto; display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 18px; letter-spacing: -.02em; text-decoration: none; min-height: 32px }
+header a svg { width: 27px; color: var(--bleu); transition: color .3s }
+#trace { width: 24px; height: 44px; overflow: visible }
+#trace path { fill: none; stroke: currentColor; stroke-width: 7; stroke-linecap: round; opacity: .16 }
+#trace path + path { stroke: var(--orange); opacity: 1; stroke-dasharray: var(--t) 2 }
+.nuit header, .nuit header a svg { color: #fff }
+header { transition: color .3s, opacity .3s } .fin header { opacity: 0; visibility: hidden }
+
+#attente { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; transition: opacity .5s }
+#attente svg { width: 92px; transform: rotate(-90deg) }
+#attente circle { fill: none; stroke: #e3e5e9; stroke-width: 17 }
+#attente circle + circle { stroke: var(--bleu); stroke-dasharray: var(--charge) 1; transition: stroke-dasharray .2s }
+.pret #attente { opacity: 0 }
+
+main { position: relative; pointer-events: none }
+section { position: relative; height: calc(var(--h) * 1vh); height: calc(var(--h) * 1lvh) }
+.txt { position: fixed; top: 0; left: 0; z-index: 2; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 20px; width: min(43vw, 600px); margin-left: var(--marge); visibility: hidden }
+h2 { font-weight: 600; font-size: clamp(40px, 5.6vw, 96px); line-height: .98; letter-spacing: -.045em; text-wrap: balance }
+.txt p { font-size: clamp(17px, 1.36vw, 23px); line-height: 1.42; color: var(--doux); max-width: 25em; text-wrap: pretty }
+.nuit .txt { color: #fff } .nuit .txt p { color: #dbe5ff }
+.accueil { width: 100%; margin: 0; align-items: center; justify-content: flex-end; padding-bottom: 7vh; text-align: center }
+.accueil h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+#haut { color: var(--encre); font-size: clamp(22px, 2.2vw, 34px); font-weight: 500; letter-spacing: -.02em; margin-top: 1.2vh }
+#haut b { font-weight: 600; font-size: clamp(72px, 9.5vw, 168px); letter-spacing: -.06em; line-height: .9; font-variant-numeric: tabular-nums }
+.large { width: 100%; height: auto; padding: 72px max(20px, 3vw) 0; margin: 0; flex-direction: row; align-items: baseline; justify-content: space-between }
+.large h2 { font-size: clamp(30px, 3.3vw, 56px) }
+.doigt { display: none }
+.eti { position: fixed; left: 0; top: 0; z-index: 3; color: #fff; font-weight: 500; font-size: 16px; line-height: 22px; white-space: nowrap; padding: 0 8px; visibility: hidden }
+
+#bulle { position: fixed; left: 0; top: 0; z-index: 6; pointer-events: none; background: #fff; color: var(--encre); border-radius: 12px; padding: 10px 15px 11px; max-width: min(360px, calc(100vw - 20px)); box-shadow: 0 12px 40px #001a6655 }
+#bulle b { display: block; font-weight: 600; font-size: 16px; line-height: 1.25; letter-spacing: -.01em } #bulle span { font-size: 14px; color: var(--doux) }
+
+.fiche { height: auto; min-height: 100vh; margin-top: 60vh; pointer-events: auto; cursor: auto; background: #fff; padding: 14vh var(--marge) 34px; display: flex; flex-direction: column }
+dl { margin-top: 7vh; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 6vw }
+dl div { padding: 20px 0 22px; border-top: 1px solid #dfe2e7; display: flex; flex-direction: column; gap: 2px }
+dt { color: var(--doux); font-size: 16px } dd { font-weight: 500; font-size: clamp(20px, 1.9vw, 30px); line-height: 1.2; letter-spacing: -.025em; text-wrap: balance }
+.fiche > p { color: var(--doux); margin-top: 28px; max-width: 46em }
+footer { margin-top: auto; padding-top: 12vh; display: flex; flex-wrap: wrap; gap: 8px 32px; justify-content: space-between; font-weight: 500 }
+footer a, header a { border-radius: 6px } footer a { min-height: 32px; text-underline-offset: 4px }
+:focus-visible { outline: 3px solid var(--bleu); outline-offset: 4px } .nuit :focus-visible { outline-color: #fff }
+.secours { position: fixed; inset: auto 20px 20px; text-align: center }
+
+@media (pointer: coarse) { .souris { display: none } .doigt { display: block } }
+@media (max-aspect-ratio: 9/10) {
+  .txt { width: 100%; margin: 0; padding: 0 22px 7svh; justify-content: flex-end; gap: 12px }
+  h2 { font-size: clamp(38px, 11.4vw, 84px) } .txt p { font-size: clamp(17px, 2.5vw, 24px) }
+  #haut { margin: 0 } #haut b { font-size: clamp(64px, 17vw, 130px) }
+  .nuit .txt:not(.large)::before { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: 46%; background: linear-gradient(transparent, #1a50ea 45%) }
+  .accueil { padding-bottom: 6svh } .large { flex-direction: column; justify-content: flex-start; padding: 78px 22px 0; gap: 4px }
+  .eti { font-size: 14px } dl { grid-template-columns: minmax(0, 1fr) }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
