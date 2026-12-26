@@ -2,13 +2,15 @@
 
 `../index.html` is one continuous WebGL shot driven by the scroll. No build step for the page: edit `index.html`, `nano.css`, `nano.js`.
 
-- `nano.js`: `P` holds the tracks (joints, base, colours), `CAM` the camera keys, `CHAINE` / `SUIT` / `BASE` the exploded view. Time is the section number plus how far it has scrolled. `P.verre` is the height under which the shells turn to glass (the wiring chapter): `coupee` cuts them out of the first pass, `enVerre` draws them again as glass.
+- `nano.js`: `P` holds the tracks (joints, base, colours), `CAM` the camera keys, `CHAINE` / `SUIT` / `BASE` the exploded view. Time `t` starts at a section's `data-i` and covers `data-d` units of it (1 by default); section 1 covers 1 to 4 and holds two texts, each with its own `data-a` / `data-z`. `P.verre` is the height under which the shells turn to glass (the wiring chapter): `coupee` cuts them out of the first pass, `enVerre` draws them again as glass.
 - `nano.bin` and `nano.json`: the robot itself, 356 shapes and 400 bodies, built from the CAD below.
 - `station.bin`: the charging station, from `robot/3d-builds/recharge/station/solides.npz` (`python station.py <solides.npz> ../station.bin`).
 - `P.change` / `ECHANGE` take off the parts that are easy to replace, `P.bat` slides the battery out, `P.soc` opens the base alone, `P.gare` and `P.onde` show the station.
 - `vendor/three.js`: the parts of three.js r188, meshoptimizer 1.3.0 and lenis 1.3.32 the page uses (all MIT).
 
 - The loader is drawn by the small script in `index.html`: Nano closed and centered (eight ring sections, one orange thread, wheeled base), cross-fading directly into the centered 3D robot before `ouverture()` pulls back into the word. `#trace` uses the same closed-robot icon for scroll progress.
+- The opening is played by the clock (`ouverture(s)`): the letters rise, then the orange falls on a letter and rolls to `BALLE`, like a full stop after the word. `prepareChute` works out the fall for the screen, `chute(s)` gives its position; 0 is the hit on the letter.
+- The first step (`ETAPES[1]`) is one long play, paced by `ALLURE` (seconds to `t`): Nano rolls to `ICI`, picks the orange up, unfolds and puts it on the 1.80 m stand. Everything after happens at `ICI`.
 - Scroll triggers each chapter's animation autonomously to its hero stop (`ETAPES`) once pushed past a light elastic threshold (decoupling scroll during the transition so the whole section animation finishes cleanly), while `.fiche` remains free scroll and keyboard (`ArrowUp` / `ArrowDown` / `PageUp` / `PageDown` / `Home` / `End`) steps through the same animations. Every track is one smooth curve: to rest somewhere, give two equal keys.
 
 In the console, `NANO.va(5.5)` jumps to any moment.
