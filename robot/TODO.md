@@ -278,4 +278,8 @@ Suivre les réussites, les contacts, l’erreur de position, la durée et l’é
 - Catalogue d’objets — Réunir les modèles des objets à utiliser : panier à linge, meuble IKEA, machine à laver, cafetière, robinet. Simuler chaque geste dans le jumeau numérique. Pendant l’installation, Nano cherche la correspondance avec les objets du logement. Sinon, l’utilisateur choisit le modèle dans l’application compagnon. Le geste est alors réglé sur l’objet exact.
 - Coordination avec les autres robots — Communiquer avec un Roborock, par exemple. Ne pas travailler dans la même pièce, ou dégager et nettoyer avant son passage.
 - Nettoyage des toilettes — Étudier le geste, l’outil et l’hygiène.
+- Ronde et écoute de nuit — La nuit, Nano fait le tour des pièces et écoute. Un bruit inhabituel : il va voir et prévient sur le téléphone. Prévoir un micro, absent de la BOM aujourd’hui.
+- Frigo resté ouvert — Reconnaître le bip de la porte, aller au frigo et la refermer. Si elle résiste, prévenir.
+- Fenêtre cassée — Reconnaître le bruit du verre, aller voir, envoyer une photo et prévenir. Ne pas rouler dans les éclats.
+- Alarme incendie — Reconnaître la sirène du détecteur, prévenir tout de suite, puis intervenir. Définir l’intervention : chercher la pièce, envoyer l’image, dégager le passage. Nano ne remplace pas le détecteur et ne combat pas le feu.
 - [Doigt tactile A06](nano-bom.html#doigt-tactile) — Embout amovible sans colle. Vérifier la résistance du tenon rainuré, les tolérances, l’effort d’arrachement et la tenue au frottement à sec et mouillé après plusieurs remplacements. Tester le couplage capacitif sur batterie et la déformation. Étalonner V04 pour limiter l’appui, puis faire vérifier la réponse de l’appareil par V01 après retrait.
