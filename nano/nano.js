@@ -3,7 +3,7 @@
 import * as T from './vendor/three.js'
 
 /* ---------- start all network & wasm loads immediately in parallel with WebGL setup ---------- */
-let octets = 2440000
+let octets = 2700000
 async function lireGzip(u, suivi) {
   const r = await fetch(u); if (!r.ok) throw Error(u)
   const tot = +r.headers.get('content-length') || 0; let c = 0
@@ -57,24 +57,20 @@ const P = {
   nerf: piste([9.08, 0], [9.36, 1], [9.74, 1], [9.9, 0]), nuit: piste([6.86, 0], [7.14, 1], [9.74, 1], [9.98, 0]), balaye: piste([7.1, 0], [7.34, 1]), nuage: piste([8.8, 1], [9.0, 0]),
   oeil: piste([7.32, 0], [7.4, 1], [7.88, 1], [7.96, 0]), oeilMain: piste([8.1, 0], [8.2, 1], [8.44, 1], [8.52, 0]), mug: piste([8.2, 0], [8.4, 1], [8.76, 1], [8.88, 0]),
   gare: piste([5.8, 0], [5.98, 1], [6.76, 1], [6.88, 0]), onde: piste([6.31, 0], [6.36, 1], [6.74, 1], [6.82, 0]), charge: piste([6.34, 0], [6.4, .08], [6.6, .92], [6.66, 1]),      // the charging station, the current, and how full Nano is (the ring on the floor and the counter)
-  k: piste([9.96, 0], [10.5, 1], [11, 1], [11.66, 0]),
+  k: piste([9.96, 0], [10.5, 1], [10.76, 1], [11.62, 0]),
   socle: piste([3.252, 0], [3.549, 1], [3.96, 1], [4.13, 0]),                                       // the stand, as high as the hand can put something down
 }
-// « Conçu pour durer »: every body slams home at once, like a door (ferme, at CLAQUE); the four wheels snap on one after the other (ROUE_T),
-// the screws drive in from the base up (visse), and all locks at VERROU. HEURTS: when it hits, and how hard
-const BOND = 4.05, FRONT = 4.27, CLAQUE = 4.42, VERROU = 5.42, TOURS = 6, ROUE_T = [4.93, 4.98, 5.03, 5.08], HEURTS = [[VERROU, 1.25]]
+// « Conçu pour durer »: Nano opens where it stands and every body slams home at once, like a door (ferme, at CLAQUE); the four wheels snap on one after
+// the other (ROUE_T), the screws drive in from the base up (visse). Then the closed robot, in one block, lifts off (ENVOL) and drops: one single bounce,
+// and all the weight lands at VERROU, with the shockwave (onde), one kick of the camera (choc) and of the title (ressort). Nano itself never bends nor trembles
+const BOND = 3.99, FRONT = 4.27, CLAQUE = 4.42, ENVOL = 5.35, VERROU = 5.46, TOURS = 6, ROUE_T = [4.93, 4.98, 5.03, 5.08]
 const ferme = t => { const u = clamp((t - FRONT) / (CLAQUE - FRONT), 0, 1); return u ** 2.2 }      // leaves the top at once and lands at full speed
 const claque = (b, t) => clamp((t - ROUE_T[b.roueN] + .1) / .1, 0, 1) ** 3
-const visse = (b, t) => clamp((t - 4.98 - .28 * (1 - b.dE) - .04 * b.h) / .12, 0, 1)
-const choc = t => { let s = 0; for (const [T, f] of HEURTS) { const u = (t - T) / .2; if (u > 0 && u < 1) s += f * Math.exp(-4.5 * u) * Math.sin(u * 17) * (1 - u) } return s }
-// the bounce, one single move with no rest at the top: Nano crouches (tasse), leaps and bursts open (jaillit), closes as it falls, opens a little again on each rebound (rebond).
-// It hops again when it locks (SAUTS: start, length, height), and the title follows (ressort)
-const tasse = t => { const u = clamp((t - 3.95) / (BOND + .04 - 3.95), 0, 1); return Math.sin(u * Math.PI) ** 2 }
-const jaillit = u => u <= 0 ? 0 : u >= 1 ? 1 : 1 - (1 - u) ** 2
-const SAUTS = [[BOND, CLAQUE - BOND, 150], [CLAQUE, .14, 90], [CLAQUE + .14, .08, 28], [VERROU, .09, 70], [VERROU + .09, .055, 22], [VERROU + .145, .03, 6]]
-const rebond = t => { for (const [i, o] of [[1, .2], [2, .06]]) { const u = (t - SAUTS[i][0]) / SAUTS[i][1]; if (u > 0 && u < 1) return 4 * o * u * (1 - u) } return 0 }
-const saut = t => { for (const [a, d, h] of SAUTS) { const u = (t - a) / d; if (u > 0 && u < 1) return 4 * h * u * (1 - u) } return 0 }
-const ressort = t => { const u = (t - VERROU) / .21; return u <= 0 || u >= 1 ? 0 : Math.exp(-3.6 * u) * Math.sin(u * 5 * Math.PI) * (1 - u) }
+const visse = (b, t) => clamp((t - 4.9 - .28 * (1 - b.dE) - .04 * b.h) / .12, 0, 1)
+const jaillit = u => u <= 0 ? 0 : u >= 1 ? 1 : sm(0, 1, u ** .8)
+const saut = t => { const u = (t - ENVOL) / (VERROU - ENVOL); return u <= 0 || u >= 1 ? 0 : 95 * (u < .62 ? sm(0, .62, u) : 1 - ((u - .62) / .38) ** 2) }      // a slow lift, then gravity
+const secousse = (t, d, n) => { const u = (t - VERROU) / d; return u <= 0 || u >= 1 ? 0 : Math.exp(-4 * u) * Math.sin(u * n * Math.PI) * (1 - u) }
+const choc = t => secousse(t, .15, 2), ressort = t => secousse(t, .15, 3)
 const FIN = 12
 
 /* ---------- the camera: what to look at, from where, how much must fit, and in which part of the screen ---------- */
@@ -107,7 +103,7 @@ const CAM = [
   { t: 9.3, c: [130, 0, 655], az: -34, el: 6, w: 1150, h: 1420, a: LD, p: PH, f: 22 },
   { t: 9.8, c: [130, 0, 655], az: -58, el: 8, w: 1150, h: 1420, a: LD, p: PH, f: 22 },
   { t: 10.44, c: 'plat', az: -90, el: 89.5, a: [.03, .14, .97, .915], p: [.04, .17, .96, .915] },
-  { t: 10.98, c: 'plat', az: -90, el: 89.5, a: [.03, .14, .97, .915], p: [.04, .17, .96, .915] },
+  { t: 10.76, c: 'plat', az: -90, el: 89.5, a: [.03, .14, .97, .915], p: [.04, .17, .96, .915] },
   { t: 11.6, c: [-760, 0, 380], az: -80, el: 14, w: 3000, h: 1900, a: L0, p: [.02, .06, .98, .9], m: { c: [-320, 0, 720], w: 1750, h: 2400 } },
   { t: 11.95, c: 'mot', az: -90, el: 3, a: [.06, .08, .94, .86], p: [.08, .1, .92, .82] },
   { t: 13, c: 'mot', az: -90, el: 3, a: [.06, .08, .94, .86], p: [.08, .1, .92, .82] },
@@ -181,7 +177,8 @@ const VERRE = new T.MeshBasicMaterial({ color: '#eaf0ff', transparent: true, dep
 /* ---------- floor: the key light's shadow, plus a soft contact shadow seen from below (cached when static) ---------- */
 const sol = new T.Mesh(new T.PlaneGeometry(30000, 30000), new T.ShadowMaterial({ opacity: .16 })); sol.receiveShadow = true; scene.add(sol)
 const sombre = new T.Color()
-let LOTS = []
+let LOTS = [], niveau = 0      // which index list is drawn: 0 all, 1 from afar (phones), 2 shadows
+const NIV_OMBRE = 2, dessine3 = (L, n) => { L._multiDrawStarts = L.niv[n][0]; L._multiDrawCounts = L.niv[n][1] }, niveler = n => { for (const L of LOTS) dessine3(L, n) }
 const contact = (() => {
   const N1 = petit ? 192 : 256, N2 = petit ? 128 : 192, R = 3600, RO = 5400, o = { type: T.HalfFloatType }
   const a = new T.WebGLRenderTarget(N1, N1, o), b = new T.WebGLRenderTarget(N1, N1, o), c = new T.OrthographicCamera(-R / 2, R / 2, R / 2, -R / 2, 0, 700)
@@ -206,7 +203,7 @@ const contact = (() => {
   const nappe = new T.Mesh(new T.PlaneGeometry(R, R), new T.MeshBasicMaterial({ map: a.texture, transparent: true, depthWrite: false, opacity: .5 })); nappe.renderOrder = 1; scene.add(nappe)
   const douce = new T.Mesh(new T.PlaneGeometry(RO, RO), new T.MeshBasicMaterial({ map: a2.texture, transparent: true, depthWrite: false })); scene.add(douce); for (const m of [nappe, douce]) { m.scale.x = -1; m.material.side = T.DoubleSide }
   const pas1 = [1.4 * N1 / 512, 1.5 * N1 / 512], pas2 = [1.0 * N2 / 256, 1.9 * N2 / 256]
-  let lx1 = 1e9, ly1 = 1e9, lx2 = 1e9, ly2 = 1e9, ok1 = false, ok2 = false
+  let lx1 = 1e9, ly1 = 1e9, lx2 = 1e9, ly2 = 1e9, ok1 = false, ok2 = false, tour = false
   const tire = (mat, ca, A, B, N, x, y, pas) => {
     ca.position.set(x, y, 0); ca.up.set(0, 1, 0); ca.lookAt(x, y, 100); ca.updateMatrixWorld()
     scene.overrideMaterial = mat; rendu.setRenderTarget(A); rendu.clear(); rendu.render(scene, ca); scene.overrideMaterial = null
@@ -217,19 +214,21 @@ const contact = (() => {
   }
   return {
     sale() { ok1 = ok2 = false },
-    voir(x, y, force, portee, teinte, poseSale, ferme) {
+    voir(x, y, force, portee, teinte, poseSale, ferme, tout) {
       if (poseSale) ok1 = ok2 = false
       const f1 = force > .01, f2 = portee > .01
       nappe.material.opacity = force; douce.material.opacity = portee; douce.material.color.copy(teinte)
-      const maj1 = f1 && (!ok1 || Math.abs(x - lx1) > 1.5 || Math.abs(y - ly1) > 1.5)
-      const maj2 = f2 && (!ok2 || Math.abs(x - lx2) > 1.5 || Math.abs(y - ly2) > 1.5)
+      let maj1 = f1 && (!ok1 || Math.abs(x - lx1) > 1.5 || Math.abs(y - ly1) > 1.5)
+      let maj2 = f2 && (!ok2 || Math.abs(x - lx2) > 1.5 || Math.abs(y - ly2) > 1.5)
+      if (petit && !tout && maj1 && maj2) { if (tour = !tour) maj1 = false; else maj2 = false; sale = true }      // a phone draws the two floor shadows in turn
       if (maj1 || maj2) {
         const v = sol.visible, sh = rendu.shadowMap.autoUpdate, w3 = LOTS[3] && LOTS[3].visible
         sol.visible = nappe.visible = douce.visible = rendu.shadowMap.autoUpdate = false
         if (ferme && LOTS[3]) LOTS[3].visible = false
+        niveler(2)
         if (maj1) { nappe.position.set(x, y, 1); tire(prof, c, a, b, N1, x, y, pas1); lx1 = x; ly1 = y; ok1 = true }
         if (maj2) { douce.position.set(x, y + 260, .5); tire(ombre, c2, a2, b2, N2, x, y + 260, pas2); lx2 = x; ly2 = y; ok2 = true }
-        rendu.setRenderTarget(null); rendu.shadowMap.autoUpdate = sh; sol.visible = v
+        rendu.setRenderTarget(null); rendu.shadowMap.autoUpdate = sh; sol.visible = v; niveler(niveau)
         if (LOTS[3]) LOTS[3].visible = w3
       }
       nappe.visible = f1; douce.visible = f2
@@ -295,9 +294,10 @@ cam.layers.enable(1)      // light only: kept out of the floor-shadow passes
 /* ---------- await parallel downloads & decode ---------- */
 const [D, buf] = await Promise.all([pJson, pBin, pMeshopt])
 const qM = D.q || { p: 65535, a: 255, n: 127, i: 4 }, qP = qM.p || 65535, qA = qM.a || 255, qN = qM.n || 127, iBytes = qM.i || 4
-let vb = new Uint8Array(D.nv * 12), ib = new Uint8Array(D.ni * iBytes)
+let vb = new Uint8Array(D.nv * 12), ib = new Uint8Array(D.ni * iBytes), nib = []
 T.MeshoptDecoder.decodeVertexBuffer(vb, D.nv, 12, buf.subarray(0, D.ev)); await souffle()
 T.MeshoptDecoder.decodeIndexBuffer(ib, D.ni, iBytes, buf.subarray(D.ev, D.ev + D.ei)); await souffle()
+{ let o = D.ev + D.ei; for (const v of D.niv) { const x = new Uint16Array(v.ni); T.MeshoptDecoder.decodeIndexBuffer(new Uint8Array(x.buffer), v.ni, 2, buf.subarray(o, o += v.ei)); nib.push(x) } await souffle() }      // the same bodies with fewer triangles (source/niveaux.mjs): seen from afar, and for the shadows
 
 /* ---------- links: the robot folds with its real joints ---------- */
 const m43 = a => { const m = new M4(), e = m.elements; for (let c = 0; c < 4; c++) for (let r = 0; r < 3; r++) e[c * 4 + r] = a[c * 3 + r]; e[15] = 1; return m }
@@ -310,9 +310,9 @@ const REPOS = { j1: 0, j2: 0, j3: 60, j4: -120, j5: 0, j6: 0, j7: 26 }, neuves =
 const C = D.corps.map(b => { const g = D.geo[b.g], loc = m43(b.M), mir = loc.determinant() < 0; if (mir) loc.multiply(new M4().makeScale(1, -1, 1)); const c = new V3(...g.c); if (mir) c.y *= -1; return { ...b, c0: b.c, mat: b.c === '#ff5a1f' ? 3 : b.mat, geo: g, mir, loc, c, R: m43([...[0, 1, 2].map(k => [0, 3, 6].map(r => g.R[r + k] * (mir && r === 3 ? -1 : 1) * (mir && k === 1 ? -1 : 1))).flat(), 0, 0, 0]), e: g.e, off: new V3(), fil: b.f.startsWith('cables_'), M4: new M4() } })
 { // geometry (pre-populated bounds skip Three.js per-vertex scans; unrolled dequantization)
   const uv = new Uint16Array(vb.buffer), i8 = new Int8Array(vb.buffer), idxAll = iBytes === 2 ? new Uint16Array(ib.buffer) : new Uint32Array(ib.buffer)
-  let a = 0, i = 0; for (const g of D.geo) { g.v0 = a; g.i0 = i; a += g.nv; i += g.ni }
+  let a = 0, i = 0, l1 = 0, l2 = 0; for (const g of D.geo) { g.v0 = a; g.i0 = i; g.l0 = [l1, l2]; a += g.nv; i += g.ni; l1 += g.li[0]; l2 += g.li[1] }
   const cles = new Map(), MB = MATS_PLEIN.map(() => ({ nv: 0, ni: 0, n: 0, l: [] }))
-  for (const b of C) { const k = b.g + (b.mir ? 'm' : '') + '/' + b.mat, B = MB[b.mat]; B.n++; if (!cles.has(k)) { cles.set(k, null); B.nv += b.geo.nv; B.ni += b.geo.ni; B.l.push([k, b]) } }
+  for (const b of C) { const k = b.g + (b.mir ? 'm' : '') + '/' + b.mat, B = MB[b.mat]; B.n++; if (!cles.has(k)) { cles.set(k, null); B.nv += b.geo.nv; B.ni += b.geo.ni + b.geo.li[0] + b.geo.li[1]; B.l.push([k, b]) } }
   const _pg = new T.PlaneGeometry(1, 1); _pg.computeBoundingBox(); _pg.computeBoundingSphere()
   const Box3 = _pg.boundingBox.constructor, Sphere = _pg.boundingSphere.constructor; _pg.dispose()
   const aoMul = 255 / qA, nMul = 127 / qN, grandSphere = new Sphere(new V3(), 1e5), tmpBox = new Box3(), tmpSph = new Sphere()
@@ -328,23 +328,24 @@ const C = D.corps.map(b => { const g = D.geo[b.g], loc = m43(b.M), mir = loc.det
         n[i4] = Math.round(i8[bo + 8] * nMul); n[i4 + 1] = Math.round(sy * i8[bo + 9] * nMul); n[i4 + 2] = Math.round(i8[bo + 10] * nMul)
         l[i2] = Math.round(vb[bo + 6] * aoMul); l[i2 + 1] = Math.round(vb[bo + 7] * aoMul)
       }
-      let ix
-      if (b.mir) {
-        ix = idxAll.slice(g.i0, g.i0 + g.ni)
-        for (let i = 0; i < ix.length; i += 3) { const x = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = x }
-      } else {
-        ix = idxAll.subarray(g.i0, g.i0 + g.ni)
-      }
+      const ix = new Uint16Array(g.ni + g.li[0] + g.li[1]); ix.set(idxAll.subarray(g.i0, g.i0 + g.ni)); ix.set(nib[0].subarray(g.l0[0], g.l0[0] + g.li[0]), g.ni); ix.set(nib[1].subarray(g.l0[1], g.l0[1] + g.li[1]), g.ni + g.li[0])
+      if (b.mir) for (let i = 0; i < ix.length; i += 3) { const x = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = x }
       const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(p, 3)); G.setAttribute('normal', new T.BufferAttribute(n, 4, true)); G.setAttribute('lum', new T.BufferAttribute(l, 2, true)); G.setIndex(new T.BufferAttribute(ix, 1))
       const y0 = b.mir ? -(oy + g.s) : oy, y1 = b.mir ? -oy : oy + g.s
       tmpBox.min.set(ox, y0, oz); tmpBox.max.set(ox + g.s, y1, oz + g.s)
       tmpSph.center.set(ox + g.s * .5, (y0 + y1) * .5, oz + g.s * .5); tmpSph.radius = g.s * .87
       G.boundingBox = tmpBox; G.boundingSphere = tmpSph
-      cles.set(k, L.addGeometry(G))
+      const id = L.addGeometry(G), q = L._geometryInfo[id]; cles.set(k, id); q.indexCount = q.count = g.ni      // the lighter lists lie just behind the full one
     }
   }
   const col = new T.Color(); for (const b of C) { b.lot = LOTS[b.mat]; b.id = b.lot.addInstance(cles.get(b.g + (b.mir ? 'm' : '') + '/' + b.mat)); b.lot.setColorAt(b.id, col.set(b.c0)) }
-  vb = ib = null
+  vb = ib = null; nib.length = 0
+  for (const L of LOTS) {      // what multiDraw draws, for each of the three lists
+    L._updateDrawParameters(cam, L.geometry, L.material); const n = L._instanceInfo.length
+    L.niv = [[L._multiDrawStarts, L._multiDrawCounts], [new Int32Array(n), new Int32Array(n)], [new Int32Array(n), new Int32Array(n)]]
+  }
+  for (const b of C) { const { indexStart: i0 } = b.lot.getGeometryRangeAt(b.lot.getGeometryIdAt(b.id)), o = b.lot._multiDrawBytesPerElement, [, n1, n2] = b.lot.niv, g = b.geo; n1[0][b.id] = (i0 + g.ni) * o; n1[1][b.id] = g.li[0]; n2[0][b.id] = (i0 + g.ni + g.li[0]) * o; n2[1][b.id] = g.li[1] }
+  for (const L of LOTS) { L.onBeforeShadow = () => dessine3(L, NIV_OMBRE); L.onAfterShadow = () => dessine3(L, niveau) }
 }
 
 // lazy height calculation (only used by NANO.va in console / inspection scripts — reads directly from BatchedMesh so vb/ib can be freed)
@@ -400,7 +401,7 @@ function initGareBuf(o) {
 function ensureGare() {
   if (gareOK || gareCharg) return
   gareCharg = true
-  fetchGare().then(o => { initGareBuf(o); if (P.gare(t) > 0) { sale = true; reveil() } }).catch(() => { gareCharg = false })
+  fetchGare().then(o => { const pose = () => { if ((INTRO.joue || bouge) && t < 5.5) { setTimeout(pose, 150); return } initGareBuf(o); if (P.gare(t) > 0) { sale = true; reveil() } }; pose() }).catch(() => { gareCharg = false })
 }
 // the ring of the lock
 const onde = new T.Mesh(new T.RingGeometry(.965, 1, 96), new T.MeshBasicMaterial({ color: '#fff', transparent: true, depthWrite: false })); onde.layers.set(1); onde.visible = false; onde.renderOrder = 4; monde.add(onde)
@@ -674,7 +675,7 @@ function figure(t, force) {
     for (let i = 0; i < JOINTS.length; i++) qCur[JOINTS[i]] = P[JOINTS[i]](t)
     const av = x / 48 / rad, cote = y / 48 / rad, tour = cap * 324 / 48
     for (let i = 0; i < 4; i++) qCur[ROUES_K[i]] = roues[i] * av + roues[i] * GL[i] * cote - tour
-    pose(qCur); const cc = choc(t) + 3 * tasse(t); base.compose(p1.set(x, y, saut(t)), basq.setFromAxisAngle(axeZ, cap * rad), v1.set(1 + .008 * cc, 1 + .008 * cc, 1 - .02 * cc)); etat.x = x; etat.y = y; etat.cap = cap
+    pose(qCur); base.compose(p1.set(x, y, saut(t)), basq.setFromAxisAngle(axeZ, cap * rad), v1.set(1, 1, 1)); etat.x = x; etat.y = y; etat.cap = cap
     for (let i = 0; i < LI.length; i++) {
       const l = LI[i]; l.BL.copy(base).multiply(l.W)
       if (e || ouvre) l.IQ.setFromRotationMatrix(l.W).invert()
@@ -685,7 +686,7 @@ function figure(t, force) {
       if (simple) {
         m1.copy(BL).multiply(b.loc)
       } else {
-        const de = b.dE * .45, part = e, ec = part <= 0 ? 0 : e && t < FRONT ? jaillit(((t - BOND) / (FRONT - BOND) - de * .6) / (1 - de * .6)) : part >= 1 ? 1 : sm(de, de + .55, part), ff = assemble ? ec * (1 - ferme(t) + rebond(t)) : ec, ee = assemble && b.roueN >= 0 ? ec * (1 - claque(b, t)) : ff
+        const de = b.dE * .45, part = e, ec = part <= 0 ? 0 : e && t < FRONT ? jaillit(((t - BOND) / (FRONT - BOND) - de * .6) / (1 - de * .6)) : part >= 1 ? 1 : sm(de, de + .55, part), ff = assemble ? ec * (1 - ferme(t)) : ec, ee = assemble && b.roueN >= 0 ? ec * (1 - claque(b, t)) : ff
         let dx = b.off.x * ee, dy = b.off.y * ee, dz = b.off.z * ee
         const vv = assemble && b.vis ? 1 - visse(b, t) : 0, sortVis = vv * (ec - ff) * (b.vis ? b.vis.d : 0); if (sortVis) { dx += b.vis.l.x * sortVis; dy += b.vis.l.y * sortVis; dz += b.vis.l.z * sortVis }
         if (ouvre && !b.coque) { const f = ouvre * (.5 + b.h * .5); dx += b.off.x * f; dy += b.off.y * f; dz += b.off.z * f }
@@ -733,7 +734,7 @@ function figure(t, force) {
     BATTERIE.u.uOn.value = on; BATTERIE.u.uCh.value = ch; BATTERIE.u.uBat.value = .5 + .5 * Math.sin(ondePhase * 2 * Math.PI)
     for (const m of BATTERIE.l) { m.visible = act; if (act) { m.matrix.copy(BATTERIE.b.M4); m.matrixWorldNeedsUpdate = true } }
   }
-  const oc = (t - VERROU) / .2; onde.visible = oc > 0 && oc < 1; if (onde.visible) { onde.position.set(x, y, 4); onde.scale.setScalar(300 + 1500 * (1 - (1 - oc) ** 2.4)); onde.material.opacity = .7 * (1 - oc) ** 2 }
+  const oc = (t - VERROU) / .17; onde.visible = oc > 0 && oc < 1; if (onde.visible) { onde.position.set(x, y, 4); onde.scale.setScalar(300 + 1500 * (1 - (1 - oc) ** 2.4)); onde.material.opacity = .7 * (1 - oc) ** 2 }
   regard(t)
   if (nerfOK) {
     const ne = P.nerf(t); uNerf.uNe.value = ne; uNerf.uPh.value = nerfPhase; CERVEAU.u.uBat.value = (.5 + .5 * Math.cos((nerfPhase - .03) * 2 * Math.PI)) ** 1.6
@@ -747,12 +748,21 @@ const INTRO = { s: 0, joue: false, camera: 1, pieces: 1, lettres: [1, 1, 1], tex
 function ouverture(s) { const v = (a, d) => clamp((s - a) / d, 0, 1), sort = u => 1 - (1 - u) ** 4; INTRO.s = s; INTRO.pieces = 1; INTRO.ombre = adouci(v(.05, .95)); INTRO.camera = adouci(v(.45, 2.05)); INTRO.lettres[0] = sort(v(1.22, 1.55)); INTRO.lettres[1] = sort(v(1.06, 1.55)); INTRO.lettres[2] = sort(v(.9, 1.55)); INTRO.texte = adouci(v(2.15, .9)); INTRO.balle = Math.min(s - 2.5, CHUTE.fin); INTRO.joue = s < 2.6 + CHUTE.fin; if (!INTRO.joue) INTRO.presse = false }
 
 /* ---------- camera ---------- */
-let W = 1, H = 1, portrait = false, orbite = { a: 0, e: 0, va: 0, ve: 0, ta: 0, te: 0 }
+let W = 1, H = 1, Hv = 1, portrait = false, orbite = { a: 0, e: 0, va: 0, ve: 0, ta: 0, te: 0 }
 let RAIL = [], lastLx = 1e9, lastLy = 1e9
 const vCam = new Float64Array(9), cCam = [0, 0, 0]
+// upright, the picture stops where the chapter's text really begins: [from, to, which .txt]. The flat view is the other way round, its text is above
+const BORDS = [[0, .01, 0], [3.36, 3.95, 1], [5.41, 5.86, 2], [6.42, 6.7, 3], [8.24, 8.74, 4], [9.3, 9.8, 5], [10.44, 10.98, 6]]
+function cadreTexte(k) {
+  const z = [...k.p], b = BORDS.find(b => k.t >= b[0] && k.t <= b[1]); if (!b) return z
+  const x = [...$$('.txt')[b[2]].children]
+  if (b[2] === 6) z[1] = Math.max(z[1], Math.max(...x.map(e => e.offsetTop + e.offsetHeight)) / Hv + .02)
+  else z[3] = Math.min(z[3], x[0].offsetTop / Hv - .02)
+  return z
+}
 function rail() {
   const pl = D.plat[portrait ? 1 : 0], lieu = { mot: MOT, point: POINT, plat: { c: [0, 0, 0], w: pl.w + 40, h: pl.h + 40 } }
-  const K = CAM.map(k => { k = { ...k, ...(lieu[k.c] || {}), ...(portrait && k.m || {}) }; const z = portrait ? k.p : k.a; return [...k.c, k.az, k.el, Math.log(Math.max(k.w / (z[2] - z[0]) / W, k.h / (z[3] - z[1]) / H)), (z[0] + z[2]) / 2, (z[1] + z[3]) / 2, k.f || 20] })
+  const K = CAM.map(k => { k = { ...k, ...(lieu[k.c] || {}), ...(portrait && k.m || {}) }; const z = portrait ? cadreTexte(k) : k.a; return [...k.c, k.az, k.el, Math.log(Math.max(k.w / (z[2] - z[0]) / W, k.h / (z[3] - z[1]) / Hv)), (z[0] + z[2]) / 2, (z[1] + z[3]) / 2 * Hv / H, k.f || 20] })
   RAIL = K[0].map((_, n) => courbe(CAM.map(k => k.t), K.map(k => k[n])))
 }
 const bleuC = new T.Color('#1f5bff'), bleuP = new T.Color('#cfdcff'), bleuN = new T.Color('#001a66')
@@ -764,7 +774,7 @@ function cadre(t) {
     vCam[3] = lerp(-90, vCam[3], ic); vCam[4] = lerp(0, vCam[4], ic); vCam[5] = lerp(Math.log(2 * RG.R / ANNEAU.d), vCam[5], ic)
     vCam[6] = lerp(ANNEAU.x / W, vCam[6], ic); vCam[7] = lerp(ANNEAU.y / H, vCam[7], ic); vCam[8] = lerp(2 * Math.atan(RG.R / ANNEAU.d * H / 4125) / rad, vCam[8], ic)
   }
-  vCam[5] -= .03 * choc(t)
+  vCam[5] -= .045 * choc(t)
   const f = P.suit(t), cx = vCam[0] + (t > 5.5 ? P.vx(t) : etat.x * f), cy = vCam[1] + etat.y * f, cz = vCam[2]; cCam[0] = cx; cCam[1] = cy; cCam[2] = cz
   const az = vCam[3] + orbite.a, el = clamp(vCam[4] + orbite.e, -2, 89.5), dist = Math.exp(vCam[5]) * H / 2 / Math.tan(vCam[8] * rad / 2), A = az * rad, E = el * rad
   cam.fov = vCam[8]; cam.aspect = W / H; cam.setViewOffset(W, H, W / 2 - vCam[6] * W, H / 2 - vCam[7] * H, W, H); cam.near = Math.max(50, dist - 5000); cam.far = dist + 9000
@@ -1043,7 +1053,7 @@ function habille(t) {
 const ETAPES = [0, 3.95, 5.64, 6.68, 8.72, 9.66, 10.72, 12, null]
 const rang = x => { const n = ETAPES.length - 2; for (let i = 1; i <= n; i++) if (x <= ETAPES[i]) return (i - 1 + (x - ETAPES[i - 1]) / (ETAPES[i] - ETAPES[i - 1])) / n; return 1 }
 let traceElan = 0
-const aise = u => .55 * u * u * (6 - 8 * u + 3 * u * u) + .45 * (1 - (1 - u) ** 3)      // answers at once, lands slowly
+const aise = w => { const a = .08, u = Math.min(1, (w < a ? w * w / 2 / a : w - a / 2) / (1 - a / 2)); return .55 * u * u * (6 - 8 * u + 3 * u * u) + .45 * (1 - (1 - u) ** 3) }      // answers at once but without a jolt (a tenth of a second or two), lands slowly
 // each section starts at time data-i and covers data-d units of it
 function yPourT(x) {
   if (x === null) return FICHE._y
@@ -1056,7 +1066,7 @@ function tPourY(y) {
   const s = SEC[i]; return Math.min(s._i + clamp((y - s._y) / s._h, 0, 1) * s._d, FIN)
 }
 // the long plays, seconds -> t. 1: Nano fetches the orange, unfolds and puts it 1.80 m up. 2: it opens, closes again and locks. 3: it folds, parks on its plate and charges. 4: it unfolds, looks at the room and takes the mug
-const ALLURES = [null, piste([-.3, -.25], [0, 0], [.7, .5], [1.6, .84], [2.6, 1.4], [3.77, 2.2], [4.4, 2.75], [5.7, 3.27], [7.05, 3.74], [7.3, 3.8], [7.8, 3.95]), piste([-.3, 3.85], [0, 3.95], [.2, 4.05], [.69, 4.27], [1.02, 4.42], [1.5, 4.64], [1.8, 4.83], [3.2, 5.32], [3.5, 5.42], [4.3, 5.64]), piste([-.3, 5.6], [0, 5.64], [2.3, 6.03], [2.55, 6.09], [4, 6.34], [4.3, 6.37], [6.3, 6.65], [6.6, 6.68]), piste([-.3, 6.66], [0, 6.68], [1.9, 7.08], [3.4, 7.34], [6.6, 7.9], [7.8, 8.08], [9.4, 8.36], [10.4, 8.5], [10.8, 8.55], [11.35, 8.615], [12.5, 8.71], [12.7, 8.72])], DUREES = [0, 7.8, 4.3, 6.6, 12.7]
+const ALLURES = [null, piste([-.3, -.25], [0, 0], [.7, .5], [1.6, .84], [2.6, 1.4], [3.77, 2.2], [4.4, 2.75], [5.7, 3.27], [7.05, 3.74], [7.3, 3.8], [7.8, 3.95]), piste([-.3, 3.85], [0, 3.95], [.2, 4.05], [.69, 4.27], [1.02, 4.42], [1.5, 4.64], [1.8, 4.83], [3.05, 5.29], [3.25, 5.35], [3.8, 5.46], [4.7, 5.64]), piste([-.3, 5.6], [0, 5.64], [2.3, 6.03], [2.55, 6.09], [4, 6.34], [4.3, 6.37], [6.3, 6.65], [6.6, 6.68]), piste([-.3, 6.66], [0, 6.68], [1.9, 7.08], [3.4, 7.34], [6.6, 7.9], [7.8, 8.08], [9.4, 8.36], [10.4, 8.5], [10.8, 8.55], [11.35, 8.615], [12.5, 8.71], [12.7, 8.72])], DUREES = [0, 7.8, 4.7, 6.6, 12.7]
 const secondes = (x, n) => { let a = 0, b = DUREES[n]; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (ALLURES[n](m) < x) a = m; else b = m } return (a + b) / 2 }
 const rampe = u => { const a = .012, r = .06, k = 1 / (1 - (a + r) / 2); return u < a ? k * u * u / 2 / a : u > 1 - r ? 1 - k * (1 - u) ** 2 / 2 / r : k * (u - a / 2) }      // off at once, a soft stop
 function etapeProche(y) {
@@ -1072,7 +1082,7 @@ let estJoue = false, enCours = false, joueDir = 0, finJeuA = 0, cranCharge = 0, 
 const lenis = new T.Lenis({
   autoRaf: false, lerp: .16, smoothWheel: !doux,
   virtualScroll(e) {
-    if (e.event.type !== 'wheel') return
+    if (e.event.type !== 'wheel') return !enCours && geste.mode !== 1 && geste.mode !== 2      // false: lenis would stop the animation at the first touch
     reveil()
     const ev = e.event, now = performance.now(), dtW = now - lastWheelAt; lastWheelAt = now
     const ady = Math.abs(ev.deltaY), dy = e.deltaY, dir = Math.sign(dy)
@@ -1178,10 +1188,11 @@ function lis() {
 }
 let ANNEAU, lastW = 0
 function taille(force) {
-  const nw = innerWidth, nh = toile.clientHeight || innerHeight
-  if (!force && petit && nw === lastW && Math.abs(nh - H) < 160) return      // ignore mobile URL-bar height jitter
-  lastW = nw; W = nw; H = nh; portrait = W / H < .9; maxFinesse = Math.min(devicePixelRatio, 2); finesse = Math.min(finesse, maxFinesse)
-  rendu.setPixelRatio(finesse); rendu.setSize(W, H, false); compose(portrait); prepareChute(MOT.c[2] + 60 + (portrait ? .43 : .46) * H * Math.max(POINT.w / (portrait ? .89 : .88) / W, MOT.h / (portrait ? .7 : .76) / H)); if (feuille >= 0) aplat(portrait ? 1 : 0); rail(); $('#fils').setAttribute('viewBox', `0 0 ${W} ${H}`)
+  // Hv: the height really in sight, where the text stands. On a phone the picture goes on behind the browser's bar, but nothing must be framed there
+  const nw = innerWidth, nh = toile.clientHeight || innerHeight, hv = Math.min(nh, $('.txt').clientHeight || nh)
+  if (!force && petit && nw === lastW && Math.abs(nh - H) < 160 && Math.abs(hv - Hv) < 24) return      // ignore mobile URL-bar height jitter
+  lastW = nw; W = nw; H = nh; Hv = hv; portrait = W / H < .9; maxFinesse = Math.min(devicePixelRatio, 2); finesse = Math.min(finesse, maxFinesse)
+  rendu.setPixelRatio(finesse); rendu.setSize(W, H, false); compose(portrait); prepareChute(MOT.c[2] + 60 + (portrait ? .43 : .46) * H * Math.max(POINT.w / (portrait ? .89 : .88) / W, MOT.h / (portrait ? .7 : .76) / Hv)); if (feuille >= 0) aplat(portrait ? 1 : 0); rail(); $('#fils').setAttribute('viewBox', `0 0 ${W} ${H}`)
   const a = $('#attente .anneau')?.getBoundingClientRect()
   if (a && a.width) ANNEAU = { x: a.x + a.width / 2, y: a.y + a.height / 2, d: a.width * 2 * RG.R / 640 }
   else { const d = Math.min(H * .44, W * .58); ANNEAU = { x: W / 2, y: H / 2 - d * .12, d: d * 2 * RG.R / 640 } }
@@ -1214,9 +1225,10 @@ function renderScene() {
 }
 function image(muet, force) {
   const poseSale = figure(t, force), lumSale = cadre(t)
+  if (petit) { const mm = Math.exp(vCam[5]) / finesse, n = mm > (niveau ? 1 : 1.15) ? 1 : 0; if (n !== niveau) niveler(niveau = n) }      // under one pixel of difference
   const kk = P.k(t), ee = P.e(t) * (1 - sm(FRONT + .08, CLAQUE, t)), bl = P.bleu(t), sSol = (1 - ee * (1 - kk)) * INTRO.ombre * (1 - .75 * clamp((P.verre(t) + 60) / 1480, 0, 1))
   const sx = lettres.visible ? (t < .05 ? MOT.c[0] : lerp(cCam[0], etat.x, t < 5 ? sm(.05, .62, t) : 0)) : etat.x
-  contact.voir(sx, cCam[1] * .3, lerp(.62, .5, bl) * sSol, lerp(.2, .42, bl) * sSol * (1 - kk), sombre, poseSale, !kk && !ee)
+  contact.voir(sx, cCam[1] * .3, lerp(.62, .5, bl) * sSol, lerp(.2, .42, bl) * sSol * (1 - kk), sombre, poseSale, !kk && !ee, force)
   if ((poseSale || lumSale || force) && uni.uV.value < 1400) rendu.shadowMap.needsUpdate = true
   renderScene(); if (!muet) habille(t)
 }
@@ -1375,11 +1387,27 @@ let px = 0, py = 0
 addEventListener('pointerdown', e => { cranCharge = 0; dernAct = 0; if (e.target.closest('a,button,.fiche')) return; if (P.k(t) >= 1) { montre(piece(e), e); return } orbite.tient = true; orbite.va = 0; px = e.clientX; py = e.clientY; racineS.classList.add('tient'); reveil() })
 addEventListener('pointermove', e => { if (orbite.tient) { const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY; orbite.a -= dx * .28; orbite.va = -dx * .28; if (e.pointerType === 'mouse') orbite.e = clamp(orbite.e + dy * .2, -25, 60); sale = true; reveil() } else if (e.pointerType === 'mouse') { if (P.k(t) >= 1) montre(piece(e), e); else if (survol || !bulle.hidden) { survol = null; bulle.hidden = true; bulleCible = null; sale = true; reveil() } } })
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (orbite.tient) { orbite.tient = false; racineS.classList.remove('tient'); reveil() } })
-let lastY = 0, touchY0 = 0
+let lastY = 0
 lenis.on('scroll', () => { const y = lenis.animatedScroll; lis(); if (Math.abs(y - lastY) > 1) { if (!enCours) { sensScroll = Math.sign(y - lastY); dernAct = performance.now() } lastY = y; if (survol || !bulle.hidden) { survol = null; bulle.hidden = true; bulleCible = null } } reveil() })
 addEventListener('scroll', () => { lis(); reveil() }, { passive: true })
-addEventListener('touchstart', () => { touchActif = true; touchY0 = lenis.animatedScroll; enCours = false; navIdx = -1; cranCharge = 0; contreCharge = 0; dernAct = 0; reveil() }, { passive: true })
-for (const n of ['touchend', 'touchcancel']) addEventListener(n, () => { touchActif = false; if (Math.abs(lenis.animatedScroll - touchY0) > 12) { dernAct = performance.now(); reveil() } }, { passive: true })
+// a finger does what the arrow does: a short pull with some give, then the chapter plays at its own pace. The browser's own scroll (and its inertia) would fight with it, so it only keeps the last part of the page
+const geste = { x: 0, y: 0, mode: 0 }      // mode: 0 not known yet, 1 ours, 2 played, 3 the browser's
+addEventListener('touchstart', e => { touchActif = true; geste.x = e.touches[0].clientX; geste.y = e.touches[0].clientY; geste.mode = doux || e.touches.length > 1 ? 3 : 0; reveil() }, { passive: true })
+addEventListener('touchmove', e => {
+  if (geste.mode === 3 || e.touches.length > 1) { geste.mode = 3; return }
+  const dy = geste.y - e.touches[0].clientY, dx = geste.x - e.touches[0].clientX, dir = Math.sign(dy), y = lenis.animatedScroll
+  if (!geste.mode) {
+    if (Math.abs(dx) > Math.abs(dy) || !dir || (!enCours && y >= FICHE._y - 4 && (dir > 0 || y > FICHE._y + 12))) { geste.mode = 3; return }
+    geste.mode = 1; if (orbite.tient) { orbite.tient = false; racineS.classList.remove('tient') }
+  }
+  if (e.cancelable) e.preventDefault()
+  if (geste.mode === 2 || !dir || lenis.isStopped) return
+  if (enCours) { if (dir === joueDir) { if (Math.abs(dy) > 20) geste.mode = 2 } else if (Math.abs(dy) > 60) { geste.mode = 2; vaEtape(navIdx + dir) } return }
+  const ici = etapeProche(y), cible = clamp(ici + dir, 0, ETAPES.length - 1); if (cible === ici) return
+  if (Math.abs(dy) < 44) { cranCharge = dy; dernAct = performance.now(); lenis.scrollTo(Math.max(0, yPourT(ETAPES[ici]) + dir * (Math.abs(dy) / 44) ** .82 * 38), { lerp: .28, force: true }); reveil(); return }
+  geste.mode = 2; vaEtape(cible)
+}, { passive: false })
+for (const n of ['touchend', 'touchcancel']) addEventListener(n, () => { touchActif = false; if (geste.mode === 1 && !enCours) dernAct = performance.now(); reveil() }, { passive: true })
 addEventListener('keydown', e => {
   if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || lenis.isStopped) return
   if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return
@@ -1411,40 +1439,26 @@ document.fonts?.ready.then(() => {
 
 /* ---------- background progressive warmup: prepares chapters 2–6 quietly after opening ---------- */
 const idle = fn => typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 400 }) : setTimeout(fn, 100)
-let warmupDone = false
+// what comes next is built, then rehearsed, in the order of the page: each new thing is drawn once while the page rests, and covered by the right picture before the
+// screen shows it, so its first real appearance costs nothing. Nothing big happens while something moves; what is needed sooner is built on demand
+const repete = x => () => { const ici = t; t = x; image(true, true); t = ici; image(true, true); sale = true; return true }
+const PREPARE = [
+  () => { ensureEclate(); return true }, repete(4.2), () => gareOK, repete(5.85), repete(6.36), repete(6.5), () => visionStep(petit ? 4 : 6), repete(7.05), repete(7.3), repete(8.1), repete(8.4),
+  () => { ensureFil(); return true }, () => { ensureNerf(); return true }, repete(9.2), repete(9.6), () => { if (feuille < 0) aplat(portrait ? 1 : 0); return true }, repete(10.3), repete(11.6)
+]
 function prechauffe() {
-  ensureGare()
-  let step = 0
-  const next = () => {
-    if (warmupDone) return
-    if (document.hidden) { setTimeout(next, 500); return }
-    if (step === 0) { ensureEclate(); step++ }
-    else if (step === 1) { if (visionStep(4)) step++ }
-    else if (step === 2) { ensureNerf(); step++ }
-    else if (step === 3) { ensureFil(); step++ }
-    else if (step === 4) { if (feuille < 0) aplat(portrait ? 1 : 0); step++ }
-    else if (step === 5) {
-      if (INTRO.joue || bouge || enCours || !gareOK) { setTimeout(next, 250); return }
-      // asynchronously precompile secondary chapter shaders (no shadow/contact renders)
-      rendu.compileAsync(scene, cam).then(() => {
-        if (!coupeActif && uni.uV.value <= -50) {
-          for (let i = 0; i < 4; i++) LOTS[i].material = MATS_COUPE[i]
-          rendu.compile(scene, cam)
-          for (let i = 0; i < 4; i++) LOTS[i].material = MATS_PLEIN[i]
-        }
-        scene.overrideMaterial = VERRE; rendu.compile(scene, cam); scene.overrideMaterial = null
-        warmupDone = true
-      })
-      return
-    }
-    idle(next)
+  ensureGare(); let n = 0
+  const suite = () => {
+    if (n >= PREPARE.length) return
+    if (document.hidden || INTRO.joue || bouge || enCours || ficheCouvre || orbite.tient || touchActif || !PREPARE[n]()) { setTimeout(suite, document.hidden ? 500 : 60); return }
+    n++; setTimeout(suite, 40)
   }
-  setTimeout(() => idle(next), 300)
+  setTimeout(suite, 300)
 }
 
 /* ---------- opening: the loader's picture gives way to the same Nano in 3D as the orange flies off, then the camera steps back ---------- */
 const attends = s => new Promise(r => setTimeout(r, s * 1000)), attente = $('#attente')
-history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); await rendu.compileAsync(scene, cam); chargement.va(.96)
+history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); await rendu.compileAsync(scene, cam); chargement.va(.96); ouverture(99); image(true, true)      // the letters and the orange, once, behind the loader
 t = vise = tAv = 0; ouverture(doux ? 99 : 0); image(false, true); lenis.stop(); chargement.va(1); await chargement.fini
 function entre() { pret = true; racineS.classList.add('pret'); lenis.start(); ouverture(doux ? 99 : 0); sale = true; reveil() }
 entre(); setTimeout(() => attente.remove(), 1200); prechauffe()
