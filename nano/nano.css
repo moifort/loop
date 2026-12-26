@@ -25,15 +25,17 @@ html.lenis { height: auto } .lenis-stopped { overflow: clip }
 #trace .bille > circle { fill: #ff6a13 }
 .nuit #trace { color: #fff }
 
-/* the way on: one press plays the next chapter */
-#suite { position: fixed; z-index: 5; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); width: 48px; height: 48px; margin-left: -24px; padding: 0; border: 0; border-radius: 50%; background: #0f10130d; color: var(--encre); cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .4s, background .25s, color .3s, visibility 0s .4s; -webkit-tap-highlight-color: transparent }
-#suite svg { display: block; width: 22px; height: 22px; margin: 14px 13px 12px; animation: suite 2.4s ease-in-out infinite }
-#suite path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
-.pret #suite { opacity: 1; visibility: visible; transition-delay: 0s } .pret:not(.revu) #suite { transition-delay: 3.2s, 0s, 0s, 0s }
-.pret.joue #suite { opacity: .3 } .joue #suite svg { animation-play-state: paused } .pret.fin #suite { opacity: 0; visibility: hidden; transition-delay: 0s, 0s, 0s, .4s }
-.nuit #suite { background: #ffffff24; color: #fff } @media (hover: hover) { #suite:hover { background: #0f10131a } .nuit #suite:hover { background: #ffffff3d } }
-@keyframes suite { 0%, 55%, 100% { transform: none } 28% { transform: translateY(4px) } }
-@media (prefers-reduced-motion: reduce) { #suite svg { animation: none } }
+/* the way on: one press plays the next chapter. Two links of Nano's arm and their orange joint, that bend like an elbow */
+#suite { position: fixed; z-index: 5; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); width: 48px; height: 48px; margin-left: -24px; padding: 0; border: 0; background: none; color: var(--encre); cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .4s, color .3s, visibility 0s .4s; -webkit-tap-highlight-color: transparent }
+#suite svg { display: block; width: 100%; height: 100%; overflow: visible; animation: descend 2.6s ease-in-out infinite; transition: scale .3s cubic-bezier(.2, 1.4, .4, 1) }
+#suite path { fill: none; stroke: currentColor; stroke-width: 4.5; stroke-linecap: round; transform-origin: 24px 30px; animation: coude 2.6s ease-in-out infinite }
+#suite .d { --s: -1 } #suite circle { fill: var(--orange) }
+.pret #suite { opacity: 1; visibility: visible; transition-delay: 0s } .pret:not(.revu) #suite { transition-delay: 3.2s, 0s, 0s }
+.pret.joue #suite { opacity: .3 } .joue #suite svg, .joue #suite path { animation-play-state: paused } .pret.fin #suite { opacity: 0; visibility: hidden; transition-delay: 0s, 0s, .4s }
+.nuit #suite { color: #fff } @media (hover: hover) { #suite:hover svg { scale: 1.16 } }
+@keyframes descend { 0%, 60%, 100% { transform: none } 30% { transform: translateY(5px) } }
+@keyframes coude { 0%, 60%, 100% { transform: none } 30% { transform: rotate(calc(var(--s, 1) * 13deg)) } }
+@media (prefers-reduced-motion: reduce) { #suite svg, #suite path { animation: none } }
 
 /* the loader: the real Nano, closed and centered, exact same size and place as the opening's first frame */
 #attente { position: fixed; inset: 0; pointer-events: none; overflow: hidden; --d: min(44svh, 58vw) }
@@ -55,7 +57,7 @@ section[data-d] { height: 520vh; height: 520lvh }
 h2 { font-weight: 600; font-size: clamp(40px, 5.6vw, 96px); line-height: .98; letter-spacing: -.045em; text-wrap: balance }
 .txt p { font-size: clamp(17px, 1.36vw, 23px); line-height: 1.42; color: var(--doux); max-width: 25em; text-wrap: pretty }
 .nuit .txt { color: #fff } .nuit .txt p { color: #dbe5ff }
-.accueil { width: 100%; margin: 0; align-items: center; justify-content: flex-end; padding-bottom: calc(max(14px, env(safe-area-inset-bottom)) + 62px); text-align: center }
+.accueil { width: 100%; margin: 0; align-items: center; justify-content: flex-end; padding-bottom: calc(max(14px, env(safe-area-inset-bottom)) + 84px); text-align: center }
 .drapeau { width: 1.2em; height: .8em; margin-left: .25em; vertical-align: -.06em; border-radius: 2px; box-shadow: 0 0 0 1px #0f101317 }
 .accueil h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 #haut { contain: layout style; will-change: transform, opacity; position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; display: flex; align-items: baseline; gap: 4px; color: var(--encre); font-size: clamp(15px, 1.3vw, 21px); font-weight: 500; letter-spacing: -.02em; visibility: hidden; white-space: nowrap }
@@ -85,7 +87,7 @@ footer a { border-radius: 6px; min-height: 32px; text-underline-offset: 4px }
   h2 { font-size: clamp(38px, 11.4vw, 84px) } .txt p { font-size: clamp(17px, 2.5vw, 24px) }
   #haut { font-size: 13px } #haut b { font-size: 24px }
   .nuit .txt:not(.large)::before { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: 46%; background: linear-gradient(transparent, #1a50ea 45%) }
-  .accueil { padding: 0 12px calc(max(14px, env(safe-area-inset-bottom)) + 62px) } .large { flex-direction: column; justify-content: flex-start; padding: 78px 22px 0; gap: 4px }
+  .accueil { padding: 0 12px calc(max(14px, env(safe-area-inset-bottom)) + 84px) } .large { flex-direction: column; justify-content: flex-start; padding: 78px 22px 0; gap: 4px }
   .eti { font-size: 14px } dl { grid-template-columns: minmax(0, 1fr) }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
