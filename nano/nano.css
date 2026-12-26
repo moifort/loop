@@ -17,7 +17,6 @@ html.lenis { height: auto } .lenis-stopped { overflow: clip }
 #fils { contain: layout style; pointer-events: none; overflow: visible }
 #fils path { fill: none; stroke: #fff; stroke-width: 1.25; opacity: 0 }
 #fils .cote { stroke: var(--encre); stroke-width: 1.5; stroke-linecap: round }
-#fils [data-c=y] { stroke: var(--orange); stroke-width: 3 } .mesure[data-c=y] { color: var(--orange) }
 
 #trace { contain: layout style; position: fixed; z-index: 5; top: 22px; right: max(20px, 2.4vw); width: 40px; height: 49px; overflow: visible; pointer-events: none; opacity: 0; transition: color .3s, opacity .8s }
 .pret #trace { opacity: 1; transition-delay: 0s, 1.5s } .pret.fin #trace { opacity: 0; transition-delay: 0s }
