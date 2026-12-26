@@ -108,3 +108,5 @@ footer a { border-radius: 6px; min-height: 32px; text-underline-offset: 4px }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
 @media (max-aspect-ratio: 9/10) and (max-height: 760px) { .capteur svg { display: none } .capteur figcaption { margin: 0 } }
 @media (min-aspect-ratio: 9/10) and (min-width: 1700px) { .capteur { --k: 1.25; padding: 13px 15px 11px } .capteur b { font-size: 18px } .capteur figcaption { font-size: 13px; margin-bottom: 11px } }
+/* the title on two lines, on a large screen too */
+@media (min-aspect-ratio: 9/10) { .txt.nerfs h2 { white-space: nowrap } }

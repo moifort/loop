@@ -167,8 +167,8 @@ const ZV = ['#include <project_vertex>', '#include <project_vertex>\nvZ = (model
 const coupee = m => { const f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vZ;\nvoid main() {').replace(...ZV); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vZ;\nvoid main() {\nif (vZ < uV) discard;').replace('uniform float uE,', 'uniform float uV, uE,').replace('#include <opaque_fragment>', 'if (uV > -50.) outgoingLight += vec3(1., .42, .16) * exp(-(vZ - uV) / 7.) * 1.6;\n#include <opaque_fragment>') }; return m }
 // the nerve signal at a length s of cable: x, the orders leaving the computer (a front and its tail, every 1050 mm); y, the senses coming back (every 1700 mm). k stretches the tail
 const uNerf = { uPh: { value: 0 }, uNe: { value: 0 }, uV: uni.uV }
-const ONDE_GLSL = 'vec2 ondes(float s, float k) { float a = fract(uPh - s / 1050.) * 1050., b = fract(uPh * .5 + .3 + s / 1700.) * 1700.; return vec2(exp(-a / (120. * k)) + exp((a - 1050.) / 22.), .75 * (exp(-b / (90. * k)) + exp((b - 1700.) / 22.))); }\n'
-const vive = m => { const f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); Object.assign(s.uniforms, uNerf); s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vZ, vS; attribute float nerf; uniform float uV, uPh, uNe;\n' + ONDE_GLSL + 'void main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\nvS = nerf; vec2 no = ondes(nerf, 1.); transformed += objectNormal * (1.3 + uNe * 2.6 * max(no.x, no.y)) * step((batchingMatrix * vec4(position, 1.)).z, uV);').replace(...ZV); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vZ, vS; uniform float uPh, uNe;\n' + ONDE_GLSL + 'void main() {').replace('uniform float uE,', 'uniform float uV, uE,').replace('#include <opaque_fragment>', 'float vif = smoothstep(uV + 2., uV - 60., vZ); outgoingLight = mix(outgoingLight, diffuseColor.rgb * (.75 + .5 * max(dot(normal, normalize(vViewPosition)), 0.)), vif * .8); vec2 no = ondes(vS, 1.) * uNe * vif; outgoingLight = mix(outgoingLight * (1. - .5 * uNe * vif), vec3(1.5, 1.15, .78), clamp(no.x, 0., 1.)); outgoingLight = mix(outgoingLight, vec3(.62, 1.05, 1.5), clamp(no.y, 0., 1.) * (1. - clamp(no.x, 0., 1.)));\n#include <opaque_fragment>') }; return m }
+const ONDE_GLSL = 'vec2 ondes(float s, float k) { float a = fract(uPh - s / 1050.) * 1050., b = fract(uPh * .5 + .3 + s / 1700.) * 1700.; return vec2(exp(-a / (120. * k)) + exp((a - 1050.) / 70.), .75 * (exp(-b / (90. * k)) + exp((b - 1700.) / 70.))); }\n'
+const vive = m => { const f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); Object.assign(s.uniforms, uNerf); s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vZ, vS; attribute float nerf; uniform float uV, uPh, uNe;\n' + ONDE_GLSL + 'void main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\nvS = nerf; vec2 no = ondes(nerf, 1.); transformed += objectNormal * (1.3 + uNe * 1.6 * max(no.x, no.y)) * step((batchingMatrix * vec4(position, 1.)).z, uV);').replace(...ZV); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vZ, vS; uniform float uPh, uNe;\n' + ONDE_GLSL + 'void main() {').replace('uniform float uE,', 'uniform float uV, uE,').replace('#include <opaque_fragment>', 'float vif = smoothstep(uV + 2., uV - 60., vZ); outgoingLight = mix(outgoingLight, diffuseColor.rgb * (.75 + .5 * max(dot(normal, normalize(vViewPosition)), 0.)), vif * .8); vec2 no = ondes(vS, 1.) * uNe * vif; outgoingLight = mix(outgoingLight * (1. - .5 * uNe * vif), vec3(1.2, .78, .44), .85 * clamp(no.x, 0., 1.)); outgoingLight = mix(outgoingLight, vec3(.42, .74, 1.15), clamp(no.y, 0., 1.) * (1. - clamp(no.x, 0., 1.)));\n#include <opaque_fragment>') }; return m }
 const MATS_PLEIN = [mat({ roughness: .46 }), mat({ roughness: .38 }), mat({ roughness: .42, metalness: .92 }), mat({ roughness: .5 }, .7)]
 const MATS_COUPE = [coupee(mat({ roughness: .46 })), coupee(mat({ roughness: .38 })), coupee(mat({ roughness: .42, metalness: .92 })), vive(mat({ roughness: .5 }, .7))]
 const VERRE = new T.MeshBasicMaterial({ color: '#eaf0ff', transparent: true, depthWrite: false }); VERRE.onBeforeCompile = s => { s.uniforms.uV = uni.uV; s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vZ; varying vec3 vN, vP;\nvoid main() {').replace('#include <project_vertex>', ZV[1] + '\nvN = normalMatrix * mat3(batchingMatrix) * normal; vP = -mvPosition.xyz;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vZ; varying vec3 vN, vP; uniform float uV;\nvoid main() {\nif (vZ > uV) discard;').replace('#include <opaque_fragment>', 'float bord = 1. - abs(dot(normalize(vN), normalize(vP))); diffuseColor.a = .022 + .34 * pow(bord, 2.6);\n#include <opaque_fragment>') }
@@ -505,15 +505,12 @@ function regard(t) {
 const PASSE = OBJETS.map(([, [a, b]]) => { const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2; return ((Math.atan2(y, x) / 2 / Math.PI + 1) % 1) * 360 + 34 })
 const repere = (i, t) => i === 6 ? sm(8.16, 8.24, t) * (1 - sm(8.56, 8.62, t)) : sm(PASSE[i], PASSE[i] + 14, etat.cap >= 359.9 ? 360 + sm(7.92, 7.99, t) * 80 : etat.cap) * (t < 7.2 ? 0 : 1 - .999 * sm(i ? 8.06 : 8.3, i ? 8.2 : 8.4, t))
 
-/* ---------- « Un système nerveux »: the signal runs along the real cables ---------- */
-// `nerf` is the length of cable between the computer and each point of the harness (shortest way through 14 mm cells). Every glow is read from it: orders leave the computer in waves, senses come back.
-// Around it, the dendrites: thin branches from the harness to the shells, only there for the picture
-uNerf.uPx = uVue.uPx
+/* ---------- « Un condensé de technologie »: the signal runs along the real cables ---------- */
+// `nerf` is the length of cable between the computer and each point of the harness (shortest way through 14 mm cells). The waves are read from it: orders leave the computer, senses come back. Only the cables light up, with soft edges: no halo, nothing that blinks
 await souffle()
-const NERFS = (() => {
+{
   const o = {}; for (const j of JOINTS) o[j] = P[j](9.6)
   const PO = pose(o, neuves()), pas = 14, cles = new Map(), cel = [], lot = LOTS[3], pos = lot.geometry.attributes.position, nerf = new Float32Array(pos.count), deja = new Set(), v = new V3(), M = new M4(), refs = []
-  let graine = 7; const alea = () => (graine = (graine * 16807) % 2147483647) / 2147483647
   for (const b of C) if (b.mat === 3) {
     const g = lot.getGeometryIdAt(b.id), { vertexStart: v0, vertexCount: n } = lot.getGeometryRangeAt(g); if (deja.has(g)) continue; deja.add(g)
     M.multiplyMatrices(PO[b.l], b.loc)
@@ -542,37 +539,7 @@ const NERFS = (() => {
   }
   for (let i = 0; i < refs.length; i += 2) nerf[refs[i]] = refs[i + 1].d
   lot.geometry.setAttribute('nerf', new T.BufferAttribute(nerf, 1))
-  const proche = q => { let m = 1e9, r; for (const c of cel) { const d = (c.x - q.x) ** 2 + (c.y - q.y) ** 2 + (c.z - q.z) ** 2; if (d < m) { m = d; r = c } } return [r, Math.sqrt(m)] }
-
-  const commun = 'attribute float s; uniform float uPh, uNe, uV; ' + ONDE_GLSL, geo = (p, a) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(p), 3)); for (const k in a) g.setAttribute(k, new T.BufferAttribute(new Float32Array(a[k].v), a[k].n)); return g }
-  const pose1 = o => { o.frustumCulled = false; o.layers.set(1); o.renderOrder = 4; o.visible = false; o.position.x = GARE; monde.add(o); return o }, reglage = { transparent: true, depthTest: false, depthWrite: false, blending: T.AdditiveBlending, uniforms: uNerf }
-
-  // the glow: sparks and halos on the cables, a large one at each motor, board and sensor (x: size in mm, y: strength, z: how long it stays lit)
-  const pp = [], ps = [], pa = []
-  for (const c of cel) { const r = alea(), halo = r < .3; pp.push(c.x, c.y, c.z); ps.push(c.d); pa.push(halo ? 70 + 60 * alea() : 10 + 12 * alea(), halo ? .16 : .25 + .75 * alea(), 1) }
-  for (const b of C) if (/^(moteur_j\d|calculateur|cartes_servo|carte_bras|camera_scene|camera_prise|lidar|moteur_roue.*)$/.test(b.f)) { const q = centre(b), [c, d] = proche(q), tc = b.f === 'calculateur'; pp.push(q.x, q.y, q.z); ps.push(c.d + d); pa.push(tc ? 420 : 240, tc ? .6 : .42, 2.6) }
-  const points = pose1(new T.Points(geo(pp, { s: { v: ps, n: 1 }, a: { v: pa, n: 3 } }), new T.ShaderMaterial({ ...reglage,
-    vertexShader: commun + 'attribute vec3 a; uniform float uPx; varying vec4 vC; void main() { vec4 m = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * m; vec2 w = ondes(s, a.z); float f = max(w.x, w.y * .8); vC = vec4(mix(vec3(.42, .78, 1.), vec3(1., .62, .3), step(w.y * .8, w.x)), a.y * f * uNe * step(position.z, uV)); gl_PointSize = vC.a < .01 ? 0. : a.x * (.55 + .45 * f) * uPx / -m.z; }',
-    fragmentShader: 'varying vec4 vC; void main() { float r = length(gl_PointCoord - .5) * 2.; if (r > 1.) discard; float k = (1. - r) * (1. - r); gl_FragColor = vec4(mix(vC.rgb, vec3(1.), .5 * k * k), vC.a * k); }' })))
-
-  // the dendrites, from the harness to the shells
-  const lp = [], ls = [], lk = [], peaux = C.filter(b => b.mat === 0 && b.geo.nv > 500 && !b.vis), brin = (A, B, s, k0, k1) => {
-    const L = A.distanceTo(B), n = 6, u = new V3(alea() - .5, alea() - .5, alea() - .5).multiplyScalar(L * .55), w = new V3(alea() - .5, alea() - .5, alea() - .5).multiplyScalar(L * .3), pt = x => new V3().lerpVectors(A, B, x).addScaledVector(u, Math.sin(Math.PI * x)).addScaledVector(w, Math.sin(2 * Math.PI * x)), out = []
-    for (let i = 0; i < n; i++) for (const x of [i / n, (i + 1) / n]) { const q = pt(x); lp.push(q.x, q.y, q.z); ls.push(s + L * x); lk.push(lerp(k0, k1, x)) }
-    return pt
-  }
-  const poids = peaux.map(b => Math.sqrt(b.geo.nv)), total = poids.reduce((a, b) => a + b, 0)
-  for (let i = 0; i < 620; i++) {
-    let r = alea() * total, n = 0; while (n < peaux.length - 1 && (r -= poids[n]) > 0) n++
-    const b = peaux[n], q0 = b.lot.geometry.attributes.position, { vertexStart: v0, vertexCount: nv } = b.lot.getGeometryRangeAt(b.lot.getGeometryIdAt(b.id)), q = new V3().fromBufferAttribute(q0, v0 + Math.floor(alea() * nv)).applyMatrix4(M.multiplyMatrices(PO[b.l], b.loc)), [c, d] = proche(q)
-    if (d < 25 || d > 190) continue
-    const pt = brin(new V3(c.x, c.y, c.z), q, c.d, 1, .25); for (let k = 0; k < 2; k++) { const x = .35 + .4 * alea(), A = pt(x); brin(A, A.clone().add(new V3(alea() - .5, alea() - .5, alea() - .5).multiplyScalar(90)), c.d + d * x, .6, .05) }
-  }
-  const lignes = pose1(new T.LineSegments(geo(lp, { s: { v: ls, n: 1 }, k: { v: lk, n: 1 } }), new T.ShaderMaterial({ ...reglage,
-    vertexShader: commun + 'attribute float k; varying vec4 vC; void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); vec2 w = ondes(s, 1.6); vC = vec4(mix(vec3(.45, .62, 1.), vec3(1., .66, .4), clamp(w.x * 1.6 - w.y, 0., 1.)), k * (.2 + 1.1 * max(w.x, w.y)) * uNe * step(position.z, uV)); }',
-    fragmentShader: 'varying vec4 vC; void main() { gl_FragColor = vC; }' })))
-  return [points, lignes]
-})()
+}
 await souffle()
 
 function figure(t, force) {
@@ -647,7 +614,7 @@ function figure(t, force) {
   }
   const To = t < VERROU ? CLAQUE : VERROU, oc = (t - To) / .2; onde.visible = oc > 0 && oc < 1; if (onde.visible) { onde.position.set(x, y, 4); onde.scale.setScalar(300 + 1500 * (1 - (1 - oc) ** 2.4)); onde.material.opacity = .7 * (1 - oc) ** 2 }
   regard(t)
-  const ne = P.nerf(t); uNerf.uNe.value = ne; uNerf.uPh.value = nerfPhase; for (const m of NERFS) m.visible = ne > .004; if (ne > .004) uVue.uPx.value = rendu.getPixelRatio() * H / 2 / Math.tan(cam.fov * rad / 2)
+  const ne = P.nerf(t); uNerf.uNe.value = ne; uNerf.uPh.value = nerfPhase;
   return poseSale
 }
 
@@ -995,7 +962,7 @@ function boucle(ici) {
   }
   // gentle live pulse of the induction waves while paused on the charging chapter (pose & shadows stay cached)
   if (!doux && !document.hidden && !ficheCouvre && P.onde(t) > .01) { ondePhase = (ondePhase + dt * .55) % 1; sale = true }
-  if (!doux && !document.hidden && !ficheCouvre && P.nerf(t) > .004) { nerfPhase = (nerfPhase + dt * .95) % 2; sale = true }      // 1 m of cable a second: slow enough to follow, the real one is instant
+  if (!doux && !document.hidden && !ficheCouvre && P.nerf(t) > .004) { nerfPhase = (nerfPhase + dt * .6) % 2; sale = true }      // 60 cm of cable a second: slow enough to follow, the real one is instant
   const el = cranCharge && !enCours ? clamp(cranCharge / 95, -1, 1) * .035 : 0
   if (Math.abs(el - traceElan) > .0004) { traceElan += (el - traceElan) * (1 - Math.exp(-16 * dt)); sale = true } else traceElan = el
   if (!sale || ficheCouvre) { sale = false; return }
