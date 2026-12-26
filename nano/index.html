@@ -17,7 +17,7 @@
 <div id="scene" aria-hidden="true">
   <div id="bleu"></div>
   <canvas id="nano"></canvas>
-  <svg id="fils"></svg>
+  <svg id="fils"><path id="cote"/></svg>
 </div>
 
 <svg id="trace" viewBox="0 0 64 78" aria-hidden="true">
@@ -54,6 +54,7 @@
 })()
 </script>
 <div id="bulle" hidden role="status"><b></b><span></span></div>
+<div id="haut" aria-hidden="true"><b>0</b><span>cm</span></div>
 
 <main>
   <section data-i="0" data-a="-1" data-z=".22">
@@ -69,7 +70,7 @@
   </section>
 
   <section data-i="3" data-z=".9">
-    <div class="txt"><h2>Il se déplie.</h2><p>Le cercle devient un S, le bras se tend. Voilà jusqu’où Nano peut poser un objet.</p><p id="haut"><b>0</b> cm</p></div>
+    <div class="txt"><h2>Il se déplie.</h2><p>Le cercle devient un S, le bras se tend. Voilà jusqu’où Nano peut poser un objet.</p></div>
   </section>
 
   <section data-i="4" data-a=".4" data-z=".96">
