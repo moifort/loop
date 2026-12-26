@@ -108,9 +108,8 @@ def test_un_courant_mal_annonce_ne_fait_pas_descendre_le_bras(essai, fois):
             vrai = s.mesurer
             s.mesurer = lambda *a, vrai=vrai, **k: vrai(*a[:5], a[5] * fois, *a[6:], **k)
     e.pilote.connecter()
-    tenir(e, 1, pose)
+    tenir(e, 3, pose)  # J2 first settles sideways by up to 1°, just as much when the current is read right
     avant = e.nano.angles
     tenir(e, 4, pose)
-    bouge = {j: abs(e.nano.angles[j] - avant[j]) for j in AXES}
-    assert not e.pilote.arret and max(bouge[j] for j in ("j1", "j3", "j4", "j5")) < 0.3, bouge  # what holds the arm up
-    assert bouge["j2"] < 1.5  # around the upright S: it settles sideways by up to 1°, just as much when the current is read right
+    bouge = {j: abs(e.nano.angles[j] - avant[j]) for j in list(AXES)[:5]}
+    assert not e.pilote.arret and max(bouge.values()) < 0.3, bouge
