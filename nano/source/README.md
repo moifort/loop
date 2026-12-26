@@ -2,7 +2,7 @@
 
 `../index.html` is one continuous WebGL shot driven by the scroll. No build step for the page: edit `index.html`, `nano.css`, `nano.js`.
 
-- `nano.js`: `P` holds the tracks (joints, base, colours), `CAM` the camera keys, `CHAINE` / `SUIT` / `BASE` the exploded view. Time `t` starts at a section's `data-i` and covers `data-d` units of it (1 by default); section 1 covers 1 to 4, with its only text at the end; before it, `COTES` draws the folded size (77 and 65 cm) in the robot's own frame. `P.verre` is the height under which the shells turn to glass (the wiring chapter): `coupee` cuts them out of the first pass, `enVerre` draws them again as glass.
+- `nano.js`: `P` holds the tracks (joints, base, colours), `CAM` the camera keys, `CHAINE` / `SUIT` / `BASE` the exploded view. Time `t` starts at a section's `data-i` and covers `data-d` units of it (1 by default); section 1 covers 1 to 4, with its only text at the end; before it, `COTES` draws the folded size (77 and 65 cm, then 27 cm in profile) in the robot's own frame. `P.verre` is the height under which the shells turn to glass (the wiring chapter): `coupee` cuts them out of the first pass, `enVerre` draws them again as glass.
 - `nano.bin` and `nano.json`: the robot itself, 356 shapes and 400 bodies, built from the CAD below.
 - `station.bin`: the charging station, from `robot/3d-builds/recharge/station/solides.npz` (`python station.py <solides.npz> ../station.bin`).
 - `P.change` / `ECHANGE` take off the parts that are easy to replace, `P.bat` slides the battery out, `P.soc` opens the base alone, `P.gare` and `P.onde` show the station.

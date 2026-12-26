@@ -46,9 +46,9 @@ const P = {
   j6: piste([1.5, -90], [2.12, 0], [3.3, 0], [3.7, 90], [4.03, 90], [4.2, 0], [10.24, 0], [10.42, -90]),
   j7: piste([1.8, 0], [2.2, 84], [2.7, 84], [2.79, 62], [3.88, 62], [3.94, 80], [4.03, 80], [4.16, 26], [10.24, 26], [10.42, 0]),
   // base on the floor
-  x: piste([.05, 0], [.2, -16], [1.34, ICI]), y: piste([.2, 0], [.72, -70], [1.34, 0], [9.98, 0], [10.26, -430], [10.4, -430], [10.7, 0]), cap: piste([.12, 0], [.66, -17], [1.34, 0]),
-  suit: piste([0, 0], [.08, 0], [.8, 1]),                                                     // 1: the camera follows the robot right away
-  lettres: piste([.04, 1], [.74, 0], [12.36, 0], [12.88, 1]),                                // they sink into the floor, and at the end they come back up
+  x: piste([0, 0], [1.3, ICI]), y: piste([.06, 0], [.6, -70], [1.2, 0], [9.98, 0], [10.26, -430], [10.4, -430], [10.7, 0]), cap: piste([0, 0], [.5, -17], [1.12, 0]),
+  suit: piste([0, 0], [.02, 0], [.7, 1]),                                                     // 1: the camera follows the robot right away
+  lettres: piste([0, 1], [.62, 0], [12.36, 0], [12.88, 1]),                                // they sink into the floor, and at the end they come back up
   bleu: piste([4.0, 0], [4.5, 1], [12.5, 1], [12.86, 0]), encre: piste([4.2, 0], [4.24, 1], [12.66, 1], [12.7, 0]),
   e: piste([4.1, 0], [4.86, 1], [4.98, 1], [5.4, 0]), soc: piste([6.84, 0], [7.4, 1], [7.74, 1], [8.26, 0]),      // soc: the base alone opens, the S is lifted whole
   change: piste([5.3, 0], [5.56, 1], [5.8, 1], [6.02, 0]),                                     // the parts that come off by hand
@@ -66,9 +66,11 @@ const FIN = 13
 const L0 = [0, 0, 1, 1], LD = [.42, .07, .97, .95], PH = [.04, .04, .96, .62], LM = [.2, .09, .86, .92], PM = [.05, .08, .95, .82]      // LM, PM: no text on the screen, Nano takes the middle
 const CAM = [
   { t: 0, c: 'point', az: -90, el: 3, a: [.06, .08, .94, .84], p: [.06, .08, .95, .78] },
-  { t: .06, c: 'point', az: -90, el: 3, a: [.06, .08, .94, .84], p: [.06, .08, .95, .78] },
-  { t: .8, c: [-60, -190, 380], az: -66, el: 9, w: 1420, h: 1080, a: LM, p: PM, m: { c: [110, -120, 390], w: 1560 } },
-  { t: 1.4, c: [-70, -210, 390], az: -42, el: 14, w: 1240, h: 1000, a: LM, p: PM, m: { c: [50, -110, 400], w: 1560 } },
+  { t: .01, c: 'point', az: -90, el: 3, a: [.06, .08, .94, .84], p: [.06, .08, .95, .78] },
+  { t: .62, c: [0, -170, 390], az: -68, el: 8, w: 1420, h: 1080, a: LM, p: PM, m: { c: [110, -120, 390], w: 1560 } },
+  { t: .84, c: [0, -160, 390], az: -58, el: 9, w: 1380, h: 1080, a: LM, p: PM, m: { c: [80, -120, 390], w: 1560 } },
+  { t: 1.16, c: [0, -140, 370], az: -3, el: 8, w: 1240, h: 1080, a: LM, p: PM, m: { w: 1360 } },      // in profile, to show how thin it is
+  { t: 1.34, c: [0, -140, 370], az: -3, el: 8, w: 1240, h: 1080, a: LM, p: PM, m: { w: 1360 } },
   { t: 2.1, c: [-80, -230, 380], az: -29, el: 13, w: 1190, h: 960, a: LM, p: PM },
   { t: 2.8, c: [-110, -270, 350], az: -22, el: 12, w: 1200, h: 900, a: LM, p: PM },
   { t: 3.4, c: [0, -60, 760], az: -50, el: 8, w: 1500, h: 1820, a: LD, p: PH },
@@ -523,11 +525,11 @@ function cadre(t) {
 const SEC = $$('main > section'), FICHE = SEC[SEC.length - 1], TXT = $$('.txt').map(el => { const s = el.closest('section'), d = (k, v) => +(el.dataset[k] ?? s.dataset[k] ?? v); return { el, i: +s.dataset.i, a: d('a', .12), z: d('z', .86), large: el.classList.contains('large') } }), fond = $('#bleu'), racineS = document.documentElement, hautBox = $('#haut'), haut = $('#haut b'), cote = $('#cote'), traceFill = $('#trace .prog'), traceB = $('#trace .bille'), traceR = $('#trace .roule')
 const ETI = $$('.eti').map(el => ({ el, s: +el.closest('section').dataset.i, b: () => C.filter(b => new RegExp(el.dataset.p).test(b.f + '@' + b.u))[+el.dataset.n || 0], dx: +el.dataset.x, dy: +el.dataset.y, px: +(el.dataset.px ?? el.dataset.x / 2), py: +(el.dataset.py ?? el.dataset.y / 2), ligne: $('#fils').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')), _w: 0, _vis: false, _o: -1, _t: '', _d: '' }))
 const projOut = { x: 0, y: 0 }, proj = v => { v1.copy(v).project(cam); projOut.x = (v1.x + 1) / 2 * W; projOut.y = (1 - v1.y) / 2 * H; return projOut }
-// the size of Nano folded: two dimension lines that belong to the robot's own frame, up its rear and over its ring
-const COTES = [['z', 77, [395, 135, 0], [395, 135, 771]], ['x', 65, [-325, 0, 835], [325, 0, 835]]].map(([k, cm, a, b]) => ({ k, cm, a: new V3(...a), b: new V3(...b), ligne: $(`#fils [data-c=${k}]`), el: $(`.mesure[data-c=${k}]`), n: -1, o: 0 }))
+// the size of Nano folded: dimension lines in the robot's own frame. Height and length from the side, then the camera turns and shows the 27 cm of the profile
+const COTES = [['z', 77, [395, 200, 0], [395, 200, 771], .32, 1.42], ['x', 65, [-325, 0, 835], [325, 0, 835], .32, .94], ['y', 27, [400, -135, 0], [400, 135, 0], 1.02, 1.42]].map(([k, cm, a, b, de, fin]) => ({ k, cm, de, fin, a: new V3(...a), b: new V3(...b), ligne: $(`#fils [data-c=${k}]`), el: $(`.mesure[data-c=${k}]`), n: -1, o: 0 }))
 function cotes(t, cache) {
-  const o = Math.round(sm(.48, .6, t) * (1 - sm(1.36, 1.5, t)) * cache * 1000) / 1000, u = adouci(clamp((t - .5) / .42, 0, 1))
   for (const c of COTES) {
+    const o = Math.round(sm(c.de, c.de + .08, t) * (1 - sm(c.fin, c.fin + .1, t)) * cache * 1000) / 1000, x = clamp((t - c.de) / .26, 0, 1), u = x * x * (3 - 2 * x)
     if (o !== c.o) { c.o = o; c.el.style.visibility = o ? 'visible' : 'hidden'; c.el.style.opacity = c.ligne.style.opacity = o }
     if (!o) continue
     const n = Math.round(c.cm * u); if (n !== c.n) { if (n > 9 !== c.n > 9) c.w = 0; c.n = n; $('b', c.el).textContent = n }
@@ -536,7 +538,7 @@ function cotes(t, cache) {
     c.ligne.setAttribute('d', `M${f(x0 - nx)} ${f(y0 - ny)}L${f(x0 + nx)} ${f(y0 + ny)}M${f(x0)} ${f(y0)}L${f(x1)} ${f(y1)}M${f(x1 - nx)} ${f(y1 - ny)}L${f(x1 + nx)} ${f(y1 + ny)}`)
     if (!c.w) { c.w = c.el.offsetWidth; c.h = c.el.offsetHeight }
     const w = c.w, h = c.h
-    c.el.style.transform = c.k === 'z' ? `translate3d(${f(Math.min((x0 + x1) / 2 + 14, W - w - 24))}px,${f((y0 + y1) / 2 - h / 2)}px,0)` : `translate3d(${f((x0 + x1) / 2 - w / 2)}px,${f((y0 + y1) / 2 - h - 8)}px,0)`
+    c.el.style.transform = c.k === 'z' ? `translate3d(${f(Math.min((x0 + x1) / 2 + 14, W - w - 24))}px,${f((y0 + y1) / 2 - h / 2)}px,0)` : `translate3d(${f((x0 + x1) / 2 - w / 2)}px,${f((y0 + y1) / 2 + (c.k === 'y' ? 12 : -h - 8))}px,0)`
   }
 }
 let fondEtat = '', estNuit = false, estFin = false, lastHaut = -1, lastTrace = '', coteVis = false, coteO = -1, coteD = '', hautTr = ''
@@ -610,7 +612,7 @@ function habille(t) {
 const ETAPES = [0, 3.95, 4.9, 5.66, 6.68, 7.6, 8.72, 9.66, 10.82, 11.72, 13, null]
 const rang = x => { const n = ETAPES.length - 2; for (let i = 1; i <= n; i++) if (x <= ETAPES[i]) return (i - 1 + (x - ETAPES[i - 1]) / (ETAPES[i] - ETAPES[i - 1])) / n; return 1 }
 let traceElan = 0
-const aise = u => u * u * (6 - 8 * u + 3 * u * u)      // leaves gently, lands slowly
+const aise = u => .55 * u * u * (6 - 8 * u + 3 * u * u) + .45 * (1 - (1 - u) ** 3)      // answers at once, lands slowly
 // each section starts at time data-i and covers data-d units of it
 function yPourT(x) {
   if (x === null) return FICHE._y
@@ -623,9 +625,9 @@ function tPourY(y) {
   const s = SEC[i]; return Math.min(s._i + clamp((y - s._y) / s._h, 0, 1) * s._d, FIN)
 }
 // the long play right after the opening: seconds -> t. Nano fetches the orange, unfolds and puts it 1.80 m up
-const ALLURE = piste([0, 0], [1.1, .5], [3.5, 1.36], [5.8, 2.62], [6.4, 2.8], [9.2, 3.74], [10, 3.95])
-const secondes = x => { let a = 0, b = 10; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (ALLURE(m) < x) a = m; else b = m } return (a + b) / 2 }
-const rampe = u => { const r = .07, k = 1 / (1 - r); return u < r ? k * u * u / 2 / r : u > 1 - r ? 1 - k * (1 - u) ** 2 / 2 / r : k * (u - r / 2) }
+const ALLURE = piste([-.3, -.25], [0, 0], [.7, .5], [1.6, .84], [3.5, 1.4], [5.4, 2.62], [5.8, 2.8], [7.7, 3.74], [8.2, 3.95])
+const secondes = x => { let a = 0, b = 8.2; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (ALLURE(m) < x) a = m; else b = m } return (a + b) / 2 }
+const rampe = u => { const a = .012, r = .06, k = 1 / (1 - (a + r) / 2); return u < a ? k * u * u / 2 / a : u > 1 - r ? 1 - k * (1 - u) ** 2 / 2 / r : k * (u - a / 2) }      // off at once, a soft stop
 function etapeProche(y) {
   const s13 = FICHE; if (s13 && y >= s13._y - 20) return ETAPES.length - 1
   const tc = tPourY(y); let best = 0, md = 1e9
@@ -758,7 +760,7 @@ function enVerre() {      // second pass, over the first: the shells only, as gl
 function image(muet, force) {
   const poseSale = figure(t, force), lumSale = cadre(t)
   const kk = P.k(t), ee = Math.max(P.e(t), P.soc(t)), bl = P.bleu(t), sSol = (1 - ee * (1 - kk)) * INTRO.ombre * (1 - .75 * clamp((P.verre(t) + 60) / 1480, 0, 1))
-  const sx = lettres.visible ? lerp(cCam[0], etat.x, t < 5 ? sm(.1, .75, t) : 0) : etat.x
+  const sx = lettres.visible ? lerp(cCam[0], etat.x, t < 5 ? sm(.05, .62, t) : 0) : etat.x
   contact.voir(sx, cCam[1] * .3, lerp(.62, .5, bl) * sSol, lerp(.2, .42, bl) * sSol * (1 - kk), sombre, poseSale, !kk && !ee)
   if (poseSale || lumSale || force) rendu.shadowMap.needsUpdate = true
   rendu.render(scene, cam); if (uni.uV.value > -50) enVerre(); if (!muet) habille(t)
