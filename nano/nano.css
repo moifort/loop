@@ -28,12 +28,12 @@ html.lenis { height: auto } .lenis-stopped { overflow: clip }
 
 /* the way on: one press plays the next chapter */
 #suite { position: fixed; z-index: 5; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); width: 48px; height: 48px; margin-left: -24px; padding: 0; border: 0; background: none; color: var(--encre); cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .4s, color .3s, visibility 0s .4s; -webkit-tap-highlight-color: transparent }
-#suite svg { display: block; width: 22px; height: 22px; margin: 14px 13px 12px; animation: descend 2.6s ease-in-out infinite }
+#suite svg { display: block; width: 22px; height: 22px; margin: 14px 13px 12px; animation: descend 1.9s cubic-bezier(.45, 0, .55, 1) infinite }
 #suite path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
 .pret #suite { opacity: 1; visibility: visible; transition-delay: 0s } .pret:not(.revu) #suite { transition-delay: 3.2s, 0s, 0s }
 .pret.joue #suite { opacity: .3 } .joue #suite svg, .fin #suite svg, .cache #suite svg, .cache #auto.plein svg { animation-play-state: paused } .pret.fin #suite { opacity: 0; visibility: hidden; transition-delay: 0s, 0s, .4s }
 .nuit #suite { color: #fff }
-@keyframes descend { 0%, 60%, 100% { transform: none } 30% { transform: translateY(5px) } }
+@keyframes descend { 0% { transform: translateY(-9px); opacity: 0 } 35% { opacity: 1 } 65% { opacity: 1 } 100% { transform: translateY(9px); opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { #suite svg { animation: none } }
 
 /* the loader: the real Nano, closed and centered, exact same size and place as the opening's first frame */
@@ -108,3 +108,4 @@ footer a { border-radius: 6px; min-height: 32px; text-underline-offset: 4px }
 @media (min-aspect-ratio: 9/10) { .txt.nerfs h2 { white-space: nowrap } }
 /* a short phone: no room for the LiDAR's drawing between its name and the S */
 @media (max-aspect-ratio: 9/10) and (max-height: 760px) { .capteur[data-court] canvas { display: none } }
+@media (max-aspect-ratio: 9/10) and (max-height: 640px) { .capteur canvas { display: none } }
