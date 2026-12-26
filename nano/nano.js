@@ -618,7 +618,7 @@ function cadre(t) {
 
 /* ---------- text, labels, blue disc (zero forced reflows, dirty-checked DOM writes) ---------- */
 const SEC = $$('main > section'), FICHE = SEC[SEC.length - 1], TXT = $$('.txt').map(el => { const s = el.closest('section'), d = (k, v) => +(el.dataset[k] ?? s.dataset[k] ?? v); return { el, i: +s.dataset.i, a: d('a', .12), z: d('z', .86), large: el.classList.contains('large'), fixe: el.classList.contains('sens') } }), fond = $('#bleu'), racineS = document.documentElement, hautBox = $('#haut'), haut = $('#haut b'), cote = $('#cote'), traceFill = $('#trace .prog'), traceB = $('#trace .bille'), traceR = $('#trace .roule')
-const ETI = $$('.eti').map(el => ({ el, s: +el.closest('section').dataset.i, b: () => C.filter(b => new RegExp(el.dataset.p).test(b.f + '@' + b.u))[+el.dataset.n || 0], dx: +el.dataset.x, dy: +el.dataset.y, px: +(el.dataset.px ?? el.dataset.x / 2), py: +(el.dataset.py ?? el.dataset.y / 2), ligne: $('#fils').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')), _w: 0, _vis: false, _o: -1, _t: '', _d: '' }))
+const ETI = $$('.eti').map(el => ({ el, de: +el.dataset.de, fin: +el.dataset.fin, b: () => C.filter(b => new RegExp(el.dataset.p).test(b.f + '@' + b.u))[+el.dataset.n || 0], dx: +el.dataset.x, dy: +el.dataset.y, px: +(el.dataset.px ?? el.dataset.x / 2), py: +(el.dataset.py ?? el.dataset.y / 2), ligne: $('#fils').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')), _w: 0, _vis: false, _o: -1, _t: '', _d: '' }))
 const projOut = { x: 0, y: 0 }, proj = v => { v1.copy(v).project(cam); projOut.x = (v1.x + 1) / 2 * W; projOut.y = (1 - v1.y) / 2 * H; return projOut }
 // the size of Nano folded: dimension lines in the robot's own frame. Height and length from the side, then the camera turns and shows the 27 cm of the profile
 const COTES = [['z', 77, [385, 195, 0], [385, 195, 771], .5, 1.42], ['x', 65, [-325, -200, 0], [325, -200, 0], .5, 1.42], ['y', 27, [390, -135, 0], [390, 135, 0], .5, 1.42]].map(([k, cm, a, b, de, fin]) => ({ k, cm, de, fin, a: new V3(...a), b: new V3(...b), ligne: $(`#fils [data-c=${k}]`), el: $(`.mesure[data-c=${k}]`), n: -1, o: 0 }))
@@ -638,10 +638,11 @@ function cotes(t, cache) {
 }
 // the brackets around what Nano recognises, and their names
 const BOITES = OBJETS.map(([n, [a, b]], i) => { const el = document.body.appendChild(document.createElement('span')), ligne = $('#fils').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')); el.className = 'objet'; el.textContent = n; el.ariaHidden = 'true'; ligne.setAttribute('class', 'boite'); if (i === 6) { ligne.style.stroke = el.style.color = 'var(--orange)' } return { el, ligne, a, b, o: 0 } }), COIN = new Float64Array(16), noir = $('#noir'); let lastNoir = -1
+for (const l of ETI) { l.ligne.setAttribute('class', 'fil-capteur'); l.ligne.style.setProperty('--c', l.el.style.getPropertyValue('--c')) }
 const SENS = $$('.sens li').map(el => ({ el, de: +el.dataset.de, fin: +el.dataset.fin }))
 function reperes(t) {
   const n = Math.round(P.nuit(t) * 500) / 500; if (n !== lastNoir) { lastNoir = n; noir.style.opacity = n }
-  for (const s of SENS) { const a = t >= s.de && t < s.fin; if (a !== s.a) { s.a = a; s.el.classList.toggle('actif', a) } }
+  for (const s of SENS) { const a = t >= s.de && t < s.fin; if (a !== s.a) { s.a = a; s.el.classList.toggle('actif', a) } const v = t >= 8.62; if (v !== s.v) { s.v = v; s.el.classList.toggle('vu', v) } }      // vu: at the end the three sensors light up together, with their labels on the robot
   const vif = t > 7.05 && t < 9.05
   BOITES.forEach((c, i) => {
     const o = vif ? Math.round((OBJETS[i].vu || 0) * 1000) / 1000 : 0
@@ -704,7 +705,7 @@ function habille(t) {
     }
   }
   for (const l of ETI) {
-    const u = t - l.s, o = Math.min(sm(.3, .42, u), 1 - sm(.78, .88, u)) * orbCache
+    const o = Math.min(sm(l.de, l.de + .05, t), 1 - sm(l.fin, l.fin + .06, t)) * orbCache
     if (o <= .005) {
       if (l._vis) { l._vis = false; l._o = 0; l.el.style.visibility = 'hidden'; l.el.style.opacity = l.ligne.style.opacity = '0' }
       continue
@@ -717,7 +718,7 @@ function habille(t) {
     const Y = Math.round(clamp(c.y + dy - 11, 44, H - 60) * 2) * .5
     const tr = `translate3d(${X}px,${Y}px,0)`; if (tr !== l._t) { l._t = tr; l.el.style.transform = tr }
     const g = clamp(c.x, X, X + w), cote = g === X || g === X + w
-    const d = `M${c.x.toFixed(1)} ${c.y.toFixed(1)}L${g.toFixed(1)} ${(cote ? Y + 11 : dy < 0 ? Y + 23 : Y - 1).toFixed(1)}`
+    const d = `M${(c.x - 5).toFixed(1)} ${c.y.toFixed(1)}a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M${c.x.toFixed(1)} ${c.y.toFixed(1)}L${g.toFixed(1)} ${(cote ? Y + 11 : dy < 0 ? Y + 23 : Y - 1).toFixed(1)}`
     if (d !== l._d) { l._d = d; l.ligne.setAttribute('d', d) }
   }
 }
