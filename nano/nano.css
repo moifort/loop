@@ -42,11 +42,9 @@ html.lenis { height: auto } .lenis-stopped { overflow: clip }
 .piste { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
 .piste path { fill: none; stroke: #dfe3ea; stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; animation: trait .9s cubic-bezier(.6, 0, .2, 1) forwards }
 @keyframes trait { to { stroke-dashoffset: 0 } }
-/* 1000 x 1164 px for 700 x 815 mm, the ring's center 330 mm from the top; it appears behind the orange */
-.anneau img { position: absolute; left: calc(50% - 54.6875%); top: calc(50% - 51.5625%); width: 109.375%; height: auto; max-width: none; opacity: 0; transition: opacity .3s; --m: conic-gradient(from 180deg at 50% 40.49%, transparent var(--a), #000 calc(var(--a) + 24deg), #000 336deg, rgb(0 0 0 / var(--b))); -webkit-mask-image: var(--m); mask-image: var(--m) } .anneau img.la { opacity: 1 }
-.balle { position: absolute; left: 50%; top: 50%; width: 10.6%; height: 10.6%; margin: -5.3%; will-change: transform } .balle svg { display: block; width: 100%; height: 100%; animation: pose .5s cubic-bezier(.2, 1.5, .4, 1) backwards; filter: drop-shadow(0 2px 3px #1c274638) }
-@keyframes pose { from { transform: scale(0) } }
-.balle .pores { fill: #b93f0233 } .queue { fill: #4c7a34 }
+/* 1000 x 1164 px for 700 x 815 mm, the ring's center 330 mm from the top; it appears all around the ring */
+.anneau img { position: absolute; left: calc(50% - 54.6875%); top: calc(50% - 51.5625%); width: 109.375%; height: auto; max-width: none; opacity: 0; transition: opacity .3s; --m: conic-gradient(from 180deg at 50% 40.49%, transparent var(--a), #000 calc(var(--a) + 48deg), #000 336deg, rgb(0 0 0 / var(--b))); -webkit-mask-image: var(--m); mask-image: var(--m) } .anneau img.la { opacity: 1 }
+.queue { fill: #4c7a34 }
 .pret .piste, .pret .anneau img { opacity: 0; transition: opacity 0s .32s }
 .pret #attente.vite .piste, .pret #attente.vite .anneau img { opacity: 0; transition: opacity .22s ease-out }
 
