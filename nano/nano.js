@@ -243,12 +243,12 @@ function dessine() {
   const a = new T.Shape(), R = RG.R, an = Math.acos((R - EP) / R); a.moveTo(2 * R, 0); a.lineTo(2 * R, 2 * R); a.lineTo(2 * R - EP, 2 * R); a.absarc(R, R, R, an, 2 * Math.PI - an, false); a.lineTo(2 * R - EP, 0); a.lineTo(2 * R, 0); const trou = new T.Path(); trou.absarc(R, R, RG.r, 0, Math.PI * 2, true); a.holes.push(trou)
   const gn = extr(n), ga = extr(a); return ['n', 'a', 'n'].map(k => { const m = new T.Mesh(k === 'n' ? gn : ga, matL); m.castShadow = m.receiveShadow = true; m.userData.l = k === 'n' ? LN : 2 * RG.R; lettres.add(m); return m })
 }
-const LET = dessine(); let MOT = { c: [0, 0, 0], w: 1, h: 1 }, POINT = MOT      // the word alone, and the word with the orange at its end
+const LET = dessine(); let MOT = { c: [0, 0, 0], w: 1, h: 1 }, POINT = MOT      // the word alone, and the same, still in the middle of the screen, with room for the orange at its end
 function compose(portrait) {
   const bas = RG.cz - RG.R, w = LET.map(m => m.userData.l), go = -RG.R
   if (portrait) { const x3 = go - ESP - w[2], pas = 2 * RG.R + 190, x1 = x3; LET[2].position.set(x3, 0, bas); LET[0].position.set(x1, 0, bas + pas); LET[1].position.set(x1 + w[0] + ESP, 0, bas + pas); MOT = { c: [(x3 + RG.R) / 2, 0, (bas + pas + 2 * RG.R) / 2], w: RG.R - x3, h: bas + pas + 2 * RG.R } }
   else { let x = go; for (const i of [2, 1, 0]) { x -= ESP + w[i]; LET[i].position.set(x, 0, bas) } MOT = { c: [(x + RG.R) / 2, 0, 400], w: RG.R - x, h: 800 } }
-  const g = MOT.c[0] - MOT.w / 2, d = lerp(MOT.c[0], BALLE.x + 33, portrait ? 1.08 : 1.14); POINT = { ...MOT, c: [(g + d) / 2, 0, MOT.c[2]], w: d - g }
+  POINT = { ...MOT, w: 2 * Math.max(MOT.w / 2, (BALLE.x + 33 - MOT.c[0]) * 1.03) }
   for (const m of LET) m.userData.z = m.position.z
 }
 await souffle()
