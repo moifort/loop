@@ -34,28 +34,27 @@ const courbe = (T, V) => {
   }
 }
 const piste = (...k) => courbe(k.map(a => a[0]), k.map(a => a[1]))
-const BALLE = { x: 440, y: -613.7 }, ICI = BALLE.x + 261      // where the orange comes to rest, like a full stop after the word, and where Nano parks to reach it: everything after happens there
+const BALLE = { x: 440, y: -613.7 }, ICI = BALLE.x + 261, GARE = ICI + 950      // where the orange comes to rest, like a full stop after the word, and where Nano stops to reach it. GARE: its charging plate, straight ahead; everything after happens there
 const PLI = { j1: 180, j2: 0, j3: 111.7, j4: -130, j5: -100, j6: -90, j7: 0 }
 const P = {
   // joints, in degrees. Poses solved on the CAD: the floor and 1.80 m are really reached, and the hand comes straight down with a finger on each side of the orange
-  j1: piste([3.08, 180], [3.62, 0], [10.52, 0], [10.7, 180]),
-  j2: piste([1.24, 0], [1.96, -90], [3.2, -90], [3.46, 0]),
-  j3: piste([1.5, 111.7], [2.2, 77.85], [2.34, 69.72], [2.42, 65.06], [2.51, 60.92], [2.61, 58.01], [2.7, 56.22], [2.8, 56.22], [3.0, 84], [3.2, 104], [3.44, 90], [3.74, -48], [4.03, -48], [4.34, 24], [5.66, 24], [6.06, 73.2], [10.52, 73.2], [10.7, 111.7]),
-  j4: piste([1.5, -130], [2.2, -121.06], [2.34, -124.5], [2.42, -125.53], [2.51, -126.03], [2.61, -126.17], [2.7, -125.1], [2.8, -125.1], [3.0, -122], [3.2, -132], [3.44, -125], [3.74, -31.5], [4.03, -31.5], [4.34, -46], [5.66, -46], [6.06, -105.9], [10.52, -105.9], [10.7, -130]),
-  j5: piste([1.5, -100], [2.2, -46.79], [2.34, -35.22], [2.42, -29.52], [2.51, -24.89], [2.61, -21.84], [2.7, -21.12], [2.8, -21.12], [3.0, -30], [3.2, 0], [3.44, 35], [3.74, 89.5], [4.03, 89.5], [4.34, 0], [5.66, 0], [6.06, 42.7], [10.52, 42.7], [10.7, -100]),
-  j6: piste([1.5, -90], [2.12, 0], [3.3, 0], [3.7, 90], [4.03, 90], [4.2, 0], [10.52, 0], [10.7, -90]),
-  j7: piste([1.8, 0], [2.2, 84], [2.7, 84], [2.79, 62], [3.88, 62], [3.94, 80], [4.03, 80], [4.16, 26], [10.52, 26], [10.7, 0]),
+  j1: piste([3.08, 180], [3.62, 0], [5.7, 0], [5.98, 180], [6.83, 180], [7.09, 0], [9.52, 0], [9.7, 180]),
+  j2: piste([1.24, 0], [1.96, -90], [3.2, -90], [3.46, 0], [5.74, 0], [5.87, -90], [5.96, -90], [6.12, 0], [6.7, 0], [6.85, -90], [6.93, -90], [7.05, 0]),
+  j3: piste([1.5, 111.7], [2.2, 77.85], [2.34, 69.72], [2.42, 65.06], [2.51, 60.92], [2.61, 58.01], [2.7, 56.22], [2.8, 56.22], [3.0, 84], [3.2, 104], [3.44, 90], [3.74, -48], [4.03, -48], [4.34, 24], [5.66, 24], [5.81, 102], [5.94, 80], [6.07, 111.7], [6.75, 111.7], [6.87, 80], [6.99, 102], [7.12, 73.2], [9.52, 73.2], [9.7, 111.7]),
+  j4: piste([1.5, -130], [2.2, -121.06], [2.34, -124.5], [2.42, -125.53], [2.51, -126.03], [2.61, -126.17], [2.7, -125.1], [2.8, -125.1], [3.0, -122], [3.2, -132], [3.44, -125], [3.74, -31.5], [4.03, -31.5], [4.34, -46], [5.66, -46], [5.81, -124], [5.94, -118], [6.07, -130], [6.75, -130], [6.87, -118], [6.99, -124], [7.12, -105.9], [9.52, -105.9], [9.7, -130]),
+  j5: piste([1.5, -100], [2.2, -46.79], [2.34, -35.22], [2.42, -29.52], [2.51, -24.89], [2.61, -21.84], [2.7, -21.12], [2.8, -21.12], [3.0, -30], [3.2, 0], [3.44, 35], [3.74, 89.5], [4.03, 89.5], [4.34, 0], [5.66, 0], [5.81, 10], [5.94, -52], [6.07, -100], [6.75, -100], [6.87, -52], [6.99, 10], [7.12, 42.7], [9.52, 42.7], [9.7, -100]),
+  j6: piste([1.5, -90], [2.12, 0], [3.3, 0], [3.7, 90], [4.03, 90], [4.2, 0], [5.94, 0], [6.07, -90], [6.75, -90], [6.87, 0], [9.52, 0], [9.7, -90]),
+  j7: piste([1.8, 0], [2.2, 84], [2.7, 84], [2.79, 62], [3.88, 62], [3.94, 80], [4.03, 80], [4.16, 26], [5.94, 26], [6.07, 0], [6.75, 0], [6.87, 26], [9.52, 26], [9.7, 0]),
   // base on the floor
-  x: piste([0, 0], [1.3, ICI]), y: piste([.06, 0], [.6, -70], [1.2, 0], [5.68, 0], [5.98, -640], [6.04, -640], [6.33, 0]), cap: piste([0, 0], [.5, -17], [1.12, 0]),
+  x: piste([0, 0], [1.3, ICI], [5.98, ICI], [6.34, GARE]), vx: piste([5.7, ICI], [6.04, GARE]), y: piste([.06, 0], [.6, -70], [1.2, 0]), cap: piste([0, 0], [.5, -17], [1.12, 0]),
   suit: piste([0, 0], [.02, 0], [.7, 1]),                                                     // 1: the camera follows the robot right away
-  lettres: piste([0, 1], [.62, 0], [11.36, 0], [11.88, 1]),                                // they sink into the floor, and at the end they come back up
-  bleu: piste([3.97, 0], [4.3, 1], [11.5, 1], [11.86, 0]), encre: piste([4.1, 0], [4.13, 1], [11.66, 1], [11.7, 0]),
+  lettres: piste([0, 1], [.62, 0], [10.36, 0], [10.88, 1]),                                // they sink into the floor, and at the end they come back up
+  bleu: piste([3.97, 0], [4.3, 1], [10.5, 1], [10.86, 0]), encre: piste([4.1, 0], [4.13, 1], [10.66, 1], [10.7, 0]),
   e: piste([4.0, 0], [4.46, 1], [5.6, 1], [5.601, 0]),                                          // the whole robot opens; it closes again body by body (ferme, claque, visse)
-  soc: piste([6.88, 0], [7.4, 1], [7.74, 1], [8.26, 0]),      // soc: the base alone opens, the S is lifted whole
-  verre: piste([9.04, -60], [9.52, 1420], [9.74, 1420], [9.98, -60]), vue: piste([8.2, 0], [8.5, 1], [8.76, 1], [8.98, 0]),      // verre: height of the line under which the robot is glass
-  foyer: t => { const i = Math.floor(t); return i < 7 || i > 8 ? [0, 0] : [i, Math.min(sm(.1, .34, t - i), 1 - sm(.84, .99, t - i))] },
+  verre: piste([8.04, -60], [8.52, 1420], [8.74, 1420], [8.98, -60]), vue: piste([7.2, 0], [7.5, 1], [7.76, 1], [7.98, 0]),      // verre: height of the line under which the robot is glass
+  foyer: t => { const i = Math.floor(t); return i !== 7 ? [0, 0] : [i, Math.min(sm(.1, .34, t - i), 1 - sm(.84, .99, t - i))] },
   gare: piste([5.8, 0], [5.98, 1], [6.76, 1], [6.88, 0]), onde: piste([6.31, 0], [6.36, 1], [6.74, 1], [6.82, 0]), charge: piste([6.34, 0], [6.4, .08], [6.6, .92], [6.66, 1]),      // the charging station, the current, and how full Nano is (the ring on the floor and the counter)
-  k: piste([9.96, 0], [10.5, 1], [11, 1], [11.66, 0]),
+  k: piste([8.96, 0], [9.5, 1], [10, 1], [10.66, 0]),
   socle: piste([3.54, 0], [3.82, 1], [4.0, 1], [4.2, 0]),                                       // the stand, as high as the hand can put something down
 }
 // « Conçu pour durer »: every body slams home at once, like a door (ferme, at CLAQUE); the four wheels snap on one after the other (ROUE_T),
@@ -65,7 +64,12 @@ const ferme = t => { const u = clamp((t - FRONT) / (CLAQUE - FRONT), 0, 1); retu
 const claque = (b, t) => clamp((t - ROUE_T[b.roueN] + .1) / .1, 0, 1) ** 3
 const visse = (b, t) => clamp((t - 4.98 - .28 * (1 - b.dE) - .04 * b.h) / .12, 0, 1)
 const choc = t => { let s = 0; for (const [T, f] of HEURTS) { const u = (t - T) / .2; if (u > 0 && u < 1) s += f * Math.exp(-4.5 * u) * Math.sin(u * 17) * (1 - u) } return s }
-const FIN = 12
+// the bounce: parts fly out past their place and spring back (jaillit), Nano hops when it slams shut and when it locks (SAUTS: start, length, height), the S and the title follow (ressort)
+const jaillit = u => u <= 0 ? 0 : u >= 1 ? 1 : 1 - Math.exp(-5.5 * u) * Math.cos(9 * u) * (1 - u * u)
+const SAUTS = [[CLAQUE, .05, 46], [CLAQUE + .05, .028, 12], [VERROU, .09, 70], [VERROU + .09, .055, 22], [VERROU + .145, .03, 6]]
+const saut = t => { for (const [a, d, h] of SAUTS) { const u = (t - a) / d; if (u > 0 && u < 1) return 4 * h * u * (1 - u) } return 0 }
+const ressort = t => { const u = (t - VERROU) / .21; return u <= 0 || u >= 1 ? 0 : Math.exp(-3.6 * u) * Math.sin(u * 5 * Math.PI) * (1 - u) }
+const FIN = 11
 
 /* ---------- the camera: what to look at, from where, how much must fit, and in which part of the screen ---------- */
 // t, target, azimuth, elevation, width and height to fit, then screen area [x0 y0 x1 y1] in landscape and in portrait
@@ -73,34 +77,32 @@ const L0 = [0, 0, 1, 1], LD = [.42, .07, .97, .95], PH = [.04, .04, .96, .62], L
 const CAM = [
   { t: 0, c: 'point', az: -90, el: 3, a: [.06, .08, .94, .84], p: [.06, .08, .95, .78] },
   { t: .01, c: 'point', az: -90, el: 3, a: [.06, .08, .94, .84], p: [.06, .08, .95, .78] },
-  { t: .62, c: [0, -170, 390], az: -68, el: 8, w: 1420, h: 1080, a: LM, p: PM, m: { c: [110, -120, 390], w: 1560 } },
-  { t: .84, c: [0, -160, 390], az: -58, el: 9, w: 1380, h: 1080, a: LM, p: PM, m: { c: [80, -120, 390], w: 1560 } },
-  { t: 1.16, c: [0, -140, 370], az: -3, el: 8, w: 1240, h: 1080, a: LM, p: PM, m: { w: 1360 } },      // in profile, to show how thin it is
-  { t: 1.34, c: [0, -140, 370], az: -3, el: 8, w: 1240, h: 1080, a: LM, p: PM, m: { w: 1360 } },
+  { t: .72, c: [0, -90, 370], az: -47, el: 13, w: 1240, h: 1080, a: LM, p: PM, m: { c: [60, -40, 370], w: 1480 } },      // three quarters: height, length and width read at once
+  { t: 1.36, c: [0, -90, 370], az: -39, el: 13, w: 1240, h: 1080, a: LM, p: PM, m: { c: [60, -40, 370], w: 1480 } },
   { t: 2.1, c: [-80, -230, 380], az: -29, el: 13, w: 1190, h: 960, a: LM, p: PM },
   { t: 2.8, c: [-110, -270, 350], az: -22, el: 12, w: 1200, h: 900, a: LM, p: PM },
   { t: 3.4, c: [0, -60, 760], az: -50, el: 8, w: 1500, h: 1820, a: LD, p: PH },
   { t: 3.72, c: [130, 0, 970], az: -60, el: 5, w: 1500, h: 2140, a: [.38, .07, .88, .95], p: [.03, .04, .78, .62] },
-  { t: 4.02, c: [130, 0, 970], az: -68, el: 5, w: 1500, h: 2140, a: [.38, .07, .88, .95], p: [.03, .04, .78, .62] },
-  { t: 4.44, c: [470, 0, 985], az: -66, el: 11, w: 2350, h: 2330, a: [.31, .03, 1.09, .97], p: [.02, .05, .98, .86], f: 30, m: { c: [440, 0, 930], w: 1950, h: 2500 } },
+  { t: 3.99, c: [130, 0, 970], az: -68, el: 5, w: 1500, h: 2140, a: [.38, .07, .88, .95], p: [.03, .04, .78, .62] },
+  { t: 4.24, c: [470, 0, 985], az: -66, el: 11, w: 2350, h: 2330, a: [.31, .03, 1.09, .97], p: [.02, .05, .98, .86], f: 30, m: { c: [440, 0, 930], w: 1950, h: 2500 } },
   { t: 4.68, c: [470, 0, 985], az: -66, el: 11, w: 2350, h: 2330, a: [.31, .03, 1.09, .97], p: [.02, .05, .98, .86], f: 30, m: { c: [440, 0, 930], w: 1950, h: 2500 } },
   { t: 4.86, c: [220, 0, 710], az: -61, el: 9, w: 1600, h: 1700, a: LD, p: [.04, .05, .96, .72], f: 28 },
   { t: 5.41, c: [200, 0, 690], az: -56, el: 7, w: 1500, h: 1560, a: LD, p: PH, f: 26 },
   { t: 5.68, c: [200, 0, 690], az: -56, el: 7, w: 1500, h: 1560, a: LD, p: PH, f: 26 },
-  { t: 6.02, c: [60, -120, 600], az: -44, el: 15, w: 1500, h: 1680, a: LD, p: PH, f: 24 },
-  { t: 6.4, c: [40, 0, 600], az: -38, el: 17, w: 1400, h: 1660, a: LD, p: PH, f: 24 },
-  { t: 6.72, c: [40, 0, 600], az: -34, el: 17, w: 1400, h: 1660, a: LD, p: PH, f: 24 },
-  { t: 7.4, c: [0, 0, 200], az: -52, el: 17, w: 1340, h: 860, a: LD, p: PH, f: 24 },
-  { t: 7.72, c: [0, 0, 200], az: -44, el: 16, w: 1340, h: 860, a: LD, p: PH, f: 24 },
-  { t: 8.34, c: [330, 0, 660], az: -72, el: 7, w: 1750, h: 1480, a: [.34, .05, .98, .95], p: PH, f: 22 },
-  { t: 8.8, c: [260, 0, 660], az: -16, el: 5, w: 1500, h: 1480, a: [.42, .05, .98, .95], p: PH, f: 22 },
-  { t: 9.3, c: [130, 0, 655], az: -34, el: 6, w: 1150, h: 1420, a: LD, p: PH, f: 22 },
-  { t: 9.8, c: [130, 0, 655], az: -58, el: 8, w: 1150, h: 1420, a: LD, p: PH, f: 22 },
-  { t: 10.44, c: 'plat', az: -90, el: 89.5, a: [.03, .14, .97, .915], p: [.04, .17, .96, .915] },
-  { t: 10.98, c: 'plat', az: -90, el: 89.5, a: [.03, .14, .97, .915], p: [.04, .17, .96, .915] },
-  { t: 11.6, c: [-760, 0, 380], az: -80, el: 14, w: 3000, h: 1900, a: L0, p: [.02, .06, .98, .9], m: { c: [-320, 0, 720], w: 1750, h: 2400 } },
-  { t: 11.95, c: 'mot', az: -90, el: 3, a: [.06, .08, .94, .86], p: [.08, .1, .92, .82] },
-  { t: 13, c: 'mot', az: -90, el: 3, a: [.06, .08, .94, .86], p: [.08, .1, .92, .82] },
+  { t: 5.86, c: [90, -60, 600], az: -48, el: 11, w: 1560, h: 1560, a: LD, p: PH, f: 24 },
+  { t: 6.08, c: [-230, 0, 350], az: -44, el: 15, w: 1660, h: 1120, a: LD, p: PH, f: 24 },
+  { t: 6.42, c: [0, 0, 330], az: -37, el: 16, w: 1300, h: 1000, a: LD, p: PH, f: 24 },
+  { t: 6.7, c: [0, 0, 330], az: -34, el: 16, w: 1300, h: 1000, a: LD, p: PH, f: 24 },
+  { t: 6.93, c: [20, 0, 640], az: -42, el: 13, w: 1560, h: 1640, a: LD, p: PH, f: 24 },
+  { t: 7.34, c: [330, 0, 660], az: -72, el: 7, w: 1750, h: 1480, a: [.34, .05, .98, .95], p: PH, f: 22 },
+  { t: 7.8, c: [260, 0, 660], az: -16, el: 5, w: 1500, h: 1480, a: [.42, .05, .98, .95], p: PH, f: 22 },
+  { t: 8.3, c: [130, 0, 655], az: -34, el: 6, w: 1150, h: 1420, a: LD, p: PH, f: 22 },
+  { t: 8.8, c: [130, 0, 655], az: -58, el: 8, w: 1150, h: 1420, a: LD, p: PH, f: 22 },
+  { t: 9.44, c: 'plat', az: -90, el: 89.5, a: [.03, .14, .97, .915], p: [.04, .17, .96, .915] },
+  { t: 9.98, c: 'plat', az: -90, el: 89.5, a: [.03, .14, .97, .915], p: [.04, .17, .96, .915] },
+  { t: 10.6, c: [-760, 0, 380], az: -80, el: 14, w: 3000, h: 1900, a: L0, p: [.02, .06, .98, .9], m: { c: [-320, 0, 720], w: 1750, h: 2400 } },
+  { t: 10.95, c: 'mot', az: -90, el: 3, a: [.06, .08, .94, .86], p: [.08, .1, .92, .82] },
+  { t: 12, c: 'mot', az: -90, el: 3, a: [.06, .08, .94, .86], p: [.08, .1, .92, .82] },
 ]
 
 /* ---------- the exploded view: offsets in mm, in the robot frame of the unfolded pose ---------- */
@@ -285,7 +287,7 @@ T.MeshoptDecoder.decodeIndexBuffer(ib, D.ni, 4, buf.subarray(D.ev, D.ev + D.ei))
 
 /* ---------- links: the robot folds with its real joints ---------- */
 const m43 = a => { const m = new M4(), e = m.elements; for (let c = 0; c < 4; c++) for (let r = 0; r < 3; r++) e[c * 4 + r] = a[c * 3 + r]; e[15] = 1; return m }
-const LI = D.liens.map(l => ({ ...l, A: l.A && m43(l.A), B: l.B && m43(l.B), W: new M4(), BL: new M4(), BLL: new M4(), IQ: new Q4() })), rz = new M4()
+const LI = D.liens.map(l => ({ ...l, A: l.A && m43(l.A), B: l.B && m43(l.B), W: new M4(), BL: new M4(), IQ: new Q4() })), rz = new M4()
 const nomL = Object.fromEntries(LI.map((l, i) => [l.n, i]))
 function pose(q, out) { LI.forEach((l, i) => { const W = out ? out[i] : l.W; if (l.p < 0) { W.identity(); return } rz.makeRotationZ((q[l.j] || 0) * l.r * rad); W.copy(out ? out[l.p] : LI[l.p].W).multiply(l.A).multiply(rz).multiply(l.B) }); return out }
 const REPOS = { j1: 0, j2: 0, j3: 60, j4: -120, j5: 0, j6: 0, j7: 26 }, neuves = () => LI.map(() => new M4()), W0 = pose(REPOS, neuves()), WE = pose({ ...REPOS, j3: 24, j4: -46 }, neuves())
@@ -326,18 +328,20 @@ function calcHauteur() {
 }
 
 /* ---------- the charging station (source/station.py): it stays where Nano parks ---------- */
-const RJ = 610, gare = new T.Group(), ONDES = [], GARE_CORPS = []; gare.position.x = ICI; gare.visible = false; monde.add(gare)
+const RJ = 640, VERT = '#4dff9a', gare = new T.Group(), ONDES = [], GARE_CORPS = []; gare.position.x = GARE; gare.visible = false; monde.add(gare)
 {
   const o = gareBuf, n = new Uint32Array(o, 0, 1)[0], z = 4 + n
   for (const p of JSON.parse(new TextDecoder().decode(new Uint8Array(o, 4, n)))) {
     const v = new Uint16Array(o, z + p.v, p.nv * 4), k = new Int8Array(o, z + p.k, p.nv * 4), xyz = new Float32Array(p.nv * 3); for (let i = 0; i < p.nv; i++) for (let c = 0; c < 3; c++) xyz[i * 3 + c] = p.o[c] + v[i * 4 + c] / 65535 * p.s
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(xyz, 3)); G.setAttribute('normal', new T.BufferAttribute(k, 4, true)); G.setIndex(new T.BufferAttribute(new Uint16Array(o, z + p.i, p.ni), 1))
-    const bob = p.n === 'bobine_emettrice', m = new T.Mesh(G, new T.MeshStandardMaterial({ color: p.c, roughness: .55, transparent: true, emissive: bob ? '#ff5a1f' : '#000' })); m.castShadow = m.receiveShadow = !bob; if (bob) { m.position.z = 3.2; m.scale.z = .5; gare.bobine = m } else GARE_CORPS.push(m); gare.add(m)
+    const bob = p.n === 'bobine_emettrice', m = new T.Mesh(G, new T.MeshStandardMaterial({ color: p.c, roughness: .55, transparent: true, emissive: bob ? VERT : '#000' })); m.castShadow = m.receiveShadow = !bob; if (/^(boitier|pieds)/.test(p.n)) { m.rotation.z = Math.PI; m.position.set(28, 110, 0) }; if (p.n === 'cable_plaque') continue; if (bob) { m.position.z = 3.2; m.scale.z = .5; gare.bobine = m } else GARE_CORPS.push(m); gare.add(m)
   }
-  // the gauge: a pale ring around Nano, an orange one that fills it, and its head
-  const cercle = (r0, r1, c, o) => { const m = new T.Mesh(new T.RingGeometry(r0, r1, 240, 1, Math.PI * .75, -2 * Math.PI), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, side: T.DoubleSide })); m.position.z = 5; m.renderOrder = 5; m.layers.set(1); gare.add(m); return m }
-  gare.piste = cercle(RJ - 9, RJ + 9, '#fff', .26); gare.jauge = cercle(RJ - 9, RJ + 9, '#ff5a1f', 1); gare.tete = new T.Mesh(new T.RingGeometry(0, 24, 40), new T.MeshBasicMaterial({ color: '#ff5a1f', transparent: true, depthWrite: false })); gare.tete.layers.set(1); gare.tete.renderOrder = 6; gare.add(gare.tete)
-  for (let i = 0; i < 4; i++) { const m = new T.Mesh(new T.RingGeometry(.93, 1, 96), new T.MeshBasicMaterial({ color: '#ffb08a', transparent: true, depthWrite: false, side: T.DoubleSide })); m.position.set(-60, 0, 12); m.renderOrder = 4; m.layers.set(1); gare.add(m); ONDES.push(m) }
+  // the box stands ahead of Nano, its flat cable runs between the wheels
+  const fil = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[8, 0, 5], [60, 0, 3.4], [330, 0, 3.4], [395, 0, 12]].map(p => new V3(...p))), 40, 3.2, 10), new T.MeshStandardMaterial({ color: '#c4c8ce', roughness: .5, transparent: true })); fil.castShadow = true; GARE_CORPS.push(fil); gare.add(fil)
+  // the gauge: a pale ring around Nano, a green one that fills it with its glow, and its head
+  const cercle = (r0, r1, c, o) => { const m = new T.Mesh(new T.RingGeometry(r0, r1, 240, 1, Math.PI * .75, -2 * Math.PI), new T.MeshBasicMaterial({ color: c, toneMapped: false, transparent: true, opacity: o, depthWrite: false, side: T.DoubleSide })); m.position.z = 5; m.renderOrder = 5; m.layers.set(1); gare.add(m); return m }
+  gare.piste = cercle(RJ - 9, RJ + 9, '#fff', .26); gare.jauge = [[9, 1], [20, .24], [38, .13], [62, .07]].map(([l, o]) => { const m = cercle(RJ - l, RJ + l, VERT, o); m.userData.o = o; return m }); gare.tete = new T.Mesh(new T.RingGeometry(0, 24, 40), new T.MeshBasicMaterial({ color: VERT, toneMapped: false, transparent: true, depthWrite: false })); gare.tete.layers.set(1); gare.tete.renderOrder = 6; gare.add(gare.tete)
+  for (let i = 0; i < 4; i++) { const m = new T.Mesh(new T.RingGeometry(.93, 1, 96), new T.MeshBasicMaterial({ color: VERT, toneMapped: false, transparent: true, depthWrite: false, side: T.DoubleSide })); m.position.set(-60, 0, 12); m.renderOrder = 4; m.layers.set(1); gare.add(m); ONDES.push(m) }
 }
 // the ring of the lock
 const onde = new T.Mesh(new T.RingGeometry(.965, 1, 128), new T.MeshBasicMaterial({ color: '#fff', transparent: true, depthWrite: false })); onde.layers.set(1); onde.visible = false; onde.renderOrder = 4; monde.add(onde)
@@ -359,7 +363,7 @@ const centre = (b, W = WE) => b.c.clone().applyMatrix4(b.loc).applyMatrix4(W[b.l
     const c = centre(b); b.C = c; let v = new V3()
     if (b.fil || /^bornes_j/.test(b.f)) v.copy(Z.J2)
     else if (b.f === 'servo_main') v.copy(Z[b.u === 'moteur_j6' ? 'J6' : 'paume']).add(new V3(0, 120, 0))
-    else { const s = SUIT.find(r => r[0].test(b.f)); if (s) v.copy(Z[typeof s[1] === 'string' ? s[1] : s[1](b.f)]).add(new V3(...s[2])); else { b.bas = true; const r = BASE.find(r => r[0].test(b.f)) || [0, [0, 0, 115]]; v.set(...r[1]); if (r[2]) v.y += Math.sign(c.y) * r[2]; if (/^lest/.test(b.f)) v.z = (c.z - 40.5) * 6; if (Math.abs(c.x) > 203) v.x += Math.sign(c.x) * MODULE } }
+    else { const s = SUIT.find(r => r[0].test(b.f)); if (s) v.copy(Z[typeof s[1] === 'string' ? s[1] : s[1](b.f)]).add(new V3(...s[2])); else { const r = BASE.find(r => r[0].test(b.f)) || [0, [0, 0, 115]]; v.set(...r[1]); if (r[2]) v.y += Math.sign(c.y) * r[2]; if (/^lest/.test(b.f)) v.z = (c.z - 40.5) * 6; if (Math.abs(c.x) > 203) v.x += Math.sign(c.x) * MODULE } }
     if (/^vis/.test(b.f) && !/socle|platine|lidar|hub|tiroir$/.test(b.f)) { const a = new V3(b.R.elements[0], b.R.elements[1], b.R.elements[2]).transformDirection(b.loc).transformDirection(WE[b.l]); if (Math.abs(a.y) > .7) v.y += Math.sign(c.y || -1) * 60; if (/^vis_s/.test(b.f)) v.y = Math.sign(c.y) * 150 }
     b.roule = /^roue_/.test(LI[b.l].n); b.monde = v.clone(); b.off = b.roule ? v : v.applyQuaternion(inv[b.l]); b.q = b.off.clone()
     b.roueN = b.roule || /^essieu/.test(b.f) ? (c.y > 0 ? 0 : 2) + (c.x > 0 ? 0 : 1) : -1      // which wheel it goes with
@@ -382,7 +386,7 @@ function aplat(i) {
 }
 
 /* ---------- the subject of each chapter keeps its colours, the rest goes blue ---------- */
-const SUJET = { 7: b => (LI[b.l].p < 0 || /^tour/.test(LI[b.l].j)) && !b.fil && !/_j1$|^s1_|^vis_s1/.test(b.f), 8: b => /^(camera_|lidar$)/.test(b.f) }, BLEU = new T.Color('#2f69ff'), coul = new T.Color()
+const SUJET = { 7: b => /^(camera_|lidar$)/.test(b.f) }, BLEU = new T.Color('#2f69ff'), coul = new T.Color()
 for (const b of C) b.suj = Object.fromEntries(Object.entries(SUJET).map(([k, f]) => [k, f(b)]))
 let teinte = ''
 const VIF = new T.Color('#ff5a1f').multiplyScalar(1.3)                                         // above 1 on purpose: the shader then drops the baked shade of the screw's hole
@@ -393,42 +397,39 @@ const m1 = new M4(), m2 = new M4(), p1 = new V3(), q1 = new Q4(), s1 = new V3(1,
 const LOCG = new V3(-166.7, 0, 18.9), etat = { x: 0, y: 0, cap: 0 }, JOINTS = ['j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7'], ROUES_N = ['avant_gauche', 'arriere_gauche', 'avant_droite', 'arriere_droite']
 const CAM_SCENE = C.find(b => b.f === 'camera_scene'), CAM_PRISE = C.find(b => b.f === 'camera_prise'), LIDAR_B = C.find(b => b.f === 'lidar'), DIR_SCENE = new V3(1, 0, -1).normalize(), DIR_PRISE = new V3(-1, 0, 0), AXE_Y = new V3(0, 1, 0)
 const qCur = {}, POSE = { x: 480, y: -18.9, z: 1800 }, adouci = u => u * u * u * (u * (u * 6 - 15) + 10)
-const LEVE = 330
 // once in the hand, it turns with the hand (precomputed once)
 const MAINS = neuves(), mainA = t => { const o = {}; for (const k of JOINTS) o[k] = P[k](t); return pose(o, MAINS)[nomL.paume] }
 const MAIN_39 = mainA(3.9).clone(), PRISE_Q = new Q4().setFromRotationMatrix(mainA(2.75)).invert().multiply(POSEE)
 let survol = null, coupeActif = false, clePose = '', lastGa = -1, ondePhase = 0
 
 function figure(t, force) {
-  const e = P.e(t), k = P.k(t), so = P.soc(t), st = P.socle(t), ga = P.gare(t), lt = P.lettres(t), uV = P.verre(t), on = P.onde(t)
+  const e = P.e(t), k = P.k(t), st = P.socle(t), ga = P.gare(t), lt = P.lettres(t), uV = P.verre(t), on = P.onde(t)
   const x = P.x(t), y = P.y(t), cap = P.cap(t), ouvre = .55 * (1 - INTRO.pieces)
-  uni.uE.value = Math.max(e * (1 - sm(FRONT + .08, CLAQUE, t)), k, so); uni.uB.value = P.bleu(t); uni.uV.value = uV
+  uni.uE.value = Math.max(e * (1 - sm(FRONT + .08, CLAQUE, t)), k); uni.uB.value = P.bleu(t); uni.uV.value = uV
   // swap opaque (Early-Z) vs clipped materials only on transition
   const estCoupe = uV > -50; if (estCoupe !== coupeActif) { coupeActif = estCoupe; const M = estCoupe ? MATS_COUPE : MATS_PLEIN; for (let i = 0; i < 4; i++) LOTS[i].material = M[i] }
   teinter(t)
 
   for (const j of JOINTS) qCur[j] = P[j](t)
   const oVis = t < 4.2 && INTRO.balle > CHUTE.de
-  const sig = `${qCur.j1.toFixed(2)}|${qCur.j2.toFixed(2)}|${qCur.j3.toFixed(2)}|${qCur.j4.toFixed(2)}|${qCur.j5.toFixed(2)}|${qCur.j6.toFixed(2)}|${qCur.j7.toFixed(2)}|${x.toFixed(1)}|${y.toFixed(1)}|${cap.toFixed(2)}|${e.toFixed(4)}|${k.toFixed(4)}|${so.toFixed(4)}|${e ? t.toFixed(4) : 0}|${st.toFixed(4)}|${ga.toFixed(3)}|${lt.toFixed(3)}|${ouvre.toFixed(4)}|${INTRO.lettres[0].toFixed(3)}|${INTRO.lettres[2].toFixed(3)}|${oVis ? t.toFixed(4) + '/' + INTRO.balle.toFixed(3) : 0}|${survol ? survol.id : -1}|${survolE.toFixed(3)}|${feuille}`
+  const sig = `${qCur.j1.toFixed(2)}|${qCur.j2.toFixed(2)}|${qCur.j3.toFixed(2)}|${qCur.j4.toFixed(2)}|${qCur.j5.toFixed(2)}|${qCur.j6.toFixed(2)}|${qCur.j7.toFixed(2)}|${x.toFixed(1)}|${y.toFixed(1)}|${cap.toFixed(2)}|${e.toFixed(4)}|${k.toFixed(4)}|${e ? t.toFixed(4) : 0}|${st.toFixed(4)}|${ga.toFixed(3)}|${lt.toFixed(3)}|${ouvre.toFixed(4)}|${INTRO.lettres[0].toFixed(3)}|${INTRO.lettres[2].toFixed(3)}|${oVis ? t.toFixed(4) + '/' + INTRO.balle.toFixed(3) : 0}|${survol ? survol.id : -1}|${survolE.toFixed(3)}|${feuille}`
   const poseSale = force || sig !== clePose
   if (poseSale) {
     clePose = sig
     const av = x / 48 / rad, cote = y / 48 / rad, tour = cap * 324 / 48
     for (let i = 0; i < 4; i++) qCur['tour_' + ROUES_N[i]] = roues[i] * av + roues[i] * GL[i] * cote - tour
-    pose(qCur); const cc = choc(t); base.compose(p1.set(x, y, 0), basq.setFromAxisAngle(axeZ, cap * rad), v1.set(1 + .008 * cc, 1 + .008 * cc, 1 - .02 * cc)); etat.x = x; etat.y = y; etat.cap = cap
-    const liftM = so ? m2.makeTranslation(0, 0, LEVE * so) : null
+    pose(qCur); const cc = choc(t); base.compose(p1.set(x, y, saut(t)), basq.setFromAxisAngle(axeZ, cap * rad), v1.set(1 + .008 * cc, 1 + .008 * cc, 1 - .02 * cc)); etat.x = x; etat.y = y; etat.cap = cap
     for (let i = 0; i < LI.length; i++) {
       const l = LI[i]; l.BL.copy(base).multiply(l.W)
-      if (so) l.BLL.copy(base).multiply(liftM).multiply(l.W)
-      if (e || so || ouvre) l.IQ.setFromRotationMatrix(l.W).invert()
+      if (e || ouvre) l.IQ.setFromRotationMatrix(l.W).invert()
     }
-    const sortie = t > 10.7, assemble = e && t > FRONT, simple = !e && !so && !ouvre && !k
+    const sortie = t > 9.7, assemble = e && t > FRONT, simple = !e && !ouvre && !k
     for (const b of C) {
-      const l = LI[b.l], BL = so && !b.bas ? l.BLL : l.BL
+      const l = LI[b.l], BL = l.BL
       if (simple) {
         m1.copy(BL).multiply(b.loc)
       } else {
-        const de = b.dE * .45, part = b.bas ? Math.max(e, so) : e, ec = part <= 0 ? 0 : part >= 1 ? 1 : sm(de, de + .55, part), ff = assemble ? ec * (1 - ferme(t)) : ec, ee = assemble && b.roueN >= 0 ? ec * (1 - claque(b, t)) : ff
+        const de = b.dE * .45, part = e, ec = part <= 0 ? 0 : e && t < FRONT ? jaillit(((t - 4.07) / .43 - de * .6) / (1 - de * .6)) : part >= 1 ? 1 : sm(de, de + .55, part), ff = assemble ? ec * (1 - ferme(t)) : ec, ee = assemble && b.roueN >= 0 ? ec * (1 - claque(b, t)) : ff
         let dx = b.off.x * ee, dy = b.off.y * ee, dz = b.off.z * ee
         const vv = assemble && b.vis ? 1 - visse(b, t) : 0, sortVis = vv * (ec - ff) * (b.vis ? b.vis.d : 0); if (sortVis) { dx += b.vis.l.x * sortVis; dy += b.vis.l.y * sortVis; dz += b.vis.l.z * sortVis }
         if (ouvre && !b.coque) { const f = ouvre * (.5 + b.h * .5); dx += b.off.x * f; dy += b.off.y * f; dz += b.off.z * f }
@@ -466,7 +467,7 @@ function figure(t, force) {
   }
   // layer-1 overlays (excluded from shadows): charging coil/waves & sensor FOV cones
   if (gare.visible) {
-    const ch = P.charge(t), aT = Math.PI * .75 - 2 * Math.PI * ch; gare.piste.material.opacity = .26 * ga; gare.jauge.visible = gare.tete.visible = ch > 0; gare.jauge.material.opacity = gare.tete.material.opacity = ga; gare.jauge.geometry.setDrawRange(0, 6 * Math.round(240 * ch)); gare.tete.position.set(RJ * Math.cos(aT), RJ * Math.sin(aT), 6)
+    const ch = P.charge(t), aT = Math.PI * .75 - 2 * Math.PI * ch; gare.piste.material.opacity = .26 * ga; gare.tete.visible = ch > 0; gare.tete.material.opacity = ga; for (const m of gare.jauge) { m.visible = ch > 0; m.material.opacity = ga * m.userData.o; m.geometry.setDrawRange(0, 6 * Math.round(240 * ch)) } gare.tete.position.set(RJ * Math.cos(aT), RJ * Math.sin(aT), 6)
     gare.bobine.visible = on > 0
     if (on > 0) { gare.bobine.material.opacity = on; gare.bobine.material.emissiveIntensity = 1.4 * on }
     for (let i = 0; i < 4; i++) { const m = ONDES[i]; m.visible = on > 0; if (on > 0) { const u = (((t - 6.3) * 4 + ondePhase + i / 4) % 1 + 1) % 1; m.scale.setScalar(90 + 500 * u); m.material.opacity = on * .8 * (1 - u) ** 1.5 * Math.min(1, u * 8) } }
@@ -505,7 +506,7 @@ function cadre(t) {
     vCam[6] = lerp(ANNEAU.x / W, vCam[6], ic); vCam[7] = lerp(ANNEAU.y / H, vCam[7], ic); vCam[8] = lerp(2 * Math.atan(RG.R / ANNEAU.d * H / 4125) / rad, vCam[8], ic)
   }
   vCam[5] -= .03 * choc(t)
-  const f = P.suit(t), cx = vCam[0] + etat.x * f, cy = vCam[1] + (t > 5.5 ? 0 : etat.y * f), cz = vCam[2]; cCam[0] = cx; cCam[1] = cy; cCam[2] = cz
+  const f = P.suit(t), cx = vCam[0] + (t > 5.5 ? P.vx(t) : etat.x * f), cy = vCam[1] + etat.y * f, cz = vCam[2]; cCam[0] = cx; cCam[1] = cy; cCam[2] = cz
   const az = vCam[3] + orbite.a, el = clamp(vCam[4] + orbite.e, -2, 89.5), dist = Math.exp(vCam[5]) * H / 2 / Math.tan(vCam[8] * rad / 2), A = az * rad, E = el * rad
   cam.fov = vCam[8]; cam.aspect = W / H; cam.setViewOffset(W, H, W / 2 - vCam[6] * W, H / 2 - vCam[7] * H, W, H); cam.near = Math.max(50, dist - 5000); cam.far = dist + 9000
   cam.position.set(cx + Math.cos(A) * Math.cos(E) * dist, cy + Math.sin(A) * Math.cos(E) * dist, cz + Math.sin(E) * dist); cam.up.set(0, 0, 1)
@@ -516,7 +517,7 @@ function cadre(t) {
   const lumSale = Math.abs(lx - lastLx) > 1 || Math.abs(ly - lastLy) > 1
   if (lumSale) { lastLx = lx; lastLy = ly; cle.target.position.set(lx, ly, 500); cle.position.set(lx - 1500, -2600, 3900); contre.target.position.copy(cle.target.position); contre.position.set(lx + 2600, 2600, 1500); cle.target.updateMatrixWorld(); contre.target.updateMatrixWorld() }
   ciel.groundColor.set('#cfd5de').lerp(bleuC, bl); ciel.color.set('#ffffff').lerp(bleuP, bl * .4); ciel.intensity = lerp(.72, .75, bl); scene.environmentIntensity = lerp(.56, .5, bl); cle.intensity = lerp(1.75, 1.65, bl); contre.intensity = lerp(.55, .9, bl)
-  cle.shadow.radius = (petit ? 7 : 15) * (t > 10 && t < 11.5 ? .4 : 1); sombre.set('#0a1430').lerp(bleuN, bl)
+  cle.shadow.radius = (petit ? 7 : 15) * (t > 9 && t < 10.5 ? .4 : 1); sombre.set('#0a1430').lerp(bleuN, bl)
   const kk = P.k(t); sol.material.opacity = lerp(.13, .3, bl) * kk; sol.visible = kk > 0; sol.material.color.copy(sombre)
   return lumSale
 }
@@ -526,7 +527,7 @@ const SEC = $$('main > section'), FICHE = SEC[SEC.length - 1], TXT = $$('.txt').
 const ETI = $$('.eti').map(el => ({ el, s: +el.closest('section').dataset.i, b: () => C.filter(b => new RegExp(el.dataset.p).test(b.f + '@' + b.u))[+el.dataset.n || 0], dx: +el.dataset.x, dy: +el.dataset.y, px: +(el.dataset.px ?? el.dataset.x / 2), py: +(el.dataset.py ?? el.dataset.y / 2), ligne: $('#fils').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')), _w: 0, _vis: false, _o: -1, _t: '', _d: '' }))
 const projOut = { x: 0, y: 0 }, proj = v => { v1.copy(v).project(cam); projOut.x = (v1.x + 1) / 2 * W; projOut.y = (1 - v1.y) / 2 * H; return projOut }
 // the size of Nano folded: dimension lines in the robot's own frame. Height and length from the side, then the camera turns and shows the 27 cm of the profile
-const COTES = [['z', 77, [395, 200, 0], [395, 200, 771], .32, 1.42], ['x', 65, [-325, 0, 835], [325, 0, 835], .32, .94], ['y', 27, [400, -135, 0], [400, 135, 0], 1.02, 1.42]].map(([k, cm, a, b, de, fin]) => ({ k, cm, de, fin, a: new V3(...a), b: new V3(...b), ligne: $(`#fils [data-c=${k}]`), el: $(`.mesure[data-c=${k}]`), n: -1, o: 0 }))
+const COTES = [['z', 77, [385, 195, 0], [385, 195, 771], .5, 1.42], ['x', 65, [-325, -200, 0], [325, -200, 0], .5, 1.42], ['y', 27, [390, -135, 0], [390, 135, 0], .5, 1.42]].map(([k, cm, a, b, de, fin]) => ({ k, cm, de, fin, a: new V3(...a), b: new V3(...b), ligne: $(`#fils [data-c=${k}]`), el: $(`.mesure[data-c=${k}]`), n: -1, o: 0 }))
 function cotes(t, cache) {
   for (const c of COTES) {
     const o = Math.round(sm(c.de, c.de + .08, t) * (1 - sm(c.fin, c.fin + .1, t)) * cache * 1000) / 1000, x = clamp((t - c.de) / .26, 0, 1), u = x * x * (3 - 2 * x)
@@ -538,11 +539,11 @@ function cotes(t, cache) {
     c.ligne.setAttribute('d', `M${f(x0 - nx)} ${f(y0 - ny)}L${f(x0 + nx)} ${f(y0 + ny)}M${f(x0)} ${f(y0)}L${f(x1)} ${f(y1)}M${f(x1 - nx)} ${f(y1 - ny)}L${f(x1 + nx)} ${f(y1 + ny)}`)
     if (!c.w) { c.w = c.el.offsetWidth; c.h = c.el.offsetHeight }
     const w = c.w, h = c.h
-    c.el.style.transform = c.k === 'z' ? `translate3d(${f(Math.min((x0 + x1) / 2 + 14, W - w - 24))}px,${f((y0 + y1) / 2 - h / 2)}px,0)` : `translate3d(${f((x0 + x1) / 2 - w / 2)}px,${f((y0 + y1) / 2 + (c.k === 'y' ? 12 : -h - 8))}px,0)`
+    c.el.style.transform = c.k === 'z' ? `translate3d(${f(Math.min((x0 + x1) / 2 + 14, W - w - 24))}px,${f((y0 + y1) / 2 - h / 2)}px,0)` : `translate3d(${f((x0 + x1) / 2 - w / 2)}px,${f((y0 + y1) / 2 + 12 + Math.abs(y1 - y0) / l * w / 2)}px,0)`
   }
 }
 let fondEtat = '', estNuit = false, estFin = false, lastHaut = -1, lastTrace = '', coteVis = false, coteO = -1, coteD = '', hautTr = ''
-const hAuto = $('#auto b'), mAuto = $('#auto i'); let lastMn = -1
+const auto = $('#auto'), hAuto = $('#auto b'); let lastPlein = -1
 function habille(t) {
   for (const s of TXT) {
     const x = s.el, i = s.i, o = (i ? 1 : INTRO.texte) * Math.min(sm(s.a, s.a + .14, t - i), 1 - sm(s.z, s.z + .12, t - i))
@@ -552,7 +553,7 @@ function habille(t) {
     }
     if (!s.vis) { s.vis = true; x.style.visibility = 'visible' }
     const or = Math.round(o * 1000) / 1000; if (or !== s.o) { s.o = or; x.style.opacity = or }
-    if (i && !s.large) { const k = clamp(((s.a + s.z + .12) / 2 - (t - i)) / Math.max(1, s.z - s.a), -1, 1), ty = Math.round(k * 260) * .5; if (ty !== s.ty) { s.ty = ty; x.style.transform = `translate3d(0,${ty}px,0)` } }
+    if (i && !s.large) { const k = clamp(((s.a + s.z + .12) / 2 - (t - i)) / Math.max(1, s.z - s.a), -1, 1), ty = Math.round(k * 260) * .5 - (i === 4 ? Math.round(ressort(t) * 68) * .5 : 0); if (ty !== s.ty) { s.ty = ty; x.style.transform = `translate3d(0,${ty}px,0)` } }
   }
   const b = P.bleu(t)
   if (b <= 0) { if (fondEtat !== 'off') { fondEtat = 'off'; fond.style.visibility = 'hidden' } }
@@ -563,7 +564,7 @@ function habille(t) {
     if (fondEtat === 'off') fond.style.visibility = 'visible'
     if (cp !== fondEtat) { fondEtat = cp; fond.style.clipPath = cp }
   }
-  const mn = Math.round(P.charge(t) * 480); if (mn !== lastMn) { lastMn = mn; hAuto.textContent = Math.floor(mn / 60); mAuto.textContent = mn < 480 ? String(mn % 60).padStart(2, '0') : '' }
+  const plein = Math.round(P.charge(t) * 400) / 400; if (plein !== lastPlein) { lastPlein = plein; hAuto.textContent = Math.floor(plein * 8 + 1e-6); auto.style.setProperty('--plein', plein); auto.classList.toggle('plein', plein >= 1) }
   const nuit = P.encre(t) > .5; if (nuit !== estNuit) { estNuit = nuit; racineS.classList.toggle('nuit', nuit) }
   // the orange runs around the small Nano, the same distance for every chapter; it leans ahead while the scroll is being pushed
   const prog = clamp(rang(t) + traceElan, 0, 1).toFixed(4)
@@ -611,7 +612,7 @@ function habille(t) {
 
 /* ---------- loop: section-triggered autonomous animations, free .fiche scroll, and keyboard navigation ---------- */
 // End (hero stop) of each chapter's animation (t value; null = .fiche spec sheet top)
-const ETAPES = [0, 3.95, 5.64, 6.68, 7.6, 8.72, 9.66, 10.72, 12, null]
+const ETAPES = [0, 3.95, 5.64, 6.68, 7.72, 8.66, 9.72, 11, null]
 const rang = x => { const n = ETAPES.length - 2; for (let i = 1; i <= n; i++) if (x <= ETAPES[i]) return (i - 1 + (x - ETAPES[i - 1]) / (ETAPES[i] - ETAPES[i - 1])) / n; return 1 }
 let traceElan = 0
 const aise = u => .55 * u * u * (6 - 8 * u + 3 * u * u) + .45 * (1 - (1 - u) ** 3)      // answers at once, lands slowly
@@ -626,8 +627,8 @@ function tPourY(y) {
   let i = 0; for (; i < SEC.length - 1; i++) if (y + 1 < SEC[i + 1]._y) break
   const s = SEC[i]; return Math.min(s._i + clamp((y - s._y) / s._h, 0, 1) * s._d, FIN)
 }
-// the long plays, seconds -> t. 1: Nano fetches the orange, unfolds and puts it 1.80 m up. 2: it opens, closes again and locks. 3: it parks on its plate and charges
-const ALLURES = [null, piste([-.3, -.25], [0, 0], [.7, .5], [1.6, .84], [3.5, 1.4], [5.4, 2.62], [5.8, 2.8], [7.7, 3.74], [8.2, 3.95]), piste([-.3, 3.85], [0, 3.95], [1.3, 4.46], [1.75, 4.58], [2.2, 4.74], [2.65, 4.83], [4.6, 5.36], [4.8, 5.42], [5.6, 5.64]), piste([-.3, 5.6], [0, 5.64], [1.2, 5.97], [1.5, 6.04], [3.1, 6.32], [3.4, 6.36], [5.7, 6.65], [6, 6.68])], DUREES = [0, 8.2, 5.6, 6]
+// the long plays, seconds -> t. 1: Nano fetches the orange, unfolds and puts it 1.80 m up. 2: it opens, closes again and locks. 3: it folds, parks on its plate and charges. 4: it unfolds and turns to us
+const ALLURES = [null, piste([-.3, -.25], [0, 0], [.7, .5], [1.6, .84], [3.5, 1.4], [5.4, 2.62], [5.8, 2.8], [7.7, 3.74], [8.2, 3.95]), piste([-.3, 3.85], [0, 3.95], [1.3, 4.46], [1.75, 4.58], [2.2, 4.74], [2.65, 4.83], [4.6, 5.36], [4.8, 5.42], [5.6, 5.64]), piste([-.3, 5.6], [0, 5.64], [2.3, 6.03], [2.55, 6.09], [4, 6.34], [4.3, 6.37], [6.3, 6.65], [6.6, 6.68]), piste([-.3, 6.66], [0, 6.68], [2, 7.08], [3.8, 7.67], [4.1, 7.72])], DUREES = [0, 8.2, 5.6, 6.6, 4.1]
 const secondes = (x, n) => { let a = 0, b = DUREES[n]; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (ALLURES[n](m) < x) a = m; else b = m } return (a + b) / 2 }
 const rampe = u => { const a = .012, r = .06, k = 1 / (1 - (a + r) / 2); return u < a ? k * u * u / 2 / a : u > 1 - r ? 1 - k * (1 - u) ** 2 / 2 / r : k * (u - a / 2) }      // off at once, a soft stop
 function etapeProche(y) {
@@ -712,7 +713,7 @@ function vaEtape(idx) {
   if (Math.abs(but - yCur) < 2) { enCours = false; navIdx = -1; return }
   const tBut = ETAPES[idx] ?? FIN + .55, tCur = tPourY(yCur)
   joueDir = but > yCur ? 1 : -1; enCours = !doux
-  const long = [1, 2, 3].find(n => Math.min(tBut, tCur) >= ETAPES[n - 1] - .01 && Math.max(tBut, tCur) <= ETAPES[n] + .01), s0 = long && secondes(tCur, long), s1 = long && secondes(tBut, long)
+  const long = [1, 2, 3, 4].find(n => Math.min(tBut, tCur) >= ETAPES[n - 1] - .01 && Math.max(tBut, tCur) <= ETAPES[n] + .01), s0 = long && secondes(tCur, long), s1 = long && secondes(tBut, long)
   const dur = doux ? 0 : long ? Math.max(.6, Math.abs(s1 - s0) * (joueDir > 0 ? 1 : .45)) : ETAPES[idx] === null ? 1.15 : clamp(.5 + Math.abs(tBut - tCur) * 2.2, .7, 3.4)
   navFin = performance.now() + dur * 1000 + 80
   lenis.scrollTo(but, { duration: dur, easing: long ? u => u >= 1 ? 1 : (yPourT(ALLURES[long](lerp(s0, s1, rampe(u)))) - yCur) / (but - yCur) : aise, immediate: doux, force: true, onComplete() { enCours = false; navIdx = -1; finJeuA = performance.now(); dernAct = 0 } })
@@ -761,7 +762,7 @@ function enVerre() {      // second pass, over the first: the shells only, as gl
 }
 function image(muet, force) {
   const poseSale = figure(t, force), lumSale = cadre(t)
-  const kk = P.k(t), ee = Math.max(P.e(t) * (1 - sm(FRONT + .08, CLAQUE, t)), P.soc(t)), bl = P.bleu(t), sSol = (1 - ee * (1 - kk)) * INTRO.ombre * (1 - .75 * clamp((P.verre(t) + 60) / 1480, 0, 1))
+  const kk = P.k(t), ee = P.e(t) * (1 - sm(FRONT + .08, CLAQUE, t)), bl = P.bleu(t), sSol = (1 - ee * (1 - kk)) * INTRO.ombre * (1 - .75 * clamp((P.verre(t) + 60) / 1480, 0, 1))
   const sx = lettres.visible ? lerp(cCam[0], etat.x, t < 5 ? sm(.05, .62, t) : 0) : etat.x
   contact.voir(sx, cCam[1] * .3, lerp(.62, .5, bl) * sSol, lerp(.2, .42, bl) * sSol * (1 - kk), sombre, poseSale, !kk && !ee)
   if (poseSale || lumSale || force) rendu.shadowMap.needsUpdate = true
@@ -870,7 +871,7 @@ addEventListener('resize', () => taille(false)); document.fonts?.ready.then(() =
 /* ---------- opening: the loader's picture gives way to the same Nano in 3D as the orange flies off, then the camera steps back ---------- */
 const attends = s => new Promise(r => setTimeout(r, s * 1000)), attente = $('#attente')
 history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); await rendu.compileAsync(scene, cam); chargement.va(.9); await souffle(true)
-for (const x of [8.5, 9.4, 6.5, 10.7, 3]) { t = x; image(true, true); await souffle(true) }
+for (const x of [7.5, 8.4, 6.5, 9.7, 3]) { t = x; image(true, true); await souffle(true) }
 t = vise = tAv = 0; ouverture(doux ? 99 : 0); image(false, true); lenis.stop(); chargement.va(1); await chargement.fini
 function entre() { racineS.classList.add('pret'); lenis.start(); ouverture(doux ? 99 : 0); sale = true }
 entre(); requestAnimationFrame(x => { avant = x; boucle(x) }); setTimeout(() => attente.remove(), 1100)
