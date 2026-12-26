@@ -45,6 +45,7 @@ const CAM = [
   { t: .06, c: 'mot', az: -90, el: 3, a: [.06, .08, .94, .86], p: [.08, .1, .92, .82] },
   { t: 1.2, c: [0, 0, 380], az: -52, el: 13, w: 900, h: 980, a: LD, p: PH },
   { t: 1.75, c: [0, 0, 330], az: -38, el: 20, w: 940, h: 900, a: LD, p: PH },
+  { t: 2.02, c: [-28, -95, 358], az: -33, el: 17, w: 1055, h: 910, a: LD, p: PH, m: { c: [-150, -330, 420], w: 1560 } },      // on a phone, step back to show the ball coming in
   { t: 2.3, c: [-60, -200, 390], az: -28, el: 14, w: 1180, h: 920, a: LD, p: PH },
   { t: 2.8, c: [-110, -270, 350], az: -22, el: 12, w: 1200, h: 860, a: LD, p: PH },
   { t: 3.4, c: [0, -60, 700], az: -50, el: 8, w: 1300, h: 1620, a: LD, p: PH },
@@ -159,8 +160,22 @@ function compose(portrait) {
 }
 
 /* ---------- props: an orange and a stand one metre high, that comes up out of the floor ---------- */
-const orange = new T.Mesh(new T.SphereGeometry(33, 40, 24), new T.MeshStandardMaterial({ color: '#ff6a13', roughness: .55 })); orange.castShadow = orange.receiveShadow = true; monde.add(orange)
+const ecorce = (() => {      // peel, stem and navel, so that one can see it roll
+  const c = (l, h) => Object.assign(document.createElement('canvas'), { width: l, height: h }), a = c(1024, 512), b = c(1024, 512), x = a.getContext('2d'), y = b.getContext('2d'); let g = 7; const al = () => (g = g * 16807 % 2147483647) / 2147483647
+  x.fillStyle = '#ff6a13'; x.fillRect(0, 0, 1024, 512); y.fillStyle = '#808080'; y.fillRect(0, 0, 1024, 512)
+  for (let i = 0; i < 2600; i++) { const v = Math.acos(1 - 2 * al()) / Math.PI * 512, e = 1 / Math.max(.12, Math.sin(v / 512 * Math.PI)), u = al() * 1024, r = 2.2 + al() * 2.4; x.fillStyle = al() < .5 ? '#f25d0826' : '#ff842e30'; x.beginPath(); x.ellipse(u, v, r * 2.4 * e, r * 2.4, 0, 0, 7); x.fill(); y.fillStyle = '#5c5c5c'; y.beginPath(); y.ellipse(u, v, r * e, r, 0, 0, 7); y.fill() }
+  x.fillStyle = '#d9540a'; x.fillRect(0, 26, 1024, 10); x.fillStyle = '#4c7a34'; for (let u = 0; u < 1024; u++) x.fillRect(u, 0, 1, 17 + 8 * Math.sin(u / 1024 * Math.PI * 10)); x.fillStyle = '#8c5a2b'; x.fillRect(0, 0, 1024, 9); x.fillStyle = '#c94f0a'; x.fillRect(0, 498, 1024, 14)
+  const map = new T.CanvasTexture(a), bump = new T.CanvasTexture(b); map.colorSpace = T.SRGBColorSpace; map.anisotropy = bump.anisotropy = 8; return { map, bumpMap: bump, bumpScale: .6, roughness: .5 }
+})()
+const orange = new T.Mesh(new T.SphereGeometry(33, 56, 36).rotateX(Math.PI / 2), new T.MeshStandardMaterial(ecorce)); orange.castShadow = orange.receiveShadow = true; monde.add(orange)
 const colonne = new T.Mesh(new T.BoxGeometry(150, 150, 1000).translate(0, 0, -500), new T.MeshStandardMaterial({ color: '#f3f2ef', roughness: .5, clippingPlanes: [new T.Plane(new V3(0, 0, 1), 0)], clipShadows: true })); colonne.castShadow = colonne.receiveShadow = true; monde.add(colonne)
+
+// it comes in like a real one: it drops from above the frame between two texts, bounces, then rolls and slows down. Real time, unrolled by the scroll
+const ELAN = (() => {
+  const pas = 1 / 240, l = []; let z = 1300, vz = 0, d = 0, v = 1, sol = false; for (let n = 0; n < 900 && v > 0; n++) { l.push([d, z]); d += v * pas; if (sol) v -= .62 * pas; else { vz -= 9810 * pas; z += vz * pas; if (z < 33) { z = 33; vz *= -.56; v *= .93; if (vz < 260) { sol = true; vz = 0 } } } }
+  return u => { const x = clamp(u, 0, 1) * (l.length - 1), i = Math.min(Math.floor(x), l.length - 2), f = x - i; return [1 - lerp(l[i][0], l[i + 1][0], f) / d, lerp(l[i][1], l[i + 1][1], f)] }
+})()
+const ARRIVEE = { de: 1.86, a: 2.4, loin: 880, x: -.18, y: -.984, posee: new Q4().setFromEuler(new T.Euler(.75, .35, 0)) }
 
 /* ---------- what the three sensors see ---------- */
 const degrade = (g, f) => { const p = g.attributes.position, c = new Float32Array(p.count * 4).fill(1); for (let i = 0; i < p.count; i++) c[i * 4 + 3] = f(p.getX(i), p.getY(i), p.getZ(i)); g.setAttribute('color', new T.BufferAttribute(c, 4)); return g }
@@ -266,14 +281,18 @@ function figure(t) {
     b.lot.setMatrixAt(b.id, m1); b.M4 = (b.M4 || new M4()).copy(m1)
   }
   // the orange: on the floor, in the hand, then on the stand
-  const main = m1.copy(base).multiply(LI[nomL.paume].W), pris = t > 2.75 && t < 3.9, st = P.socle(t); orange.visible = t > 1.6 && t < 4.2; orange.scale.setScalar(1 - sm(4.06, 4.18, t) * .999)
-  if (pris) orange.position.copy(LOCG).applyMatrix4(main); else if (t <= 2.75) orange.position.set(1900 - 261, -600, 33); else orange.position.set(1900 + POSE.x, 0, 1000 * st + 33 * orange.scale.z)
+  const main = m1.copy(base).multiply(LI[nomL.paume].W), pris = t > 2.75 && t < 3.9, st = P.socle(t); orange.visible = t > ARRIVEE.de && t < 4.2; orange.scale.setScalar(1 - sm(4.06, 4.18, t) * .999)
+  if (t <= 2.75) { const [r, z] = ELAN((t - ARRIVEE.de) / (ARRIVEE.a - ARRIVEE.de)), d = r * (portrait ? 400 : ARRIVEE.loin); orange.position.set(1900 - 261 + ARRIVEE.x * d, -600 + ARRIVEE.y * d, z); orange.quaternion.setFromAxisAngle(p1.set(-ARRIVEE.y, ARRIVEE.x, 0), d / 33).multiply(ARRIVEE.posee) }
+  else { if (pris) orange.position.copy(LOCG).applyMatrix4(main); else orange.position.set(1900 + POSE.x, 0, 1000 * st + 33 * orange.scale.z); orange.quaternion.setFromRotationMatrix(pris ? main : mainA(3.9)).multiply(tenue()) }
   colonne.visible = st > .002; colonne.position.set(1900 + POSE.x, 0, 1000 * st)
   const vu = P.vue(t); VUES.forEach(m => m.visible = vu > 0)
   if (vu > 0) { const O = (f, d, m) => { const b = C.find(b => b.f === f); m.position.copy(b.c).applyMatrix4(b.M4); v1.copy(d); if (f === 'camera_prise') v1.transformDirection(b.M4); m.quaternion.setFromUnitVectors(p1.set(0, 1, 0), v1.normalize()); m.scale.setScalar(vu); m.material.opacity = vu }; O('camera_scene', new V3(1, 0, -1), VUES[0]); O('camera_prise', new V3(-1, 0, 0), VUES[1]); const l = C.find(b => b.f === 'lidar'); VUES[2].position.copy(l.c).applyMatrix4(l.M4); VUES[2].scale.set(vu, vu, 1); VUES[2].material.opacity = vu }
   const lt = P.lettres(t); lettres.visible = lt > 0; lettres.position.x = t > 5 ? etat.x : 0
   LET.forEach((m, i) => { const u = t < 5 ? INTRO.lettres[i] : adouci(clamp(lt * 1.5 - (2 - i) * .25, 0, 1)); m.visible = u > 0; m.position.z = m.userData.z + (1 - u) * (portrait && i < 2 ? 1500 : -1.12 * (m.userData.z + 2 * RG.R)) })      // on a phone the top row comes from above: the robot stands under it
 }
+// once in the hand, it turns with the hand
+const mainA = t => { const o = {}; for (const k of ['j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7']) o[k] = P[k](t); return pose(o, MAINS)[nomL.paume] }, MAINS = neuves(), prise = new Q4(); let pretes = false
+const tenue = () => { if (!pretes) { pretes = true; prise.setFromRotationMatrix(mainA(2.75)).invert().multiply(ARRIVEE.posee) } return prise }
 const POSE = { x: 560 }, adouci = u => u * u * u * (u * (u * 6 - 15) + 10)
 // the opening, driven by the clock: the parts close in, the camera steps back, the letters come up. 1 means done
 const INTRO = { s: 0, joue: false, camera: 1, pieces: 1, lettres: [1, 1, 1], texte: 1, ombre: 1 }
@@ -364,5 +383,5 @@ if (!doux) { attente.classList.add('plie'); await attends(1.12) }
 function entre() { racineS.classList.add('pret'); lenis.start(); ouverture(doux ? 99 : 0); sale = true }
 entre(); requestAnimationFrame(x => { avant = x; boucle(x) }); setTimeout(() => attente.remove(), 1600)
 $('#revoir').addEventListener('click', async e => { e.preventDefault(); racineS.classList.add('repart'); await attends(.45); racineS.classList.remove('pret'); lenis.scrollTo(0, { immediate: true, force: true }); t = vise = vt = 0; await attends(.1); racineS.classList.remove('repart'); entre() })
-window.NANO = { get t() { return t }, INTRO, ouverture(s) { ouverture(s); INTRO.joue = false; image() }, va(x) { vise = t = x; vt = 0; image(); return hauteur }, C, P, CAM, cam, orbite, D, regarde(a) { Object.assign(orbite, a); image() },
+window.NANO = { orange, get t() { return t }, INTRO, ouverture(s) { ouverture(s); INTRO.joue = false; image() }, va(x) { vise = t = x; vt = 0; image(); return hauteur }, C, P, CAM, cam, orbite, D, regarde(a) { Object.assign(orbite, a); image() },
   boite(re, x) { t = vise = x; image(); const o = [1e9, 1e9, -1e9, -1e9], p = {}; for (const b of C) if (new RegExp(re).test(b.f)) for (let i = 0; i < 8; i++) { const e = [i & 1 ? .5 : -.5, i & 2 ? .5 : -.5, i & 4 ? .5 : -.5]; p1.copy(b.c); for (let k = 0; k < 3; k++) p1.addScaledVector(v1.fromArray(b.R.elements, k * 4), e[k] * b.e[k]); proj(p1.applyMatrix4(b.M4), p); o[0] = Math.min(o[0], p.x / W); o[1] = Math.min(o[1], p.y / H); o[2] = Math.max(o[2], p.x / W); o[3] = Math.max(o[3], p.y / H) } return o.map(v => +v.toFixed(3)) } }
