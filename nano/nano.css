@@ -52,7 +52,7 @@ html.lenis { height: auto } .lenis-stopped { overflow: clip }
 
 main { position: relative; pointer-events: none }
 section { position: relative; height: 215vh; height: 215lvh }
-section[data-d] { height: 520vh; height: 520lvh }
+section[data-d] { height: 440vh; height: 440lvh }
 .txt { contain: layout style; will-change: transform, opacity; position: fixed; top: 0; left: 0; z-index: 2; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 20px; width: min(43vw, 600px); margin-left: var(--marge); visibility: hidden }
 h2 { font-weight: 600; font-size: clamp(40px, 5.6vw, 96px); line-height: .98; letter-spacing: -.045em; text-wrap: balance }
 .txt p { font-size: clamp(17px, 1.36vw, 23px); line-height: 1.42; color: var(--doux); max-width: 25em; text-wrap: pretty }
@@ -61,7 +61,6 @@ h2 { font-weight: 600; font-size: clamp(40px, 5.6vw, 96px); line-height: .98; le
 .drapeau { width: 1.2em; height: .8em; margin-left: .25em; vertical-align: -.06em; border-radius: 2px; box-shadow: 0 0 0 1px #0f101317 }
 .accueil h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 .mesure { contain: layout style; will-change: transform, opacity; position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; display: flex; align-items: baseline; gap: 4px; color: var(--encre); font-size: clamp(15px, 1.3vw, 21px); font-weight: 500; letter-spacing: -.02em; visibility: hidden; white-space: nowrap }
-.note { margin-top: 3.4vh; display: flex; align-items: flex-end; gap: 18px; color: #fff } .note b { font-weight: 600; font-size: clamp(72px, 9.5vw, 168px); letter-spacing: -.06em; line-height: .8 } .note i { font-style: normal; font-size: .36em; letter-spacing: -.03em; margin-left: .12em } .note span { font-size: clamp(14px, 1vw, 17px); line-height: 1.3; max-width: 10em }
 .mesure b { font-weight: 600; font-size: clamp(28px, 3vw, 48px); letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums }
 .large { width: 100%; height: auto; padding: 72px max(20px, 3vw) 0; margin: 0; flex-direction: row; align-items: baseline; justify-content: space-between }
 .large h2 { font-size: clamp(30px, 3.3vw, 56px) }

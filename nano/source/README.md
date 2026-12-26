@@ -5,13 +5,14 @@
 - `nano.js`: `P` holds the tracks (joints, base, colours), `CAM` the camera keys, `CHAINE` / `SUIT` / `BASE` the exploded view. Time `t` starts at a section's `data-i` and covers `data-d` units of it (1 by default); section 1 covers 1 to 4, with its only text at the end; before it, `COTES` draws the folded size (77 and 65 cm, then 27 cm in profile) in the robot's own frame. `P.verre` is the height under which the shells turn to glass (the wiring chapter): `coupee` cuts them out of the first pass, `enVerre` draws them again as glass.
 - `nano.bin` and `nano.json`: the robot itself, 356 shapes and 400 bodies, built from the CAD below.
 - `station.bin`: the charging station, from `robot/3d-builds/recharge/station/solides.npz` (`python station.py <solides.npz> ../station.bin`).
-- `P.change` / `ECHANGE` take off the parts that are easy to replace, `P.bat` slides the battery out, `P.soc` opens the base alone, `P.gare` and `P.onde` show the station.
+- « Conçu pour durer » (t 4 to 5.64): `P.e` opens the robot, then a front climbs from the base (`FRONT`, `MONTEE`): each body slams home (`ferme`), its screws follow and turn in along their own axis (`visse`, `axeVis`), and all locks at `VERROU` (`choc` shakes the camera and the base, `onde` is the ring on the floor).
+- `P.bat` slides the battery out, `P.soc` opens the base alone, `P.gare` and `P.onde` show the station.
 - `vendor/three.js`: the parts of three.js r188, meshoptimizer 1.3.0 and lenis 1.3.32 the page uses (all MIT).
 
 - The loader is the small script in `index.html`: the orange runs around the ring and uncovers `attente.webp`, a picture of the opening's first frame that falls exactly on the 3D robot (the opening is seen from 4125 mm on every screen). When all is ready the orange flies off, and `ouverture()` makes it fall back on the word. After any change of the 3D or the light, make the picture again: `node source/attente.mjs attente.webp` (needs `puppeteer-core`, Chrome and the page served on port 8766).
 - `#trace` (top right) is the same orange on a small Nano, one equal hop per chapter. `#suite` (bottom) plays the next chapter, like `ArrowDown`: both go through `avance()`.
 - The opening is played by the clock (`ouverture(s)`): the letters rise, then the orange falls on a letter and rolls to `BALLE`, like a full stop after the word. `prepareChute` works out the fall for the screen, `chute(s)` gives its position; 0 is the hit on the letter.
-- The first step (`ETAPES[1]`) is one long play, paced by `ALLURE` (seconds to `t`): Nano rolls to `ICI`, picks the orange up, unfolds and puts it on the 1.80 m stand. Everything after happens at `ICI`.
+- The first two steps are long plays, paced by `ALLURES` (seconds to `t`). The first: Nano rolls to `ICI`, picks the orange up, unfolds and puts it on the 1.80 m stand. Everything after happens at `ICI`.
 - Scroll triggers each chapter's animation autonomously to its hero stop (`ETAPES`) once pushed past a light elastic threshold (decoupling scroll during the transition so the whole section animation finishes cleanly), while `.fiche` remains free scroll and keyboard (`ArrowUp` / `ArrowDown` / `PageUp` / `PageDown` / `Home` / `End`) steps through the same animations. Every track is one smooth curve: to rest somewhere, give two equal keys.
 
 In the console, `NANO.va(5.5)` jumps to any moment.
