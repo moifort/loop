@@ -16,7 +16,7 @@
 <body>
 
 <div id="scene" aria-hidden="true">
-  <div id="bleu"></div>
+  <div id="bleu"><i id="noir"></i></div>
   <canvas id="nano"></canvas>
   <svg id="fils"><path id="cote" class="cote"/><path class="cote" data-c="z"/><path class="cote" data-c="x"/><path class="cote" data-c="y"/></svg>
 </div>
@@ -91,24 +91,27 @@
     <div class="txt"><h2 aria-label="8 heures d’autonomie."><span id="auto" aria-hidden="true"><b>0</b>h<svg viewBox="0 0 20 26"><path class="fond" d="M12.6 1 2.2 14.6h6.9L6.7 25 17.8 10.6h-7.2z"/><path class="jus" d="M12.6 1 2.2 14.6h6.9L6.7 25 17.8 10.6h-7.2z"/></svg></span><span aria-hidden="true">d’autonomie.</span></h2><p>Nano se gare sur sa plaque et se recharge par induction. Rien à brancher.</p></div>
   </section>
 
-  <section data-i="7">
-    <div class="txt"><h2>Trois yeux.</h2><p>Une caméra de profondeur dans le S, une caméra dans la main, et un LiDAR au ras du socle.</p></div>
-    <span class="eti" data-p="^camera_scene@" data-x="0" data-y="-120" data-py="-64">Caméra de profondeur</span>
-    <span class="eti" data-p="^camera_prise@" data-x="0" data-y="150" data-px="26" data-py="44">Caméra de la main</span>
-    <span class="eti" data-p="^lidar@" data-x="-80" data-y="-70" data-px="-14" data-py="-40">LiDAR</span>
+  <section data-i="7" data-d="2" data-a=".14" data-z="1.78">
+    <div class="txt sens"><h2>Il voit, puis il attrape.</h2>
+      <ul>
+        <li data-de="7.1" data-fin="7.36"><h3>LiDAR</h3><p>Il trace le plan de la pièce, à 360°.</p></li>
+        <li data-de="7.36" data-fin="8.08"><h3>Caméra de profondeur</h3><p>Elle mesure chaque volume, point par point.</p></li>
+        <li data-de="8.08" data-fin="9"><h3>Caméra de la main</h3><p>Elle vise le mug, à quelques centimètres.</p></li>
+      </ul>
+    </div>
   </section>
 
-  <section data-i="8">
+  <section data-i="9">
     <div class="txt"><h2>Un seul fil.</h2><p>Un faisceau part du socle, traverse chaque articulation et finit dans la main, toujours à l’intérieur.</p></div>
   </section>
 
-  <section data-i="9" data-a=".3" data-z=".9">
+  <section data-i="10" data-a=".3" data-z=".9">
     <div class="txt large"><h2>Tout Nano, à plat.</h2><p class="souris">Survolez une pièce pour savoir ce que c’est.</p><p class="doigt">Touchez une pièce pour savoir ce que c’est.</p></div>
   </section>
 
-  <section data-i="10"></section>
+  <section data-i="11"></section>
 
-  <section data-i="11" class="fiche">
+  <section data-i="12" class="fiche">
     <h2>Nano en chiffres</h2>
     <dl>
       <div><dt>Replié</dt><dd>65 × 27 × 77 cm</dd></div>

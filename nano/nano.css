@@ -9,6 +9,7 @@ a { color: inherit }
 #scene { position: fixed; inset: 0; height: 100lvh; background: radial-gradient(120% 90% at 50% 34%, #fff 30%, #eceef1 78%, #dfe2e6) }
 #scene > * { position: absolute; inset: 0; width: 100%; height: 100% }
 #bleu { background: radial-gradient(110% 90% at 60% 34%, #3a70ff, var(--bleu) 46%, #1246dd); visibility: hidden }
+#noir { position: absolute; inset: 0; background: radial-gradient(90% 80% at 64% 46%, #12339a, #0a1f6b 55%, #061346); opacity: 0 }
 canvas { opacity: 0; touch-action: pan-y }
 .pret canvas { opacity: 1; transition: opacity .34s linear }
 .fiche { transition: opacity .4s } .repart .fiche { opacity: 0 }
@@ -70,6 +71,9 @@ h2 { font-weight: 600; font-size: clamp(40px, 5.6vw, 96px); line-height: .98; le
 #auto.plein svg { animation: jus 1.8s ease-in-out infinite alternate } @keyframes jus { to { filter: drop-shadow(0 0 .1em var(--vert)) drop-shadow(0 0 .38em var(--vert)) } } @media (prefers-reduced-motion: reduce) { #auto.plein svg { animation: none } }
 .large h2 { font-size: clamp(30px, 3.3vw, 56px) }
 .doigt { display: none }
+.sens ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px } .sens li { padding-left: 18px; border-left: 2px solid #ffffff2e; opacity: .42; transition: opacity .35s, border-color .35s } .sens li.actif { opacity: 1; border-color: var(--c) }
+.sens h3 { margin: 0 0 2px; font-size: clamp(17px, 1.36vw, 23px); font-weight: 600; letter-spacing: -.02em } .sens p { font-size: clamp(15px, 1.1vw, 19px) } .sens li:nth-child(1) { --c: #4dff9a } .sens li:nth-child(2) { --c: #ffd45c } .sens li:nth-child(3) { --c: var(--orange) }
+.objet { position: fixed; left: 0; top: 0; z-index: 3; visibility: hidden; color: #fff; font-weight: 500; font-size: 16px; line-height: 20px; white-space: nowrap; pointer-events: none; will-change: transform, opacity } #fils .boite { stroke-width: 1.5; stroke-linecap: round }
 .eti { contain: layout style; will-change: transform, opacity; position: fixed; left: 0; top: 0; z-index: 3; color: #fff; font-weight: 500; font-size: 16px; line-height: 22px; white-space: nowrap; padding: 0 8px; visibility: hidden }
 
 #bulle { position: fixed; left: 0; top: 0; z-index: 6; pointer-events: none; background: #fff; color: var(--encre); border-radius: 12px; padding: 10px 15px 11px; max-width: min(360px, calc(100vw - 20px)); box-shadow: 0 12px 40px #001a6655 }
@@ -92,6 +96,7 @@ footer a { border-radius: 6px; min-height: 32px; text-underline-offset: 4px }
   .mesure { font-size: 13px } .mesure b { font-size: 24px }
   .nuit .txt:not(.large)::before { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: 46%; background: linear-gradient(transparent, #1a50ea 45%) }
   .accueil { padding: 0 12px calc(max(14px, env(safe-area-inset-bottom)) + 84px) } .large { flex-direction: column; justify-content: flex-start; padding: 78px 22px 0; gap: 4px }
+  .nuit .txt.sens::before { content: none } .sens ul { gap: 8px } .sens li p { display: none } .sens li.actif p { display: block } .objet { font-size: 12px }
   .eti { font-size: 14px } dl { grid-template-columns: minmax(0, 1fr) }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
