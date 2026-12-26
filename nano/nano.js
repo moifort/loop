@@ -712,7 +712,7 @@ function cotes(t, cache) {
 }
 // the brackets around what Nano recognises, and their names
 const BOITES = OBJETS.map(([n, [a, b]], i) => { const el = document.body.appendChild(document.createElement('span')), ligne = $('#fils').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')); el.className = 'objet'; el.textContent = n; el.ariaHidden = 'true'; ligne.setAttribute('class', 'boite'); if (i === 6) { ligne.style.stroke = el.style.color = 'var(--orange)' } return { el, ligne, a, b, o: 0 } }), COIN = new Float64Array(16), noir = $('#noir'); let lastNoir = -1
-for (const l of ETI) { l.ligne.setAttribute('class', 'fil-capteur'); l.ligne.style.setProperty('--c', l.el.style.getPropertyValue('--c')) }
+for (const l of ETI) l.ligne.setAttribute('class', 'fil-capteur')
 const SENS = $$('.sens li').map(el => ({ el, de: +el.dataset.de, fin: +el.dataset.fin }))
 function reperes(t) {
   const n = Math.round(P.nuit(t) * 500) / 500; if (n !== lastNoir) { lastNoir = n; noir.style.opacity = n }
@@ -779,7 +779,7 @@ function habille(t) {
     }
   }
   for (const l of ETI) {
-    const o = Math.min(sm(l.de, l.de + .05, t), 1 - sm(l.fin, l.fin + .06, t)) * orbCache
+    const o = Math.min(sm(l.de, l.de + .06, t), 1 - sm(l.fin, l.fin + .06, t)) * orbCache
     if (o <= .005) {
       if (l._vis) { l._vis = false; l._o = 0; l.el.style.visibility = 'hidden'; l.el.style.opacity = l.ligne.style.opacity = '0' }
       continue
@@ -787,12 +787,14 @@ function habille(t) {
     const b = l.corps ||= l.b(); if (!b) continue
     if (!l._vis) { l._vis = true; l.el.style.visibility = 'visible' }
     const or = Math.round(o * 1000) / 1000; if (or !== l._o) { l._o = or; l.el.style.opacity = l.ligne.style.opacity = or }
-    const c = proj(p1.copy(b.c).applyMatrix4(b.M4)), w = l._w, dx = (portrait ? l.px : l.dx) * kEti, dy = (portrait ? l.py : l.dy) * kEti
+    // a drawing with its leader, as on a plan: beside the sensor (x) or right above or under it (x = 0). The leader leaves the target and ends flat on the card
+    const c = proj(p1.copy(b.c).applyMatrix4(b.M4)), w = l._w, h = l._h, dx = (portrait ? l.px : l.dx) * kEti, dy = (portrait ? H > 760 ? l.py : -Math.abs(l.py) : l.dy) * kEti
     const X = Math.round(clamp(dx < 0 ? c.x + dx - w : dx > 0 ? c.x + dx : c.x - w / 2, 12, W - w - 12) * 2) * .5
-    const Y = Math.round(clamp(c.y + dy - 11, 44, H - 60) * 2) * .5
-    const tr = `translate3d(${X}px,${Y}px,0)`; if (tr !== l._t) { l._t = tr; l.el.style.transform = tr }
-    const g = clamp(c.x, X, X + w), cote = g === X || g === X + w
-    const d = `M${(c.x - 5).toFixed(1)} ${c.y.toFixed(1)}a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M${c.x.toFixed(1)} ${c.y.toFixed(1)}L${g.toFixed(1)} ${(cote ? Y + 11 : dy < 0 ? Y + 23 : Y - 1).toFixed(1)}`
+    const Y = Math.round(clamp(dx ? c.y + dy - h / 2 : dy < 0 ? c.y + dy - h : c.y + dy, 12, H - h - 12) * 2) * .5
+    const tr = `translate3d(${X}px,${Y}px,0)`; if (tr !== l._t) { l._t = tr; l.el.style.transform = tr; l.el.style.setProperty('--o', or) }
+    if (or !== l._p) { l._p = or; l.el.style.setProperty('--o', or) }
+    const f = v => v.toFixed(1), gx = dx < 0 ? X + w : dx > 0 ? X : c.x, gy = dx ? clamp(c.y, Y + 16, Y + h - 16) : dy < 0 ? Y + h : Y, kx = dx < 0 ? gx + 14 : dx > 0 ? gx - 14 : gx, ky = gy, D = Math.hypot(kx - c.x, ky - c.y) || 1, x1 = c.x + (kx - c.x) / D * 6, y1 = c.y + (ky - c.y) / D * 6
+    const d = `M${f(c.x - 6)} ${f(c.y)}a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M${f(c.x)} ${f(c.y)}h.01M${f(x1)} ${f(y1)}L${f(kx)} ${f(ky)}L${f(gx)} ${f(gy)}`
     if (d !== l._d) { l._d = d; l.ligne.setAttribute('d', d) }
   }
 }
@@ -815,7 +817,7 @@ function tPourY(y) {
   const s = SEC[i]; return Math.min(s._i + clamp((y - s._y) / s._h, 0, 1) * s._d, FIN)
 }
 // the long plays, seconds -> t. 1: Nano fetches the orange, unfolds and puts it 1.80 m up. 2: it opens, closes again and locks. 3: it folds, parks on its plate and charges. 4: it unfolds, looks at the room and takes the mug
-const ALLURES = [null, piste([-.3, -.25], [0, 0], [.7, .5], [1.6, .84], [2.6, 1.4], [3.77, 2.2], [4.4, 2.75], [5.7, 3.27], [7.05, 3.74], [7.3, 3.8], [7.8, 3.95]), piste([-.3, 3.85], [0, 3.95], [.2, 4.05], [.69, 4.27], [1.02, 4.42], [1.5, 4.64], [1.8, 4.83], [3.2, 5.32], [3.5, 5.42], [4.3, 5.64]), piste([-.3, 5.6], [0, 5.64], [2.3, 6.03], [2.55, 6.09], [4, 6.34], [4.3, 6.37], [6.3, 6.65], [6.6, 6.68]), piste([-.3, 6.66], [0, 6.68], [1.9, 7.08], [3.4, 7.34], [6.6, 7.9], [7.8, 8.08], [9.4, 8.36], [10.4, 8.5], [10.8, 8.55], [11.9, 8.69], [12.2, 8.72])], DUREES = [0, 7.8, 4.3, 6.6, 12.2]
+const ALLURES = [null, piste([-.3, -.25], [0, 0], [.7, .5], [1.6, .84], [2.6, 1.4], [3.77, 2.2], [4.4, 2.75], [5.7, 3.27], [7.05, 3.74], [7.3, 3.8], [7.8, 3.95]), piste([-.3, 3.85], [0, 3.95], [.2, 4.05], [.69, 4.27], [1.02, 4.42], [1.5, 4.64], [1.8, 4.83], [3.2, 5.32], [3.5, 5.42], [4.3, 5.64]), piste([-.3, 5.6], [0, 5.64], [2.3, 6.03], [2.55, 6.09], [4, 6.34], [4.3, 6.37], [6.3, 6.65], [6.6, 6.68]), piste([-.3, 6.66], [0, 6.68], [1.9, 7.08], [3.4, 7.34], [6.6, 7.9], [7.8, 8.08], [9.4, 8.36], [10.4, 8.5], [10.8, 8.55], [11.35, 8.615], [12.5, 8.71], [12.7, 8.72])], DUREES = [0, 7.8, 4.3, 6.6, 12.7]
 const secondes = (x, n) => { let a = 0, b = DUREES[n]; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (ALLURES[n](m) < x) a = m; else b = m } return (a + b) / 2 }
 const rampe = u => { const a = .012, r = .06, k = 1 / (1 - (a + r) / 2); return u < a ? k * u * u / 2 / a : u > 1 - r ? 1 - k * (1 - u) ** 2 / 2 / r : k * (u - a / 2) }      // off at once, a soft stop
 function etapeProche(y) {
@@ -936,7 +938,7 @@ function taille(force) {
   if (a && a.width) ANNEAU = { x: a.x + a.width / 2, y: a.y + a.height / 2, d: a.width * 2 * RG.R / 640 }
   else { const d = Math.min(H * .44, W * .58); ANNEAU = { x: W / 2, y: H / 2 - d * .12, d: d * 2 * RG.R / 640 } }
   SEC.forEach(s => { s._i = +s.dataset.i; s._d = +(s.dataset.d ?? 1); s._y = s.offsetTop; s._h = s.offsetHeight })
-  for (const l of ETI) l._w = l.el.offsetWidth; for (const c of COTES) c.w = 0
+  for (const l of ETI) { l._w = l.el.offsetWidth; l._h = l.el.offsetHeight } for (const c of COTES) c.w = 0
   lenis.resize(); lis(); clePose = ''; lastLx = 1e9; contact.sale(); sale = true
 }
 const sceneVis = [], mondeVis = []
@@ -1054,7 +1056,7 @@ addEventListener('keydown', e => {
   }
   avance(bas ? 1 : -1)
 }, { capture: true })
-addEventListener('resize', () => taille(false)); document.fonts?.ready.then(() => { for (const l of ETI) l._w = l.el.offsetWidth; taille(true) })
+addEventListener('resize', () => taille(false)); document.fonts?.ready.then(() => { for (const l of ETI) { l._w = l.el.offsetWidth; l._h = l.el.offsetHeight } taille(true) })
 
 /* ---------- opening: the loader's picture gives way to the same Nano in 3D as the orange flies off, then the camera steps back ---------- */
 const attends = s => new Promise(r => setTimeout(r, s * 1000)), attente = $('#attente')
