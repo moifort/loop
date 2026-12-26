@@ -18,47 +18,63 @@
   <svg id="fils"></svg>
 </div>
 
-<header>
-  <a href="#" aria-label="Loop, retour en haut"><svg viewBox="0 0 512 512"><path d="M338 176 A118 118 0 1 1 188 166" fill="none" stroke="currentColor" stroke-width="46" stroke-linecap="round"/><path d="M170 100 L264 112 L211 190 Z" fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round"/><circle cx="256" cy="262" r="25" fill="currentColor"/></svg>Loop</a>
-  <svg id="trace" viewBox="0 0 60 110" aria-hidden="true"><path d="M31 104 A24 24 0 0 0 31 56 A24 24 0 0 1 31 8" pathLength="1"/><path d="M31 104 A24 24 0 0 0 31 56 A24 24 0 0 1 31 8" pathLength="1"/></svg>
-</header>
+<svg id="trace" viewBox="0 0 60 110" aria-hidden="true"><path d="M31 104 A24 24 0 0 0 31 56 A24 24 0 0 1 31 8" pathLength="1"/><path d="M31 104 A24 24 0 0 0 31 56 A24 24 0 0 1 31 8" pathLength="1"/></svg>
 
-<div id="attente" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="51" pathLength="1"/><circle cx="60" cy="60" r="51" pathLength="1"/></svg></div>
+<div id="attente" role="status" aria-label="Chargement"><div class="anneau"><svg class="bas" viewBox="-320 -320 640 640"></svg><div class="haut"></div><b>0</b></div></div>
+<script>
+// The loader is Nano's body: eight sections stacked in an S, one orange thread through them. Once loaded it folds into the ring, as the robot does.
+(() => {
+  const A = document.getElementById('attente'), bas = A.querySelector('.bas'), haut = A.querySelector('.haut'), nb = A.querySelector('b'), rad = Math.PI / 180
+  const arc = (a, b, r) => `M${Math.cos(a * rad) * r} ${Math.sin(a * rad) * r}A${r} ${r} 0 0 ${b > a ? 1 : 0} ${Math.cos(b * rad) * r} ${Math.sin(b * rad) * r}`
+  const seg = (plein, haut) => a => `<g class="seg" style="--x:${Math.cos((a - 22.5) * rad) * 46}px;--y:${Math.sin((a - 22.5) * rad) * 46}px">` + (plein ? `<path class="a" d="${arc(a - .5, a - 44.5, 261)}"/>` : [...Array(12)].map((_, k) => { const u = k / 11, c = 200 + 55 * Math.sin(u * 1.57); return `<path d="${arc(a - .5, a - 44.5, 261)}" transform="translate(${-u * 7} ${-u * 11 * (haut ? -1 : 1)})" stroke="rgb(${c - 3},${c - 1},${c + 3})" stroke-width="${96 * (1 - u) ** .62 + 2}"/>` }).join('')) + '</g>'
+  const fil = (a, b) => ['sillon', 'cuivre', 'reflet'].map(k => `<path class="fil ${k}" d="${arc(a, b, 261)}" pathLength="1"/>`).join(''), trait = (a, b) => `<path class="trait" d="${arc(a, b, 261)}" pathLength="1"/>`
+  bas.innerHTML = trait(90, -90) + [90, 45, 0, -45].map(seg()).join('') + fil(90, -90)
+  const h = (p, r) => [-90, -135, -180, -225].map(seg(p, r)).join(''); haut.innerHTML = [...Array(15)].map((_, z) => z - 7).map(z => `<svg viewBox="-320 -320 640 640" style="--z:${z}">${Math.abs(z) < 7 ? h(1) : trait(-90, -270) + h(0, z < 0) + fil(-90, -270)}</svg>`).join('')
+  const S = [[...bas.querySelectorAll('.seg')], ...[...haut.children].map(s => [...s.querySelectorAll('.seg')])], F = [bas, haut].map(s => [...s.querySelectorAll('.fil')]); let p = 0, but = .04, av = 0, fini
+  window.chargement = { va(x) { but = Math.max(but, x) }, fini: new Promise(r => fini = r) }
+  requestAnimationFrame(function k(t) {
+    const dt = Math.min(.05, (t - (av || t)) / 1000); av = t; p = Math.min(but, p + Math.min(.8, .05 + (but - p) * 5) * dt); nb.textContent = Math.round(p * 100)
+    F.forEach((l, i) => l.forEach(f => f.style.strokeDashoffset = 1 - Math.min(1, Math.max(0, i ? p * 2 - 1 : p * 2))))
+    S.forEach((l, j) => l.forEach((g, i) => g.classList.toggle('la', p * 8.6 > (j ? 4 : 0) + i + .3)))
+    p < .9995 ? requestAnimationFrame(k) : setTimeout(fini, 260)
+  })
+})()
+</script>
 <div id="bulle" hidden role="status"><b></b><span></span></div>
 
 <main>
-  <section data-i="0" data-a="-1" data-z=".22" style="--h:130">
+  <section data-i="0" data-a="-1" data-z=".22">
     <div class="txt accueil"><h1>Nano</h1><p>Un robot pour la maison. Il se plie en cercle.</p></div>
   </section>
 
-  <section data-i="1" style="--h:230">
+  <section data-i="1">
     <div class="txt"><h2>Il roule.</h2><p>En avant, de côté, ou sur place. Quatre roues Mecanum, 65 × 27 cm au sol.</p></div>
   </section>
 
-  <section data-i="2" style="--h:240">
+  <section data-i="2">
     <div class="txt"><h2>Il ramasse.</h2><p>Le bras sort du cercle et descend jusqu’au sol. Il porte 500 g au bout de 72 cm.</p></div>
   </section>
 
-  <section data-i="3" style="--h:260" data-z=".82">
+  <section data-i="3" data-z=".82">
     <div class="txt"><h2>Il se déplie.</h2><p>Le cercle devient un S. L’épaule monte, et Nano pose l’objet à un mètre.</p><p id="haut"><b>77</b> cm</p></div>
   </section>
 
-  <section data-i="4" style="--h:260" data-a=".4">
+  <section data-i="4" data-a=".4">
     <div class="txt"><h2>Il s’ouvre.</h2><p>Voilà tout ce qu’il y a dedans.</p></div>
   </section>
 
-  <section data-i="5" style="--h:200">
+  <section data-i="5">
     <div class="txt"><h2>Huit sections.</h2><p>Le corps est imprimé en 3D, en huit morceaux. Il pèse 2,4 kg. Il porte le bras et protège les câbles.</p></div>
     <span class="eti" data-p="^s2_1@" data-x="150" data-y="-60">S2, 675 g</span>
     <span class="eti" data-p="^s1_3@" data-x="160" data-y="30" data-px="48" data-py="20">S1, 1,2 kg</span>
     <span class="eti" data-p="^s3_1@" data-x="-110" data-y="-50" data-px="60" data-py="70">S3, 566 g</span>
   </section>
 
-  <section data-i="6" style="--h:240">
+  <section data-i="6">
     <div class="txt"><h2>Trois réducteurs identiques.</h2><p>Un soleil, quatre satellites, une couronne. Le moteur fait 4,57 tours, l’articulation en fait un. Une seule pièce de rechange pour les trois.</p></div>
   </section>
 
-  <section data-i="7" style="--h:220">
+  <section data-i="7">
     <div class="txt"><h2>Le poids est en bas.</h2><p>12,7 kg d’acier dans le socle, sur 26,4 au total. C’est ce qui tient Nano debout quand il tend le bras.</p></div>
     <span class="eti" data-p="^batterie@" data-x="0" data-y="-190" data-py="-100">Batterie 12 V, 30 Ah</span>
     <span class="eti" data-p="^calculateur@" data-x="-150" data-y="30" data-px="-50" data-py="30">Raspberry Pi 5</span>
@@ -66,22 +82,22 @@
     <span class="eti" data-p="^arret_urgence@" data-x="0" data-y="-150" data-py="-70">Arrêt d’urgence</span>
   </section>
 
-  <section data-i="8" style="--h:220">
+  <section data-i="8">
     <div class="txt"><h2>Trois yeux.</h2><p>Une caméra de profondeur dans le S, une caméra dans la main, et un LiDAR au ras du socle.</p></div>
     <span class="eti" data-p="^camera_scene@" data-x="0" data-y="-120" data-py="-64">Caméra de profondeur</span>
     <span class="eti" data-p="^camera_prise@" data-x="-70" data-y="110" data-px="0" data-py="-60">Caméra de la main</span>
     <span class="eti" data-p="^lidar@" data-x="-80" data-y="-70" data-px="-14" data-py="-40">LiDAR</span>
   </section>
 
-  <section data-i="9" style="--h:200">
+  <section data-i="9">
     <div class="txt"><h2>Un seul fil.</h2><p>Un faisceau part du socle, traverse chaque articulation et finit dans la main. Il reste à l’intérieur, il ne pend jamais.</p></div>
   </section>
 
-  <section data-i="10" style="--h:300" data-a=".3" data-z=".9">
+  <section data-i="10" data-a=".3" data-z=".9">
     <div class="txt large"><h2>Tout Nano, à plat.</h2><p class="souris">Survolez une pièce pour savoir ce que c’est.</p><p class="doigt">Touchez une pièce pour savoir ce que c’est.</p></div>
   </section>
 
-  <section data-i="11" style="--h:260"></section>
+  <section data-i="11"></section>
 
   <section data-i="12" class="fiche">
     <h2>Nano en chiffres</h2>
@@ -98,7 +114,7 @@
       <div><dt>Montage</dt><dd>72 étapes, 150 vis</dd></div>
     </dl>
     <p>Ces valeurs viennent de la 3D et des calculs, version du 26 décembre 2026. Le premier exemplaire reste à construire et à mesurer.</p>
-    <footer><span>Nano, un robot de Loop</span><a href="#">Revoir depuis le début</a></footer>
+    <footer><span>Nano</span><a href="#" id="revoir">Revoir depuis le début</a></footer>
   </section>
 </main>
 

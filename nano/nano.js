@@ -7,30 +7,32 @@ const { clamp, lerp, smoothstep } = T.MathUtils, V3 = T.Vector3, M4 = T.Matrix4,
 const doux = matchMedia('(prefers-reduced-motion: reduce)').matches, petit = matchMedia('(pointer: coarse)').matches
 const sm = (a, b, t) => smoothstep(t, a, b)
 
-/* ---------- the story: tracks of [time, value], eased between keys ---------- */
-const piste = (...k) => t => {
-  if (t <= k[0][0]) return k[0][1]; const n = k.length; if (t >= k[n - 1][0]) return k[n - 1][1]
-  let i = 1; while (k[i][0] < t) i++; const [a, x, ] = k[i - 1], [b, y, lin] = k[i], u = (t - a) / (b - a), e = lin ? u : u * u * u * (u * (u * 6 - 15) + 10); return x + (y - x) * e
+/* ---------- the story: tracks of [time, value]. One smooth curve goes through the keys (monotone cubic): it only rests where two keys are equal ---------- */
+const courbe = (T, V) => {
+  const n = T.length, h = [], d = [], p = Array(n).fill(0); for (let i = 0; i < n - 1; i++) { h[i] = T[i + 1] - T[i]; d[i] = (V[i + 1] - V[i]) / h[i] }
+  for (let i = 1; i < n - 1; i++) if (d[i - 1] * d[i] > 0) { const a = 2 * h[i] + h[i - 1], b = h[i] + 2 * h[i - 1]; p[i] = (a + b) / (a / d[i - 1] + b / d[i]) }
+  return t => { if (t <= T[0]) return V[0]; if (t >= T[n - 1]) return V[n - 1]; let i = 0; while (T[i + 1] < t) i++; const u = (t - T[i]) / h[i], w = 1 - u; return V[i] * (1 + 2 * u) * w * w + p[i] * h[i] * u * w * w + V[i + 1] * u * u * (3 - 2 * u) - p[i + 1] * h[i] * u * u * w }
 }
+const piste = (...k) => courbe(k.map(a => a[0]), k.map(a => a[1]))
 const PLI = { j1: 180, j2: 0, j3: 111.7, j4: -130, j5: -100, j6: -90, j7: 0 }
 const P = {
   // joints, in degrees. Poses solved on the CAD: floor and one metre are really reached
   j1: piste([3.08, 180], [3.62, 0], [11.05, 0], [11.06, 180]),
-  j2: piste([2.02, 0], [2.34, -90], [3.3, -90], [3.68, 0], [11.05, 0]),
+  j2: piste([2.02, 0], [2.34, -90], [3.2, -90], [3.46, 0], [11.05, 0]),
   j3: piste([2.14, 111.7], [2.42, 80], [2.66, 56.7], [2.8, 56.7], [3.0, 84], [3.2, 104], [3.52, 100], [3.84, 73.2], [3.92, 73.2], [4.3, 24], [10.9, 24], [10.95, 60], [11.05, 60], [11.06, 111.7]),
   j4: piste([2.14, -130], [2.42, -118], [2.66, -125.1], [2.8, -125.1], [3.0, -122], [3.2, -132], [3.52, -122], [3.84, -105.9], [3.92, -105.9], [4.3, -46], [10.9, -46], [10.95, -120], [11.05, -120], [11.06, -130]),
   j5: piste([2.14, -100], [2.42, -52], [2.66, -21.6], [2.8, -21.6], [3.0, -30], [3.2, 0], [3.52, 30], [3.84, 42.7], [3.92, 42.7], [4.1, 0], [11.05, 0], [11.06, -100]),
   j6: piste([2.14, -90], [2.42, 0], [3.3, 0], [3.7, 90], [3.95, 90], [4.12, 0], [11.05, 0], [11.06, -90]),
   j7: piste([2.3, 0], [2.5, 48], [2.68, 48], [2.76, 33], [3.88, 33], [3.93, 52], [4.1, 26], [11.05, 26], [11.06, 0]),
   // base on the floor
-  x: piste([.3, 0], [1.25, 1900], [11.05, 1900], [11.06, 0]), y: piste([1.3, 0], [1.72, -420], [1.98, 0], [11.05, 0], [11.06, -1500], [11.52, -1500], [11.94, 0]), cap: piste([1.34, 0], [1.72, 24], [1.98, 0]),
-  suit: piste([.3, 0], [1.1, 1], [11.05, 1], [11.06, 0]),                                     // 1: the camera follows the robot
-  lettres: piste([1.3, 1], [1.31, 0], [11.3, 0], [11.31, 1]),
-  bleu: piste([4.02, 0], [4.42, 1], [11.5, 1], [11.86, 0]), encre: piste([4.2, 0], [4.24, 1], [11.66, 1], [11.7, 0]),
-  e: piste([4.14, 0], [4.74, 1], [10.6, 1], [10.61, 0]), train: piste([5.72, 0], [6.3, 1], [6.8, 1], [7.2, 0]),
+  x: piste([0, 0], [.12, 60], [1.3, 1900]), y: piste([1.16, 0], [1.6, -420], [2.0, 0]), cap: piste([1.2, 0], [1.64, 24], [2.0, 0]),
+  suit: piste([0, 0], [.95, 1]),                                                             // 1: the camera follows the robot
+  lettres: piste([1.3, 1], [1.31, 0], [11.36, 0], [11.88, 1]),                                // they leave the frame, and at the end they come up out of the floor
+  bleu: piste([4.0, 0], [4.5, 1], [11.5, 1], [11.86, 0]), encre: piste([4.2, 0], [4.24, 1], [11.66, 1], [11.7, 0]),
+  e: piste([4.1, 0], [4.86, 1], [10.6, 1], [10.61, 0]), train: piste([5.66, 0], [6.36, 1], [6.76, 1], [7.3, 0]),
   fil: piste([8.9, 0], [9.4, 520], [9.8, 520], [10.0, 0]), vue: piste([8.06, 0], [8.42, 1], [8.7, 1], [8.95, 0]),
   foyer: t => { const i = Math.floor(t); return i < 5 || i > 9 ? [0, 0] : [i, Math.min(sm(.1, .34, t - i), 1 - sm(.84, .99, t - i))] },
-  k: piste([10.02, 0], [10.42, 1], [11.0, 1], [11.62, 0]),
+  k: piste([9.96, 0], [10.5, 1], [11.0, 1], [11.66, 0]),
   socle: piste([3.56, 0], [3.86, 1], [4.0, 1], [4.2, 0]),                                      // the one-metre stand
 }
 const FIN = 12
@@ -40,7 +42,7 @@ const FIN = 12
 const L0 = [0, 0, 1, 1], LD = [.42, .07, .97, .95], PH = [.04, .04, .96, .62]
 const CAM = [
   { t: 0, c: 'mot', az: -90, el: 3, a: [.06, .08, .94, .86], p: [.08, .1, .92, .82] },
-  { t: .3, c: 'mot', az: -90, el: 3, a: [.06, .08, .94, .86], p: [.08, .1, .92, .82] },
+  { t: .06, c: 'mot', az: -90, el: 3, a: [.06, .08, .94, .86], p: [.08, .1, .92, .82] },
   { t: 1.2, c: [0, 0, 380], az: -52, el: 13, w: 900, h: 980, a: LD, p: PH },
   { t: 1.75, c: [0, 0, 330], az: -38, el: 20, w: 940, h: 900, a: LD, p: PH },
   { t: 2.3, c: [-60, -200, 390], az: -28, el: 14, w: 1180, h: 920, a: LD, p: PH },
@@ -48,7 +50,8 @@ const CAM = [
   { t: 3.4, c: [0, -60, 700], az: -50, el: 8, w: 1300, h: 1620, a: LD, p: PH },
   { t: 3.7, c: [110, 0, 680], az: -62, el: 7, w: 1250, h: 1500, a: LD, p: PH },
   { t: 4.02, c: [140, 0, 680], az: -76, el: 6, w: 1200, h: 1480, a: LD, p: PH },
-  { t: 4.72, c: [470, 0, 960], az: -62, el: 11, w: 2350, h: 2230, a: [.31, .02, .98, .98], p: [.02, .05, .98, .68], f: 30, m: { c: [440, 0, 800], w: 1950 } },
+  { t: 4.6, c: [470, 0, 960], az: -67, el: 11, w: 2350, h: 2230, a: [.31, .02, .98, .98], p: [.02, .05, .98, .68], f: 30, m: { c: [440, 0, 800], w: 1950 } },
+  { t: 4.98, c: [470, 0, 960], az: -62, el: 11, w: 2350, h: 2230, a: [.31, .02, .98, .98], p: [.02, .05, .98, .68], f: 30, m: { c: [440, 0, 800], w: 1950 } },
   { t: 5.45, c: [60, 0, 1090], az: -70, el: 4, w: 1350, h: 1560, a: [.36, .06, .92, .97], p: PH, f: 26 },
   { t: 6.32, c: 'j1', az: -26, el: 17, w: 310, h: 180, a: [.44, .16, .97, .84], p: PH, f: 24 },
   { t: 6.75, c: 'j1', az: -38, el: 13, w: 310, h: 180, a: [.44, .16, .97, .84], p: PH, f: 24 },
@@ -57,9 +60,9 @@ const CAM = [
   { t: 8.45, c: [500, 0, 930], az: -70, el: 8, w: 2560, h: 2160, a: [.3, .02, .97, .98], p: PH, f: 24 },
   { t: 9.42, c: 'fil', az: 66, el: 5, w: 1500, h: 1500, a: [.4, .05, .98, .95], p: PH, f: 30 },
   { t: 9.75, c: 'fil', az: 74, el: 5, w: 1500, h: 1500, a: [.4, .05, .98, .95], p: PH, f: 30 },
-  { t: 10.3, c: 'plat', az: -90, el: 89.5, a: [.03, .15, .97, .97], p: [.04, .17, .96, .97] },
+  { t: 10.44, c: 'plat', az: -90, el: 89.5, a: [.03, .15, .97, .97], p: [.04, .17, .96, .97] },
   { t: 10.98, c: 'plat', az: -90, el: 89.5, a: [.03, .15, .97, .97], p: [.04, .17, .96, .97] },
-  { t: 11.6, c: [-760, -760, 380], az: -80, el: 14, w: 3000, h: 1900, a: L0, p: [.02, .06, .98, .9], m: { c: [-320, -600, 720], w: 1750, h: 2400 } },
+  { t: 11.6, c: [-760, 0, 380], az: -80, el: 14, w: 3000, h: 1900, a: L0, p: [.02, .06, .98, .9], m: { c: [-320, 0, 720], w: 1750, h: 2400 } },
   { t: 11.95, c: 'mot', az: -90, el: 3, a: [.06, .08, .94, .86], p: [.08, .1, .92, .82] },
   { t: 13, c: 'mot', az: -90, el: 3, a: [.06, .08, .94, .86], p: [.08, .1, .92, .82] },
 ]
@@ -115,24 +118,31 @@ const MATS = [mat({ roughness: .46 }), mat({ roughness: .38 }), mat({ roughness:
 
 /* ---------- floor: the key light's shadow, plus a soft contact shadow seen from below ---------- */
 const sol = new T.Mesh(new T.PlaneGeometry(30000, 30000), new T.ShadowMaterial({ opacity: .16 })); sol.receiveShadow = true; scene.add(sol)
-const contact = (() => {
+const sombre = new T.Color(), contact = (() => {
   const N = petit ? 256 : 512, R = 3400, o = { type: T.HalfFloatType }, a = new T.WebGLRenderTarget(N, N, o), b = new T.WebGLRenderTarget(N, N, o), c = new T.OrthographicCamera(-R / 2, R / 2, R / 2, -R / 2, 0, 700)
   const prof = new T.MeshDepthMaterial({ side: T.DoubleSide }); prof.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace(/gl_FragColor = vec4\( vec3\( 1\.0 - fragCoordZ \), opacity \);/, 'gl_FragColor = vec4(vec3(0.), pow(1. - fragCoordZ, 5.));') }; prof.depthTest = prof.depthWrite = false; prof.transparent = true
   const flou = new T.ShaderMaterial({ uniforms: { m: { value: null }, d: { value: new T.Vector2() } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 u;uniform sampler2D m;uniform vec2 d;void main(){float s=0.,w=0.;for(int i=-8;i<=8;i++){float g=exp(-float(i*i)/28.);s+=texture2D(m,u+d*float(i)).a*g;w+=g;}gl_FragColor=vec4(0.,0.,0.,s/w);}', depthTest: false, depthWrite: false, blending: T.NoBlending })
+  // the same view, with every point slid along the light: the cast shadow. Higher points give less, and the blur does the rest
+  const ombre = new T.MeshDepthMaterial({ side: T.DoubleSide, transparent: true, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor }); ombre.onBeforeCompile = s => { s.uniforms.pente = { value: new T.Vector2(-1500 / 3900, 2600 / 3900) }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 pente; varying float haut;').replace('#include <project_vertex>', '#include <project_vertex>\nhaut = -mvPosition.z; gl_Position = projectionMatrix * vec4(mvPosition.xy + pente * haut, mvPosition.z, 1.);'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float haut;\nvoid main() {').replace(/gl_FragColor = vec4\( vec3\( 1\.0 - fragCoordZ \), opacity \);/, 'gl_FragColor = vec4(0., 0., 0., haut < 0. ? 0. : mix(1., .42, clamp(haut / 1300., 0., 1.)));') }
+  const RO = 4600, a2 = new T.WebGLRenderTarget(N, N, o), b2 = new T.WebGLRenderTarget(N, N, o), c2 = new T.OrthographicCamera(-RO / 2, RO / 2, RO / 2, -RO / 2, 0, 1700)
   const plein = new T.Mesh(new T.PlaneGeometry(2, 2), flou), sc = new T.Scene(), cc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); plein.frustumCulled = false; sc.add(plein)
   const nappe = new T.Mesh(new T.PlaneGeometry(R, R), new T.MeshBasicMaterial({ map: a.texture, transparent: true, depthWrite: false, opacity: .5 })); nappe.renderOrder = 1; scene.add(nappe)
-  return { nappe, voir(x, y, force) {
-    nappe.position.set(x, y, 1); nappe.material.opacity = force; c.position.set(x, y, 0); c.up.set(0, 1, 0); c.lookAt(x, y, 100); c.updateMatrixWorld(); nappe.scale.x = -1; nappe.material.side = T.DoubleSide
-    const v = [sol.visible, nappe.visible, scene.environment]; sol.visible = nappe.visible = false; scene.overrideMaterial = prof; const sh = rendu.shadowMap.autoUpdate; rendu.shadowMap.autoUpdate = false; rendu.setRenderTarget(a); rendu.clear(); rendu.render(scene, c); scene.overrideMaterial = null
-    for (const [r, k] of [[1, 1], [1.8, .6]]) for (const [de, vers, dx, dy] of [[a, b, 1, 0], [b, a, 0, 1]]) { flou.uniforms.m.value = de.texture; flou.uniforms.d.value.set(dx * r * k * 1.4 / N, dy * r * k * 1.4 / N); rendu.setRenderTarget(vers); rendu.render(sc, cc) }
-    rendu.setRenderTarget(null); rendu.shadowMap.autoUpdate = sh; sol.visible = v[0]; nappe.visible = v[1]
+  const douce = new T.Mesh(new T.PlaneGeometry(RO, RO), new T.MeshBasicMaterial({ map: a2.texture, transparent: true, depthWrite: false })); scene.add(douce); for (const m of [nappe, douce]) { m.scale.x = -1; m.material.side = T.DoubleSide }
+  const tire = (mat, ca, A, B, x, y, pas) => {
+    ca.position.set(x, y, 0); ca.up.set(0, 1, 0); ca.lookAt(x, y, 100); ca.updateMatrixWorld(); scene.overrideMaterial = mat; rendu.setRenderTarget(A); rendu.clear(); rendu.render(scene, ca); scene.overrideMaterial = null
+    for (const r of pas) for (const [de, vers, dx, dy] of [[A, B, 1, 0], [B, A, 0, 1]]) { flou.uniforms.m.value = de.texture; flou.uniforms.d.value.set(dx * r / N, dy * r / N); rendu.setRenderTarget(vers); rendu.render(sc, cc) }
+  }
+  return { voir(x, y, force, portee, teinte) {
+    nappe.position.set(x, y, 1); nappe.material.opacity = force; douce.position.set(x, y + 260, .5); douce.material.opacity = portee; douce.material.color.copy(teinte); const v = sol.visible, sh = rendu.shadowMap.autoUpdate, ka = N / 512; sol.visible = nappe.visible = douce.visible = rendu.shadowMap.autoUpdate = false
+    if (force > .004) tire(prof, c, a, b, x, y, [1.4 * ka, 1.5 * ka]); if (portee > .004) tire(ombre, c2, a2, b2, x, y + 260, [1 * ka, 2.1 * ka, 3.6 * ka])
+    rendu.setRenderTarget(null); rendu.shadowMap.autoUpdate = sh; sol.visible = v; nappe.visible = force > .004; douce.visible = portee > .004
   } }
 })()
 
 /* ---------- the word: n, a, n drawn with the ring's own radii; the robot is the o ---------- */
 const RG = { cz: 462, R: 309, r: 213 }, EP = RG.R - RG.r, ESP = 104, LN = 540
 const lettres = new T.Group(); monde.add(lettres)
-const matL = new T.MeshStandardMaterial({ color: '#f3f2ef', roughness: .5 })
+const matL = new T.MeshStandardMaterial({ color: '#f3f2ef', roughness: .5, clippingPlanes: [new T.Plane(new V3(0, 0, 1), 0)], clipShadows: true })      // cut at the floor: a letter can come up through it
 const extr = s => { const g = new T.ExtrudeGeometry(s, { depth: 88, bevelEnabled: true, bevelThickness: 12, bevelSize: 10, bevelOffset: -10, bevelSegments: 5, curveSegments: 72 }); g.translate(0, 0, -44); g.rotateX(Math.PI / 2); return g }
 function dessine() {
   const H = 2 * RG.R, n = new T.Shape(), Ro = LN / 2, Ri = Ro - EP, h = H - Ro
@@ -159,9 +169,10 @@ const champ = (l, a, b) => { const g = new T.CylinderGeometry(1, 0, l, 4, 12, tr
 const VUES = [champ(820, 58, 86), champ(420, 52, 52), pose3(degrade(new T.CylinderGeometry(0, 1000, .01, 96, 14, true).rotateX(Math.PI / 2), (x, y) => .5 * Math.max(0, 1 - Math.hypot(x, y) / 1000) ** 1.2))]
 
 /* ---------- loading: bytes drive the ring that stands in for the o ---------- */
+let bouchee = performance.now(); const souffle = async force => { if (force || performance.now() - bouchee > 9) { await new Promise(r => setTimeout(r)); bouchee = performance.now() } }      // work in small bites, so that the loader keeps moving
 async function lire(u, suivi) { const r = await fetch(u); if (!r.ok) throw Error(u); const n = [], l = r.body.getReader(); let c = 0; for (;;) { const { done, value } = await l.read(); if (done) break; n.push(value); c += value.length; suivi?.(c) } return new Blob(n) }
 const D = await (await fetch('nano.json')).json(); await T.MeshoptDecoder.ready
-const brut = await lire('nano.bin', c => document.documentElement.style.setProperty('--charge', Math.min(1, c / D.octets)))
+const brut = await lire('nano.bin', c => chargement.va(.06 + .64 * Math.min(1, c / D.octets)))
 const buf = new Uint8Array(await new Response(brut.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
 const vb = new Uint8Array(D.nv * 12), ib = new Uint8Array(D.ni * 4); T.MeshoptDecoder.decodeVertexBuffer(vb, D.nv, 12, buf.subarray(0, D.ev)); T.MeshoptDecoder.decodeIndexBuffer(ib, D.ni, 4, buf.subarray(D.ev, D.ev + D.ei))
 
@@ -178,15 +189,16 @@ const C = D.corps.map(b => { const g = D.geo[b.g], loc = m43(b.M), mir = loc.det
   const uv = new Uint16Array(vb.buffer), i8 = new Int8Array(vb.buffer), u32 = new Uint32Array(ib.buffer); let a = 0, i = 0; for (const g of D.geo) { g.v0 = a; g.i0 = i; a += g.nv; i += g.ni }
   const cles = new Map(), MB = MATS.map(() => ({ nv: 0, ni: 0, n: 0, l: [] }))
   for (const b of C) { const k = b.g + (b.mir ? 'm' : '') + '/' + b.mat, B = MB[b.mat]; B.n++; if (!cles.has(k)) { cles.set(k, null); B.nv += b.geo.nv; B.ni += b.geo.ni; B.l.push([k, b]) } }
-  MB.forEach((B, m) => {
+  let faits = 0; for (const [m, B] of MB.entries()) {
     const L = B.lot = new T.BatchedMesh(B.n, B.nv, B.ni, MATS[m]); L.castShadow = L.receiveShadow = true; L.frustumCulled = false; L.sortObjects = false; L.perObjectFrustumCulled = false; monde.add(L)
     for (const [k, b] of B.l) {
+      await souffle(); chargement.va(.72 + .14 * faits++ / cles.size)
       const g = b.geo, s = b.mir ? -1 : 1, p = new Float32Array(g.nv * 3), n = new Int8Array(g.nv * 4), l = new Uint8Array(g.nv * 2), ix = u32.slice(g.i0, g.i0 + g.ni)
       for (let i = 0; i < g.nv; i++) { const o = g.v0 + i; for (let c = 0; c < 3; c++) { const q = c === 1 ? s : 1; p[i * 3 + c] = q * (g.o[c] + uv[o * 6 + c] / 65535 * g.s); n[i * 4 + c] = q * i8[o * 12 + 8 + c] } l[i * 2] = vb[o * 12 + 6]; l[i * 2 + 1] = vb[o * 12 + 7] }
       if (b.mir) for (let i = 0; i < ix.length; i += 3) { const x = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = x }
       const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(p, 3)); G.setAttribute('normal', new T.BufferAttribute(n, 4, true)); G.setAttribute('lum', new T.BufferAttribute(l, 2, true)); G.setIndex(new T.BufferAttribute(ix, 1)); cles.set(k, L.addGeometry(G))
     }
-  })
+  }
   const col = new T.Color(); for (const b of C) { b.lot = MB[b.mat].lot; b.id = b.lot.addInstance(cles.get(b.g + (b.mir ? 'm' : '') + '/' + b.mat)); b.lot.setColorAt(b.id, col.set(b.c0 = D.corps[C.indexOf(b)].c)) }
 }
 
@@ -212,7 +224,7 @@ const centre = (b, W = WE) => b.c.clone().applyMatrix4(b.loc).applyMatrix4(W[b.l
     // reducer: every wheel of the gear train slides along its own shaft
     if (/^moteur_j/.test(b.f)) { const y = b.c.y, m = Math.max(...b.e.slice(0, 3)); b.train = new V3(0, y > 30 ? 0 : y > 27 ? 14 : y > 19 ? -46 : m > 60 && y > 12 ? -176 : m < 17 && y > 16 ? -88 : m > 19 && m < 21 ? -128 : y > 11.4 && y < 11.6 || m > 17 && m < 18.5 ? -214 : m > 60 ? -262 : m > 50 || m > 45 ? -312 : -70, 0) .applyMatrix4(new M4().extractRotation(b.loc)); if (b.f === 'moteur_j1') b.avant = new V3(120, -430, 60).applyQuaternion(inv[b.l]) }
   }
-  const zm = Math.max(...C.map(b => b.C.z)); for (const b of C) { b.dE = b.fil ? .1 : 1 - b.C.z / zm; b.dR = b.C.z / zm; b.h = (Math.sin(b.g * 91.7 + b.C.x) * 43758.5) % 1; b.h -= Math.floor(b.h) }
+  const zm = Math.max(...C.map(b => b.C.z)); for (const b of C) { b.dE = b.fil ? .1 : 1 - b.C.z / zm; b.dR = b.C.z / zm; b.h = (Math.sin(b.g * 91.7 + b.C.x) * 43758.5) % 1; b.h -= Math.floor(b.h); b.coque = /^s\d_\d$/.test(b.f) }
 }
 
 /* ---------- where each body lies when everything is flat ---------- */
@@ -242,10 +254,10 @@ function figure(t) {
   const x = P.x(t), y = P.y(t), cap = P.cap(t), av = x / 48 / rad, cote = y / 48 / rad, tour = cap * 324 / 48
   ;['avant_gauche', 'arriere_gauche', 'avant_droite', 'arriere_droite'].forEach((n, i) => { q['tour_' + n] = roues[i] * av + roues[i] * GL[i] * cote + -tour })
   pose(q); base.compose(p1.set(x, y, 0), basq.setFromAxisAngle(axeZ, cap * rad), s1); Object.assign(etat, { x, y, cap })
-  const e = P.e(t), k = P.k(t), tr = P.train(t), fl = P.fil(t), sortie = t > 10.7; uni.uE.value = Math.max(e, k); uni.uB.value = P.bleu(t)
+  const e = P.e(t), k = P.k(t), tr = P.train(t), fl = P.fil(t), sortie = t > 10.7, ouvre = .55 * (1 - INTRO.pieces); uni.uE.value = Math.max(e, k); uni.uB.value = P.bleu(t)
   teinter(t); if (e === 0 && k === 0) { hauteur = 0; for (const b of CRETE) { m1.copy(base).multiply(LI[b.l].W).multiply(b.loc); const [, , a, , , , c, , , , d, , , , f] = m1.elements; for (const [x, y, z] of b.crete) hauteur = Math.max(hauteur, a * x + c * y + d * z + f) } }
   for (const b of C) {
-    const L = LI[b.l].W, de = b.dE * .45, ee = e <= 0 ? 0 : e >= 1 ? 1 : sm(de, de + .55, e); v1.copy(b.off).multiplyScalar(ee); if (b.train && tr) v1.addScaledVector(b.train, tr); if (b.avant && tr) v1.addScaledVector(b.avant, tr); if (b.fil && fl) v1.y += fl
+    const L = LI[b.l].W, de = b.dE * .45, ee = e <= 0 ? 0 : e >= 1 ? 1 : sm(de, de + .55, e); v1.copy(b.off).multiplyScalar(ee); if (b.train && tr) v1.addScaledVector(b.train, tr); if (b.avant && tr) v1.addScaledVector(b.avant, tr); if (b.fil && fl) v1.y += fl; if (ouvre && !b.coque) v1.addScaledVector(b.off, ouvre * (.5 + b.h * .5))
     m1.copy(base).multiply(L).multiply(m2.makeTranslation(v1.x, v1.y, v1.z)).multiply(b.loc)
     if (k > 0) {
       const d = (sortie ? b.dR : b.dK) * .5 + b.h * .08, kk = k >= 1 ? 1 : sm(sortie ? .42 - d * .7 : d, sortie ? 1 - d * .7 : d + .42, k); m1.decompose(p1, q1, v1); p1.lerp(v1.set(b.kp.x + x, b.kp.y + y, b.kp.z), kk); p1.z += Math.sin(kk * Math.PI) * (sortie ? 120 : 60) * (.4 + b.h); q1.slerp(b.kq, kk)
@@ -259,22 +271,31 @@ function figure(t) {
   colonne.visible = st > .002; colonne.position.set(1900 + POSE.x, 0, 1000 * st)
   const vu = P.vue(t); VUES.forEach(m => m.visible = vu > 0)
   if (vu > 0) { const O = (f, d, m) => { const b = C.find(b => b.f === f); m.position.copy(b.c).applyMatrix4(b.M4); v1.copy(d); if (f === 'camera_prise') v1.transformDirection(b.M4); m.quaternion.setFromUnitVectors(p1.set(0, 1, 0), v1.normalize()); m.scale.setScalar(vu); m.material.opacity = vu }; O('camera_scene', new V3(1, 0, -1), VUES[0]); O('camera_prise', new V3(-1, 0, 0), VUES[1]); const l = C.find(b => b.f === 'lidar'); VUES[2].position.copy(l.c).applyMatrix4(l.M4); VUES[2].scale.set(vu, vu, 1); VUES[2].material.opacity = vu }
-  lettres.visible = P.lettres(t) > 0; LET.forEach((m, i) => { const u = t < 5 ? 1 : clamp((t - 11.32 - i * .06) / .3, 0, 1); m.position.z = m.userData.z + 2600 * (1 - u) ** 3 })
+  const lt = P.lettres(t); lettres.visible = lt > 0; lettres.position.x = t > 5 ? etat.x : 0
+  LET.forEach((m, i) => { const u = t < 5 ? INTRO.lettres[i] : adouci(clamp(lt * 1.5 - (2 - i) * .25, 0, 1)); m.visible = u > 0; m.position.z = m.userData.z + (1 - u) * (portrait && i < 2 ? 1500 : -1.12 * (m.userData.z + 2 * RG.R)) })      // on a phone the top row comes from above: the robot stands under it
 }
-const POSE = { x: 560 }
+const POSE = { x: 560 }, adouci = u => u * u * u * (u * (u * 6 - 15) + 10)
+// the opening, driven by the clock: the parts close in, the camera steps back, the letters come up. 1 means done
+const INTRO = { s: 0, joue: false, camera: 1, pieces: 1, lettres: [1, 1, 1], texte: 1, ombre: 1 }
+function ouverture(s) { const v = (a, d) => clamp((s - a) / d, 0, 1), sort = u => 1 - (1 - u) ** 4; INTRO.s = s; INTRO.pieces = sort(v(0, 1.5)); INTRO.ombre = adouci(v(.1, 1.2)); INTRO.camera = adouci(v(.35, 2.3)); INTRO.lettres = [0, 1, 2].map(i => sort(v(1.0 + (2 - i) * .16, 1.7))); INTRO.texte = adouci(v(2.3, 1)); INTRO.joue = s < 3.6 }
 
 /* ---------- camera ---------- */
 let W = 1, H = 1, portrait = false, orbite = { a: 0, e: 0, va: 0, ve: 0, ta: 0, te: 0 }
-const cle3 = (k, x, y) => { if (portrait && k.m) k = { ...k, ...k.m }; const f = P.suit(k.t), bx = x * f, by = y * f; let c = k.c, w = k.w, h = k.h; if (c === 'mot') { c = MOT.c; w = MOT.w; h = MOT.h; return { c, w, h, az: k.az, el: k.el, z: portrait ? k.p : k.a } } if (c === 'plat') { w = PL.w + 40; h = PL.h + 40; c = [0, 0, 0] } if (c === 'j1') c = J1c.toArray(); if (c === 'fil') c = FILc.toArray(); return { c: [c[0] + bx, c[1] + by, c[2]], w, h, az: k.az, el: k.el, z: portrait ? k.p : k.a } }
+// what a key becomes on this screen: target, angles, log of mm per pixel, where the target sits on screen, field of view
+let RAIL = []
+function rail() {
+  const j = C.find(b => b.f === 'moteur_j1'), lieu = { mot: MOT, plat: { c: [0, 0, 0], w: PL.w + 40, h: PL.h + 40 }, j1: { c: v1.copy(j.monde).add(j.C).add(p1.set(5, -430, 60)).toArray() }, fil: { c: [330, FILY + 520, 1090] } }
+  const K = CAM.map(k => { k = { ...k, ...(lieu[k.c] || {}), ...(portrait && k.m || {}) }; const z = portrait ? k.p : k.a; return [...k.c, k.az, k.el, Math.log(Math.max(k.w / (z[2] - z[0]) / W, k.h / (z[3] - z[1]) / H)), (z[0] + z[2]) / 2, (z[1] + z[3]) / 2, k.f || 20] })
+  RAIL = K[0].map((_, n) => courbe(CAM.map(k => k.t), K.map(k => k[n])))
+}
 function cadre(t) {
-  let i = CAM.findIndex(k => k.t > t); if (i < 0) i = CAM.length - 1; if (i < 1) i = 1; const u = clamp((t - CAM[i - 1].t) / (CAM[i].t - CAM[i - 1].t), 0, 1), s = u * u * u * (u * (u * 6 - 15) + 10), a = cle3(CAM[i - 1], etat.x, etat.y), b = cle3(CAM[i], etat.x, etat.y), m = (x, y) => lerp(x, y, s)
-  const c = [0, 1, 2].map(k => m(a.c[k], b.c[k])), z = [0, 1, 2, 3].map(k => m(a.z[k], b.z[k])), az = m(a.az, b.az) + orbite.a, el = clamp(m(a.el, b.el) + orbite.e, -2, 89.5), w = m(a.w, b.w), h = m(a.h, b.h)
-  const zw = (z[2] - z[0]) * W, zh = (z[3] - z[1]) * H, ech = Math.max(w / zw, h / zh), dist = ech * H / 2 / Math.tan(m(CAM[i - 1].f || 20, CAM[i].f || 20) * rad / 2), A = az * rad, E = el * rad      // mm per pixel, then how far back
-  cam.fov = m(CAM[i - 1].f || 20, CAM[i].f || 20); cam.aspect = W / H; cam.setViewOffset(W, H, W / 2 - (z[0] + z[2]) / 2 * W, H / 2 - (z[1] + z[3]) / 2 * H, W, H); cam.near = Math.max(50, dist - 5000); cam.far = dist + 9000
+  let v = RAIL.map(f => f(t)); if (INTRO.camera < 1) { const d = [0, 0, RG.cz, -90, 0, Math.log(2 * RG.R / ANNEAU.d), ANNEAU.x / W, ANNEAU.y / H, 20]; v = v.map((x, i) => lerp(d[i], x, INTRO.camera)) }
+  const f = P.suit(t), c = [v[0] + etat.x * f, v[1] + etat.y * f, v[2]], az = v[3] + orbite.a, el = clamp(v[4] + orbite.e, -2, 89.5), dist = Math.exp(v[5]) * H / 2 / Math.tan(v[8] * rad / 2), A = az * rad, E = el * rad
+  cam.fov = v[8]; cam.aspect = W / H; cam.setViewOffset(W, H, W / 2 - v[6] * W, H / 2 - v[7] * H, W, H); cam.near = Math.max(50, dist - 5000); cam.far = dist + 9000
   cam.position.set(c[0] + Math.cos(A) * Math.cos(E) * dist, c[1] + Math.sin(A) * Math.cos(E) * dist, c[2] + Math.sin(E) * dist); cam.up.set(0, 0, 1); if (el > 80) cam.up.set(-Math.cos(A), -Math.sin(A), 0).lerp(axeZ, clamp((89 - el) / 9, 0, 1) * .5).normalize(); cam.lookAt(...c); cam.updateMatrixWorld(); cam.updateProjectionMatrix()
-  const lx = t > 10 && t < 11.4 ? etat.x * P.suit(t) : c[0]; const bl = P.bleu(t)
+  const lx = t > 10 && t < 11.4 ? etat.x : c[0]; const bl = P.bleu(t)
   cle.target.position.set(lx, c[1] * .5, 500); cle.position.set(lx - 1500, -2600, 3900); contre.target.position.copy(cle.target.position); contre.position.set(lx + 2600, 2600, 1500); cle.target.updateMatrixWorld(); contre.target.updateMatrixWorld()
-ciel.groundColor.set('#cfd5de').lerp(bleuC, bl); ciel.color.set('#ffffff').lerp(bleuP, bl * .4); ciel.intensity = lerp(.72, .75, bl); scene.environmentIntensity = lerp(.56, .5, bl); cle.intensity = lerp(1.75, 1.65, bl); contre.intensity = lerp(.55, .9, bl); cle.shadow.radius = (petit ? 14 : 30) * (t > 10 && t < 11.5 ? .4 : 1); sol.material.opacity = lerp(.13, .3, bl) * lerp(1, .0, P.e(t) * (1 - P.k(t))); sol.material.color.set('#0a1430').lerp(bleuN, bl)
+ciel.groundColor.set('#cfd5de').lerp(bleuC, bl); ciel.color.set('#ffffff').lerp(bleuP, bl * .4); ciel.intensity = lerp(.72, .75, bl); scene.environmentIntensity = lerp(.56, .5, bl); cle.intensity = lerp(1.75, 1.65, bl); contre.intensity = lerp(.55, .9, bl); cle.shadow.radius = (petit ? 14 : 30) * (t > 10 && t < 11.5 ? .4 : 1); sombre.set('#0a1430').lerp(bleuN, bl); sol.material.opacity = lerp(.13, .3, bl) * P.k(t); sol.visible = P.k(t) > 0; sol.material.color.copy(sombre)
   return { c, dist }
 }
 const bleuC = new T.Color('#1f5bff'), bleuP = new T.Color('#cfdcff'), bleuN = new T.Color('#001a66')
@@ -284,31 +305,37 @@ const SEC = $$('main > section'), fond = $('#bleu'), racineS = document.document
 const ETI = $$('.eti').map(el => ({ el, s: +el.closest('section').dataset.i, b: () => C.filter(b => new RegExp(el.dataset.p).test(b.f + '@' + b.u))[+el.dataset.n || 0], dx: +el.dataset.x, dy: +el.dataset.y, px: +(el.dataset.px ?? el.dataset.x / 2), py: +(el.dataset.py ?? el.dataset.y / 2), ligne: $('#fils').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')) }))
 const proj = (v, o = {}) => { v1.copy(v).project(cam); o.x = (v1.x + 1) / 2 * W; o.y = (1 - v1.y) / 2 * H; return o }
 function habille(t) {
-  SEC.forEach((s, i) => { const x = s._t; if (!x) return; const a = +(s.dataset.a ?? .12), z = +(s.dataset.z ?? .86), o = Math.min(sm(a, a + .14, t - i), 1 - sm(z, z + .12, t - i)); x.style.opacity = o; x.style.visibility = o > .01 ? 'visible' : 'hidden'; x.style.transform = `translateY(${(1 - Math.min(1, sm(a, a + .2, t - i))) * 26 - sm(z, z + .14, t - i) * 26}px)` })
+  SEC.forEach((s, i) => { const x = s._t; if (!x) return; const a = +(s.dataset.a ?? .12), z = +(s.dataset.z ?? .86), o = (i ? 1 : INTRO.texte) * Math.min(sm(a, a + .14, t - i), 1 - sm(z, z + .12, t - i)); x.style.opacity = o; x.style.visibility = o > .01 ? 'visible' : 'hidden'; if (i) x.style.transform = `translate3d(0,${((a + z + .12) / 2 - (t - i)) * (x.classList.contains('large') ? 0 : 130)}px,0)` })
   const b = P.bleu(t); if (b <= 0) fond.style.visibility = 'hidden'; else { fond.style.visibility = 'visible'; const c = proj(p1.set(etat.x, etat.y, t > 8 ? RG.cz : 723)), R = Math.hypot(Math.max(c.x, W - c.x), Math.max(c.y, H - c.y)) + 20; fond.style.clipPath = b >= 1 ? 'none' : `circle(${b * R}px at ${c.x}px ${c.y}px)` }
-  racineS.classList.toggle('nuit', P.encre(t) > .5); racineS.classList.toggle('fin', vise >= FIN); racineS.style.setProperty('--t', t / FIN); if (haut) haut.textContent = Math.round(hauteur / 10)
+  racineS.classList.toggle('nuit', P.encre(t) > .5); racineS.classList.toggle('fin', vise >= FIN); racineS.style.setProperty('--t', t / FIN * INTRO.texte); if (haut) haut.textContent = Math.round(hauteur / 10)
   for (const l of ETI) { const u = t - l.s, o = Math.min(sm(.3, .42, u), 1 - sm(.78, .88, u)) * (Math.abs(orbite.a) > 50 ? 0 : 1); l.el.style.opacity = l.ligne.style.opacity = o; if (o <= 0) { l.el.style.visibility = 'hidden'; continue } l.el.style.visibility = 'visible'
     const b = l.corps ||= l.b(); if (!b) continue; const c = proj(p1.copy(b.c).applyMatrix4(b.M4)), w = l.el.offsetWidth, k = Math.min(1, W / 1500), dx = portrait ? l.px : l.dx * k, dy = portrait ? l.py : l.dy * k, X = clamp(dx < 0 ? c.x + dx - w : dx > 0 ? c.x + dx : c.x - w / 2, 12, W - w - 12), Y = clamp(c.y + dy - 11, 74, H - 60), g = clamp(c.x, X, X + w), cote = g === X || g === X + w; l.el.style.transform = `translate(${X}px,${Y}px)`; l.ligne.setAttribute('d', `M${c.x} ${c.y}L${g} ${cote ? Y + 11 : dy < 0 ? Y + 23 : Y - 1}`) }
 }
 
-/* ---------- loop: draws only when something moves ---------- */
-let vise = 0, t = -1, sale = true, survolE = 0, survolV = 0
-function lis() { let i = 0; const y = scrollY + 1; for (; i < SEC.length - 1; i++) if (y < SEC[i + 1]._y) break; const s = SEC[i]; vise = i + clamp((scrollY - s._y) / s._h, 0, 1); vise = Math.min(vise, FIN + .5); sale = true }
+/* ---------- loop: the scroll sets a target, a spring takes the film there. Draws only when something moves ---------- */
+let vise = 0, t = 0, vt = 0, sale = true, survolE = 0, avant = 0, lent = .012, finesse = Math.min(devicePixelRatio, 2), bouge = false
+const lenis = new T.Lenis({ autoRaf: false, lerp: .095, smoothWheel: !doux }), RAIDE = petit ? 11 : 13
+function lis() { const y = lenis.animatedScroll; let i = 0; for (; i < SEC.length - 1; i++) if (y + 1 < SEC[i + 1]._y) break; const s = SEC[i]; vise = Math.min(i + clamp((y - s._y) / s._h, 0, 1), FIN + .5); racineS.classList.toggle('fin', vise >= FIN) }
 function taille() {
-  W = innerWidth; H = toile.clientHeight || innerHeight; portrait = W / H < .9; rendu.setPixelRatio(Math.min(devicePixelRatio, petit ? 2 : 2)); rendu.setSize(W, H, false); compose(portrait); aplat(portrait ? 1 : 0); $('#fils').setAttribute('viewBox', `0 0 ${W} ${H}`)
-  SEC.forEach((s, i) => { s._t = $('.txt', s); s._y = s.offsetTop; s._h = s.offsetHeight }); lis(); sale = true
+  W = innerWidth; H = toile.clientHeight || innerHeight; portrait = W / H < .9; rendu.setPixelRatio(finesse); rendu.setSize(W, H, false); compose(portrait); aplat(portrait ? 1 : 0); rail(); $('#fils').setAttribute('viewBox', `0 0 ${W} ${H}`)
+  const a = $('#attente .bas').getBoundingClientRect(); ANNEAU = { x: a.x + a.width / 2, y: a.y + a.height / 2, d: a.width * 2 * RG.R / 640 }
+  SEC.forEach((s, i) => { s._t = $('.txt', s); s._y = s.offsetTop; s._h = s.offsetHeight }); lenis.resize(); lis(); sale = true
 }
-function image() {
-  figure(t); const j = C.find(b => b.f === 'moteur_j1'); J1c.copy(j.monde).add(j.C).add(v1.set(5, -430, 60)); FILc.set(330, FILY + 520, 1090); const { c } = cadre(t); const kk = P.k(t), ee = P.e(t)
-  contact.voir(kk > .3 && t < 11.4 ? etat.x : lerp(c[0], etat.x, P.suit(t)), c[1] * .3, lerp(.62, .5, P.bleu(t)) * (1 - ee * (1 - kk))); rendu.render(scene, cam); habille(t)
+let ANNEAU
+function image(muet) {
+  figure(t); const { c } = cadre(t), kk = P.k(t), ee = P.e(t), bl = P.bleu(t), sol = (1 - ee * (1 - kk)) * INTRO.ombre
+  contact.voir(lettres.visible ? c[0] : etat.x, c[1] * .3, lerp(.62, .5, bl) * sol, lerp(.2, .42, bl) * sol * (1 - kk), sombre); rendu.render(scene, cam); if (!muet) habille(t)
 }
-function boucle() {
-  requestAnimationFrame(boucle); const d = vise - t; if (Math.abs(d) > .0004) { t += Math.abs(d) > 1.6 || doux ? d : d * .11; sale = true } else if (t !== vise) { t = vise; sale = true }
-  const o = orbite; if (!o.tient) { if (Math.abs(o.a) + Math.abs(o.e) > .02 && bouge) { o.a *= .93; o.e *= .93; sale = true } else if (Math.abs(o.va) > .02) { o.a += o.va; o.va *= .93; sale = true } } bouge = Math.abs(d) > .004
-  const sv = survol ? 1 : 0; if (Math.abs(sv - survolE) > .01) { survolE += (sv - survolE) * .2; sale = true }
-  if (sale) { sale = false; image() }
+function boucle(ici) {
+  requestAnimationFrame(boucle); const brut = (ici - avant) / 1000, dt = Math.min(.05, brut); avant = ici; lenis.raf(ici)
+  if (INTRO.joue) { ouverture(INTRO.s + dt); sale = true }
+  if (doux) { if (t !== vise) { t = vise; sale = true } } else if (Math.abs(vise - t) > 1e-5 || Math.abs(vt) > 1e-4) { const y = t - vise, j = (vt + RAIDE * y) * dt, e = Math.exp(-RAIDE * dt); t = vise + (y + j) * e; vt = (vt - RAIDE * j) * e; sale = true }
+  const o = orbite, f = Math.exp(-4.4 * dt); bouge = Math.abs(vt) > .02
+  if (!o.tient) { if (bouge && Math.abs(o.a) + Math.abs(o.e) > .02) { o.a *= f; o.e *= f; o.va = 0; sale = true } else if (Math.abs(o.va) > .02) { o.a += o.va * dt * 60; o.va *= f; sale = true } }
+  const sv = survol ? 1 : 0; if (Math.abs(sv - survolE) > .01) { survolE += (sv - survolE) * (1 - Math.exp(-13 * dt)); sale = true }
+  if (!sale) return; sale = false; image()
+  if (brut < .1) { lent += (brut - lent) * .04; if (lent > .0215 && finesse > 1.25) { finesse -= .25; lent = .014; rendu.setPixelRatio(finesse); rendu.setSize(W, H, false); sale = true } }      // too slow for this screen: a little less sharp, but fluid
 }
-let bouge = false
 /* ---------- hand: turn the robot, or point at a part once it is flat ---------- */
 const bulle = $('#bulle'), rayon = new V3()
 function piece(ev) {
@@ -326,8 +353,16 @@ let px = 0, py = 0
 addEventListener('pointerdown', e => { if (e.target.closest('a,button,.fiche')) return; if (P.k(t) >= 1) { montre(piece(e), e); return } orbite.tient = true; orbite.va = 0; px = e.clientX; py = e.clientY; racineS.classList.add('tient') })
 addEventListener('pointermove', e => { if (orbite.tient) { const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY; orbite.a -= dx * .28; orbite.va = -dx * .28; if (e.pointerType === 'mouse') orbite.e = clamp(orbite.e + dy * .2, -25, 60); sale = true } else if (e.pointerType === 'mouse') { if (P.k(t) >= 1) montre(piece(e), e); else if (survol || !bulle.hidden) { survol = null; bulle.hidden = true; sale = true } } })
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { orbite.tient = false; racineS.classList.remove('tient') })
-addEventListener('scroll', () => { lis(); if (survol || !bulle.hidden) { survol = null; bulle.hidden = true } }, { passive: true }); addEventListener('resize', taille); document.fonts?.ready.then(taille)
+lenis.on('scroll', () => { lis(); if (survol || !bulle.hidden) { survol = null; bulle.hidden = true } }); addEventListener('resize', taille); document.fonts?.ready.then(taille)
 
-taille(); for (const x of [8.5, 10.7, 3]) { t = x; image() } t = vise; image(); racineS.classList.add('pret'); requestAnimationFrame(boucle)
-window.NANO = { va(x) { vise = t = x; image(); return hauteur }, C, P, CAM, cam, orbite, D, regarde(a) { Object.assign(orbite, a); image() },
+/* ---------- opening: the loader folds into the ring, the ring becomes the robot, the camera steps back ---------- */
+const attends = s => new Promise(r => setTimeout(r, s * 1000)), attente = $('#attente')
+history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(); await rendu.compileAsync(scene, cam); chargement.va(.9); await souffle(true)
+for (const x of [8.5, 10.7, 3]) { t = x; image(true); await souffle(true) }
+t = vise = 0; ouverture(doux ? 99 : 0); image(); lenis.stop(); chargement.va(1); await chargement.fini
+if (!doux) { attente.classList.add('plie'); await attends(1.12) }
+function entre() { racineS.classList.add('pret'); lenis.start(); ouverture(doux ? 99 : 0); sale = true }
+entre(); requestAnimationFrame(x => { avant = x; boucle(x) }); setTimeout(() => attente.remove(), 1600)
+$('#revoir').addEventListener('click', async e => { e.preventDefault(); racineS.classList.add('repart'); await attends(.45); racineS.classList.remove('pret'); lenis.scrollTo(0, { immediate: true, force: true }); t = vise = vt = 0; await attends(.1); racineS.classList.remove('repart'); entre() })
+window.NANO = { get t() { return t }, INTRO, ouverture(s) { ouverture(s); INTRO.joue = false; image() }, va(x) { vise = t = x; vt = 0; image(); return hauteur }, C, P, CAM, cam, orbite, D, regarde(a) { Object.assign(orbite, a); image() },
   boite(re, x) { t = vise = x; image(); const o = [1e9, 1e9, -1e9, -1e9], p = {}; for (const b of C) if (new RegExp(re).test(b.f)) for (let i = 0; i < 8; i++) { const e = [i & 1 ? .5 : -.5, i & 2 ? .5 : -.5, i & 4 ? .5 : -.5]; p1.copy(b.c); for (let k = 0; k < 3; k++) p1.addScaledVector(v1.fromArray(b.R.elements, k * 4), e[k] * b.e[k]); proj(p1.applyMatrix4(b.M4), p); o[0] = Math.min(o[0], p.x / W); o[1] = Math.min(o[1], p.y / H); o[2] = Math.max(o[2], p.x / W); o[3] = Math.max(o[3], p.y / H) } return o.map(v => +v.toFixed(3)) } }

@@ -4,13 +4,16 @@
 
 - `nano.js`: `P` holds the tracks (joints, base, colours), `CAM` the camera keys, `CHAINE` / `SUIT` / `BASE` the exploded view. Time is the section number plus how far it has scrolled.
 - `nano.bin` and `nano.json`: the robot itself, 356 shapes and 400 bodies, built from the CAD below.
-- `vendor/three.js`: the parts of three.js r188 and meshoptimizer 1.3.0 the page uses (both MIT).
+- `vendor/three.js`: the parts of three.js r188, meshoptimizer 1.3.0 and lenis 1.3.32 the page uses (all MIT).
+
+- The loader is drawn by the small script in `index.html`: Nano's S, that folds into the ring. `INTRO` and `ouverture()` in `nano.js` take over from there.
+- The scroll is smoothed by lenis, then a spring drives the time. Every track is one smooth curve: to rest somewhere, give two equal keys.
 
 In the console, `NANO.va(5.5)` jumps to any moment.
 
 ## Rebuild the 3D after a CAD change
 
-The CAD is `robot/archives/prototype-20261225/neuf/project`. Python needs numpy, scipy, trimesh, manifold3d, networkx, cadquery, embreex and rectpack. Node needs `three`, `meshoptimizer` and `esbuild` (`npm i --no-save` in this folder).
+The CAD is `robot/archives/prototype-20261225/neuf/project`. Python needs numpy, scipy, trimesh, manifold3d, networkx, cadquery, embreex and rectpack. Node needs `three`, `meshoptimizer`, `lenis` and `esbuild` (`npm i --no-save` in this folder).
 
 ```bash
 python modele.py <project> /tmp/nano-3d   # CAD to bodies, normals, soft light baked per vertex (1 min)
