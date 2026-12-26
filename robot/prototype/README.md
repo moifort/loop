@@ -54,13 +54,13 @@ Ce qui fait monter le chiffre, ce sont les essais, pas un calcul de plus. Le pre
 ## À toi de trancher
 
 1. **Les deux ateliers et la batterie.** Les messages sont prêts, à toi de les envoyer. Aucun devis n’est reçu : les prix d’atelier sont estimés.
-2. **La recharge.** La station par induction prévue (29,2 V) ne va plus avec cette batterie. Aujourd’hui : une prise et un chargeur de 12,6 V. Et une batterie Li-ion ne se charge ni la nuit, ni seule : c’est l’inverse d’une recharge autonome. Pour celle-ci, il faudra changer de batterie, et revoir la tension des servos.
+2. **La recharge : tranché le 26 décembre, Nano se recharge seul la nuit.** La batterie prévue reste, à condition que Rebelcell l’accepte par écrit : la question est dans le message à envoyer. La station par induction est à refaire pour 12,3 V et 2 A. **Tant que les cinq conditions de [DECISIONS.md](7-preuves/DECISIONS.md) ne sont pas remplies, on charge à la prise, de jour, avec quelqu’un à la maison.**
 3. **Le bras qui descend courant coupé.** Il est freiné, pas retenu. Un frein mécanique à J1 et J2 le retiendrait, au prix de pièces et de poids en hauteur. Pas étudié en détail. Je conseille d’essayer sans.
 4. **Un cinquième ST-3200 d’avance**, 325 € l’un, environ 400 avec les taxes (estimé). Utile seulement si E3 passe : sans lui, un moteur mort arrête tout pendant deux à quatre semaines.
 
 ## À savoir avant de l'allumer
 
 - **Le bouton d'arrêt fait descendre le bras**, freiné, en quelques secondes. S'il est sorti sur le côté, le S descend avec lui. Pour finir une séance : `x`, Nano se replie, puis couper.
-- **Batterie lithium** : chargeur de 12,6 V seulement, sur un sol dur, quelqu'un à la maison, jamais la nuit.
+- **Batterie lithium** : chargeur de 12,6 V seulement, sur un sol dur, quelqu'un à la maison, jamais la nuit tant que les cinq conditions de la charge de nuit ne sont pas remplies.
 - **Si le bouton ne coupe plus le bras** (relais collé) : une personne tient le bras et le S, l’autre tire le fusible F1. Il n’y a plus de frein, tout tombe d’un coup.
 - **Une fois par mois** : `nano-calibrer --verifier`. Le plastique plie lentement.

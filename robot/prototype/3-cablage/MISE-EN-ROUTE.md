@@ -245,7 +245,7 @@ Il n'y a qu'un gros relais. **S'il colle pendant l'usage, appuyer ne coupe plus 
 ## Batterie Li-ion : charge et feu
 - **Avant l'achat** : demander au fabricant le rapport d'essai **IEC 62133**, dont il ne parle nulle part, et une copie du rapport **UN38.3** que son manuel annonce. Pas de rapport, pas d'achat.
 - **Uniquement un chargeur Li-ion 12,6 V.** Jamais un chargeur au plomb (14,4 V), ni l'ancien 29,2 V.
-- **Charger interrupteur sur O, arrêt d'urgence enfoncé, sur un sol dur, un détecteur de fumée dans la pièce, avec une minuterie de 3 h.** Jamais la nuit, jamais seul à la maison. Coller à côté de la prise : « interrupteur sur O, bouton enfoncé ». 3 h à 4 A rendent 40 % environ : une charge complète se fait en trois fois.
+- **Charger interrupteur sur O, arrêt d'urgence enfoncé, sur un sol dur, un détecteur de fumée dans la pièce, avec une minuterie de 3 h.** Jamais la nuit, jamais sans personne à la maison, tant que les cinq conditions de la charge de nuit ne sont pas remplies (`../7-preuves/DECISIONS.md`). Coller à côté de la prise : « interrupteur sur O, bouton enfoncé ». 3 h à 4 A rendent 40 % environ : une charge complète se fait en trois fois.
 - Ôter le bouchon BC, brancher d'abord le robot, puis la prise murale. Pour finir : prise murale, fiche XT60, bouchon BC.
 - Charge entre 0 et 45 °C (manuel, p. 6). Batterie rentrée de voiture en hiver : deux heures à l'intérieur d'abord. Au-dessus de 45 °C, on arrête tout.
 - **Choc, bosse, odeur, gonflement : la batterie sort de la maison et ne se recharge plus.**

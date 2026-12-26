@@ -17,7 +17,9 @@ Un stock change dans la journée : relire chaque page avant de payer.
 
 1. **Le relais, une minute.** Taper 915-6666 sur rs-particuliers.com. La référence du fabricant doit finir par « DR » ou « DR/2 ». S'il n'y est pas, prendre les trois lignes « secours » d'`achats.csv`, commander les ampoules H7 tout de suite et suivre `../3-cablage/RELAIS-DE-SECOURS.md`.
 2. **Les deux devis d'atelier, et la question à Ameco.** Les trois messages sont prêts dans `ATELIER.md`. Rien n'est chiffré par un atelier à ce jour.
-3. **La batterie : deux papiers à demander à Rebelcell** pour la 12V30 AV. Message : « Could you please send me the IEC 62133 test report and the UN38.3 test summary for the 12V30 AV (2025 model)? » Pas de papiers, pas de batterie.
+3. **La batterie : deux papiers et une question à Rebelcell** pour la 12V30 AV. Message : « Could you please send me the IEC 62133 test report and the UN38.3 test summary for the 12V30 AV (2025 model)? I also plan to charge it every night inside a mobile robot, with nobody watching, using a fixed CC/CV charger limited to 2 A and 12.3 V. Do you allow this use, and does the BMS cut an over-voltage by itself, at what voltage? »
+   - **Pas de papiers** : pas de batterie.
+   - **Les papiers, mais pas d'accord pour la nuit** : ne pas l'acheter non plus. Nano doit se recharger seul la nuit : il faut alors revoir l'alimentation (`../7-preuves/DECISIONS.md`).
 4. **Une question à aifitlab** : le disque d'alu est-il dans chaque boîte de ST-3200 ? La fiche du fabricant le montre, la page du vendeur n'en parle pas. Il sert deux fois : pour l'essai du premier moteur, puis pour de bon à J4, où il entraîne l'avant-bras. Message : « Does every ST-3200-C001 ship with its 15T aluminium output disc (Ø 29.9 mm, 8 × M3)? I need it for one servo now, and for one of three more servos later. »
    - **Oui** : ne pas commander le bras de servo de rc-car-online.de, 33 € de moins.
    - **Non** : commander le bras pour l'essai, et ajouter le disque de J4 au lot B (`ATELIER.md`).
@@ -72,7 +74,7 @@ Un stock change dans la journée : relire chaque page avant de payer.
 |---|---|---|
 | **1** · 2 576 € | **E3** : le ST-3200 porte 1,75 kg au levier pendant 30 minutes, sous 60 °C, à 12,0 puis à 12,6 V | on s'arrête, 1 084 € dépensés. Suite dans le plan d'essais |
 | **2** · 2 227 € | **E1** : la pièce témoin et sa colle tiennent. **E2** : les moteurs reçus sont les bons. **E4** : la roue tourne sans forcer | on corrige l'impression ou la roue, rien d'autre n'est acheté |
-| **La batterie**, dans la vague 2 | les **deux papiers** sont arrivés | chercher une autre batterie |
+| **La batterie et son chargeur**, dans la vague 2 | les **deux papiers** sont arrivés, et Rebelcell accepte **par écrit** la charge de nuit sans surveillance | chercher une autre batterie |
 | **3** · 1 319 € | **E5 et E6** : le premier bloc tient la charge, puis vingt arrêts brusques | on retouche ce bloc avant de payer les deux autres |
 
 La vague 2 peut partir avant la 1 : elles ne dépendent pas des mêmes essais.

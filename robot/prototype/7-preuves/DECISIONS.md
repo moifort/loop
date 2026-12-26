@@ -28,6 +28,15 @@ Emprise 65 × 27 cm, S de 770 mm replié et 1 288 mm déplié, bras de 72 cm, se
 - **Bouton d'arrêt Schneider XB4BS8444**, collerette chromée. Même hauteur que sur le dessin : sommet à 159 mm.
 - **Fusibles au plus juste** : 25 A sur la batterie, 10 A pour J1, J2 et le bras, 5 A pour les roues (calculé). Celui de J2 se prouve bras tenu, à l’essai. Si une barre de seuil fait sauter celui des roues : 7,5 A, et le logiciel remonte de 3,8 à 6 A.
 - **La station de charge par induction (29,2 V) ne convient plus** à cette batterie.
+- **Nano se recharge seul la nuit** (décidé le 26 décembre), **avec la même batterie Li-ion**. Une LiFePO4 12 V est plus sûre, mais elle ne va pas : 13,6 V chargée, plus 0,5 V à un arrêt net, soit 14,1 V (calculé). Les petits moteurs lâchent à 14 V, et aucune fiche de moteur ne dépasse 12,6 V. Celles de 12 Ah ont aussi deux fois moins d’énergie et n’entrent pas dans le berceau.
+- **La charge de nuit s’ouvre quand les cinq conditions sont remplies.** Avant, jamais la nuit ni seul :
+  1. Rebelcell a envoyé le rapport IEC 62133 et accepte cette charge **par écrit**.
+  2. La station s’arrête à **12,3 V et 2 A**, au lieu de 12,6 V et 4 A : les cellules travaillent moins, on perd environ 10 % d’autonomie (estimé).
+  3. Une coupure **indépendante du logiciel** arrête la charge si la batterie chauffe ou si la tension dépasse 12,6 V. À dessiner avec la station.
+  4. Moteurs coupés pendant la charge, plaque sur un sol dur, rien qui brûle autour, détecteur de fumée dans la pièce.
+  5. Dix charges complètes de jour, surveillées, température notée, sans rien d’anormal.
+- **Ce qui reste** : un défaut à l’intérieur d’une cellule peut prendre feu malgré tout. C’est rare, ces barrières ne l’annulent pas.
+- **Si Rebelcell refuse** : LiFePO4 24 V avec un convertisseur 12 V pour les moteurs, le schéma d’avant. Plus sûr, mais plus de câbles et un socle à redessiner.
 
 ## Fils et USB
 - **Câble de la caméra de main : LINDY 36734, Ø 3,5 mm**, coupé à 2,21 m, quatre soudures à manchon dans la paume. Un seul câble traverse les cinq articulations, sans prise au milieu. Aucune donnée d’endurance : c’est une pièce d’usure, à regarder chaque mois.

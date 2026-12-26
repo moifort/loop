@@ -2,12 +2,13 @@
 
 Conception du 25 décembre 2026, validée par Thibaut. Redessinée le 26 décembre : station plate, un seul boîtier. Rien n’est acheté ni mesuré.
 
-> **À trancher avant d’acheter : la batterie.** Le prototype est passé le 25 décembre au soir à une Li-ion 12 V de 30 Ah, chargée à 12,6 V.
-> - Une sortie à 29,2 V la détruirait. La station doit sortir **12,6 V**, une tension que la fiche du TE03 ne cite pas.
-> - Sa [notice de mise en route](../../prototype/3-cablage/MISE-EN-ROUTE.md) interdit de la charger la nuit ou sans personne à la maison. C’est l’inverse de cette station.
-> - Avis : garder la recharge autonome pour une batterie LiFePO4, et ne pas laisser la Li-ion charger seule. En 12 V, une LiFePO4 se charge à 14,6 V, à comparer à la limite des servos.
+> **Tranché le 26 décembre : Nano se recharge seul la nuit, avec la batterie Li-ion 12 V de 30 Ah du prototype.**
+> - La station doit sortir **12,3 V et 2 A**. 29,2 V détruiraient la batterie. La fiche du TE03 ne cite pas 12,3 V : à demander au fabricant.
+> - Il manque une coupure indépendante du logiciel, sur la température et la tension de la batterie. À dessiner.
+> - Une LiFePO4 12 V a été écartée : 14,1 V à un arrêt net (calculé), les petits moteurs lâchent à 14 V.
+> - La nuit ne s’ouvre qu’après les cinq conditions de [DECISIONS.md](../../prototype/7-preuves/DECISIONS.md). **Ne rien acheter pour la station avant la réponse de Rebelcell.**
 >
-> Les calculs d’énergie et de chaleur plus bas sont ceux de la LiFePO4 24 V d’origine. À 12,6 V, les mêmes 27 W demandent 2,1 A.
+> Les calculs d’énergie et de chaleur plus bas sont ceux de la LiFePO4 24 V d’origine. À 12,3 V et 2 A, elle donne 25 W à la batterie.
 
 - 3D · [Station de recharge de Nano](https://claude.ai/artifact/EZ84LdBzDcyeRPgRe9G3W2), privée. Onglet « Build it » pour le montage, « Try it » pour voir Nano se garer. Copie dans [`station/project/`](station/project/).
 - [Questions au fabricant et essais sur table](essais.md), à faire avant d’imprimer.
