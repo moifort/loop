@@ -60,15 +60,15 @@ const P = {
   k: piste([9.96, 0], [10.5, 1], [10.76, 1], [11.62, 0]),
   socle: piste([3.252, 0], [3.549, 1], [3.96, 1], [4.13, 0]),                                       // the stand, as high as the hand can put something down
 }
-// « Conçu pour durer »: Nano opens where it stands and every body slams home at once, like a door (ferme, at CLAQUE); the four wheels snap on one after
-// the other (ROUE_T), the screws drive in from the base up (visse). Then the closed robot, in one block, lifts off (ENVOL) and drops: one single bounce,
-// and all the weight lands at VERROU, with the shockwave (onde), one kick of the camera (choc) and of the title (ressort). Nano itself never bends nor trembles
-const BOND = 3.99, FRONT = 4.27, CLAQUE = 4.42, ENVOL = 5.35, VERROU = 5.46, TOURS = 6, ROUE_T = [4.93, 4.98, 5.03, 5.08]
+// « Conçu pour durer »: Nano rises as it opens, and is put together in the air: every body slams home at once, like a door (ferme, at CLAQUE), the four wheels
+// snap on one after the other (ROUE_T), the screws drive in from the base up (visse). Only then, locked in one block, it drops (LACHE) and lands with all its
+// weight at VERROU: no jump before, no rebound after. The shockwave (onde), one kick of the camera (choc) and of the title (ressort) take the hit
+const BOND = 3.99, FRONT = 4.27, CLAQUE = 4.42, LACHE = 5.4, VERROU = 5.46, HAUT = 190, TOURS = 6, ROUE_T = [4.93, 4.98, 5.03, 5.08]
 const ferme = t => { const u = clamp((t - FRONT) / (CLAQUE - FRONT), 0, 1); return u ** 2.2 }      // leaves the top at once and lands at full speed
 const claque = (b, t) => clamp((t - ROUE_T[b.roueN] + .1) / .1, 0, 1) ** 3
 const visse = (b, t) => clamp((t - 4.9 - .28 * (1 - b.dE) - .04 * b.h) / .12, 0, 1)
 const jaillit = u => u <= 0 ? 0 : u >= 1 ? 1 : sm(0, 1, u ** .8)
-const saut = t => { const u = (t - ENVOL) / (VERROU - ENVOL); return u <= 0 || u >= 1 ? 0 : 95 * (u < .62 ? sm(0, .62, u) : 1 - ((u - .62) / .38) ** 2) }      // a slow lift, then gravity
+const enAir = t => t <= BOND || t >= VERROU ? 0 : HAUT * (t < LACHE ? sm(BOND, FRONT + .04, t) : 1 - ((t - LACHE) / (VERROU - LACHE)) ** 2)      // up while it opens, then gravity alone
 const secousse = (t, d, n) => { const u = (t - VERROU) / d; return u <= 0 || u >= 1 ? 0 : Math.exp(-4 * u) * Math.sin(u * n * Math.PI) * (1 - u) }
 const choc = t => secousse(t, .15, 2), ressort = t => secousse(t, .15, 3)
 const FIN = 12
@@ -87,8 +87,10 @@ const CAM = [
   { t: 3.72, c: [130, 0, 970], az: -60, el: 5, w: 1500, h: 2140, a: [.38, .07, .88, .95], p: [.03, .04, .78, .62] },
   { t: 3.95, c: [130, 0, 970], az: -68, el: 5, w: 1500, h: 2140, a: [.38, .07, .88, .95], p: [.03, .04, .78, .62] },
   { t: 4.22, c: [420, 0, 1130], az: -66, el: 10, w: 2450, h: 2620, a: [.31, .02, 1.09, .97], p: [.02, .05, .98, .86], f: 30, m: { c: [400, 0, 1080], w: 2050, h: 2700 } },      // the top of the leap: no rest there either
-  { t: 4.64, c: [220, 0, 710], az: -61, el: 9, w: 1600, h: 1700, a: LD, p: [.04, .05, .96, .72], f: 28 },
-  { t: 5.41, c: [200, 0, 690], az: -56, el: 7, w: 1500, h: 1560, a: LD, p: PH, f: 26 },
+  { t: 4.64, c: [220, 0, 790], az: -61, el: 9, w: 1600, h: 1800, a: LD, p: [.04, .05, .96, .72], f: 28 },
+  { t: 5.34, c: [200, 0, 775], az: -57, el: 7, w: 1500, h: 1760, a: LD, p: PH, f: 26 },
+  { t: 5.47, c: [200, 0, 775], az: -57, el: 7, w: 1500, h: 1760, a: LD, p: PH, f: 26 },      // still during the fall, then closer
+  { t: 5.635, c: [200, 0, 690], az: -56, el: 7, w: 1500, h: 1560, a: LD, p: PH, f: 26 },
   { t: 5.68, c: [200, 0, 690], az: -56, el: 7, w: 1500, h: 1560, a: LD, p: PH, f: 26 },
   { t: 5.86, c: [90, -60, 600], az: -48, el: 11, w: 1560, h: 1560, a: LD, p: PH, f: 24 },
   { t: 6.08, c: [-230, 0, 350], az: -44, el: 15, w: 1660, h: 1120, a: LD, p: PH, f: 24 },
@@ -675,7 +677,7 @@ function figure(t, force) {
     for (let i = 0; i < JOINTS.length; i++) qCur[JOINTS[i]] = P[JOINTS[i]](t)
     const av = x / 48 / rad, cote = y / 48 / rad, tour = cap * 324 / 48
     for (let i = 0; i < 4; i++) qCur[ROUES_K[i]] = roues[i] * av + roues[i] * GL[i] * cote - tour
-    pose(qCur); base.compose(p1.set(x, y, saut(t)), basq.setFromAxisAngle(axeZ, cap * rad), v1.set(1, 1, 1)); etat.x = x; etat.y = y; etat.cap = cap
+    pose(qCur); base.compose(p1.set(x, y, enAir(t)), basq.setFromAxisAngle(axeZ, cap * rad), v1.set(1, 1, 1)); etat.x = x; etat.y = y; etat.cap = cap
     for (let i = 0; i < LI.length; i++) {
       const l = LI[i]; l.BL.copy(base).multiply(l.W)
       if (e || ouvre) l.IQ.setFromRotationMatrix(l.W).invert()
@@ -752,7 +754,7 @@ let W = 1, H = 1, Hv = 1, portrait = false, orbite = { a: 0, e: 0, va: 0, ve: 0,
 let RAIL = [], lastLx = 1e9, lastLy = 1e9
 const vCam = new Float64Array(9), cCam = [0, 0, 0]
 // upright, the picture stops where the chapter's text really begins: [from, to, which .txt]. The flat view is the other way round, its text is above
-const BORDS = [[0, .01, 0], [3.36, 3.95, 1], [5.41, 5.86, 2], [6.42, 6.7, 3], [8.24, 8.74, 4], [9.3, 9.8, 5], [10.44, 10.98, 6]]
+const BORDS = [[0, .01, 0], [3.36, 3.95, 1], [5.3, 5.86, 2], [6.42, 6.7, 3], [8.24, 8.74, 4], [9.3, 9.8, 5], [10.44, 10.98, 6]]
 function cadreTexte(k) {
   const z = [...k.p], b = BORDS.find(b => k.t >= b[0] && k.t <= b[1]); if (!b) return z
   const x = [...$$('.txt')[b[2]].children]
@@ -1066,7 +1068,7 @@ function tPourY(y) {
   const s = SEC[i]; return Math.min(s._i + clamp((y - s._y) / s._h, 0, 1) * s._d, FIN)
 }
 // the long plays, seconds -> t. 1: Nano fetches the orange, unfolds and puts it 1.80 m up. 2: it opens, closes again and locks. 3: it folds, parks on its plate and charges. 4: it unfolds, looks at the room and takes the mug
-const ALLURES = [null, piste([-.3, -.25], [0, 0], [.7, .5], [1.6, .84], [2.6, 1.4], [3.77, 2.2], [4.4, 2.75], [5.7, 3.27], [7.05, 3.74], [7.3, 3.8], [7.8, 3.95]), piste([-.3, 3.85], [0, 3.95], [.2, 4.05], [.69, 4.27], [1.02, 4.42], [1.5, 4.64], [1.8, 4.83], [3.05, 5.29], [3.25, 5.35], [3.8, 5.46], [4.7, 5.64]), piste([-.3, 5.6], [0, 5.64], [2.3, 6.03], [2.55, 6.09], [4, 6.34], [4.3, 6.37], [6.3, 6.65], [6.6, 6.68]), piste([-.3, 6.66], [0, 6.68], [1.9, 7.08], [3.4, 7.34], [6.6, 7.9], [7.8, 8.08], [9.4, 8.36], [10.4, 8.5], [10.8, 8.55], [11.35, 8.615], [12.5, 8.71], [12.7, 8.72])], DUREES = [0, 7.8, 4.7, 6.6, 12.7]
+const ALLURES = [null, piste([-.3, -.25], [0, 0], [.7, .5], [1.6, .84], [2.6, 1.4], [3.77, 2.2], [4.4, 2.75], [5.7, 3.27], [7.05, 3.74], [7.3, 3.8], [7.8, 3.95]), piste([-.3, 3.85], [0, 3.95], [.2, 4.05], [.69, 4.27], [1.02, 4.42], [1.5, 4.64], [1.8, 4.83], [3.05, 5.29], [3.25, 5.35], [3.5, 5.4], [3.72, 5.46], [4.7, 5.64]), piste([-.3, 5.6], [0, 5.64], [2.3, 6.03], [2.55, 6.09], [4, 6.34], [4.3, 6.37], [6.3, 6.65], [6.6, 6.68]), piste([-.3, 6.66], [0, 6.68], [1.9, 7.08], [3.4, 7.34], [6.6, 7.9], [7.8, 8.08], [9.4, 8.36], [10.4, 8.5], [10.8, 8.55], [11.35, 8.615], [12.5, 8.71], [12.7, 8.72])], DUREES = [0, 7.8, 4.7, 6.6, 12.7]
 const secondes = (x, n) => { let a = 0, b = DUREES[n]; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (ALLURES[n](m) < x) a = m; else b = m } return (a + b) / 2 }
 const rampe = u => { const a = .012, r = .06, k = 1 / (1 - (a + r) / 2); return u < a ? k * u * u / 2 / a : u > 1 - r ? 1 - k * (1 - u) ** 2 / 2 / r : k * (u - a / 2) }      // off at once, a soft stop
 function etapeProche(y) {
