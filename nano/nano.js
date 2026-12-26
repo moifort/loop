@@ -168,7 +168,7 @@ const coupee = m => { const f = m.onBeforeCompile; m.onBeforeCompile = s => { f(
 // the nerve signal at a length s of cable: x, the orders leaving the computer (a front and its tail, every 1050 mm); y, the senses coming back (every 1700 mm). k stretches the tail
 const uNerf = { uPh: { value: 0 }, uNe: { value: 0 }, uV: uni.uV }
 const ONDE_GLSL = 'vec2 ondes(float s, float k) { float a = fract(uPh - s / 1050.) * 1050., b = fract(uPh * .5 + .3 + s / 1700.) * 1700.; return vec2(exp(-a / (120. * k)) + exp((a - 1050.) / 70.), .75 * (exp(-b / (90. * k)) + exp((b - 1700.) / 70.))); }\n'
-const vive = m => { const f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); Object.assign(s.uniforms, uNerf); s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vZ, vS; attribute float nerf; uniform float uV, uPh, uNe;\n' + ONDE_GLSL + 'void main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\nvS = nerf; vec2 no = ondes(nerf, 1.); transformed += objectNormal * (1.3 + uNe * 1.6 * max(no.x, no.y)) * step((batchingMatrix * vec4(position, 1.)).z, uV);').replace(...ZV); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vZ, vS; uniform float uPh, uNe;\n' + ONDE_GLSL + 'void main() {').replace('uniform float uE,', 'uniform float uV, uE,').replace('#include <opaque_fragment>', 'float vif = smoothstep(uV + 2., uV - 60., vZ); outgoingLight = mix(outgoingLight, diffuseColor.rgb * (.75 + .5 * max(dot(normal, normalize(vViewPosition)), 0.)), vif * .8); vec2 no = ondes(vS, 1.) * uNe * vif; outgoingLight = mix(outgoingLight * (1. - .5 * uNe * vif), vec3(1.2, .78, .44), .85 * clamp(no.x, 0., 1.)); outgoingLight = mix(outgoingLight, vec3(.42, .74, 1.15), clamp(no.y, 0., 1.) * (1. - clamp(no.x, 0., 1.)));\n#include <opaque_fragment>') }; return m }
+const vive = m => { const f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); Object.assign(s.uniforms, uNerf); s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vZ, vS; attribute float nerf; uniform float uV, uPh, uNe;\n' + ONDE_GLSL + 'void main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\nvS = nerf; vec2 no = ondes(nerf, 1.); transformed += objectNormal * (1.3 + uNe * 1.6 * max(no.x, no.y)) * step((batchingMatrix * vec4(position, 1.)).z, uV);').replace(...ZV); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vZ, vS; uniform float uPh, uNe;\n' + ONDE_GLSL + 'void main() {').replace('uniform float uE,', 'uniform float uV, uE,').replace('#include <opaque_fragment>', 'float vif = smoothstep(uV + 2., uV - 60., vZ); outgoingLight = mix(outgoingLight, diffuseColor.rgb * (.75 + .5 * max(dot(normal, normalize(vViewPosition)), 0.)), vif * .8); float bas = uNe * vif * smoothstep(230., 130., vZ); vec2 no = ondes(vS, 1.) * uNe * vif * (1. - .72 * bas); outgoingLight = mix(mix(outgoingLight * (1. - .5 * uNe * vif), vec3(.16, .13, .36), .74 * bas), vec3(1.2, .78, .44), .85 * clamp(no.x, 0., 1.)); outgoingLight = mix(outgoingLight, vec3(.42, .74, 1.15), clamp(no.y, 0., 1.) * (1. - clamp(no.x, 0., 1.)));\n#include <opaque_fragment>') }; return m }
 const MATS_PLEIN = [mat({ roughness: .46 }), mat({ roughness: .38 }), mat({ roughness: .42, metalness: .92 }), mat({ roughness: .5 }, .7)]
 const MATS_COUPE = [coupee(mat({ roughness: .46 })), coupee(mat({ roughness: .38 })), coupee(mat({ roughness: .42, metalness: .92 })), vive(mat({ roughness: .5 }, .7))]
 const VERRE = new T.MeshBasicMaterial({ color: '#eaf0ff', transparent: true, depthWrite: false }); VERRE.onBeforeCompile = s => { s.uniforms.uV = uni.uV; s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vZ; varying vec3 vN, vP;\nvoid main() {').replace('#include <project_vertex>', ZV[1] + '\nvN = normalMatrix * mat3(batchingMatrix) * normal; vP = -mvPosition.xyz;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vZ; varying vec3 vN, vP; uniform float uV;\nvoid main() {\nif (vZ > uV) discard;').replace('#include <opaque_fragment>', 'float bord = 1. - abs(dot(normalize(vN), normalize(vP))); diffuseColor.a = .022 + .34 * pow(bord, 2.6);\n#include <opaque_fragment>') }
@@ -540,6 +540,19 @@ await souffle()
   for (let i = 0; i < refs.length; i += 2) nerf[refs[i]] = refs[i + 1].d
   lot.geometry.setAttribute('nerf', new T.BufferAttribute(nerf, 1))
 }
+// the brain: the cables around it step back (`bas` in `vive`), the Raspberry Pi stays solid in the glass robot and beats, slowly and never off, as each wave of orders leaves it
+const CERVEAU = (() => {
+  const b = C.find(b => b.f === 'calculateur'), G = new T.BufferGeometry(), S = b.lot.geometry, { indexStart, indexCount } = b.lot.getGeometryRangeAt(b.lot.getGeometryIdAt(b.id)), u = { ...uNerf, uBat: { value: 0 }, uC: { value: b.c } }
+  G.setAttribute('position', S.attributes.position); G.setAttribute('normal', S.attributes.normal); G.setAttribute('lum', S.attributes.lum); G.setIndex(S.index); G.setDrawRange(indexStart, indexCount)
+  const corps = new T.Mesh(G, new T.ShaderMaterial({ uniforms: u,
+    vertexShader: 'uniform vec3 uC; uniform float uBat; attribute vec2 lum; varying vec3 vN, vP, vO; varying float vZ, vL; void main() { vL = lum.x; vO = normal; vec3 p = uC + (position - uC) * (1.04 + .07 * uBat); vec4 m = modelViewMatrix * vec4(p, 1.); vZ = (modelMatrix * vec4(p, 1.)).z; vN = normalMatrix * normal; vP = -m.xyz; gl_Position = projectionMatrix * m; }',
+    fragmentShader: 'uniform float uBat, uNe, uV; varying vec3 vN, vP, vO; varying float vZ, vL; void main() { if (vZ > uV) discard; vec3 o = abs(normalize(vO)); float f = (o.y > .7 ? .8 : o.z > .7 ? 1. : .42) * mix(.3, 1., vL * vL); vec3 c = mix(vec3(.78, .27, .07), vec3(1., .74, .42), uBat); gl_FragColor = vec4(mix(vec3(.05, .09, .3), c, uNe) * f, 1.);\n#include <colorspace_fragment>\n}' }))
+  const lueur = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ uniforms: u, transparent: true, depthTest: false, depthWrite: false, blending: T.AdditiveBlending,
+    vertexShader: 'uniform vec3 uC; uniform float uBat; varying vec2 vU; void main() { vU = position.xy * 2.; vec4 m = modelViewMatrix * vec4(uC, 1.); m.xy += position.xy * (330. + 70. * uBat); gl_Position = projectionMatrix * m; }',
+    fragmentShader: 'uniform float uBat, uNe; varying vec2 vU; void main() { float r = max(0., 1. - length(vU)); gl_FragColor = vec4(1., .5, .18, r * r * (.14 + .3 * uBat) * uNe); }' }))
+  for (const m of [corps, lueur]) { m.matrixAutoUpdate = false; m.frustumCulled = false; m.visible = false; monde.add(m) } lueur.layers.set(1); lueur.renderOrder = 4
+  return { b, u, l: [corps, lueur] }
+})()
 await souffle()
 
 function figure(t, force) {
@@ -614,7 +627,7 @@ function figure(t, force) {
   }
   const To = t < VERROU ? CLAQUE : VERROU, oc = (t - To) / .2; onde.visible = oc > 0 && oc < 1; if (onde.visible) { onde.position.set(x, y, 4); onde.scale.setScalar(300 + 1500 * (1 - (1 - oc) ** 2.4)); onde.material.opacity = .7 * (1 - oc) ** 2 }
   regard(t)
-  const ne = P.nerf(t); uNerf.uNe.value = ne; uNerf.uPh.value = nerfPhase;
+  const ne = P.nerf(t); uNerf.uNe.value = ne; uNerf.uPh.value = nerfPhase; CERVEAU.u.uBat.value = (.5 + .5 * Math.cos((nerfPhase - .03) * 2 * Math.PI)) ** 1.6; for (const m of CERVEAU.l) { m.visible = ne > .004; if (m.visible) { m.matrix.copy(CERVEAU.b.M4); m.matrixWorldNeedsUpdate = true } }
   return poseSale
 }
 
@@ -682,7 +695,7 @@ const BOITES = OBJETS.map(([n, [a, b]], i) => { const el = document.body.appendC
 for (const l of ETI) { l.ligne.setAttribute('class', 'fil-capteur'); l.ombre = l.ligne.cloneNode(); l.ombre.setAttribute('class', 'fil-capteur ombre'); l.ligne.before(l.ombre) }
 
 // the sensor beside its name: a wire frame of its real CAD, turning on itself. Every frame keeps the sharp edges and the outline; a small depth map (`Z`) tells what the part hides, drawn faint
-const INCL = .38, FIL = ETI.map(l => {
+const INCL = .38, FIL = ETI.filter(l => $('canvas', l.el)).map(l => {
   const cv = $('canvas', l.el), P3 = [], F3 = [], u = new Uint16Array(vb.buffer), u32 = new Uint32Array(ib.buffer), bs = C.filter(b => new RegExp(l.el.dataset.p).test(b.f + '@' + b.u)), c0 = bs[0].c, R = bs[0].geo.R, z = l.el.dataset.haut === 'z', cles = new Map()
   for (const b of bs) {
     const g = b.geo, id = []
@@ -802,7 +815,8 @@ function habille(t) {
     const c = proj(p1.copy(b.c).applyMatrix4(b.M4)), w = l._w, h = l._h, serre = l.el.dataset.serre && (portrait ? H <= 760 : W < 1200), [ox, oy] = serre ? l.el.dataset[portrait ? 'court' : 'serre'].split(' ') : portrait ? [l.px, l.py] : [l.dx, l.dy], dx = ox * kEti, dy = oy * kEti, sg = dx < 0 ? -1 : 1, plat = (portrait ? 14 : 30) * kEti
     const X = Math.round(sg > 0 ? Math.min(c.x + dx + plat + 9, W - w - 12) : Math.max(c.x + dx - plat - 9 - w, 12)), ky = Math.round(clamp(c.y + dy, 12 + h / 2, H - h / 2 - 12)) + .5, Y = Math.round(ky - h / 2)
     const tr = `translate3d(${X}px,${Y}px,0)`; if (tr !== l._t) { l._t = tr; l.el.style.transform = tr }
-    const f = v => v.toFixed(1), gx = sg > 0 ? X - 9 : X + w + 9, kx = sg > 0 ? Math.min(c.x + dx, gx - 10) : Math.max(c.x + dx, gx + 10), D = Math.hypot(kx - c.x, ky - c.y) || 1
+    const f = v => v.toFixed(1), gx = sg > 0 ? X - 9 : X + w + 9, kx = sg > 0 ? Math.min(c.x + dx, gx - 10) : Math.max(c.x + dx, gx + 10); let D = Math.hypot(kx - c.x, ky - c.y) || 1
+    if (l.el.dataset.r) { const r = l.el.dataset.r * H / 2 / Math.tan(cam.fov * rad / 2) / v1.copy(b.c).applyMatrix4(b.M4).distanceTo(cam.position) / D; c.x += (kx - c.x) * r; c.y += (ky - c.y) * r; D *= 1 - r }      // from the edge of the part, not from its middle
     // drawn from the sensor outwards as it comes
     const L = D + Math.abs(gx - kx), fait = o * L, u = Math.min(1, fait / D), d = `M${f(c.x)} ${f(c.y)}L${f(lerp(c.x, kx, u))} ${f(lerp(c.y, ky, u))}` + (fait > D ? `L${f(kx + sg * (fait - D))} ${f(ky)}` : '')
     if (d !== l._d) { l._d = d; l.ligne.setAttribute('d', d + `M${f(c.x)} ${f(c.y)}h.01`); l.ombre.setAttribute('d', d) }
