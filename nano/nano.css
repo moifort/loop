@@ -48,6 +48,7 @@ h2 { font-weight: 600; font-size: clamp(40px, 5.6vw, 96px); line-height: .98; le
 .accueil { width: 100%; margin: 0; align-items: center; justify-content: flex-end; padding-bottom: 7vh; text-align: center }
 .accueil h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 #haut { color: var(--encre); font-size: clamp(22px, 2.2vw, 34px); font-weight: 500; letter-spacing: -.02em; margin-top: 1.2vh }
+.note { margin-top: 3.4vh; display: flex; align-items: flex-end; gap: 18px; color: #fff } .note b { font-weight: 600; font-size: clamp(72px, 9.5vw, 168px); letter-spacing: -.06em; line-height: .8 } .note i { font-style: normal; font-size: .36em; letter-spacing: -.03em; margin-left: .12em } .note span { font-size: clamp(14px, 1vw, 17px); line-height: 1.3; max-width: 10em }
 #haut b { font-weight: 600; font-size: clamp(72px, 9.5vw, 168px); letter-spacing: -.06em; line-height: .9; font-variant-numeric: tabular-nums }
 .large { width: 100%; height: auto; padding: 72px max(20px, 3vw) 0; margin: 0; flex-direction: row; align-items: baseline; justify-content: space-between }
 .large h2 { font-size: clamp(30px, 3.3vw, 56px) }
@@ -77,3 +78,4 @@ footer a { border-radius: 6px; min-height: 32px; text-underline-offset: 4px }
   .eti { font-size: 14px } dl { grid-template-columns: minmax(0, 1fr) }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+@media (min-aspect-ratio: 9/10) { .court { max-width: 5.6em } .txt .court + p { max-width: 17em } }      /* three lines: the base starts right after */

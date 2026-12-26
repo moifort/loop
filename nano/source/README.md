@@ -4,6 +4,8 @@
 
 - `nano.js`: `P` holds the tracks (joints, base, colours), `CAM` the camera keys, `CHAINE` / `SUIT` / `BASE` the exploded view. Time is the section number plus how far it has scrolled. `P.verre` is the height under which the shells turn to glass (the wiring chapter): `coupee` cuts them out of the first pass, `enVerre` draws them again as glass.
 - `nano.bin` and `nano.json`: the robot itself, 356 shapes and 400 bodies, built from the CAD below.
+- `station.bin`: the charging station, from `robot/3d-builds/recharge/station/solides.npz` (`python station.py <solides.npz> ../station.bin`).
+- `P.change` / `ECHANGE` take off the parts that are easy to replace, `P.bat` slides the battery out, `P.soc` opens the base alone, `P.gare` and `P.onde` show the station.
 - `vendor/three.js`: the parts of three.js r188, meshoptimizer 1.3.0 and lenis 1.3.32 the page uses (all MIT).
 
 - The loader is drawn by the small script in `index.html`: Nano's S, that folds into the ring. `INTRO` and `ouverture()` in `nano.js` take over from there.
@@ -22,4 +24,4 @@ node alleger.mjs /tmp/nano-3d ../nano.bin ../nano.json
 npx esbuild three.entree.js --bundle --minify --format=esm --outfile=../vendor/three.js
 ```
 
-If a joint or the hand changed, the shown gestures must be solved again: the poses in `P` really reach the floor and one metre, and the folding was checked for contacts every 0.01 to 0.03 of a section.
+If a joint or the hand changed, the shown gestures must be solved again: the poses in `P` really reach the floor and 1.80 m (the highest place where the hand can lay the ball flat, 48 cm in front of the axis), and the folding was checked for contacts every 0.01 to 0.03 of a section.
