@@ -62,7 +62,7 @@ const P = {
 }
 // « Conçu pour durer »: every body slams home at once, like a door (ferme, at CLAQUE); the four wheels snap on one after the other (ROUE_T),
 // the screws drive in from the base up (visse), and all locks at VERROU. HEURTS: when it hits, and how hard
-const BOND = 4.05, FRONT = 4.27, CLAQUE = 4.42, VERROU = 5.42, TOURS = 6, ROUE_T = [4.93, 4.98, 5.03, 5.08], HEURTS = [[CLAQUE, 1.7], [CLAQUE + .14, .7], [CLAQUE + .22, .25], ...ROUE_T.map(t => [t, .3]), [VERROU, .75]]
+const BOND = 4.05, FRONT = 4.27, CLAQUE = 4.42, VERROU = 5.42, TOURS = 6, ROUE_T = [4.93, 4.98, 5.03, 5.08], HEURTS = [[VERROU, 1.25]]
 const ferme = t => { const u = clamp((t - FRONT) / (CLAQUE - FRONT), 0, 1); return u ** 2.2 }      // leaves the top at once and lands at full speed
 const claque = (b, t) => clamp((t - ROUE_T[b.roueN] + .1) / .1, 0, 1) ** 3
 const visse = (b, t) => clamp((t - 4.98 - .28 * (1 - b.dE) - .04 * b.h) / .12, 0, 1)
@@ -733,7 +733,7 @@ function figure(t, force) {
     BATTERIE.u.uOn.value = on; BATTERIE.u.uCh.value = ch; BATTERIE.u.uBat.value = .5 + .5 * Math.sin(ondePhase * 2 * Math.PI)
     for (const m of BATTERIE.l) { m.visible = act; if (act) { m.matrix.copy(BATTERIE.b.M4); m.matrixWorldNeedsUpdate = true } }
   }
-  const To = t < VERROU ? CLAQUE : VERROU, oc = (t - To) / .2; onde.visible = oc > 0 && oc < 1; if (onde.visible) { onde.position.set(x, y, 4); onde.scale.setScalar(300 + 1500 * (1 - (1 - oc) ** 2.4)); onde.material.opacity = .7 * (1 - oc) ** 2 }
+  const oc = (t - VERROU) / .2; onde.visible = oc > 0 && oc < 1; if (onde.visible) { onde.position.set(x, y, 4); onde.scale.setScalar(300 + 1500 * (1 - (1 - oc) ** 2.4)); onde.material.opacity = .7 * (1 - oc) ** 2 }
   regard(t)
   if (nerfOK) {
     const ne = P.nerf(t); uNerf.uNe.value = ne; uNerf.uPh.value = nerfPhase; CERVEAU.u.uBat.value = (.5 + .5 * Math.cos((nerfPhase - .03) * 2 * Math.PI)) ** 1.6
