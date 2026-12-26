@@ -241,7 +241,7 @@ const contact = (() => {
 /* ---------- the word: n, a, n drawn with the ring's own radii; the robot is the o ---------- */
 const RG = { cz: 462, R: 309, r: 213 }, EP = RG.R - RG.r, ESP = 104, LN = 540
 const lettres = new T.Group(); monde.add(lettres)
-const matL = new T.MeshStandardMaterial({ color: '#f3f2ef', roughness: .5, clippingPlanes: [new T.Plane(new V3(0, 0, 1), 0)], clipShadows: true })      // cut at the floor: a letter can come up through it
+const matL = new T.MeshStandardMaterial({ color: '#c6cad3', roughness: .42, clippingPlanes: [new T.Plane(new V3(0, 0, 1), 0)], clipShadows: true })      // cut at the floor: a letter can come up through it
 const extr = s => { const g = new T.ExtrudeGeometry(s, { depth: 88, bevelEnabled: true, bevelThickness: 12, bevelSize: 10, bevelOffset: -10, bevelSegments: 3, curveSegments: 32 }); g.translate(0, 0, -44); g.rotateX(Math.PI / 2); return g }
 function dessine() {
   const H = 2 * RG.R, n = new T.Shape(), Ro = LN / 2, Ri = Ro - EP, h = H - Ro
