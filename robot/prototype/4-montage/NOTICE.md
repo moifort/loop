@@ -1604,11 +1604,13 @@ Imprimer [`img/vis-grandeur-nature.pdf`](img/vis-grandeur-nature.pdf) à 100 %. 
 ![Étape 11.9](img/11.9.png)
 
 - [ ] **Rien de branché.** Laisser pendre la fiche coudée de C21 par la fenêtre du flanc droit de S3, en face du côté de la caméra. Son fil reste au fond, derrière le tiroir.
-- [ ] Pousser le tiroir par ses joues. Serrer sa M4 × 16 à 0,4 N·m : l’écrou est déjà dans S3.
+- [ ] Pousser le tiroir des deux pouces, un à chaque bout de la bague, jusqu’à ce qu’elle affleure S3. Serrer sa M4 × 16 à 0,4 N·m : l’écrou est déjà dans S3.
 - [ ] **Ensuite seulement, brancher par la fenêtre** : le fil vers le bas, tout droit, au doigt, jusqu’au clic. Rentrer la tirette.
-- [ ] **Pour ressortir ce tiroir, toujours dans cet ordre** : débrancher par la fenêtre, en tirant la tirette ou la fiche, jamais le fil. Puis la vis, puis le tiroir. Fiche branchée, il bute à 5 mm (calculé) : forcer casse la prise de la caméra.
+- [ ] **Pour ressortir ce tiroir, toujours dans cet ordre** : débrancher par la fenêtre, en tirant la tirette ou la fiche, jamais le fil. Puis la vis. Puis passer la tige du tournevis de 3 par la même fenêtre, derrière le tiroir, sur 5 cm, et l’appuyer au milieu de la barrette. Tirer le manche vers l’arrière de S3 : le tiroir sort de 1 cm, finir à la main. Fiche branchée, il bute à 5 mm (calculé) : forcer casse la prise de la caméra.
 
 *Image 1 : le tiroir et sa vis, pendant que la fiche de C21 pend par la fenêtre. Image 2 : la fiche, tout droit, par la fenêtre. En blanc, sa tirette.*
+
+![Sortir le tiroir : la tige entre par la fenêtre et pousse la barrette](img/11.9-sortir.png)
 
 
 **L’erreur possible** : USB à moitié enfoncé.
@@ -1794,7 +1796,7 @@ Une seule commande cherche les pannes : `nano-check`. Chaque ligne finit par ce 
 
 *À deux, une demi-journée, puis 24 h de colle (estimé). Une LINDY 36734 neuve (**C3c**), huit manchons à souder (**MT**), le pistolet à air chaud, l’époxy, et **un capot J4 neuf** : l’ancien est collé, il se casse. L’imprimer d’abord : plateau 03c-petites-pieces, les autres pièces ôtées dans Bambu Studio, rempli à 100 %.*
 
-- [ ] **Ouvrir.** `nano-s`, taper x puis Entrée : Nano se replie. Courant coupé, F1 tiré, batterie débranchée. Bras posé sur de la mousse et sanglé. **Caméra de tête : débrancher d’abord sa fiche, par la fenêtre du flanc droit**, en tirant la tirette, jamais le fil. Puis ôter sa M4 et sortir le tiroir. Caméra de main : tirer son tiroir de 3 cm, débrancher la petite fiche, le sortir. Ôter les couvercles, et les capots de J3 et de J5.
+- [ ] **Ouvrir.** `nano-s`, taper x puis Entrée : Nano se replie. Courant coupé, F1 tiré, batterie débranchée. Bras posé sur de la mousse et sanglé. **Caméra de tête : débrancher d’abord sa fiche, par la fenêtre du flanc droit**, en tirant la tirette, jamais le fil. Puis ôter sa M4 et sortir le tiroir, poussé par la tige du tournevis de 3 (11.9). Caméra de main : tirer son tiroir de 3 cm, débrancher la petite fiche, le sortir. Ôter les couvercles, et les capots de J3 et de J5.
 - [ ] **Casser le capot J4.** Une personne tient l’avant-bras. Dévisser les quatre M3 : l’avant-bras vient avec son capot. Casser le capot à la pince, morceau par morceau, sans tirer sur l’anneau de l’avant-bras : il est mince. Gratter la vieille colle. L’anneau est fendu : réimprimer l’avant-bras, plateau 07.
 - [ ] **Couper l’ancien.** Par la place de la caméra de tête : à 15 cm de sa fiche. Dans la paume : juste derrière l’épissure. Garder la petite prise et ses fils.
 - [ ] **Tirer le neuf avec l’ancien.** Couper les deux fiches de la LINDY neuve, garder 2,08 m. Attacher son bout au bout de l’ancien, dans S3, avec un seul tour de ruban. Tirer par la paume, une articulation après l’autre, en poussant de l’autre côté. Refaire les quatre bagues jaunes : les distances de l’étape 5.3, moins 15 cm.
