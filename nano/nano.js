@@ -16,7 +16,7 @@ let pGare = null
 const fetchGare = () => (pGare ||= fetch('station.bin').then(r => { if (!r.ok) throw Error('station.bin'); return r.arrayBuffer() }))
 const pMeshopt = T.MeshoptDecoder.ready
 
-const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)]
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], EN = !!window.__EN
 const { clamp, lerp, smoothstep } = T.MathUtils, V3 = T.Vector3, M4 = T.Matrix4, Q4 = T.Quaternion, rad = Math.PI / 180
 const doux = matchMedia('(prefers-reduced-motion: reduce)').matches, petit = matchMedia('(pointer: coarse)').matches
 const sm = (a, b, t) => smoothstep(t, a, b)
@@ -473,11 +473,11 @@ let pT = -1, pIB = -1, pIL0 = -1, pIL2 = -1, pSV = null, pSE = -1, pFE = -1
 const MUG = { x: 640, y: -24.5, z: 720, r: 36, h: 92 }, PRISE = 8.53
 const OBJETS = [      // name, bounding box, the solids it is made of: [box, centre, size] or [cylinder, x, y, z0, z1, r] or [ball, centre, r]
   ['Table', [[470, -450, 0], [1170, 450, 720]], [['b', 820, 0, 706, 700, 900, 28], ...[[500, -420], [500, 420], [1140, -420], [1140, 420]].map(([x, y]) => ['b', x, y, 346, 44, 44, 692]), ['b', 985, 230, 737, 210, 150, 34], ['b', 980, 236, 768, 190, 140, 28]]],
-  ['Chaise', [[1340, -270, 0], [1790, 170, 930]], [['b', 1560, -50, 450, 420, 420, 40], ['b', 1765, -50, 700, 40, 420, 460], ...[[1370, -240], [1370, 140], [1755, -240], [1755, 140]].map(([x, y]) => ['b', x, y, 215, 36, 36, 430])]],
-  ['Canapé', [[-1150, 1400, 0], [850, 2280, 860]], [['b', -150, 1800, 230, 1640, 800, 400], ['b', -150, 2170, 560, 1640, 200, 600], ['b', -1060, 1840, 320, 180, 860, 600], ['b', 760, 1840, 320, 180, 860, 600], ['b', -560, 1990, 540, 480, 160, 380], ['b', 250, 1990, 540, 480, 160, 380]]],
-  ['Plante', [[-2080, 1420, 0], [-1380, 2120, 1420]], [['c', -1730, 1770, 0, 330, 165], ['c', -1730, 1770, 330, 700, 22], ['s', -1730, 1770, 900, 250], ['s', -1560, 1680, 1120, 170], ['s', -1880, 1880, 1160, 190], ['s', -1740, 1720, 1260, 160]]],
-  ['Lampe', [[1230, 1660, 0], [1650, 2080, 1660]], [['c', 1440, 1870, 0, 24, 150], ['c', 1440, 1870, 24, 1330, 14], ['c', 1440, 1870, 1330, 1650, 205]]],
-  ['Étagère', [[-2300, -900, 0], [-1970, 500, 1500]], [...[40, 400, 760, 1120, 1480].map(z => ['b', -2135, -200, z, 330, 1400, 30]), ['b', -2135, -885, 760, 330, 30, 1470], ['b', -2135, 485, 760, 330, 30, 1470], ['b', -2150, -560, 520, 220, 420, 210], ['b', -2150, 120, 870, 220, 500, 190], ['b', -2150, -300, 1230, 200, 360, 190], ['b', -2150, 200, 180, 240, 380, 250]]],
+  [EN ? 'Chair' : 'Chaise', [[1340, -270, 0], [1790, 170, 930]], [['b', 1560, -50, 450, 420, 420, 40], ['b', 1765, -50, 700, 40, 420, 460], ...[[1370, -240], [1370, 140], [1755, -240], [1755, 140]].map(([x, y]) => ['b', x, y, 215, 36, 36, 430])]],
+  [EN ? 'Sofa' : 'Canapé', [[-1150, 1400, 0], [850, 2280, 860]], [['b', -150, 1800, 230, 1640, 800, 400], ['b', -150, 2170, 560, 1640, 200, 600], ['b', -1060, 1840, 320, 180, 860, 600], ['b', 760, 1840, 320, 180, 860, 600], ['b', -560, 1990, 540, 480, 160, 380], ['b', 250, 1990, 540, 480, 160, 380]]],
+  [EN ? 'Plant' : 'Plante', [[-2080, 1420, 0], [-1380, 2120, 1420]], [['c', -1730, 1770, 0, 330, 165], ['c', -1730, 1770, 330, 700, 22], ['s', -1730, 1770, 900, 250], ['s', -1560, 1680, 1120, 170], ['s', -1880, 1880, 1160, 190], ['s', -1740, 1720, 1260, 160]]],
+  [EN ? 'Lamp' : 'Lampe', [[1230, 1660, 0], [1650, 2080, 1660]], [['c', 1440, 1870, 0, 24, 150], ['c', 1440, 1870, 24, 1330, 14], ['c', 1440, 1870, 1330, 1650, 205]]],
+  [EN ? 'Shelf' : 'Étagère', [[-2300, -900, 0], [-1970, 500, 1500]], [...[40, 400, 760, 1120, 1480].map(z => ['b', -2135, -200, z, 330, 1400, 30]), ['b', -2135, -885, 760, 330, 30, 1470], ['b', -2135, 485, 760, 330, 30, 1470], ['b', -2150, -560, 520, 220, 420, 210], ['b', -2150, 120, 870, 220, 500, 190], ['b', -2150, -300, 1230, 200, 360, 190], ['b', -2150, 200, 180, 240, 380, 250]]],
   ['Mug', [[MUG.x - 36, MUG.y - 36, MUG.z], [MUG.x + 36, MUG.y + 36, MUG.z + MUG.h]], [['c', MUG.x, MUG.y, MUG.z, MUG.z + MUG.h, MUG.r]]],
 ]
 const PIECE = { x0: -2300, x1: 2500, y0: -1900, y1: 2300 }
@@ -1304,7 +1304,55 @@ function piece(ev) {
   for (const b of C) { if (b.fil) continue; const a = (b.pt ? b.e[1] : b.e[0]) / 2 + 5, c = (b.pt ? b.e[0] : b.e[1]) / 2 + 5; if (Math.abs(x - b.px) < a && Math.abs(y - b.py) < c && a * c < s) { m = b; s = a * c } }
   if (!m && Math.abs(x - PL.s[0]) < 340 && Math.abs(y - PL.s[1]) < 560) m = 'fil'; return m
 }
-const NOM = { fil: { titre: 'Le faisceau, du socle à la main', matiere: 'Cuivre et silicone', achat: true } }
+const NOM = { fil: EN ? { titre: 'Main harness, from base to hand', matiere: 'Copper and silicone', achat: true } : { titre: 'Le faisceau, du socle à la main', matiere: 'Cuivre et silicone', achat: true } }
+const TITRES_EN = EN ? {
+  chassis: 'Base · 4 mm aluminum plate', lest: 'Steel ballast in three plates', equerre_pied: 'Base · aluminum S-foot bracket',
+  cassette_avant: 'Front wheel module', cassette_arriere: 'Rear wheel module', palier_roue: '3D-printed wheel block',
+  axes_pied: 'Two M6 S-foot pins', support_avant_gauche: 'Front-left mount: XT60 port, switch, two terminals',
+  bornes_charge: 'Charging port lever terminals: W7, W8 (221-412)', prise_charge: 'XT60 charging port and main switch',
+  batterie: '12 V 30 Ah Li-ion battery', sangles: 'Two 30 mm hook-and-loop straps', berceau_batterie: 'Cradle: battery, ballast bar, Pi, wheel board',
+  faisceau_roues: 'Harness: wheels', faisceau_commande: 'Harness: control', vis_platine: 'Base electronics hardware',
+  relais_roues: 'Wheel relay, Pololu 2480', diode_frein: 'TVS diode 1.5KE15A', bride_frein: 'Brake resistor clamp',
+  resistance_frein: 'Brake resistor 1 Ω, 15 W, SQP15', borne_12v: 'Switched 12 V and e-stop lever terminals: W3, WR (221-413)',
+  bornes: 'Lever terminals: W1 (221-615), W2, W5, W6 (221-412)', fusibles_fils: 'F2 switch (5 A) and F3 charge fuses',
+  fusible_f1: 'F1 main battery fuse: cuts all power', barre_acier: 'Ballast: six 150 × 60 × 5 steel plates',
+  convertisseur_5v: '12 V to 5 V, 5 A USB-C converter', platine: 'Board tray: fuses, relay, terminals, brake resistor',
+  calculateur: 'Raspberry Pi 5 and heatsink', cartes_servo: 'Waveshare Bus Servo Adapter (A), wheels',
+  porte_fusibles: '6-way fuse block with 0 V busbar', relais: '12 V 80 A changeover relay and terminals',
+  adaptateur_lidar: 'LiDAR USB adapter', plots_moteurs: 'Wheel motor thermal pads', faisceau_batterie: 'Harness: battery',
+  faisceau_charge: 'Harness: charging', faisceau_arret: 'Harness: e-stop', faisceau_s: 'Harness: S-column',
+  faisceau_usb: 'Harness: USB', cable_usb_roues: 'Cable: wheels USB', cable_lidar: 'Cable: LiDAR',
+  cable_alim_pi: 'Cable: Pi power', cable_roues_avant: 'Cable: front wheels', cable_roues_arriere: 'Cable: rear wheels',
+  lien_avant: 'Front wheel motors link', lien_arriere: 'Rear wheel motors link', arret_urgence: 'Emergency stop Schneider XB4BS8444',
+  support_arret: 'Emergency stop collar', visserie_socle: 'Base hardware: 8 M6 and 8 M4', lidar: 'RPLIDAR C1 LiDAR and mount',
+  vis_lidar: 'LiDAR screws', embase_lidar: 'LiDAR base', servo_st3215: 'Servo ST-3215-C018', roue: 'Mecanum wheel Ø96',
+  essieu_roue: 'Wheel axle: goBILDA 1911 shaft, Hyper Hub 1310, two 608-2RS',
+  s1_1: 'S1, part 1 of 4', s1_2: 'S1, part 2 of 4', s1_3: 'S1, part 3 of 4', s1_4: 'S1, part 4 of 4',
+  vis_s1: 'S1 M4 screws (one per split, three for J1 plate)', vis_j1s2: 'J1-S2 joint screws',
+  moyeu_j1: '3D-printed J1 hub', cale_butee_j1: 'J1 floating stop shim', vis_moyeu_j1: 'J1 hub hardware',
+  couvercle_j1: 'J1 structural cover', mecanisme_j1: 'J1 actuator cradle', moteur_j1: 'J1 unit: ST-3200 and 14/18/50 planetary (4.57:1)',
+  s2_1: 'S2, part 1 of 2', s2_2: 'S2, part 2 of 2', vis_s2: 'S2 M4 screws (one per split, three for J2 plate)',
+  moyeu_j2: '3D-printed J2 hub', vis_moyeu_j2: 'J2 hub hardware', vis_j2s3: 'J2-S3 joint screws',
+  couvercle_j2: 'J2 structural cover', mecanisme_j2: 'J2 actuator cradle', moteur_j2: 'J2 unit: ST-3200 and 14/18/50 planetary (4.57:1)',
+  s3_1: 'S3, part 1 of 2', s3_2: 'S3, part 2 of 2', vis_s3: 'S3 M4 screws', mecanisme_j3: 'J3 mount in S3',
+  capot_j3: 'J3 drum cover', butee_j3: 'J3 mechanical stop', roulement_j3: 'J3 bearing, 6802-2RS (15 × 24 × 5)',
+  couvercle_s3: 'S3 cable channel cover', tiroir_gemini: 'Gemini camera drawer', vis_tiroir: 'Gemini drawer screws: one M4 × 16, nut, two M3 × 6',
+  vis_tambours_s3: 'J3 cover and channel screws, S3 side', camera_scene: 'Depth camera Orbbec Gemini 335',
+  support_hub: 'Top-of-S mount: hub, terminals, arm board, converter', convertisseur_hub: 'Hub 5 V converter, MASTER C1690',
+  carte_bras: 'Waveshare Bus Servo Adapter (A), arm', bornes_s3: 'Top-of-S terminals: MH (221-415), PH (221-413), Q5, Q0 (221-412)',
+  hub_usb: 'Official Raspberry Pi USB 3 hub and plugs', vis_hub: 'Top-of-S mount screws',
+  bras: 'Upper arm, part 1 of 2', bras_2: 'Upper arm, part 2 of 2', vis_bras: 'Upper arm M4 screws',
+  embase_j3: 'J3 pivot base, 2 mm sheet', pivot_j3: '3D-printed J3 pivot', couvercles_bras: 'Upper arm channel covers',
+  vis_tambours_bras: 'J3 drum and channel screws, arm side', moteur_j3: 'J3 unit: ST-3200 and 14/18/50 planetary (4.57:1)',
+  servo_st3200: 'Servo ST-3200-C001', bague_j4: 'J4 rear ring', avant_bras: 'Forearm, part 1 of 2', avant_bras_2: 'Forearm, part 2 of 2',
+  vis_avant_bras: 'Forearm M4 screws', capot_j4: 'J4 drum cover', disque_j4: 'J4 output disc, supplied with servo',
+  couvercles_avant_bras: 'Forearm channel covers', vis_tambours_avant_bras: 'J4 cover and channel screws',
+  servo_j5: 'J5 servo STS3250', poignet: 'Wrist', capot_j5: 'J5 drum cover', visserie_poignet: 'Wrist horn and screws',
+  servo_main: 'Hand servo ST-3215-C018', paume: 'Palm and fixed finger', gant_fixe: 'Fixed finger pad',
+  camera_prise: 'Hand camera, 32 × 32 mm USB module', prise_camera: 'Palm USB-C socket', tiroir_camera: 'Hand camera drawer',
+  visserie_paume: 'Palm horn and screws', doigt: 'Moving finger', gant_mobile: 'Moving finger pad', visserie_doigt: 'Finger horns and screws',
+  bornes_j1: 'J1 lever terminals: +, −, signal (221-413)', bornes_j2: 'J2 lever terminals: +, −, signal (221-413)',
+} : null
 let bulleCible = null, bulleW = 0
 function montre(b, ev) {
   if (survol !== b && b !== 'fil') { survol = b; survolE = 0; sale = true; reveil() }
@@ -1312,13 +1360,17 @@ function montre(b, ev) {
   if (!b) { bulle.hidden = true; bulleCible = null; return }
   if (b !== bulleCible) {
     bulleCible = b; const f = b === 'fil' ? NOM.fil : D.pieces[b.f]; bulle.hidden = false
-    bulleB.textContent = f.titre.replace(/^Câbles : /, 'Faisceau : ').replace(/ · pièce/, ', pièce')
-    bulleS.textContent = [MATIERE[f.matiere] || f.matiere, f.masse && (f.masse >= 1000 ? (f.masse / 1000).toFixed(1).replace('.', ',') + ' kg' : f.masse < 1 ? 'moins d’un gramme' : Math.round(f.masse) + ' g'), f.achat ? 'du commerce' : f.matiere === 'PETG' || f.matiere === 'TPU 95A' ? 'imprimé en 3D' : 'fabriqué sur plan'].filter(Boolean).join(' · ')
+    bulleB.textContent = EN ? (b === 'fil' ? f.titre : TITRES_EN[b.f] || f.titre) : f.titre.replace(/^Câbles : /, 'Faisceau : ').replace(/ · pièce/, ', pièce')
+    const masse = f.masse && (f.masse >= 1000 ? (EN ? (f.masse / 1000).toFixed(1) : (f.masse / 1000).toFixed(1).replace('.', ',')) + ' kg' : f.masse < 1 ? (EN ? 'under 1 g' : 'moins d’un gramme') : Math.round(f.masse) + ' g')
+    const orig = f.achat ? (EN ? 'off-the-shelf' : 'du commerce') : f.matiere === 'PETG' || f.matiere === 'TPU 95A' ? (EN ? '3D printed' : 'imprimé en 3D') : (EN ? 'custom-made' : 'fabriqué sur plan')
+    bulleS.textContent = [MATIERE[f.matiere] || f.matiere, masse, orig].filter(Boolean).join(' · ')
     bulleW = bulle.offsetWidth
   }
   bulle.style.transform = `translate3d(${clamp(ev.clientX + 18, 10, W - bulleW - 10)}px,${clamp(ev.clientY - 66, 10, H - 80)}px,0)`
 }
-const MATIERE = { '304 stainless': 'Inox', '1018 steel': 'Acier', 'DD11 steel': 'Acier', Steel: 'Acier', 'TPU 95A': 'TPU souple', FR4: 'Carte électronique', Copper: 'Cuivre', Aluminium: 'Aluminium', '6082-T6': 'Aluminium', '5754-H111': 'Aluminium', 'Aluminium 6082-T6': 'Aluminium', '6061-T6': 'Aluminium', 'Li-ion': 'Lithium-ion', PC: 'Polycarbonate', PA: 'Polyamide', PA66: 'Polyamide', Ceramic: 'Céramique', Nylon: 'Nylon', Epoxy: 'Époxy' }
+const MATIERE = EN
+  ? { '304 stainless': 'Stainless steel', '1018 steel': 'Steel', 'DD11 steel': 'Steel', Steel: 'Steel', 'TPU 95A': 'Flexible TPU', FR4: 'PCB', Copper: 'Copper', Aluminium: 'Aluminum', '6082-T6': 'Aluminum', '5754-H111': 'Aluminum', 'Aluminium 6082-T6': 'Aluminum', '6061-T6': 'Aluminum', 'Li-ion': 'Lithium-ion', PC: 'Polycarbonate', PA: 'Polyamide', PA66: 'Polyamide', Ceramic: 'Ceramic', Nylon: 'Nylon', Epoxy: 'Epoxy', 'Câble silicone': 'Silicone cable' }
+  : { '304 stainless': 'Inox', '1018 steel': 'Acier', 'DD11 steel': 'Acier', Steel: 'Acier', 'TPU 95A': 'TPU souple', FR4: 'Carte électronique', Copper: 'Cuivre', Aluminium: 'Aluminium', '6082-T6': 'Aluminium', '5754-H111': 'Aluminium', 'Aluminium 6082-T6': 'Aluminium', '6061-T6': 'Aluminium', 'Li-ion': 'Lithium-ion', PC: 'Polycarbonate', PA: 'Polyamide', PA66: 'Polyamide', Ceramic: 'Céramique', Nylon: 'Nylon', Epoxy: 'Époxy' }
 let px = 0, py = 0
 addEventListener('pointerdown', e => { cranCharge = 0; dernAct = 0; if (e.target.closest('a,button,.fiche')) return; if (P.k(t) >= 1) { montre(piece(e), e); return } orbite.tient = true; orbite.va = 0; px = e.clientX; py = e.clientY; racineS.classList.add('tient'); reveil() })
 addEventListener('pointermove', e => { if (orbite.tient) { const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY; orbite.a -= dx * .28; orbite.va = -dx * .28; if (e.pointerType === 'mouse') orbite.e = clamp(orbite.e + dy * .2, -25, 60); sale = true; reveil() } else if (e.pointerType === 'mouse') { if (P.k(t) >= 1) montre(piece(e), e); else if (survol || !bulle.hidden) { survol = null; bulle.hidden = true; bulleCible = null; sale = true; reveil() } } })
@@ -1395,7 +1447,7 @@ const attends = s => new Promise(r => setTimeout(r, s * 1000)), attente = $('#at
 history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); await rendu.compileAsync(scene, cam); chargement.va(.96)
 t = vise = tAv = 0; ouverture(doux ? 99 : 0); image(false, true); lenis.stop(); chargement.va(1); await chargement.fini
 function entre() { pret = true; racineS.classList.add('pret'); lenis.start(); ouverture(doux ? 99 : 0); sale = true; reveil() }
-entre(); setTimeout(() => attente.remove(), 950); prechauffe()
+entre(); setTimeout(() => attente.remove(), 1200); prechauffe()
 $('#suite').addEventListener('click', () => { if (!lenis.isStopped) avance(1) })
 $('#revoir').addEventListener('click', async e => { e.preventDefault(); enCours = false; navIdx = -1; cranCharge = 0; contreCharge = 0; dernAct = 0; racineS.classList.add('repart'); await attends(.45); racineS.classList.remove('pret', 'revu'); lenis.scrollTo(0, { immediate: true, force: true }); t = vise = tAv = 0; ficheCouvre = false; await attends(.1); racineS.classList.remove('repart'); entre() })
 window.NANO = { orange, get t() { return t }, ETAPES, vaEtape, INTRO, ouverture(s) { ouverture(s); INTRO.joue = false; image(false, true) }, va(x) { enCours = false; navIdx = -1; cranCharge = 0; contreCharge = 0; dernAct = 0; vise = t = tAv = x; image(false, false); if (filOK) tourne(0); reveil(); return calcHauteur() }, C, P, CAM, cam, orbite, D, regarde(a) { Object.assign(orbite, a); image(false, false); reveil() },
