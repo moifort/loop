@@ -18,7 +18,7 @@
 <div id="scene" aria-hidden="true">
   <div id="bleu"></div>
   <canvas id="nano"></canvas>
-  <svg id="fils"><path id="cote"/></svg>
+  <svg id="fils"><path id="cote" class="cote"/><path class="cote" data-c="z"/><path class="cote" data-c="x"/></svg>
 </div>
 
 <svg id="trace" viewBox="0 0 64 78" aria-hidden="true">
@@ -71,7 +71,8 @@
 </script>
 <button id="suite" type="button" aria-label="Section suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16L5 9"/><path class="d" d="M12 16l7-7"/></svg></button>
 <div id="bulle" hidden role="status"><b></b><span></span></div>
-<div id="haut" aria-hidden="true"><b>0</b><span>cm</span></div>
+<div id="haut" class="mesure" aria-hidden="true"><b>0</b><span>cm</span></div>
+<div class="mesure" data-c="z" aria-hidden="true"><b>0</b><span>cm</span></div><div class="mesure" data-c="x" aria-hidden="true"><b>0</b><span>cm</span></div>
 
 <main>
   <section data-i="0" data-a="-1" data-z=".22">
@@ -79,8 +80,7 @@
   </section>
 
   <section data-i="1" data-d="3">
-    <div class="txt" data-a="-.3" data-z="1.86"><h2>Il ramasse.</h2><p>Quatre roues Mecanum, il va droit dessus. Le bras descend jusqu’au sol et porte 500 g au bout de 72 cm.</p></div>
-    <div class="txt" data-a="2.2" data-z="2.98"><h2>Il se déplie.</h2><p>Le cercle devient un S, le bras se tend. Voilà jusqu’où Nano peut poser un objet.</p></div>
+    <div class="txt" data-a="2.52" data-z="2.98"><h2>Compact,<br>mais grand.</h2><p>Plié, il fait 77 cm de haut. Déplié, il pose un objet à&nbsp;1,80&nbsp;m.</p></div>
   </section>
 
   <section data-i="4" data-a=".4" data-z=".96">

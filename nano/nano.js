@@ -63,14 +63,14 @@ const FIN = 13
 
 /* ---------- the camera: what to look at, from where, how much must fit, and in which part of the screen ---------- */
 // t, target, azimuth, elevation, width and height to fit, then screen area [x0 y0 x1 y1] in landscape and in portrait
-const L0 = [0, 0, 1, 1], LD = [.42, .07, .97, .95], PH = [.04, .04, .96, .62]
+const L0 = [0, 0, 1, 1], LD = [.42, .07, .97, .95], PH = [.04, .04, .96, .62], LM = [.2, .09, .86, .92], PM = [.05, .08, .95, .82]      // LM, PM: no text on the screen, Nano takes the middle
 const CAM = [
   { t: 0, c: 'point', az: -90, el: 3, a: [.06, .08, .94, .84], p: [.06, .08, .95, .78] },
   { t: .06, c: 'point', az: -90, el: 3, a: [.06, .08, .94, .84], p: [.06, .08, .95, .78] },
-  { t: .8, c: [-60, -190, 380], az: -66, el: 9, w: 1420, h: 1080, a: LD, p: PH },
-  { t: 1.4, c: [-70, -210, 390], az: -42, el: 14, w: 1240, h: 960, a: LD, p: PH },
-  { t: 2.1, c: [-80, -230, 380], az: -29, el: 13, w: 1190, h: 920, a: LD, p: PH },
-  { t: 2.8, c: [-110, -270, 350], az: -22, el: 12, w: 1200, h: 860, a: LD, p: PH },
+  { t: .8, c: [-60, -190, 380], az: -66, el: 9, w: 1420, h: 1080, a: LM, p: PM, m: { c: [110, -120, 390], w: 1560 } },
+  { t: 1.4, c: [-70, -210, 390], az: -42, el: 14, w: 1240, h: 1000, a: LM, p: PM, m: { c: [50, -110, 400], w: 1560 } },
+  { t: 2.1, c: [-80, -230, 380], az: -29, el: 13, w: 1190, h: 960, a: LM, p: PM },
+  { t: 2.8, c: [-110, -270, 350], az: -22, el: 12, w: 1200, h: 900, a: LM, p: PM },
   { t: 3.4, c: [0, -60, 760], az: -50, el: 8, w: 1500, h: 1820, a: LD, p: PH },
   { t: 3.72, c: [130, 0, 970], az: -60, el: 5, w: 1500, h: 2140, a: [.38, .07, .88, .95], p: [.03, .04, .78, .62] },
   { t: 4.02, c: [130, 0, 970], az: -68, el: 5, w: 1500, h: 2140, a: [.38, .07, .88, .95], p: [.03, .04, .78, .62] },
@@ -523,6 +523,22 @@ function cadre(t) {
 const SEC = $$('main > section'), FICHE = SEC[SEC.length - 1], TXT = $$('.txt').map(el => { const s = el.closest('section'), d = (k, v) => +(el.dataset[k] ?? s.dataset[k] ?? v); return { el, i: +s.dataset.i, a: d('a', .12), z: d('z', .86), large: el.classList.contains('large') } }), fond = $('#bleu'), racineS = document.documentElement, hautBox = $('#haut'), haut = $('#haut b'), cote = $('#cote'), traceFill = $('#trace .prog'), traceB = $('#trace .bille'), traceR = $('#trace .roule')
 const ETI = $$('.eti').map(el => ({ el, s: +el.closest('section').dataset.i, b: () => C.filter(b => new RegExp(el.dataset.p).test(b.f + '@' + b.u))[+el.dataset.n || 0], dx: +el.dataset.x, dy: +el.dataset.y, px: +(el.dataset.px ?? el.dataset.x / 2), py: +(el.dataset.py ?? el.dataset.y / 2), ligne: $('#fils').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')), _w: 0, _vis: false, _o: -1, _t: '', _d: '' }))
 const projOut = { x: 0, y: 0 }, proj = v => { v1.copy(v).project(cam); projOut.x = (v1.x + 1) / 2 * W; projOut.y = (1 - v1.y) / 2 * H; return projOut }
+// the size of Nano folded: two dimension lines that belong to the robot's own frame, up its rear and over its ring
+const COTES = [['z', 77, [395, 135, 0], [395, 135, 771]], ['x', 65, [-325, 0, 835], [325, 0, 835]]].map(([k, cm, a, b]) => ({ k, cm, a: new V3(...a), b: new V3(...b), ligne: $(`#fils [data-c=${k}]`), el: $(`.mesure[data-c=${k}]`), n: -1, o: 0 }))
+function cotes(t, cache) {
+  const o = Math.round(sm(.48, .6, t) * (1 - sm(1.36, 1.5, t)) * cache * 1000) / 1000, u = adouci(clamp((t - .5) / .42, 0, 1))
+  for (const c of COTES) {
+    if (o !== c.o) { c.o = o; c.el.style.visibility = o ? 'visible' : 'hidden'; c.el.style.opacity = c.ligne.style.opacity = o }
+    if (!o) continue
+    const n = Math.round(c.cm * u); if (n !== c.n) { if (n > 9 !== c.n > 9) c.w = 0; c.n = n; $('b', c.el).textContent = n }
+    let p = proj(p1.copy(c.a).applyMatrix4(base)); const x0 = p.x, y0 = p.y; p = proj(p1.lerpVectors(c.a, c.b, u).applyMatrix4(base)); const x1 = p.x, y1 = p.y
+    const l = Math.hypot(x1 - x0, y1 - y0) || 1, k = 5 / l, nx = (y0 - y1) * k, ny = (x1 - x0) * k, f = v => v.toFixed(1)
+    c.ligne.setAttribute('d', `M${f(x0 - nx)} ${f(y0 - ny)}L${f(x0 + nx)} ${f(y0 + ny)}M${f(x0)} ${f(y0)}L${f(x1)} ${f(y1)}M${f(x1 - nx)} ${f(y1 - ny)}L${f(x1 + nx)} ${f(y1 + ny)}`)
+    if (!c.w) { c.w = c.el.offsetWidth; c.h = c.el.offsetHeight }
+    const w = c.w, h = c.h
+    c.el.style.transform = c.k === 'z' ? `translate3d(${f(Math.min((x0 + x1) / 2 + 14, W - w - 24))}px,${f((y0 + y1) / 2 - h / 2)}px,0)` : `translate3d(${f((x0 + x1) / 2 - w / 2)}px,${f((y0 + y1) / 2 - h - 8)}px,0)`
+  }
+}
 let fondEtat = '', estNuit = false, estFin = false, lastHaut = -1, lastTrace = '', coteVis = false, coteO = -1, coteD = '', hautTr = ''
 function habille(t) {
   for (const s of TXT) {
@@ -549,6 +565,7 @@ function habille(t) {
   const prog = clamp(rang(t) + traceElan, 0, 1).toFixed(4)
   if (prog !== lastTrace) { lastTrace = prog; const a = prog * 2 * Math.PI; traceFill.style.strokeDasharray = `${prog} 2`; traceB.setAttribute('transform', `translate(${(32 + 21 * Math.sin(a)).toFixed(2)} ${(31.5 + 21 * Math.cos(a)).toFixed(2)})`); traceR.setAttribute('transform', `rotate(${(-prog * 1300).toFixed(1)})`) }
   const kEti = portrait ? clamp(W / 420, 1, 2) : Math.min(1, W / 1500), orbCache = Math.abs(orbite.a) > 50 ? 0 : 1
+  cotes(t, orbCache)
   // live vertical ruler + height readout right beside the 180 cm column as it rises
   if (hautBox && cote) {
     const st = P.socle(t), oC = sm(.01, .08, st) * (1 - sm(4.02, 4.18, t)) * orbCache
@@ -606,8 +623,8 @@ function tPourY(y) {
   const s = SEC[i]; return Math.min(s._i + clamp((y - s._y) / s._h, 0, 1) * s._d, FIN)
 }
 // the long play right after the opening: seconds -> t. Nano fetches the orange, unfolds and puts it 1.80 m up
-const ALLURE = piste([0, 0], [2.7, 1.3], [5.1, 2.62], [5.7, 2.8], [8.5, 3.74], [9.3, 3.95])
-const secondes = x => { let a = 0, b = 9.3; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (ALLURE(m) < x) a = m; else b = m } return (a + b) / 2 }
+const ALLURE = piste([0, 0], [1.1, .5], [3.5, 1.36], [5.8, 2.62], [6.4, 2.8], [9.2, 3.74], [10, 3.95])
+const secondes = x => { let a = 0, b = 10; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (ALLURE(m) < x) a = m; else b = m } return (a + b) / 2 }
 const rampe = u => { const r = .07, k = 1 / (1 - r); return u < r ? k * u * u / 2 / r : u > 1 - r ? 1 - k * (1 - u) ** 2 / 2 / r : k * (u - r / 2) }
 function etapeProche(y) {
   const s13 = FICHE; if (s13 && y >= s13._y - 20) return ETAPES.length - 1
@@ -727,7 +744,7 @@ function taille(force) {
   if (a && a.width) ANNEAU = { x: a.x + a.width / 2, y: a.y + a.height / 2, d: a.width * 2 * RG.R / 640 }
   else { const d = Math.min(H * .44, W * .58); ANNEAU = { x: W / 2, y: H / 2 - d * .12, d: d * 2 * RG.R / 640 } }
   SEC.forEach(s => { s._i = +s.dataset.i; s._d = +(s.dataset.d ?? 1); s._y = s.offsetTop; s._h = s.offsetHeight })
-  for (const l of ETI) l._w = l.el.offsetWidth
+  for (const l of ETI) l._w = l.el.offsetWidth; for (const c of COTES) c.w = 0
   lenis.resize(); lis(); clePose = ''; lastLx = 1e9; contact.sale(); sale = true
 }
 const sceneVis = [], mondeVis = []
