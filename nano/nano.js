@@ -40,9 +40,9 @@ const P = {
   // joints, in degrees. Poses solved on the CAD: the floor and 1.80 m are really reached, and the hand comes straight down with a finger on each side of the orange. The fingers close during the last 25 mm and the hand leaves at once: no stop. The stand is up before the orange comes over it
   j1: piste([2.902, 180], [3.563, 0], [5.7, 0], [5.98, 180], [6.83, 180], [7.09, 0], [10.52, 0], [10.7, 180]),
   j2: piste([1.24, 0], [1.96, -90], [2.884, -90], [3.549, 0], [5.74, 0], [5.87, -90], [5.96, -90], [6.12, 0], [6.7, 0], [6.85, -90], [6.93, -90], [7.05, 0]),
-  j3: piste([1.5, 111.7], [2.218, 77.85], [2.277, 74], [2.351, 69.72], [2.444, 65.06], [2.547, 60.92], [2.647, 58.01], [2.75, 56.22], [2.811, 58.01], [2.854, 60.92], [2.892, 65.06], [2.925, 69.72], [3.23, 24.79], [3.417, -33.09], [3.549, -58.25], [3.618, -57.58], [3.673, -55.03], [3.74, -48], [4.03, -48], [4.34, 24], [5.66, 24], [5.81, 102], [5.94, 80], [6.07, 111.7], [6.75, 111.7], [6.87, 80], [6.99, 102], [7.12, 73.2], [7.96, 73.2], [8.3, 89.26], [8.37, 80.79], [8.42, 73.92], [8.48, 66.52], [8.53, 66.52], [8.6, 69.66], [8.72, 74.8], [8.76, 74.8], [9.02, 73.2], [10.52, 73.2], [10.7, 111.7]),
-  j4: piste([1.5, -130], [2.218, -121.06], [2.277, -123], [2.351, -124.5], [2.444, -125.53], [2.547, -126.03], [2.647, -126.17], [2.75, -125.1], [2.811, -126.17], [2.854, -126.03], [2.892, -125.53], [2.925, -124.5], [3.23, -130.09], [3.417, -92.64], [3.549, -42.98], [3.618, -29.81], [3.673, -24.4], [3.74, -31.5], [4.03, -31.5], [4.34, -46], [5.66, -46], [5.81, -124], [5.94, -118], [6.07, -130], [6.75, -130], [6.87, -118], [6.99, -124], [7.12, -105.9], [7.96, -105.9], [8.3, -76.85], [8.37, -64.41], [8.42, -55.07], [8.48, -44.69], [8.53, -44.69], [8.6, -59.71], [8.72, -90.45], [8.76, -90.45], [9.02, -105.9], [10.52, -105.9], [10.7, -130]),
-  j5: piste([1.5, -100], [2.218, -46.79], [2.277, -41], [2.351, -35.22], [2.444, -29.52], [2.547, -24.89], [2.647, -21.84], [2.75, -21.12], [2.811, -21.84], [2.854, -24.89], [2.892, -29.52], [2.925, -35.22], [3.23, 24.94], [3.417, 93.25], [3.549, 105.23], [3.618, 93.39], [3.673, 87.93], [3.74, 89.5], [4.03, 89.5], [4.34, 0], [5.66, 0], [5.81, 10], [5.94, -52], [6.07, -100], [6.75, -100], [6.87, -52], [6.99, 10], [7.12, 42.7], [7.96, 42.7], [8.3, -12.4], [8.37, -16.38], [8.42, -18.85], [8.48, -21.84], [8.53, -21.84], [8.6, -9.94], [8.72, 15.65], [8.76, 15.65], [9.02, 42.7], [10.52, 42.7], [10.7, -100]),
+  j3: piste([1.5, 111.7], [2.218, 77.85], [2.277, 74], [2.351, 69.72], [2.444, 65.06], [2.547, 60.92], [2.647, 58.01], [2.75, 56.22], [2.811, 58.01], [2.854, 60.92], [2.892, 65.06], [2.925, 69.72], [3.23, 24.79], [3.417, -33.09], [3.549, -58.25], [3.618, -57.58], [3.673, -55.03], [3.74, -48], [3.97, -48], [4.26, 24], [5.66, 24], [5.81, 102], [5.94, 80], [6.07, 111.7], [6.75, 111.7], [6.87, 80], [6.99, 102], [7.12, 73.2], [7.96, 73.2], [8.3, 89.26], [8.37, 80.79], [8.42, 73.92], [8.48, 66.52], [8.53, 66.52], [8.6, 69.66], [8.72, 74.8], [8.76, 74.8], [9.02, 73.2], [10.52, 73.2], [10.7, 111.7]),
+  j4: piste([1.5, -130], [2.218, -121.06], [2.277, -123], [2.351, -124.5], [2.444, -125.53], [2.547, -126.03], [2.647, -126.17], [2.75, -125.1], [2.811, -126.17], [2.854, -126.03], [2.892, -125.53], [2.925, -124.5], [3.23, -130.09], [3.417, -92.64], [3.549, -42.98], [3.618, -29.81], [3.673, -24.4], [3.74, -31.5], [3.97, -31.5], [4.26, -46], [5.66, -46], [5.81, -124], [5.94, -118], [6.07, -130], [6.75, -130], [6.87, -118], [6.99, -124], [7.12, -105.9], [7.96, -105.9], [8.3, -76.85], [8.37, -64.41], [8.42, -55.07], [8.48, -44.69], [8.53, -44.69], [8.6, -59.71], [8.72, -90.45], [8.76, -90.45], [9.02, -105.9], [10.52, -105.9], [10.7, -130]),
+  j5: piste([1.5, -100], [2.218, -46.79], [2.277, -41], [2.351, -35.22], [2.444, -29.52], [2.547, -24.89], [2.647, -21.84], [2.75, -21.12], [2.811, -21.84], [2.854, -24.89], [2.892, -29.52], [2.925, -35.22], [3.23, 24.94], [3.417, 93.25], [3.549, 105.23], [3.618, 93.39], [3.673, 87.93], [3.74, 89.5], [3.97, 89.5], [4.26, 0], [5.66, 0], [5.81, 10], [5.94, -52], [6.07, -100], [6.75, -100], [6.87, -52], [6.99, 10], [7.12, 42.7], [7.96, 42.7], [8.3, -12.4], [8.37, -16.38], [8.42, -18.85], [8.48, -21.84], [8.53, -21.84], [8.6, -9.94], [8.72, 15.65], [8.76, 15.65], [9.02, 42.7], [10.52, 42.7], [10.7, -100]),
   j6: piste([1.5, -90], [2.12, 0], [3.096, 0], [3.495, 90], [4.03, 90], [4.2, 0], [5.94, 0], [6.07, -90], [6.75, -90], [6.87, 0], [7.96, 0], [8.22, 90], [8.8, 90], [9.02, 0], [10.52, 0], [10.7, -90]),
   j7: piste([1.8, 0], [2.2, 84], [2.544, 84], [2.767, 62], [3.75, 62], [3.8, 80], [4.03, 80], [4.16, 26], [5.94, 26], [6.07, 0], [6.75, 0], [6.87, 26], [7.96, 26], [8.22, 84], [8.48, 84], [8.53, 67], [8.84, 67], [9.02, 26], [10.52, 26], [10.7, 0]),
   // base on the floor
@@ -50,7 +50,7 @@ const P = {
   suit: piste([0, 0], [.02, 0], [.7, 1]),                                                     // 1: the camera follows the robot right away
   lettres: piste([0, 1], [.62, 0], [11.36, 0], [11.88, 1]),                                // they sink into the floor, and at the end they come back up
   bleu: piste([3.97, 0], [4.3, 1], [11.5, 1], [11.86, 0]), encre: piste([4.1, 0], [4.13, 1], [11.66, 1], [11.7, 0]),
-  e: piste([4.0, 0], [4.46, 1], [5.6, 1], [5.601, 0]),                                          // the whole robot opens; it closes again body by body (ferme, claque, visse)
+  e: piste([3.95, 0], [4.26, 1], [5.6, 1], [5.601, 0]),                                          // the whole robot opens; it closes again body by body (ferme, claque, visse)
   verre: piste([9.04, -60], [9.52, 1420], [9.74, 1420], [9.98, -60]),      // verre: height of the line under which the robot is glass
   // what Nano sees: the room goes dark, the LiDAR sweeps, the depth camera fills the volumes while Nano turns, the hand camera finds the mug
   nuit: piste([6.86, 0], [7.14, 1], [8.8, 1], [9.02, 0]), balaye: piste([7.1, 0], [7.34, 1]), nuage: piste([8.8, 1], [9.0, 0]),
@@ -61,14 +61,17 @@ const P = {
 }
 // « Conçu pour durer »: every body slams home at once, like a door (ferme, at CLAQUE); the four wheels snap on one after the other (ROUE_T),
 // the screws drive in from the base up (visse), and all locks at VERROU. HEURTS: when it hits, and how hard
-const FRONT = 4.58, CLAQUE = 4.74, VERROU = 5.42, TOURS = 6, ROUE_T = [4.93, 4.98, 5.03, 5.08], HEURTS = [[CLAQUE, 1], ...ROUE_T.map(t => [t, .3]), [VERROU, .75]]
-const ferme = t => { const u = clamp((t - FRONT) / (CLAQUE - FRONT), 0, 1); return u ** 5 - .05 * Math.sin(u * Math.PI) * (1 - u) }      // draws back a little, then slams
+const BOND = 4.05, FRONT = 4.27, CLAQUE = 4.42, VERROU = 5.42, TOURS = 6, ROUE_T = [4.93, 4.98, 5.03, 5.08], HEURTS = [[CLAQUE, 1.7], [CLAQUE + .14, .7], [CLAQUE + .22, .25], ...ROUE_T.map(t => [t, .3]), [VERROU, .75]]
+const ferme = t => { const u = clamp((t - FRONT) / (CLAQUE - FRONT), 0, 1); return u ** 2.2 }      // leaves the top at once and lands at full speed
 const claque = (b, t) => clamp((t - ROUE_T[b.roueN] + .1) / .1, 0, 1) ** 3
 const visse = (b, t) => clamp((t - 4.98 - .28 * (1 - b.dE) - .04 * b.h) / .12, 0, 1)
 const choc = t => { let s = 0; for (const [T, f] of HEURTS) { const u = (t - T) / .2; if (u > 0 && u < 1) s += f * Math.exp(-4.5 * u) * Math.sin(u * 17) * (1 - u) } return s }
-// the bounce: parts fly out past their place and spring back (jaillit), Nano hops when it slams shut and when it locks (SAUTS: start, length, height), the S and the title follow (ressort)
-const jaillit = u => u <= 0 ? 0 : u >= 1 ? 1 : 1 - Math.exp(-5.5 * u) * Math.cos(9 * u) * (1 - u * u)
-const SAUTS = [[CLAQUE, .05, 46], [CLAQUE + .05, .028, 12], [VERROU, .09, 70], [VERROU + .09, .055, 22], [VERROU + .145, .03, 6]]
+// the bounce, one single move with no rest at the top: Nano crouches (tasse), leaps and bursts open (jaillit), closes as it falls, opens a little again on each rebound (rebond).
+// It hops again when it locks (SAUTS: start, length, height), and the title follows (ressort)
+const tasse = t => { const u = clamp((t - 3.95) / (BOND + .04 - 3.95), 0, 1); return Math.sin(u * Math.PI) ** 2 }
+const jaillit = u => u <= 0 ? 0 : u >= 1 ? 1 : 1 - (1 - u) ** 2
+const SAUTS = [[BOND, CLAQUE - BOND, 150], [CLAQUE, .14, 90], [CLAQUE + .14, .08, 28], [VERROU, .09, 70], [VERROU + .09, .055, 22], [VERROU + .145, .03, 6]]
+const rebond = t => { for (const [i, o] of [[1, .2], [2, .06]]) { const u = (t - SAUTS[i][0]) / SAUTS[i][1]; if (u > 0 && u < 1) return 4 * o * u * (1 - u) } return 0 }
 const saut = t => { for (const [a, d, h] of SAUTS) { const u = (t - a) / d; if (u > 0 && u < 1) return 4 * h * u * (1 - u) } return 0 }
 const ressort = t => { const u = (t - VERROU) / .21; return u <= 0 || u >= 1 ? 0 : Math.exp(-3.6 * u) * Math.sin(u * 5 * Math.PI) * (1 - u) }
 const FIN = 12
@@ -85,10 +88,9 @@ const CAM = [
   { t: 2.8, c: [-110, -270, 350], az: -22, el: 12, w: 1200, h: 900, a: LM, p: PM },
   { t: 3.36, c: [90, -30, 930], az: -52, el: 7, w: 1500, h: 2160, a: [.38, .07, .88, .95], p: [.03, .04, .78, .62] },
   { t: 3.72, c: [130, 0, 970], az: -60, el: 5, w: 1500, h: 2140, a: [.38, .07, .88, .95], p: [.03, .04, .78, .62] },
-  { t: 3.99, c: [130, 0, 970], az: -68, el: 5, w: 1500, h: 2140, a: [.38, .07, .88, .95], p: [.03, .04, .78, .62] },
-  { t: 4.24, c: [470, 0, 985], az: -66, el: 11, w: 2350, h: 2330, a: [.31, .03, 1.09, .97], p: [.02, .05, .98, .86], f: 30, m: { c: [440, 0, 930], w: 1950, h: 2500 } },
-  { t: 4.68, c: [470, 0, 985], az: -66, el: 11, w: 2350, h: 2330, a: [.31, .03, 1.09, .97], p: [.02, .05, .98, .86], f: 30, m: { c: [440, 0, 930], w: 1950, h: 2500 } },
-  { t: 4.86, c: [220, 0, 710], az: -61, el: 9, w: 1600, h: 1700, a: LD, p: [.04, .05, .96, .72], f: 28 },
+  { t: 3.95, c: [130, 0, 970], az: -68, el: 5, w: 1500, h: 2140, a: [.38, .07, .88, .95], p: [.03, .04, .78, .62] },
+  { t: 4.22, c: [420, 0, 1130], az: -66, el: 10, w: 2450, h: 2620, a: [.31, .02, 1.09, .97], p: [.02, .05, .98, .86], f: 30, m: { c: [400, 0, 1080], w: 2050, h: 2700 } },      // the top of the leap: no rest there either
+  { t: 4.64, c: [220, 0, 710], az: -61, el: 9, w: 1600, h: 1700, a: LD, p: [.04, .05, .96, .72], f: 28 },
   { t: 5.41, c: [200, 0, 690], az: -56, el: 7, w: 1500, h: 1560, a: LD, p: PH, f: 26 },
   { t: 5.68, c: [200, 0, 690], az: -56, el: 7, w: 1500, h: 1560, a: LD, p: PH, f: 26 },
   { t: 5.86, c: [90, -60, 600], az: -48, el: 11, w: 1560, h: 1560, a: LD, p: PH, f: 24 },
@@ -394,7 +396,7 @@ function aplat(i) {
 const coul = new T.Color()
 let teinte = ''
 const VIF = new T.Color('#ff5a1f').multiplyScalar(1.3)                                         // above 1 on purpose: the shader then drops the baked shade of the screw's hole
-function teinter(t) { const v = sm(4.1, 4.4, t) * (1 - sm(VERROU, VERROU + .12, t)), k = v.toFixed(3); if (k === teinte) return; teinte = k; for (const b of C) { coul.set(b.c0); if (v && b.vis) coul.lerp(VIF, v); b.lot.setColorAt(b.id, coul) } }
+function teinter(t) { const v = sm(4.08, 4.24, t) * (1 - sm(VERROU, VERROU + .12, t)), k = v.toFixed(3); if (k === teinte) return; teinte = k; for (const b of C) { coul.set(b.c0); if (v && b.vis) coul.lerp(VIF, v); b.lot.setColorAt(b.id, coul) } }
 
 /* ---------- one frame ---------- */
 const m1 = new M4(), m2 = new M4(), p1 = new V3(), q1 = new Q4(), s1 = new V3(1, 1, 1), v1 = new V3(), base = new M4(), basq = new Q4(), axeZ = new V3(0, 0, 1), roues = [1, 1, -1, -1], GL = [-1, 1, 1, -1]
@@ -516,7 +518,7 @@ function figure(t, force) {
     clePose = sig
     const av = x / 48 / rad, cote = y / 48 / rad, tour = cap * 324 / 48
     for (let i = 0; i < 4; i++) qCur['tour_' + ROUES_N[i]] = roues[i] * av + roues[i] * GL[i] * cote - tour
-    pose(qCur); const cc = choc(t); base.compose(p1.set(x, y, saut(t)), basq.setFromAxisAngle(axeZ, cap * rad), v1.set(1 + .008 * cc, 1 + .008 * cc, 1 - .02 * cc)); etat.x = x; etat.y = y; etat.cap = cap
+    pose(qCur); const cc = choc(t) + 3 * tasse(t); base.compose(p1.set(x, y, saut(t)), basq.setFromAxisAngle(axeZ, cap * rad), v1.set(1 + .008 * cc, 1 + .008 * cc, 1 - .02 * cc)); etat.x = x; etat.y = y; etat.cap = cap
     for (let i = 0; i < LI.length; i++) {
       const l = LI[i]; l.BL.copy(base).multiply(l.W)
       if (e || ouvre) l.IQ.setFromRotationMatrix(l.W).invert()
@@ -527,7 +529,7 @@ function figure(t, force) {
       if (simple) {
         m1.copy(BL).multiply(b.loc)
       } else {
-        const de = b.dE * .45, part = e, ec = part <= 0 ? 0 : e && t < FRONT ? jaillit(((t - 4.07) / .43 - de * .6) / (1 - de * .6)) : part >= 1 ? 1 : sm(de, de + .55, part), ff = assemble ? ec * (1 - ferme(t)) : ec, ee = assemble && b.roueN >= 0 ? ec * (1 - claque(b, t)) : ff
+        const de = b.dE * .45, part = e, ec = part <= 0 ? 0 : e && t < FRONT ? jaillit(((t - BOND) / (FRONT - BOND) - de * .6) / (1 - de * .6)) : part >= 1 ? 1 : sm(de, de + .55, part), ff = assemble ? ec * (1 - ferme(t) + rebond(t)) : ec, ee = assemble && b.roueN >= 0 ? ec * (1 - claque(b, t)) : ff
         let dx = b.off.x * ee, dy = b.off.y * ee, dz = b.off.z * ee
         const vv = assemble && b.vis ? 1 - visse(b, t) : 0, sortVis = vv * (ec - ff) * (b.vis ? b.vis.d : 0); if (sortVis) { dx += b.vis.l.x * sortVis; dy += b.vis.l.y * sortVis; dz += b.vis.l.z * sortVis }
         if (ouvre && !b.coque) { const f = ouvre * (.5 + b.h * .5); dx += b.off.x * f; dy += b.off.y * f; dz += b.off.z * f }
@@ -738,7 +740,7 @@ function tPourY(y) {
   const s = SEC[i]; return Math.min(s._i + clamp((y - s._y) / s._h, 0, 1) * s._d, FIN)
 }
 // the long plays, seconds -> t. 1: Nano fetches the orange, unfolds and puts it 1.80 m up. 2: it opens, closes again and locks. 3: it folds, parks on its plate and charges. 4: it unfolds, looks at the room and takes the mug
-const ALLURES = [null, piste([-.3, -.25], [0, 0], [.7, .5], [1.6, .84], [3.5, 1.4], [4.67, 2.2], [5.3, 2.75], [6.6, 3.27], [7.95, 3.74], [8.2, 3.8], [9, 3.95]), piste([-.3, 3.85], [0, 3.95], [1.3, 4.46], [1.75, 4.58], [2.2, 4.74], [2.65, 4.83], [4.6, 5.36], [4.8, 5.42], [5.6, 5.64]), piste([-.3, 5.6], [0, 5.64], [2.3, 6.03], [2.55, 6.09], [4, 6.34], [4.3, 6.37], [6.3, 6.65], [6.6, 6.68]), piste([-.3, 6.66], [0, 6.68], [1.9, 7.08], [3.4, 7.34], [6.6, 7.9], [7.8, 8.08], [9.4, 8.36], [10.4, 8.5], [10.8, 8.55], [11.9, 8.69], [12.2, 8.72])], DUREES = [0, 9, 5.6, 6.6, 12.2]
+const ALLURES = [null, piste([-.3, -.25], [0, 0], [.7, .5], [1.6, .84], [3.5, 1.4], [4.67, 2.2], [5.3, 2.75], [6.6, 3.27], [7.95, 3.74], [8.2, 3.8], [9, 3.95]), piste([-.3, 3.85], [0, 3.95], [.2, 4.05], [.69, 4.27], [1.02, 4.42], [1.5, 4.64], [1.8, 4.83], [3.2, 5.32], [3.5, 5.42], [4.3, 5.64]), piste([-.3, 5.6], [0, 5.64], [2.3, 6.03], [2.55, 6.09], [4, 6.34], [4.3, 6.37], [6.3, 6.65], [6.6, 6.68]), piste([-.3, 6.66], [0, 6.68], [1.9, 7.08], [3.4, 7.34], [6.6, 7.9], [7.8, 8.08], [9.4, 8.36], [10.4, 8.5], [10.8, 8.55], [11.9, 8.69], [12.2, 8.72])], DUREES = [0, 9, 4.3, 6.6, 12.2]
 const secondes = (x, n) => { let a = 0, b = DUREES[n]; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (ALLURES[n](m) < x) a = m; else b = m } return (a + b) / 2 }
 const rampe = u => { const a = .012, r = .06, k = 1 / (1 - (a + r) / 2); return u < a ? k * u * u / 2 / a : u > 1 - r ? 1 - k * (1 - u) ** 2 / 2 / r : k * (u - a / 2) }      // off at once, a soft stop
 function etapeProche(y) {
