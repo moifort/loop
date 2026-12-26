@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nano</title>
+<meta name="description" content="Nano, un robot pour la maison. Quatre roues, un bras, un corps qui se plie en cercle.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='42' fill='none' stroke='%231f5bff' stroke-width='20'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="nano.css">
+<link rel="preload" href="attente.webp" as="image" fetchpriority="high">
+<link rel="modulepreload" href="vendor/three.js">
+<link rel="preload" href="nano.json" as="fetch" crossorigin>
+<link rel="preload" href="nano.bin" as="fetch" crossorigin>
+</head>
+<body>
+
+<div id="scene" aria-hidden="true">
+  <div id="bleu"><i id="noir"></i></div>
+  <canvas id="nano"></canvas>
+  <svg id="fils"><path id="cote" class="cote"/><path class="cote" data-c="z"/><path class="cote" data-c="x"/><path class="cote" data-c="y"/></svg>
+</div>
+
+<svg id="trace" viewBox="0 0 64 78" aria-hidden="true">
+  <g class="sil">
+    <rect x="41" y="54" width="5.5" height="7" rx="1.5"/>
+    <rect x="8" y="61" width="48" height="6" rx="3"/>
+    <circle cx="13" cy="68" r="4.5"/><circle cx="51" cy="68" r="4.5"/>
+    <circle class="fond" cx="32" cy="31.5" r="21"/>
+  </g>
+  <path class="prog" d="M32 52.5 A21 21 0 0 0 32 10.5 A21 21 0 0 0 32 52.5" pathLength="1"/>
+  <g class="bille" transform="translate(32 52.5)"><circle r="6.6"/><g class="roule"><circle class="queue" cx="2.4" cy="-2.2" r="1.3"/></g></g>
+</svg>
+
+<div id="attente" role="status" aria-label="Chargement"><div class="anneau">
+  <svg class="piste" viewBox="-320 -320 640 640"><path d="M0 261 A261 261 0 0 0 0 -261 A261 261 0 0 0 0 261" pathLength="1"/></svg>
+  <img src="attente.webp" alt="" width="1000" height="1164">
+</div></div>
+<script>
+// The loader: the real Nano appears all around its ring as the page loads (attente.webp, a picture of the opening's first frame).
+// Once everything is ready the same Nano takes over in 3D and the opening begins.
+(() => {
+  const A = document.getElementById('attente'), boite = A.querySelector('.anneau'), img = A.querySelector('img'), calme = matchMedia('(prefers-reduced-motion: reduce)').matches
+  let o = 0, w = 0, but = .04, av = 0, fini, vite = false, masque = ''      // o: how much of the ring is uncovered, from the bottom up the right side
+  window.chargement = { va(x) { but = Math.max(but, x) }, fini: new Promise(r => fini = r) }
+  img.decode().then(() => { if (!vite) img.classList.add('la') }, () => {})
+  const montre = p => { const m = ((1 - p) * 408 - 48).toFixed(1) + 'deg'; if (m !== masque) { masque = m; boite.style.setProperty('--a', m); boite.style.setProperty('--b', Math.max(0, Math.min(1, (p - .8) * 6)).toFixed(3)) } }
+  requestAnimationFrame(function k(t) {
+    const dt = Math.min(.034, (t - (av || t)) / 1000); av = t
+    if (but >= 1) { vite = !calme && o < .92; if (vite) A.classList.add('vite'); else montre(1); fini(); return }
+    if (calme) o = but
+    else { const v = Math.min(.73, Math.max(0, but * .97 - o) * 3.4); w += (v - w) * (1 - Math.exp(-7 * dt)); o += w * dt }
+    montre(o); requestAnimationFrame(k)
+  })
+})()
+</script>
+<button id="suite" type="button" aria-label="Section suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+<div id="bulle" hidden role="status"><b></b><span></span></div>
+<div id="haut" class="mesure" aria-hidden="true"><b>0</b><span>cm</span></div>
+<div class="mesure" data-c="z" aria-hidden="true"><b>0</b><span>cm</span></div><div class="mesure" data-c="x" aria-hidden="true"><b>0</b><span>cm</span></div><div class="mesure" data-c="y" aria-hidden="true"><b>0</b><span>cm</span></div>
+
+<main>
+  <section data-i="0" data-a="-1" data-z=".05">
+    <div class="txt accueil"><h1>Nano</h1><p>Le premier robot grand public made&nbsp;in&nbsp;France&nbsp;<svg class="drapeau" viewBox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"/><path fill="#000091" d="M0 0h10v20H0z"/><path fill="#e1000f" d="M20 0h10v20H20z"/></svg></p></div>
+  </section>
+
+  <section data-i="1" data-d="3">
+    <div class="txt" data-a="2.52" data-z="2.98"><h2>Compact,<br>mais grand.</h2><p>Plié, il fait 27 cm de profil. Déplié, il pose un objet à&nbsp;1,80&nbsp;m.</p></div>
+  </section>
+
+  <section data-i="4" data-d="2">
+    <div class="txt" data-a="1.46" data-z="1.7"><h2>Conçu pour durer.</h2><p>Tout a été pensé pour que la maintenance et la réparation soient simples et rapides. Quelques vis à retirer, et la pièce est changée.</p></div>
+  </section>
+
+  <section data-i="6" data-a=".33" data-z=".71">
+    <div class="txt"><h2 aria-label="8 heures d’autonomie."><span id="auto" aria-hidden="true"><b>0</b>h<svg viewBox="0 0 20 26"><path class="fond" d="M12.6 1 2.2 14.6h6.9L6.7 25 17.8 10.6h-7.2z"/><path class="jus" d="M12.6 1 2.2 14.6h6.9L6.7 25 17.8 10.6h-7.2z"/></svg></span><span aria-hidden="true">d’autonomie.</span></h2><p>Nano se gare sur sa plaque et se recharge par induction. Rien à brancher.</p></div>
+  </section>
+
+  <section data-i="7" data-d="2" data-a=".14" data-z="1.78">
+    <div class="txt sens"><h2>Une vision avancée.</h2>
+      <ul>
+        <li data-de="7.1" data-fin="7.36"><h3>LiDAR</h3><p>Il trace le plan de la pièce, à 360°.</p></li>
+        <li data-de="7.36" data-fin="8.08"><h3>Caméra de profondeur</h3><p>Elle mesure chaque volume, point par point.</p></li>
+        <li data-de="8.08" data-fin="9"><h3>Caméra de la main</h3><p>Elle vise le mug, à quelques centimètres.</p></li>
+      </ul>
+    </div>
+    <div class="eti capteur" data-p="^camera_scene@" data-de="8.61" data-fin="8.76" data-x="-86" data-y="-92" data-px="44" data-py="-74" aria-hidden="true"><span>Caméra <br>de profondeur</span><canvas></canvas></div>
+    <div class="eti capteur" data-p="^lidar@" data-de="8.63" data-fin="8.76" data-x="-52" data-y="-50" data-px="46" data-py="84" data-serre="-40 44" data-court="12 -48" data-haut="z" aria-hidden="true"><span>LiDAR</span><canvas></canvas></div>
+    <div class="eti capteur" data-p="^camera_prise@" data-de="8.65" data-fin="8.76" data-x="64" data-y="-84" data-px="40" data-py="-52" aria-hidden="true"><span>Caméra <br>de la main</span><canvas></canvas></div>
+  </section>
+
+  <section data-i="9">
+    <div class="txt nerfs"><h2>Un condensé<br>de technologie.</h2><p>Haute performance, temps réel et IA, du socle jusqu’au bout de la main.</p></div>
+  </section>
+
+  <section data-i="10" data-a=".3" data-z=".9">
+    <div class="txt large"><h2>Tout Nano, à plat.</h2><p class="souris">Survolez une pièce pour savoir ce que c’est.</p><p class="doigt">Touchez une pièce pour savoir ce que c’est.</p></div>
+  </section>
+
+  <section data-i="11"></section>
+
+  <section data-i="12" class="fiche">
+    <h2>Nano en chiffres</h2>
+    <dl>
+      <div><dt>Replié</dt><dd>65 × 27 × 77 cm</dd></div>
+      <div><dt>Déplié</dt><dd>129 cm de haut</dd></div>
+      <div><dt>Bras</dt><dd>72 cm, 500 g, pose jusqu’à 1,80 m</dd></div>
+      <div><dt>Poids</dt><dd>26,4 kg, dont 12,7 d’acier dans le socle</dd></div>
+      <div><dt>Moteurs</dt><dd>11 servos Feetech</dd></div>
+      <div><dt>Roues</dt><dd>4 roues Mecanum de 96 mm</dd></div>
+      <div><dt>Vision</dt><dd>Orbbec Gemini 335, caméra de main, RPLIDAR C1</dd></div>
+      <div><dt>Ordinateur</dt><dd>Raspberry Pi 5</dd></div>
+      <div><dt>Batterie</dt><dd>Lithium-ion, 12 V, 30 Ah</dd></div>
+      <div><dt>Autonomie</dt><dd>8 h, recharge par induction</dd></div>
+      <div><dt>Montage</dt><dd>72 étapes, 150 vis</dd></div>
+    </dl>
+    <p>Ces valeurs viennent de la 3D et des calculs, version du 26 décembre 2026. Le premier exemplaire reste à construire et à mesurer.</p>
+    <footer><span>Nano</span><a href="#" id="revoir">Revoir depuis le début</a></footer>
+  </section>
+</main>
+
+<noscript><p class="secours">Cette page montre Nano en 3D. Il faut activer JavaScript pour la voir. / This page shows Nano in 3D. Please enable JavaScript.</p></noscript>
+<script>
+// Browser language: French if browser prefers fr*, English otherwise (?lang=en or ?lang=fr overrides)
+(() => {
+  const qs = new URLSearchParams(location.search).get('lang')
+  const lang = qs || (navigator.languages && navigator.languages[0]) || navigator.language || ''
+  const en = !/^fr\b/i.test(lang)
+  window.__EN = en
+  if (!en) return
+  document.documentElement.lang = 'en'
+  const meta = document.querySelector('meta[name="description"]')
+  if (meta) meta.content = 'Nano, a robot for the home. Four wheels, one arm, a body that folds into a circle.'
+  document.getElementById('attente').setAttribute('aria-label', 'Loading')
+  document.getElementById('suite').setAttribute('aria-label', 'Next section')
+  const S = n => document.querySelector(`main > section[data-i="${n}"]`)
+  const drapeau = S(0).querySelector('.drapeau')
+  const p0 = S(0).querySelector('p'); p0.textContent = 'The first consumer robot made\u00a0in\u00a0France\u00a0'; p0.appendChild(drapeau)
+  S(1).querySelector('h2').innerHTML = 'Compact,<br>yet tall.'
+  S(1).querySelector('p').innerHTML = 'Folded, it’s 27 cm thin. Unfolded, it places an object at&nbsp;1.80&nbsp;m.'
+  S(4).querySelector('h2').textContent = 'Built to last.'
+  S(4).querySelector('p').textContent = 'Everything was designed to make maintenance and repair simple and fast. Remove a few screws, and the part is swapped.'
+  const h6 = S(6).querySelector('h2'); h6.setAttribute('aria-label', '8 hours of battery life.'); h6.lastElementChild.textContent = 'of battery life.'
+  S(6).querySelector('p').textContent = 'Nano parks on its pad and charges by induction. Nothing to plug in.'
+  S(7).querySelector('h2').textContent = 'Advanced vision.'
+  const li = S(7).querySelectorAll('li'), L7 = [['LiDAR', 'Maps the room at 360°.'], ['Depth camera', 'Measures every volume, point by point.'], ['Hand camera', 'Targets the mug from a few centimeters away.']]
+  li.forEach((el, i) => { el.querySelector('h3').textContent = L7[i][0]; el.querySelector('p').textContent = L7[i][1] })
+  const eti = S(7).querySelectorAll('.eti span'); eti[0].innerHTML = 'Depth <br>camera'; eti[2].innerHTML = 'Hand <br>camera'
+  S(9).querySelector('h2').innerHTML = 'Packed with<br>technology.'
+  S(9).querySelector('p').textContent = 'High performance, real-time control and AI, from the base to the tip of the hand.'
+  S(10).querySelector('h2').textContent = 'All of Nano, laid flat.'
+  S(10).querySelector('.souris').textContent = 'Hover over a part to see what it is.'
+  S(10).querySelector('.doigt').textContent = 'Tap a part to see what it is.'
+  const f = S(12); f.querySelector('h2').textContent = 'Nano in numbers'
+  const specs = [
+    ['Folded', '65 × 27 × 77 cm'], ['Unfolded', '129 cm tall'], ['Arm', '72 cm, 500 g payload, reaches up to 1.80 m'],
+    ['Weight', '26.4 kg, including 12.7 kg of steel in the base'], ['Motors', '11 Feetech servos'], ['Wheels', '4 Mecanum wheels, 96 mm'],
+    ['Vision', 'Orbbec Gemini 335, hand camera, RPLIDAR C1'], ['Computer', 'Raspberry Pi 5'], ['Battery', 'Lithium-ion, 12 V, 30 Ah'],
+    ['Battery life', '8 h, inductive charging'], ['Assembly', '72 steps, 150 screws'],
+  ]
+  f.querySelectorAll('dl > div').forEach((d, i) => { d.querySelector('dt').textContent = specs[i][0]; d.querySelector('dd').textContent = specs[i][1] })
+  f.querySelector(':scope > p').textContent = 'These figures come from the 3D CAD and calculations, December 26, 2026 version. The first physical unit is yet to be built and measured.'
+  document.getElementById('revoir').textContent = 'Replay from the start'
+})()
+</script>
+<script type="module" src="nano.js"></script>
+</body>
+</html>

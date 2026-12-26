@@ -1,0 +1,97 @@
+@font-face { font-family: Figtree; src: url(figtree.woff2) format('woff2'); font-weight: 300 900; font-display: swap }
+:root { --encre: #0f1013; --doux: #4d525c; --bleu: #1f5bff; --orange: #ff5a1f; --marge: clamp(20px, 5vw, 110px); color-scheme: light }
+* { box-sizing: border-box; margin: 0; min-width: 0 }
+html { background: #fff; -webkit-text-size-adjust: 100% }
+body { font: 400 17px/1.5 Figtree, 'Avenir Next', system-ui, sans-serif; color: var(--encre); -webkit-font-smoothing: antialiased; overflow-x: clip; cursor: grab }
+.tient body { cursor: grabbing; user-select: none; -webkit-user-select: none }
+a { color: inherit }
+html.lenis { height: auto } .lenis-stopped { overflow: clip }
+
+/* the sky: one layer per moment of the day, crossfaded by accueil.js */
+#scene { position: fixed; inset: 0; height: 100lvh; background: radial-gradient(120% 90% at 50% 34%, #fff 30%, #eceef1 78%, #dfe2e6) }
+#scene > * { position: absolute; inset: 0; width: 100%; height: 100% }
+.ciels i { position: absolute; inset: 0; opacity: 0; visibility: hidden }
+.c-aube, .c-demain { background: linear-gradient(#cfdffb, #e9ecf8 38%, #ffe9d8 74%, #ffdcc2) }
+.c-jour { background: linear-gradient(#bcd5fb, #dbe8fc 45%, #f2f6fd) }
+.c-soir { background: linear-gradient(#93a6e4, #d9b7cf 34%, #ffc79a 62%, #ffb377) }
+.c-brune { background: linear-gradient(#1f2f78, #4a4f9a 40%, #a9739c 74%, #d98a7c) }
+.c-nuit { background: radial-gradient(1.5px 1.5px at 12% 18%, #fff9, #fff0), radial-gradient(1px 1px at 22% 9%, #fffb, #fff0), radial-gradient(1.5px 1.5px at 33% 24%, #fff7, #fff0), radial-gradient(1px 1px at 46% 12%, #fff9, #fff0), radial-gradient(1.5px 1.5px at 58% 7%, #fffa, #fff0), radial-gradient(1px 1px at 69% 21%, #fff8, #fff0), radial-gradient(1.5px 1.5px at 88% 11%, #fff9, #fff0), radial-gradient(1px 1px at 94% 28%, #fff7, #fff0), linear-gradient(#070d26, #0d1a45 48%, #1c2f72) }
+/* the same sky again, over the left of the picture: the room fades into it and the text can be read */
+#voile { --c: linear-gradient(90deg, #000 0, #000000f0 22%, #0000 50%); -webkit-mask-image: var(--c); mask-image: var(--c); opacity: 0; visibility: hidden; pointer-events: none }
+canvas { opacity: 0; touch-action: pan-y }
+.pret canvas { opacity: 1; transition: opacity .26s ease-out }
+.fiche { transition: opacity .4s } .repart .fiche { opacity: 0 }
+
+nav { position: fixed; z-index: 6; top: 0; left: 0; right: 0; padding: 20px var(--marge); pointer-events: none; display: flex; gap: clamp(18px, 2vw, 32px); font-weight: 500; font-size: 16px; opacity: 0; transition: opacity .8s, color .3s }
+.pret nav { opacity: 1; transition-delay: 1.5s, 0s }
+nav a { pointer-events: auto; display: block; padding: 10px 0; text-decoration: none; opacity: .56; transition: opacity .2s } nav a[aria-current], nav a:hover { opacity: 1 }
+.nuit nav { color: #fff } .fin nav { color: var(--encre); background: linear-gradient(#fff 74%, #fff0) }
+
+#cadran { position: fixed; z-index: 5; top: 20px; right: max(20px, 2.4vw); display: flex; align-items: center; gap: 14px; pointer-events: none; opacity: 0; transition: color .3s, opacity .8s }
+.pret #cadran { opacity: 1; transition-delay: 0s, 1.5s } .pret.fin #cadran { opacity: 0; transition-delay: 0s } .nuit #cadran { color: #fff }
+#heure { font-weight: 500; font-size: 17px; letter-spacing: -.01em; font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .6s } #heure.la { opacity: 1 }
+#trace { width: 40px; height: 49px; overflow: visible }
+#trace .sil { opacity: .2; fill: currentColor } #trace .fond { fill: none; stroke: currentColor; stroke-width: 6 }
+#trace .prog { fill: none; stroke: var(--orange); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0 2 } #trace .bille > circle { fill: #ff6a13 } .queue { fill: #4c7a34 }
+
+/* the way on: one press plays the next chapter */
+#suite { position: fixed; z-index: 5; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); width: 48px; height: 48px; margin-left: -24px; padding: 0; border: 0; background: none; color: var(--encre); cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .4s, color .3s, visibility 0s .4s; -webkit-tap-highlight-color: transparent }
+#suite svg { display: block; width: 22px; height: 22px; margin: 14px 13px 12px; animation: descend 1.9s cubic-bezier(.45, 0, .55, 1) infinite }
+#suite path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.pret #suite { opacity: 1; visibility: visible; transition-delay: 0s } .pret:not(.revu) #suite { transition-delay: 3.2s, 0s, 0s }
+.pret.joue #suite { opacity: .3 } .joue #suite svg, .fin #suite svg, .cache #suite svg { animation-play-state: paused } .pret.fin #suite { opacity: 0; visibility: hidden; transition-delay: 0s, 0s, .4s }
+.nuit #suite { color: #fff }
+@keyframes descend { 0% { transform: translateY(-9px); opacity: 0 } 35% { opacity: 1 } 65% { opacity: 1 } 100% { transform: translateY(9px); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { #suite svg { animation: none } }
+
+/* the loader: the real Nano, closed and centered, exact same size and place as the opening's first frame */
+#attente { position: fixed; inset: 0; pointer-events: none; overflow: hidden; --d: min(44svh, 58vw) }
+.anneau { position: absolute; left: 50%; top: calc(50% - var(--d) * .12); width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); --a: 360deg; --b: 0 }
+.piste { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+.piste path { fill: none; stroke: #dfe3ea; stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; animation: trait .9s cubic-bezier(.6, 0, .2, 1) forwards }
+@keyframes trait { to { stroke-dashoffset: 0 } }
+/* 1000 x 1164 px for 700 x 815 mm, the ring's center 330 mm from the top; it appears all around the ring */
+.anneau img { position: absolute; left: calc(50% - 54.6875%); top: calc(50% - 51.5625%); width: 109.375%; height: auto; max-width: none; opacity: 0; transition: opacity .3s; --m: conic-gradient(from 180deg at 50% 40.49%, transparent var(--a), #000 calc(var(--a) + 48deg), #000 336deg, rgb(0 0 0 / var(--b))); -webkit-mask-image: var(--m); mask-image: var(--m) } .anneau img.la { opacity: 1 }
+.pret .piste, .pret .anneau img { opacity: 0; transition: opacity 0s .32s }
+.pret #attente.vite .piste, .pret #attente.vite .anneau img { opacity: 0; transition: opacity .22s ease-out }
+
+main { position: relative; pointer-events: none }
+section { position: relative; height: 300vh; height: 300lvh }
+.txt { contain: layout style; will-change: transform, opacity; position: fixed; top: 0; left: 0; z-index: 2; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 20px; width: min(40vw, 600px); margin-left: var(--marge); visibility: hidden }
+h2 { font-weight: 600; font-size: clamp(40px, 5.2vw, 92px); line-height: .98; letter-spacing: -.045em; text-wrap: balance }
+.txt h2 { white-space: nowrap }
+.txt p { font-size: clamp(17px, 1.36vw, 23px); line-height: 1.42; color: var(--doux); max-width: 21em; text-wrap: pretty }
+.nuit .txt { color: #fff } .nuit .txt p { color: #dbe5ff }
+.accueil { width: 100%; margin: 0; align-items: center; justify-content: flex-end; padding-bottom: calc(max(14px, env(safe-area-inset-bottom)) + 84px); text-align: center }
+.txt.accueil p { max-width: none; color: #5d626b }
+.drapeau { width: 1.2em; height: .8em; margin-left: .25em; vertical-align: -.06em; border-radius: 2px; box-shadow: 0 0 0 1px #0f101317 }
+.accueil h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+/* what you ask for, sent from the sofa */
+#message { position: fixed; z-index: 3; left: var(--marge); top: 50svh; transform-origin: 0 100%; margin-top: -40px; padding: 16px 24px 17px; border-radius: 28px 28px 28px 8px; background: var(--bleu); color: #fff; font-weight: 500; font-size: clamp(20px, 2vw, 32px); line-height: 1.2; letter-spacing: -.02em; opacity: 0; visibility: hidden; pointer-events: none }
+
+.fiche { position: relative; z-index: 4; height: auto; min-height: 100vh; margin-top: 112vh; pointer-events: auto; cursor: auto; background: #fff; padding: 15vh var(--marge) 34px; display: flex; flex-direction: column }
+.gestes { list-style: none; padding: 0; margin: 7vh 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px clamp(14px, 1.6vw, 28px) }
+.gestes a { display: flex; flex-direction: column; gap: 6px; text-decoration: none }
+.gestes img { display: block; width: 100%; height: auto; margin-bottom: 14px; border-radius: 22px; background: #e9ecf8; transition: transform .5s cubic-bezier(.2, .7, .2, 1) } .gestes a:hover img { transform: translateY(-6px) }
+.gestes b { font-weight: 600; font-size: clamp(22px, 1.9vw, 32px); line-height: 1.08; letter-spacing: -.03em; transition: color .2s } .gestes a:hover b { color: var(--bleu) }
+.gestes span { color: var(--doux); font-size: clamp(15px, 1.12vw, 18px); line-height: 1.4; max-width: 20em; text-wrap: pretty }
+dl { margin-top: 9vh; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 3vw }
+dl div { padding: 18px 0 20px; border-top: 1px solid #dfe2e7 }
+dt { color: var(--doux); font-size: 16px } dd { font-weight: 500; font-size: clamp(20px, 1.9vw, 30px); line-height: 1.2; letter-spacing: -.025em }
+.agir { margin-top: 8vh; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; font-weight: 500; font-size: 19px }
+.agir a { text-underline-offset: 5px } .agir .plein { background: var(--bleu); color: #fff; text-decoration: none; padding: 17px 30px 18px; border-radius: 999px; transition: background .2s } .agir .plein:hover { background: #1246dd }
+footer { margin-top: auto; padding-top: 12vh } footer p { color: var(--doux); font-size: 15px; max-width: 46em }
+:focus-visible { outline: 3px solid var(--bleu); outline-offset: 4px; border-radius: 6px } .nuit :focus-visible { outline-color: #fff }
+.secours { position: fixed; inset: auto 20px 20px; text-align: center }
+
+@media (max-aspect-ratio: 9/10) {
+  .txt { width: 100%; margin: 0; padding: 0 22px max(7svh, 78px); justify-content: flex-end; gap: 12px }
+  h2 { font-size: clamp(38px, 11.4vw, 84px) } .txt p { font-size: clamp(17px, 2.5vw, 24px) }
+  .accueil { padding: 0 12px calc(max(14px, env(safe-area-inset-bottom)) + 84px) }
+  #voile { --c: linear-gradient(0deg, #000 0, #000 24%, #0000 46%) }
+  #message { top: auto; bottom: 24svh; margin: 0; left: 22px }
+  nav { padding-top: 12px } #cadran { top: 14px } #trace { width: 34px; height: 42px }
+  .gestes { grid-template-columns: repeat(2, minmax(0, 1fr)) } .gestes img { border-radius: 16px; margin-bottom: 8px } dl { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }

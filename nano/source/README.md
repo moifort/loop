@@ -1,6 +1,33 @@
 # Nano, the 3D site
 
-`../index.html` is one continuous WebGL shot driven by the scroll. No build step for the page: edit `index.html`, `nano.css`, `nano.js`.
+Two pages share the robot (`nano.bin`, `nano.json`, `station.bin`), the opening, the scroll and `vendor/three.js`:
+
+- `../index.html`, `accueil.css`, `accueil.js`: the home page, one day with Nano in a house. See the next section.
+- `../caracteristiques/index.html`, `nano.css`, `nano.js`: the technical page. It lives one folder down with a `<base href="../">`, everything else is where it was. The rest of this file is about it.
+
+No build step for either: edit the files.
+
+## The home page
+
+One shot again, but `t` is in **seconds**: `AUBE`, `MATIN`, `JEUX`, `VITRE`, `SOIR`, `NUIT`, `DEMAIN`, `FIN` in `accueil.js` are the starts of the chapters, the same numbers as `data-i` and `data-d` in `index.html`. The orange of the opening lifts off and becomes the sun, the house builds itself, and at 19 h the sun sets in Nano's hand.
+
+- The house is modelled and lit by `maison/maison.py` (Blender 5.3 as a Python module). One mesh, `maison.bin`, whose vertices carry when and how they come in (`piv`, `del`, `POUSSE` in the shader). Six light maps in `../maison/`: the sky, the sun at 8, 11, 15 and 19 h, the lamp. `melange` adds them up into a single one, in the colours of the hour (`JOURNEE`, `P.jour`, `P.soleil`, `P.s0`...). The sun itself and its shadows are live; `abris` are the walls and the ceiling nobody sees, which stop it.
+- The gestures are given in space: `tend(t0, t1, t => ({ r, z, f }))` says how far, how high and at what angle the hand is, `bras` finds the joints. `jalon` sets joints directly, `plie` plays the folding. The base goes anywhere (`P.x`, `P.y`, `P.cap`), its mecanum wheels follow (`ROULE`).
+- After a change of a gesture, check two things over the whole day, every 0.1 s: no vertex of the robot inside the furniture, and the robot against itself on the CAD. Known limits: elbow `j4` above -131°, wrist `j5` below 113°, and `j2` 20° out before the folded arm opens.
+- `ASTRE` places the sun in the picture, not in the room, so that it is where it must be on any screen. `CAM` works as on the technical page, `m` holds the other values of an upright screen.
+- The sky is six CSS layers (`CIELS`), and `#voile` is the same sky again over the text's side.
+- The window: `propre(p)` in the shader says what Nano has wiped; the same function dims the sun that comes through the dirty part.
+
+```bash
+python3.13 -m venv v && v/bin/pip install bpy numpy scipy pillow pyoidn
+v/bin/python maison/maison.py out --bake      # model and light, about 10 minutes on a Mac (without --bake: the model only)
+v/bin/python maison/cartes.py out ../maison   # noise off, light maps to webp, maison.bin
+node maison/gestes.mjs ../maison              # the four pictures of the end part, taken from the page itself (served on port 8766)
+```
+
+## The technical page
+
+One continuous WebGL shot driven by the scroll.
 
 - `nano.js`: `P` holds the tracks (joints, base, colours), `CAM` the camera keys, `CHAINE` / `SUIT` / `BASE` the exploded view. Time `t` starts at a section's `data-i` and covers `data-d` units of it (1 by default); section 1 covers 1 to 4, with its only text at the end; before it, `COTES` draws the folded size (77, 65 and 27 cm, all at once) in the robot's own frame, while Nano comes and picks the orange up. `P.verre` is the height under which the shells turn to glass (the wiring chapter): `coupee` cuts them out of the first pass, `enVerre` draws them again as glass.
 - `nano.bin` and `nano.json`: the robot itself, 356 shapes and 400 bodies, built from the CAD below (12-bit quantised positions, 16-bit indices, Meshopt + gzip; sensors and Raspberry Pi kept exact for wireframes and brain glow). `niveaux.mjs` adds two lighter index lists on the same vertices: 0.8 mm (165 000 triangles drawn instead of 503 000), used on phones when the difference is under a pixel, and 2.5 mm (44 000), used for every shadow. `dessine3` / `niveler` switch between them.
