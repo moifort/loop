@@ -1,0 +1,66 @@
+# Nano S, dossier de construction
+
+![Nano S](img/nano-s.png)
+
+**Le dossier est complet : quoi acheter, quoi imprimer, comment monter, quoi essayer. Tout est calculé, rien n’est mesuré. Les 98 % ne sont pas prouvés : ce sont les essais qui les donneront**
+
+## Par où commencer
+
+1. **Aujourd'hui, sans payer** : les deux devis d'atelier et la question au vendeur de la batterie. Tout est prêt dans [1-achats/ACHATS.md](1-achats/ACHATS.md).
+2. **La première commande, 1 084 €** : un seul gros moteur, de quoi l'essayer, et toutes les vis.
+3. **En l'attendant** : piloter le Nano virtuel, 15 minutes sur le Mac ([5-logiciel/GUIDE.md](5-logiciel/GUIDE.md), § 1), et imprimer la pièce témoin ([2-impression/TEMOIN.md](2-impression/TEMOIN.md)).
+4. **À réception** : les essais, dans l'ordre ([6-essais/PLAN.md](6-essais/PLAN.md)). L'essai **E3** décide de tout le reste : le gros moteur tient-il le poids de Nano 30 minutes sans chauffer ?
+5. **Monter** : [4-montage/NOTICE.md](4-montage/NOTICE.md), étape par étape, avec les images.
+
+| Dossier | Dedans |
+|---|---|
+| [1-achats](1-achats/ACHATS.md) | Quoi commander, chez qui, dans quel ordre. Plans et messages prêts pour les ateliers |
+| [2-impression](2-impression/PLATEAUX.md) | Les plateaux prêts à ouvrir dans Bambu Studio, dans l'ordre |
+| [3-cablage](3-cablage/MISE-EN-ROUTE.md) | Le schéma, chaque câble, chaque contrôle avant d'allumer |
+| [4-montage](4-montage/NOTICE.md) | La notice : sachets, étapes, vis, outils |
+| [5-logiciel](5-logiciel/GUIDE.md) | Le programme de Nano et son mode d'emploi |
+| [6-essais](6-essais/PLAN.md) | Les essais, leurs seuils, les remèdes si ça ne marche pas |
+| [7-preuves](7-preuves/PREUVES.md) | Ce qui a été vérifié, ce qui a été écarté et pourquoi |
+
+## En chiffres
+
+| | |
+|---|---|
+| Prix | 7 206 € en quatre commandes : 1 084, 2 576, 2 227 et 1 319 € (60 % lu chez le vendeur, 40 % estimé, aucun devis) |
+| Forme | inchangée : 65 × 27 cm, S de 770 mm replié et 1 288 mm déplié, bras de 72 cm |
+| Poids | 26,4 kg à vide, dont 12,7 de lest et de plaques d’acier |
+| Équilibre | 24 mm de marge à l’arrêt (20 demandés), 11 mm au freinage (10 demandés) |
+| Moteur le plus chargé | J1, 79 % de son couple nominal (80 au plus) |
+| Impression | 23 plateaux et une pièce témoin, 186 h de machine, 5,3 kg de PETG, 7 bobines |
+| Montage | 72 étapes en 12 sachets, 150 vis. Environ 58 h de présence, montage et essais compris (estimé) |
+
+| Replié | Les fils du bras | Le socle |
+|---|---|---|
+| ![Replié](img/nano-s-plie.png) | ![Bras](img/fils-bras.png) | ![Socle](img/socle.png) |
+
+## Les 98 %
+
+Aucun calcul ne peut les promettre. Voici l’estimation honnête, tirée des 58 risques du [registre](6-essais/REGISTRE.csv) :
+
+| Quand | Chance que tout marche | Plage à 90 % |
+|---|---|---|
+| Tout acheter et tout monter d’un coup | moins de 0,1 % | 0 à 0,1 % |
+| Premier essai complet, après les essais de chaque commande | 2 % | 0 à 13 % |
+| Après un remède sur chaque panne prévue | 35 % | 3 à 71 % |
+| Après une seconde boucle de corrections | 77 % | 47 à 92 % |
+
+Ce qui fait monter le chiffre, ce sont les essais, pas un calcul de plus. Le premier risque reste ce que personne n’a vu : pendant la dernière heure, les relectures trouvaient encore un trou de vis bouché, deux fiches USB qui ne passaient pas et une pièce du bras trop faible, qu’il faut coller. C’est corrigé. Il en reste sûrement d’autres.
+
+## À toi de trancher
+
+1. **Les deux ateliers et la batterie.** Les messages sont prêts, à toi de les envoyer. Aucun devis n’est reçu : les prix d’atelier sont estimés.
+2. **La recharge.** La station par induction prévue (29,2 V) ne va plus avec cette batterie. Aujourd’hui : une prise et un chargeur de 12,6 V. Et une batterie Li-ion ne se charge ni la nuit, ni seule : c’est l’inverse d’une recharge autonome. Pour celle-ci, il faudra changer de batterie, et revoir la tension des servos.
+3. **Le bras qui descend courant coupé.** Il est freiné, pas retenu. Un frein mécanique à J1 et J2 le retiendrait, au prix de pièces et de poids en hauteur. Pas étudié en détail. Je conseille d’essayer sans.
+4. **Un cinquième ST-3200 d’avance**, 325 € l’un, environ 400 avec les taxes (estimé). Utile seulement si E3 passe : sans lui, un moteur mort arrête tout pendant deux à quatre semaines.
+
+## À savoir avant de l'allumer
+
+- **Le bouton d'arrêt fait descendre le bras**, freiné, en quelques secondes. S'il est sorti sur le côté, le S descend avec lui. Pour finir une séance : `x`, Nano se replie, puis couper.
+- **Batterie lithium** : chargeur de 12,6 V seulement, sur un sol dur, quelqu'un à la maison, jamais la nuit.
+- **Si le bouton ne coupe plus le bras** (relais collé) : une personne tient le bras et le S, l’autre tire le fusible F1. Il n’y a plus de frein, tout tombe d’un coup.
+- **Une fois par mois** : `nano-calibrer --verifier`. Le plastique plie lentement.

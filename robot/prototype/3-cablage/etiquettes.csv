@@ -1,0 +1,117 @@
+cable;couleur;grosseur;longueur_cm;etiquette_bout_1;ou;etiquette_bout_2;ou
+C1;rouge;2,5 mm²;18;BAT.+;batterie, plus;F1.1;porte-fusible F1, fil du haut
+C1;rouge;2,5 mm²;6;F1.2;porte-fusible F1, fil du bas;W1.1;borne W1, trou 1
+C1;noir;2,5 mm²;15;BAT.-;batterie, moins;BN.0;barre 0 V, grosse vis
+C2;rouge;2,5 mm²;18;W1.2;borne W1, trou 2;K1.87;gros relais, lame 87
+C2;rouge;2,5 mm²;15;K1.30;gros relais, lame 30;FB.E;porte-fusibles, grosse vis d’entrée
+C2;rouge;2,5 mm²;15;K1.87a;gros relais, lame 87a;W6.1;borne W6, trou 1
+C2;fil de la résistance;AWG 18;4;W6.2;borne W6, trou 2;R1.1;résistance de frein, bout 1
+C2;fil de la résistance;AWG 18;9;R1.2;résistance de frein, bout 2;BN.6b;barre 0 V, vis 6, deuxième cosse sous la même vis
+C2;fil de la diode;1,5 mm²;3;FB.D;porte-fusibles, voie 4;D1.K;grosse diode, patte à l’anneau
+C2;fil de la diode;1,5 mm²;6;D1.A;grosse diode, autre patte;BN.4b;barre 0 V, vis 4, deuxième cosse sous la même vis
+C3;rouge;2,5 mm²;12;W1.3;borne W1, trou 3;F2.1;porte-fusible F2, fil du bas
+C3;rouge;2,5 mm²;16;F2.2;porte-fusible F2, fil du haut;W2.1;borne W2, trou 1
+C3;jaune;AWG 18;52;W2.2;borne W2, trou 2;S1.1;interrupteur, cosse 1
+C3;jaune;AWG 18;28;S1.2;interrupteur, cosse 2;W3.1;borne W3, trou 1
+C3;rouge;2,5 mm²;10;W1.4;borne W1, trou 4;F3.1;porte-fusible F3, fil du bas
+C3;rouge;2,5 mm²;16;F3.2;porte-fusible F3, fil du haut;W5.1;borne W5, trou 1
+C3;rouge;1,5 mm²;50;W5.2;borne W5, trou 2;W7.1;borne W7, trou 1
+C3;rouge;AWG 14;13;W7.2;borne W7, trou 2;JC.+;prise de charge, plus
+C3;noir;AWG 14;10;JC.-;prise de charge, moins;W8.1;borne W8, trou 1
+C3;noir;1,5 mm²;60;W8.2;borne W8, trou 2;BN.6;barre 0 V, vis 6
+C4;orange;AWG 18;22;W3.2;borne W3, trou 2;S2.11;bouton d’arrêt, vis 11
+C4;orange;AWG 18;58;S2.12;bouton d’arrêt, vis 12;K1.86;gros relais, lame 86
+C4;noir;AWG 18;25;K1.85;gros relais, lame 85;BN.5b;barre 0 V, vis 5, deuxième cosse sous la même vis
+C5;rouge;AWG 24;30;PI.H5;Pi, patte 2, 5 V;RM.VDD;petit relais, VDD
+C5;noir;AWG 24;30;PI.H0;Pi, patte 6, 0 V;RM.GND;petit relais, GND
+C5;blanc;AWG 24;30;PI.G24;Pi, patte 18;RM.EN;petit relais, EN
+C5;bleu;AWG 24;20;PI.G23;Pi, patte 16;WR.1;borne WR, trou 1
+C5;bleu;AWG 18;30;WR.2;borne WR, trou 2;S2.21;bouton d’arrêt, vis 21
+C5;fil de la résistance;AWG 22;6;R2.2;résistance de 330 Ω, bout 2;WR.3;borne WR, trou 3
+C5;vert;AWG 24;30;PI.3V3;Pi, patte 17, 3,3 V;R2.1;résistance de 330 Ω, bout 1
+C5;noir;AWG 24;30;S2.22;bouton d’arrêt, vis 22;PI.H0b;Pi, patte 14, 0 V
+C6;rouge;AWG 20;30;W3.3;borne W3, trou 3;U2.E+;convertisseur du Pi, entrée plus
+C6;noir;AWG 20;20;U2.E-;convertisseur du Pi, entrée moins;BN.5;barre 0 V, vis 5
+C7;rouge;AWG 18;16;U2.5V;convertisseur du Pi, 5 V;PI.C5;Pi, USB-C, plus
+C7;noir;AWG 18;16;U2.0V;convertisseur du Pi, 0 V;PI.C0;Pi, USB-C, moins
+C8;rouge;AWG 18;37;FB.C;porte-fusibles, voie 3;RM.COM;petit relais, COM
+C8;rouge;AWG 18;15;RM.NO;petit relais, NO;CR.B+;carte des roues, bornier plus
+C8;noir;AWG 18;20;BN.3;barre 0 V, vis 3;CR.B-;carte des roues, bornier moins
+C8;noir;AWG 18;22;BN.4;barre 0 V, vis 4;CR.B-b;carte des roues, bornier moins, deuxième fil sous la même vis
+C9;noir;AWG 22;90;CR.a1;carte des roues, prise a, en face du noir;AVD.a1;roue avant droite, prise entrée, en face du noir
+C9;rouge;AWG 22;90;CR.a2;carte des roues, prise a, en face du rouge;AVD.a2;roue avant droite, prise entrée, en face du rouge
+C9;blanc;AWG 22;90;CR.a3;carte des roues, prise a, en face du blanc;AVD.a3;roue avant droite, prise entrée, en face du blanc
+C9b;noir;AWG 22;15;AVD.b1;roue avant droite, prise sortie, en face du noir;AVG.a1;roue avant gauche, prise entrée, en face du noir
+C9b;rouge;AWG 22;15;AVD.b2;roue avant droite, prise sortie, en face du rouge;AVG.a2;roue avant gauche, prise entrée, en face du rouge
+C9b;blanc;AWG 22;15;AVD.b3;roue avant droite, prise sortie, en face du blanc;AVG.a3;roue avant gauche, prise entrée, en face du blanc
+C10;noir;AWG 22;90;CR.b1;carte des roues, prise b, en face du noir;ARD.a1;roue arrière droite, prise entrée, en face du noir
+C10;rouge;AWG 22;90;CR.b2;carte des roues, prise b, en face du rouge;ARD.a2;roue arrière droite, prise entrée, en face du rouge
+C10;blanc;AWG 22;90;CR.b3;carte des roues, prise b, en face du blanc;ARD.a3;roue arrière droite, prise entrée, en face du blanc
+C10b;noir;AWG 22;15;ARD.b1;roue arrière droite, prise sortie, en face du noir;ARG.a1;roue arrière gauche, prise entrée, en face du noir
+C10b;rouge;AWG 22;15;ARD.b2;roue arrière droite, prise sortie, en face du rouge;ARG.a2;roue arrière gauche, prise entrée, en face du rouge
+C10b;blanc;AWG 22;15;ARD.b3;roue arrière droite, prise sortie, en face du blanc;ARG.a3;roue arrière gauche, prise entrée, en face du blanc
+C11;rouge;1,5 mm²;126;FB.A;porte-fusibles, voie 1;P1.1;borne P1, trou 1
+C11;noir;1,5 mm²;121;BN.1;barre 0 V, vis 1;M1.1;borne M1, trou 1
+C11;noir;AWG 22;10;M1.2;borne M1, trou 2;J1.a1;moteur J1, prise entrée, en face du noir
+C11;rouge;AWG 22;11;P1.2;borne P1, trou 2;J1.a2;moteur J1, prise entrée, en face du rouge
+C11;blanc;AWG 22;9;B1.2;borne B1, trou 2;J1.a3;moteur J1, prise entrée, en face du blanc
+C12;rouge;1,5 mm²;72;P1.3;borne P1, trou 3;P2.1;borne P2, trou 1
+C12;noir;1,5 mm²;70;M1.3;borne M1, trou 3;M2.1;borne M2, trou 1
+C12;noir;1,5 mm²;65;M2.3;borne M2, trou 3;MH.2;borne MH, trou 2
+C12;blanc;AWG 22;71;CB.b3;carte du bras, prise b, en face du blanc;B2.1;borne B2, trou 1
+C12;blanc;AWG 22;68;B2.3;borne B2, trou 3;B1.1;borne B1, trou 1
+C12;noir;AWG 22;14;M2.2;borne M2, trou 2;J2.a1;moteur J2, prise entrée, en face du noir
+C12;rouge;AWG 22;14;P2.2;borne P2, trou 2;J2.a2;moteur J2, prise entrée, en face du rouge
+C12;blanc;AWG 22;15;B2.2;borne B2, trou 2;J2.a3;moteur J2, prise entrée, en face du blanc
+C13;rouge;1,5 mm²;250;FB.B;porte-fusibles, voie 2;PH.1;borne PH, trou 1
+C13;noir;1,5 mm²;240;BN.2;barre 0 V, vis 2;MH.1;borne MH, trou 1
+C13;rouge;AWG 18;15;PH.2;borne PH, trou 2;U3.E+;petit convertisseur du hub, entrée plus
+C13;noir;AWG 18;12;MH.3;borne MH, trou 3;U3.E-;petit convertisseur du hub, entrée moins
+C13;noir;AWG 18;12;MH.4;borne MH, trou 4;CB.B-;carte du bras, bornier moins
+C14;rouge;AWG 18;71;PH.3;borne PH, trou 3;P3.1;manchon P3, fil 1
+C14;noir;AWG 18;66;MH.5;borne MH, trou 5;M3.1;manchon M3, fil 1
+C14;blanc;AWG 22;58;CB.a3;carte du bras, prise a, en face du blanc;B3.1;manchon B3, fil 1
+C14;noir;AWG 22;19;M3.2;manchon M3, fil 2;J3.a1;moteur J3, prise entrée, en face du noir
+C14;rouge;AWG 22;22;P3.2;manchon P3, fil 2;J3.a2;moteur J3, prise entrée, en face du rouge
+C14;blanc;AWG 22;17;B3.2;manchon B3, fil 2;J3.a3;moteur J3, prise entrée, en face du blanc
+C14;noir;AWG 22;20;M4.2;manchon M4, fil 2;J4.a1;moteur J4, prise entrée, en face du noir
+C14;rouge;AWG 22;23;P4.2;manchon P4, fil 2;J4.a2;moteur J4, prise entrée, en face du rouge
+C14;blanc;AWG 22;17;B4.2;manchon B4, fil 2;J4.a3;moteur J4, prise entrée, en face du blanc
+C14;rouge;AWG 18;5;P3.3;manchon P3, fil 3;P4.1;manchon P4, fil 1
+C14;noir;AWG 18;12;M3.3;manchon M3, fil 3;M4.1;manchon M4, fil 1
+C14;blanc;AWG 22;18;B3.3;manchon B3, fil 3;B4.1;manchon B4, fil 1
+C14;rouge;AWG 18;65;P4.3;manchon P4, fil 3;F4.1;porte-fusible F4, bout 1
+C14;rouge;AWG 18;11;F4.2;porte-fusible F4, bout 2;P5.1;manchon P5, fil 1
+C14;noir;AWG 18;64;M4.3;manchon M4, fil 3;M5.1;manchon M5, fil 1
+C14;blanc;AWG 22;58;B4.3;manchon B4, fil 3;B5.1;manchon B5, fil 1
+C14;noir;AWG 22;16;M5.2;manchon M5, fil 2;J5.a1;moteur J5, prise entrée, en face du noir
+C14;rouge;AWG 22;13;P5.2;manchon P5, fil 2;J5.a2;moteur J5, prise entrée, en face du rouge
+C14;blanc;AWG 22;19;B5.2;manchon B5, fil 2;J5.a3;moteur J5, prise entrée, en face du blanc
+C15;noir;AWG 22;39;J5.b1;moteur J5, prise sortie, en face du noir;J6.a1;moteur J6, prise entrée, en face du noir
+C15;rouge;AWG 22;36;J5.b2;moteur J5, prise sortie, en face du rouge;J6.a2;moteur J6, prise entrée, en face du rouge
+C15;blanc;AWG 22;37;J5.b3;moteur J5, prise sortie, en face du blanc;J6.a3;moteur J6, prise entrée, en face du blanc
+C16;noir;AWG 22;51;J6.b1;moteur J6, prise sortie, en face du noir;J7.a1;moteur J7, prise entrée, en face du noir
+C16;rouge;AWG 22;51;J6.b2;moteur J6, prise sortie, en face du rouge;J7.a2;moteur J7, prise entrée, en face du rouge
+C16;blanc;AWG 22;51;J6.b3;moteur J6, prise sortie, en face du blanc;J7.a3;moteur J7, prise entrée, en face du blanc
+C17;rouge;AWG 24;30;PI.U15V;Pi, prise USB 1, 5 V;CR.u5;carte des roues, USB, 5 V
+C17;noir;AWG 24;30;PI.U10V;Pi, prise USB 1, 0 V;CR.u0;carte des roues, USB, 0 V
+C17;USB;AWG 28;30;PI.U1D;Pi, prise USB 1, données;CR.uD;carte des roues, USB, données
+C18;rouge;AWG 26;200;PI.U25V;Pi, prise USB 2, 5 V;HB.u5;hub, USB, 5 V
+C18;noir;AWG 26;200;PI.U20V;Pi, prise USB 2, 0 V;HB.u0;hub, USB, 0 V
+C18;USB;AWG 28;200;PI.U2D;Pi, prise USB 2, données;HB.uD;hub, USB, données
+C19;rouge;AWG 24;50;HB.c15V;hub, prise de droite, 5 V;CB.u5;carte du bras, USB, 5 V
+C19;noir;AWG 24;50;HB.c10V;hub, prise de droite, 0 V;CB.u0;carte du bras, USB, 0 V
+C19;USB;AWG 28;50;HB.c1D;hub, prise de droite, données;CB.uD;carte du bras, USB, données
+C20;rouge;AWG 22;12;U3.5V;petit convertisseur du hub, 5 V;Q5.1;borne Q5, trou 1
+C20;noir;AWG 22;12;U3.0V;petit convertisseur du hub, 0 V;Q0.1;borne Q0, trou 1
+C20;rouge;AWG 22;25;Q5.2;borne Q5, trou 2;HB.A5;hub, alimentation, plus
+C20;noir;AWG 22;25;Q0.2;borne Q0, trou 2;HB.A0;hub, alimentation, moins
+C21;rouge;AWG 24;50;HB.c35V;hub, prise de gauche, 5 V;CT.5V;caméra de tête, 5 V
+C21;noir;AWG 24;50;HB.c30V;hub, prise de gauche, 0 V;CT.0V;caméra de tête, 0 V
+C21;USB;AWG 30;50;HB.c3D;hub, prise de gauche, données;CT.D;caméra de tête, données
+C22;rouge;AWG 28;221;HB.c25V;hub, prise du haut, 5 V;CM.5V;épissure dans la paume, vers la caméra de main, 5 V
+C22;noir;AWG 28;221;HB.c20V;hub, prise du haut, 0 V;CM.0V;épissure dans la paume, vers la caméra de main, 0 V
+C22;USB;AWG 28;221;HB.c2D;hub, prise du haut, données;CM.D;épissure dans la paume, vers la caméra de main, données
+C23;rouge;AWG 24;50;PI.U35V;Pi, prise USB 3, 5 V;LI.u5;LiDAR, USB, 5 V
+C23;noir;AWG 24;50;PI.U30V;Pi, prise USB 3, 0 V;LI.u0;LiDAR, USB, 0 V
+C23;USB;AWG 28;50;PI.U3D;Pi, prise USB 3, données;LI.uD;LiDAR, USB, données

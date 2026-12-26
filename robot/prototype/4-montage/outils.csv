@@ -1,0 +1,50 @@
+outil;sert à;repère dans la liste d’achats;utile dès la vague
+Tournevis TX6;toutes les M2 fraisées;V20;2
+Pince à cliquet et cosses isolées;tous les câbles;SE;0
+Pince à sertir pour petits contacts;fiches de C15 et C16 (5.3);X3;2
+Prises de servo à sertir;fiches de C15 et C16 (5.3);X1;2
+Contacts à sertir pour ces prises;fiches de C15 et C16 (5.3);X2;2
+Multimètre;chaque mise sous tension;E9;0
+Alimentation réglable;essais de la table;E7;0
+Fiche banane 4 mm, rouge et noire;bornes de l’alimentation;E7b, E7c;0
+Résistance 1 Ω 50 W;essais E7 et E8;E8;0
+Ampoules H7;essais de la batterie et du relais;LH;2
+Bras de servo 15 dents, fendu;chaise d’essai;E4;0
+Peson à crochet;témoin, colle, essai E12;E16;0
+Trois serre-joints;deux pour la chaise au bord de la table, un pour la cale des essais E2 et E6;E15;0
+Dalles de mousse;sous le levier, puis devant Nano;E17;0
+Lunettes de protection;tous les essais de casse;E18;0
+Pied à coulisse;témoin, palonniers;V21;0
+Époxy structural lent;collage (2.2, 2.3, capot J4 au sachet 8, 11.3);E11, I3;0
+Frein-filet moyen;métal sur métal, jamais sur les écrous du S et du bras;V18;0
+Graisse haute pression au MoS2;réducteurs, filets des M6;I4;0
+Colliers;câbles;CO;2
+Gaine thermorétractable;câbles;GT;2
+Tournevis dynamométrique;toutes les vis de 0,3 à 5 N·m : lire, s’arrêter au chiffre de l’étape;TD;2
+Embouts six pans;pour ce tournevis;TDe;2
+Clé Torx T6 coudée;couvercle de S3 (11.1) : le tournevis n’y entre pas;V22;2
+Testeur USB-C;convertisseurs (0.7, 6.7, E10);TU;2
+Lecteur de carte microSD;carte de l’ordinateur (0.7);LEC;2
+Manchons à souder;câble de la caméra de main (0.7);MT;2
+Gants jetables en nitrile;colle et graisse;GA;0
+Détecteur de fumée;à poser avant la première charge;SF;2
+Minuterie de charge;chaque charge;SM;2
+Clés mâles à boule de 1,5, 2, 2,5, 3 (longue) et 4 mm;toutes les vis, sauf les M2 fraisées et les M6;à avoir chez soi;0
+Tournevis six pans de 2,5 et 3, lame de 125 mm au moins, tige de 6 mm au plus, aimantés si possible;roues (4.5), réducteurs (7.4), main (8.8);à avoir chez soi;0
+Tournevis de précision de 2, manche de 13 mm au plus;ordinateur (5.2) : un gros manche touche le berceau;à avoir chez soi;2
+Clé de 2,5 droite, 60 mm, en plus de l’autre;pose les zéros de J3 à J6 : elle se couche dans les rainures;à avoir chez soi;2
+Clé plate de 10, cliquet, douille de 10 et rallonge;écrous M6 (1.5, 6.1 à 6.3, 9.3);à avoir chez soi;0
+Tiges d’acier : deux de Ø 4 × 80, une de Ø 6 × 150, une de Ø 3,5;zéros de J1 et J2, équerres (essai du sachet 1), goupilles de J3 (11.4);à avoir chez soi;2
+Étau, deux planchettes, maillet doux;roulements et aiguilles;à avoir chez soi;0
+Pince coupante, pince à dénuder;câbles;à avoir chez soi;0
+Papier abrasif 120 et 600, alcool, ruban de masquage, crayon;collage, capot J4, goupilles de J3;à avoir chez soi;0
+Colle chaude, un feutre à peinture;écrou des vis à coin (7.5), un trait sur chaque vis serrée;à avoir chez soi;2
+Deux aimants forts;poignées des tôles du lest (1.3, 1.4) et des six plaques (6.6);à avoir chez soi;2
+Bois : quatre tasseaux de 45 mm, une planche de 23 × 22 cm, deux cales de 150 × 60 × 35 mm;essais E11 et E12, plateau à l’envers (1.2);à avoir chez soi;0
+10 kg de sable, une sangle;essai E11;à avoir chez soi;2
+Pistolet à air chaud;"manchons à souder (0.7), gaine thermorétractable (5.3) ; jamais un briquet près de la batterie";à avoir chez soi;0
+Foret de 4,2, tourné à la main;trous des mâts, si une M4 frotte (7.5);à avoir chez soi;2
+Tournevis plat, lame de 3 mm;bornes du bouton et des cartes (5.5, 11.2);à avoir chez soi;2
+Lime douce;bavures, chanfrein de S3-2 (M1);à avoir chez soi;2
+Bâtonnets de bois, coupelle;colle (2.2, 11.3), câbles au fond des goulottes (9.1);à avoir chez soi;2
+Seau, bouteille de 500 g, balance de cuisine;essais E3 et E8;à avoir chez soi;0

@@ -1,0 +1,5 @@
+# Big files, kept on this Mac only: ready-to-slice plates, and the CAD files also held in 1-achats/lot-*.zip
+*.3mf
+1-achats/atelier/bloc/step/*.step
+6-essais/plan-b-j1/*.stl
+6-essais/plan-b-j1/*.step

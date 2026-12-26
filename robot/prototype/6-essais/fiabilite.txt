@@ -1,0 +1,27 @@
+58 risques comptés, 4 hors calcul (PI2, EC1, EC2, EC3). Contrôle : formule 0.434, tirage direct 0.434 sur 400000.
+
+1. Premier essai, sans aucun essai avant       < 0,1 %   entre < 0,1 % et < 0,1 %   défauts attendus : 12,6
+2. Premier essai complet, après les vagues       1,9 %   entre < 0,1 % et 13 %   défauts attendus : 3,8
+3. Opérationnel, remèdes prévus appliqués         35 %   entre 3 % et 71 %   défauts attendus : 1,3
+Si E1 à E14 et M1 à M3 disent tous oui : premier essai complet 0,9 % (< 0,1 % à 11 %) ; après remèdes 63 % (16 % à 87 %)
+Avec une seconde boucle de correction, qui échoue une fois sur 4 (estimé) : 77 % (47 % à 92 %)
+
+Les dix lignes qui pèsent le plus sur le chiffre 3 (valeurs du registre, sans tirage : 43 %)
+   1. XX1   premier essai  90 %, après remède   18 %   sans elle : +9.8 point(s)   Ce que personne n’a vu : une relecture neuve a trouvé 12 défauts bloquants
+   2. EL4   premier essai  35 %, après remède    4 %   sans elle : +2.0 point(s)   Courant coupé, le bras tombe trop vite, et le S avec lui si le bras est su
+   3. ST3   premier essai  35 %, après remède    4 %   sans elle : +1.6 point(s)   La main tremble ou descend trop : la prise rate
+   4. LO7   premier essai  45 %, après remède    3 %   sans elle : +1.3 point(s)   Arrêts pour rien : courant lu à une échelle inconnue, couple du lever régl
+   5. EL11  premier essai  30 %, après remède    3 %   sans elle : +1.3 point(s)   Images coupées : deux caméras sur un seul câble USB 2, quatre épissures su
+   6. BL3   premier essai  25 %, après remède    3 %   sans elle : +1.1 point(s)   Trop de jeu, dents ou trous de goupille ovalisés dans le moyeu : la pince 
+   7. BA3   premier essai  30 %, après remède    2 %   sans elle : +1.0 point(s)   Les servos de roue dépassent 60 °C avant 30 min (crabe : 4 min calculées)
+   8. EL7   premier essai  20 %, après remède    2 %   sans elle : +0.9 point(s)   Quand tout force, la tension tombe : hub, caméras ou J4 décrochent
+   9. BL1   premier essai  30 %, après remède    2 %   sans elle : +0.7 point(s)   Le train coince une fois serré, ou le soleil frotte le servo
+  10. MO2   premier essai  35 %, après remède    2 %   sans elle : +0.7 point(s)   Le ST-3200 ne parle pas comme la famille STS : tours, vitesse, limite de c
+Sur le chiffre 2 (ce que les vagues ne voient pas bien) : XX1 (x3.18), LO7 (x1.25), ST3 (x1.21), EL4 (x1.12), EL7 (x1.10), BA2 (x1.07), BL7 (x1.06), EL6 (x1.06), EL11 (x1.06), ST2 (x1.06)
+
+Ce que vaut chaque essai : le chiffre 2 est multiplié par (risques qu’il voit le premier ; € achetés pour lui seul, prix du 26 décembre) : E10 x4,1 (9 ; 0 €), E2 x3,5 (7 ; 33 €), E1 x2,7 (4 ; 19 €), E9 x2,5 (4 ; 0 €), E11 x1,7 (2 ; 0 €), E5 x1,7 (4 ; 0 €), E8 x1,5 (2 ; 0 €), E3 x1,3 (5 ; 107 €), E7 x1,3 (2 ; 14 €), E4 x1,3 (2 ; 0 €), M3 x1,2 (2 ; 0 €), M2 x1,1 (2 ; 0 €), E13 x1,1 (1 ; 0 €), E14 x1,1 (1 ; 0 €), M1 x1,1 (2 ; 0 €), E6 x1,1 (1 ; 0 €), E12 x1,0 (0 ; 0 €)
+
+Les dix réglées pour de bon : 68 %.
+Les vingt : 78 %. Les trente : 86 %.
+Pour 98 % : il faut que les remèdes échouent 42 fois moins souvent que prévu, partout. Il reste 0,86 défaut attendu, il en faut 0,020.
+Sans grouper les risques, le chiffre 3 vaudrait 41 % au lieu de 43 % (valeurs du registre).

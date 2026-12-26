@@ -1,0 +1,9 @@
+cable;articulation;couleur;distance_mm;mesurer_depuis;pose;repere
+C22;J3;jaune;538;sortie de la fiche USB-A;J3 à 60° (clé dans la rainure);bord du premier couvercle du bras, côté J3
+C14;J3;jaune;489;bout du fil blanc dans S3;J3 à 60° (clé dans la rainure);même bord, à côté de la bague de C22
+C22;J4;jaune;1143;sortie de la fiche USB-A;J4 à −120° (clé dans la rainure);bord du premier couvercle de l’avant-bras, côté J4
+C14;J4;jaune;307;fiche de J5, le long du fil blanc (manchon compris);J4 à −120° (clé dans la rainure);même bord, à côté de la bague de C22
+C22;J5;jaune;1734;sortie de la fiche USB-A;J5 à 0° (clé dans la rainure);encoche du poignet par où les fils sortent du tambour J5
+C15;J5;jaune;61;fiche de J6, le long du fil blanc;J5 à 0° (clé dans la rainure);même encoche, à côté de la bague de C22
+C22;J6;jaune;2143;sortie de la fiche USB-A;J6 à 0° (clé dans la rainure);bord du trou de la paume, là où les fils quittent le tambour J6
+C16;J6;jaune;43;fiche de J7, le long du fil blanc;J6 à 0° (clé dans la rainure);même bord, à côté de la bague de C22
