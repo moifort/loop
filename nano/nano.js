@@ -679,7 +679,51 @@ function cotes(t, cache) {
 }
 // the brackets around what Nano recognises, and their names
 const BOITES = OBJETS.map(([n, [a, b]], i) => { const el = document.body.appendChild(document.createElement('span')), ligne = $('#fils').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')); el.className = 'objet'; el.textContent = n; el.ariaHidden = 'true'; ligne.setAttribute('class', 'boite'); if (i === 6) { ligne.style.stroke = el.style.color = 'var(--orange)' } return { el, ligne, a, b, o: 0 } }), COIN = new Float64Array(16), noir = $('#noir'); let lastNoir = -1
-for (const l of ETI) l.ligne.setAttribute('class', 'fil-capteur')
+for (const l of ETI) { l.ligne.setAttribute('class', 'fil-capteur'); l.ombre = l.ligne.cloneNode(); l.ombre.setAttribute('class', 'fil-capteur ombre'); l.ligne.before(l.ombre) }
+
+// the sensor beside its name: a wire frame of its real CAD, turning on itself. Every frame keeps the sharp edges and the outline; a small depth map (`Z`) tells what the part hides, drawn faint
+const INCL = .38, FIL = ETI.map(l => {
+  const cv = $('canvas', l.el), P3 = [], F3 = [], u = new Uint16Array(vb.buffer), u32 = new Uint32Array(ib.buffer), bs = C.filter(b => new RegExp(l.el.dataset.p).test(b.f + '@' + b.u)), c0 = bs[0].c, R = bs[0].geo.R, z = l.el.dataset.haut === 'z', cles = new Map()
+  for (const b of bs) {
+    const g = b.geo, id = []
+    for (let i = 0; i < g.nv; i++) {
+      const o = (g.v0 + i) * 6, p = [0, 1, 2].map(k => g.o[k] + u[o + k] / 65535 * g.s - [c0.x, c0.y, c0.z][k]), q = [0, 1, 2].map(k => p[0] * R[k] + p[1] * R[3 + k] + p[2] * R[6 + k]), v = z ? [q[0], q[2], -q[1]] : q, k = v.map(x => Math.round(x * 12)).join()
+      let n = cles.get(k); if (n === undefined) { cles.set(k, n = P3.length); P3.push(v) } id.push(n)
+    }
+    for (let i = 0; i < g.ni; i += 3) { const a = id[u32[g.i0 + i]], b1 = id[u32[g.i0 + i + 1]], c = id[u32[g.i0 + i + 2]]; if (a !== b1 && b1 !== c && a !== c) F3.push([a, b1, c]) }
+  }
+  const N = F3.map(([a, b, c]) => { const [A, B, D] = [P3[a], P3[b], P3[c]], e = B.map((x, i) => x - A[i]), f = D.map((x, i) => x - A[i]), n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], L = Math.hypot(...n) || 1; return n.map(x => x / L) })
+  const E = new Map(); F3.forEach((f, i) => { for (let j = 0; j < 3; j++) { const a = f[j], b = f[(j + 1) % 3], k = a < b ? a * 1e5 + b : b * 1e5 + a, e = E.get(k); if (e) e[3] = i; else E.set(k, [a, b, i, -1]) } })
+  const A = [...E.values()].filter(e => e[3] >= 0).map(e => [...e, N[e[2]].reduce((s, x, i) => s + x * N[e[3]][i], 0) < .86]), m = [0, 1, 2].map(k => { const v = P3.map(p => p[k]); return (Math.min(...v) + Math.max(...v)) / 2 })
+  for (const p of P3) for (let k = 0; k < 3; k++) p[k] -= m[k]
+  const ray = Math.max(...P3.map(p => Math.hypot(p[0], p[2]))), haut = Math.max(...P3.map(p => Math.abs(p[1]))) * Math.cos(INCL) + ray * Math.sin(INCL), n = P3.length; cv.style.aspectRatio = (ray / haut).toFixed(3)
+  return { l, cv, g: cv.getContext('2d'), P3, F3, N, A, ray, haut, a: -.6, X: new Float32Array(n), Y: new Float32Array(n), D: new Float32Array(n), V: new Uint8Array(N.length), Z: null }
+})
+function tourne(dt, chauffe) {
+  for (const f of FIL) {
+    if (!f.l._vis && !chauffe) { f.a = -.6; f.fait = false; continue } if (doux && f.fait) continue; f.fait = true
+    if (!doux) f.a += dt * .9
+    const w = f.cv.clientWidth, h = f.cv.clientHeight, dpr = Math.min(devicePixelRatio, 2); if (!w) continue
+    const zw = Math.ceil(w * 1.5), zh = Math.ceil(h * 1.5); if (!f.Z || f.Z.length !== zw * zh || f.cv.width !== Math.round(w * dpr)) { f.cv.width = Math.round(w * dpr); f.cv.height = Math.round(h * dpr); f.Z = new Float32Array(zw * zh) }
+    const c = Math.cos(f.a), s = Math.sin(f.a), ct = Math.cos(INCL), st = Math.sin(INCL), k = Math.min((w / 2 - 1.5) / f.ray, (h / 2 - 1.5) / f.haut), { g, X, Y, D, V, Z } = f
+    f.P3.forEach((p, i) => { const z = p[2] * c - p[0] * s; X[i] = w / 2 + (p[0] * c + p[2] * s) * k; Y[i] = h / 2 - (p[1] * ct - z * st) * k; D[i] = p[1] * st + z * ct })
+    f.N.forEach((n, i) => { V[i] = (n[2] * c - n[0] * s) * ct + n[1] * st > 0 ? 1 : 0 })
+    Z.fill(-1e9); f.F3.forEach(([a, b, e], i) => {
+      if (!V[i]) return; const ax = X[a] * 1.5, ay = Y[a] * 1.5, bx = X[b] * 1.5, by = Y[b] * 1.5, ex = X[e] * 1.5, ey = Y[e] * 1.5, S = (bx - ax) * (ey - ay) - (by - ay) * (ex - ax); if (Math.abs(S) < 1e-4) return
+      const y1 = Math.min(zh - 1, Math.floor(Math.max(ay, by, ey))), x1 = Math.min(zw - 1, Math.floor(Math.max(ax, bx, ex)))
+      for (let y = Math.max(0, Math.ceil(Math.min(ay, by, ey))); y <= y1; y++) for (let x = Math.max(0, Math.ceil(Math.min(ax, bx, ex))); x <= x1; x++) { const v = ((x - ax) * (ey - ay) - (y - ay) * (ex - ax)) / S, q = ((bx - ax) * (y - ay) - (by - ay) * (x - ax)) / S; if (v < 0 || q < 0 || v + q > 1) continue; const d = D[a] + (D[b] - D[a]) * v + (D[e] - D[a]) * q, o = y * zw + x; if (d > Z[o]) Z[o] = d }
+    })
+    // seen when nothing stands in front, within a pixel
+    const libre = (x, y, d) => { const u = Math.round(x * 1.5), v = Math.round(y * 1.5); for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const a = u + i, b = v + j; if (a < 0 || b < 0 || a >= zw || b >= zh || Z[b * zw + a] < d + .5) return true } return false }
+    const vu = new Path2D(), cache = new Path2D()
+    for (const [a, b, i, j, vif] of f.A) {
+      if (!vif && V[i] === V[j]) continue; const n = Math.max(1, Math.ceil(Math.hypot(X[b] - X[a], Y[b] - Y[a]) / 3)), face = V[i] | V[j]
+      for (let m = 0; m < n; m++) { const u = m / n, v = (m + 1) / n, o = (u + v) / 2, L = face && libre(lerp(X[a], X[b], o), lerp(Y[a], Y[b], o), lerp(D[a], D[b], o)) ? vu : cache; L.moveTo(lerp(X[a], X[b], u), lerp(Y[a], Y[b], u)); L.lineTo(lerp(X[a], X[b], v), lerp(Y[a], Y[b], v)) }
+    }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineCap = 'round'
+    g.globalAlpha = .13; g.lineWidth = .6; g.stroke(cache); g.globalAlpha = 1; g.lineWidth = w > 90 ? 1.1 : .9; g.stroke(vu)
+  }
+}
 const SENS = $$('.sens li').map(el => ({ el, de: +el.dataset.de, fin: +el.dataset.fin }))
 function reperes(t) {
   const n = Math.round(P.nuit(t) * 500) / 500; if (n !== lastNoir) { lastNoir = n; noir.style.opacity = n }
@@ -748,21 +792,20 @@ function habille(t) {
   for (const l of ETI) {
     const o = Math.min(sm(l.de, l.de + .06, t), 1 - sm(l.fin, l.fin + .06, t)) * orbCache
     if (o <= .005) {
-      if (l._vis) { l._vis = false; l._o = 0; l.el.style.visibility = 'hidden'; l.el.style.opacity = l.ligne.style.opacity = '0' }
+      if (l._vis) { l._vis = false; l._o = 0; l.el.style.visibility = 'hidden'; l.el.style.opacity = l.ligne.style.opacity = l.ombre.style.opacity = '0' }
       continue
     }
     const b = l.corps ||= l.b(); if (!b) continue
     if (!l._vis) { l._vis = true; l.el.style.visibility = 'visible' }
-    const or = Math.round(o * 1000) / 1000; if (or !== l._o) { l._o = or; l.el.style.opacity = l.ligne.style.opacity = or }
-    // a drawing with its leader, as on a plan: beside the sensor (x) or right above or under it (x = 0). The leader leaves the target and ends flat on the card
-    const c = proj(p1.copy(b.c).applyMatrix4(b.M4)), w = l._w, h = l._h, dx = (portrait ? l.px : l.dx) * kEti, dy = (portrait ? H > 760 ? l.py : -Math.abs(l.py) : l.dy) * kEti
-    const X = Math.round(clamp(dx < 0 ? c.x + dx - w : dx > 0 ? c.x + dx : c.x - w / 2, 12, W - w - 12) * 2) * .5
-    const Y = Math.round(clamp(dx ? c.y + dy - h / 2 : dy < 0 ? c.y + dy - h : c.y + dy, 12, H - h - 12) * 2) * .5
-    const tr = `translate3d(${X}px,${Y}px,0)`; if (tr !== l._t) { l._t = tr; l.el.style.transform = tr; l.el.style.setProperty('--o', or) }
-    if (or !== l._p) { l._p = or; l.el.style.setProperty('--o', or) }
-    const f = v => v.toFixed(1), gx = dx < 0 ? X + w : dx > 0 ? X : c.x, gy = dx ? clamp(c.y, Y + 16, Y + h - 16) : dy < 0 ? Y + h : Y, kx = dx < 0 ? gx + 14 : dx > 0 ? gx - 14 : gx, ky = gy, D = Math.hypot(kx - c.x, ky - c.y) || 1, x1 = c.x + (kx - c.x) / D * 6, y1 = c.y + (ky - c.y) / D * 6
-    const d = `M${f(c.x - 6)} ${f(c.y)}a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M${f(c.x)} ${f(c.y)}h.01M${f(x1)} ${f(y1)}L${f(kx)} ${f(ky)}L${f(gx)} ${f(gy)}`
-    if (d !== l._d) { l._d = d; l.ligne.setAttribute('d', d) }
+    const or = Math.round(o * 1000) / 1000; if (or !== l._o) { l._o = or; l.el.style.opacity = l.ligne.style.opacity = or; l.ombre.style.opacity = or * .5 }
+    // the leader leaves the sensor at a slant, then runs flat to the name: to the right (x > 0) or to the left
+    const c = proj(p1.copy(b.c).applyMatrix4(b.M4)), w = l._w, h = l._h, serre = l.el.dataset.serre && (portrait ? H <= 760 : W < 1200), [ox, oy] = serre ? l.el.dataset[portrait ? 'court' : 'serre'].split(' ') : portrait ? [l.px, l.py] : [l.dx, l.dy], dx = ox * kEti, dy = oy * kEti, sg = dx < 0 ? -1 : 1, plat = (portrait ? 14 : 30) * kEti
+    const X = Math.round(sg > 0 ? Math.min(c.x + dx + plat + 9, W - w - 12) : Math.max(c.x + dx - plat - 9 - w, 12)), ky = Math.round(clamp(c.y + dy, 12 + h / 2, H - h / 2 - 12)) + .5, Y = Math.round(ky - h / 2)
+    const tr = `translate3d(${X}px,${Y}px,0)`; if (tr !== l._t) { l._t = tr; l.el.style.transform = tr }
+    const f = v => v.toFixed(1), gx = sg > 0 ? X - 9 : X + w + 9, kx = sg > 0 ? Math.min(c.x + dx, gx - 10) : Math.max(c.x + dx, gx + 10), D = Math.hypot(kx - c.x, ky - c.y) || 1
+    // drawn from the sensor outwards as it comes
+    const L = D + Math.abs(gx - kx), fait = o * L, u = Math.min(1, fait / D), d = `M${f(c.x)} ${f(c.y)}L${f(lerp(c.x, kx, u))} ${f(lerp(c.y, ky, u))}` + (fait > D ? `L${f(kx + sg * (fait - D))} ${f(ky)}` : '')
+    if (d !== l._d) { l._d = d; l.ligne.setAttribute('d', d + `M${f(c.x)} ${f(c.y)}h.01`); l.ombre.setAttribute('d', d) }
   }
 }
 
@@ -963,6 +1006,7 @@ function boucle(ici) {
   // gentle live pulse of the induction waves while paused on the charging chapter (pose & shadows stay cached)
   if (!doux && !document.hidden && !ficheCouvre && P.onde(t) > .01) { ondePhase = (ondePhase + dt * .55) % 1; sale = true }
   if (!doux && !document.hidden && !ficheCouvre && P.nerf(t) > .004) { nerfPhase = (nerfPhase + dt * .6) % 2; sale = true }      // 60 cm of cable a second: slow enough to follow, the real one is instant
+  if (!document.hidden && !ficheCouvre) tourne(dt)      // on their own small canvases: the 3D scene is not drawn again
   const el = cranCharge && !enCours ? clamp(cranCharge / 95, -1, 1) * .035 : 0
   if (Math.abs(el - traceElan) > .0004) { traceElan += (el - traceElan) * (1 - Math.exp(-16 * dt)); sale = true } else traceElan = el
   if (!sale || ficheCouvre) { sale = false; return }
@@ -1034,5 +1078,6 @@ function entre() { racineS.classList.add('pret'); lenis.start(); ouverture(doux 
 entre(); requestAnimationFrame(x => { avant = x; boucle(x) }); setTimeout(() => attente.remove(), 1100)
 $('#suite').addEventListener('click', () => { if (!lenis.isStopped) avance(1) })
 $('#revoir').addEventListener('click', async e => { e.preventDefault(); enCours = false; navIdx = -1; cranCharge = 0; contreCharge = 0; dernAct = 0; racineS.classList.add('repart'); await attends(.45); racineS.classList.remove('pret', 'revu'); lenis.scrollTo(0, { immediate: true, force: true }); t = vise = tAv = 0; ficheCouvre = false; await attends(.1); racineS.classList.remove('repart'); entre() })
+for (let i = 0; i < 12; i++) { tourne(.05, true); await souffle() }      // the first drawings are the slow ones: done before anyone looks
 window.NANO = { orange, get t() { return t }, ETAPES, vaEtape, INTRO, ouverture(s) { ouverture(s); INTRO.joue = false; image(false, true) }, va(x) { enCours = false; navIdx = -1; cranCharge = 0; contreCharge = 0; dernAct = 0; vise = t = tAv = x; image(false, false); return calcHauteur() }, C, P, CAM, cam, orbite, D, regarde(a) { Object.assign(orbite, a); image(false, false) },
   boite(re, x) { t = vise = tAv = x; image(false, true); const o = [1e9, 1e9, -1e9, -1e9]; for (const b of C) if (new RegExp(re).test(b.f)) for (let i = 0; i < 8; i++) { const e = [i & 1 ? .5 : -.5, i & 2 ? .5 : -.5, i & 4 ? .5 : -.5]; p1.copy(b.c); for (let k = 0; k < 3; k++) p1.addScaledVector(v1.fromArray(b.R.elements, k * 4), e[k] * b.e[k]); const p = proj(p1.applyMatrix4(b.M4)); o[0] = Math.min(o[0], p.x / W); o[1] = Math.min(o[1], p.y / H); o[2] = Math.max(o[2], p.x / W); o[3] = Math.max(o[3], p.y / H) } return o.map(v => +v.toFixed(3)) } }
