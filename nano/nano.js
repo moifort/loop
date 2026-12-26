@@ -34,7 +34,7 @@ const courbe = (T, V) => {
   }
 }
 const piste = (...k) => courbe(k.map(a => a[0]), k.map(a => a[1]))
-const BALLE = { x: 440, y: -613.7 }, ICI = BALLE.x + 261, GARE = ICI + 950      // where the orange comes to rest, like a full stop after the word, and where Nano stops to reach it. GARE: its charging plate, straight ahead; everything after happens there
+const BALLE = { x: 440, y: -613.7 }, ICI = BALLE.x + 261, RECUL = 240, GARE = ICI + 950      // where the orange comes to rest, like a full stop after the word, and where Nano stops to reach it. RECUL: it backs away once the orange is on the stand. GARE: its charging plate, straight ahead; everything after happens there
 const PLI = { j1: 180, j2: 0, j3: 111.7, j4: -130, j5: -100, j6: -90, j7: 0 }
 const P = {
   // joints, in degrees. Poses solved on the CAD: the floor and 1.80 m are really reached, and the hand comes straight down with a finger on each side of the orange
@@ -44,9 +44,9 @@ const P = {
   j4: piste([1.5, -130], [2.2, -121.06], [2.34, -124.5], [2.42, -125.53], [2.51, -126.03], [2.61, -126.17], [2.7, -125.1], [2.8, -125.1], [3.0, -122], [3.2, -132], [3.44, -125], [3.74, -31.5], [4.03, -31.5], [4.34, -46], [5.66, -46], [5.81, -124], [5.94, -118], [6.07, -130], [6.75, -130], [6.87, -118], [6.99, -124], [7.12, -105.9], [9.52, -105.9], [9.7, -130]),
   j5: piste([1.5, -100], [2.2, -46.79], [2.34, -35.22], [2.42, -29.52], [2.51, -24.89], [2.61, -21.84], [2.7, -21.12], [2.8, -21.12], [3.0, -30], [3.2, 0], [3.44, 35], [3.74, 89.5], [4.03, 89.5], [4.34, 0], [5.66, 0], [5.81, 10], [5.94, -52], [6.07, -100], [6.75, -100], [6.87, -52], [6.99, 10], [7.12, 42.7], [9.52, 42.7], [9.7, -100]),
   j6: piste([1.5, -90], [2.12, 0], [3.3, 0], [3.7, 90], [4.03, 90], [4.2, 0], [5.94, 0], [6.07, -90], [6.75, -90], [6.87, 0], [9.52, 0], [9.7, -90]),
-  j7: piste([1.8, 0], [2.2, 84], [2.7, 84], [2.79, 62], [3.88, 62], [3.94, 80], [4.03, 80], [4.16, 26], [5.94, 26], [6.07, 0], [6.75, 0], [6.87, 26], [9.52, 26], [9.7, 0]),
+  j7: piste([1.8, 0], [2.2, 84], [2.7, 84], [2.79, 62], [3.75, 62], [3.8, 80], [4.03, 80], [4.16, 26], [5.94, 26], [6.07, 0], [6.75, 0], [6.87, 26], [9.52, 26], [9.7, 0]),
   // base on the floor
-  x: piste([0, 0], [1.3, ICI], [5.98, ICI], [6.34, GARE]), vx: piste([5.7, ICI], [6.04, GARE]), y: piste([.06, 0], [.6, -70], [1.2, 0]), cap: piste([0, 0], [.5, -17], [1.12, 0]),
+  x: piste([0, 0], [1.3, ICI], [3.81, ICI], [3.95, ICI - RECUL], [5.98, ICI - RECUL], [6.34, GARE]), vx: piste([5.7, ICI - RECUL], [6.04, GARE]), y: piste([.06, 0], [.6, -70], [1.2, 0]), cap: piste([0, 0], [.5, -17], [1.12, 0]),
   suit: piste([0, 0], [.02, 0], [.7, 1]),                                                     // 1: the camera follows the robot right away
   lettres: piste([0, 1], [.62, 0], [10.36, 0], [10.88, 1]),                                // they sink into the floor, and at the end they come back up
   bleu: piste([3.97, 0], [4.3, 1], [10.5, 1], [10.86, 0]), encre: piste([4.1, 0], [4.13, 1], [10.66, 1], [10.7, 0]),
@@ -55,7 +55,7 @@ const P = {
   foyer: t => { const i = Math.floor(t); return i !== 7 ? [0, 0] : [i, Math.min(sm(.1, .34, t - i), 1 - sm(.84, .99, t - i))] },
   gare: piste([5.8, 0], [5.98, 1], [6.76, 1], [6.88, 0]), onde: piste([6.31, 0], [6.36, 1], [6.74, 1], [6.82, 0]), charge: piste([6.34, 0], [6.4, .08], [6.6, .92], [6.66, 1]),      // the charging station, the current, and how full Nano is (the ring on the floor and the counter)
   k: piste([8.96, 0], [9.5, 1], [10, 1], [10.66, 0]),
-  socle: piste([3.54, 0], [3.82, 1], [4.0, 1], [4.2, 0]),                                       // the stand, as high as the hand can put something down
+  socle: piste([3.46, 0], [3.74, 1], [4.0, 1], [4.2, 0]),                                       // the stand, as high as the hand can put something down
 }
 // « Conçu pour durer »: every body slams home at once, like a door (ferme, at CLAQUE); the four wheels snap on one after the other (ROUE_T),
 // the screws drive in from the base up (visse), and all locks at VERROU. HEURTS: when it hits, and how hard
@@ -399,7 +399,7 @@ const CAM_SCENE = C.find(b => b.f === 'camera_scene'), CAM_PRISE = C.find(b => b
 const qCur = {}, POSE = { x: 480, y: -18.9, z: 1800 }, adouci = u => u * u * u * (u * (u * 6 - 15) + 10)
 // once in the hand, it turns with the hand (precomputed once)
 const MAINS = neuves(), mainA = t => { const o = {}; for (const k of JOINTS) o[k] = P[k](t); return pose(o, MAINS)[nomL.paume] }
-const MAIN_39 = mainA(3.9).clone(), PRISE_Q = new Q4().setFromRotationMatrix(mainA(2.75)).invert().multiply(POSEE)
+const MAIN_39 = mainA(3.76).clone(), PRISE_Q = new Q4().setFromRotationMatrix(mainA(2.75)).invert().multiply(POSEE)
 let survol = null, coupeActif = false, clePose = '', lastGa = -1, ondePhase = 0
 
 function figure(t, force) {
@@ -454,7 +454,7 @@ function figure(t, force) {
     // the orange: on the floor, in the hand, then on the stand
     orange.visible = oVis
     if (oVis) {
-      const main = LI[nomL.paume].BL, pris = t > 2.75 && t < 3.9; orange.scale.setScalar(1 - sm(4.06, 4.18, t) * .999)
+      const main = LI[nomL.paume].BL, pris = t > 2.75 && t < 3.76; orange.scale.setScalar(1 - sm(4.06, 4.18, t) * .999)
       if (t <= 2.75) chute(INTRO.balle, orange)
       else { if (pris) orange.position.copy(LOCG).applyMatrix4(main); else orange.position.set(ICI + POSE.x, POSE.y, POSE.z * st + 33 * orange.scale.z); orange.quaternion.setFromRotationMatrix(pris ? main : MAIN_39).multiply(PRISE_Q) }
     }
@@ -628,7 +628,7 @@ function tPourY(y) {
   const s = SEC[i]; return Math.min(s._i + clamp((y - s._y) / s._h, 0, 1) * s._d, FIN)
 }
 // the long plays, seconds -> t. 1: Nano fetches the orange, unfolds and puts it 1.80 m up. 2: it opens, closes again and locks. 3: it folds, parks on its plate and charges. 4: it unfolds and turns to us
-const ALLURES = [null, piste([-.3, -.25], [0, 0], [.7, .5], [1.6, .84], [3.5, 1.4], [5.4, 2.62], [5.8, 2.8], [7.7, 3.74], [8.2, 3.95]), piste([-.3, 3.85], [0, 3.95], [1.3, 4.46], [1.75, 4.58], [2.2, 4.74], [2.65, 4.83], [4.6, 5.36], [4.8, 5.42], [5.6, 5.64]), piste([-.3, 5.6], [0, 5.64], [2.3, 6.03], [2.55, 6.09], [4, 6.34], [4.3, 6.37], [6.3, 6.65], [6.6, 6.68]), piste([-.3, 6.66], [0, 6.68], [2, 7.08], [3.8, 7.67], [4.1, 7.72])], DUREES = [0, 8.2, 5.6, 6.6, 4.1]
+const ALLURES = [null, piste([-.3, -.25], [0, 0], [.7, .5], [1.6, .84], [3.5, 1.4], [5.4, 2.62], [5.8, 2.8], [7.4, 3.74], [7.65, 3.8], [8.6, 3.95]), piste([-.3, 3.85], [0, 3.95], [1.3, 4.46], [1.75, 4.58], [2.2, 4.74], [2.65, 4.83], [4.6, 5.36], [4.8, 5.42], [5.6, 5.64]), piste([-.3, 5.6], [0, 5.64], [2.3, 6.03], [2.55, 6.09], [4, 6.34], [4.3, 6.37], [6.3, 6.65], [6.6, 6.68]), piste([-.3, 6.66], [0, 6.68], [2, 7.08], [3.8, 7.67], [4.1, 7.72])], DUREES = [0, 8.6, 5.6, 6.6, 4.1]
 const secondes = (x, n) => { let a = 0, b = DUREES[n]; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (ALLURES[n](m) < x) a = m; else b = m } return (a + b) / 2 }
 const rampe = u => { const a = .012, r = .06, k = 1 / (1 - (a + r) / 2); return u < a ? k * u * u / 2 / a : u > 1 - r ? 1 - k * (1 - u) ** 2 / 2 / r : k * (u - a / 2) }      // off at once, a soft stop
 function etapeProche(y) {
