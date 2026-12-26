@@ -469,9 +469,9 @@ function figure(t, force) {
   return poseSale
 }
 
-// the opening, driven by the clock: the parts close in, the camera steps back, the letters come up. 1 means done
+// the opening, driven by the clock: Nano starts closed and centered, then the camera steps back and the letters rise. 1 means done
 const INTRO = { s: 0, joue: false, camera: 1, pieces: 1, lettres: [1, 1, 1], texte: 1, ombre: 1 }
-function ouverture(s) { const v = (a, d) => clamp((s - a) / d, 0, 1), sort = u => 1 - (1 - u) ** 4; INTRO.s = s; INTRO.pieces = sort(v(0, 1.5)); INTRO.ombre = adouci(v(.1, 1.2)); INTRO.camera = adouci(v(.35, 2.3)); INTRO.lettres[0] = sort(v(1.32, 1.7)); INTRO.lettres[1] = sort(v(1.16, 1.7)); INTRO.lettres[2] = sort(v(1.0, 1.7)); INTRO.texte = adouci(v(2.3, 1)); INTRO.joue = s < 3.6 }
+function ouverture(s) { const v = (a, d) => clamp((s - a) / d, 0, 1), sort = u => 1 - (1 - u) ** 4; INTRO.s = s; INTRO.pieces = 1; INTRO.ombre = adouci(v(.05, .95)); INTRO.camera = adouci(v(.45, 2.05)); INTRO.lettres[0] = sort(v(1.22, 1.55)); INTRO.lettres[1] = sort(v(1.06, 1.55)); INTRO.lettres[2] = sort(v(.9, 1.55)); INTRO.texte = adouci(v(2.15, .9)); INTRO.joue = s < 3.2 }
 
 /* ---------- camera ---------- */
 let W = 1, H = 1, portrait = false, orbite = { a: 0, e: 0, va: 0, ve: 0, ta: 0, te: 0 }
@@ -508,7 +508,7 @@ function cadre(t) {
 }
 
 /* ---------- text, labels, blue disc (zero forced reflows, dirty-checked DOM writes) ---------- */
-const SEC = $$('main > section'), fond = $('#bleu'), racineS = document.documentElement, haut = $('#haut b'), traceFill = $('#trace path + path')
+const SEC = $$('main > section'), fond = $('#bleu'), racineS = document.documentElement, haut = $('#haut b'), traceFill = $('#trace .prog')
 const ETI = $$('.eti').map(el => ({ el, s: +el.closest('section').dataset.i, b: () => C.filter(b => new RegExp(el.dataset.p).test(b.f + '@' + b.u))[+el.dataset.n || 0], dx: +el.dataset.x, dy: +el.dataset.y, px: +(el.dataset.px ?? el.dataset.x / 2), py: +(el.dataset.py ?? el.dataset.y / 2), ligne: $('#fils').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')), _w: 0, _vis: false, _o: -1, _t: '', _d: '' }))
 const projOut = { x: 0, y: 0 }, proj = v => { v1.copy(v).project(cam); projOut.x = (v1.x + 1) / 2 * W; projOut.y = (1 - v1.y) / 2 * H; return projOut }
 let fondEtat = '', estNuit = false, estFin = false, lastHaut = -1, lastTrace = ''
@@ -661,7 +661,9 @@ function taille(force) {
   if (!force && petit && nw === lastW && Math.abs(nh - H) < 160) return      // ignore mobile URL-bar height jitter
   lastW = nw; W = nw; H = nh; portrait = W / H < .9; maxFinesse = Math.min(devicePixelRatio, 2); finesse = Math.min(finesse, maxFinesse)
   rendu.setPixelRatio(finesse); rendu.setSize(W, H, false); compose(portrait); aplat(portrait ? 1 : 0); rail(); $('#fils').setAttribute('viewBox', `0 0 ${W} ${H}`)
-  const a = $('#attente .bas')?.getBoundingClientRect(); if (a && a.width) ANNEAU = { x: a.x + a.width / 2, y: a.y + a.height / 2, d: a.width * 2 * RG.R / 640 }
+  const a = $('#attente .bas')?.getBoundingClientRect()
+  if (a && a.width) ANNEAU = { x: a.x + a.width / 2, y: a.y + a.height / 2, d: a.width * 2 * RG.R / 640 }
+  else { const d = Math.min(H * .44, W * .58); ANNEAU = { x: W / 2, y: H / 2 - d * .12, d: d * 2 * RG.R / 640 } }
   SEC.forEach(s => { s._t = $('.txt', s); s._a = +(s.dataset.a ?? .12); s._z = +(s.dataset.z ?? .86); s._large = !!s._t && s._t.classList.contains('large'); s._y = s.offsetTop; s._h = s.offsetHeight })
   for (const l of ETI) l._w = l.el.offsetWidth
   lenis.resize(); lis(); clePose = ''; lastLx = 1e9; contact.sale(); sale = true
@@ -772,14 +774,14 @@ addEventListener('keydown', e => {
 }, { capture: true })
 addEventListener('resize', () => taille(false)); document.fonts?.ready.then(() => { for (const l of ETI) l._w = l.el.offsetWidth; taille(true) })
 
-/* ---------- opening: the loader folds into the ring, the ring becomes the robot, the camera steps back ---------- */
+/* ---------- opening: the centered closed loader cross-fades into Nano, then the camera steps back ---------- */
 const attends = s => new Promise(r => setTimeout(r, s * 1000)), attente = $('#attente')
 history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); await rendu.compileAsync(scene, cam); chargement.va(.9); await souffle(true)
 for (const x of [8.5, 9.4, 10.75, 11.7, 3]) { t = x; image(true, true); await souffle(true) }
 t = vise = tAv = 0; ouverture(doux ? 99 : 0); image(false, true); lenis.stop(); chargement.va(1); await chargement.fini
-if (!doux) { attente.classList.add('plie'); await attends(1.12) }
+if (!doux) { attente.classList.add('clos'); await attends(.28) }
 function entre() { racineS.classList.add('pret'); lenis.start(); ouverture(doux ? 99 : 0); sale = true }
-entre(); requestAnimationFrame(x => { avant = x; boucle(x) }); setTimeout(() => attente.remove(), 1600)
+entre(); requestAnimationFrame(x => { avant = x; boucle(x) }); setTimeout(() => attente.remove(), 1100)
 $('#revoir').addEventListener('click', async e => { e.preventDefault(); navIdx = -1; aimant = false; cran = -1; cranCharge = 0; cranLibre = -1; dernAct = 0; racineS.classList.add('repart'); await attends(.45); racineS.classList.remove('pret'); lenis.scrollTo(0, { immediate: true, force: true }); t = vise = tAv = 0; ficheCouvre = false; await attends(.1); racineS.classList.remove('repart'); entre() })
 window.NANO = { orange, get t() { return t }, ETAPES, vaEtape, INTRO, ouverture(s) { ouverture(s); INTRO.joue = false; image(false, true) }, va(x) { navIdx = -1; aimant = false; cran = -1; cranCharge = 0; cranLibre = -1; dernAct = 0; vise = t = tAv = x; image(false, false); return calcHauteur() }, C, P, CAM, cam, orbite, D, regarde(a) { Object.assign(orbite, a); image(false, false) },
   boite(re, x) { t = vise = tAv = x; image(false, true); const o = [1e9, 1e9, -1e9, -1e9]; for (const b of C) if (new RegExp(re).test(b.f)) for (let i = 0; i < 8; i++) { const e = [i & 1 ? .5 : -.5, i & 2 ? .5 : -.5, i & 4 ? .5 : -.5]; p1.copy(b.c); for (let k = 0; k < 3; k++) p1.addScaledVector(v1.fromArray(b.R.elements, k * 4), e[k] * b.e[k]); const p = proj(p1.applyMatrix4(b.M4)); o[0] = Math.min(o[0], p.x / W); o[1] = Math.min(o[1], p.y / H); o[2] = Math.max(o[2], p.x / W); o[3] = Math.max(o[3], p.y / H) } return o.map(v => +v.toFixed(3)) } }

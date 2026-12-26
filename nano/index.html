@@ -20,26 +20,36 @@
   <svg id="fils"></svg>
 </div>
 
-<svg id="trace" viewBox="0 0 60 110" aria-hidden="true"><path d="M31 104 A24 24 0 0 0 31 56 A24 24 0 0 1 31 8" pathLength="1"/><path d="M31 104 A24 24 0 0 0 31 56 A24 24 0 0 1 31 8" pathLength="1"/></svg>
+<svg id="trace" viewBox="0 0 64 78" aria-hidden="true">
+  <g class="sil">
+    <rect x="41" y="54" width="5.5" height="7" rx="1.5"/>
+    <rect x="8" y="60" width="48" height="7" rx="3.5"/>
+    <circle cx="13" cy="68" r="4.5"/><circle cx="51" cy="68" r="4.5"/>
+    <path class="fond" d="M32 52.5 A21 21 0 0 0 32 10.5 A21 21 0 0 0 32 52.5"/>
+  </g>
+  <path class="prog" d="M32 52.5 A21 21 0 0 0 32 10.5 A21 21 0 0 0 32 52.5" pathLength="1"/>
+</svg>
 
-<div id="attente" role="status" aria-label="Chargement"><div class="anneau"><svg class="bas" viewBox="-320 -320 640 640"></svg><div class="haut"></div><b>0</b></div></div>
+<div id="attente" role="status" aria-label="Chargement"><div class="anneau"><svg class="bas" viewBox="-320 -320 640 640"></svg><b>0</b></div></div>
 <script>
-// The loader is Nano's body: eight sections stacked in an S, one orange thread through them. Once loaded it folds into the ring, as the robot does.
+// The loader is Nano closed, centered: eight circular sections, one orange thread around the ring, and its wheeled base underneath.
 (() => {
-  const A = document.getElementById('attente'), bas = A.querySelector('.bas'), haut = A.querySelector('.haut'), nb = A.querySelector('b'), rad = Math.PI / 180
+  const A = document.getElementById('attente'), bas = A.querySelector('.bas'), nb = A.querySelector('b'), rad = Math.PI / 180
   const arc = (a, b, r) => `M${Math.cos(a * rad) * r} ${Math.sin(a * rad) * r}A${r} ${r} 0 0 ${b > a ? 1 : 0} ${Math.cos(b * rad) * r} ${Math.sin(b * rad) * r}`
-  const seg = (plein, haut) => a => `<g class="seg" style="--x:${Math.cos((a - 22.5) * rad) * 46}px;--y:${Math.sin((a - 22.5) * rad) * 46}px">` + (plein ? `<path class="a" d="${arc(a - .5, a - 44.5, 261)}"/>` : [...Array(12)].map((_, k) => { const u = k / 11, c = 200 + 55 * Math.sin(u * 1.57); return `<path d="${arc(a - .5, a - 44.5, 261)}" transform="translate(${-u * 7} ${-u * 11 * (haut ? -1 : 1)})" stroke="rgb(${c - 3},${c - 1},${c + 3})" stroke-width="${96 * (1 - u) ** .62 + 2}"/>` }).join('')) + '</g>'
-  const fil = (a, b) => ['sillon', 'cuivre', 'reflet'].map(k => `<path class="fil ${k}" d="${arc(a, b, 261)}" pathLength="1"/>`).join(''), trait = (a, b) => `<path class="trait" d="${arc(a, b, 261)}" pathLength="1"/>`
-  bas.innerHTML = trait(90, -90) + [90, 45, 0, -45].map(seg()).join('') + fil(90, -90)
-  const h = (p, r) => [-90, -135, -180, -225].map(seg(p, r)).join(''); haut.innerHTML = [...Array(15)].map((_, z) => z - 7).map(z => `<svg viewBox="-320 -320 640 640" style="--z:${z}">${Math.abs(z) < 7 ? h(1) : trait(-90, -270) + h(0, z < 0) + fil(-90, -270)}</svg>`).join('')
-  const S = [[...bas.querySelectorAll('.seg')], ...[...haut.children].map(s => [...s.querySelectorAll('.seg')])], F = [bas, haut].map(s => [...s.querySelectorAll('.fil')]); let p = 0, but = .04, av = 0, fini, vu = 0, pct = -1
+  const seg = a => `<g class="seg" style="--x:${Math.cos((a - 22.5) * rad) * 44}px;--y:${Math.sin((a - 22.5) * rad) * 44}px">` + [...Array(12)].map((_, k) => { const u = k / 11, c = 200 + 55 * Math.sin(u * 1.57); return `<path d="${arc(a - .5, a - 44.5, 261)}" transform="translate(${-u * 7} ${-u * 11})" stroke="rgb(${c - 3},${c - 1},${c + 3})" stroke-width="${96 * (1 - u) ** .62 + 2}"/>` }).join('') + '</g>'
+  const cercle = 'M0 261 A261 261 0 0 0 0 -261 A261 261 0 0 0 0 261'
+  const socle = '<g class="socle"><rect x="122" y="294" width="66" height="80" rx="10" fill="#cfd4dc"/><rect x="-296" y="366" width="592" height="50" rx="14" fill="#d9dde4"/><circle cx="-250" cy="414" r="46" fill="#c5cbd4"/><circle cx="-250" cy="414" r="18" fill="#eef0f4"/><circle cx="250" cy="414" r="46" fill="#c5cbd4"/><circle cx="250" cy="414" r="18" fill="#eef0f4"/></g>'
+  const fil = ['sillon', 'cuivre', 'reflet'].map(k => `<path class="fil ${k}" d="${cercle}" pathLength="1"/>`).join('')
+  bas.innerHTML = socle + `<path class="trait" d="${cercle}" pathLength="1"/>` + [90, 45, 0, -45, -90, -135, -180, -225].map(seg).join('') + fil
+  const S = [...bas.querySelectorAll('.seg')], F = [...bas.querySelectorAll('.fil')], soc = bas.querySelector('.socle'); let p = 0, but = .04, av = 0, fini, vu = 0, pct = -1
   window.chargement = { va(x) { but = Math.max(but, x) }, fini: new Promise(r => fini = r) }
   requestAnimationFrame(function k(t) {
     const dt = Math.min(.05, (t - (av || t)) / 1000); av = t; const pret = but >= 1; p = Math.min(but, p + Math.min(pret ? 1.45 : .85, .06 + (but - p) * (pret ? 6.5 : 5)) * dt)
     const n = Math.round(p * 100); if (n !== pct) { pct = n; nb.textContent = n }
-    const d0 = 1 - Math.min(1, p * 2), d1 = 1 - Math.min(1, Math.max(0, p * 2 - 1)); for (const f of F[0]) f.style.strokeDashoffset = d0; for (const f of F[1]) f.style.strokeDashoffset = d1
-    const c = Math.min(8, Math.floor(p * 8.6 + .7)); while (vu < c) { const i = vu & 3; if (vu < 4) S[0][i].classList.add('la'); else for (let j = 1; j < S.length; j++) S[j][i].classList.add('la'); vu++ }
-    p < .9995 ? requestAnimationFrame(k) : setTimeout(fini, 140)
+    const d = 1 - Math.min(1, p); for (const f of F) f.style.strokeDashoffset = d
+    if (p > .03) soc.classList.add('la')
+    const c = Math.min(8, Math.floor(p * 8.6 + .7)); while (vu < c) { S[vu].classList.add('la'); vu++ }
+    p < .9995 ? requestAnimationFrame(k) : setTimeout(fini, 120)
   })
 })()
 </script>
