@@ -366,7 +366,7 @@ function calcHauteur() {
 
 /* ---------- the charging station (source/station.py): built lazily after opening ---------- */
 const RJ = 640, VERT = '#4dff9a', gare = new T.Group(), ONDES = [], GARE_CORPS = []; gare.position.x = GARE; gare.visible = false; monde.add(gare)
-let gareOK = false, gareCharg = false
+let gareOK = false, gareCharg = false, BATTERIE = null
 function initGareBuf(o) {
   if (gareOK) return; gareOK = true
   const n = new Uint32Array(o, 0, 1)[0], z = 4 + n
@@ -379,6 +379,22 @@ function initGareBuf(o) {
   const cercle = (r0, r1, c, o) => { const m = new T.Mesh(new T.RingGeometry(r0, r1, 180, 1, Math.PI * .75, -2 * Math.PI), new T.MeshBasicMaterial({ color: c, toneMapped: false, transparent: true, opacity: o, depthWrite: false, side: T.DoubleSide })); m.position.z = 5; m.renderOrder = 5; m.layers.set(1); gare.add(m); return m }
   gare.piste = cercle(RJ - 9, RJ + 9, '#fff', .26); gare.jauge = [[9, 1], [20, .24], [38, .13], [62, .07]].map(([l, o]) => { const m = cercle(RJ - l, RJ + l, VERT, o); m.userData.o = o; return m }); gare.tete = new T.Mesh(new T.RingGeometry(0, 24, 32), new T.MeshBasicMaterial({ color: VERT, toneMapped: false, transparent: true, depthWrite: false })); gare.tete.layers.set(1); gare.tete.renderOrder = 6; gare.add(gare.tete)
   for (let i = 0; i < 4; i++) { const m = new T.Mesh(new T.RingGeometry(.93, 1, 80), new T.MeshBasicMaterial({ color: VERT, toneMapped: false, transparent: true, depthWrite: false, side: T.DoubleSide })); m.position.set(-60, 0, 12); m.renderOrder = 4; m.layers.set(1); gare.add(m); ONDES.push(m) }
+  // battery glow in the base: fills vertically with charge and breathes gently in emerald green (#4dff9a)
+  const bBat = C.find(b => b.f === 'batterie')
+  if (bBat) {
+    const G = new T.BufferGeometry(), S = bBat.lot.geometry, { indexStart, indexCount } = bBat.lot.getGeometryRangeAt(bBat.lot.getGeometryIdAt(bBat.id))
+    G.setAttribute('position', S.attributes.position); G.setAttribute('normal', S.attributes.normal); G.setAttribute('lum', S.attributes.lum); G.setIndex(S.index); G.setDrawRange(indexStart, indexCount)
+    const u = { uOn: { value: 0 }, uCh: { value: 0 }, uBat: { value: 0 }, uC: { value: bBat.c }, uZ0: { value: bBat.geo.o[2] }, uH: { value: bBat.geo.e[2] } }
+    const corps = new T.Mesh(G, new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2,
+      vertexShader: 'uniform float uZ0, uH; attribute vec2 lum; varying vec3 vO; varying float vL, vH; void main() { vL = lum.y; vO = normal; vH = clamp((position.z - uZ0) / uH, 0., 1.); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: 'uniform float uOn, uCh, uBat; varying vec3 vO; varying float vL, vH; void main() { float lim = uCh * 1.12, fill = 1. - smoothstep(lim - .12, lim, vH), front = exp(-abs(vH - uCh) * 26.) * smoothstep(0., .08, uCh) * (1. - smoothstep(.92, 1., uCh)); vec3 o = abs(normalize(vO)); float f = (o.z > .7 ? 1. : o.y > .7 ? .86 : .7) * mix(.68, 1., vL); vec3 c = mix(vec3(.18, .92, .52), vec3(.52, 1., .74), .3 + .5 * uBat) * f + vec3(.45, 1., .72) * front * .55; float a = uOn * fill * (.84 + .14 * uBat); if (a <= .004) discard; gl_FragColor = vec4(c, a); }' }))
+    const lueur = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ uniforms: u, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, blending: T.AdditiveBlending,
+      vertexShader: 'uniform vec3 uC; uniform float uBat; varying vec2 vU; void main() { vU = position.xy * 2.; vec4 m = modelViewMatrix * vec4(uC, 1.); m.xy += position.xy * (300. + 65. * uBat); gl_Position = projectionMatrix * m; }',
+      fragmentShader: 'uniform float uOn, uCh, uBat; varying vec2 vU; void main() { float r = max(0., 1. - length(vU)); gl_FragColor = vec4(.3, 1., .6, r * r * (.24 + .26 * uBat) * uOn * (.2 + .8 * uCh)); }' }))
+    for (const m of [corps, lueur]) { m.matrixAutoUpdate = false; m.frustumCulled = false; m.visible = false; m.layers.set(1); monde.add(m) }
+    corps.renderOrder = 3; lueur.renderOrder = 4
+    BATTERIE = { b: bBat, u, l: [corps, lueur] }
+  }
   lastGa = -1
 }
 function ensureGare() {
@@ -711,6 +727,11 @@ function figure(t, force) {
     gare.bobine.visible = on > 0
     if (on > 0) { gare.bobine.material.opacity = on; gare.bobine.material.emissiveIntensity = 1.4 * on }
     for (let i = 0; i < 4; i++) { const m = ONDES[i]; m.visible = on > 0; if (on > 0) { const u = (((t - 6.3) * 4 + ondePhase + i / 4) % 1 + 1) % 1; m.scale.setScalar(90 + 500 * u); m.material.opacity = on * .8 * (1 - u) ** 1.5 * Math.min(1, u * 8) } }
+  }
+  if (BATTERIE) {
+    const ch = P.charge(t), act = on > .004 && ch > .004
+    BATTERIE.u.uOn.value = on; BATTERIE.u.uCh.value = ch; BATTERIE.u.uBat.value = .5 + .5 * Math.sin(ondePhase * 2 * Math.PI)
+    for (const m of BATTERIE.l) { m.visible = act; if (act) { m.matrix.copy(BATTERIE.b.M4); m.matrixWorldNeedsUpdate = true } }
   }
   const To = t < VERROU ? CLAQUE : VERROU, oc = (t - To) / .2; onde.visible = oc > 0 && oc < 1; if (onde.visible) { onde.position.set(x, y, 4); onde.scale.setScalar(300 + 1500 * (1 - (1 - oc) ** 2.4)); onde.material.opacity = .7 * (1 - oc) ** 2 }
   regard(t)
@@ -1202,6 +1223,7 @@ function image(muet, force) {
 function imagePulse(on, ne) {      // lightweight rest-state redraw: skips pose, camera, shadows and DOM
   if (on > .01 && gareOK && gare.visible) {
     for (let i = 0; i < 4; i++) { const m = ONDES[i], u = (((t - 6.3) * 4 + ondePhase + i / 4) % 1 + 1) % 1; m.scale.setScalar(90 + 500 * u); m.material.opacity = on * .8 * (1 - u) ** 1.5 * Math.min(1, u * 8) }
+    if (BATTERIE) BATTERIE.u.uBat.value = .5 + .5 * Math.sin(ondePhase * 2 * Math.PI)
   }
   if (ne > .004 && nerfOK) {
     uNerf.uPh.value = nerfPhase; CERVEAU.u.uBat.value = (.5 + .5 * Math.cos((nerfPhase - .03) * 2 * Math.PI)) ** 1.6
