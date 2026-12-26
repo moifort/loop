@@ -172,7 +172,7 @@ def _essayer_l_arret(bouton: Bouton, lire: Lire) -> Garde | SansGarde:
     if (deja := bouton.enfonce) or not _bras_tenu():
         lire(f"L’arrêt d’urgence est déjà enfoncé. {PRET} ? Remets ce qui manque, puis Entrée : " if deja else f"{PRET} : enfonce l’arrêt d’urgence, puis Entrée : ")
         if not bouton.enfonce:
-            raise NanoErreur(str(Defaut("le Raspberry Pi ne voit pas l’arrêt d’urgence", "renfonce ses deux fils : GPIO 23, et la masse à côté")))
+            raise NanoErreur(str(Defaut("le Raspberry Pi ne voit pas l’arrêt d’urgence", "renfonce ses deux fils : GPIO 23 (patte 16), et la masse à côté (patte 14)")))
         time.sleep(0.7)
         if any(reconnaitre(p) in ("bras", "roues") for p in cartes()):  # before the wheels' relay: a wire off GPIO 23 reads like a pressed button
             raise NanoErreur("✗ " + RELAIS_COLLE)
@@ -244,6 +244,8 @@ def _tout_regarder(table: bool, lire: Lire) -> int:
                     b.disconnect(disable_torque=False)
     finally:
         garde.couper()
+    if "bras" not in ports and not cal.keys() & AXES.keys():  # the base is built first
+        defauts = [Defaut("aucun moteur du bras vu", f"normal tant que le bras n’est pas branché. Il l’est ? Regarde {d.faire}", grave=False) if "bras" in d.quoi else d for d in defauts]
     if isinstance(garde, SansGarde):
         defauts.append(Defaut("le bras est tenu : je n’ai regardé ni les roues, ni l’arrêt d’urgence", "replie Nano avec nano-s, puis relance", grave=False))
     if not table and (manque := pas_calibres(cal)):
@@ -256,7 +258,7 @@ def _tout_regarder(table: bool, lire: Lire) -> int:
     if grave := any(d.grave for d in defauts):
         print("Corrige dans cet ordre, puis relance nano-check.")
     else:
-        print(f"Nano va bien : {bilan(etats)}")
+        print(f"{'Nano' if 'bras' in ports else 'Le socle'} va bien : {bilan(etats)}")
     print(f"{vus} moteurs vus sur {attendus} attendus.")
     return int(grave)
 

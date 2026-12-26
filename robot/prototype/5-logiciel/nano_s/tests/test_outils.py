@@ -258,7 +258,7 @@ def test_installe_pose_la_garde_des_roues(monkeypatch):
 def test_arret_d_urgence_essaye_a_chaque_demarrage(atelier):
     n = atelier()
     Fichier().ecrire(n.calibration())
-    with pytest.raises(SystemExit, match="GPIO 23"):
+    with pytest.raises(SystemExit, match=r"GPIO 23 \(patte 16\), et la masse à côté \(patte 14\)"):
         outils.check([], lambda q: "")  # nobody pressed
     n.relais_colle = True
     with pytest.raises(SystemExit, match="une personne tient le bras et le S, l’autre tire F1.*plus de frein.*change le relais"):

@@ -99,7 +99,7 @@ def charge(volts: float) -> int:
 
 A_LA_MAIN = "soutiens le S et le bras, enfonce l’arrêt d’urgence. Range le bras dans son pli, main vers le pied du S, puis couche le S vers la droite de Nano, jusqu’en bas. Relance nano-s et réponds 1"
 URGENCE = "l’arrêt d’urgence est enfoncé → replie Nano à la main s’il est tombé, relève le bouton, puis reprends"
-RELAIS_COLLE = "l’arrêt d’urgence est lu enfoncé, mais les moteurs ont encore du courant : roues coupées, bras tenu → bouton relevé ? Renfonce ses deux fils (GPIO 23 et la masse), puis reprends. Bouton enfoncé ? Relais collé : une personne tient le bras et le S, l’autre tire F1 vers l’arrière. Il n’y a plus de frein, tout tombe d’un coup. Puis change le relais"
+RELAIS_COLLE = "l’arrêt d’urgence est lu enfoncé, mais les moteurs ont encore du courant : roues coupées, bras tenu → bouton relevé ? Renfonce ses deux fils (GPIO 23, patte 16, et la masse, patte 14), puis reprends. Bouton enfoncé ? Relais collé : une personne tient le bras et le S, l’autre tire F1 vers l’arrière. Il n’y a plus de frein, tout tombe d’un coup. Puis change le relais"
 SANS_ROUES = "les roues n’ont plus de courant, le bras marche → replie Nano et relance. Ou soutiens le S et le bras, enfonce l’arrêt d’urgence, Entrée, relève-le, Entrée"
 
 

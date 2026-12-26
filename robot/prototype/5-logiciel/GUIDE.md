@@ -65,16 +65,16 @@ $ nano-check --banc roue_avg roue_avd
 ```
 $ nano-bouge j4
 J4 (coude) : il va tourner de 15° dans chaque sens. Tiens ce qu’il porte sans le freiner, dégage autour, puis Entrée :
-✓ J4 (coude), 15° dans chaque sens, arrêts nets : 12,2 V et 1,3 A au plus
+✓ J4 (coude), 15° dans chaque sens, arrêts nets : 12,2 V (moins de 14) et 1,3 A (4,0 au plus)
   Il va se relâcher : soutiens ce qu’il porte, puis Entrée :
 ```
 
 **Une fois le Pi dans le socle**, sur le Pi :
 
-- `nano-check` : bras pas encore branché, elle dit « la carte du bras n’est pas vue », une seule ligne « Nano n’est pas encore calibré », et finit par « 4 moteurs vus sur 11 attendus. » C'est normal.
+- `nano-check` : bras pas encore branché, elle dit « aucun moteur du bras vu → normal tant que le bras n’est pas branché », une seule ligne « Nano n’est pas encore calibré », et finit par « 4 moteurs vus sur 11 attendus. »
 - `nano-bouge roues` : roues en l'air, les quatre avancent 3 secondes, s'arrêtent net, reculent.
 - **E10**, tout le câblage sur la table : `nano-check --table`. Les moteurs, libres, tournent pendant 10 000 lectures ; dix ratées au plus.
-- **E11**, le socle seul, au sol : `nano-bouge roues --commande clavier`. Flèches pour avancer, reculer, tourner ; `v` et `b` pour glisser ; espace pour arrêter ; `x` pour finir. Les quatre roues ne prennent jamais plus de 3,8 A à elles toutes. Chaque seconde, l'écran donne le courant de chacune, et à la fin le plus fort : c'est lui qu'on note pour la barre de seuil.
+- **E11**, le socle seul, au sol : `nano-bouge roues --commande clavier`. Flèches pour avancer, reculer, tourner ; `v` et `b` pour glisser ; espace pour arrêter ; `x` pour finir. Les quatre roues ne prennent jamais plus de 3,8 A à elles toutes. Chaque seconde, l'écran donne le courant de chacune, et à la fin le plus fort : c'est lui qu'on note pour la barre de seuil. **Les pauses se font toutes seules** : 90 secondes de route, puis 3 min 30 d'arrêt, avec le temps qui reste et la température à l'écran. Ensuite, lâche tout et reprends. Ne quitte pas pour y échapper : la commande ne se souvient pas de la chaleur.
 
 ## 5. Nano monté : regarder, puis calibrer (40 minutes, à deux)
 
@@ -145,6 +145,8 @@ lerobot-dataset-viz --repo-id maison/verre --episode-index 0
 ```bash
 lerobot-replay --robot.type=lekiwi_client --robot.remote_ip=nano.local --dataset.repo_id=maison/verre --dataset.episode=0
 ```
+
+Nano va à la vitesse de l'enregistrement, sans dépasser ses limites habituelles. LeRobot ne sait pas ralentir : son option `--dataset.fps` ne change rien.
 
 Le premier épisode seulement : les suivants partent de là où finit le précédent, et Nano refuse un départ à plus de 15° de sa pose.
 

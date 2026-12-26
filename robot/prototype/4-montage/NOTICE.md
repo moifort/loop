@@ -884,7 +884,7 @@ Imprimer [`img/vis-grandeur-nature.pdf`](img/vis-grandeur-nature.pdf) à 100 %. 
 
 | Fais | Tu dois voir | Sinon |
 |---|---|---|
-| Prise murale ôtée, bouton enfoncé, interrupteur sur I, puis relâcher le bouton. Lancer `nano-check`. | « la carte du bras n’est pas vue », puis une seule ligne « ! Nano n’est pas encore calibré », puis **« 4 moteurs vus sur 11 attendus. »** C’est normal : le bras n’est pas là. Il réclame aussi les caméras. | Une ligne parle d’une roue : suivre sa flèche. |
+| Prise murale ôtée, bouton enfoncé, interrupteur sur I, puis relâcher le bouton. Lancer `nano-check`. | « ! aucun moteur du bras vu → normal tant que le bras n’est pas branché », puis une seule ligne « ! Nano n’est pas encore calibré », puis **« 4 moteurs vus sur 11 attendus. »** C’est normal : le bras n’est pas là. Il réclame aussi les caméras. | Une ligne parle d’une roue : suivre sa flèche. |
 | Ordinateur éteint, interrupteur sur O, bouton enfoncé, puis tirer F1 à la main, vers l’arrière, chronomètre en marche. Le remettre dans le même état. Trois fois. **Après chaque tirage, regarder la gaine du fil rouge entre la batterie et F1.** | Moins de cinq secondes, sans outil. La lame sort avec le capuchon. Gaine sans pli blanc. | La lame reste dedans : une languette de ruban solide autour, puis recommencer. Tout le porte-fusible vient : le renfoncer jusqu’au clic, plus un collier autour. C’est la seule coupure si le gros relais colle. **Relais collé : une personne tient le bras et le S, l’autre tire F1 vers l’arrière. Il n’y a plus de frein, tout tombe d’un coup.** |
 | Appuyer dix fois sur l’arrêt d’urgence, roues en marche et en l’air. | Dix fois, les roues s’arrêtent et l’ordinateur reste allumé. | Une seule fois ratée : ne pas continuer. Contrôler le relais : orange sur 86, noir sur 85. |
 
@@ -897,7 +897,7 @@ Imprimer [`img/vis-grandeur-nature.pdf`](img/vis-grandeur-nature.pdf) à 100 %. 
 - [ ] Au sol : une feuille pincée sous chaque roue. Lancer nano-bouge roues --commande clavier. Flèches pour avancer, reculer et tourner, v et b pour glisser de côté, espace pour arrêter, x pour finir.
 - [ ] Un mètre en avant, un mètre de côté, un tour.
 - [ ] **La barre de seuil**, ou une latte de 10 mm, de face puis de biais. Lire « ensemble » à l’écran : 3,8 A au plus.
-- [ ] Trente minutes en alternant les trois directions. Lire la température chaque minute. Cette commande ne fait pas les pauses à ta place : 90 secondes de route, puis 3 min 30 d’arrêt.
+- [ ] Trente minutes en alternant les trois directions. La commande fait les pauses toute seule : 90 secondes de route, puis 3 min 30 d’arrêt. L’écran donne le temps qui reste et la température. **Pendant la pause, les roues restent sous tension : n’y mets pas les doigts.** Quand il dit « Elles peuvent repartir », lâcher tout, puis reprendre.
 - [ ] Regarder les traits de feutre sur les vis.
 
 **Oui** : Moins de 60 °C, pauses comprises. Barre de seuil passée, fusible de la voie 3 intact. 3 cm d’écart au plus sur un mètre. **Tant que ce n’est pas le cas, le S ne se monte pas.**

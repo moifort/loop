@@ -1,6 +1,7 @@
 """Before the assembly: a few motors on one adapter, no button, no guardian of the wheels, no calibration."""
 import math
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -50,6 +51,27 @@ def test_check_banc_compte_les_moteurs(carte, capsys, branches, demandes, dit, c
         assert any("J4 (coude) ne répond pas (numéro 4)" in x for x in lignes)
 
 
+@pytest.mark.parametrize("etape", ["sans bras", "bras muet", "bras calibre", "tout muet"])
+def test_check_sans_le_bras(atelier, monkeypatch, capsys, etape):  # noqa: F811
+    """Bag 6 of the notice: the base alone is normal. Once the arm is calibrated, or when nothing answers, it is a fault."""
+    n = atelier()
+    if etape == "bras calibre":
+        Fichier().ecrire(n.calibration())
+    if etape in ("bras muet", "tout muet"):
+        n.bus["bras"].servos = []
+    else:
+        n.bus["bras"].debrancher()
+        monkeypatch.setattr(n.bus["bras"], "brancher", lambda: None)
+    if etape == "tout muet":
+        n.bus["roues"].servos = []
+    code, dit = outils.check([], Personne(n)), capsys.readouterr().out
+    if etape in ("sans bras", "bras muet"):
+        assert "! aucun moteur du bras vu → normal tant que le bras n’est pas branché" in dit and "✗ la carte du bras" not in dit
+        assert dit.endswith("4 moteurs vus sur 11 attendus.\n") and "Nano va bien" not in dit
+    else:
+        assert code == 1 and "normal tant que" not in dit
+
+
 def test_check_banc_nomme_le_doublon_et_le_moteur_sans_protection(carte, capsys):
     n = carte("j4", "j5")
     n.servos["j5"].ecrire("id", 4)
@@ -83,7 +105,7 @@ def test_bouger_un_axe_sans_calibration(carte, capsys, allure):
     angles, vitesses = zip(*vus, strict=True)
     assert max(angles) - depart > 13 and depart - min(angles) > 13 and abs(n.angles["j4"] - depart) < 3
     assert 0.6 * allure * AXES["j4"].vitesse < max(map(abs, vitesses)) < 1.4 * allure * AXES["j4"].vitesse
-    assert "✓ J4 (coude), 15° dans chaque sens, arrêts nets : 1" in capsys.readouterr().out and len(questions) == 2
+    assert re.search(r"✓ J4 \(coude\), 15° dans chaque sens, arrêts nets : 1\d,\d V \(moins de 14\) et \d,\d A \(4,0 au plus\)", capsys.readouterr().out) and len(questions) == 2
     assert not any(s.lire("torque_enable") for s in n.servos.values()) and not Fichier().lire()
 
 
@@ -106,7 +128,22 @@ def test_bouger_les_quatre_roues(carte, capsys):
         assert max(v) > 1.4 and min(v) < -1.4, r  # 0.45 × 3.8 = 1.7 rad/s, both ways
     avance = [x for _, x in vus]
     assert max(avance) > 0.15 and abs(avance[-1]) < 0.05  # all four forwards first, then back
-    assert max(map(abs, vus[-1][0].values())) < 0.1 and "dans les deux sens" in capsys.readouterr().out
+    assert max(map(abs, vus[-1][0].values())) < 0.1
+    assert re.search(r"dans les deux sens, arrêts nets : 1\d,\d V \(moins de 14\) et \d,\d A ensemble \(3,8 au plus\)", capsys.readouterr().out)
+
+
+@pytest.mark.parametrize(("noms", "volts", "amperes", "dit"), [
+    (["j3"], 12.2, 3.4, "✓ essai : 12,2 V (moins de 14) et 3,4 A (3,5 au plus)"),
+    (["j3"], 12.2, 3.6, "✗ essai : 12,2 V (moins de 14) et 3,6 A (3,5 au plus) → coupe le 12 V, cherche ce qui freine"),
+    (["j3"], 14.0, 1.0, "✗ essai : 14,0 V (moins de 14) et 1,0 A (3,5 au plus) → n’augmente plus la vitesse"),
+    (["roue_avg", "roue_avd"], 12.2, 1.8, "✓ essai : 12,2 V (moins de 14) et 1,8 A ensemble (1,9 au plus)"),
+])  # fmt: skip
+def test_bouger_compare_aux_limites(noms, volts, amperes, dit):
+    vus = []
+    t = banc.Essai(None, noms, None, vus.append)
+    t.volts, t.amperes = volts, amperes
+    t.conclure("essai")
+    assert vus == [dit]
 
 
 @pytest.mark.parametrize("mots", [["j9"], ["j4", "--allure", "0.9"], ["j4", "--degres", "90"]])
@@ -258,6 +295,37 @@ class Doigts:
             self.commandes.append("x")
             return cible, (0.0, 0.0, 0.0)
         return cible, [(0.15, 0, 0), (0, 0.1, 0), (0, 0, 0.5)][i]
+
+
+def test_le_socle_seul_fait_ses_pauses(atelier, monkeypatch, capsys):  # noqa: F811
+    """E11 lasts 30 minutes: 90 s on the road, 3 min 30 of rest, whoever keeps pushing. Then nothing moves before the stick is let go."""
+    repos = banc.ROULE * (1 - banc.ROULE_PART) / banc.ROULE_PART
+    assert banc.ROULE == 90 and banc.duree(repos) == "3 min 30"
+    monkeypatch.setattr(banc, "ROULE", 1.5)  # the same, sixty times shorter: 3.5 s of rest
+    n, ecran, quand, vitesses = atelier(), [""], {}, []
+
+    class Pousse(Doigts):
+        def lire(self, cible, dt):
+            t, avance = time.monotonic(), (0.15, 0.0, 0.0)
+            ecran[0] += capsys.readouterr().out
+            vitesses.append((t, max(map(abs, n.corps.vitesse_roue.values()))))
+            for mot in ("Pause", "peuvent repartir"):
+                if mot in ecran[0]:
+                    quand.setdefault(mot, t)
+            depuis = t - quand.get("peuvent repartir", t)
+            if depuis > 3 or t - self.debut > 40:
+                self.commandes.append("x")
+            return cible, (0.0, 0.0, 0.0) if 1.5 < depuis < 1.8 else avance
+
+    monkeypatch.setitem(banc.COMMANDES, "manette", Pousse)
+    banc.bouger(["roues", "--commande", "manette"], lambda q: n.arret_urgence(True) if "enfonce l’arrêt" in q else n.arret_urgence(False) if "relève le bouton" in q else None)
+    ecran[0] += capsys.readouterr().out
+    pause, fin = quand["Pause"], quand["peuvent repartir"]
+    assert fin - pause > 3.3, ecran[0]
+    assert max(v for t, v in vitesses if t < pause) > 1
+    assert max(v for t, v in vitesses if pause + 1 < t < fin + 1.5) < 0.1  # still pushed, even once the rest is over
+    assert max(v for t, v in vitesses if t > fin + 1.8) > 1
+    assert "Avant de relancer" in ecran[0]
 
 
 def test_conduire_le_socle_seul(atelier, monkeypatch, capsys):  # noqa: F811

@@ -189,7 +189,7 @@ Le Durakool DG85C-7011-76-1012-**DR** coupe 80 A pour 34 demandés (fiche ; beso
 1. Sur deux tasseaux de 45 mm : `nano-bouge roues --allure 0.6 --fois 38`, cinq minutes. Quatre sens justes. Arrêt d'urgence en marche.
 2. Au sol : `nano-bouge roues --commande manette`, ou `clavier`. Le courant de chaque roue s'affiche. Une feuille A4 est pincée sous chaque roue. 1 m en avant, 1 m de côté, un tour.
 3. **La barre de seuil**, de face puis de biais. Lire le courant des quatre roues ensemble : le logiciel le tient sous **3,8 A**, le fusible de la voie 3 fait 5 A.
-4. 30 min en alternant les trois directions, température lue chaque minute. **Cette commande ne fait pas les pauses à ta place** : 90 s de route, puis 3 min 30 d'arrêt. Regarder les traits de feutre et resserrer.
+4. 30 min en alternant les trois directions. **La commande fait les pauses toute seule** : 90 s de route, puis 3 min 30 d'arrêt, temps restant et température à l'écran. Roues sous tension pendant la pause : pas de doigts. « Elles peuvent repartir » : lâcher tout, puis reprendre. À la fin, `x`, **bouton enfoncé**, regarder les traits de feutre et resserrer.
 
 **Attendu (calculé)** : sans pause, 60 °C en 18 min en avant, **en 2 à 4 min de côté**. **Oui** : 30 min sous 60 °C, pauses comprises ; 3 cm d'écart au plus sur 1 m ; barre passée à 3,8 A au plus, fusible intact.
 **Non, la barre** : recommencer avec 7,5 kg. Toujours non : `COURANT_ROUES` à 6 dans `config.py`, fusible de **7,5 A** en voie 3, et l'écrire sur la boîte : la carte des roues n'est plus protégée. **Non, trop chaud** : se tourner puis avancer au lieu de glisser de côté ; puis des STS3250 aux roues.

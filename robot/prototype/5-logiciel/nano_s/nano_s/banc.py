@@ -7,7 +7,7 @@ import time
 
 from .broches import sur_le_pi
 from .commande import COMMANDES
-from .config import ACCEL_BASE, AXES, CADENCE, CHAUD, NOMS, POSES, PROTEGE, ROUES, SERVOS, VITESSE_ROUE
+from .config import ACCEL_BASE, AXES, CADENCE, CHAUD, COURANT_ROUES, NOMS, POSES, PROTEGE, ROUES, ROULE, ROULE_PART, SERVOS, VITESSE_ROUE
 from .diagnostic import BROUILLE, MOTEURS, PANNES, STS, Defaut, _modele, _protections, _sante, cartes, lisible, presents
 from .garde import SansGarde
 from .geometrie import vers_roues
@@ -96,9 +96,10 @@ class Essai:
             if self.rates < 5:
                 return
             raise NanoErreur(f"✗ {', '.join(NOMS[n] for n in self.noms)} : plus de réponse ({e}) → son câble, puis le 12 V") from e
+        self.amperes = max(self.amperes, sum(abs(self.etats[n].courant) for n in self.noms))
         for n in self.noms:
             e = self.etats[n]
-            self.volts, self.amperes = max(self.volts, e.tension), max(self.amperes, abs(e.courant))
+            self.volts = max(self.volts, e.tension)
             self.pic[n], self.crete[n] = max(self.pic[n], abs(e.vitesse)), max(self.crete[n], abs(e.courant))
             if e.alarme:
                 raise NanoErreur(str(Defaut(f"{NOMS[n]} signale : {e.alarme}", "coupe le 12 V, cherche ce qui le bloque")))
@@ -114,8 +115,11 @@ class Essai:
         return False
 
     def conclure(self, quoi: str) -> None:
-        haut = self.volts > TROP_HAUT
-        self.dire(f"{'✗' if haut else '✓'} {quoi} : {self.volts:.1f} V et {self.amperes:.1f} A au plus".replace(".", ",") + (" → n’augmente plus la vitesse" if haut else ""))
+        """The worst seen, beside what is allowed: the wheels share COURANT_ROUES, a joint has its own ceiling."""
+        permis = AXES[self.noms[0]].ampere if self.noms[0] in AXES else COURANT_ROUES * len(self.noms) / len(ROUES)
+        faire = " → n’augmente plus la vitesse" if self.volts >= TROP_HAUT else " → coupe le 12 V, cherche ce qui freine" if self.amperes > permis else ""
+        ensemble = " ensemble" * (len(self.noms) > 1)
+        self.dire(f"{'✗' if faire else '✓'} {quoi} : {self.volts:.1f} V (moins de {TROP_HAUT:.0f}) et {self.amperes:.1f} A{ensemble} ({permis:.1f} au plus)".replace(".", ",") + faire)
 
 
 def _axe(t: Essai, j: str, allure: float, degres: float, fois: int, lire: Lire) -> None:
@@ -188,18 +192,34 @@ def _roues(t: Essai, allure: float, fois: int, lire: Lire) -> None:
     b.disable_torque(t.noms, num_retry=2)
 
 
+def duree(s: float) -> str:
+    return "{} min {:02}".format(*divmod(round(s), 60))
+
+
 def conduire(t: Essai, commande, dire=print) -> None:
-    """The base alone: three directions, with the pilot's own ramp and its own ceiling. Says what each wheel takes."""
+    """The base alone: three directions, with the pilot's own ramp and its own ceiling. Says what each wheel takes. After ROULE
+    seconds on the road, a whole rest: 90 s, then 3 min 30. Somebody may be looking at a wheel: it only starts again once let go."""
     commande.ouvrir()
     dire("\n  Le socle seul : flèches pour avancer, reculer, tourner ; v et b pour glisser. Espace : arrêter. x : finir." if isinstance(commande, COMMANDES["clavier"]) else "\n  Le socle seul, au stick gauche ; A tenu : il glisse de côté. B : arrêter. Back : finir.")
     sens, base, dit, dt, fini = _preparer(t), [0.0, 0.0, 0.0], 0.0, 1 / CADENCE, False
     rampe = [ACCEL_BASE * dt, ACCEL_BASE * dt, 4 * ACCEL_BASE * dt]
+    gagne = ROULE_PART / (1 - ROULE_PART)  # s of road earned by a second of rest
+    reserve, pause, bloque, vu = ROULE, False, False, time.monotonic()
     try:
         while not fini or any(base):  # it brakes before it leaves
             commande.commandes.clear()
             voulu = commande.lire(POSES["repos"], dt)[1]
             fini = fini or "x" in commande.commandes
-            if fini or " " in commande.commandes:
+            avant, vu = vu, time.monotonic()
+            reserve = min(ROULE, reserve + (vu - avant) * (-1 if any(base) else gagne))
+            if reserve <= 0 and not pause:
+                pause = True
+                dire(f"\n  Pause : les roues refroidissent {duree(ROULE / gagne)}. Elles restent sous tension, n’y mets pas les doigts.")
+            if pause and reserve >= ROULE:
+                pause = False
+                dire("\n  Elles peuvent repartir : lâche tout, puis reprends.")
+            bloque = pause or (bloque and any(voulu))
+            if bloque or fini or " " in commande.commandes:
                 voulu = (0.0, 0.0, 0.0)
             base = [b + min(p, max(-p, v - b)) for b, v, p in zip(base, voulu, rampe, strict=True)]
             _lancer(t, {r: w * sens[r] * PAS_S for r, w in vers_roues(*base).items()})
@@ -208,6 +228,9 @@ def conduire(t: Essai, commande, dire=print) -> None:
                 dit = time.monotonic()
                 courants = [abs(t.etats[r].courant) for r in t.noms]
                 dire("\r  " + "  ".join(f"{COURTS[r]} {a:.2f} A" for r, a in zip(t.noms, courants, strict=True)).replace(".", ",") + f"   ensemble {sum(courants):.1f} A   {max(e.temperature for e in t.etats.values())} °C".replace(".", ","))
+            if pause and not any(base) and time.monotonic() - dit > 10 and t.etats:
+                dit = time.monotonic()
+                dire(f"\r  encore {duree((ROULE - reserve) / gagne)}   {max(e.temperature for e in t.etats.values())} °C")
             if t.etats and (chaud := max(t.noms, key=lambda r: t.etats[r].temperature)) and t.etats[chaud].temperature >= CHAUD:
                 raise NanoErreur(f"✗ {NOMS[chaud]} est à {t.etats[chaud].temperature} °C → laisse les roues refroidir dix minutes")
             time.sleep(dt / 2)
@@ -218,6 +241,8 @@ def conduire(t: Essai, commande, dire=print) -> None:
         t.garde.dormir()
     t.suivre(0.3)
     dire("\n  Au plus fort : " + ", ".join(f"{COURTS[r]} {a:.2f} A" for r, a in t.crete.items()).replace(".", ","))
+    if (reste := (ROULE - reserve) / gagne) > 1:
+        dire(f"  Avant de relancer, laisse les roues refroidir {duree(reste)} : la commande ne s’en souvient pas.")
     t.b.disable_torque(t.noms, num_retry=2)
 
 
