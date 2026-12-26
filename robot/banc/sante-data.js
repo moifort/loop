@@ -1,5 +1,5 @@
 const benchHealth = {
- "date": "2026-12-25",
+ "date": "2026-12-26",
  "exigences": [
   {
    "id": "arret",
@@ -9,10 +9,10 @@ const benchHealth = {
    "unite": "mm",
    "cle": "marge_arret",
    "preuve": "Calculé",
-   "valeur": 28.8,
-   "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.052, s3=1.029, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57, batterie=2.958, lest=10.603, electronique=1.545",
-   "version": "Socle en pièces du commerce",
+   "valeur": 24.4,
+   "date": "2026-12-26",
+   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.450, s2=1.052, s3=1.138, socle=3.021, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Prototype du commerce",
    "tenu": true,
    "pire": false
   },
@@ -24,10 +24,10 @@ const benchHealth = {
    "unite": "mm",
    "cle": "marge_freinage",
    "preuve": "Calculé",
-   "valeur": 17.1,
-   "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.052, s3=1.029, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57, batterie=2.958, lest=10.603, electronique=1.545",
-   "version": "Socle en pièces du commerce",
+   "valeur": 11.6,
+   "date": "2026-12-26",
+   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.450, s2=1.052, s3=1.138, socle=3.021, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Prototype du commerce",
    "tenu": true,
    "pire": false
   },
@@ -39,14 +39,12 @@ const benchHealth = {
    "unite": "%",
    "cle": "j1",
    "preuve": "Calculé",
-   "accepte": 102,
-   "suite": "Réduction 4:1, haut plus léger ou charge limitée au lave-vaisselle",
-   "valeur": 105.0,
-   "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.052, s3=1.029, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57, batterie=2.958, lest=10.603, electronique=1.545",
-   "version": "Socle en pièces du commerce",
-   "tenu": false,
-   "pire": true
+   "valeur": 79.0,
+   "date": "2026-12-26",
+   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.450, s2=1.052, s3=1.138, socle=3.021, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Prototype du commerce",
+   "tenu": true,
+   "pire": false
   },
   {
    "id": "j2",
@@ -56,10 +54,10 @@ const benchHealth = {
    "unite": "%",
    "cle": "j2",
    "preuve": "Calculé",
-   "valeur": 42.0,
-   "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.052, s3=1.029, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57, batterie=2.958, lest=10.603, electronique=1.545",
-   "version": "Socle en pièces du commerce",
+   "valeur": 31.0,
+   "date": "2026-12-26",
+   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.450, s2=1.052, s3=1.138, socle=3.021, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Prototype du commerce",
    "tenu": true,
    "pire": false
   },
@@ -71,10 +69,10 @@ const benchHealth = {
    "unite": "%",
    "cle": "j3",
    "preuve": "Calculé",
-   "valeur": 52.0,
-   "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.052, s3=1.029, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57, batterie=2.958, lest=10.603, electronique=1.545",
-   "version": "Socle en pièces du commerce",
+   "valeur": 38.0,
+   "date": "2026-12-26",
+   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.450, s2=1.052, s3=1.138, socle=3.021, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Prototype du commerce",
    "tenu": true,
    "pire": false
   },
@@ -86,10 +84,10 @@ const benchHealth = {
    "unite": "%",
    "cle": "j4",
    "preuve": "Calculé",
-   "valeur": 65.0,
-   "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.052, s3=1.029, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57, batterie=2.958, lest=10.603, electronique=1.545",
-   "version": "Socle en pièces du commerce",
+   "valeur": 68.0,
+   "date": "2026-12-26",
+   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.450, s2=1.052, s3=1.138, socle=3.021, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Prototype du commerce",
    "tenu": true,
    "pire": false
   },
@@ -101,10 +99,10 @@ const benchHealth = {
    "unite": "%",
    "cle": "j5",
    "preuve": "Calculé",
-   "valeur": 65.0,
-   "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.052, s3=1.029, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57, batterie=2.958, lest=10.603, electronique=1.545",
-   "version": "Socle en pièces du commerce",
+   "valeur": 67.0,
+   "date": "2026-12-26",
+   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.450, s2=1.052, s3=1.138, socle=3.021, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Prototype du commerce",
    "tenu": true,
    "pire": false
   },
@@ -116,10 +114,10 @@ const benchHealth = {
    "unite": "kg",
    "cle": "charge_max",
    "preuve": "Calculé",
-   "valeur": 0.64,
-   "date": "2026-12-25",
-   "source": "banc : s1=1.077, s2=1.052, s3=1.029, masse_bras=0.284, masse_avant_bras=0.162, j4=0.21, j5=0.0745, pince=0.278, couple_j5=1.57, batterie=2.958, lest=10.603, electronique=1.545",
-   "version": "Socle en pièces du commerce",
+   "valeur": 0.76,
+   "date": "2026-12-26",
+   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.450, s2=1.052, s3=1.138, socle=3.021, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Prototype du commerce",
    "tenu": true,
    "pire": false
   },
@@ -129,13 +127,11 @@ const benchHealth = {
    "cible": 2,
    "sens": "min",
    "unite": "fois",
-   "valeur": 1.0,
-   "date": "2026-12-25",
-   "source": "3d-builds/nappes/README.md",
+   "valeur": 2.4,
+   "date": "2026-12-26",
+   "source": "prototype/7-preuves/PREUVES.md",
    "preuve": "Calculé",
-   "accepte": 1.0,
-   "suite": "Redessiner la jonction des deux moitiés. Ne pas imprimer S3",
-   "tenu": false,
+   "tenu": true,
    "pire": false
   },
   {
@@ -210,7 +206,31 @@ const benchHealth = {
    "attend": "l’imprimante",
    "etape": 1,
    "effets": [],
-   "score": 3
+   "score": 2
+  },
+  {
+   "id": "couple_j1",
+   "nom": "Couple tenu par J1 avec son réducteur",
+   "reglages": [
+    "couple_j1"
+   ],
+   "ecart": 20,
+   "unite": "N·m",
+   "exigences": [
+    "j1"
+   ],
+   "comment": "Un ST-3200 et son réducteur 3:1 sur un levier. 17 N·m pendant 20 minutes, température relevée.",
+   "attend": "2 moteurs et le réducteur",
+   "etape": 2,
+   "effets": [
+    {
+     "id": "j1",
+     "ecart": 24,
+     "unite": "%"
+    }
+   ],
+   "score": 1,
+   "estime": 17.661
   },
   {
    "id": "couple_j5",
@@ -235,30 +255,6 @@ const benchHealth = {
    ],
    "score": 1,
    "estime": 0.981
-  },
-  {
-   "id": "couple_j1",
-   "nom": "Couple tenu par J1 avec son réducteur",
-   "reglages": [
-    "couple_j1"
-   ],
-   "ecart": 20,
-   "unite": "N·m",
-   "exigences": [
-    "j1"
-   ],
-   "comment": "Un ST-3200 et son réducteur 3:1 sur un levier. 17 N·m pendant 20 minutes, température relevée.",
-   "attend": "2 moteurs et le réducteur",
-   "etape": 2,
-   "effets": [
-    {
-     "id": "j1",
-     "ecart": 24,
-     "unite": "%"
-    }
-   ],
-   "score": 0.96,
-   "estime": 17.661
   },
   {
    "id": "patins",
@@ -315,71 +311,8 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 0.94,
+   "score": 2.23,
    "estime": 0.53
-  },
-  {
-   "id": "masse_bras",
-   "nom": "Masse du bras et de l’avant-bras",
-   "reglages": [
-    "masse_bras",
-    "masse_avant_bras"
-   ],
-   "ecart": 20,
-   "unite": "kg",
-   "exigences": [
-    "j1",
-    "freinage"
-   ],
-   "comment": "Balance de cuisine, couvercles et câbles posés.",
-   "attend": "pièces imprimées",
-   "etape": 3,
-   "effets": [
-    {
-     "id": "j1",
-     "ecart": 4,
-     "unite": "%"
-    },
-    {
-     "id": "freinage",
-     "ecart": 3.0,
-     "unite": "mm"
-    }
-   ],
-   "score": 0.58,
-   "estime": 0.47
-  },
-  {
-   "id": "masse_axes",
-   "nom": "Masse des blocs J1, J2 et J3",
-   "reglages": [
-    "j1",
-    "j2",
-    "j3"
-   ],
-   "ecart": 20,
-   "unite": "kg",
-   "exigences": [
-    "j1",
-    "freinage"
-   ],
-   "comment": "Peser un bloc complet, moteur, réducteur et vis, puis multiplier par trois.",
-   "attend": "un bloc monté",
-   "etape": 3,
-   "effets": [
-    {
-     "id": "j1",
-     "ecart": 4,
-     "unite": "%"
-    },
-    {
-     "id": "freinage",
-     "ecart": 2.4,
-     "unite": "mm"
-    }
-   ],
-   "score": 0.5,
-   "estime": 1.44
   },
   {
    "id": "masse_s",
@@ -415,8 +348,71 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 0.39,
+   "score": 2.1,
    "estime": 1.087
+  },
+  {
+   "id": "masse_bras",
+   "nom": "Masse du bras et de l’avant-bras",
+   "reglages": [
+    "masse_bras",
+    "masse_avant_bras"
+   ],
+   "ecart": 20,
+   "unite": "kg",
+   "exigences": [
+    "j1",
+    "freinage"
+   ],
+   "comment": "Balance de cuisine, couvercles et câbles posés.",
+   "attend": "pièces imprimées",
+   "etape": 3,
+   "effets": [
+    {
+     "id": "j1",
+     "ecart": 4,
+     "unite": "%"
+    },
+    {
+     "id": "freinage",
+     "ecart": 3.0,
+     "unite": "mm"
+    }
+   ],
+   "score": 2,
+   "estime": 0.47
+  },
+  {
+   "id": "masse_axes",
+   "nom": "Masse des blocs J1, J2 et J3",
+   "reglages": [
+    "j1",
+    "j2",
+    "j3"
+   ],
+   "ecart": 20,
+   "unite": "kg",
+   "exigences": [
+    "j1",
+    "freinage"
+   ],
+   "comment": "Peser un bloc complet, moteur, réducteur et vis, puis multiplier par trois.",
+   "attend": "un bloc monté",
+   "etape": 3,
+   "effets": [
+    {
+     "id": "j1",
+     "ecart": 4,
+     "unite": "%"
+    },
+    {
+     "id": "freinage",
+     "ecart": 2.4,
+     "unite": "mm"
+    }
+   ],
+   "score": 2,
+   "estime": 1.44
   },
   {
    "id": "boucles",
@@ -455,7 +451,7 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 1.3,
+   "score": 2,
    "estime": 204
   },
   {
@@ -487,7 +483,7 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 1.03,
+   "score": 1.89,
    "estime": 5.4
   }
  ],
@@ -603,6 +599,20 @@ const benchHealth = {
    "j4": 65.0,
    "j5": 65.0,
    "charge_max": 0.64
+  },
+  {
+   "date": "2026-12-26",
+   "version": "Prototype du commerce",
+   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.450, s2=1.052, s3=1.138, socle=3.021, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "masse": 26.42,
+   "marge_arret": 24.4,
+   "marge_freinage": 11.6,
+   "j1": 79.0,
+   "j2": 31.0,
+   "j3": 38.0,
+   "j4": 68.0,
+   "j5": 67.0,
+   "charge_max": 0.76
   }
  ]
 };
