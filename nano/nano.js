@@ -1269,7 +1269,8 @@ function boucle(ici) {
             cible = ETAPES.findIndex(v => v !== null && v > t + .01)
             if (cible < 0) cible = ETAPES.length - 2
           } else {
-            for (let i = ETAPES.length - 2; i >= 0; i--) if (ETAPES[i] < t - .01) { cible = i; break }
+            if (y > yPourT(FIN) + 40) cible = ETAPES.length - 2      // out of .fiche: the word first
+            else for (let i = ETAPES.length - 2; i >= 0; i--) if (ETAPES[i] < t - .01) { cible = i; break }
             if (cible < 0) cible = 0
           }
           if (cible >= 0 && Math.abs(yPourT(ETAPES[cible]) - y) > 4) vaEtape(cible)
