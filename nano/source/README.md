@@ -2,7 +2,7 @@
 
 `../index.html` is one continuous WebGL shot driven by the scroll. No build step for the page: edit `index.html`, `nano.css`, `nano.js`.
 
-- `nano.js`: `P` holds the tracks (joints, base, colours), `CAM` the camera keys, `CHAINE` / `SUIT` / `BASE` the exploded view. Time is the section number plus how far it has scrolled.
+- `nano.js`: `P` holds the tracks (joints, base, colours), `CAM` the camera keys, `CHAINE` / `SUIT` / `BASE` the exploded view. Time is the section number plus how far it has scrolled. `P.verre` is the height under which the shells turn to glass (the wiring chapter): `coupee` cuts them out of the first pass, `enVerre` draws them again as glass.
 - `nano.bin` and `nano.json`: the robot itself, 356 shapes and 400 bodies, built from the CAD below.
 - `vendor/three.js`: the parts of three.js r188, meshoptimizer 1.3.0 and lenis 1.3.32 the page uses (all MIT).
 

@@ -19,9 +19,9 @@ const P = {
   // joints, in degrees. Poses solved on the CAD: floor and one metre are really reached
   j1: piste([3.08, 180], [3.62, 0], [11.05, 0], [11.06, 180]),
   j2: piste([2.02, 0], [2.34, -90], [3.2, -90], [3.46, 0], [11.05, 0]),
-  j3: piste([2.14, 111.7], [2.42, 80], [2.66, 56.7], [2.8, 56.7], [3.0, 84], [3.2, 104], [3.52, 100], [3.84, 73.2], [3.92, 73.2], [4.3, 24], [10.9, 24], [10.95, 60], [11.05, 60], [11.06, 111.7]),
-  j4: piste([2.14, -130], [2.42, -118], [2.66, -125.1], [2.8, -125.1], [3.0, -122], [3.2, -132], [3.52, -122], [3.84, -105.9], [3.92, -105.9], [4.3, -46], [10.9, -46], [10.95, -120], [11.05, -120], [11.06, -130]),
-  j5: piste([2.14, -100], [2.42, -52], [2.66, -21.6], [2.8, -21.6], [3.0, -30], [3.2, 0], [3.52, 30], [3.84, 42.7], [3.92, 42.7], [4.1, 0], [11.05, 0], [11.06, -100]),
+  j3: piste([2.14, 111.7], [2.42, 80], [2.66, 56.7], [2.8, 56.7], [3.0, 84], [3.2, 104], [3.52, 100], [3.84, 73.2], [3.92, 73.2], [4.3, 24], [7.74, 24], [8.24, 73.2], [11.05, 73.2], [11.06, 111.7]),
+  j4: piste([2.14, -130], [2.42, -118], [2.66, -125.1], [2.8, -125.1], [3.0, -122], [3.2, -132], [3.52, -122], [3.84, -105.9], [3.92, -105.9], [4.3, -46], [7.74, -46], [8.24, -105.9], [11.05, -105.9], [11.06, -130]),
+  j5: piste([2.14, -100], [2.42, -52], [2.66, -21.6], [2.8, -21.6], [3.0, -30], [3.2, 0], [3.52, 30], [3.84, 42.7], [3.92, 42.7], [4.1, 0], [7.74, 0], [8.24, 42.7], [11.05, 42.7], [11.06, -100]),
   j6: piste([2.14, -90], [2.42, 0], [3.3, 0], [3.7, 90], [3.95, 90], [4.12, 0], [11.05, 0], [11.06, -90]),
   j7: piste([2.3, 0], [2.5, 48], [2.68, 48], [2.76, 33], [3.88, 33], [3.93, 52], [4.1, 26], [11.05, 26], [11.06, 0]),
   // base on the floor
@@ -29,9 +29,9 @@ const P = {
   suit: piste([0, 0], [.95, 1]),                                                             // 1: the camera follows the robot
   lettres: piste([1.3, 1], [1.31, 0], [11.36, 0], [11.88, 1]),                                // they leave the frame, and at the end they come up out of the floor
   bleu: piste([4.0, 0], [4.5, 1], [11.5, 1], [11.86, 0]), encre: piste([4.2, 0], [4.24, 1], [11.66, 1], [11.7, 0]),
-  e: piste([4.1, 0], [4.86, 1], [10.6, 1], [10.61, 0]), train: piste([5.66, 0], [6.36, 1], [6.76, 1], [7.3, 0]),
-  fil: piste([8.9, 0], [9.4, 520], [9.8, 520], [10.0, 0]), vue: piste([8.06, 0], [8.42, 1], [8.7, 1], [8.95, 0]),
-  foyer: t => { const i = Math.floor(t); return i < 5 || i > 9 ? [0, 0] : [i, Math.min(sm(.1, .34, t - i), 1 - sm(.84, .99, t - i))] },
+  e: piste([4.1, 0], [4.86, 1], [7.74, 1], [8.26, 0]), train: piste([5.66, 0], [6.36, 1], [6.76, 1], [7.3, 0]),
+  verre: piste([9.04, -60], [9.52, 1420], [9.78, 1420], [10.04, -60]), vue: piste([8.2, 0], [8.5, 1], [8.76, 1], [8.98, 0]),      // verre: height of the line under which the robot is glass
+  foyer: t => { const i = Math.floor(t); return i < 5 || i > 8 ? [0, 0] : [i, Math.min(sm(.1, .34, t - i), 1 - sm(.84, .99, t - i))] },
   k: piste([9.96, 0], [10.5, 1], [11.0, 1], [11.66, 0]),
   socle: piste([3.56, 0], [3.86, 1], [4.0, 1], [4.2, 0]),                                      // the one-metre stand
 }
@@ -51,16 +51,17 @@ const CAM = [
   { t: 3.4, c: [0, -60, 700], az: -50, el: 8, w: 1300, h: 1620, a: LD, p: PH },
   { t: 3.7, c: [110, 0, 680], az: -62, el: 7, w: 1250, h: 1500, a: LD, p: PH },
   { t: 4.02, c: [140, 0, 680], az: -76, el: 6, w: 1200, h: 1480, a: LD, p: PH },
-  { t: 4.6, c: [470, 0, 960], az: -67, el: 11, w: 2350, h: 2230, a: [.31, .02, .98, .98], p: [.02, .05, .98, .68], f: 30, m: { c: [440, 0, 800], w: 1950 } },
-  { t: 4.98, c: [470, 0, 960], az: -62, el: 11, w: 2350, h: 2230, a: [.31, .02, .98, .98], p: [.02, .05, .98, .68], f: 30, m: { c: [440, 0, 800], w: 1950 } },
+  { t: 4.6, c: [470, 0, 985], az: -67, el: 11, w: 2350, h: 2330, a: [.31, .02, .98, .98], p: [.02, .05, .98, .68], f: 30, m: { c: [440, 0, 800], w: 1950 } },
+  { t: 4.98, c: [470, 0, 985], az: -62, el: 11, w: 2350, h: 2330, a: [.31, .02, .98, .98], p: [.02, .05, .98, .68], f: 30, m: { c: [440, 0, 800], w: 1950 } },
   { t: 5.45, c: [60, 0, 1090], az: -70, el: 4, w: 1350, h: 1560, a: [.36, .06, .92, .97], p: PH, f: 26 },
   { t: 6.32, c: 'j1', az: -26, el: 17, w: 310, h: 180, a: [.44, .16, .97, .84], p: PH, f: 24 },
   { t: 6.75, c: 'j1', az: -38, el: 13, w: 310, h: 180, a: [.44, .16, .97, .84], p: PH, f: 24 },
-  { t: 7.4, c: [0, 0, 175], az: -52, el: 26, w: 1080, h: 820, a: LD, p: PH, f: 26 },
-  { t: 7.7, c: [0, 0, 175], az: -44, el: 24, w: 1080, h: 820, a: LD, p: PH, f: 26 },
-  { t: 8.45, c: [500, 0, 930], az: -70, el: 8, w: 2560, h: 2160, a: [.3, .02, .97, .98], p: PH, f: 24 },
-  { t: 9.42, c: 'fil', az: 66, el: 5, w: 1500, h: 1500, a: [.4, .05, .98, .95], p: PH, f: 30 },
-  { t: 9.75, c: 'fil', az: 74, el: 5, w: 1500, h: 1500, a: [.4, .05, .98, .95], p: PH, f: 30 },
+  { t: 7.4, c: [0, 0, 200], az: -58, el: 16, w: 1160, h: 800, a: LD, p: PH, f: 24 },
+  { t: 7.72, c: [0, 0, 200], az: -50, el: 15, w: 1160, h: 800, a: LD, p: PH, f: 24 },
+  { t: 8.36, c: [330, 0, 660], az: -74, el: 7, w: 1750, h: 1480, a: [.34, .05, .98, .95], p: PH, f: 22 },
+  { t: 8.8, c: [330, 0, 660], az: -66, el: 7, w: 1750, h: 1480, a: [.34, .05, .98, .95], p: PH, f: 22 },
+  { t: 9.3, c: [130, 0, 655], az: -52, el: 6, w: 1150, h: 1420, a: LD, p: PH, f: 22 },
+  { t: 9.8, c: [130, 0, 655], az: -24, el: 8, w: 1150, h: 1420, a: LD, p: PH, f: 22 },
   { t: 10.44, c: 'plat', az: -90, el: 89.5, a: [.03, .15, .97, .97], p: [.04, .17, .96, .97] },
   { t: 10.98, c: 'plat', az: -90, el: 89.5, a: [.03, .15, .97, .97], p: [.04, .17, .96, .97] },
   { t: 11.6, c: [-760, 0, 380], az: -80, el: 14, w: 3000, h: 1900, a: L0, p: [.02, .06, .98, .9], m: { c: [-320, 0, 720], w: 1750, h: 2400 } },
@@ -83,16 +84,15 @@ const SUIT = [
   [/^couvercles_avant_bras|^vis_tambours_avant/, 'avant_bras', [0, -140, 0]], [/^vis_avant_bras/, 'avant_bras_2', [0, -90, 0]], [/^servo_j5/, 'J5', [0, 110, 0]], [/^(capot_j5|visserie_poignet)/, 'J5', [0, -120, 0]],
   [/^visserie_paume/, 'paume', [0, -90, 0]], [/^(camera_prise|prise_camera|tiroir_camera)/, 'paume', [50, 0, -110]], [/^gant_fixe/, 'paume', [60, 0, 60]], [/^gant_mobile/, 'doigt', [60, 0, 60]], [/^visserie_doigt/, 'doigt', [0, -90, 0]],
 ]
-// base: [offset], [spread around the middle of the base]
+// base: everything goes straight up in layers, or straight out along an axle. offset, then distance to the side (away from the middle)
 const BASE = [
-  [/^visserie_socle/, [0, 0, -190], [.1, .3, 0]], [/^chassis/, [0, 0, -120], [0, 0, 0]], [/^lest/, [0, 0, -40], [0, 0, 5]], [/^cassette_avant/, [170, 0, 20]], [/^cassette_arriere/, [-170, 0, 20]],
-  [/^roue/, [0, 0, 0], [.42, 1.5, 0]], [/^essieu/, [0, 0, 0], [.42, 1.05, 0]], [/^palier/, [0, 0, 0], [.42, .55, 0]], [/^servo_st3215/, [0, 0, 110], [.7, 0, 0]], [/^plots/, [0, 0, 60], [.7, 0, 0]], [/^lien/, [0, 0, 150], [.7, 0, 0]],
-  [/^equerre/, [40, 0, 40], [0, 2.6, 0]], [/^axes_pied/, [40, -330, 60]], [/^berceau/, [0, 0, 70]], [/^batterie/, [-60, 0, 250]], [/^sangles/, [-60, 0, 330]], [/^barre_acier/, [40, 0, 180]],
-  [/^platine/, [-120, 0, 90]], [/^porte_fusibles/, [-150, 0, 250]], [/^(relais|resistance|bride|diode|bornes|borne_12v|fusible|vis_platine|convertisseur_5v)/, [-110, -30, 190], [.4, .3, .4]],
-  [/^(calculateur|relais_roues)/, [30, -170, 120]], [/^cartes_servo/, [0, -190, 90]], [/^support_avant_gauche|^bornes_charge/, [90, 120, 110]], [/^prise_charge/, [120, 170, 170]],
-  [/^support_arret/, [190, 0, 110]], [/^arret_urgence/, [190, 0, 210]], [/^embase_lidar|^adaptateur/, [-190, 0, 130]], [/^vis_lidar/, [-190, 0, 170]], [/^lidar/, [-190, 0, 250]], [/^(faisceau|cable_)/, [0, 40, 130], [.1, .1, .3]],
+  [/^visserie_socle/, [0, 0, -135]], [/^chassis/, [0, 0, -75]], [/^lest/, [0, 0, 0]], [/^cassette/, [0, 0, 0]],
+  [/^roue/, [0, 0, 0], 190], [/^essieu/, [0, 0, 0], 125], [/^palier/, [0, 0, 0], 70], [/^servo_st3215/, [0, 0, 85]], [/^plots/, [0, 0, 45]], [/^lien/, [0, 0, 125]],
+  [/^equerre/, [0, 0, 70], 60], [/^axes_pied/, [0, -190, 70]], [/^(berceau|platine)/, [0, 0, 60]], [/^barre_acier/, [0, 0, 60]],
+  [/^(porte_fusibles|batterie|fusible)/, [0, 0, 235]], [/^sangles/, [0, 0, 300]], [/^(support_avant_gauche|bornes_charge)/, [0, 110, 60]], [/^prise_charge/, [0, 175, 60]],
+  [/^support_arret/, [0, 0, 85]], [/^arret_urgence/, [0, 0, 165]], [/^(embase_lidar|adaptateur)/, [0, 0, 85]], [/^vis_lidar/, [0, 0, 125]], [/^lidar/, [0, 0, 165]], [/^(faisceau|cable_)/, [0, 0, 175]],
 ]
-const FILY = 330                                                                              // the harness slides out sideways, in one piece
+const MODULE = 150                                                                            // the front and rear wheel modules slide out, all on the plane of the wheels
 
 /* ---------- renderer and light ---------- */
 const toile = $('#nano'), rendu = new T.WebGLRenderer({ canvas: toile, antialias: true, alpha: true, powerPreference: 'high-performance' })
@@ -112,10 +112,15 @@ cle.castShadow = true; cle.shadow.mapSize.set(petit ? 2048 : 4096, petit ? 2048 
   box(16, 16, 0, 0, 20, 5); box(6, 22, -20, -8, 6, 5.5); box(3, 20, 20, -6, 5, 7); box(20, 4, 0, 22, 8, 3); box(30, 30, 0, 0, -20, .5)
   const p = new T.PMREMGenerator(rendu); scene.environment = p.fromScene(s, .035).texture; p.dispose()
 }
-const uni = { uE: { value: 0 }, uB: { value: 0 } }
+const uni = { uE: { value: 0 }, uB: { value: 0 }, uV: { value: -60 } }
 const mat = (o, ao = 1) => { const m = new T.MeshStandardMaterial(o); m.onBeforeCompile = s => { Object.assign(s.uniforms, uni); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 lum; varying vec2 vLum;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLum = lum;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vLum; uniform float uE, uB;').replace('#include <aomap_fragment>', `
   float lu = mix(vLum.y, vLum.x, uE); lu = mix(1., lu, ${ao.toFixed(2)}); reflectedLight.indirectDiffuse *= lu * mix(vec3(1.), vec3(.86, .93, 1.12), uB * (1. - lu)); reflectedLight.indirectSpecular *= lu * lu; reflectedLight.directDiffuse *= mix(.55, 1., lu); reflectedLight.directSpecular *= lu;`) }; return m }
-const MATS = [mat({ roughness: .46 }), mat({ roughness: .38 }), mat({ roughness: .42, metalness: .92 }), mat({ roughness: .5 }, .7)]
+// the glass state: under the height uV the shells are not drawn, only their outline is, in a second pass. The wires light up
+const ZV = ['#include <project_vertex>', '#include <project_vertex>\nvZ = (modelMatrix * batchingMatrix * vec4(transformed, 1.)).z;']
+const coupee = m => { const f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vZ;\nvoid main() {').replace(...ZV); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vZ;\nvoid main() {\nif (vZ < uV) discard;').replace('uniform float uE,', 'uniform float uV, uE,').replace('#include <opaque_fragment>', 'if (uV > -50.) outgoingLight += vec3(1., .42, .16) * exp(-(vZ - uV) / 7.) * 1.6;\n#include <opaque_fragment>') }; return m }
+const vive = m => { const f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vZ; uniform float uV;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += objectNormal * 1.3 * step((batchingMatrix * vec4(position, 1.)).z, uV);').replace(...ZV); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vZ;\nvoid main() {').replace('uniform float uE,', 'uniform float uV, uE,').replace('#include <opaque_fragment>', 'float vif = smoothstep(uV + 2., uV - 60., vZ); outgoingLight = mix(outgoingLight, diffuseColor.rgb * (.75 + .5 * max(dot(normal, normalize(vViewPosition)), 0.)), vif * .8);\n#include <opaque_fragment>') }; return m }
+const MATS = [coupee(mat({ roughness: .46 })), coupee(mat({ roughness: .38 })), coupee(mat({ roughness: .42, metalness: .92 })), vive(mat({ roughness: .5 }, .7))]
+const VERRE = new T.MeshBasicMaterial({ color: '#eaf0ff', transparent: true, depthWrite: false }); VERRE.onBeforeCompile = s => { s.uniforms.uV = uni.uV; s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vZ; varying vec3 vN, vP;\nvoid main() {').replace('#include <project_vertex>', ZV[1] + '\nvN = normalMatrix * mat3(batchingMatrix) * normal; vP = -mvPosition.xyz;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vZ; varying vec3 vN, vP; uniform float uV;\nvoid main() {\nif (vZ > uV) discard;').replace('#include <opaque_fragment>', 'float bord = 1. - abs(dot(normalize(vN), normalize(vP))); diffuseColor.a = .022 + .34 * pow(bord, 2.6);\n#include <opaque_fragment>') }
 
 /* ---------- floor: the key light's shadow, plus a soft contact shadow seen from below ---------- */
 const sol = new T.Mesh(new T.PlaneGeometry(30000, 30000), new T.ShadowMaterial({ opacity: .16 })); sol.receiveShadow = true; scene.add(sol)
@@ -182,6 +187,7 @@ const degrade = (g, f) => { const p = g.attributes.position, c = new Float32Arra
 const verre = () => new T.MeshBasicMaterial({ color: '#fff', vertexColors: true, transparent: true, side: T.DoubleSide, depthWrite: false }), pose3 = (g) => { const m = new T.Mesh(g, verre()); m.renderOrder = 3; monde.add(m); return m }
 const champ = (l, a, b) => { const g = new T.CylinderGeometry(1, 0, l, 4, 12, true).rotateY(Math.PI / 4).translate(0, l / 2, 0); g.scale(Math.tan(a / 2 * rad) * l * Math.SQRT2, 1, Math.tan(b / 2 * rad) * l * Math.SQRT2); return pose3(degrade(g, (x, y) => .55 * (1 - y / l) ** 1.3)) }
 const VUES = [champ(820, 58, 86), champ(420, 52, 52), pose3(degrade(new T.CylinderGeometry(0, 1000, .01, 96, 14, true).rotateX(Math.PI / 2), (x, y) => .5 * Math.max(0, 1 - Math.hypot(x, y) / 1000) ** 1.2))]
+for (const m of VUES) m.layers.set(1); cam.layers.enable(1)      // light only: kept out of the floor-shadow passes
 
 /* ---------- loading: bytes drive the ring that stands in for the o ---------- */
 let bouchee = performance.now(); const souffle = async force => { if (force || performance.now() - bouchee > 9) { await new Promise(r => setTimeout(r)); bouchee = performance.now() } }      // work in small bites, so that the loader keeps moving
@@ -199,7 +205,7 @@ function pose(q, out) { LI.forEach((l, i) => { const W = out ? out[i] : l.W; if 
 const REPOS = { j1: 0, j2: 0, j3: 60, j4: -120, j5: 0, j6: 0, j7: 26 }, neuves = () => LI.map(() => new M4()), W0 = pose(REPOS, neuves()), WE = pose({ ...REPOS, j3: 24, j4: -46 }, neuves())      // at rest, and stretched for the exploded view
 
 /* ---------- bodies: one batch per material, one matrix per body ---------- */
-const C = D.corps.map(b => { const g = D.geo[b.g], loc = m43(b.M), mir = loc.determinant() < 0; if (mir) loc.multiply(new M4().makeScale(1, -1, 1)); const c = new V3(...g.c); if (mir) c.y *= -1; return { ...b, geo: g, mir, loc, c, R: m43([...[0, 1, 2].map(k => [0, 3, 6].map(r => g.R[r + k] * (mir && r === 3 ? -1 : 1) * (mir && k === 1 ? -1 : 1))).flat(), 0, 0, 0]), e: g.e, off: new V3(), fil: b.f.startsWith('cables_') } })
+const C = D.corps.map(b => { const g = D.geo[b.g], loc = m43(b.M), mir = loc.determinant() < 0; if (mir) loc.multiply(new M4().makeScale(1, -1, 1)); const c = new V3(...g.c); if (mir) c.y *= -1; return { ...b, mat: b.c === '#ff5a1f' ? 3 : b.mat, geo: g, mir, loc, c, R: m43([...[0, 1, 2].map(k => [0, 3, 6].map(r => g.R[r + k] * (mir && r === 3 ? -1 : 1) * (mir && k === 1 ? -1 : 1))).flat(), 0, 0, 0]), e: g.e, off: new V3(), fil: b.f.startsWith('cables_') } })
 { // geometry
   const uv = new Uint16Array(vb.buffer), i8 = new Int8Array(vb.buffer), u32 = new Uint32Array(ib.buffer); let a = 0, i = 0; for (const g of D.geo) { g.v0 = a; g.i0 = i; a += g.nv; i += g.ni }
   const cles = new Map(), MB = MATS.map(() => ({ nv: 0, ni: 0, n: 0, l: [] }))
@@ -227,15 +233,15 @@ const CRETE = C.filter(b => /^s[23]_\d$/.test(b.f)); for (const b of CRETE) {
 const centre = (b, W = WE) => b.c.clone().applyMatrix4(b.loc).applyMatrix4(W[b.l])
 {
   const parF = {}; for (const b of C) (parF[b.f] ||= []).push(b); const tete = n => ({ J1: 'moteur_j1', J2: 'moteur_j2', J3: 'moteur_j3', J4: 'servo_st3200', J5: 'servo_j5', J6: 'servo_main' })[n] || n
-  const Z = {}; let o = new V3(0, 0, 215), av = null; CHAINE.forEach((n, i) => { const c = centre(parF[tete(n)][0]); if (av) o = o.clone().add(c.clone().sub(av).normalize().multiplyScalar(ECART[i] * .74)); Z[n] = o; av = c })
+  const Z = {}; let o = new V3(0, 0, 300), av = null; CHAINE.forEach((n, i) => { const c = centre(parF[tete(n)][0]); if (av) o = o.clone().add(c.clone().sub(av).normalize().multiplyScalar(ECART[i] * .74)); Z[n] = o; av = c })
   const inv = LI.map((_, i) => new Q4().setFromRotationMatrix(WE[i]).invert()); let g = { moteur_j1: 0, moteur_j2: 0, moteur_j3: 0 }
   for (const b of C) {
     const c = centre(b); b.C = c; let v = new V3()
-    if (b.fil || /^bornes_j/.test(b.f)) v.set(0, FILY, 440)
+    if (b.fil || /^bornes_j/.test(b.f)) v.copy(Z.J2)
     else if (b.f === 'servo_main') v.copy(Z[b.u === 'moteur_j6' ? 'J6' : 'paume']).add(new V3(0, 120, 0))
-    else { const s = SUIT.find(r => r[0].test(b.f)); if (s) v.copy(Z[typeof s[1] === 'string' ? s[1] : s[1](b.f)]).add(new V3(...s[2])); else { const r = BASE.find(r => r[0].test(b.f)) || [0, [0, 0, 120]]; v.set(...r[1]); if (r[2]) v.add(new V3(c.x * r[2][0], c.y * r[2][1], (c.z - 41) * r[2][2])) } }
+    else { const s = SUIT.find(r => r[0].test(b.f)); if (s) v.copy(Z[typeof s[1] === 'string' ? s[1] : s[1](b.f)]).add(new V3(...s[2])); else { const r = BASE.find(r => r[0].test(b.f)) || [0, [0, 0, 115]]; v.set(...r[1]); if (r[2]) v.y += Math.sign(c.y) * r[2]; if (/^lest/.test(b.f)) v.z = (c.z - 40.5) * 6; if (Math.abs(c.x) > 203) v.x += Math.sign(c.x) * MODULE } }
     if (/^vis/.test(b.f) && !/socle|platine|lidar|hub|tiroir$/.test(b.f)) { const a = new V3(b.R.elements[0], b.R.elements[1], b.R.elements[2]).transformDirection(b.loc).transformDirection(WE[b.l]); if (Math.abs(a.y) > .7) v.y += Math.sign(c.y || -1) * 60; if (/^vis_s/.test(b.f)) v.y = Math.sign(c.y) * 150 }
-    b.monde = v.clone(); b.off = v.applyQuaternion(inv[b.l]); b.q = b.off.clone()
+    b.roule = /^roue_/.test(LI[b.l].n); b.monde = v.clone(); b.off = b.roule ? v : v.applyQuaternion(inv[b.l]); b.q = b.off.clone()
     // reducer: every wheel of the gear train slides along its own shaft
     if (/^moteur_j/.test(b.f)) { const y = b.c.y, m = Math.max(...b.e.slice(0, 3)); b.train = new V3(0, y > 30 ? 0 : y > 27 ? 14 : y > 19 ? -46 : m > 60 && y > 12 ? -176 : m < 17 && y > 16 ? -88 : m > 19 && m < 21 ? -128 : y > 11.4 && y < 11.6 || m > 17 && m < 18.5 ? -214 : m > 60 ? -262 : m > 50 || m > 45 ? -312 : -70, 0) .applyMatrix4(new M4().extractRotation(b.loc)); if (b.f === 'moteur_j1') b.avant = new V3(120, -430, 60).applyQuaternion(inv[b.l]) }
   }
@@ -255,7 +261,7 @@ function aplat(i) {
 }
 
 /* ---------- the subject of each chapter keeps its colours, the rest goes blue ---------- */
-const SUJET = { 5: b => /^s\d_\d$/.test(b.f), 6: b => /^moteur_j[123]$/.test(b.f), 7: b => (LI[b.l].p < 0 || /^tour/.test(LI[b.l].j)) && !b.fil && !/_j1$|^s1_|^vis_s1/.test(b.f), 8: b => /^(camera_|lidar$)/.test(b.f), 9: b => b.fil || /^bornes_j/.test(b.f) }, BLEU = new T.Color('#2f69ff'), coul = new T.Color()
+const SUJET = { 5: b => /^s\d_\d$/.test(b.f), 6: b => /^moteur_j[123]$/.test(b.f), 7: b => (LI[b.l].p < 0 || /^tour/.test(LI[b.l].j)) && !b.fil && !/_j1$|^s1_|^vis_s1/.test(b.f), 8: b => /^(camera_|lidar$)/.test(b.f) }, BLEU = new T.Color('#2f69ff'), coul = new T.Color()
 for (const b of C) b.suj = Object.fromEntries(Object.entries(SUJET).map(([k, f]) => [k, f(b)]))
 let teinte = ''
 function teinter(t) { const [i, g] = P.foyer(t), k = i + ':' + g.toFixed(3); if (k === teinte) return; teinte = k; for (const b of C) b.lot.setColorAt(b.id, coul.set(b.c0).lerp(BLEU, i && !b.suj[i] ? g * .9 : 0)) }
@@ -263,16 +269,17 @@ function teinter(t) { const [i, g] = P.foyer(t), k = i + ':' + g.toFixed(3); if 
 /* ---------- one frame ---------- */
 const m1 = new M4(), m2 = new M4(), p1 = new V3(), q1 = new Q4(), s1 = new V3(1, 1, 1), v1 = new V3(), base = new M4(), basq = new Q4(), axeZ = new V3(0, 0, 1), roues = [1, 1, -1, -1], GL = [-1, 1, 1, -1]
 const LOCG = new V3(-166.7, 0, 5.4), etat = {}; let survol = null, hauteur = 0
-const J1c = new V3(), FILc = new V3()
+const J1c = new V3()
 function figure(t) {
   const q = {}; for (const k of ['j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7']) q[k] = P[k](t)
   const x = P.x(t), y = P.y(t), cap = P.cap(t), av = x / 48 / rad, cote = y / 48 / rad, tour = cap * 324 / 48
   ;['avant_gauche', 'arriere_gauche', 'avant_droite', 'arriere_droite'].forEach((n, i) => { q['tour_' + n] = roues[i] * av + roues[i] * GL[i] * cote + -tour })
   pose(q); base.compose(p1.set(x, y, 0), basq.setFromAxisAngle(axeZ, cap * rad), s1); Object.assign(etat, { x, y, cap })
-  const e = P.e(t), k = P.k(t), tr = P.train(t), fl = P.fil(t), sortie = t > 10.7, ouvre = .55 * (1 - INTRO.pieces); uni.uE.value = Math.max(e, k); uni.uB.value = P.bleu(t)
+  const e = P.e(t), k = P.k(t), tr = P.train(t), sortie = t > 10.7, ouvre = .55 * (1 - INTRO.pieces); uni.uE.value = Math.max(e, k); uni.uB.value = P.bleu(t); uni.uV.value = P.verre(t)
   teinter(t); if (e === 0 && k === 0) { hauteur = 0; for (const b of CRETE) { m1.copy(base).multiply(LI[b.l].W).multiply(b.loc); const [, , a, , , , c, , , , d, , , , f] = m1.elements; for (const [x, y, z] of b.crete) hauteur = Math.max(hauteur, a * x + c * y + d * z + f) } }
   for (const b of C) {
-    const L = LI[b.l].W, de = b.dE * .45, ee = e <= 0 ? 0 : e >= 1 ? 1 : sm(de, de + .55, e); v1.copy(b.off).multiplyScalar(ee); if (b.train && tr) v1.addScaledVector(b.train, tr); if (b.avant && tr) v1.addScaledVector(b.avant, tr); if (b.fil && fl) v1.y += fl; if (ouvre && !b.coque) v1.addScaledVector(b.off, ouvre * (.5 + b.h * .5))
+    const L = LI[b.l].W, de = b.dE * .45, ee = e <= 0 ? 0 : e >= 1 ? 1 : sm(de, de + .55, e); v1.copy(b.off).multiplyScalar(ee); if (b.train && tr) v1.addScaledVector(b.train, tr); if (b.avant && tr) v1.addScaledVector(b.avant, tr); if (ouvre && !b.coque) v1.addScaledVector(b.off, ouvre * (.5 + b.h * .5))
+    if (b.roule) v1.applyQuaternion(q1.setFromRotationMatrix(L).invert())      // a wheel leaves along its axle, whatever its spin
     m1.copy(base).multiply(L).multiply(m2.makeTranslation(v1.x, v1.y, v1.z)).multiply(b.loc)
     if (k > 0) {
       const d = (sortie ? b.dR : b.dK) * .5 + b.h * .08, kk = k >= 1 ? 1 : sm(sortie ? .42 - d * .7 : d, sortie ? 1 - d * .7 : d + .42, k); m1.decompose(p1, q1, v1); p1.lerp(v1.set(b.kp.x + x, b.kp.y + y, b.kp.z), kk); p1.z += Math.sin(kk * Math.PI) * (sortie ? 120 : 60) * (.4 + b.h); q1.slerp(b.kq, kk)
@@ -303,7 +310,7 @@ let W = 1, H = 1, portrait = false, orbite = { a: 0, e: 0, va: 0, ve: 0, ta: 0, 
 // what a key becomes on this screen: target, angles, log of mm per pixel, where the target sits on screen, field of view
 let RAIL = []
 function rail() {
-  const j = C.find(b => b.f === 'moteur_j1'), lieu = { mot: MOT, plat: { c: [0, 0, 0], w: PL.w + 40, h: PL.h + 40 }, j1: { c: v1.copy(j.monde).add(j.C).add(p1.set(5, -430, 60)).toArray() }, fil: { c: [330, FILY + 520, 1090] } }
+  const j = C.find(b => b.f === 'moteur_j1'), lieu = { mot: MOT, plat: { c: [0, 0, 0], w: PL.w + 40, h: PL.h + 40 }, j1: { c: v1.copy(j.monde).add(j.C).add(p1.set(5, -430, 60)).toArray() } }
   const K = CAM.map(k => { k = { ...k, ...(lieu[k.c] || {}), ...(portrait && k.m || {}) }; const z = portrait ? k.p : k.a; return [...k.c, k.az, k.el, Math.log(Math.max(k.w / (z[2] - z[0]) / W, k.h / (z[3] - z[1]) / H)), (z[0] + z[2]) / 2, (z[1] + z[3]) / 2, k.f || 20] })
   RAIL = K[0].map((_, n) => courbe(CAM.map(k => k.t), K.map(k => k[n])))
 }
@@ -328,7 +335,7 @@ function habille(t) {
   const b = P.bleu(t); if (b <= 0) fond.style.visibility = 'hidden'; else { fond.style.visibility = 'visible'; const c = proj(p1.set(etat.x, etat.y, t > 8 ? RG.cz : 723)), R = Math.hypot(Math.max(c.x, W - c.x), Math.max(c.y, H - c.y)) + 20; fond.style.clipPath = b >= 1 ? 'none' : `circle(${b * R}px at ${c.x}px ${c.y}px)` }
   racineS.classList.toggle('nuit', P.encre(t) > .5); racineS.classList.toggle('fin', vise >= FIN); racineS.style.setProperty('--t', t / FIN * INTRO.texte); if (haut) haut.textContent = Math.round(hauteur / 10)
   for (const l of ETI) { const u = t - l.s, o = Math.min(sm(.3, .42, u), 1 - sm(.78, .88, u)) * (Math.abs(orbite.a) > 50 ? 0 : 1); l.el.style.opacity = l.ligne.style.opacity = o; if (o <= 0) { l.el.style.visibility = 'hidden'; continue } l.el.style.visibility = 'visible'
-    const b = l.corps ||= l.b(); if (!b) continue; const c = proj(p1.copy(b.c).applyMatrix4(b.M4)), w = l.el.offsetWidth, k = Math.min(1, W / 1500), dx = portrait ? l.px : l.dx * k, dy = portrait ? l.py : l.dy * k, X = clamp(dx < 0 ? c.x + dx - w : dx > 0 ? c.x + dx : c.x - w / 2, 12, W - w - 12), Y = clamp(c.y + dy - 11, 74, H - 60), g = clamp(c.x, X, X + w), cote = g === X || g === X + w; l.el.style.transform = `translate(${X}px,${Y}px)`; l.ligne.setAttribute('d', `M${c.x} ${c.y}L${g} ${cote ? Y + 11 : dy < 0 ? Y + 23 : Y - 1}`) }
+    const b = l.corps ||= l.b(); if (!b) continue; const c = proj(p1.copy(b.c).applyMatrix4(b.M4)), w = l.el.offsetWidth, k = portrait ? clamp(W / 420, 1, 2) : Math.min(1, W / 1500), dx = (portrait ? l.px : l.dx) * k, dy = (portrait ? l.py : l.dy) * k, X = clamp(dx < 0 ? c.x + dx - w : dx > 0 ? c.x + dx : c.x - w / 2, 12, W - w - 12), Y = clamp(c.y + dy - 11, 44, H - 60), g = clamp(c.x, X, X + w), cote = g === X || g === X + w; l.el.style.transform = `translate(${X}px,${Y}px)`; l.ligne.setAttribute('d', `M${c.x} ${c.y}L${g} ${cote ? Y + 11 : dy < 0 ? Y + 23 : Y - 1}`) }
 }
 
 /* ---------- loop: the scroll sets a target, a spring takes the film there. Draws only when something moves ---------- */
@@ -342,8 +349,12 @@ function taille() {
 }
 let ANNEAU
 function image(muet) {
-  figure(t); const { c } = cadre(t), kk = P.k(t), ee = P.e(t), bl = P.bleu(t), sol = (1 - ee * (1 - kk)) * INTRO.ombre
-  contact.voir(lettres.visible ? c[0] : etat.x, c[1] * .3, lerp(.62, .5, bl) * sol, lerp(.2, .42, bl) * sol * (1 - kk), sombre); rendu.render(scene, cam); if (!muet) habille(t)
+  figure(t); const { c } = cadre(t), kk = P.k(t), ee = P.e(t), bl = P.bleu(t), sol = (1 - ee * (1 - kk)) * INTRO.ombre * (1 - .75 * clamp((P.verre(t) + 60) / 1480, 0, 1))
+  contact.voir(lettres.visible ? c[0] : etat.x, c[1] * .3, lerp(.62, .5, bl) * sol, lerp(.2, .42, bl) * sol * (1 - kk), sombre); rendu.render(scene, cam); if (uni.uV.value > -50) enVerre(); if (!muet) habille(t)
+}
+function enVerre() {      // second pass, over the first: the shells only, as glass
+  const v = scene.children.map(o => o.visible), w = monde.children.map(o => o.visible), sh = rendu.shadowMap.autoUpdate; scene.children.forEach(o => o.visible = o === monde); monde.children.forEach(o => o.visible = !!o.isBatchedMesh && o.material !== MATS[3])
+  scene.overrideMaterial = VERRE; rendu.autoClear = rendu.shadowMap.autoUpdate = false; rendu.render(scene, cam); scene.overrideMaterial = null; rendu.autoClear = true; rendu.shadowMap.autoUpdate = sh; scene.children.forEach((o, i) => o.visible = v[i]); monde.children.forEach((o, i) => o.visible = w[i])
 }
 function boucle(ici) {
   requestAnimationFrame(boucle); const brut = (ici - avant) / 1000, dt = Math.min(.05, brut); avant = ici; lenis.raf(ici)
@@ -377,7 +388,7 @@ lenis.on('scroll', () => { lis(); if (survol || !bulle.hidden) { survol = null; 
 /* ---------- opening: the loader folds into the ring, the ring becomes the robot, the camera steps back ---------- */
 const attends = s => new Promise(r => setTimeout(r, s * 1000)), attente = $('#attente')
 history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(); await rendu.compileAsync(scene, cam); chargement.va(.9); await souffle(true)
-for (const x of [8.5, 10.7, 3]) { t = x; image(true); await souffle(true) }
+for (const x of [8.5, 9.4, 10.7, 3]) { t = x; image(true); await souffle(true) }
 t = vise = 0; ouverture(doux ? 99 : 0); image(); lenis.stop(); chargement.va(1); await chargement.fini
 if (!doux) { attente.classList.add('plie'); await attends(1.12) }
 function entre() { racineS.classList.add('pret'); lenis.start(); ouverture(doux ? 99 : 0); sale = true }
