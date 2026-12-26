@@ -56,7 +56,6 @@ h2 { font-weight: 600; font-size: clamp(40px, 5.6vw, 96px); line-height: .98; le
 .txt p { font-size: clamp(17px, 1.36vw, 23px); line-height: 1.42; color: var(--doux); max-width: 25em; text-wrap: pretty }
 .nuit .txt { color: #fff } .nuit .txt p { color: #dbe5ff }
 .accueil { width: 100%; margin: 0; align-items: center; justify-content: flex-start; padding-top: calc(var(--sous, 76vh) + clamp(14px, 3.4vh, 48px)); text-align: center }
-.accueil p { font-size: clamp(21px, 2.1vw, 36px); line-height: 1.2; letter-spacing: -.025em; font-weight: 500; color: var(--encre); max-width: none }
 .accueil h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 #haut { contain: layout style; will-change: transform, opacity; position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; display: flex; align-items: baseline; gap: 4px; color: var(--encre); font-size: clamp(15px, 1.3vw, 21px); font-weight: 500; letter-spacing: -.02em; visibility: hidden; white-space: nowrap }
 .note { margin-top: 3.4vh; display: flex; align-items: flex-end; gap: 18px; color: #fff } .note b { font-weight: 600; font-size: clamp(72px, 9.5vw, 168px); letter-spacing: -.06em; line-height: .8 } .note i { font-style: normal; font-size: .36em; letter-spacing: -.03em; margin-left: .12em } .note span { font-size: clamp(14px, 1vw, 17px); line-height: 1.3; max-width: 10em }
@@ -82,7 +81,7 @@ footer a { border-radius: 6px; min-height: 32px; text-underline-offset: 4px }
 @media (pointer: coarse) { .souris { display: none } .doigt { display: block } }
 @media (max-aspect-ratio: 9/10) {
   .txt { width: 100%; margin: 0; padding: 0 22px max(7svh, 78px); justify-content: flex-end; gap: 12px }
-  h2 { font-size: clamp(38px, 11.4vw, 84px) } .txt p { font-size: clamp(17px, 2.5vw, 24px) } .txt.accueil p { font-size: clamp(21px, 5.6vw, 32px) }
+  h2 { font-size: clamp(38px, 11.4vw, 84px) } .txt p { font-size: clamp(17px, 2.5vw, 24px) }
   #haut { font-size: 13px } #haut b { font-size: 24px }
   .nuit .txt:not(.large)::before { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: 46%; background: linear-gradient(transparent, #1a50ea 45%) }
   .accueil { justify-content: flex-start; padding: calc(var(--sous, 70vh) + clamp(14px, 3.4vh, 48px)) 22px 0 } .large { flex-direction: column; justify-content: flex-start; padding: 78px 22px 0; gap: 4px }
