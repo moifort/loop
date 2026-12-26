@@ -56,6 +56,7 @@ h2 { font-weight: 600; font-size: clamp(40px, 5.6vw, 96px); line-height: .98; le
 .txt p { font-size: clamp(17px, 1.36vw, 23px); line-height: 1.42; color: var(--doux); max-width: 25em; text-wrap: pretty }
 .nuit .txt { color: #fff } .nuit .txt p { color: #dbe5ff }
 .accueil { width: 100%; margin: 0; align-items: center; justify-content: flex-start; padding-top: calc(var(--sous, 76vh) + clamp(14px, 3.4vh, 48px)); text-align: center }
+.drapeau { width: 1.2em; height: .8em; margin-left: .5em; vertical-align: -.06em; border-radius: 2px; box-shadow: 0 0 0 1px #0f101317 }
 .accueil h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 #haut { contain: layout style; will-change: transform, opacity; position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; display: flex; align-items: baseline; gap: 4px; color: var(--encre); font-size: clamp(15px, 1.3vw, 21px); font-weight: 500; letter-spacing: -.02em; visibility: hidden; white-space: nowrap }
 .note { margin-top: 3.4vh; display: flex; align-items: flex-end; gap: 18px; color: #fff } .note b { font-weight: 600; font-size: clamp(72px, 9.5vw, 168px); letter-spacing: -.06em; line-height: .8 } .note i { font-style: normal; font-size: .36em; letter-spacing: -.03em; margin-left: .12em } .note span { font-size: clamp(14px, 1vw, 17px); line-height: 1.3; max-width: 10em }
