@@ -577,8 +577,8 @@ function habille(t) {
   }
 }
 
-/* ---------- loop: single-stage input-adaptive Lenis, gentle step detents, and keyboard chapter navigation ---------- */
-// Hero stop of each chapter (t value; null = .fiche spec sheet top)
+/* ---------- loop: section-triggered autonomous animations, free .fiche scroll, and keyboard navigation ---------- */
+// End (hero stop) of each chapter's animation (t value; null = .fiche spec sheet top)
 const ETAPES = [0, 1.62, 2.76, 3.88, 4.9, 5.66, 6.68, 7.6, 8.72, 9.66, 10.82, 11.72, 13, null]
 const aise = u => u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2
 function yPourT(x) {
@@ -590,84 +590,91 @@ function tPourY(y) {
   let i = 0; for (; i < SEC.length - 1; i++) if (y + 1 < SEC[i + 1]._y) break
   const s = SEC[i]; return Math.min(i + clamp((y - s._y) / s._h, 0, 1), FIN)
 }
+function etapeProche(y) {
+  const s13 = SEC[FIN]; if (s13 && y >= s13._y - 20) return ETAPES.length - 1
+  const tc = tPourY(y); let best = 0, md = 1e9
+  for (let i = 0; i <= 12; i++) { const d = Math.abs(tc - ETAPES[i]); if (d < md) { md = d; best = i } }
+  return best
+}
 let vise = 0, t = 0, tAv = 0, sale = true, survolE = 0, avant = 0, lent = .012, nLents = 0, nRapides = 0
 let maxFinesse = Math.min(devicePixelRatio, 2), finesse = maxFinesse, bouge = false, ficheCouvre = false
-let lastWheelAt = 0, paveJusqua = 0, navIdx = -1, navFin = 0, aimant = false, dernAct = 0
-let cran = -1, cranCharge = 0, cranDir = 0, cranElan = 0, cranPrisA = 0, cranLibre = -1
+let lastWheelAt = 0, paveJusqua = 0, navIdx = -1, navFin = 0, dernAct = 0, sensScroll = 0, touchActif = false
+let enCours = false, joueDir = 0, finJeuA = 0, cranCharge = 0, contreCharge = 0, cranElan = 0
 const lenis = new T.Lenis({
   autoRaf: false, lerp: .16, smoothWheel: !doux,
   virtualScroll(e) {
     if (e.event.type !== 'wheel') return
-    const ev = e.event, now = performance.now(), dtW = now - lastWheelAt; lastWheelAt = now; dernAct = now
-    navIdx = -1; aimant = false
-    const ady = Math.abs(ev.deltaY)
+    const ev = e.event, now = performance.now(), dtW = now - lastWheelAt; lastWheelAt = now
+    const ady = Math.abs(ev.deltaY), dy = e.deltaY, dir = Math.sign(dy)
     let estPave = false
     if (ev.deltaMode !== 0) { paveJusqua = 0; lenis.options.lerp = .11 }
     else if (ev.deltaX !== 0 || !Number.isInteger(ev.deltaY) || (ady > 0 && ady < 40)) { paveJusqua = now + 400; lenis.options.lerp = .28; estPave = true }
     else if (now < paveJusqua) { lenis.options.lerp = .28; estPave = true }
     else { estPave = dtW <= 32 || ady < 48; lenis.options.lerp = estPave ? .25 : .11 }
+    if (doux || !dir) return
 
-    // tactile stop with light resistance on each chapter's hero frame; free scroll inside .fiche
-    if (doux || (SEC[FIN] && lenis.targetScroll > SEC[FIN]._y - 40)) { cran = -1; cranCharge = 0; return }
-    const dy = e.deltaY, dir = Math.sign(dy)
-    if (!dir) return
-    if (cranLibre >= 0 && Math.abs(tPourY(lenis.targetScroll) - ETAPES[cranLibre]) > .18) cranLibre = -1
-
-    // 1. Currently held in a chapter detent
-    if (cran >= 0) {
-      const yCran = yPourT(ETAPES[cran])
-      // absorb decaying macOS trackpad inertia from the swipe that just landed us on this step
-      if (dir === cranDir && dtW < 55 && now - cranPrisA < 360 && (ady < cranElan || ady <= 14)) {
-        cranElan = Math.min(cranElan * .94, ady)
-        if (ev.cancelable) ev.preventDefault()
-        return false
-      }
-      cranElan = ady
-      if (cranCharge && Math.sign(cranCharge) !== dir) cranCharge = 0
-      cranCharge += dy
-      const seuil = estPave ? 150 : 110
-      if (Math.abs(cranCharge) < seuil) {
-        // subtle elastic give while pushing against the light resistance
-        const u = Math.abs(cranCharge) / seuil, give = dir * (u ** .82) * 46
-        lenis.scrollTo(yCran + give, { lerp: .28, force: true })
-        if (ev.cancelable) ev.preventDefault()
-        return false
-      }
-      // threshold passed: release cleanly with momentum
-      cranLibre = cran; cran = -1; cranCharge = 0
-      e.deltaY = dir * Math.max(ady, 56)
-      return
+    const s13 = SEC[FIN], y = lenis.animatedScroll
+    // free scroll inside .fiche; crossing back up past .fiche top launches the return animation to step 12
+    if (!enCours && s13 && y >= s13._y - 4) {
+      if (dir > 0 || y > s13._y + 12) { cranCharge = 0; return }
+      // at the very top of .fiche scrolling UP: glide back out to the completed "nano" word
+      if (ev.cancelable) ev.preventDefault()
+      vaEtape(ETAPES.length - 2)
+      return false
     }
 
-    // 2. Free scroll: check if this delta crosses a chapter hero stop
-    const y0 = lenis.targetScroll, y1 = y0 + dy
-    for (let i = 1; i <= 12; i++) {
-      if (i === cranLibre) continue
-      const yStop = yPourT(ETAPES[i])
-      if ((dir > 0 && y0 < yStop && y1 >= yStop - 10) || (dir < 0 && y0 > yStop && y1 <= yStop + 10)) {
-        cran = i; cranCharge = 0; cranDir = dir; cranElan = ady; cranPrisA = now
-        lenis.scrollTo(yStop, { duration: .26, easing: u => 1 - (1 - u) ** 3, force: true })
-        if (ev.cancelable) ev.preventDefault()
-        return false
+    // 1. A chapter animation is currently playing autonomously: ignore scroll in the same direction so it finishes cleanly
+    if (enCours) {
+      if (ev.cancelable) ev.preventDefault()
+      if (dir !== joueDir) {
+        contreCharge += dy
+        if (Math.abs(contreCharge) >= (estPave ? 130 : 100)) {
+          contreCharge = 0
+          vaEtape(navIdx + dir)
+        }
+      } else {
+        contreCharge = 0; cranElan = ady
       }
+      return false
     }
-    // gentle cushion just before entering a stop
-    const tc = tPourY(y0)
-    for (let i = 1; i <= 12; i++) {
-      if (i === cranLibre) continue
-      const d = tc - ETAPES[i]
-      if (Math.abs(d) < .16 && d * dir < 0) { e.deltaY *= 1 - .36 * Math.exp(-(d * d) / .008); break }
+
+    // 2. Just landed at the end of a chapter: absorb any leftover macOS trackpad inertia from the previous gesture
+    if (now - finJeuA < 320 && dtW < 55 && (ady < cranElan || ady <= 14)) {
+      cranElan = Math.min(cranElan * .92, ady)
+      if (ev.cancelable) ev.preventDefault()
+      return false
     }
+
+    // 3. Seated at a chapter: gentle elastic resistance, then once pushed past the light threshold, play the next/previous section to completion
+    const curIdx = etapeProche(y)
+    const cible = clamp(curIdx + dir, 0, ETAPES.length - 1)
+    if (cible === curIdx) { cranCharge = 0; return }
+    if (cranCharge && Math.sign(cranCharge) !== dir) cranCharge = 0
+    cranCharge += dy; cranElan = ady; dernAct = now
+    const seuil = estPave ? 95 : 70
+    if (Math.abs(cranCharge) < seuil) {
+      // light tactile give before the section animation takes over
+      const yBase = yPourT(ETAPES[curIdx]), u = Math.abs(cranCharge) / seuil, give = dir * (u ** .82) * 38
+      lenis.scrollTo(clamp(yBase + give, 0, document.documentElement.scrollHeight - innerHeight), { lerp: .28, force: true })
+      if (ev.cancelable) ev.preventDefault()
+      return false
+    }
+    cranCharge = 0; contreCharge = 0
+    if (ev.cancelable) ev.preventDefault()
+    vaEtape(cible)
+    return false
   }
 })
 function vaEtape(idx) {
-  idx = clamp(idx, 0, ETAPES.length - 1); navIdx = idx; aimant = false; dernAct = 0
-  cran = -1; cranCharge = 0; cranLibre = -1; cranPrisA = 0
+  idx = clamp(idx, 0, ETAPES.length - 1); navIdx = idx; cranCharge = 0; contreCharge = 0; dernAct = 0
   if (INTRO.joue) { ouverture(99); if (attente.isConnected) attente.remove() }
-  const but = yPourT(ETAPES[idx]), tBut = ETAPES[idx] ?? FIN + .6, tCur = tPourY(lenis.animatedScroll)
-  const dur = doux ? 0 : ETAPES[idx] === null ? 1.15 : clamp(1.35 + Math.abs(tBut - tCur) * 1.45, 1.8, 3.6)
+  const but = yPourT(ETAPES[idx]), yCur = lenis.animatedScroll
+  if (Math.abs(but - yCur) < 2) { enCours = false; navIdx = -1; return }
+  const tBut = ETAPES[idx] ?? FIN + .55, tCur = tPourY(yCur)
+  joueDir = but > yCur ? 1 : -1; enCours = !doux
+  const dur = doux ? 0 : ETAPES[idx] === null ? 1.15 : clamp(.45 + Math.abs(tBut - tCur) * 2.0, .6, 3.1)
   navFin = performance.now() + dur * 1000 + 80
-  lenis.scrollTo(but, { duration: dur, easing: aise, immediate: doux, force: true, onComplete() { navIdx = -1; dernAct = 0; cran = idx >= 1 && idx <= 12 ? idx : -1; cranCharge = 0; cranPrisA = 0 } })
+  lenis.scrollTo(but, { duration: dur, easing: aise, immediate: doux, force: true, onComplete() { enCours = false; navIdx = -1; finJeuA = performance.now(); dernAct = 0 } })
 }
 function lis() {
   const y = lenis.animatedScroll
@@ -713,18 +720,32 @@ function boucle(ici) {
   const o = orbite, f = Math.exp(-4.4 * dt), vit = dt > 0 ? Math.abs(t - tAv) / dt : 0; bouge = vit > .02 || Math.abs(lenis.velocity) > .5
   if (!o.tient) { if (bouge && Math.abs(o.a) + Math.abs(o.e) > .02) { o.a *= f; o.e *= f; o.va = 0; sale = true } else if (Math.abs(o.va) > .02) { o.a += o.va * dt * 60; o.va *= f; sale = true } }
   const sv = survol ? 1 : 0; if (Math.abs(sv - survolE) > .008) { survolE += (sv - survolE) * (1 - Math.exp(-13 * dt)); sale = true } else if (survolE !== sv) { survolE = sv; sale = true }
-  // gentle magnetic settle: once scrolling pauses close to a chapter's hero stop (or after a partial elastic push), glide cleanly onto it
-  if (navIdx >= 0 && ici > navFin && Math.abs(lenis.velocity) < .2) navIdx = -1
-  if (!doux && !orbite.tient && !INTRO.joue && navIdx < 0 && !aimant && dernAct > 0 && ici - dernAct > 180 && Math.abs(lenis.velocity) < .45) {
+  // if a user stopped mid-section (via touch or scrollbar), automatically finish that section's animation; a tiny incomplete wheel nudge springs softly back
+  if (enCours && ici > navFin && Math.abs(lenis.velocity) < .2) { enCours = false; navIdx = -1 }
+  if (!doux && !enCours && !touchActif && !orbite.tient && !INTRO.joue && dernAct > 0 && ici - dernAct > 170 && Math.abs(lenis.velocity) < .65) {
     const s13 = SEC[FIN], y = lenis.animatedScroll
-    if (!s13 || y < s13._y - H * .35) {
-      let best = cran, dist = cran >= 0 ? Math.abs(t - ETAPES[cran]) : .26
-      if (best < 0) for (let i = 1; i <= 12; i++) { const d = Math.abs(t - ETAPES[i]); if (d < dist) { dist = d; best = i } }
-      if (best >= 0 && dist > .004) {
-        aimant = true; cran = best; cranCharge = 0; cranPrisA = 0
-        lenis.scrollTo(yPourT(ETAPES[best]), { duration: clamp(.24 + dist * .85, .26, .48), easing: u => 1 - (1 - u) ** 3, force: true, onComplete() { aimant = false; dernAct = 0 } })
-      } else { cranCharge = 0; dernAct = 0 }
-    } else { cran = -1; cranCharge = 0; dernAct = 0 }
+    if (!s13 || y < s13._y - 20) {
+      if (Math.abs(cranCharge) > 0) {
+        const yB = yPourT(ETAPES[etapeProche(y)])
+        cranCharge = 0; dernAct = 0
+        if (Math.abs(yB - y) > 2) lenis.scrollTo(yB, { duration: .24, easing: u => 1 - (1 - u) ** 3, force: true })
+      } else {
+        const pr = etapeProche(y)
+        if (Math.abs(yPourT(ETAPES[pr]) - y) < 24) { dernAct = 0 }
+        else {
+          let cible = -1
+          if (sensScroll >= 0) {
+            cible = ETAPES.findIndex(v => v !== null && v > t + .01)
+            if (cible < 0) cible = ETAPES.length - 2
+          } else {
+            for (let i = ETAPES.length - 2; i >= 0; i--) if (ETAPES[i] < t - .01) { cible = i; break }
+            if (cible < 0) cible = 0
+          }
+          if (cible >= 0 && Math.abs(yPourT(ETAPES[cible]) - y) > 4) vaEtape(cible)
+          else dernAct = 0
+        }
+      }
+    } else { cranCharge = 0; dernAct = 0 }
   }
   // gentle live pulse of the induction waves while paused on the charging chapter (pose & shadows stay cached)
   if (!doux && !document.hidden && !ficheCouvre && P.onde(t) > .01) { ondePhase = (ondePhase + dt * .55) % 1; sale = true }
@@ -761,12 +782,13 @@ function montre(b, ev) {
 }
 const MATIERE = { '304 stainless': 'Inox', '1018 steel': 'Acier', 'DD11 steel': 'Acier', Steel: 'Acier', 'TPU 95A': 'TPU souple', FR4: 'Carte électronique', Copper: 'Cuivre', Aluminium: 'Aluminium', '6082-T6': 'Aluminium', '5754-H111': 'Aluminium', 'Aluminium 6082-T6': 'Aluminium', '6061-T6': 'Aluminium', 'Li-ion': 'Lithium-ion', PC: 'Polycarbonate', PA: 'Polyamide', PA66: 'Polyamide', Ceramic: 'Céramique', Nylon: 'Nylon', Epoxy: 'Époxy' }
 let px = 0, py = 0
-addEventListener('pointerdown', e => { aimant = false; dernAct = 0; if (e.target.closest('a,button,.fiche')) return; if (P.k(t) >= 1) { montre(piece(e), e); return } orbite.tient = true; orbite.va = 0; px = e.clientX; py = e.clientY; racineS.classList.add('tient') })
+addEventListener('pointerdown', e => { cranCharge = 0; dernAct = 0; if (e.target.closest('a,button,.fiche')) return; if (P.k(t) >= 1) { montre(piece(e), e); return } orbite.tient = true; orbite.va = 0; px = e.clientX; py = e.clientY; racineS.classList.add('tient') })
 addEventListener('pointermove', e => { if (orbite.tient) { const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY; orbite.a -= dx * .28; orbite.va = -dx * .28; if (e.pointerType === 'mouse') orbite.e = clamp(orbite.e + dy * .2, -25, 60); sale = true } else if (e.pointerType === 'mouse') { if (P.k(t) >= 1) montre(piece(e), e); else if (survol || !bulle.hidden) { survol = null; bulle.hidden = true; bulleCible = null; sale = true } } })
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { orbite.tient = false; racineS.classList.remove('tient') })
-let lastY = 0
-lenis.on('scroll', () => { const y = lenis.animatedScroll; lis(); if (Math.abs(y - lastY) > 1) { lastY = y; if (navIdx < 0 && cran >= 0 && Math.abs(vise - ETAPES[cran]) > .12) { cran = -1; cranCharge = 0 } if (!aimant && navIdx < 0) dernAct = performance.now(); if (survol || !bulle.hidden) { survol = null; bulle.hidden = true; bulleCible = null } } })
-addEventListener('touchstart', () => { navIdx = -1; aimant = false; cran = -1; cranCharge = 0; dernAct = 0 }, { passive: true })
+let lastY = 0, touchY0 = 0
+lenis.on('scroll', () => { const y = lenis.animatedScroll; lis(); if (Math.abs(y - lastY) > 1) { if (!enCours) { sensScroll = Math.sign(y - lastY); dernAct = performance.now() } lastY = y; if (survol || !bulle.hidden) { survol = null; bulle.hidden = true; bulleCible = null } } })
+addEventListener('touchstart', () => { touchActif = true; touchY0 = lenis.animatedScroll; enCours = false; navIdx = -1; cranCharge = 0; contreCharge = 0; dernAct = 0 }, { passive: true })
+for (const n of ['touchend', 'touchcancel']) addEventListener(n, () => { touchActif = false; if (Math.abs(lenis.animatedScroll - touchY0) > 12) dernAct = performance.now() }, { passive: true })
 addEventListener('keydown', e => {
   if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || lenis.isStopped) return
   if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return
@@ -804,6 +826,6 @@ t = vise = tAv = 0; ouverture(doux ? 99 : 0); image(false, true); lenis.stop(); 
 if (!doux) { attente.classList.add('clos'); await attends(.28) }
 function entre() { racineS.classList.add('pret'); lenis.start(); ouverture(doux ? 99 : 0); sale = true }
 entre(); requestAnimationFrame(x => { avant = x; boucle(x) }); setTimeout(() => attente.remove(), 1100)
-$('#revoir').addEventListener('click', async e => { e.preventDefault(); navIdx = -1; aimant = false; cran = -1; cranCharge = 0; cranLibre = -1; dernAct = 0; racineS.classList.add('repart'); await attends(.45); racineS.classList.remove('pret'); lenis.scrollTo(0, { immediate: true, force: true }); t = vise = tAv = 0; ficheCouvre = false; await attends(.1); racineS.classList.remove('repart'); entre() })
-window.NANO = { orange, get t() { return t }, ETAPES, vaEtape, INTRO, ouverture(s) { ouverture(s); INTRO.joue = false; image(false, true) }, va(x) { navIdx = -1; aimant = false; cran = -1; cranCharge = 0; cranLibre = -1; dernAct = 0; vise = t = tAv = x; image(false, false); return calcHauteur() }, C, P, CAM, cam, orbite, D, regarde(a) { Object.assign(orbite, a); image(false, false) },
+$('#revoir').addEventListener('click', async e => { e.preventDefault(); enCours = false; navIdx = -1; cranCharge = 0; contreCharge = 0; dernAct = 0; racineS.classList.add('repart'); await attends(.45); racineS.classList.remove('pret'); lenis.scrollTo(0, { immediate: true, force: true }); t = vise = tAv = 0; ficheCouvre = false; await attends(.1); racineS.classList.remove('repart'); entre() })
+window.NANO = { orange, get t() { return t }, ETAPES, vaEtape, INTRO, ouverture(s) { ouverture(s); INTRO.joue = false; image(false, true) }, va(x) { enCours = false; navIdx = -1; cranCharge = 0; contreCharge = 0; dernAct = 0; vise = t = tAv = x; image(false, false); return calcHauteur() }, C, P, CAM, cam, orbite, D, regarde(a) { Object.assign(orbite, a); image(false, false) },
   boite(re, x) { t = vise = tAv = x; image(false, true); const o = [1e9, 1e9, -1e9, -1e9]; for (const b of C) if (new RegExp(re).test(b.f)) for (let i = 0; i < 8; i++) { const e = [i & 1 ? .5 : -.5, i & 2 ? .5 : -.5, i & 4 ? .5 : -.5]; p1.copy(b.c); for (let k = 0; k < 3; k++) p1.addScaledVector(v1.fromArray(b.R.elements, k * 4), e[k] * b.e[k]); const p = proj(p1.applyMatrix4(b.M4)); o[0] = Math.min(o[0], p.x / W); o[1] = Math.min(o[1], p.y / H); o[2] = Math.max(o[2], p.x / W); o[3] = Math.max(o[3], p.y / H) } return o.map(v => +v.toFixed(3)) } }

@@ -9,7 +9,7 @@
 - `vendor/three.js`: the parts of three.js r188, meshoptimizer 1.3.0 and lenis 1.3.32 the page uses (all MIT).
 
 - The loader is drawn by the small script in `index.html`: Nano closed and centered (eight ring sections, one orange thread, wheeled base), cross-fading directly into the centered 3D robot before `ouverture()` pulls back into the word. `#trace` uses the same closed-robot icon for scroll progress.
-- The scroll is smoothed by a single input-adaptive Lenis stage (crisp on trackpads, silky on notched wheels, 1:1 on touch) locked directly to `t` on the same animation frame, with gentle tactile resistance and magnetic settle around each chapter's hero stop (`ETAPES`) and animated section-to-section keyboard navigation (`ArrowUp` / `ArrowDown` / `PageUp` / `PageDown` / `Home` / `End`). Every track is one smooth curve: to rest somewhere, give two equal keys.
+- Scroll triggers each chapter's animation autonomously to its hero stop (`ETAPES`) once pushed past a light elastic threshold (decoupling scroll during the transition so the whole section animation finishes cleanly), while `.fiche` remains free scroll and keyboard (`ArrowUp` / `ArrowDown` / `PageUp` / `PageDown` / `Home` / `End`) steps through the same animations. Every track is one smooth curve: to rest somewhere, give two equal keys.
 
 In the console, `NANO.va(5.5)` jumps to any moment.
 
