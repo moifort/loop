@@ -65,8 +65,8 @@ const FIN = 13
 // t, target, azimuth, elevation, width and height to fit, then screen area [x0 y0 x1 y1] in landscape and in portrait
 const L0 = [0, 0, 1, 1], LD = [.42, .07, .97, .95], PH = [.04, .04, .96, .62]
 const CAM = [
-  { t: 0, c: 'point', az: -90, el: 3, a: [.06, .08, .94, .86], p: [.06, .1, .95, .82] },
-  { t: .06, c: 'point', az: -90, el: 3, a: [.06, .08, .94, .86], p: [.06, .1, .95, .82] },
+  { t: 0, c: 'point', az: -90, el: 3, a: [.06, .08, .94, .84], p: [.06, .08, .95, .78] },
+  { t: .06, c: 'point', az: -90, el: 3, a: [.06, .08, .94, .84], p: [.06, .08, .95, .78] },
   { t: .8, c: [-60, -190, 380], az: -66, el: 9, w: 1420, h: 1080, a: LD, p: PH },
   { t: 1.4, c: [-70, -210, 390], az: -42, el: 14, w: 1240, h: 960, a: LD, p: PH },
   { t: 2.1, c: [-80, -230, 380], az: -29, el: 13, w: 1190, h: 920, a: LD, p: PH },
@@ -718,11 +718,13 @@ function lis() {
   const cov = !!s13 && y >= s13._y + 2; if (cov !== ficheCouvre) { ficheCouvre = cov; if (!cov) sale = true }
 }
 let ANNEAU, lastW = 0
+// where the floor in front of the orange falls on the screen at rest: the opening's sentence sits right below
+function sousLeMot() { const c = INTRO.camera; INTRO.camera = 1; cadre(0); racineS.style.setProperty('--sous', Math.round(proj(p1.set(BALLE.x, BALLE.y - 33, 0)).y) + 'px'); INTRO.camera = c }
 function taille(force) {
   const nw = innerWidth, nh = toile.clientHeight || innerHeight
   if (!force && petit && nw === lastW && Math.abs(nh - H) < 160) return      // ignore mobile URL-bar height jitter
   lastW = nw; W = nw; H = nh; portrait = W / H < .9; maxFinesse = Math.min(devicePixelRatio, 2); finesse = Math.min(finesse, maxFinesse)
-  rendu.setPixelRatio(finesse); rendu.setSize(W, H, false); compose(portrait); prepareChute(MOT.c[2] + 60 + (portrait ? .46 : .47) * H * Math.max(POINT.w / (portrait ? .89 : .88) / W, MOT.h / (portrait ? .72 : .78) / H)); aplat(portrait ? 1 : 0); rail(); $('#fils').setAttribute('viewBox', `0 0 ${W} ${H}`)
+  rendu.setPixelRatio(finesse); rendu.setSize(W, H, false); compose(portrait); prepareChute(MOT.c[2] + 60 + (portrait ? .43 : .46) * H * Math.max(POINT.w / (portrait ? .89 : .88) / W, MOT.h / (portrait ? .7 : .76) / H)); aplat(portrait ? 1 : 0); rail(); sousLeMot(); $('#fils').setAttribute('viewBox', `0 0 ${W} ${H}`)
   const a = $('#attente .anneau')?.getBoundingClientRect()
   if (a && a.width) ANNEAU = { x: a.x + a.width / 2, y: a.y + a.height / 2, d: a.width * 2 * RG.R / 640 }
   else { const d = Math.min(H * .44, W * .58); ANNEAU = { x: W / 2, y: H / 2 - d * .12, d: d * 2 * RG.R / 640 } }
