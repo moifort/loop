@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="nano.css">
 <link rel="modulepreload" href="vendor/three.js">
 <link rel="preload" href="nano.json" as="fetch" crossorigin>
+<link rel="preload" href="nano.bin" as="fetch" crossorigin>
+<link rel="preload" href="station.bin" as="fetch" crossorigin>
 </head>
 <body>
 
@@ -30,13 +32,14 @@
   const fil = (a, b) => ['sillon', 'cuivre', 'reflet'].map(k => `<path class="fil ${k}" d="${arc(a, b, 261)}" pathLength="1"/>`).join(''), trait = (a, b) => `<path class="trait" d="${arc(a, b, 261)}" pathLength="1"/>`
   bas.innerHTML = trait(90, -90) + [90, 45, 0, -45].map(seg()).join('') + fil(90, -90)
   const h = (p, r) => [-90, -135, -180, -225].map(seg(p, r)).join(''); haut.innerHTML = [...Array(15)].map((_, z) => z - 7).map(z => `<svg viewBox="-320 -320 640 640" style="--z:${z}">${Math.abs(z) < 7 ? h(1) : trait(-90, -270) + h(0, z < 0) + fil(-90, -270)}</svg>`).join('')
-  const S = [[...bas.querySelectorAll('.seg')], ...[...haut.children].map(s => [...s.querySelectorAll('.seg')])], F = [bas, haut].map(s => [...s.querySelectorAll('.fil')]); let p = 0, but = .04, av = 0, fini
+  const S = [[...bas.querySelectorAll('.seg')], ...[...haut.children].map(s => [...s.querySelectorAll('.seg')])], F = [bas, haut].map(s => [...s.querySelectorAll('.fil')]); let p = 0, but = .04, av = 0, fini, vu = 0, pct = -1
   window.chargement = { va(x) { but = Math.max(but, x) }, fini: new Promise(r => fini = r) }
   requestAnimationFrame(function k(t) {
-    const dt = Math.min(.05, (t - (av || t)) / 1000); av = t; p = Math.min(but, p + Math.min(.8, .05 + (but - p) * 5) * dt); nb.textContent = Math.round(p * 100)
-    F.forEach((l, i) => l.forEach(f => f.style.strokeDashoffset = 1 - Math.min(1, Math.max(0, i ? p * 2 - 1 : p * 2))))
-    S.forEach((l, j) => l.forEach((g, i) => g.classList.toggle('la', p * 8.6 > (j ? 4 : 0) + i + .3)))
-    p < .9995 ? requestAnimationFrame(k) : setTimeout(fini, 260)
+    const dt = Math.min(.05, (t - (av || t)) / 1000); av = t; const pret = but >= 1; p = Math.min(but, p + Math.min(pret ? 1.45 : .85, .06 + (but - p) * (pret ? 6.5 : 5)) * dt)
+    const n = Math.round(p * 100); if (n !== pct) { pct = n; nb.textContent = n }
+    const d0 = 1 - Math.min(1, p * 2), d1 = 1 - Math.min(1, Math.max(0, p * 2 - 1)); for (const f of F[0]) f.style.strokeDashoffset = d0; for (const f of F[1]) f.style.strokeDashoffset = d1
+    const c = Math.min(8, Math.floor(p * 8.6 + .7)); while (vu < c) { const i = vu & 3; if (vu < 4) S[0][i].classList.add('la'); else for (let j = 1; j < S.length; j++) S[j][i].classList.add('la'); vu++ }
+    p < .9995 ? requestAnimationFrame(k) : setTimeout(fini, 140)
   })
 })()
 </script>
@@ -59,7 +62,7 @@
     <div class="txt"><h2>Il se déplie.</h2><p>Le cercle devient un S, le bras se tend. Voilà jusqu’où Nano peut poser un objet.</p><p id="haut"><b>0</b> cm</p></div>
   </section>
 
-  <section data-i="4" data-a=".4">
+  <section data-i="4" data-a=".4" data-z=".96">
     <div class="txt"><h2>Il s’ouvre.</h2><p>Voilà tout ce qu’il y a dedans.</p></div>
   </section>
 
@@ -95,7 +98,7 @@
     <div class="txt"><h2>Un seul fil.</h2><p>Un faisceau part du socle, traverse chaque articulation et finit dans la main, toujours à l’intérieur.</p></div>
   </section>
 
-  <section data-i="10" data-a=".2" data-z=".86">
+  <section data-i="10" data-a=".2" data-z=".92">
     <div class="txt"><h2>Il rentre se charger.</h2><p>Nano se gare sur une plaque de 9 mm. Le courant passe par induction : pas de prise, pas de contact.</p></div>
   </section>
 

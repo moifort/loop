@@ -1,5 +1,5 @@
 @font-face { font-family: Figtree; src: url(figtree.woff2) format('woff2'); font-weight: 300 900; font-display: swap }
-:root { --encre: #0f1013; --doux: #5d626b; --bleu: #1f5bff; --orange: #ff5a1f; --marge: clamp(20px, 6vw, 120px); --t: 0; color-scheme: light }
+:root { --encre: #0f1013; --doux: #5d626b; --bleu: #1f5bff; --orange: #ff5a1f; --marge: clamp(20px, 6vw, 120px); color-scheme: light }
 * { box-sizing: border-box; margin: 0; min-width: 0 }
 html { background: #fff; -webkit-text-size-adjust: 100% }
 body { font: 400 17px/1.5 Figtree, 'Avenir Next', system-ui, sans-serif; color: var(--encre); -webkit-font-smoothing: antialiased; overflow-x: clip; cursor: grab }
@@ -13,13 +13,13 @@ canvas { opacity: 0; touch-action: pan-y }
 .pret canvas { opacity: 1; transition: opacity .9s ease-in-out }
 .fiche { transition: opacity .4s } .repart .fiche { opacity: 0 }
 html.lenis { height: auto } .lenis-stopped { overflow: clip }
-#fils { pointer-events: none; overflow: visible }
+#fils { contain: layout style; pointer-events: none; overflow: visible }
 #fils path { fill: none; stroke: #fff; stroke-width: 1.25; opacity: 0 }
 
-#trace { position: fixed; z-index: 5; top: 24px; right: max(22px, 2.4vw); width: 24px; height: 44px; overflow: visible; pointer-events: none; opacity: 0; transition: color .3s, opacity .8s }
+#trace { contain: layout style; position: fixed; z-index: 5; top: 24px; right: max(22px, 2.4vw); width: 24px; height: 44px; overflow: visible; pointer-events: none; opacity: 0; transition: color .3s, opacity .8s }
 .pret #trace { opacity: 1; transition-delay: 0s, 1.6s } .pret.fin #trace { opacity: 0; transition-delay: 0s }
 #trace path { fill: none; stroke: currentColor; stroke-width: 7; stroke-linecap: round; opacity: .16 }
-#trace path + path { stroke: var(--orange); opacity: 1; stroke-dasharray: var(--t) 2 }
+#trace path + path { stroke: var(--orange); opacity: 1; stroke-dasharray: 0 2 }
 .nuit #trace { color: #fff }
 
 /* the loader: same ring, same size and same place as the robot's first image */
@@ -41,7 +41,7 @@ html.lenis { height: auto } .lenis-stopped { overflow: clip }
 
 main { position: relative; pointer-events: none }
 section { position: relative; height: 215vh; height: 215lvh }
-.txt { will-change: transform, opacity; position: fixed; top: 0; left: 0; z-index: 2; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 20px; width: min(43vw, 600px); margin-left: var(--marge); visibility: hidden }
+.txt { contain: layout style; will-change: transform, opacity; position: fixed; top: 0; left: 0; z-index: 2; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 20px; width: min(43vw, 600px); margin-left: var(--marge); visibility: hidden }
 h2 { font-weight: 600; font-size: clamp(40px, 5.6vw, 96px); line-height: .98; letter-spacing: -.045em; text-wrap: balance }
 .txt p { font-size: clamp(17px, 1.36vw, 23px); line-height: 1.42; color: var(--doux); max-width: 25em; text-wrap: pretty }
 .nuit .txt { color: #fff } .nuit .txt p { color: #dbe5ff }
@@ -53,12 +53,12 @@ h2 { font-weight: 600; font-size: clamp(40px, 5.6vw, 96px); line-height: .98; le
 .large { width: 100%; height: auto; padding: 72px max(20px, 3vw) 0; margin: 0; flex-direction: row; align-items: baseline; justify-content: space-between }
 .large h2 { font-size: clamp(30px, 3.3vw, 56px) }
 .doigt { display: none }
-.eti { position: fixed; left: 0; top: 0; z-index: 3; color: #fff; font-weight: 500; font-size: 16px; line-height: 22px; white-space: nowrap; padding: 0 8px; visibility: hidden }
+.eti { contain: layout style; will-change: transform, opacity; position: fixed; left: 0; top: 0; z-index: 3; color: #fff; font-weight: 500; font-size: 16px; line-height: 22px; white-space: nowrap; padding: 0 8px; visibility: hidden }
 
 #bulle { position: fixed; left: 0; top: 0; z-index: 6; pointer-events: none; background: #fff; color: var(--encre); border-radius: 12px; padding: 10px 15px 11px; max-width: min(360px, calc(100vw - 20px)); box-shadow: 0 12px 40px #001a6655 }
 #bulle b { display: block; font-weight: 600; font-size: 16px; line-height: 1.25; letter-spacing: -.01em } #bulle span { font-size: 14px; color: var(--doux) }
 
-.fiche { height: auto; min-height: 100vh; margin-top: 60vh; pointer-events: auto; cursor: auto; background: #fff; padding: 14vh var(--marge) 34px; display: flex; flex-direction: column }
+.fiche { height: auto; min-height: 100vh; margin-top: 112vh; pointer-events: auto; cursor: auto; background: #fff; padding: 14vh var(--marge) 34px; display: flex; flex-direction: column }
 dl { margin-top: 7vh; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 6vw }
 dl div { padding: 20px 0 22px; border-top: 1px solid #dfe2e7; display: flex; flex-direction: column; gap: 2px }
 dt { color: var(--doux); font-size: 16px } dd { font-weight: 500; font-size: clamp(20px, 1.9vw, 30px); line-height: 1.2; letter-spacing: -.025em; text-wrap: balance }
