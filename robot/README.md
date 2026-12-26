@@ -4,6 +4,8 @@ Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-
 
 [Suivi du prototype](nano-todo.html) · [Capteurs à vérifier](nano-todo.html#capteurs) · [Idées · Usages et produit](nano-todo.html#idees) · [Pour plus tard · AI Lab 07 à 11](nano-todo.html#suite-ia) · [Liste des tâches en Markdown](TODO.md) · [Rapport de simulation](mujoco/validation.html)
 
+[Dossier de construction](prototype/README.md) · Tout pour acheter, imprimer, câbler, monter et essayer Nano S. Calculé, pas encore mesuré : le premier essai à faire est E3, avec un seul gros moteur.
+
 [Banc d'essai](nano-banc.html) · Changer une masse, une longueur ou un couple et voir si Nano tient. La page réunit aussi les [exigences](nano-banc.html#exigences) et leur évolution, les [boucles d’amélioration](nano-banc.html#boucles), la relecture d’une modification 3D, l’état de tous les contrôles et l’audit des méthodes. [Mode d'emploi](banc/README.md).
 
 ## Nano AI Lab

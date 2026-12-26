@@ -6,6 +6,15 @@ En simulation · Comparer les emplacements des capteurs avant achat.
 
 Au banc · Tester deux moteurs ensemble avant d’acheter les autres.
 
+## Construire
+
+- [ ] Lire le dossier · [Dossier de construction](prototype/README.md)
+  - Achats, impression, câblage, notice, logiciel, essais et preuves. Tout est calculé, rien n’est mesuré.
+- [ ] Passer la première commande · [Achats](prototype/1-achats/ACHATS.md)
+  - 1 084 €. Un seul gros moteur, de quoi l’essayer et toutes les vis.
+- [ ] Réussir E3 avant d’acheter la suite · [Plan d’essais](prototype/6-essais/PLAN.md)
+  - Le gros moteur tient le poids de Nano 30 minutes sans chauffer. Sinon, rien d’autre ne se commande.
+
 ## Plans et pièces
 
 - [x] Dessiner Nano · [Plans d’ensemble](nano-bom.html#ensemble)
