@@ -50,7 +50,7 @@ const P = {
   suit: piste([0, 0], [.02, 0], [.7, 1]),                                                     // 1: the camera follows the robot right away
   lettres: piste([0, 1], [.62, 0], [12.36, 0], [12.88, 1]),                                // they sink into the floor, and at the end they come back up
   bleu: piste([3.97, 0], [4.3, 1], [12.5, 1], [12.86, 0]), encre: piste([4.1, 0], [4.13, 1], [12.66, 1], [12.7, 0]),
-  e: piste([4.0, 0], [4.46, 1], [5.6, 1], [5.601, 0]),                                          // the whole robot opens; it closes again body by body (ferme, visse)
+  e: piste([4.0, 0], [4.46, 1], [5.6, 1], [5.601, 0]),                                          // the whole robot opens; it closes again body by body (ferme, claque, visse)
   soc: piste([6.84, 0], [7.4, 1], [7.74, 1], [8.26, 0]),      // soc: the base alone opens, the S is lifted whole
   sangle: piste([6.08, 0], [6.24, 1], [6.86, 1], [7.0, 0]), bat: piste([6.16, 0], [6.5, 1], [6.78, 1], [7.3, 0]),
   verre: piste([9.04, -60], [9.52, 1420], [9.78, 1420], [10.04, -60], [10.58, -60], [10.7, 119], [10.92, 119], [11.0, -60]), vue: piste([8.2, 0], [8.5, 1], [8.76, 1], [8.98, 0]),      // verre: height of the line under which the robot is glass
@@ -59,11 +59,13 @@ const P = {
   k: piste([10.96, 0], [11.5, 1], [12, 1], [12.66, 0]),
   socle: piste([3.54, 0], [3.82, 1], [4.0, 1], [4.2, 0]),                                       // the stand, as high as the hand can put something down
 }
-// « Conçu pour durer »: a front climbs the robot. Each body slams home as it passes (ferme), its screws follow, turning (visse), and all locks at VERROU
-const FRONT = 4.6, MONTEE = .5, VERROU = 5.42, TOURS = 6
-const ferme = (b, t) => { const u = clamp((t - FRONT - MONTEE * (1 - b.dE)) / .15, 0, 1); return u * u * u }
-const visse = (b, t) => clamp((t - FRONT - .16 - MONTEE * (1 - b.dE) - .03 * b.h) / .13, 0, 1)
-const choc = t => { const u = (t - VERROU) / .2; return u <= 0 || u >= 1 ? 0 : Math.exp(-4.5 * u) * Math.sin(u * 17) * (1 - u) }
+// « Conçu pour durer »: every body slams home at once, like a door (ferme, at CLAQUE); the four wheels snap on one after the other (ROUE_T),
+// the screws drive in from the base up (visse), and all locks at VERROU. HEURTS: when it hits, and how hard
+const FRONT = 4.58, CLAQUE = 4.74, VERROU = 5.42, TOURS = 6, ROUE_T = [4.93, 4.98, 5.03, 5.08], HEURTS = [[CLAQUE, 1], ...ROUE_T.map(t => [t, .3]), [VERROU, .75]]
+const ferme = t => { const u = clamp((t - FRONT) / (CLAQUE - FRONT), 0, 1); return u ** 5 - .05 * Math.sin(u * Math.PI) * (1 - u) }      // draws back a little, then slams
+const claque = (b, t) => clamp((t - ROUE_T[b.roueN] + .1) / .1, 0, 1) ** 3
+const visse = (b, t) => clamp((t - 4.98 - .28 * (1 - b.dE) - .04 * b.h) / .12, 0, 1)
+const choc = t => { let s = 0; for (const [T, f] of HEURTS) { const u = (t - T) / .2; if (u > 0 && u < 1) s += f * Math.exp(-4.5 * u) * Math.sin(u * 17) * (1 - u) } return s }
 const FIN = 13
 
 /* ---------- the camera: what to look at, from where, how much must fit, and in which part of the screen ---------- */
@@ -81,11 +83,9 @@ const CAM = [
   { t: 3.4, c: [0, -60, 760], az: -50, el: 8, w: 1500, h: 1820, a: LD, p: PH },
   { t: 3.72, c: [130, 0, 970], az: -60, el: 5, w: 1500, h: 2140, a: [.38, .07, .88, .95], p: [.03, .04, .78, .62] },
   { t: 4.02, c: [130, 0, 970], az: -68, el: 5, w: 1500, h: 2140, a: [.38, .07, .88, .95], p: [.03, .04, .78, .62] },
-  { t: 4.44, c: [470, 0, 985], az: -66, el: 11, w: 2350, h: 2330, a: [.12, .02, .92, .98], p: [.02, .05, .98, .86], f: 30, m: { c: [440, 0, 930], w: 1950, h: 2500 } },
-  { t: 4.6, c: [330, 0, 860], az: -63, el: 11, w: 2100, h: 2050, a: [.12, .02, .9, .98], p: [.02, .05, .98, .86], f: 30, m: { c: [320, 0, 720], w: 1800 } },
-  { t: 4.84, c: [40, 0, 330], az: -54, el: 9, w: 1000, h: 860, a: [.14, .06, .86, .94], p: [.02, .08, .98, .82], f: 30 },
-  { t: 5.06, c: [-60, 0, 780], az: -44, el: 5, w: 900, h: 760, a: [.14, .06, .86, .94], p: [.02, .08, .98, .82], f: 30 },
-  { t: 5.24, c: [120, 0, 1180], az: -46, el: 3, w: 1050, h: 800, a: [.16, .06, .88, .94], p: [.02, .08, .98, .8], f: 30 },
+  { t: 4.44, c: [470, 0, 985], az: -66, el: 11, w: 2350, h: 2330, a: [.31, .03, 1.09, .97], p: [.02, .05, .98, .86], f: 30, m: { c: [440, 0, 930], w: 1950, h: 2500 } },
+  { t: 4.68, c: [470, 0, 985], az: -66, el: 11, w: 2350, h: 2330, a: [.31, .03, 1.09, .97], p: [.02, .05, .98, .86], f: 30, m: { c: [440, 0, 930], w: 1950, h: 2500 } },
+  { t: 4.86, c: [220, 0, 710], az: -61, el: 9, w: 1600, h: 1700, a: LD, p: [.04, .05, .96, .72], f: 28 },
   { t: 5.41, c: [200, 0, 690], az: -56, el: 7, w: 1500, h: 1560, a: LD, p: PH, f: 26 },
   { t: 5.68, c: [200, 0, 690], az: -56, el: 7, w: 1500, h: 1560, a: LD, p: PH, f: 26 },
   { t: 6.42, c: [-30, 215, 165], az: 80, el: 20, w: 470, h: 430, a: [.6, .08, .99, .94], p: PH, f: 24 },
@@ -155,7 +155,7 @@ cle.castShadow = true; cle.shadow.mapSize.set(petit ? 1024 : 2048, petit ? 1024 
 await souffle()
 const uni = { uE: { value: 0 }, uB: { value: 0 }, uV: { value: -60 } }
 const mat = (o, ao = 1) => { const m = new T.MeshStandardMaterial(o); m.onBeforeCompile = s => { Object.assign(s.uniforms, uni); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 lum; varying vec2 vLum;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLum = lum;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vLum; uniform float uE, uB;').replace('#include <aomap_fragment>', `
-  float lu = mix(vLum.y, vLum.x, uE); lu = mix(1., lu, ${ao.toFixed(2)}); reflectedLight.indirectDiffuse *= lu * mix(vec3(1.), vec3(.86, .93, 1.12), uB * (1. - lu)); reflectedLight.indirectSpecular *= lu * lu; reflectedLight.directDiffuse *= mix(.55, 1., lu); reflectedLight.directSpecular *= lu;`) }; return m }
+  float lu = mix(vLum.y, vLum.x, uE); lu = mix(1., lu, ${ao.toFixed(2)}); lu = mix(lu, 1., smoothstep(1., 1.2, diffuseColor.r)); reflectedLight.indirectDiffuse *= lu * mix(vec3(1.), vec3(.86, .93, 1.12), uB * (1. - lu)); reflectedLight.indirectSpecular *= lu * lu; reflectedLight.directDiffuse *= mix(.55, 1., lu); reflectedLight.directSpecular *= lu;`) }; return m }
 // opaque materials (no discard -> full Early-Z) swapped to cut materials only while the glass scan line is active
 const ZV = ['#include <project_vertex>', '#include <project_vertex>\nvZ = (modelMatrix * batchingMatrix * vec4(transformed, 1.)).z;']
 const coupee = m => { const f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vZ;\nvoid main() {').replace(...ZV); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vZ;\nvoid main() {\nif (vZ < uV) discard;').replace('uniform float uE,', 'uniform float uV, uE,').replace('#include <opaque_fragment>', 'if (uV > -50.) outgoingLight += vec3(1., .42, .16) * exp(-(vZ - uV) / 7.) * 1.6;\n#include <opaque_fragment>') }; return m }
@@ -358,7 +358,7 @@ await souffle()
 function axeVis(b) {
   const g = b.geo, uv = new Uint16Array(vb.buffer), a = new V3(b.R.elements[0], b.R.elements[1], b.R.elements[2]).normalize(), p = new V3(), q = new V3(); let h = 0, k = 0
   for (let i = 0; i < g.nv; i++) { const o = (g.v0 + i) * 6; p.set(g.o[0] + uv[o] / 65535 * g.s, (b.mir ? -1 : 1) * (g.o[1] + uv[o + 1] / 65535 * g.s), g.o[2] + uv[o + 2] / 65535 * g.s).sub(b.c); const d = p.dot(a), r = q.copy(p).addScaledVector(a, -d).length(); if (d > b.e[0] * .3) h = Math.max(h, r); if (d < -b.e[0] * .3) k = Math.max(k, r) }
-  if (k > h) a.negate(); return { a, l: a.clone().transformDirection(b.loc), d: 90 + b.e[0] * 1.6 }
+  if (k > h) a.negate(); return { a, l: a.clone().transformDirection(b.loc), d: 130 + b.e[0] * 1.6 }
 }
 const centre = (b, W = WE) => b.c.clone().applyMatrix4(b.loc).applyMatrix4(W[b.l])
 {
@@ -372,6 +372,7 @@ const centre = (b, W = WE) => b.c.clone().applyMatrix4(b.loc).applyMatrix4(W[b.l
     else { const s = SUIT.find(r => r[0].test(b.f)); if (s) v.copy(Z[typeof s[1] === 'string' ? s[1] : s[1](b.f)]).add(new V3(...s[2])); else { b.bas = true; const r = BASE.find(r => r[0].test(b.f)) || [0, [0, 0, 115]]; v.set(...r[1]); if (r[2]) v.y += Math.sign(c.y) * r[2]; if (/^lest/.test(b.f)) v.z = (c.z - 40.5) * 6; if (Math.abs(c.x) > 203) v.x += Math.sign(c.x) * MODULE } }
     if (/^vis/.test(b.f) && !/socle|platine|lidar|hub|tiroir$/.test(b.f)) { const a = new V3(b.R.elements[0], b.R.elements[1], b.R.elements[2]).transformDirection(b.loc).transformDirection(WE[b.l]); if (Math.abs(a.y) > .7) v.y += Math.sign(c.y || -1) * 60; if (/^vis_s/.test(b.f)) v.y = Math.sign(c.y) * 150 }
     b.roule = /^roue_/.test(LI[b.l].n); b.monde = v.clone(); b.off = b.roule ? v : v.applyQuaternion(inv[b.l]); b.q = b.off.clone()
+    b.roueN = b.roule || /^essieu/.test(b.f) ? (c.y > 0 ? 0 : 2) + (c.x > 0 ? 0 : 1) : -1      // which wheel it goes with
     if (b.f === 'roue') { b.rayon = new V3(b.c.x, 0, b.c.z - 48); if (b.rayon.length() > 12) b.rayon.setLength(34); else b.rayon = null }      // the rollers open like a flower
     if (/^vis/.test(b.f) && b.e[0] > 1.15 * b.e[1] && b.e[2] > .6 * b.e[1]) b.vis = axeVis(b)
     b.estBat = b.f === 'batterie'; b.estSan = b.f === 'sangles'
@@ -395,7 +396,7 @@ function aplat(i) {
 const SUJET = { 6: b => /^(batterie|sangles)$/.test(b.f), 7: b => (LI[b.l].p < 0 || /^tour/.test(LI[b.l].j)) && !b.fil && !/_j1$|^s1_|^vis_s1/.test(b.f), 8: b => /^(camera_|lidar$)/.test(b.f) }, BLEU = new T.Color('#2f69ff'), coul = new T.Color()
 for (const b of C) b.suj = Object.fromEntries(Object.entries(SUJET).map(([k, f]) => [k, f(b)]))
 let teinte = ''
-const VIF = new T.Color('#ff5a1f').multiplyScalar(1.3)                                         // the screws are metal: lit up so they stay orange in the shade
+const VIF = new T.Color('#ff5a1f').multiplyScalar(1.3)                                         // above 1 on purpose: the shader then drops the baked shade of the screw's hole
 function teinter(t) { const [i, g] = P.foyer(t), v = sm(4.1, 4.4, t) * (1 - sm(VERROU, VERROU + .12, t)), k = i + ':' + g.toFixed(3) + ':' + v.toFixed(3); if (k === teinte) return; teinte = k; for (const b of C) { coul.set(b.c0).lerp(BLEU, i && !b.suj[i] ? g * .9 : 0); if (v && b.vis) coul.lerp(VIF, v); b.lot.setColorAt(b.id, coul) } }
 
 /* ---------- one frame ---------- */
@@ -412,7 +413,7 @@ let survol = null, coupeActif = false, clePose = '', lastGa = -1, lastHb = -1, o
 function figure(t, force) {
   const e = P.e(t), k = P.k(t), so = P.soc(t), sa = P.sangle(t), ba = P.bat(t), st = P.socle(t), ga = P.gare(t), lt = P.lettres(t), uV = P.verre(t), on = P.onde(t)
   const x = P.x(t), y = P.y(t), cap = P.cap(t), hb = sm(6.02, 6.18, t) * (1 - sm(7.8, 8.05, t)), ouvre = .55 * (1 - INTRO.pieces)
-  uni.uE.value = Math.max(e * (1 - sm(FRONT + .1, VERROU, t)), k, so); uni.uB.value = P.bleu(t); uni.uV.value = uV
+  uni.uE.value = Math.max(e * (1 - sm(FRONT + .08, CLAQUE, t)), k, so); uni.uB.value = P.bleu(t); uni.uV.value = uV
   // swap opaque (Early-Z) vs clipped materials only on transition
   const estCoupe = uV > -50; if (estCoupe !== coupeActif) { coupeActif = estCoupe; const M = estCoupe ? MATS_COUPE : MATS_PLEIN; for (let i = 0; i < 4; i++) LOTS[i].material = M[i] }
   teinter(t)
@@ -438,17 +439,17 @@ function figure(t, force) {
       if (simple) {
         m1.copy(BL).multiply(b.loc)
       } else {
-        const de = b.dE * .45, part = b.bas ? Math.max(e, so) : e, ec = part <= 0 ? 0 : part >= 1 ? 1 : sm(de, de + .55, part), ee = assemble ? ec * (1 - ferme(b, t)) : ec
+        const de = b.dE * .45, part = b.bas ? Math.max(e, so) : e, ec = part <= 0 ? 0 : part >= 1 ? 1 : sm(de, de + .55, part), ff = assemble ? ec * (1 - ferme(t)) : ec, ee = assemble && b.roueN >= 0 ? ec * (1 - claque(b, t)) : ff
         let dx = b.off.x * ee, dy = b.off.y * ee, dz = b.off.z * ee
-        const vv = assemble && b.vis ? 1 - visse(b, t) : 0, sortVis = vv * (ec - ee) * (b.vis ? b.vis.d : 0); if (sortVis) { dx += b.vis.l.x * sortVis; dy += b.vis.l.y * sortVis; dz += b.vis.l.z * sortVis }
+        const vv = assemble && b.vis ? 1 - visse(b, t) : 0, sortVis = vv * (ec - ff) * (b.vis ? b.vis.d : 0); if (sortVis) { dx += b.vis.l.x * sortVis; dy += b.vis.l.y * sortVis; dz += b.vis.l.z * sortVis }
         if (ba && b.estBat) { v1.set(dx, dy, dz); sortBatterie(ba); dx = v1.x; dy = v1.y; dz = v1.z }
         if (sa && b.estSan) dz += 95 * sa
         if (ouvre && !b.coque) { const f = ouvre * (.5 + b.h * .5); dx += b.off.x * f; dy += b.off.y * f; dz += b.off.z * f }
         if (b.roule && (dx || dy || dz)) { v1.set(dx, dy, dz).applyQuaternion(l.IQ); dx = v1.x; dy = v1.y; dz = v1.z }
-        if (b.rayon && ee) { dx += b.rayon.x * ee; dy += b.rayon.y * ee; dz += b.rayon.z * ee }
+        if (b.rayon && ff) { dx += b.rayon.x * ff; dy += b.rayon.y * ff; dz += b.rayon.z * ff }
         if (dx || dy || dz) m1.copy(BL).multiply(m2.makeTranslation(dx, dy, dz)).multiply(b.loc)
         else m1.copy(BL).multiply(b.loc)
-        if (e && b.vis) { const g = 1 + .9 * (assemble ? vv : ec); m1.multiply(m2.makeTranslation(b.c.x, b.c.y, b.c.z)).multiply(m2.makeRotationAxis(b.vis.a, vv * TOURS * 2 * Math.PI)).multiply(m2.makeScale(g, g, g)).multiply(m2.makeTranslation(-b.c.x, -b.c.y, -b.c.z)) }
+        if (e && b.vis) { const g = 1 + 1.3 * (assemble ? vv : ec); m1.multiply(m2.makeTranslation(b.c.x, b.c.y, b.c.z)).multiply(m2.makeRotationAxis(b.vis.a, vv * TOURS * 2 * Math.PI)).multiply(m2.makeScale(g, g, g)).multiply(m2.makeTranslation(-b.c.x, -b.c.y, -b.c.z)) }
         if (k > 0) {
           const d = (sortie ? b.dR : b.dK) * .5 + b.h * .08, kk = k >= 1 ? 1 : sm(sortie ? .42 - d * .7 : d, sortie ? 1 - d * .7 : d + .42, k)
           m1.decompose(p1, q1, v1); p1.lerp(v1.set(b.kp.x + x, b.kp.y + y, b.kp.z), kk); p1.z += Math.sin(kk * Math.PI) * (sortie ? 120 : 60) * (.4 + b.h); q1.slerp(b.kq, kk)
@@ -486,7 +487,7 @@ function figure(t, force) {
     if (on > 0) { gare.bobine.material.opacity = on; gare.bobine.material.emissiveIntensity = 1.4 * on }
     for (let i = 0; i < 4; i++) { const m = ONDES[i]; m.visible = on > 0; if (on > 0) { const u = (((t - 10.6) * 4 + ondePhase + i / 4) % 1 + 1) % 1; m.scale.setScalar(70 + 460 * u); m.material.opacity = on * .75 * (1 - u) ** 1.5 * Math.min(1, u * 8) } }
   }
-  const oc = (t - VERROU) / .2; onde.visible = oc > 0 && oc < 1; if (onde.visible) { onde.position.set(x, y, 4); onde.scale.setScalar(300 + 1500 * (1 - (1 - oc) ** 2.4)); onde.material.opacity = .7 * (1 - oc) ** 2 }
+  const To = t < VERROU ? CLAQUE : VERROU, oc = (t - To) / .2; onde.visible = oc > 0 && oc < 1; if (onde.visible) { onde.position.set(x, y, 4); onde.scale.setScalar(300 + 1500 * (1 - (1 - oc) ** 2.4)); onde.material.opacity = .7 * (1 - oc) ** 2 }
   const vu = P.vue(t)
   for (let i = 0; i < 3; i++) VUES[i].visible = vu > 0
   if (vu > 0) {
@@ -640,7 +641,7 @@ function tPourY(y) {
   const s = SEC[i]; return Math.min(s._i + clamp((y - s._y) / s._h, 0, 1) * s._d, FIN)
 }
 // the long plays, seconds -> t. 1: Nano fetches the orange, unfolds and puts it 1.80 m up. 2: it opens, closes again and locks
-const ALLURES = [null, piste([-.3, -.25], [0, 0], [.7, .5], [1.6, .84], [3.5, 1.4], [5.4, 2.62], [5.8, 2.8], [7.7, 3.74], [8.2, 3.95]), piste([-.3, 3.85], [0, 3.95], [1.3, 4.46], [1.7, 4.6], [4.7, 5.22], [5.4, 5.42], [6.2, 5.64])], DUREES = [0, 8.2, 6.2]
+const ALLURES = [null, piste([-.3, -.25], [0, 0], [.7, .5], [1.6, .84], [3.5, 1.4], [5.4, 2.62], [5.8, 2.8], [7.7, 3.74], [8.2, 3.95]), piste([-.3, 3.85], [0, 3.95], [1.3, 4.46], [1.75, 4.58], [2.2, 4.74], [2.65, 4.83], [4.6, 5.36], [4.8, 5.42], [5.6, 5.64])], DUREES = [0, 8.2, 5.6]
 const secondes = (x, n) => { let a = 0, b = DUREES[n]; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (ALLURES[n](m) < x) a = m; else b = m } return (a + b) / 2 }
 const rampe = u => { const a = .012, r = .06, k = 1 / (1 - (a + r) / 2); return u < a ? k * u * u / 2 / a : u > 1 - r ? 1 - k * (1 - u) ** 2 / 2 / r : k * (u - a / 2) }      // off at once, a soft stop
 function etapeProche(y) {
@@ -774,7 +775,7 @@ function enVerre() {      // second pass, over the first: the shells only, as gl
 }
 function image(muet, force) {
   const poseSale = figure(t, force), lumSale = cadre(t)
-  const kk = P.k(t), ee = Math.max(P.e(t) * (1 - sm(FRONT + .1, VERROU, t)), P.soc(t)), bl = P.bleu(t), sSol = (1 - ee * (1 - kk)) * INTRO.ombre * (1 - .75 * clamp((P.verre(t) + 60) / 1480, 0, 1))
+  const kk = P.k(t), ee = Math.max(P.e(t) * (1 - sm(FRONT + .08, CLAQUE, t)), P.soc(t)), bl = P.bleu(t), sSol = (1 - ee * (1 - kk)) * INTRO.ombre * (1 - .75 * clamp((P.verre(t) + 60) / 1480, 0, 1))
   const sx = lettres.visible ? lerp(cCam[0], etat.x, t < 5 ? sm(.05, .62, t) : 0) : etat.x
   contact.voir(sx, cCam[1] * .3, lerp(.62, .5, bl) * sSol, lerp(.2, .42, bl) * sSol * (1 - kk), sombre, poseSale, !kk && !ee)
   if (poseSale || lumSale || force) rendu.shadowMap.needsUpdate = true

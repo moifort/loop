@@ -5,7 +5,7 @@
 - `nano.js`: `P` holds the tracks (joints, base, colours), `CAM` the camera keys, `CHAINE` / `SUIT` / `BASE` the exploded view. Time `t` starts at a section's `data-i` and covers `data-d` units of it (1 by default); section 1 covers 1 to 4, with its only text at the end; before it, `COTES` draws the folded size (77 and 65 cm, then 27 cm in profile) in the robot's own frame. `P.verre` is the height under which the shells turn to glass (the wiring chapter): `coupee` cuts them out of the first pass, `enVerre` draws them again as glass.
 - `nano.bin` and `nano.json`: the robot itself, 356 shapes and 400 bodies, built from the CAD below.
 - `station.bin`: the charging station, from `robot/3d-builds/recharge/station/solides.npz` (`python station.py <solides.npz> ../station.bin`).
-- « Conçu pour durer » (t 4 to 5.64): `P.e` opens the robot, then a front climbs from the base (`FRONT`, `MONTEE`): each body slams home (`ferme`), its screws follow and turn in along their own axis (`visse`, `axeVis`), and all locks at `VERROU` (`choc` shakes the camera and the base, `onde` is the ring on the floor).
+- « Conçu pour durer » (t 4 to 5.64): `P.e` opens the robot, every body slams home at once at `CLAQUE` (`ferme`), the wheels snap on one by one (`ROUE_T`, `claque`), the screws turn in along their own axis from the base up (`visse`, `axeVis`), and all locks at `VERROU`. `HEURTS` lists the hits that shake the camera and the base (`choc`); `onde` is the ring on the floor. The camera keeps the whole robot in frame.
 - `P.bat` slides the battery out, `P.soc` opens the base alone, `P.gare` and `P.onde` show the station.
 - `vendor/three.js`: the parts of three.js r188, meshoptimizer 1.3.0 and lenis 1.3.32 the page uses (all MIT).
 
