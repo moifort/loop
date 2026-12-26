@@ -44,6 +44,10 @@ Emprise 65 × 27 cm, S de 770 mm replié et 1 288 mm déplié, bras de 72 cm, se
 - **Bornes de J1 et J2 du côté qui ne tourne pas**, serrées dans une poche imprimée, retenues par deux doigts souples. Sans vis.
 - **USB 2 dans le S**, pas USB 3. Un câble USB 3 demande 48 mm de rayon (lu), le S en offre 22. La fiche de la caméra de tête donne en USB 2 la couleur en 640 × 480 et la profondeur en 640 × 400, 30 images par seconde : ce que le logiciel demande.
 - **Les coudes du bras sont plus serrés que visé** : 3 × le diamètre aux prises, 5 × dans les boucles (calculé). L'essai d'endurance dira s'ils tiennent.
+- **Trois faisceaux dans le socle** : puissance contre la batterie, roues et USB contre les cartes. Ils suivent le couloir entre les deux murets du berceau, tenus par six colliers qui passent dans neuf trous neufs. L’USB longe la puissance sur 15 cm : aucun effet attendu (estimé), l’essai du sachet 6 le dira.
+- **Une gaine tressée fendue sur les fils du S**, 48 cm dans S1 et 20 cm dans S2. Elle s’ouvre à la main : on change un fil sans rien démonter. **Les boucles de J1 et de J2 restent nues**, une gaine les raidirait. Rien dans S3 : les fils s’y séparent tout de suite. Ceux de la caméra de main doivent y glisser au montage.
+- **Pas de prise rapide au pied du S**, pour ce premier robot : quatre cosses à dévisser et une fiche USB pour l’ôter, mais aucun contact de puissance de plus à sertir ni à surveiller.
+- **Le câble USB du LiDAR ne passe plus sous le berceau.** Il y risquait d’être pincé en posant la plaque. Il passe dessus, avec l’autre USB.
 
 ## Règle de sécurité
 **Une panne de capteur, de fil ou de programme coupe les roues et tient le bras. Seul le bouton d'arrêt coupe tout.** Raison : couper le courant fait descendre le bras. Une panne ne doit pas créer une chute.

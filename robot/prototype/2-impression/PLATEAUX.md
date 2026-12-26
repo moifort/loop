@@ -42,7 +42,7 @@ Double-clique sur le fichier. Si Bambu Studio parle de préréglages personnalis
 | `07-avant-bras` | 4 | 1 | témoin lu, dossier choisi (E1) | Avant-bras (coude), avant-bras (poignet) | 7 h 40 | 177 g | **Reviens voir après une heure** : la pièce repose sur ses supports. Emboîte les deux moitiés, à la main, jusqu’à l’épaulement. |
 | `08-bras` | 5 | 1 | témoin lu, dossier choisi (E1) | Bras (coude) | 5 h 25 | 132 g | **Reviens voir après une heure** : la pièce repose sur ses supports. |
 | `08b-bras` | 6 | 1 | témoin lu, dossier choisi (E1) | Bras (épaule) | 7 h 10 | 163 g | **Reviens voir après une heure** : la pièce repose sur ses supports. Emboîte ensuite les deux moitiés. |
-| `04-berceau` | 7 | 2 | E1, E2 et E4 réussis | Berceau de la batterie | 5 h 20 | 166 g |  |
+| `04-berceau` | 7 | 2 | E1, E2 et E4 réussis | Berceau de la batterie | 5 h 25 | 166 g |  |
 | `05-cassette-avant` | 8 | 2 | E1, E2 et E4 réussis | Cassette avant | 10 h 50 | 306 g |  |
 | `06-cassette-arriere` | 9 | 2 | E1, E2 et E4 réussis | Cassette arrière | 11 h 15 | 319 g |  |
 | `09-s1-2` | 10 | 3 | éprouvette neuve à 20 kg au moins, colle bonne (E1) | S1-2 | 11 h 25 | 302 g | Regarde la tranche du tenon : pleine, 4 mm environ, sans lamelles. Sinon, n’imprime pas les autres sections. |

@@ -9,10 +9,10 @@ const benchHealth = {
    "unite": "mm",
    "cle": "marge_arret",
    "preuve": "Calculé",
-   "valeur": 24.4,
+   "valeur": 24.5,
    "date": "2026-12-26",
-   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.450, s2=1.052, s3=1.138, socle=3.021, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Tiroir de la caméra affleurant",
+   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, socle=3.029, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Gaine et trois faisceaux",
    "tenu": true,
    "pire": false
   },
@@ -26,8 +26,8 @@ const benchHealth = {
    "preuve": "Calculé",
    "valeur": 11.6,
    "date": "2026-12-26",
-   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.450, s2=1.052, s3=1.138, socle=3.021, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Tiroir de la caméra affleurant",
+   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, socle=3.029, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Gaine et trois faisceaux",
    "tenu": true,
    "pire": false
   },
@@ -41,8 +41,8 @@ const benchHealth = {
    "preuve": "Calculé",
    "valeur": 79.0,
    "date": "2026-12-26",
-   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.450, s2=1.052, s3=1.138, socle=3.021, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Tiroir de la caméra affleurant",
+   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, socle=3.029, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Gaine et trois faisceaux",
    "tenu": true,
    "pire": false
   },
@@ -56,8 +56,8 @@ const benchHealth = {
    "preuve": "Calculé",
    "valeur": 31.0,
    "date": "2026-12-26",
-   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.450, s2=1.052, s3=1.138, socle=3.021, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Tiroir de la caméra affleurant",
+   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, socle=3.029, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Gaine et trois faisceaux",
    "tenu": true,
    "pire": false
   },
@@ -71,8 +71,8 @@ const benchHealth = {
    "preuve": "Calculé",
    "valeur": 38.0,
    "date": "2026-12-26",
-   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.450, s2=1.052, s3=1.138, socle=3.021, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Tiroir de la caméra affleurant",
+   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, socle=3.029, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Gaine et trois faisceaux",
    "tenu": true,
    "pire": false
   },
@@ -86,8 +86,8 @@ const benchHealth = {
    "preuve": "Calculé",
    "valeur": 68.0,
    "date": "2026-12-26",
-   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.450, s2=1.052, s3=1.138, socle=3.021, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Tiroir de la caméra affleurant",
+   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, socle=3.029, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Gaine et trois faisceaux",
    "tenu": true,
    "pire": false
   },
@@ -101,8 +101,8 @@ const benchHealth = {
    "preuve": "Calculé",
    "valeur": 67.0,
    "date": "2026-12-26",
-   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.450, s2=1.052, s3=1.138, socle=3.021, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Tiroir de la caméra affleurant",
+   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, socle=3.029, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Gaine et trois faisceaux",
    "tenu": true,
    "pire": false
   },
@@ -116,8 +116,8 @@ const benchHealth = {
    "preuve": "Calculé",
    "valeur": 0.76,
    "date": "2026-12-26",
-   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.450, s2=1.052, s3=1.138, socle=3.021, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Tiroir de la caméra affleurant",
+   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, socle=3.029, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Gaine et trois faisceaux",
    "tenu": true,
    "pire": false
   },
@@ -483,7 +483,7 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 1.89,
+   "score": 1.87,
    "estime": 5.4
   }
  ],
@@ -620,6 +620,20 @@ const benchHealth = {
    "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.450, s2=1.052, s3=1.138, socle=3.021, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
    "masse": 26.42,
    "marge_arret": 24.4,
+   "marge_freinage": 11.6,
+   "j1": 79.0,
+   "j2": 31.0,
+   "j3": 38.0,
+   "j4": 68.0,
+   "j5": 67.0,
+   "charge_max": 0.76
+  },
+  {
+   "date": "2026-12-26",
+   "version": "Gaine et trois faisceaux",
+   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, socle=3.029, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "masse": 26.44,
+   "marge_arret": 24.5,
    "marge_freinage": 11.6,
    "j1": 79.0,
    "j2": 31.0,

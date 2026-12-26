@@ -36,9 +36,9 @@ Nano est un robot de maison : un socle à quatre roues, un pied en forme de S qu
 | **6** | [Le socle roule](#sachet-6) | Électronique posée, batterie branchée, trente minutes au sol | 2 h 03 | 1, 2 plus à l’aise à l’étape 6.1 | – |
 | **7** | [Les trois réducteurs](#sachet-7) | Trois blocs identiques, un moteur dans chacun | 3 h 20 | 1 | 29 |
 | **8** | [La main, l’avant-bras et le bras](#sachet-8) | Tout le bras, câblé, sur la table | 2 h 12 | 1 | 36 |
-| **9** | [S1 debout](#sachet-9) | La première section sur le socle | 48 min | 1, et 2 à l’étape 9.3 | 5 |
+| **9** | [S1 debout](#sachet-9) | La première section sur le socle | 55 min | 1, et 2 à l’étape 9.3 | 5 |
 | **10** | [S2 sur S1](#sachet-10) | Le S à mi-hauteur | 46 min | 1, et 2 à l’étape 10.3 et à l’essai | 4 |
-| **11** | [La tête, puis Nano entier](#sachet-11) | Caméra, hub et bras dans S3, posés sur J2 | 3 h 03 | 1, et 2 aux étapes 11.7 et 11.8, aux essais et à M1 | 20 |
+| **11** | [La tête, puis Nano entier](#sachet-11) | Caméra, hub et bras dans S3, posés sur J2 | 3 h 13 | 1, et 2 aux étapes 11.7 et 11.8, aux essais et à M1 | 20 |
 
 **Temps d’attente** : témoin recollé, 24 h. S1 et S2 collées, 24 h à 20 °C, pendant les sachets 3 et 4. Capot J4, 24 h, pendant les sachets 9 et 10, puis l’essai E14. S3, 24 h de plus au sachet 11. Frein-filet, une nuit avant de rouler. Écrous M4 à resserrer 24 h après la pose, puis après une heure d’usage. Impression : à lancer dès que le témoin a dit oui, plateaux et heures dans [PLATEAUX.md](../2-impression/PLATEAUX.md).
 
@@ -686,11 +686,15 @@ Imprimer [`img/vis-grandeur-nature.pdf`](img/vis-grandeur-nature.pdf) à 100 %. 
 
 *1 h 15*
 
+![Étape 5.4](img/5.4.png)
+
 - [ ] Poser les deux plaques côte à côte, comme dans le robot.
+- [ ] **Six colliers d’abord, ouverts, dans les trous des deux murets du berceau.** Trois dans le grand muret, côté batterie : entrer par le trou du bas, ressortir par celui du haut. Trois dans le petit, côté cartes : entrer par le trou du bas, repasser par-dessus. Après la batterie, on ne passe plus derrière.
 - [ ] Poser les câbles un par un : C1, C2, C6, C7, C8, C5, C17, C23. Cocher la liste.
+- [ ] **Les ranger dans le couloir, entre les deux murets** (image 5.4). Contre la batterie, la **puissance** : le jaune, le rouge et le noir de la charge (C3), l’orange du bouton (C4), le rouge du convertisseur (C6). Contre les cartes, en bas, les **roues** : C8, puis C9 à l’étape 6.4. Au-dessus, l’**USB** : C17 et C23.
 - [ ] Fils de l’ordinateur, patte par patte : rouge sur 2, noir du petit relais sur 6, **noir du bouton sur 14**, vert sur 17, blanc sur 18. Le bleu, pour la 16, reste débranché, son bout isolé.
 - [ ] Relais au point vert, tenu en main : enfiler la cosse 87a d’abord, puis les quatre autres. Orange sur 86, noir sur 85. Il se pose à l’étape 6.1.
-- [ ] Attacher avec des colliers dans les fentes.
+- [ ] Attacher les fils de la platine dans ses quatre fentes. **Ne pas serrer encore les six colliers du berceau** : il manque des fils.
 
 **L’erreur possible** : les fils 85 et 86 du relais échangés.
 **Ce qui la montre** : Le fusible de 5 A saute à la mise en marche, et le relais peut être perdu. Relire les deux couleurs avant d’aller plus loin.
@@ -799,6 +803,7 @@ Imprimer [`img/vis-grandeur-nature.pdf`](img/vis-grandeur-nature.pdf) à 100 %. 
 
 - [ ] Poser le support sur sa vis, ses fils branchés, la fiche XT60 à côté. Le tenir : il penche tant que l’écrou n’est pas mis. Écrou M6 à 1 N·m.
 - [ ] Ensuite seulement, entrer la fiche XT60 dans son fourreau. Un collier derrière la butée.
+- [ ] Ranger les trois fils de charge (C3) dans le couloir, contre le grand muret. Deux colliers autour d’eux, devant le berceau.
 - [ ] Chargeur branché, multimètre entre les bornes W7 et W8 : 12,6 V, sans signe moins. Rien du tout : ce chargeur attend peut-être la batterie, relire à l’étape 6.7. Débrancher le chargeur.
 - [ ] Mettre le bouchon jaune (**BC**) sur la prise. Il ne s’ôte que pour charger.
 
@@ -813,6 +818,7 @@ Imprimer [`img/vis-grandeur-nature.pdf`](img/vis-grandeur-nature.pdf) à 100 %. 
 
 - [ ] Poser le support du bouton sur ses trois crochets, appuyer : clic. Appuyer fort sur le bouton : rien ne bouge.
 - [ ] Brancher les deux câbles de roues sur la carte, puis tirer un peu : rien ne sort. Les doigts ne passent pas : ôter l’écrou du berceau, le lever d’une main, brancher, le reposer. Il descend avec ses prises (calculé). Aucun USB : ils se branchent à l’étape 6.7.
+- [ ] **Fermer le faisceau des roues et l’USB** : C9 en bas du couloir, contre le petit muret, C17 et C23 au-dessus. Serrer ses trois colliers, en ajouter un autour des deux USB. Les quatre fils du bouton ensemble : deux colliers.
 
 **L’erreur possible** : un fil du bouton arraché en posant son support.
 **Ce qui la montre** : Refaire le contrôle des deux orange (5.5), avant tout fusible.
@@ -1296,12 +1302,12 @@ Imprimer [`img/vis-grandeur-nature.pdf`](img/vis-grandeur-nature.pdf) à 100 %. 
 <a id="sachet-9"></a>
 ## Sachet 9 · S1 debout
 
-**À la fin** : la première section sur le socle. **48 min**, personnes : 1, et 2 à l’étape 9.3.
+**À la fin** : la première section sur le socle. **55 min**, personnes : 1, et 2 à l’étape 9.3.
 
 **À poser sur la table**
 
 - Imprimé, numéro du plateau entre parenthèses : Couvercle porteur de J1 (12).
-- Acheté : 3 × Bornes à leviers 3 entrées (**W3**).
+- Acheté : 3 × Bornes à leviers 3 entrées (**W3**) ; Gaine tressée fendue, 3 m (**GF**).
 - À sortir aussi : S1 collée, le bloc J1 fini. S-A, S-B, C12, la rallonge USB de 2 m (C18), le socle batterie débranchée.
 - Vis : 2 M4 × 40 (**V11**), 1 M4 × 25 (**V10**), 2 M6 × 130 tête H (**V13**), 2 écrous M6 (**V15**).
 
@@ -1329,13 +1335,14 @@ Imprimer [`img/vis-grandeur-nature.pdf`](img/vis-grandeur-nature.pdf) à 100 %. 
 
 ### 9.2 Fermer le couvercle J1
 
-*8 min · 2 M4 × 40 à 0,4 N·m, 1 M4 × 25 à 0,4 N·m*
+*15 min · 2 M4 × 40 à 0,4 N·m, 1 M4 × 25 à 0,4 N·m*
 
 ![Étape 9.2](img/9.2.png)
 
 - [ ] Engager les sept dents, puis poser.
 - [ ] Serrer deux M4 × 40 et une M4 × 25, à 0,4 N·m, sans frein-filet ni rondelle. Un trait de feutre, de la tête de la vis à la pièce. Resserrer une fois le lendemain.
-- [ ] Coucher les fils dans la goulotte de S1, par son côté ouvert. Un collier tous les 15 cm, dont deux dans les fenêtres du fond.
+- [ ] **Habiller les fils de S1** : couper 48 cm de gaine fendue, un tour de ruban noir à chaque bout pour qu’elle ne s’effiloche pas, l’ouvrir du doigt, y coucher les deux rouges, les deux noirs et le câble USB. Elle se referme seule. Elle commence à la sortie du pied et finit 3 cm avant les bornes de J1. **Rien autour de la boucle de J1 : elle doit bouger.**
+- [ ] Coucher la gaine dans la goulotte de S1, par son côté ouvert. Un collier tous les 15 cm, dont deux dans les fenêtres du fond.
 
 **L’erreur possible** : la M4 × 25 mise à la place d’une × 40.
 **Ce qui la montre** : La courte va seule devant. Trop courte, elle tourne sans serrer.
@@ -1386,7 +1393,7 @@ Imprimer [`img/vis-grandeur-nature.pdf`](img/vis-grandeur-nature.pdf) à 100 %. 
 
 ![Étape 10.1](img/10.1.png)
 
-- [ ] Poser S2 sur une chaise, contre S1. Coucher dans sa goulotte les fils qui sortent de J1.
+- [ ] Poser S2 sur une chaise, contre S1. Habiller les fils qui sortent de J1 de 20 cm de gaine fendue : elle commence à l’entrée de S2, après la boucle de J1, et finit avant celle de J2. La coucher dans la goulotte. **Les deux boucles restent nues.**
 - [ ] **Avant la cartouche, coucher la boucle de J2 dans S2-2** : S-B, le noir et le blanc qui montent, le câble USB. **Laisser à chaque fil 6 cm de boucle hors de l’anneau, à la règle.**
 - [ ] Sortir la queue du moteur par la fenêtre.
 - [ ] Tirer la boucle de 6 cm vers le haut, hors de l’anneau. Pousser la cartouche par le dos, mât vers le haut. Aucun fil dessous. Repousser la boucle.
@@ -1433,7 +1440,7 @@ Imprimer [`img/vis-grandeur-nature.pdf`](img/vis-grandeur-nature.pdf) à 100 %. 
 <a id="sachet-11"></a>
 ## Sachet 11 · La tête, puis Nano entier
 
-**À la fin** : caméra, hub et bras dans S3, posés sur J2. **3 h 03**, personnes : 1, et 2 aux étapes 11.7 et 11.8, aux essais et à M1.
+**À la fin** : caméra, hub et bras dans S3, posés sur J2. **3 h 13**, personnes : 1, et 2 aux étapes 11.7 et 11.8, aux essais et à M1.
 
 **À poser sur la table**
 
@@ -1578,12 +1585,13 @@ Imprimer [`img/vis-grandeur-nature.pdf`](img/vis-grandeur-nature.pdf) à 100 %. 
 
 ### 11.8 Relier le câblage du S, en bas et en haut
 
-*40 min · à deux*
+*50 min · à deux*
 
 ![Étape 11.8](img/11.8.png)
 
 - [ ] Batterie débranchée. **Ôter F1, F2, F3 et les voies 3 et 4** : ils sont posés depuis l’étape 6.7. Une personne tient le bras, sangle fermée.
 - [ ] Rouge de S-A sur la voie 1, rouge de S-B sur la voie 2. Leurs deux noirs sur la barre 0 V. Recompter les cosses noires : dix.
+- [ ] **Fermer le faisceau de puissance** : les quatre fils du S dans le couloir, contre le grand muret, avec ceux de la charge. Serrer ses trois colliers à la pince, en ajouter deux entre eux, et un autour des quatre fils du S, juste avant qu’ils montent.
 - [ ] Par la place de la caméra : S-B, son rouge dans PH, trou 1, son noir dans MH, trou 1. Le noir qui monte de J2 dans MH, trou 2. Le blanc dans la prise b de la carte du bras.
 - [ ] Tirer sur chaque fil.
 - [ ] Brancher le câble USB sur l’ordinateur en dernier.

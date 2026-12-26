@@ -39,7 +39,7 @@ palier_roue@palier_avant_droite,03p-moyeux-paliers,40.0,35.0,23.0,0.00 1.00 0.00
 palier_roue@palier_arriere_gauche,03p-moyeux-paliers,40.0,35.0,23.0,0.00 -1.00 0.00,869,565,arbre,0,6,60,projet
 palier_roue@palier_arriere_droite,03p-moyeux-paliers,40.0,35.0,23.0,0.00 1.00 0.00,869,565,arbre,0,6,60,projet
 cale_butee_j1,03p-moyeux-paliers,11.4,10.8,6.8,1.00 0.00 0.00,76,0,non,4,99,100,projet
-berceau_batterie,04-berceau,200.0,241.5,68.5,0.00 0.00 1.00,31274,1152,arbre,0,4,25,projet
+berceau_batterie,04-berceau,200.0,241.5,68.5,0.00 0.00 1.00,31274,1229,arbre,0,4,25,projet
 cassette_avant,05-cassette-avant,244.3,204.9,68.0,0.00 0.00 1.00,9241,14757,droit,0,6,50,projet
 cassette_arriere,06-cassette-arriere,244.3,204.9,93.6,0.00 0.00 1.00,9241,14790,droit,0,6,50,projet
 avant_bras,07-avant-bras,228.6,85.1,84.9,0.00 -1.00 1.00,77,1839,arbre,8,3,8,projet

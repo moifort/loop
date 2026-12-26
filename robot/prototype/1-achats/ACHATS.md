@@ -1,6 +1,6 @@
 # Quoi commander, chez qui, dans quel ordre
 
-**Une vague ne part que si ses essais ont dit oui.** Quatre vagues, **7 206 € en tout** (montants arrondis). La première coûte 1 084 € et répond à la grande question : le gros moteur tient-il le poids de Nano ?
+**Une vague ne part que si ses essais ont dit oui.** Quatre vagues, **7 218 € en tout** (montants arrondis). La première coûte 1 084 € et répond à la grande question : le gros moteur tient-il le poids de Nano ?
 
 La liste complète est dans `achats.csv`, rangée par vague puis par boutique. Suivre la colonne « nombre à mettre au panier » : un lot de 30 vis compte pour un. Les essais sont dans `../6-essais/PLAN.md`.
 
@@ -73,7 +73,7 @@ Un stock change dans la journée : relire chaque page avant de payer.
 | Vague | Part quand | Si c'est non |
 |---|---|---|
 | **1** · 2 576 € | **E3** : le ST-3200 porte 1,75 kg au levier pendant 30 minutes, sous 60 °C, à 12,0 puis à 12,6 V | on s'arrête, 1 084 € dépensés. Suite dans le plan d'essais |
-| **2** · 2 227 € | **E1** : la pièce témoin et sa colle tiennent. **E2** : les moteurs reçus sont les bons. **E4** : la roue tourne sans forcer | on corrige l'impression ou la roue, rien d'autre n'est acheté |
+| **2** · 2 239 € | **E1** : la pièce témoin et sa colle tiennent. **E2** : les moteurs reçus sont les bons. **E4** : la roue tourne sans forcer | on corrige l'impression ou la roue, rien d'autre n'est acheté |
 | **La batterie et son chargeur**, dans la vague 2 | les **deux papiers** sont arrivés, et Rebelcell accepte **par écrit** la charge de nuit sans surveillance | chercher une autre batterie |
 | **3** · 1 319 € | **E5 et E6** : le premier bloc tient la charge, puis vingt arrêts brusques | on retouche ce bloc avant de payer les deux autres |
 
@@ -95,9 +95,9 @@ Après le 22 janvier, le Nouvel An chinois ajoute deux à trois semaines aux mot
 - **123roulement**, 117 €, port compris. Il reste **un** seul 3809 : le prendre dès le oui.
 - **Ameco**, une couronne, 42 €. Livraison en France à demander. En cas de refus, l'usineur la taille au fil, environ 150 € (estimé).
 
-## Vague 2 · 2 227 €
+## Vague 2 · 2 239 €
 
-openELAB 760 € (caméra de tête, LiDAR, petits moteurs, fils) · Reichelt 447 € (ordinateur, carte microSD et son lecteur, électricité, plastique, câble et manchons de la caméra de main) · Rebelcell 379 €, **après les papiers** · goBILDA 308 € (roues ; port et taxes estimés) · Amazon.fr 286 € (caméra de main, manette, fils, pince à petits contacts, et trois outils) · Waveshare 16 € · GoTronic 14 € · Audiophonics 11 € · FIXNVIS 6 € (la goupille de butée de J3, port estimé).
+openELAB 760 € (caméra de tête, LiDAR, petits moteurs, fils) · Reichelt 447 € (ordinateur, carte microSD et son lecteur, électricité, plastique, câble et manchons de la caméra de main) · Rebelcell 379 €, **après les papiers** · goBILDA 308 € (roues ; port et taxes estimés) · Amazon.fr 286 € (caméra de main, manette, fils, pince à petits contacts, et trois outils) · Waveshare 16 € · GoTronic 14 € · Pearl 12 €, port compris (3 m de gaine fendue pour les fils du S) · Audiophonics 11 € · FIXNVIS 6 € (la goupille de butée de J3, port estimé).
 
 - **Les trois outils** : un tournevis qui affiche le couple, de 0,3 à 8 N·m, avec ses embouts, 60 €. Toutes les vis de la notice ont un chiffre, il le lit. Un testeur USB-C, 15 € : il montre la tension sans mettre de pointe au fond d'une fiche. Un jeu de clés Torx coudées, 8 €, pour une vis du haut : mesurer le petit bout, 15 mm au plus.
 

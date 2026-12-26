@@ -26,7 +26,7 @@
 
 | | |
 |---|---|
-| Prix | 7 206 € en quatre commandes : 1 084, 2 576, 2 227 et 1 319 € (60 % lu chez le vendeur, 40 % estimé, aucun devis) |
+| Prix | 7 218 € en quatre commandes : 1 084, 2 576, 2 239 et 1 319 € (60 % lu chez le vendeur, 40 % estimé, aucun devis) |
 | Forme | inchangée : 65 × 27 cm, S de 770 mm replié et 1 288 mm déplié, bras de 72 cm |
 | Poids | 26,4 kg à vide, dont 12,7 de lest et de plaques d’acier |
 | Équilibre | 24 mm de marge à l’arrêt (20 demandés), 11 mm au freinage (10 demandés) |
