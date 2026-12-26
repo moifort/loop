@@ -96,7 +96,7 @@ footer a { border-radius: 6px; min-height: 32px; text-underline-offset: 4px }
   .mesure { font-size: 13px } .mesure b { font-size: 24px }
   .nuit .txt:not(.large)::before { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: 46%; background: linear-gradient(transparent, #1a50ea 45%) }
   .accueil { padding: 0 12px calc(max(14px, env(safe-area-inset-bottom)) + 84px) } .large { flex-direction: column; justify-content: flex-start; padding: 78px 22px 0; gap: 4px }
-  .nuit .txt.sens::before { content: none } .sens ul { gap: 8px } .sens li p { display: none } .sens li.actif p { display: block } .objet { font-size: 12px }
+  .nuit .txt.sens::before, .nuit .txt.nerfs::before { content: none } .sens ul { gap: 8px } .sens li p { display: none } .sens li.actif p { display: block } .objet { font-size: 12px }
   .eti { font-size: 14px } dl { grid-template-columns: minmax(0, 1fr) }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
