@@ -1,0 +1,20 @@
+partdown 3
+part "Fils du 48 V" {
+  material "Copper and silicone" (density: 3500 kg/m3)
+  bought
+  designation "Cordon 48 V du bloc, coupé à 15 cm, et 15 cm de fil silicone AWG20"
+  color "#24272c"
+  // Du bloc à la carte de coupure, puis au circuit. Plus de prise ronde : deux contacts de moins à surveiller
+
+  plus_entree = tube(along: [[73 mm, 70.4 mm, 21.15 mm], [81.6 mm, 70.4 mm, 21.15 mm], [81.6 mm, 40 mm, 21.15 mm], [68.8 mm, 5 mm, 14.4 mm], [68.8 mm, -20.05 mm, 14.4 mm]], d: 1.8 mm, bend: 5.4 mm)
+  moins_entree = tube(along: [[73 mm, 68.4 mm, 21.15 mm], [78.45 mm, 68.4 mm, 21.15 mm], [78.45 mm, 40 mm, 21.15 mm], [65.6 mm, 5 mm, 14.4 mm], [65.6 mm, -20.05 mm, 14.4 mm]], d: 1.8 mm, bend: 5.4 mm)
+  plus_sortie = tube(along: [[59.2 mm, -20.05 mm, 14.4 mm], [59.2 mm, -11 mm, 14.4 mm], [27.35 mm, -11 mm, 14.4 mm]], d: 1.8 mm, bend: 5.4 mm)
+  moins_sortie = tube(along: [[62.4 mm, -20.05 mm, 14.4 mm], [62.4 mm, -5 mm, 14.4 mm], [27.35 mm, -5 mm, 14.4 mm]], d: 1.8 mm, bend: 5.4 mm)
+  color plus_entree "#c8443a"
+  color plus_sortie "#c8443a"
+  color moins_entree "#24272c"
+  color moins_sortie "#24272c"
+
+  // Origine : centre du boîtier, au sol. Ce repère est le centre de la plaque
+  frame o = place(origin: [386 mm, -107 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

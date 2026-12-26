@@ -66,6 +66,16 @@
   "batterie": 42.061,
   "recepteur": 65.424
  },
+ "boitier": {
+  "fil_inductance_pct": 1.482,
+  "fil_chaleur_W": 0.035,
+  "cartes_nuit_normale": 32.688,
+  "bloc_nuit_normale": 44.38,
+  "cartes_canicule": 47.688,
+  "bloc_canicule": 59.38,
+  "cartes_pire_cas": 51.521,
+  "bloc_pire_cas": 61.446
+ },
  "controle_maille_C": 0.002,
  "montee": {
   "recepteur_95pct_h": 1.333,

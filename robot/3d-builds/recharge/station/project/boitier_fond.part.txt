@@ -1,0 +1,57 @@
+partdown 3
+part "Fond du boîtier, porte le bloc et les cartes" {
+  material "PETG"
+  made by print(walls: 4, infill: 30)
+  color "#b5b0a5"
+
+  // Prendre un PETG ignifugé (UL94 V-0) pour le fond et le capot : ils entourent le bloc et le circuit
+  sketch fond_plan on xy(3 mm) { fond = rect(157.4 mm, 166.4 mm, center: [4.5 mm, 3 mm], corner: 5.2 mm) }
+  fond = extrude(fond_plan, 2.4 mm)
+  // Deux languettes à gauche, prises dans le capot
+  sketch languettes_plan on xy(4.2 mm) { languettes = repeat(rect(3 mm, 14 mm), at: [[-74.4 mm, -55 mm], [-74.4 mm, 5 mm]]) }
+  languettes = extrude(languettes_plan, 1.2 mm)
+
+  // Cloison : le bloc d’un côté, les cartes de l’autre, chacun son air
+  sketch cloison_plan on xy(5.3 mm) {
+    cloison = rect(125 mm, 1.8 mm, center: [-11.6 mm, 27.5 mm])
+  }
+  cloison = extrude(cloison_plan, 29 mm)
+  // Le bloc d’alimentation entre des ergots, 4 mm d’air de chaque côté
+  sketch ergots_plan on xy(5.3 mm) {
+    devant = repeat(rect(5 mm, 4 mm), at: [[-64 mm, 30.2 mm], [-11 mm, 30.2 mm], [42 mm, 30.2 mm]])
+    derriere = repeat(rect(5 mm, 3.4 mm), at: [[-64 mm, 84.3 mm], [-11 mm, 84.3 mm], [42 mm, 84.3 mm]])
+    bout = repeat(rect(2.4 mm, 6 mm), at: [[52.6 mm, 38 mm], [52.6 mm, 80 mm]])
+  }
+  ergots = extrude(ergots_plan, 14 mm)
+  // L’air entre par-dessous, le long du bloc
+  sketch air_plan on fond.top { air = repeat(slot(from: [-20 mm, 0], to: [20 mm, 0], width: 3 mm), at: [[-37.5 mm, 30.4 mm], [15.5 mm, 30.4 mm], [-37.5 mm, 84.3 mm], [15.5 mm, 84.3 mm]]) }
+  air = cut(air_plan)
+
+  // Le circuit : quatre appuis, deux crochets devant, quatre butées. Le capot le tient par-dessus, aucun clip à plier
+  sketch appuis_plan on xy(5.3 mm) { appuis = repeat(rect(8 mm, 8 mm), at: [[8 mm, 17.8 mm], [-66.2 mm, 17.8 mm], [21.8 mm, -70.2 mm], [-66.2 mm, -70.2 mm]]) }
+  appuis = extrude(appuis_plan, 3.1 mm)
+  sketch crochets_plan on yz(-0.2 mm) { crochet = polygon([[-79.6 mm, 5.3 mm], [-76.4 mm, 5.3 mm], [-76.4 mm, 10.4 mm], [-74.2 mm, 10.4 mm], [-74.2 mm, 11.2 mm], [-75.4 mm, 12.4 mm], [-79.6 mm, 12.4 mm]]) }
+  crochets = extrude(crochets_plan, 12 mm)
+  autres_crochets = repeat(crochets, count: 2, by: [-56 mm, 0, 0])
+  sketch butees_plan on xy(5.3 mm) {
+    arriere = repeat(rect(10 mm, 2.8 mm), at: [[-42.2 mm, 25.5 mm], [-2.2 mm, 25.5 mm]])
+    droite = rect(2 mm, 10 mm, center: [29.2 mm, -50 mm])
+    gauche = rect(1.6 mm, 10 mm, center: [-73.3 mm, -30 mm])
+  }
+  butees = extrude(butees_plan, 4.3 mm)
+
+  // La carte de coupure : un cadre et un crochet
+  sketch cadre_plan on xy(5.3 mm) { cadre = rect(19.6 mm, 45.6 mm, center: [64 mm, -41 mm]) - rect(16.4 mm, 42.4 mm, center: [64 mm, -41 mm]) }
+  cadre = extrude(cadre_plan, 4.1 mm)
+  sketch cales_plan on xy(5.3 mm) { cales = repeat(rect(17 mm, 4 mm), at: [[64 mm, -59 mm], [64 mm, -23 mm]]) }
+  cales = extrude(cales_plan, 2.9 mm)
+  sketch bec_plan on yz(60 mm) { bec = polygon([[-63.8 mm, 5.3 mm], [-62.2 mm, 5.3 mm], [-62.2 mm, 10.1 mm], [-60.6 mm, 10.1 mm], [-60.6 mm, 10.5 mm], [-61.4 mm, 11.3 mm], [-63.8 mm, 11.3 mm]]) }
+  bec = extrude(bec_plan, 8 mm)
+
+  // Deux vis par-dessous, têtes noyées
+  vis = hole(fond.bottom, at: [[78.4 mm, 75.4 mm], [78.4 mm, -81.4 mm]], d: 3.4 mm, countersink_d: 6.4 mm)
+
+  frame print_bed = place(origin: [0, 0, 3 mm], z: [0, 0, -1], x: [1, 0, 0])
+  // Origine : centre du boîtier, au sol. Ce repère est le centre de la plaque
+  frame o = place(origin: [386 mm, -107 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

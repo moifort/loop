@@ -46,6 +46,24 @@ def coupure(w, seuil=60.):
     return pire
 
 
+def boitier(cartes, bloc, piece):
+    """Air in the two halves of the single box, °C: boards, sealed supply. Skin: 8 W/m2K inside and outside, floor left out.
+    Boards: slots on three sides, 60 of them. Supply: chimney from the slots under it to the grille above. The two halves exchange heat through the partition and the supply's end."""
+    from scipy.optimize import fsolve
+    g = 9.81 / 300; rho = 1.2 * 1005; fente = 2.6e-3 * 20.2e-3
+    a1, a2 = .163 * .111 + (.163 + 2 * .111) * .037, .163 * .061 + (.163 + 2 * .061) * .037
+    bas, haut = 4 * 43e-3 * 3e-3, 19 * 48e-3 * 2.6e-3; s = bas * haut / np.hypot(bas, haut)
+    air1 = lambda d: 4 * a1 + rho * .2 * 60 * fente * np.sqrt(g * max(d, .1) * 20.2e-3); air2 = lambda d: 4 * a2 + rho * .6 * s * np.sqrt(2 * g * max(d, .1) * .032)
+    x = fsolve(lambda d: (cartes - air1(d[0]) * d[0] + .025 * (d[1] - d[0]), bloc - air2(d[1]) * d[1] - .025 * (d[1] - d[0])), (12., 20.))
+    return piece + x[0], piece + x[1]
+
+
+def fil(b, p, metres=.6, tours=11, ecart=3.3, diametre=3.):
+    """The coil's two wires, lengthened to reach the box: inductance added, % of the coil's own, and heat, W"""
+    ajout = 4e-7 * metres * (np.log(2 * ecart / diametre) + .25); r = 1.72e-8 * 1.12 * 1.4 / (np.pi * (diametre * 5e-4) ** 2 * .45) * 2 * metres
+    return 100 * ajout / (b.L[0, 0] * tours ** 2), r * (b.marche(p)["ni"] / tours) ** 2
+
+
 def etude():
     R, b = {}, Bobines()
     m = b.marche(en.pertes(1, 1)[0]); ni = m["ni"]
@@ -71,6 +89,8 @@ def etude():
         R[n] = dict(chaleur_robot_W=sum(v for k, v in w.items() if k != "bobine_sol"), circuit_mural_W=sol,
                     dessus_plaque=t["dessus_plaque"][0], bobine=t["bobine"][0], plancher=t["plancher"][0], lest=t["lest"][1],
                     batterie=t["batterie"][0], recepteur=t["recepteur"][0])
+    f = fil(b, en.pertes(1, 1)[0]); R["boitier"] = dict(fil_inductance_pct=f[0], fil_chaleur_W=f[1], **{f"{q}_{n}": v for n, k, T in (("nuit_normale", 1, 20), ("canicule", 1, 35), ("pire_cas", 0, 35)) for p, total in (en.pertes(1, k),)
+                                                                                                        for q, v in zip(("cartes", "bloc"), boitier(R[n]["circuit_mural_W"], (p + total) * (1 / en.ETA_SECTEUR - 1), T))})
     for n, p in PIECES.items():
         for i, s in enumerate(("", "_plein")):
             c = Nano({"piece": objets[n][i]}, 20., piece=(0, .886 * p[0], max(p[1], .5))).permanent(); R["bobines"][f"{n}{s}_C"] = c.lire()["piece"][0]
@@ -93,6 +113,8 @@ CIBLES = [
     ("Champ au bord de Nano, µT", ("bobines", "champ_bord_plein_uT"), "<=", 27), ("Batterie, nuit normale, °C", ("nuit_normale", "batterie"), "<=", 25),
     ("Batterie, pire cas, °C", ("pire_cas", "batterie"), "<=", 45), ("Dessus de la plaque, pire cas, °C", ("pire_cas", "dessus_plaque"), "<=", 48),
     ("Circuit de Nano, nuit normale, °C", ("nuit_normale", "recepteur"), "<=", 55), ("Recharge à 1 A, h", ("energie", "recharge_1A_h"), "<=", 12),
+    ("Boîtier, air des cartes, pire cas, °C", ("boitier", "cartes_pire_cas"), "<=", 55), ("Boîtier, air du bloc, pire cas, °C", ("boitier", "bloc_pire_cas"), "<=", 66),
+    ("Inductance ajoutée par 60 cm de fil, %", ("boitier", "fil_inductance_pct"), "<=", 3),
     ("Papier aluminium quand les sondes coupent, °C", ("bobines", "feuille_alu_a_la_coupure_C"), "<=", 85),
     ("Écart avec la formule de Maxwell, %", ("bobines", "controle_maxwell"), "<=", 3), ("Effet de la maille, °C", ("controle_maille_C",), "<=", .5),
 ]

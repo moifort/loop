@@ -5,10 +5,7 @@ part "Semelle autocollante" {
   color "#5b6066"
   // Feuille silicone de 1,5 mm découpée au cutter. Elle ferme le logement, tient la bobine et empêche de glisser : aucune vis dans le champ
 
-  sketch plan on xy {
-    langue = rect(146 mm, 231 mm, center: [0, 42.5 mm], corner: [22 mm, 22 mm, 0, 0])
-    pied = rect(146 mm, 38 mm, center: [0, 177 mm])
-  }
+  sketch plan on xy { feuille = rect(146 mm, 146 mm, corner: 22 mm) }
   feuille = extrude(plan, 1.5 mm)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

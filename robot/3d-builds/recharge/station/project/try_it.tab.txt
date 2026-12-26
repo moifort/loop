@@ -28,8 +28,10 @@
    "nano_roues",
    "nano_base",
    "nano_cables",
-   "cables_station",
-   "nano_corps"
+   "cable_plaque",
+   "nano_corps",
+   "fils_boitier",
+   "pieds"
   ],
   "standIns": {
    "bac_recepteur": [],
@@ -60,14 +62,14 @@
  "camera": {
   "from": [
    "-38 deg",
-   "16 deg"
+   "24 deg"
   ],
   "at": [
-   "40 mm",
+   "-160 mm",
    "20 mm",
-   "250 mm"
+   "200 mm"
   ],
-  "span": "1500 mm"
+  "span": "1700 mm"
  },
  "scenes": [
   {

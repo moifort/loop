@@ -1,0 +1,54 @@
+partdown 3
+part "Capot du boîtier, 163 × 172 × 40 mm" {
+  material "PETG"
+  made by print(walls: 4, infill: 30)
+  color "#c9c4ba"
+
+  // Un seul objet près de la prise : le bloc et l’électronique. Même gris et même bord à 45° que la plaque. PETG ignifugé (UL94 V-0)
+  sketch contour on xy(3 mm) { contour = rect(163 mm, 172 mm, center: [4.5 mm, 3 mm], corner: 8 mm) }
+  corps = extrude(contour, 37 mm)
+  bord = chamfer(edges(corps.top, corps.sides), 3 mm)
+  creux = shell(open: corps.bottom, wall: 2.4 mm)
+
+  // Deux colonnes pour les vis
+  sketch colonnes_plan on xy(5.6 mm) {
+    avant = rect(10.5 mm, 10.5 mm, center: [78.75 mm, -75.75 mm], corner: [0, 5 mm, 0, 0])
+    arriere = rect(10.5 mm, 10.5 mm, center: [78.75 mm, 81.75 mm], corner: [0, 0, 5 mm, 0])
+  }
+  colonnes = extrude(colonnes_plan, 32.1 mm)
+  trous_vis = hole(colonnes.start, at: [[78.4 mm, -81.4 mm], [78.4 mm, 75.4 mm]], d: 2.5 mm, depth: 12 mm)
+  // Trois doigts tiennent les cartes, à 0,4 mm au-dessus
+  sketch doigts_plan on xy(10.4 mm) {
+    circuit = repeat(rect(8 mm, 7 mm), at: [[8 mm, 20.3 mm], [-66.2 mm, 19.8 mm]])
+    coupure = rect(4 mm, 5 mm, center: [58.2 mm, -36 mm])
+  }
+  doigts = extrude(doigts_plan, 27.4 mm)
+
+  // Nervure au-dessus de la cloison : l’air chaud du bloc reste de son côté
+  sketch nervure_plan on xy(34.7 mm) { nervure = rect(118 mm, 1.8 mm, center: [-8 mm, 27.5 mm]) }
+  nervure = extrude(nervure_plan, 3.2 mm)
+
+  // Fentes des languettes du fond, à gauche
+  sketch languettes_plan on yz(-73 mm) { fentes = repeat(rect(14.6 mm, 1.7 mm), at: [[-55 mm, 4.8 mm], [5 mm, 4.8 mm]]) }
+  languettes = cut(languettes_plan, depth: 3.2 mm)
+  // Entrée du câble de la plaque, à droite
+  sketch cable_plan on yz(86 mm) { cable = rect(10 mm, 9.1 mm, center: [49 mm, 6.55 mm]) }
+  passage_cable = cut(cable_plan, depth: 6 mm)
+  // Fenêtre du cordon secteur, à gauche. Plus petite que le bloc : il ne peut pas sortir
+  sketch secteur_plan on yz(-73 mm) { fenetre = rect(44 mm, 26 mm, center: [57.4 mm, 21.15 mm], corner: 3 mm) }
+  fenetre_secteur = cut(secteur_plan, depth: 6 mm)
+  // L’air du bloc sort par le dessus, du côté du mur. La cloison en sépare les cartes
+  sketch grille_plan on xy(40 mm) { grille = repeat(slot(from: [0, 34 mm], to: [0, 80 mm], width: 2.6 mm), at: row(from: [-66 mm, 0], to: [42 mm, 0], count: 19)) }
+  grille = cut(grille_plan, depth: 4 mm)
+  // L’air des cartes passe par les trois autres côtés, rien au-dessus d’elles
+  sketch ouies_devant_plan on xz(83 mm) { ouies = repeat(slot(from: [0, 10 mm], to: [0, 28 mm], width: 2.6 mm), at: row(from: [-60 mm, 0], to: [65 mm, 0], count: 26)) }
+  ouies_devant = cut(ouies_devant_plan, depth: 4 mm)
+  sketch ouies_gauche_plan on yz(-73 mm) { ouies = repeat(slot(from: [0, 10 mm], to: [0, 28 mm], width: 2.6 mm), at: row(from: [-65 mm, 0], to: [15 mm, 0], count: 17)) }
+  ouies_gauche = cut(ouies_gauche_plan, depth: 6 mm)
+  sketch ouies_droite_plan on yz(86 mm) { ouies = repeat(slot(from: [0, 10 mm], to: [0, 28 mm], width: 2.6 mm), at: row(from: [-65 mm, 0], to: [15 mm, 0], count: 17)) }
+  ouies_droite = cut(ouies_droite_plan, depth: 4 mm)
+
+  frame print_bed = place(origin: [4.5 mm, 3 mm, 40 mm], z: [0, 0, 1], x: [1, 0, 0])
+  // Origine : centre du boîtier, au sol. Ce repère est le centre de la plaque
+  frame o = place(origin: [386 mm, -107 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

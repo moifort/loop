@@ -12,8 +12,11 @@
    "count": 4
   },
   {
-   "name": "Feuille de silicone adhésive de 1,5 mm, 150 × 270 mm",
+   "name": "Feuille de silicone adhésive de 1,5 mm, 150 × 150 mm",
    "count": 1
+  },
+  {
+   "name": "Bandes adhésives repositionnables, un paquet"
   }
  ],
  "tools": [
@@ -24,14 +27,16 @@
   "Foret 16 mm, forets et tarauds M3 et M4"
  ],
  "flexible": [
-  "cables_station",
+  "cable_plaque",
+  "fils_boitier",
+  "repere",
+  "pieds",
   "cables_recepteur",
   "semelle",
   "vis_station",
   "vis_recepteur",
   "alimentation",
   "passe_fil",
-  "reperes",
   "batterie",
   "nano_mur",
   "nano_carte_mere",
@@ -54,15 +59,15 @@
   },
   {
    "title": "Coller les sondes, poser la bobine",
-   "note": "Une sonde par puits, sept en tout, sous 0,8 mm de plastique.\nLa ferrite de la bobine se voit, le cuivre est au fond.\nCoucher les fils dans le canal.",
+   "note": "Une sonde par puits, sept en tout, sous 0,8 mm de plastique.\nPuis la bobine : la ferrite se voit, le cuivre est au fond.\nEnfiler la gaine, serrer un collier dans sa poche, contre la paroi.",
    "moves": [
     {
-     "add": "bobine_emettrice",
+     "add": "cable_plaque",
      "on": "plaque",
      "from": "-z"
     },
     {
-     "add": "cables_station",
+     "add": "bobine_emettrice",
      "on": "plaque",
      "from": "-z"
     }
@@ -80,82 +85,87 @@
    ]
   },
   {
-   "title": "Poser la borne sur la plaque",
-   "note": "Faire monter les fils par l’ouverture du fond.\nDeux vis M3 × 10 à tête cylindrique, par l’arrière ouvert.",
+   "title": "Poser le bloc d’alimentation",
+   "note": "Débranché du secteur. Le bloc reste fermé.\nCouper son cordon 48 V à 15 cm. Dénuder les deux fils.\nLe poser entre les ergots, prise secteur à gauche.",
    "moves": [
     {
-     "add": "borne",
+     "add": "pieds",
+     "on": "boitier_fond",
+     "from": "-z"
+    },
+    {
+     "add": "alimentation",
+     "on": "boitier_fond",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Poser les deux cartes",
+   "note": "Chaque carte s’incline sous son crochet, puis se pose à plat.\nAucune vis, aucun clip : le capot les tiendra.",
+   "moves": [
+    {
+     "add": "circuit_emetteur",
+     "on": "boitier_fond",
+     "by": "press",
+     "from": "+z"
+    },
+    {
+     "add": "carte_coupure",
+     "on": "boitier_fond",
+     "by": "press",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Raccorder",
+   "note": "48 V sur la carte de coupure, puis sur le circuit. Bobine et sondes.\nLe second collier se place contre la paroi, à l’intérieur.\nBrancher le secteur un instant, sans les cartes, pour repérer le plus et le moins au multimètre. Débrancher.",
+   "moves": [
+    {
+     "add": "fils_boitier",
+     "on": "boitier_fond",
+     "from": "+z"
+    },
+    {
+     "add": "boitier_fond",
+     "on": "plaque",
+     "from": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Fermer le boîtier",
+   "note": "Engager le capot sur les deux languettes, à gauche, puis le rabattre.\nDeux vis M3 × 10, par-dessous.",
+   "moves": [
+    {
+     "add": "boitier_capot",
+     "on": "boitier_fond",
+     "from": "+z"
+    },
+    {
+     "add": "vis_station",
+     "on": "boitier_capot",
+     "by": "screw",
+     "from": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Coller le repère",
+   "note": "Au centre de la plaque, bien droit.",
+   "moves": [
+    {
+     "add": "repere",
      "on": "plaque",
      "from": "+z"
     }
    ]
   },
   {
-   "title": "Visser l’embase 48 V",
-   "note": "Souder d’abord ses deux fils. Le plus va au centre.",
-   "moves": [
-    {
-     "add": "prise_48v",
-     "on": "borne",
-     "from": "+x"
-    }
-   ]
-  },
-  {
-   "title": "Monter les deux cartes sur le dos",
-   "note": "Le circuit : deux crochets en bas, deux clips en haut.\nLa carte de coupure glisse dans ses rainures, par le haut.",
-   "moves": [
-    {
-     "add": "circuit_emetteur",
-     "on": "dos",
-     "from": "-y",
-     "by": "press"
-    },
-    {
-     "add": "carte_coupure",
-     "on": "dos",
-     "from": "+z"
-    }
-   ]
-  },
-  {
-   "title": "Raccorder et fermer",
-   "note": "48 V sur la carte de coupure, puis sur le circuit. Bobine et sondes.\nVérifier le plus et le moins au multimètre.\nEngager les deux languettes en haut, puis deux vis M3 × 10 fraisées.",
-   "moves": [
-    {
-     "add": "dos",
-     "on": "borne",
-     "from": "+y"
-    },
-    {
-     "add": "vis_station",
-     "on": "borne",
-     "from": "+y",
-     "by": "screw"
-    }
-   ]
-  },
-  {
-   "title": "Coller les deux repères",
-   "note": "Le grand devant, le petit sur la pente. Ne pas les échanger.",
-   "moves": [
-    {
-     "add": "reperes",
-     "on": "borne",
-     "from": "-y"
-    }
-   ]
-  },
-  {
-   "title": "Brancher le bloc",
-   "note": "La station va contre un mur. Le bloc reste au-delà de Nano, au sol.\nPoser un papier aluminium de 6 cm sur la plaque : la charge doit se couper. Le retirer.",
-   "moves": [
-    {
-     "add": "alimentation",
-     "on": "borne",
-     "from": "+x"
-    }
-   ]
+   "title": "Mettre en place",
+   "note": "Fixer la plaque au sol avec les bandes. Le câble passe derrière Nano, hors du chemin des roues.\nBrancher le cordon. Poser un papier aluminium de 6 cm sur la plaque : la charge doit se couper. Le retirer.",
+   "moves": []
   },
   {
    "title": "Percer le plancher et le lest",
@@ -276,7 +286,7 @@
   },
   {
    "title": "Brancher le récepteur",
-   "note": "Régler la sortie à 29,2 V sur une charge d’essai.\nVisser les deux fils de la bobine. Brancher la fiche sur la prise de charge, sous la carte mère.",
+   "note": "Lire la tension de charge sur l’étiquette de la batterie. La sortie doit être réglée dessus : 12,6 V pour une Li-ion 12 V, jamais 29,2 V.\nLa mesurer sur une charge d’essai avant de brancher la batterie.\nLe trajet de ce fil est à redessiner avec la nouvelle base de Nano.",
    "moves": [
     {
      "add": "cables_recepteur",
@@ -287,7 +297,7 @@
   },
   {
    "title": "Garer Nano",
-   "note": "Il arrive de côté, dans l’axe du cercle orange. 12 mm libres entre les deux.",
+   "note": "Il arrive de côté, dans l’axe de la plaque. 12 mm libres entre les deux. La plaque disparaît sous lui.",
    "moves": [
     {
      "add": "plancher",

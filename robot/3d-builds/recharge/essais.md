@@ -1,15 +1,15 @@
 # Recharge : questions au fabricant et essais sur table
 
-À faire avant d’imprimer la station. Rien n’est encore envoyé.
+À faire avant d’imprimer la station. Rien n’est encore envoyé : choisir la batterie d’abord, la tension de la question 1 en dépend.
 
 ## Questions à ONEPOINTECH, pour une paire TE03
 
-1. Pouvez-vous régler la sortie à **29,2 V et 1 A à l’usine**, sans logiciel de notre côté ?
+1. Pouvez-vous régler la sortie à **12,6 V et 2,1 A à l’usine**, sans logiciel de notre côté ? Et à 14,6 V, pour une LiFePO4 12 V ?
 2. La bobine réceptrice sera à 5,5 mm sous une **tôle d’aluminium de 4 mm, avec 17 mm d’acier derrière**. Avec votre ferrite, la charge démarre-t-elle ? Pouvez-vous régler la détection d’objet avec cette tôle ?
 3. La détection coupe-t-elle avec un **papier aluminium de 6 cm** à 27 W ? Et avec une pièce de monnaie ?
 4. Que fait le module si le 48 V est coupé puis remis ? Repart-il seul ?
-5. Le récepteur démarre-t-il sur une **batterie LiFePO4 vide ou dont le BMS a coupé** (0 V) ?
-6. Longueur, diamètre et rayon de pliage des fils de bobine. Peut-on les avoir à 30 cm, avec bornes à vis ?
+5. Le récepteur démarre-t-il sur une **batterie vide ou dont le BMS a coupé** (0 V) ?
+6. Peut-on avoir les fils de la **bobine émettrice à 60 cm**, isolés, avec bornes à vis ? Le réglage et le marquage CE restent-ils valables ? Diamètre et rayon de pliage ?
 7. Plans cotés des deux circuits : trous, bornes, hauteur des composants, fichiers STEP.
 8. Rendement et température à 27 W. Le module accepte-t-il un bloc de 48 V et 60 W ?
 9. Prix d’une paire, délai, certificat CE et rapport d’essai.
@@ -27,7 +27,9 @@ Matériel : une paire de modules, le bloc 48 V, une tôle d’aluminium de 4 mm,
 | 5 | Batterie vide, BMS coupé, Nano éteint | la charge démarre seule |
 | 6 | 48 V coupé puis remis, dix fois | la charge repart seule dix fois |
 | 7 | Température pendant une nuit | batterie à moins de 3 °C au-dessus de la pièce, circuit à moins de 20 °C |
-| 8 | 300 arrivées de suite, sur le robot | aucun raté après trois essais : moins de 1 % d’échec, à 95 % de confiance |
+| 8 | Boîtier fermé, 27 W pendant 12 h | air à moins de 55 °C côté cartes, de 66 °C côté bloc, ramené à une pièce à 35 °C |
+| 9 | Repère gris sur gris, de 0,4 à 1 m, de jour, le soir et lampe allumée | lu à chaque image |
+| 10 | 300 arrivées de suite, sur le robot | aucun raté après trois essais : moins de 1 % d’échec, à 95 % de confiance |
 
 L’essai 1 décide de tout. S’il échoue même après réglage par le fabricant, on passe aux contacts à ressort.
 L’essai 3 se fait sur une surface qui ne brûle pas, sans quitter la table.

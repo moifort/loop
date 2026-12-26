@@ -1,0 +1,14 @@
+partdown 3
+part "Pieds adhésifs : 4 pastilles silicone" {
+  material "Silicone" (density: 1200 kg/m3)
+  bought
+  designation "4 pastilles silicone adhésives, 12 × 3 mm"
+  color "#5b6066"
+  // Ils laissent entrer l’air sous le bloc
+
+  sketch pieds_plan on xy { pieds = repeat(circle(d: 12 mm), at: [[-64 mm, -70 mm], [66 mm, -72 mm], [-64 mm, 57 mm], [70 mm, 62 mm]]) }
+  pieds = extrude(pieds_plan, 3 mm)
+
+  // Origine : centre du boîtier, au sol. Ce repère est le centre de la plaque
+  frame o = place(origin: [386 mm, -107 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

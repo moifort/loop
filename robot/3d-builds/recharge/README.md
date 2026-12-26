@@ -1,11 +1,18 @@
 # Recharge autonome par induction
 
-Conception du 25 décembre 2026, validée par Thibaut et dessinée. Rien n’est acheté ni mesuré.
+Conception du 25 décembre 2026, validée par Thibaut. Redessinée le 26 décembre : station plate, un seul boîtier. Rien n’est acheté ni mesuré.
+
+> **À trancher avant d’acheter : la batterie.** Le prototype est passé le 25 décembre au soir à une Li-ion 12 V de 30 Ah, chargée à 12,6 V.
+> - Une sortie à 29,2 V la détruirait. La station doit sortir **12,6 V**, une tension que la fiche du TE03 ne cite pas.
+> - Sa [notice de mise en route](../../prototype/3-cablage/MISE-EN-ROUTE.md) interdit de la charger la nuit ou sans personne à la maison. C’est l’inverse de cette station.
+> - Avis : garder la recharge autonome pour une batterie LiFePO4, et ne pas laisser la Li-ion charger seule. En 12 V, une LiFePO4 se charge à 14,6 V, à comparer à la limite des servos.
+>
+> Les calculs d’énergie et de chaleur plus bas sont ceux de la LiFePO4 24 V d’origine. À 12,6 V, les mêmes 27 W demandent 2,1 A.
 
 - 3D · [Station de recharge de Nano](https://claude.ai/artifact/EZ84LdBzDcyeRPgRe9G3W2), privée. Onglet « Build it » pour le montage, « Try it » pour voir Nano se garer. Copie dans [`station/project/`](station/project/).
 - [Questions au fabricant et essais sur table](essais.md), à faire avant d’imprimer.
 
-![Nano arrive de côté sur sa station](station/arrivee.jpg)
+![Nano arrive de côté sur sa plaque](station/arrivee.jpg)
 
 ## But
 
@@ -26,24 +33,36 @@ L’objection de chaleur portait sur 150 W. À 27 W, la perte tombe à 3 à 8 W,
 
 ## La station
 
-![Intérieur de la station](station/interieur.jpg)
+![La station fermée](station/fermee.jpg)
 
-Un seul objet : une plaque fine sous Nano, et une borne contre le mur qui porte l’électronique.
+Une plaque de 9 mm, cachée sous Nano. Un câble plat. Un seul boîtier, avec le bloc d’alimentation et l’électronique. Un cordon secteur.
 
 | Élément | Détail |
 |---|---|
-| Plaque | 150 × 235 mm, 9 mm d’épaisseur, bords à 45°. Une semelle en silicone la ferme et l’empêche de glisser |
-| Bobine | 120 × 120 mm, sous 2 mm de plastique. Cercle orange au-dessus |
+| Plaque | 150 × 150 mm, 9 mm d’épaisseur, bords à 45°. Une semelle en silicone la ferme et l’empêche de glisser |
+| Bobine | 120 × 120 mm, sous 2 mm de plastique |
 | Sept sondes à 60 °C | Une au centre, six en cercle, en série |
-| Borne | 150 × 38 × 138 mm. Circuit TE03, carte de coupure, prise 48 V. Aérée par les flancs |
-| Bloc 48 V, 60 W | [Mean Well GST60A48](https://www.tme.eu/en/details/gst60a48-p1j/desktop-power-supplies/mean-well/), posé au sol. **Pas de 230 V dans la station** |
-| Deux repères AprilTag | 84 mm pour l’approche, 42 mm sur la pente, visible quand Nano est posé |
-| Vis | 4 M3 |
+| Repère AprilTag | 120 mm, gris sur gris, au centre de la plaque. La caméra vise la bobine elle-même |
+| Câble plat | 9 × 4 mm. Les deux fils de la bobine et celui des sondes, dans une gaine. Il passe derrière Nano, à 30 mm des roues |
+| Boîtier | 163 × 172 × 40 mm, même gris que la plaque. Posé où on veut, au bout du câble |
+| Bloc 48 V, 60 W | [Mean Well GST60A48](https://www.tme.eu/en/details/gst60a48-p1j/desktop-power-supplies/mean-well/), entier dans le boîtier. **Il reste fermé : on ne touche jamais au 230 V** |
+| Vis | 2 M3 × 10 |
 
-- Nano arrive de côté. La plaque passe entre les roues, à 67 mm au moins. Aucune roue ne monte dessus.
-- **Bloc de 60 W** · Il suffit pour 1 A, pas pour 2 A. Il borne aussi la puissance si le module est mal réglé.
+![Intérieur du boîtier](station/interieur.jpg)
+
+- Nano arrive de côté. La plaque passe entre les roues, à 67 mm au moins. Aucune roue ne monte dessus, ni sur le câble.
+- **Deux compartiments** · Une cloison sépare le bloc, qui chauffe, des deux cartes. Chacun a ses ouvertures.
+- **Rien sur la grille** · Ni linge ni liquide sur le boîtier. La plaque n’est pas étanche non plus.
+- **Montage** · Les cartes se glissent sous des crochets, le capot les tient. Aucun clip à forcer.
+- **Bloc de 60 W** · Il suffit pour 27 W, pas pour 54 W. Il borne aussi la puissance si le module est mal réglé.
 - **Coupure à 60 °C** · Une sonde chaude coupe le 48 V avec un transistor, sans logiciel et sans passer par le module. Schéma à dessiner et à essayer.
-- Borne et dos en PETG ignifugé (UL94 V-0) : ils entourent le circuit.
+- Boîtier en PETG ignifugé (UL94 V-0) : il entoure les circuits.
+
+**Ce que la version plate fait perdre**
+
+- Le petit repère, visible quand Nano était posé, a disparu. Les 20 derniers centimètres se font sans repère, avec les roues et la recherche du courant.
+- Les fils de bobine passent à 60 cm. Ils ajoutent 1,5 % d’inductance et 0,03 W : peu de chose par le calcul. Le fabricant doit l’accepter, son marquage CE vaut pour des fils courts.
+- Environ 25 V alternatifs passent dans le câble plat, 53 V si le module n’est pas bridé. Les fils doivent être isolés.
 
 ## Dans Nano
 
@@ -54,20 +73,21 @@ Un seul objet : une plaque fine sous Nano, et une borne contre le mur qui porte 
 | Bobine et ferrite | Sous le plancher, centre à X −60. Bac imprimé de 6,5 mm, 4 vis M3. La garde y passe de 28 à 21,5 mm |
 | Passage des fils | Trou de 16 mm dans le plancher et le lest, à X −130, avec un tube en silicone |
 | Circuit | À plat dans l’ancienne place du convertisseur, X −204 à −114. Support clipsé, une vis M4 dans le lest |
-| Sortie | 29,2 V, 1 A. Passe par l’encoche du mur en aluminium, jusqu’à la prise de charge de la carte mère |
+| Sortie | 27 W, à la tension de la batterie : 12,6 V pour la Li-ion actuelle, **jamais 29,2 V**. Trajet du fil à redessiner : il touche le convertisseur de la nouvelle base |
 
 - **À changer dans Nano** : cinq trous dans le plancher, deux dans le lest. Rien d’autre ne bouge.
-- **À prévoir sur la carte mère**, derrière cette prise : fusible de 3 A, diode anti-retour, mesure du courant de batterie. Le tout avant l’arrêt d’urgence et l’interrupteur.
+- **À prévoir sur la carte mère**, derrière cette prise : fusible, diode anti-retour, mesure du courant de batterie. Le tout avant l’arrêt d’urgence et l’interrupteur.
 - La plaque réveille le récepteur : un Nano éteint ou vide se recharge quand même, s’il est posé dessus.
 - **Écart** · 15,5 mm de bobine à bobine, 12,5 mm libres entre Nano et la plaque.
-- **Module** · [ONEPOINTECH TE03](https://onepointech.com/wireless-charging-solutions/), 200 W, bridé à 1 A. Fiche : 15 à 35 mm d’écart, ±15 mm de décalage, 0,5 W en veille, détection des objets métalliques, marquage CE. Prix sur devis.
-- **Batterie** · 24 V LiFePO4, environ 10 Ah, 256 Wh. La nomenclature dit encore 12 V.
+- **Module** · [ONEPOINTECH TE03](https://onepointech.com/wireless-charging-solutions/), 200 W, bridé à 27 W. Fiche : 15 à 35 mm d’écart, ±15 mm de décalage, 0,5 W en veille, détection des objets métalliques, marquage CE. Prix sur devis.
+- **Batterie des calculs** · 24 V LiFePO4, environ 10 Ah, 256 Wh. Celle du prototype est différente, voir en haut.
 - **Secours** · La prise de charge manuelle reste.
 
 ![Coupe à la bobine](station/coupe.jpg)
 
-Vérifié sur la 3D, avec la nouvelle disposition de la base : aucun contact, Nano posé ou en train d’arriver ; support et circuit sortent par le haut ; fils pliés à 3 fois leur diamètre au moins.
-Supposé, à reprendre sur le module reçu : place des composants et des bornes sur les deux circuits, longueur et diamètre des fils de bobine.
+Vérifié sur la 3D : aucun contact, Nano posé ou en train d’arriver ; support et circuit sortent par le haut ; fils pliés à 3 fois leur diamètre au moins.
+Sur la base du 25 décembre au soir, la station passe aussi. Le récepteur aussi, sauf son fil de sortie.
+Supposé, à reprendre sur le module reçu : place des composants et des bornes sur les deux circuits, diamètre des fils de bobine.
 
 ## Énergie
 
@@ -119,9 +139,17 @@ Modèle 3D du socle posé sur la plaque, en régime établi. Écart de moins de 
 | Canicule, 35 °C, 1 A | 35 °C | 35 °C | 47 °C |
 | Pire cas : 35 °C, housse, tapis, Nano allumé, module non bridé | 42 °C | 41 °C | 65 °C |
 
-- La chaleur vient des circuits, pas des bobines : 2,2 W dans Nano, 2,2 W dans la borne, 0,3 W dans les bobines et le plancher.
+- La chaleur vient des circuits, pas des bobines : 2,2 W dans Nano, 2,2 W dans le boîtier, 0,3 W dans les bobines et le plancher.
 - Une batterie LiFePO4 se charge entre 0 et 45 °C. Le pire cas laisse 3 °C : bloquer la charge au-dessus de 43 °C.
-- Le circuit récepteur est le seul point chaud, sans conséquence : 32 °C une nuit normale.
+- Dans Nano, le circuit récepteur est le seul point chaud, sans conséquence : 32 °C une nuit normale.
+
+| Air dans le boîtier | Côté cartes | Côté bloc |
+|---|---|---|
+| Nuit normale, 20 °C | 33 °C | 44 °C |
+| Canicule, 35 °C | 48 °C | 59 °C |
+| Pire cas, module non bridé | 52 °C, pour 55 °C au plus | 61 °C, pour 66 °C visés |
+
+À 61 °C, la fiche du bloc permet encore 72 % de sa puissance. La station en demande 57 %. Le côté cartes n’a que 3 °C de marge : à mesurer.
 
 **Objet métallique oublié sur la plaque**
 
@@ -135,7 +163,7 @@ Trois barrières, dans l’ordre :
 
 1. Le module détecte l’objet et coupe. À vérifier avec le papier aluminium.
 2. Une sonde atteint 60 °C et coupe le 48 V. Le papier aluminium est alors à 78 °C au plus, où qu’il soit posé. Une seule sonde au centre ne suffisait pas : à 50 mm du centre, il montait à 137 °C.
-3. Le bridage à 1 A, demandé à l’usine, et le bloc de 60 W limitent ce qui peut passer.
+3. Le bridage à 27 W, demandé à l’usine, et le bloc de 60 W limitent ce qui peut passer.
 
 Le calcul suppose que l’objet chauffe autant hors du centre qu’au centre. À mesurer sur table.
 
@@ -150,8 +178,8 @@ L’électronique allumée n’est comptée dans l’air du socle que pour le pi
 
 ## Arrivée
 
-1. Nano s’approche avec sa carte, puis se cale sur les repères de la borne, lus par la caméra.
-2. Il avance de côté, lentement. Les sondes latérales donnent la distance au mur.
+1. Nano s’approche avec sa carte, puis se cale sur le repère de la plaque, lu par la caméra.
+2. Il avance de côté, lentement. Le repère passe sous lui : les 20 derniers centimètres se font avec les roues.
 3. Il cherche le meilleur point en se décalant de 5 mm à la fois, et garde la position où le courant de charge est le plus fort.
 4. Il se replie, pose le bras, verrouille J1 et J2, puis se met en veille.
 
@@ -166,8 +194,10 @@ Une deuxième plaque identique dans une autre pièce couvre une prise coupée ou
 ## Reste à régler
 
 - **Le métal de Nano peut couper la charge.** Le calcul passe avec de la ferrite, mais la détection d’objet du TE03 peut prendre le plancher pour un objet oublié. Le fabricant doit la régler avec le plancher en place. Sinon, contacts à ressort. Voir [les essais](essais.md).
-- Mettre le récepteur dans « Nano S », avec la nouvelle disposition de la base.
-- Voir le repère depuis la caméra, Nano replié : pas encore vérifié.
+- Choisir la batterie et la règle de charge, voir en haut de cette fiche.
+- Mettre le récepteur dans « Nano S », avec la nouvelle disposition de la base. Redessiner son fil de sortie.
+- Dessiner le schéma de la carte de coupure, puis le faire relire par quelqu’un de qualifié.
+- Voir le repère gris sur gris depuis la caméra, le soir et de jour. Sinon, contraste plus fort ou encre infrarouge.
 - Précision d’arrêt réelle de Nano, inconnue. Elle doit rester sous ±15 mm avec la recherche du courant.
 - Seuils de porte : 6,5 mm de garde en moins au centre.
 - Bras plié sans courant : J3 et J4 n’ont plus de verrou.

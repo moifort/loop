@@ -4,7 +4,7 @@ part "Circuit récepteur, 90 × 90 × 18 mm" {
   bought
   designation ""
   color "#1f7a4c"
-  // Sortie réglée à l’usine : 29,2 V, 1 A
+  // Sortie à régler à l’usine sur la batterie de Nano : 12,6 V pour la Li-ion 12 V, jamais 29,2 V
   // rough: encombrement de la fiche TE03. L’implantation des composants et des bornes est supposée
 
   sketch carte_plan on xy(67 mm) { carte = rect(90 mm, 90 mm, center: [-159.5 mm, 7 mm], corner: 2 mm) }

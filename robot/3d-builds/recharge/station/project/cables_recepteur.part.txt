@@ -11,7 +11,7 @@ part "Fils du récepteur et prise de charge" {
   litz_b = tube(along: [[-120.1 mm, -1.7 mm, 24.5 mm], [-130 mm, -1.7 mm, 24.5 mm], [-130 mm, -1.7 mm, 35.4 mm], [-131.2 mm, -1.2 mm, 40.2 mm], [-131.7 mm, 0, 45 mm], [-131.7 mm, 0, 56.6 mm], [-131.7 mm, 65 mm, 56.6 mm], [-131.7 mm, 65 mm, 74.7 mm], [-131.7 mm, 52 mm, 74.7 mm]], d: 3 mm, bend: 9 mm)
   color litz_a "#a8653a"
   color litz_b "#a8653a"
-  // Sortie 29,2 V, 1 A : AWG20, par l’encoche du mur en aluminium
+  // Sortie vers la batterie, AWG20. Trajet de l’ancienne base : à redessiner avec la nouvelle
   plus = tube(along: [[-122.25 mm, -38 mm, 74 mm], [-122.25 mm, -52 mm, 74 mm], [-121 mm, -65 mm, 60.5 mm], [-121 mm, -75 mm, 60.5 mm], [-109.8 mm, -75 mm, 60.5 mm], [-109.8 mm, -93.95 mm, 60.5 mm], [-109.8 mm, -93.95 mm, 45.6 mm], [-99 mm, -93.95 mm, 45.6 mm], [-99 mm, -93.95 mm, 52 mm]], d: 1.8 mm, bend: 5.4 mm)
   moins = tube(along: [[-119.75 mm, -38 mm, 74 mm], [-119.75 mm, -50 mm, 74 mm], [-121 mm, -65 mm, 58 mm], [-121 mm, -75 mm, 58 mm], [-109.8 mm, -75 mm, 58 mm], [-109.8 mm, -91.45 mm, 58 mm], [-109.8 mm, -91.45 mm, 45.6 mm], [-99 mm, -91.45 mm, 45.6 mm], [-99 mm, -91.45 mm, 52 mm]], d: 1.8 mm, bend: 5.4 mm)
   color plus "#c8443a"

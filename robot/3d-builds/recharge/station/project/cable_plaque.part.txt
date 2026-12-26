@@ -1,0 +1,51 @@
+partdown 3
+part "Câble plat de la plaque, et ses sondes" {
+  material "Copper and silicone" (density: 3500 kg/m3)
+  bought
+  designation "Fils de bobine de 60 cm, à commander avec le module, 7 sondes PTC 60 °C de type 0603 sur fils émaillés, 40 cm de gaine tressée plate de 9 mm"
+  color "#a39d92"
+  // Les deux fils de la bobine côte à côte et le fil des sondes, dans une gaine plate de 4 mm
+
+  litz_a = tube(along: [[-0.95 mm, 60.1 mm, 4.5 mm], [-0.95 mm, 66 mm, 4.5 mm]], d: 3 mm)
+  litz_b = tube(along: [[2.35 mm, 60.1 mm, 4.5 mm], [2.35 mm, 66 mm, 4.5 mm]], d: 3 mm)
+  color litz_a "#a8653a"
+  color litz_b "#a8653a"
+  // Sept sondes PTC en série, aller et retour côte à côte pour ne pas capter le champ de la bobine
+  sketch ptc_plan on xy(7 mm) { perles = repeat(circle(d: 3.2 mm), at: [[0.00 mm, 0.00 mm], [34.64 mm, 20.00 mm], [0.00 mm, 40.00 mm], [-34.64 mm, 20.00 mm], [-34.64 mm, -20.00 mm], [0.00 mm, -40.00 mm], [34.64 mm, -20.00 mm]]) }
+  ptc = extrude(ptc_plan, 1.1 mm)
+  sketch chaine_plan on xy(7.2 mm) {
+    cercle = circle(d: 81.6 mm) - circle(d: 78.4 mm) - rect(8 mm, 6 mm, center: [10 mm, -39 mm])
+    rayon_chaine = slot(from: [0, 0], to: [-2.05 mm, 40 mm], width: 1.4 mm)
+  }
+  chaine = extrude(chaine_plan, 0.7 mm)
+  fil_ptc = tube(along: [[-2.05 mm, 40 mm, 7.4 mm], [-3.1 mm, 60.8 mm, 7.4 mm], [-3.25 mm, 65 mm, 4.6 mm], [-3.25 mm, 67 mm, 4.6 mm]], d: 1.2 mm, bend: 3.6 mm)
+  color ptc "#3f6fd0"
+  color chaine "#3f6fd0"
+  color fil_ptc "#3f6fd0"
+
+  // La gaine : sort à l’arrière, file derrière Nano, entre dans le boîtier
+  sketch gaine_plan on xz(-64.3 mm) { gaine = rect(9.2 mm, 4 mm, center: [0, 4.6 mm], corner: 1.8 mm) }
+  gaine = sweep(gaine_plan, along: [[0, 64.3 mm, 4.6 mm], [0, 76 mm, 4.6 mm], [0, 90 mm, 2.1 mm], [0, 156 mm, 2.1 mm], [-276 mm, 156 mm, 2.1 mm], [-294 mm, 156 mm, 8.7 mm], [-309 mm, 156 mm, 8.7 mm]], bend: 20 mm)
+  // Un collier à chaque bout, contre la paroi : tirer sur le câble ne tire pas sur les bornes
+  sketch collier_a_plan on xz(-65 mm) {
+    anneau = rect(11.4 mm, 6 mm, center: [0, 4.6 mm], corner: 2 mm)
+    tete = rect(5 mm, 4 mm, center: [8 mm, 4.6 mm])
+  }
+  collier_a = extrude(collier_a_plan, 2.5 mm, down: true)
+  sketch collier_b_plan on yz(-306.5 mm) {
+    anneau = rect(11.4 mm, 6 mm, center: [156 mm, 8.7 mm], corner: 2 mm)
+    tete = rect(4 mm, 4.5 mm, center: [156 mm, 13 mm])
+  }
+  collier_b = extrude(collier_b_plan, 2.5 mm)
+  color collier_a "#24272c"
+  color collier_b "#24272c"
+
+  // Dans le boîtier : bobine sur le circuit, sondes sur la carte de coupure
+  bout_a = tube(along: [[-308 mm, 155.05 mm, 8.7 mm], [-320 mm, 155.05 mm, 8.7 mm], [-320 mm, 120.7 mm, 14.4 mm], [-358.6 mm, 120.7 mm, 14.4 mm]], d: 3 mm, bend: 9 mm)
+  bout_b = tube(along: [[-308 mm, 158.35 mm, 8.7 mm], [-323.3 mm, 158.35 mm, 8.7 mm], [-323.3 mm, 124 mm, 14.4 mm], [-358.6 mm, 124 mm, 14.4 mm]], d: 3 mm, bend: 9 mm)
+  bout_ptc = tube(along: [[-308 mm, 152.75 mm, 8.7 mm], [-312.8 mm, 152.75 mm, 8.7 mm], [-312.8 mm, 117 mm, 8.7 mm], [-308 mm, 107 mm, 8.7 mm], [-308 mm, 69 mm, 8.7 mm], [-308 mm, 69 mm, 24 mm], [-321 mm, 69 mm, 24 mm], [-321 mm, 69 mm, 18.05 mm]], d: 1.2 mm, bend: 3.6 mm)
+  color bout_a "#a8653a"
+  color bout_b "#a8653a"
+  color bout_ptc "#3f6fd0"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

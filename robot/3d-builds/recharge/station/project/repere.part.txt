@@ -1,0 +1,35 @@
+partdown 3
+part "Repère AprilTag 36h11 n° 0, gris sur gris" {
+  material "Vinyl" (density: 1400 kg/m3)
+  bought
+  designation "1 repère AprilTag 36h11 n° 0 de 120 mm, deux gris mats, imprimé sur vinyle sans métal"
+  color "#cfcac0"
+  // Collé au centre de la plaque : la caméra vise la bobine elle-même. Deux gris suffisent au lecteur, à vérifier avec la vraie lumière
+
+  sketch fond_plan on xy(9 mm) { fond = rect(120 mm, 120 mm, corner: 3 mm) }
+  fond = extrude(fond_plan, 0.2 mm)
+  sketch cases_plan on xy(9 mm) {
+    c0 = rect(96.06 mm, 12.06 mm, center: [0.00 mm, 42.00 mm])
+    c1 = rect(36.06 mm, 12.06 mm, center: [-30.00 mm, 30.00 mm])
+    c2 = rect(48.06 mm, 12.06 mm, center: [24.00 mm, 30.00 mm])
+    c3 = rect(24.06 mm, 12.06 mm, center: [-36.00 mm, 18.00 mm])
+    c4 = rect(12.06 mm, 12.06 mm, center: [6.00 mm, 18.00 mm])
+    c5 = rect(24.06 mm, 12.06 mm, center: [36.00 mm, 18.00 mm])
+    c6 = rect(48.06 mm, 12.06 mm, center: [-24.00 mm, 6.00 mm])
+    c7 = rect(12.06 mm, 12.06 mm, center: [18.00 mm, 6.00 mm])
+    c8 = rect(12.06 mm, 12.06 mm, center: [42.00 mm, 6.00 mm])
+    c9 = rect(48.06 mm, 12.06 mm, center: [-24.00 mm, -6.00 mm])
+    c10 = rect(24.06 mm, 12.06 mm, center: [36.00 mm, -6.00 mm])
+    c11 = rect(12.06 mm, 12.06 mm, center: [-42.00 mm, -18.00 mm])
+    c12 = rect(12.06 mm, 12.06 mm, center: [-18.00 mm, -18.00 mm])
+    c13 = rect(24.06 mm, 12.06 mm, center: [36.00 mm, -18.00 mm])
+    c14 = rect(12.06 mm, 12.06 mm, center: [-42.00 mm, -30.00 mm])
+    c15 = rect(12.06 mm, 12.06 mm, center: [-18.00 mm, -30.00 mm])
+    c16 = rect(12.06 mm, 12.06 mm, center: [6.00 mm, -30.00 mm])
+    c17 = rect(12.06 mm, 12.06 mm, center: [42.00 mm, -30.00 mm])
+    c18 = rect(96.06 mm, 12.06 mm, center: [0.00 mm, -42.00 mm])
+  }
+  cases = extrude(cases_plan, 0.3 mm)
+  color cases "#8f897e"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

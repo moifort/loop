@@ -5,6 +5,8 @@ Une erreur trouvée devient un contrôle, pour ne pas la refaire. Une ligne par 
 
 | Date | Ce qui s'est passé | Pourquoi on ne l'a pas vu | Contrôle ajouté |
 |---|---|---|---|
+| 26/12/2026 | La station de recharge sortait 29,2 V. La batterie du prototype, changée le même soir, en accepte 12,6. | La tension vivait dans la fiche de recharge, la batterie dans le dossier du prototype. Rien ne les compare. | Aucun. Règle : changer la batterie, c’est relire la tension de chaque chargeur |
+| 26/12/2026 | Les clips du dos de la borne de recharge devaient plier de 5 %, trop pour du PETG. Ils étaient notés « clipsés ». | On vérifiait que la pièce entre, jamais ce que le clip supporte. | Aucun. La station plate n’a plus de clip : crochets et capot vissé |
 | 26/12/2026 | Les bornes de J1 et J2 étaient de l’autre côté de l’articulation, loin de leur moteur, et aucun fil n’arrivait à J6. Le schéma électrique, lui, était juste. | La 3D portait encore l’ancien câblage. Les contrôles cherchent ce qui se touche, jamais ce qui manque. | `bouts.py` : le bout de chaque fil doit être à une borne ou à une prise. Dossier du prototype |
 | 26/12/2026 | Les vis achetées n’étaient pas les vis dessinées : écrous M4 trop épais de 1,5 mm, têtes cylindriques dans des logements coniques, M3 qui entraient de 0,5 mm dans trois servos. | La liste d’achat et la 3D étaient relues chacune de leur côté. | `achetees.py` : chaque vis est redessinée d’après sa norme, puis essayée dans la 3D. Dossier du prototype |
 | 26/12/2026 | L’embase du LiDAR n’était ni dans les plateaux, ni dans les achats. | Dans la 3D elle était fondue avec le LiDAR, notée « achetée ». | `controle_liste.py` : chaque pièce de la 3D a un plateau, un atelier ou une ligne d’achat. Dossier du prototype |
