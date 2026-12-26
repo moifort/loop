@@ -3,16 +3,17 @@
 import * as T from './vendor/three.js'
 
 /* ---------- start all network & wasm loads immediately in parallel with WebGL setup ---------- */
-let octets = 4480000
-async function lire(u, suivi) {
+let octets = 2440000
+async function lireGzip(u, suivi) {
   const r = await fetch(u); if (!r.ok) throw Error(u)
-  const tot = +r.headers.get('content-length') || 0, n = [], l = r.body.getReader(); let c = 0
-  for (;;) { const { done, value } = await l.read(); if (done) break; n.push(value); c += value.length; suivi?.(c, tot) }
-  return new Blob(n)
+  const tot = +r.headers.get('content-length') || 0; let c = 0
+  const ts = new TransformStream({ transform(ch, ctrl) { c += ch.byteLength; suivi?.(c, tot); ctrl.enqueue(ch) } })
+  return new Uint8Array(await new Response(r.body.pipeThrough(ts).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
 }
 const pJson = fetch('nano.json').then(r => { if (!r.ok) throw Error('nano.json'); return r.json() }).then(d => { octets = d.octets || octets; return d })
-const pBin = lire('nano.bin', (c, tot) => chargement.va(.06 + .64 * Math.min(1, c / (tot || octets))))
-const pGare = fetch('station.bin').then(r => { if (!r.ok) throw Error('station.bin'); return r.arrayBuffer() })
+const pBin = lireGzip('nano.bin', (c, tot) => chargement.va(.06 + .68 * Math.min(1, c / (tot || octets))))
+let pGare = null
+const fetchGare = () => (pGare ||= fetch('station.bin').then(r => { if (!r.ok) throw Error('station.bin'); return r.arrayBuffer() }))
 const pMeshopt = T.MeshoptDecoder.ready
 
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)]
@@ -138,10 +139,13 @@ const BASE = [
 const MODULE = 150                                                                            // the front and rear wheel modules slide out, all on the plane of the wheels
 
 let bouchee = performance.now()
-const souffle = async force => { if (force || performance.now() - bouchee > 8) { await new Promise(r => setTimeout(r)); bouchee = performance.now() } }
+const _mc = new MessageChannel(), _mq = []
+_mc.port1.onmessage = () => { const f = _mq.shift(); if (f) f() }
+const souffle = (force, ms = 12) => (force || performance.now() - bouchee > ms) ? new Promise(r => { _mq.push(() => { bouchee = performance.now(); r() }); _mc.port2.postMessage(0) }) : undefined
 
 /* ---------- renderer and light ---------- */
 const toile = $('#nano'), rendu = new T.WebGLRenderer({ canvas: toile, antialias: true, alpha: true, powerPreference: 'high-performance' })
+rendu.debug.checkShaderErrors = false
 rendu.shadowMap.enabled = true; rendu.shadowMap.autoUpdate = false; rendu.shadowMap.type = T.BasicShadowMap; rendu.toneMapping = T.NeutralToneMapping; rendu.setClearColor(0, 0); rendu.localClippingEnabled = true
 // soft shadow: 6 blocker + 12 Vogel-disk taps turned per pixel, wider as the caster gets further
 T.ShaderChunk.shadowmap_pars_fragment = T.ShaderChunk.shadowmap_pars_fragment.replace(/float depth = textureLod\( shadowMap, shadowCoord\.xy, 0\.0 \)\.r;[\s\S]*?#endif/, `
@@ -153,12 +157,13 @@ const scene = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 100, 60000), m
 const cle = new T.DirectionalLight('#fff', 2.3), contre = new T.DirectionalLight('#fff', .9), ciel = new T.HemisphereLight('#fff', '#dfe3ea', .55); scene.add(cle, cle.target, contre, contre.target, ciel); ciel.position.set(0, 0, 1)
 cle.castShadow = true; cle.shadow.mapSize.set(petit ? 1024 : 2048, petit ? 1024 : 2048); cle.shadow.radius = petit ? 7 : 15; cle.shadow.bias = -.0004; cle.shadow.normalBias = 1.6; Object.assign(cle.shadow.camera, { left: -1700, right: 1700, top: 1700, bottom: -1700, near: 200, far: 8200 })
 { // studio: big soft boxes around a grey room
-  const s = new T.Scene(), box = (w, h, x, y, z, i) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(i, i, i), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m) }
-  s.add(new T.Mesh(new T.SphereGeometry(50, 24, 12), new T.MeshBasicMaterial({ color: new T.Color(.42, .43, .45), side: T.BackSide })))
+  const s = new T.Scene(), pg = new T.PlaneGeometry(1, 1), ms = []
+  s.background = new T.Color(.42, .43, .45)
+  const box = (w, h, x, y, z, i) => { const mt = new T.MeshBasicMaterial({ color: new T.Color(i, i, i), side: T.DoubleSide }), m = new T.Mesh(pg, mt); ms.push(mt); m.scale.set(w, h, 1); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m) }
   box(16, 16, 0, 0, 20, 5); box(6, 22, -20, -8, 6, 5.5); box(3, 20, 20, -6, 5, 7); box(20, 4, 0, 22, 8, 3); box(30, 30, 0, 0, -20, .5)
-  const p = new T.PMREMGenerator(rendu); scene.environment = p.fromScene(s, .035).texture; p.dispose()
+  const p = new T.PMREMGenerator(rendu); scene.environment = p.fromScene(s, .035).texture; p.dispose(); pg.dispose(); for (const mt of ms) mt.dispose()
 }
-await souffle()
+await souffle(true)
 const uni = { uE: { value: 0 }, uB: { value: 0 }, uV: { value: -60 } }
 const mat = (o, ao = 1) => { const m = new T.MeshStandardMaterial(o); m.onBeforeCompile = s => { Object.assign(s.uniforms, uni); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 lum; varying vec2 vLum;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLum = lum;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vLum; uniform float uE, uB;').replace('#include <aomap_fragment>', `
   float lu = mix(vLum.y, vLum.x, uE); lu = mix(1., lu, ${ao.toFixed(2)}); lu = mix(lu, 1., smoothstep(1., 1.2, diffuseColor.r)); reflectedLight.indirectDiffuse *= lu * mix(vec3(1.), vec3(.86, .93, 1.12), uB * (1. - lu)); reflectedLight.indirectSpecular *= lu * lu; reflectedLight.directDiffuse *= mix(.55, 1., lu); reflectedLight.directSpecular *= lu;`) }; return m }
@@ -178,7 +183,7 @@ const sol = new T.Mesh(new T.PlaneGeometry(30000, 30000), new T.ShadowMaterial({
 const sombre = new T.Color()
 let LOTS = []
 const contact = (() => {
-  const N1 = petit ? 256 : 384, N2 = petit ? 192 : 256, R = 3600, RO = 5400, o = { type: T.HalfFloatType }
+  const N1 = petit ? 192 : 256, N2 = petit ? 128 : 192, R = 3600, RO = 5400, o = { type: T.HalfFloatType }
   const a = new T.WebGLRenderTarget(N1, N1, o), b = new T.WebGLRenderTarget(N1, N1, o), c = new T.OrthographicCamera(-R / 2, R / 2, R / 2, -R / 2, 0, 700)
   const a2 = new T.WebGLRenderTarget(N2, N2, o), b2 = new T.WebGLRenderTarget(N2, N2, o), c2 = new T.OrthographicCamera(-RO / 2, RO / 2, RO / 2, -RO / 2, 0, 1700)
   const prof = new T.MeshDepthMaterial({ side: T.DoubleSide }); prof.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace(/gl_FragColor = vec4\( vec3\( 1\.0 - fragCoordZ \), opacity \);/, 'gl_FragColor = vec4(vec3(0.), pow(1. - fragCoordZ, 5.));') }; prof.depthTest = prof.depthWrite = false; prof.transparent = true
@@ -236,7 +241,7 @@ const contact = (() => {
 const RG = { cz: 462, R: 309, r: 213 }, EP = RG.R - RG.r, ESP = 104, LN = 540
 const lettres = new T.Group(); monde.add(lettres)
 const matL = new T.MeshStandardMaterial({ color: '#f3f2ef', roughness: .5, clippingPlanes: [new T.Plane(new V3(0, 0, 1), 0)], clipShadows: true })      // cut at the floor: a letter can come up through it
-const extr = s => { const g = new T.ExtrudeGeometry(s, { depth: 88, bevelEnabled: true, bevelThickness: 12, bevelSize: 10, bevelOffset: -10, bevelSegments: 5, curveSegments: 64 }); g.translate(0, 0, -44); g.rotateX(Math.PI / 2); return g }
+const extr = s => { const g = new T.ExtrudeGeometry(s, { depth: 88, bevelEnabled: true, bevelThickness: 12, bevelSize: 10, bevelOffset: -10, bevelSegments: 3, curveSegments: 32 }); g.translate(0, 0, -44); g.rotateX(Math.PI / 2); return g }
 function dessine() {
   const H = 2 * RG.R, n = new T.Shape(), Ro = LN / 2, Ri = Ro - EP, h = H - Ro
   n.moveTo(0, 0); n.lineTo(EP, 0); n.lineTo(EP, h); n.absarc(Ro, h, Ri, Math.PI, 0, true); n.lineTo(LN - EP, 0); n.lineTo(LN, 0); n.lineTo(LN, h); n.absarc(Ro, h, Ro, 0, Math.PI - Math.acos((Ro - EP) / Ro), false); n.lineTo(EP, H); n.lineTo(0, H); n.lineTo(0, 0)
@@ -251,17 +256,16 @@ function compose(portrait) {
   POINT = { ...MOT, w: 2 * Math.max(MOT.w / 2, (BALLE.x + 33 - MOT.c[0]) * 1.03) }
   for (const m of LET) m.userData.z = m.position.z
 }
-await souffle()
 
 /* ---------- props: an orange and a stand 1.80 m high, that comes up out of the floor ---------- */
 const ecorce = (() => {      // peel, stem and navel, so that one can see it roll
-  const c = (l, h) => Object.assign(document.createElement('canvas'), { width: l, height: h }), a = c(512, 256), b = c(512, 256), x = a.getContext('2d'), y = b.getContext('2d'); let g = 7; const al = () => (g = g * 16807 % 2147483647) / 2147483647
-  x.fillStyle = '#ff6a13'; x.fillRect(0, 0, 512, 256); y.fillStyle = '#808080'; y.fillRect(0, 0, 512, 256)
-  for (let i = 0; i < 1200; i++) { const v = Math.acos(1 - 2 * al()) / Math.PI * 256, e = 1 / Math.max(.12, Math.sin(v / 256 * Math.PI)), u = al() * 512, r = 1.1 + al() * 1.2; x.fillStyle = al() < .5 ? '#f25d0826' : '#ff842e30'; x.beginPath(); x.ellipse(u, v, r * 2.4 * e, r * 2.4, 0, 0, 7); x.fill(); y.fillStyle = '#5c5c5c'; y.beginPath(); y.ellipse(u, v, r * e, r, 0, 0, 7); y.fill() }
-  x.fillStyle = '#d9540a'; x.fillRect(0, 13, 512, 5); x.fillStyle = '#4c7a34'; for (let u = 0; u < 512; u++) x.fillRect(u, 0, 1, 8.5 + 4 * Math.sin(u / 512 * Math.PI * 10)); x.fillStyle = '#8c5a2b'; x.fillRect(0, 0, 512, 4.5); x.fillStyle = '#c94f0a'; x.fillRect(0, 249, 512, 7)
-  const map = new T.CanvasTexture(a), bump = new T.CanvasTexture(b); map.colorSpace = T.SRGBColorSpace; map.anisotropy = bump.anisotropy = 8; return { map, bumpMap: bump, bumpScale: .6, roughness: .5 }
+  const c = (l, h) => Object.assign(document.createElement('canvas'), { width: l, height: h }), a = c(256, 128), b = c(256, 128), x = a.getContext('2d'), y = b.getContext('2d'); let g = 7; const al = () => (g = g * 16807 % 2147483647) / 2147483647
+  x.fillStyle = '#ff6a13'; x.fillRect(0, 0, 256, 128); y.fillStyle = '#808080'; y.fillRect(0, 0, 256, 128)
+  for (let i = 0; i < 480; i++) { const v = Math.acos(1 - 2 * al()) / Math.PI * 128, e = 1 / Math.max(.12, Math.sin(v / 128 * Math.PI)), u = al() * 256, r = .6 + al() * .65; x.fillStyle = al() < .5 ? '#f25d0826' : '#ff842e30'; x.beginPath(); x.ellipse(u, v, r * 2.4 * e, r * 2.4, 0, 0, 7); x.fill(); y.fillStyle = '#5c5c5c'; y.beginPath(); y.ellipse(u, v, r * e, r, 0, 0, 7); y.fill() }
+  x.fillStyle = '#d9540a'; x.fillRect(0, 6.5, 256, 2.5); x.fillStyle = '#4c7a34'; for (let u = 0; u < 256; u++) x.fillRect(u, 0, 1, 4.25 + 2 * Math.sin(u / 256 * Math.PI * 10)); x.fillStyle = '#8c5a2b'; x.fillRect(0, 0, 256, 2.25); x.fillStyle = '#c94f0a'; x.fillRect(0, 124.5, 256, 3.5)
+  const map = new T.CanvasTexture(a), bump = new T.CanvasTexture(b); map.colorSpace = T.SRGBColorSpace; map.anisotropy = bump.anisotropy = 4; return { map, bumpMap: bump, bumpScale: .6, roughness: .5 }
 })()
-const orange = new T.Mesh(new T.SphereGeometry(33, 40, 28).rotateX(Math.PI / 2), new T.MeshStandardMaterial(ecorce)); orange.castShadow = orange.receiveShadow = true; monde.add(orange)
+const orange = new T.Mesh(new T.SphereGeometry(33, 28, 20).rotateX(Math.PI / 2), new T.MeshStandardMaterial(ecorce)); orange.castShadow = orange.receiveShadow = true; monde.add(orange)
 const colonne = new T.Mesh(new T.BoxGeometry(150, 150, 1800).translate(0, 0, -900), new T.MeshStandardMaterial({ color: '#f3f2ef', roughness: .5, clippingPlanes: [new T.Plane(new V3(0, 0, 1), 0)], clipShadows: true })); colonne.castShadow = colonne.receiveShadow = true; monde.add(colonne)
 
 // the opening's fall, in real time: from above the frame onto the shoulder of a letter, then over to the floor beside Nano, where it rolls to a stop. 0 is the hit on the letter
@@ -270,8 +274,9 @@ function prepareChute(haut) {
   const L = CHUTE.lettre = portrait ? 0 : 2, m = LET[L].position, R = LN / 2, f = 9 * rad, pas = 1 / 240
   const x0 = m.x + R + (R + 33) * Math.sin(f), y0 = -52, z0 = m.z + 2 * RG.R - R + (R + 33) * Math.cos(f), dx = BALLE.x - x0, dy = BALLE.y - y0, D = Math.hypot(dx, dy)
   const h = Math.max(780, haut - z0), V = Math.sqrt(2 * G_CHUTE * h)
+  const distV = v => { let d = 0, z = z0, vz = V * .5, sol = false; for (let n = 0; n < 2400 && v > 0; n++) { d += v * pas; if (sol) v -= 640 * pas; else { vz -= G_CHUTE * pas; z += vz * pas; if (z < 33) { z = 33; vz *= -.5; v *= .86; if (vz < 240) sol = true } } } return d }
   const joue = v => { const l = []; let d = 0, z = z0, vz = V * .5, a = 0, sol = false; for (let n = 0; n < 2400 && v > 0; n++) { l.push([d, z, a]); d += v * pas; a += v * pas / 33 * (sol ? 1 : .45); if (sol) v -= 640 * pas; else { vz -= G_CHUTE * pas; z += vz * pas; if (z < 33) { z = 33; vz *= -.5; v *= .86; if (vz < 240) sol = true } } } return l }
-  let a = 50, b = 6000; for (let i = 0; i < 26; i++) { const v = (a + b) / 2, l = joue(v); if (l[l.length - 1][0] > D) b = v; else a = v }
+  let a = 50, b = 6000; for (let i = 0; i < 26; i++) { const v = (a + b) / 2; if (distV(v) > D) b = v; else a = v }
   Object.assign(CHUTE, { l: joue(a), de: -Math.sqrt(2 * h / G_CHUTE), x0, y0, z0, dx: dx / D, dy: dy / D }); CHUTE.fin = (CHUTE.l.length - 1) * pas
 }
 function chute(s, o) {
@@ -281,54 +286,76 @@ function chute(s, o) {
   o.quaternion.setFromAxisAngle(axeB.set(-CHUTE.dy, CHUTE.dx, 0), lerp(l[i][2], l[i + 1][2], f) - l[n][2] + Math.min(0, s) * 3).multiply(POSEE)
 }
 
-/* ---------- what the three sensors see ---------- */
+/* ---------- what the three sensors see (deferred until vision chapter / background warmup) ---------- */
 const degrade = (g, f) => { const p = g.attributes.position, c = new Float32Array(p.count * 4).fill(1); for (let i = 0; i < p.count; i++) c[i * 4 + 3] = f(p.getX(i), p.getY(i), p.getZ(i)); g.setAttribute('color', new T.BufferAttribute(c, 4)); return g }
 const verre = () => new T.MeshBasicMaterial({ color: '#fff', vertexColors: true, transparent: true, side: T.DoubleSide, depthWrite: false }), pose3 = (g) => { const m = new T.Mesh(g, verre()); m.renderOrder = 3; monde.add(m); return m }
 const champ = (l, a, b) => { const g = new T.CylinderGeometry(1, 0, l, 4, 12, true).rotateY(Math.PI / 4).translate(0, l / 2, 0); g.scale(Math.tan(a / 2 * rad) * l * Math.SQRT2, 1, Math.tan(b / 2 * rad) * l * Math.SQRT2); return pose3(degrade(g, (x, y) => .55 * (1 - y / l) ** 1.3)) }
-const VUES = [champ(1500, 58, 86), champ(420, 52, 52)]
-for (const m of VUES) m.layers.set(1); cam.layers.enable(1)      // light only: kept out of the floor-shadow passes
+cam.layers.enable(1)      // light only: kept out of the floor-shadow passes
 
 /* ---------- await parallel downloads & decode ---------- */
-const [D, brut, gareBuf] = await Promise.all([pJson, pBin, pGare, pMeshopt])
-const buf = new Uint8Array(await new Response(brut.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
-const vb = new Uint8Array(D.nv * 12), ib = new Uint8Array(D.ni * 4)
+const [D, buf] = await Promise.all([pJson, pBin, pMeshopt])
+const qM = D.q || { p: 65535, a: 255, n: 127, i: 4 }, qP = qM.p || 65535, qA = qM.a || 255, qN = qM.n || 127, iBytes = qM.i || 4
+let vb = new Uint8Array(D.nv * 12), ib = new Uint8Array(D.ni * iBytes)
 T.MeshoptDecoder.decodeVertexBuffer(vb, D.nv, 12, buf.subarray(0, D.ev)); await souffle()
-T.MeshoptDecoder.decodeIndexBuffer(ib, D.ni, 4, buf.subarray(D.ev, D.ev + D.ei)); await souffle()
+T.MeshoptDecoder.decodeIndexBuffer(ib, D.ni, iBytes, buf.subarray(D.ev, D.ev + D.ei)); await souffle()
 
 /* ---------- links: the robot folds with its real joints ---------- */
 const m43 = a => { const m = new M4(), e = m.elements; for (let c = 0; c < 4; c++) for (let r = 0; r < 3; r++) e[c * 4 + r] = a[c * 3 + r]; e[15] = 1; return m }
 const LI = D.liens.map(l => ({ ...l, A: l.A && m43(l.A), B: l.B && m43(l.B), W: new M4(), BL: new M4(), IQ: new Q4() })), rz = new M4()
 const nomL = Object.fromEntries(LI.map((l, i) => [l.n, i]))
-function pose(q, out) { LI.forEach((l, i) => { const W = out ? out[i] : l.W; if (l.p < 0) { W.identity(); return } rz.makeRotationZ((q[l.j] || 0) * l.r * rad); W.copy(out ? out[l.p] : LI[l.p].W).multiply(l.A).multiply(rz).multiply(l.B) }); return out }
+function pose(q, out) { for (let i = 0; i < LI.length; i++) { const l = LI[i], W = out ? out[i] : l.W; if (l.p < 0) { W.identity(); continue } rz.makeRotationZ((q[l.j] || 0) * l.r * rad); W.copy(out ? out[l.p] : LI[l.p].W).multiply(l.A).multiply(rz).multiply(l.B) } return out }
 const REPOS = { j1: 0, j2: 0, j3: 60, j4: -120, j5: 0, j6: 0, j7: 26 }, neuves = () => LI.map(() => new M4()), W0 = pose(REPOS, neuves()), WE = pose({ ...REPOS, j3: 24, j4: -46 }, neuves())
 
 /* ---------- bodies: one batch per material, one matrix per body ---------- */
 const C = D.corps.map(b => { const g = D.geo[b.g], loc = m43(b.M), mir = loc.determinant() < 0; if (mir) loc.multiply(new M4().makeScale(1, -1, 1)); const c = new V3(...g.c); if (mir) c.y *= -1; return { ...b, c0: b.c, mat: b.c === '#ff5a1f' ? 3 : b.mat, geo: g, mir, loc, c, R: m43([...[0, 1, 2].map(k => [0, 3, 6].map(r => g.R[r + k] * (mir && r === 3 ? -1 : 1) * (mir && k === 1 ? -1 : 1))).flat(), 0, 0, 0]), e: g.e, off: new V3(), fil: b.f.startsWith('cables_'), M4: new M4() } })
-{ // geometry
-  const uv = new Uint16Array(vb.buffer), i8 = new Int8Array(vb.buffer), u32 = new Uint32Array(ib.buffer); let a = 0, i = 0; for (const g of D.geo) { g.v0 = a; g.i0 = i; a += g.nv; i += g.ni }
+{ // geometry (pre-populated bounds skip Three.js per-vertex scans; unrolled dequantization)
+  const uv = new Uint16Array(vb.buffer), i8 = new Int8Array(vb.buffer), idxAll = iBytes === 2 ? new Uint16Array(ib.buffer) : new Uint32Array(ib.buffer)
+  let a = 0, i = 0; for (const g of D.geo) { g.v0 = a; g.i0 = i; a += g.nv; i += g.ni }
   const cles = new Map(), MB = MATS_PLEIN.map(() => ({ nv: 0, ni: 0, n: 0, l: [] }))
   for (const b of C) { const k = b.g + (b.mir ? 'm' : '') + '/' + b.mat, B = MB[b.mat]; B.n++; if (!cles.has(k)) { cles.set(k, null); B.nv += b.geo.nv; B.ni += b.geo.ni; B.l.push([k, b]) } }
+  const _pg = new T.PlaneGeometry(1, 1); _pg.computeBoundingBox(); _pg.computeBoundingSphere()
+  const Box3 = _pg.boundingBox.constructor, Sphere = _pg.boundingSphere.constructor; _pg.dispose()
+  const aoMul = 255 / qA, nMul = 127 / qN, grandSphere = new Sphere(new V3(), 1e5), tmpBox = new Box3(), tmpSph = new Sphere()
   let faits = 0; for (const [m, B] of MB.entries()) {
-    const L = B.lot = new T.BatchedMesh(B.n, B.nv, B.ni, MATS_PLEIN[m]); L.castShadow = L.receiveShadow = true; L.frustumCulled = false; L.sortObjects = false; L.perObjectFrustumCulled = false; monde.add(L); LOTS[m] = L
+    const L = B.lot = new T.BatchedMesh(B.n, B.nv, B.ni, MATS_PLEIN[m]); L.castShadow = L.receiveShadow = true; L.frustumCulled = false; L.sortObjects = false; L.perObjectFrustumCulled = false; L.boundingSphere = grandSphere; monde.add(L); LOTS[m] = L
     for (const [k, b] of B.l) {
-      await souffle(); chargement.va(.72 + .14 * faits++ / cles.size)
-      const g = b.geo, s = b.mir ? -1 : 1, p = new Float32Array(g.nv * 3), n = new Int8Array(g.nv * 4), l = new Uint8Array(g.nv * 2), ix = u32.slice(g.i0, g.i0 + g.ni)
-      for (let i = 0; i < g.nv; i++) { const o = g.v0 + i; for (let c = 0; c < 3; c++) { const q = c === 1 ? s : 1; p[i * 3 + c] = q * (g.o[c] + uv[o * 6 + c] / 65535 * g.s); n[i * 4 + c] = q * i8[o * 12 + 8 + c] } l[i * 2] = vb[o * 12 + 6]; l[i * 2 + 1] = vb[o * 12 + 7] }
-      if (b.mir) for (let i = 0; i < ix.length; i += 3) { const x = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = x }
-      const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(p, 3)); G.setAttribute('normal', new T.BufferAttribute(n, 4, true)); G.setAttribute('lum', new T.BufferAttribute(l, 2, true)); G.setIndex(new T.BufferAttribute(ix, 1)); cles.set(k, L.addGeometry(G))
+      await souffle(); chargement.va(.74 + .18 * faits++ / cles.size)
+      const g = b.geo, nv = g.nv, sy = b.mir ? -1 : 1, kP = g.s / qP, ox = g.o[0], oy = g.o[1], oz = g.o[2]
+      const p = new Float32Array(nv * 3), n = new Int8Array(nv * 4), l = new Uint8Array(nv * 2)
+      for (let i = 0, o = g.v0; i < nv; i++, o++) {
+        const uo = o * 6, bo = o * 12, i3 = i * 3, i4 = i * 4, i2 = i * 2
+        p[i3] = ox + uv[uo] * kP; p[i3 + 1] = sy * (oy + uv[uo + 1] * kP); p[i3 + 2] = oz + uv[uo + 2] * kP
+        n[i4] = Math.round(i8[bo + 8] * nMul); n[i4 + 1] = Math.round(sy * i8[bo + 9] * nMul); n[i4 + 2] = Math.round(i8[bo + 10] * nMul)
+        l[i2] = Math.round(vb[bo + 6] * aoMul); l[i2 + 1] = Math.round(vb[bo + 7] * aoMul)
+      }
+      let ix
+      if (b.mir) {
+        ix = idxAll.slice(g.i0, g.i0 + g.ni)
+        for (let i = 0; i < ix.length; i += 3) { const x = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = x }
+      } else {
+        ix = idxAll.subarray(g.i0, g.i0 + g.ni)
+      }
+      const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(p, 3)); G.setAttribute('normal', new T.BufferAttribute(n, 4, true)); G.setAttribute('lum', new T.BufferAttribute(l, 2, true)); G.setIndex(new T.BufferAttribute(ix, 1))
+      const y0 = b.mir ? -(oy + g.s) : oy, y1 = b.mir ? -oy : oy + g.s
+      tmpBox.min.set(ox, y0, oz); tmpBox.max.set(ox + g.s, y1, oz + g.s)
+      tmpSph.center.set(ox + g.s * .5, (y0 + y1) * .5, oz + g.s * .5); tmpSph.radius = g.s * .87
+      G.boundingBox = tmpBox; G.boundingSphere = tmpSph
+      cles.set(k, L.addGeometry(G))
     }
   }
   const col = new T.Color(); for (const b of C) { b.lot = LOTS[b.mat]; b.id = b.lot.addInstance(cles.get(b.g + (b.mir ? 'm' : '') + '/' + b.mat)); b.lot.setColorAt(b.id, col.set(b.c0)) }
+  vb = ib = null
 }
 
-// lazy height calculation (only used by NANO.va in console / inspection scripts — never blocks startup or scroll)
+// lazy height calculation (only used by NANO.va in console / inspection scripts — reads directly from BatchedMesh so vb/ib can be freed)
 let CRETE = null
 function calcHauteur() {
   if (!CRETE) {
-    const uv = new Uint16Array(vb.buffer); CRETE = C.filter(b => /^s[23]_\d$/.test(b.f))
+    CRETE = C.filter(b => /^s[23]_\d$/.test(b.f))
     for (const b of CRETE) {
-      const g = b.geo, s = new Set(), v = [], sy = b.mir ? -1 : 1
-      for (let i = 0; i < g.nv; i++) { const o = (g.v0 + i) * 6; v.push([g.o[0] + uv[o] / 65535 * g.s, sy * (g.o[1] + uv[o + 1] / 65535 * g.s), g.o[2] + uv[o + 2] / 65535 * g.s]) }
+      const { vertexStart: v0, vertexCount: nv } = b.lot.getGeometryRangeAt(b.lot.getGeometryIdAt(b.id)), pos = b.lot.geometry.attributes.position.array
+      const s = new Set(), v = []
+      for (let i = 0; i < nv; i++) { const o = (v0 + i) * 3; v.push([pos[o], pos[o + 1], pos[o + 2]]) }
       for (let k = 0; k < 160; k++) { const z = 1 - (k + .5) / 80, r = Math.sqrt(1 - z * z), a = k * 2.3999632, x = Math.cos(a) * r, y = Math.sin(a) * r; let m = -1e9, n = 0; for (let i = 0; i < v.length; i++) { const d = v[i][0] * x + v[i][1] * y + v[i][2] * z; if (d > m) { m = d; n = i } } s.add(n) }
       b.crete = [...s].map(i => v[i])
     }
@@ -337,35 +364,42 @@ function calcHauteur() {
   return h
 }
 
-/* ---------- the charging station (source/station.py): it stays where Nano parks ---------- */
+/* ---------- the charging station (source/station.py): built lazily after opening ---------- */
 const RJ = 640, VERT = '#4dff9a', gare = new T.Group(), ONDES = [], GARE_CORPS = []; gare.position.x = GARE; gare.visible = false; monde.add(gare)
-{
-  const o = gareBuf, n = new Uint32Array(o, 0, 1)[0], z = 4 + n
+let gareOK = false, gareCharg = false
+function initGareBuf(o) {
+  if (gareOK) return; gareOK = true
+  const n = new Uint32Array(o, 0, 1)[0], z = 4 + n
   for (const p of JSON.parse(new TextDecoder().decode(new Uint8Array(o, 4, n)))) {
     const v = new Uint16Array(o, z + p.v, p.nv * 4), k = new Int8Array(o, z + p.k, p.nv * 4), xyz = new Float32Array(p.nv * 3); for (let i = 0; i < p.nv; i++) for (let c = 0; c < 3; c++) xyz[i * 3 + c] = p.o[c] + v[i * 4 + c] / 65535 * p.s
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(xyz, 3)); G.setAttribute('normal', new T.BufferAttribute(k, 4, true)); G.setIndex(new T.BufferAttribute(new Uint16Array(o, z + p.i, p.ni), 1))
     const bob = p.n === 'bobine_emettrice', m = new T.Mesh(G, new T.MeshStandardMaterial({ color: p.c, roughness: .55, transparent: true, emissive: bob ? VERT : '#000' })); m.castShadow = m.receiveShadow = !bob; if (/^(boitier|pieds)/.test(p.n)) { m.rotation.z = Math.PI; m.position.set(28, 110, 0) }; if (p.n === 'cable_plaque') continue; if (bob) { m.position.z = 3.2; m.scale.z = .5; gare.bobine = m } else GARE_CORPS.push(m); gare.add(m)
   }
-  // the box stands ahead of Nano, its flat cable runs between the wheels
-  const fil = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[8, 0, 5], [60, 0, 3.4], [330, 0, 3.4], [395, 0, 12]].map(p => new V3(...p))), 40, 3.2, 10), new T.MeshStandardMaterial({ color: '#c4c8ce', roughness: .5, transparent: true })); fil.castShadow = true; GARE_CORPS.push(fil); gare.add(fil)
-  // the gauge: a pale ring around Nano, a green one that fills it with its glow, and its head
-  const cercle = (r0, r1, c, o) => { const m = new T.Mesh(new T.RingGeometry(r0, r1, 240, 1, Math.PI * .75, -2 * Math.PI), new T.MeshBasicMaterial({ color: c, toneMapped: false, transparent: true, opacity: o, depthWrite: false, side: T.DoubleSide })); m.position.z = 5; m.renderOrder = 5; m.layers.set(1); gare.add(m); return m }
-  gare.piste = cercle(RJ - 9, RJ + 9, '#fff', .26); gare.jauge = [[9, 1], [20, .24], [38, .13], [62, .07]].map(([l, o]) => { const m = cercle(RJ - l, RJ + l, VERT, o); m.userData.o = o; return m }); gare.tete = new T.Mesh(new T.RingGeometry(0, 24, 40), new T.MeshBasicMaterial({ color: VERT, toneMapped: false, transparent: true, depthWrite: false })); gare.tete.layers.set(1); gare.tete.renderOrder = 6; gare.add(gare.tete)
-  for (let i = 0; i < 4; i++) { const m = new T.Mesh(new T.RingGeometry(.93, 1, 96), new T.MeshBasicMaterial({ color: VERT, toneMapped: false, transparent: true, depthWrite: false, side: T.DoubleSide })); m.position.set(-60, 0, 12); m.renderOrder = 4; m.layers.set(1); gare.add(m); ONDES.push(m) }
+  const fil = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[8, 0, 5], [60, 0, 3.4], [330, 0, 3.4], [395, 0, 12]].map(p => new V3(...p))), 32, 3.2, 8), new T.MeshStandardMaterial({ color: '#c4c8ce', roughness: .5, transparent: true })); fil.castShadow = true; GARE_CORPS.push(fil); gare.add(fil)
+  const cercle = (r0, r1, c, o) => { const m = new T.Mesh(new T.RingGeometry(r0, r1, 180, 1, Math.PI * .75, -2 * Math.PI), new T.MeshBasicMaterial({ color: c, toneMapped: false, transparent: true, opacity: o, depthWrite: false, side: T.DoubleSide })); m.position.z = 5; m.renderOrder = 5; m.layers.set(1); gare.add(m); return m }
+  gare.piste = cercle(RJ - 9, RJ + 9, '#fff', .26); gare.jauge = [[9, 1], [20, .24], [38, .13], [62, .07]].map(([l, o]) => { const m = cercle(RJ - l, RJ + l, VERT, o); m.userData.o = o; return m }); gare.tete = new T.Mesh(new T.RingGeometry(0, 24, 32), new T.MeshBasicMaterial({ color: VERT, toneMapped: false, transparent: true, depthWrite: false })); gare.tete.layers.set(1); gare.tete.renderOrder = 6; gare.add(gare.tete)
+  for (let i = 0; i < 4; i++) { const m = new T.Mesh(new T.RingGeometry(.93, 1, 80), new T.MeshBasicMaterial({ color: VERT, toneMapped: false, transparent: true, depthWrite: false, side: T.DoubleSide })); m.position.set(-60, 0, 12); m.renderOrder = 4; m.layers.set(1); gare.add(m); ONDES.push(m) }
+  lastGa = -1
+}
+function ensureGare() {
+  if (gareOK || gareCharg) return
+  gareCharg = true
+  fetchGare().then(o => { initGareBuf(o); if (P.gare(t) > 0) { sale = true; reveil() } }).catch(() => { gareCharg = false })
 }
 // the ring of the lock
-const onde = new T.Mesh(new T.RingGeometry(.965, 1, 128), new T.MeshBasicMaterial({ color: '#fff', transparent: true, depthWrite: false })); onde.layers.set(1); onde.visible = false; onde.renderOrder = 4; monde.add(onde)
-await souffle()
+const onde = new T.Mesh(new T.RingGeometry(.965, 1, 96), new T.MeshBasicMaterial({ color: '#fff', transparent: true, depthWrite: false })); onde.layers.set(1); onde.visible = false; onde.renderOrder = 4; monde.add(onde)
 
-/* ---------- where each body goes when the robot opens ---------- */
-// a screw's axis in its own geometry, towards the head (the wider end): it backs out that way
+/* ---------- where each body goes when the robot opens (computed lazily before ch. 2 or in background) ---------- */
 function axeVis(b) {
-  const g = b.geo, uv = new Uint16Array(vb.buffer), a = new V3(b.R.elements[0], b.R.elements[1], b.R.elements[2]).normalize(), p = new V3(), q = new V3(); let h = 0, k = 0
-  for (let i = 0; i < g.nv; i++) { const o = (g.v0 + i) * 6; p.set(g.o[0] + uv[o] / 65535 * g.s, (b.mir ? -1 : 1) * (g.o[1] + uv[o + 1] / 65535 * g.s), g.o[2] + uv[o + 2] / 65535 * g.s).sub(b.c); const d = p.dot(a), r = q.copy(p).addScaledVector(a, -d).length(); if (d > b.e[0] * .3) h = Math.max(h, r); if (d < -b.e[0] * .3) k = Math.max(k, r) }
+  const { vertexStart: v0, vertexCount: nv } = b.lot.getGeometryRangeAt(b.lot.getGeometryIdAt(b.id)), pos = b.lot.geometry.attributes.position.array
+  const a = new V3(b.R.elements[0], b.R.elements[1], b.R.elements[2]).normalize(), p = new V3(), q = new V3(); let h = 0, k = 0
+  for (let i = 0; i < nv; i++) { const o = (v0 + i) * 3; p.set(pos[o] - b.c.x, pos[o + 1] - b.c.y, pos[o + 2] - b.c.z); const d = p.dot(a), r = q.copy(p).addScaledVector(a, -d).length(); if (d > b.e[0] * .3) h = Math.max(h, r); if (d < -b.e[0] * .3) k = Math.max(k, r) }
   if (k > h) a.negate(); return { a, l: a.clone().transformDirection(b.loc), d: 130 + b.e[0] * 1.6 }
 }
 const centre = (b, W = WE) => b.c.clone().applyMatrix4(b.loc).applyMatrix4(W[b.l])
-{
+let eclateOK = false, VIS_CORPS = []
+function ensureEclate() {
+  if (eclateOK) return; eclateOK = true
   const parF = {}; for (const b of C) (parF[b.f] ||= []).push(b); const tete = n => ({ J1: 'moteur_j1', J2: 'moteur_j2', J3: 'moteur_j3', J4: 'servo_st3200', J5: 'servo_j5', J6: 'servo_main' })[n] || n
   const Z = {}; let o = new V3(0, 0, 300), av = null; CHAINE.forEach((n, i) => { const c = centre(parF[tete(n)][0]); if (av) o = o.clone().add(c.clone().sub(av).normalize().multiplyScalar(ECART[i] * .74)); Z[n] = o; av = c })
   const inv = LI.map((_, i) => new Q4().setFromRotationMatrix(WE[i]).invert())
@@ -376,43 +410,50 @@ const centre = (b, W = WE) => b.c.clone().applyMatrix4(b.loc).applyMatrix4(W[b.l
     else { const s = SUIT.find(r => r[0].test(b.f)); if (s) v.copy(Z[typeof s[1] === 'string' ? s[1] : s[1](b.f)]).add(new V3(...s[2])); else { const r = BASE.find(r => r[0].test(b.f)) || [0, [0, 0, 115]]; v.set(...r[1]); if (r[2]) v.y += Math.sign(c.y) * r[2]; if (/^lest/.test(b.f)) v.z = (c.z - 40.5) * 6; if (Math.abs(c.x) > 203) v.x += Math.sign(c.x) * MODULE } }
     if (/^vis/.test(b.f) && !/socle|platine|lidar|hub|tiroir$/.test(b.f)) { const a = new V3(b.R.elements[0], b.R.elements[1], b.R.elements[2]).transformDirection(b.loc).transformDirection(WE[b.l]); if (Math.abs(a.y) > .7) v.y += Math.sign(c.y || -1) * 60; if (/^vis_s/.test(b.f)) v.y = Math.sign(c.y) * 150 }
     b.roule = /^roue_/.test(LI[b.l].n); b.monde = v.clone(); b.off = b.roule ? v : v.applyQuaternion(inv[b.l]); b.q = b.off.clone()
-    b.roueN = b.roule || /^essieu/.test(b.f) ? (c.y > 0 ? 0 : 2) + (c.x > 0 ? 0 : 1) : -1      // which wheel it goes with
-    if (b.f === 'roue') { b.rayon = new V3(b.c.x, 0, b.c.z - 48); if (b.rayon.length() > 12) b.rayon.setLength(34); else b.rayon = null }      // the rollers open like a flower
-    if (/^vis/.test(b.f) && b.e[0] > 1.15 * b.e[1] && b.e[2] > .6 * b.e[1]) b.vis = axeVis(b)
+    b.roueN = b.roule || /^essieu/.test(b.f) ? (c.y > 0 ? 0 : 2) + (c.x > 0 ? 0 : 1) : -1
+    if (b.f === 'roue') { b.rayon = new V3(b.c.x, 0, b.c.z - 48); if (b.rayon.length() > 12) b.rayon.setLength(34); else b.rayon = null }
+    if (/^vis/.test(b.f) && b.e[0] > 1.15 * b.e[1] && b.e[2] > .6 * b.e[1]) { b.vis = axeVis(b); VIS_CORPS.push(b) }
   }
   const zm = Math.max(...C.map(b => b.C.z)); for (const b of C) { b.dE = b.fil ? .1 : 1 - b.C.z / zm; b.dR = b.C.z / zm; b.h = (Math.sin(b.g * 91.7 + b.C.x) * 43758.5) % 1; b.h -= Math.floor(b.h); b.coque = /^s\d_\d$/.test(b.f) }
 }
 
-/* ---------- where each body lies when everything is flat ---------- */
-let feuille = -1, PL
+/* ---------- where each body lies when everything is flat (computed lazily) ---------- */
+let feuille = -1, PL = D.plat[0]
 function aplat(i) {
   if (feuille === i) return; feuille = i; PL = D.plat[i]; const F = D.faisceau, m = new M4(), K = new M4(), cx = (F.lo[0] + F.hi[0]) / 2, cz = (F.lo[2] + F.hi[2]) / 2, t = PL.s[2]
   const SF = new M4().makeTranslation(PL.s[0], PL.s[1], F.hi[1] + 3).multiply(new M4().makeRotationZ(t ? Math.PI / 2 : 0)).multiply(new M4().makeRotationX(-Math.PI / 2)).multiply(new M4().makeTranslation(-cx, 0, -cz))
-  C.forEach((b, n) => {
-    b.kp ||= new V3(); b.kq ||= new Q4(); const p = PL.p[n], s = new V3()
-    if (b.fil) { K.copy(SF).multiply(W0[b.l]).multiply(b.loc).decompose(b.kp, b.kq, s); b.dK = .5 + PL.s[0] / PL.w; return }
-    const r = new M4().makeRotationZ(p[2] ? Math.PI / 2 : 0).multiply(new M4().copy(b.R).transpose()); K.makeTranslation(p[0], p[1], b.e[2] / 2 + .5).multiply(r).multiply(m.makeTranslation(-b.c.x, -b.c.y, -b.c.z)); K.decompose(b.kp, b.kq, s); b.px = p[0]; b.py = p[1]; b.pt = p[2]; b.dK = clamp(.5 + p[0] / PL.w, 0, 1)
-  })
+  const s = new V3(), r = new M4(), rt = new M4()
+  for (let n = 0; n < C.length; n++) {
+    const b = C[n]; b.kp ||= new V3(); b.kq ||= new Q4(); const p = PL.p[n]
+    if (b.fil) { K.copy(SF).multiply(W0[b.l]).multiply(b.loc).decompose(b.kp, b.kq, s); b.dK = .5 + PL.s[0] / PL.w; continue }
+    r.makeRotationZ(p[2] ? Math.PI / 2 : 0).multiply(rt.copy(b.R).transpose()); K.makeTranslation(p[0], p[1], b.e[2] / 2 + .5).multiply(r).multiply(m.makeTranslation(-b.c.x, -b.c.y, -b.c.z)); K.decompose(b.kp, b.kq, s); b.px = p[0]; b.py = p[1]; b.pt = p[2]; b.dK = clamp(.5 + p[0] / PL.w, 0, 1)
+  }
 }
 
-/* ---------- the screws turn orange while they drive in ---------- */
+/* ---------- the screws turn orange while they drive in (updates screws only) ---------- */
 const coul = new T.Color()
-let teinte = ''
+let teinte = 0
 const VIF = new T.Color('#ff5a1f').multiplyScalar(1.3)                                         // above 1 on purpose: the shader then drops the baked shade of the screw's hole
-function teinter(t) { const v = sm(4.08, 4.24, t) * (1 - sm(VERROU, VERROU + .12, t)), k = v.toFixed(3); if (k === teinte) return; teinte = k; for (const b of C) { coul.set(b.c0); if (v && b.vis) coul.lerp(VIF, v); b.lot.setColorAt(b.id, coul) } }
+function teinter(t) {
+  const v = Math.round(sm(4.08, 4.24, t) * (1 - sm(VERROU, VERROU + .12, t)) * 1000) / 1000
+  if (v === teinte) return
+  if (v > 0) ensureEclate()
+  teinte = v
+  for (let i = 0; i < VIS_CORPS.length; i++) { const b = VIS_CORPS[i]; coul.set(b.c0); if (v) coul.lerp(VIF, v); b.lot.setColorAt(b.id, coul) }
+}
 
 /* ---------- one frame ---------- */
 const m1 = new M4(), m2 = new M4(), p1 = new V3(), q1 = new Q4(), s1 = new V3(1, 1, 1), v1 = new V3(), base = new M4(), basq = new Q4(), axeZ = new V3(0, 0, 1), roues = [1, 1, -1, -1], GL = [-1, 1, 1, -1]
-const LOCG = new V3(-166.7, 0, 18.9), etat = { x: 0, y: 0, cap: 0 }, JOINTS = ['j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7'], ROUES_N = ['avant_gauche', 'arriere_gauche', 'avant_droite', 'arriere_droite']
+const LOCG = new V3(-166.7, 0, 18.9), etat = { x: 0, y: 0, cap: 0 }, JOINTS = ['j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7'], ROUES_K = ['tour_avant_gauche', 'tour_arriere_gauche', 'tour_avant_droite', 'tour_arriere_droite']
 const CAM_SCENE = C.find(b => b.f === 'camera_scene'), CAM_PRISE = C.find(b => b.f === 'camera_prise'), LIDAR_B = C.find(b => b.f === 'lidar'), DIR_SCENE = new V3(1, 0, -1).normalize(), DIR_PRISE = new V3(-1, 0, 0), AXE_Y = new V3(0, 1, 0)
 const qCur = {}, POSE = { x: 480, y: -18.9, z: 1800 }, adouci = u => u * u * u * (u * (u * 6 - 15) + 10)
 // once in the hand, it turns with the hand (precomputed once)
 const MAINS = neuves(), mainA = t => { const o = {}; for (const k of JOINTS) o[k] = P[k](t); return pose(o, MAINS)[nomL.paume] }
 const MAIN_39 = mainA(3.76).clone(), PRISE_Q = new Q4().setFromRotationMatrix(mainA(2.75)).invert().multiply(POSEE)
-let survol = null, coupeActif = false, clePose = '', lastGa = -1, ondePhase = 0, nerfPhase = .2
+let survol = null, coupeActif = false, lastGa = -1, ondePhase = 0, nerfPhase = .2
+let pT = -1, pIB = -1, pIL0 = -1, pIL2 = -1, pSV = null, pSE = -1, pFE = -1
 
-/* ---------- what Nano sees: a living room that only exists as points ---------- */
-// Built once, by casting the sensors' rays on simple solids: the shadows behind the furniture are the ones a real scan has. In mm, in the frame of the parked robot
+/* ---------- what Nano sees: a living room that only exists as points (deferred & zero-alloc raycast) ---------- */
 const MUG = { x: 640, y: -24.5, z: 720, r: 36, h: 92 }, PRISE = 8.53
 const OBJETS = [      // name, bounding box, the solids it is made of: [box, centre, size] or [cylinder, x, y, z0, z1, r] or [ball, centre, r]
   ['Table', [[470, -450, 0], [1170, 450, 720]], [['b', 820, 0, 706, 700, 900, 28], ...[[500, -420], [500, 420], [1140, -420], [1140, 420]].map(([x, y]) => ['b', x, y, 346, 44, 44, 692]), ['b', 985, 230, 737, 210, 150, 34], ['b', 980, 236, 768, 190, 140, 28]]],
@@ -424,68 +465,109 @@ const OBJETS = [      // name, bounding box, the solids it is made of: [box, cen
   ['Mug', [[MUG.x - 36, MUG.y - 36, MUG.z], [MUG.x + 36, MUG.y + 36, MUG.z + MUG.h]], [['c', MUG.x, MUG.y, MUG.z, MUG.z + MUG.h, MUG.r]]],
 ]
 const PIECE = { x0: -2300, x1: 2500, y0: -1900, y1: 2300 }
-// distance along a ray to the nearest solid, and which object it belongs to (-1: floor or wall)
-const SOLIDES = OBJETS.flatMap((o, i) => o[2].map(p => [p, i])), touche = { d: 0, o: -1 }
-function rayon3(ox, oy, oz, dx, dy, dz) {
-  let D = 1e9, O = -1; const t1 = (a, b) => { const d = a / b; return b && d > 0 ? d : 1e9 }
-  D = Math.min(t1(-oz, dz), t1(PIECE.x0 - ox, dx), t1(PIECE.x1 - ox, dx), t1(PIECE.y0 - oy, dy), t1(PIECE.y1 - oy, dy))
-  for (const [p, i] of SOLIDES) {
-    let d = 1e9
-    if (p[0] === 'b') { let a = -1e9, b = 1e9; for (const [o, v, c, s] of [[ox, dx, p[1], p[4]], [oy, dy, p[2], p[5]], [oz, dz, p[3], p[6]]]) { const k = 1 / (v || 1e-9), u = (c - s / 2 - o) * k, w = (c + s / 2 - o) * k; a = Math.max(a, Math.min(u, w)); b = Math.min(b, Math.max(u, w)) } if (a < b && a > 0) d = a }
-    else if (p[0] === 's') { const x = ox - p[1], y = oy - p[2], z = oz - p[3], b = x * dx + y * dy + z * dz, q = b * b - (x * x + y * y + z * z - p[4] * p[4]); if (q > 0) d = -b - Math.sqrt(q) }
-    else { const x = ox - p[1], y = oy - p[2], a = dx * dx + dy * dy, b = x * dx + y * dy, q = b * b - a * (x * x + y * y - p[5] * p[5]); if (q > 0) { const e = (-b - Math.sqrt(q)) / a, z = oz + dz * e; if (z > p[3] && z < p[4]) d = e; else if (dz < 0 && oz > p[4]) { const f = (p[4] - oz) / dz; if ((x + dx * f) ** 2 + (y + dy * f) ** 2 < p[5] * p[5]) d = f } } }
-    if (d > 0 && d < D) { D = d; O = i }
-  }
-  touche.d = D; touche.o = O; return D
-}
 const NUAGES = [], uVue = { uPx: { value: 1 }, uFin: { value: 1 }, uLoin: { value: 1 }, uMug: { value: 0 }, uTexte: { value: new T.Vector4() }, uObj: { value: new Float32Array(8) } }
-function nuage(P0, I0, taille, teinte) {      // P0: positions; I0: when the point shows up (0 to 1), its distance to the sensor (0 to 1), its object
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P0), 3)); g.setAttribute('info', new T.BufferAttribute(new Float32Array(I0), 3))
+function nuage(P0, I0, taille, teinte) {
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P0 instanceof Float32Array ? P0 : new Float32Array(P0), 3)); g.setAttribute('info', new T.BufferAttribute(I0 instanceof Float32Array ? I0 : new Float32Array(I0), 3))
   const front = { value: 0 }, m = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...uVue, uFront: front, uTaille: { value: taille } },
     vertexShader: `attribute vec3 info; uniform float uPx, uFin, uLoin, uMug, uFront, uTaille, uObj[8]; uniform vec4 uTexte; varying vec4 vC;
     void main() {
       float ne = step(info.x, uFront) * (info.z > 5.5 ? step(uMug, position.z) : 1.), neuf = ne * exp(-(uFront - info.x) * 22.); float vu = info.z < 0. ? 0. : uObj[int(info.z + .5)];
       vec3 p = position; p.z += (1. - uFin) * (1. - uFin) * 260. * fract(info.x * 917.3); vec4 e = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * e;
       vec3 c = ${teinte}; c = mix(c, vec3(1.), max(neuf * .85, vu * .6)); vC = vec4(c, ne * uFin * (info.z < 0. ? .62 : .95) * mix(uLoin, 1., step(info.y, .24)));
-      vec2 n = gl_Position.xy / gl_Position.w; vC.a *= mix(.07, 1., smoothstep(uTexte.x, uTexte.y, uTexte.z * n.x + uTexte.w * n.y));      // thin where the text is
+      vec2 n = gl_Position.xy / gl_Position.w; vC.a *= mix(.07, 1., smoothstep(uTexte.x, uTexte.y, uTexte.z * n.x + uTexte.w * n.y));
       gl_PointSize = ne * clamp(uTaille * (1. + 1.4 * neuf + .35 * vu) * uPx / -e.z, 1.2, 14.);
     }`,
     fragmentShader: 'varying vec4 vC; void main() { vec2 q = gl_PointCoord - .5; float a = smoothstep(.5, .32, length(q)); if (a <= 0.) discard; gl_FragColor = vec4(vC.rgb, vC.a * a); }' }))
   m.frustumCulled = false; m.layers.set(1); m.renderOrder = 3; m.visible = false; m.position.x = GARE; m.front = front; monde.add(m); NUAGES.push(m); return m
 }
-let N_LIDAR, N_FOND, N_PRES
-{
-  const M = (b, q) => new V3().copy(b.c).applyMatrix4(m1.copy(pose(q, neuves())[b.l]).multiply(b.loc)), q0 = {}; for (const k of JOINTS) q0[k] = P[k](7.5)
-  const li = M(LIDAR_B, q0), oe = M(CAM_SCENE, q0), R0 = Math.hypot(oe.x, oe.y), hasard = i => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x) }
-  // 1. the LiDAR: one flat slice, all around. It sees the four walls and the legs of the furniture
-  let A = [], I = []; const NL = 1500
-  for (let i = 0; i < NL; i++) { const a = i / NL * 2 * Math.PI, dx = Math.cos(a), dy = Math.sin(a), d = rayon3(li.x, li.y, li.z, dx, dy, 0) * (1 + (hasard(i) - .5) * .006); A.push(li.x + dx * d, li.y + dy * d, li.z); I.push(i / NL, d / 4000, touche.o) }
-  N_LIDAR = nuage(A, I, 19, 'vec3(.3, 1., .6)'); N_LIDAR.o = li; await souffle()
-  // 2. the depth camera, while Nano turns on itself: 3D points, warm when close, cool when far
-  A = []; I = []; const NA = petit ? 520 : 860, NE = petit ? 84 : 130
-  for (let i = 0; i < NA; i++) {
-    for (let j = 0; j < NE; j++) {
-      const n = i * NE + j, a = (i + hasard(n) * .5) / NA * 2 * Math.PI, e = lerp(-62, 24, (j + hasard(n + .5) * .5) / NE) * rad, dx = Math.cos(a) * Math.cos(e), dy = Math.sin(a) * Math.cos(e), dz = Math.sin(e), ox = Math.cos(a) * R0, oy = Math.sin(a) * R0
-      const d = rayon3(ox, oy, oe.z, dx, dy, dz) * (1 + (hasard(n + .25) - .5) * .008), x = ox + dx * d, y = oy + dy * d, z = oe.z + dz * d
-      if (touche.o < 0 && (x > PIECE.x1 - 60 || y < PIECE.y0 + 60 || z > 1900 || Math.hypot(x, y) < 420 || (y > PIECE.y1 - 60 && x > 200 && x < 1200 && z > 950) || (x < PIECE.x0 + 60 && y < -1050 && y > -1750 && z > 20))) continue      // the near walls would hide the room; a window and a door
-      A.push(x, y, z); I.push(i / NA, clamp((d - 300) / 2700, 0, 1), touche.o)
+let visionOK = false, VUES = null, N_LIDAR = null, N_FOND = null, N_PRES = null, faisceau = null, mug = null, mugM = null, MUG_M = null, MUG_REL = null
+const qCap = new Q4(), touche = { d: 0, o: -1 }
+let _vBoxes, _vSpheres, _vCyls, _vState = null
+function prepRayon() {
+  if (_vBoxes) return
+  const B = [], S = [], K = []
+  OBJETS.forEach((o, i) => {
+    for (const p of o[2]) {
+      if (p[0] === 'b') B.push(p[1] - p[4] * .5, p[1] + p[4] * .5, p[2] - p[5] * .5, p[2] + p[5] * .5, p[3] - p[6] * .5, p[3] + p[6] * .5, i)
+      else if (p[0] === 's') S.push(p[1], p[2], p[3], p[4] * p[4], i)
+      else K.push(p[1], p[2], p[3], p[4], p[5] * p[5], i)
     }
-    await souffle()
-  }
-  N_FOND = nuage(A, I, 13, 'mix(mix(vec3(1., .5, .2), vec3(1., .86, .36), smoothstep(0., .3, info.y)), vec3(.42, .72, 1.), smoothstep(.25, .85, info.y))')
-  // 3. the hand camera: the table top and the mug, much finer, from the mug outwards
-  A = []; I = []
-  for (let i = 0; i < 5200; i++) { const x = 474 + 692 * hasard(i + .1), y = -446 + 892 * hasard(i + .2), r = Math.hypot(x - MUG.x, y - MUG.y); if (r < MUG.r || r > 470 || hasard(i + .3) < r / 520) continue; A.push(x, y, MUG.z); I.push(.25 + r / 700, .5, -1) }
-  for (let i = 0; i < 2600; i++) { const a = hasard(i + .4) * 2 * Math.PI, z = hasard(i + .6) * MUG.h; A.push(MUG.x + MUG.r * Math.cos(a), MUG.y + MUG.r * Math.sin(a), MUG.z + z); I.push(z / MUG.h * .25, 0, 6) }
-  N_PRES = nuage(A, I, 5, 'mix(vec3(1., .48, .2), vec3(1., .8, .62), step(.4, info.y))')
+  })
+  _vBoxes = new Float64Array(B); _vSpheres = new Float64Array(S); _vCyls = new Float64Array(K)
 }
-// the LiDAR's beam
-const faisceau = pose3(degrade(new T.RingGeometry(40, 2700, 40, 1, 0, .8), (x, y) => .55 * (Math.atan2(y, x) / .8) ** 2)); faisceau.layers.set(1); faisceau.visible = false; faisceau.material.color.set(VERT)
-// the mug: real as soon as the hand camera has recognised it. It then moves with the hand
-const mug = new T.Group(), mugM = new T.MeshStandardMaterial({ color: '#ff5a1f', roughness: .34, side: T.DoubleSide, clippingPlanes: [new T.Plane(new V3(0, 0, -1), 0)] })
-{ const { r, h } = MUG, g = new T.LatheGeometry([[0, 0], [r - 6, 0], [r - 1, 2], [r, 7], [r, h - 2], [r - 1.6, h], [r - 3.4, h - 2], [r - 4, 8], [r - 9, 5], [0, 5]].map(p => new T.Vector2(...p)), 72).rotateX(Math.PI / 2), a = new T.TorusGeometry(23, 5.4, 18, 48, Math.PI).rotateZ(-Math.PI / 2).rotateX(Math.PI / 2).scale(.92, 1, 1.12).translate(r - 2, 0, h * .52); for (const G of [g, a]) mug.add(new T.Mesh(G, mugM)); mug.children[1].rotation.z = -.35; mug.visible = false; mug.matrixAutoUpdate = false; monde.add(mug) }
-const MUG_M = new M4().makeTranslation(MUG.x, MUG.y, MUG.z), MUG_REL = mainA(PRISE).clone().invert().multiply(MUG_M), qCap = new Q4()
+function rayon3(ox, oy, oz, dx, dy, dz) {
+  const ix = 1 / (dx || 1e-9), iy = 1 / (dy || 1e-9), iz = 1 / (dz || 1e-9)
+  let D = 1e9, O = -1
+  if (dz) { const d = -oz * iz; if (d > 0 && d < D) D = d }
+  if (dx) { let d = (PIECE.x0 - ox) * ix; if (d > 0 && d < D) D = d; d = (PIECE.x1 - ox) * ix; if (d > 0 && d < D) D = d }
+  if (dy) { let d = (PIECE.y0 - oy) * iy; if (d > 0 && d < D) D = d; d = (PIECE.y1 - oy) * iy; if (d > 0 && d < D) D = d }
+  const B = _vBoxes
+  for (let k = 0; k < B.length; k += 7) {
+    let u = (B[k] - ox) * ix, w = (B[k + 1] - ox) * ix, a = u < w ? u : w, b = u < w ? w : u
+    u = (B[k + 2] - oy) * iy; w = (B[k + 3] - oy) * iy; if (u < w) { if (u > a) a = u; if (w < b) b = w } else { if (w > a) a = w; if (u < b) b = u }
+    if (a >= b || b <= 0 || a >= D) continue
+    u = (B[k + 4] - oz) * iz; w = (B[k + 5] - oz) * iz; if (u < w) { if (u > a) a = u; if (w < b) b = w } else { if (w > a) a = w; if (u < b) b = u }
+    if (a < b && a > 0 && a < D) { D = a; O = B[k + 6] }
+  }
+  const S = _vSpheres
+  for (let k = 0; k < S.length; k += 5) {
+    const x = ox - S[k], y = oy - S[k + 1], z = oz - S[k + 2], b = x * dx + y * dy + z * dz, q = b * b - (x * x + y * y + z * z - S[k + 3])
+    if (q > 0) { const d = -b - Math.sqrt(q); if (d > 0 && d < D) { D = d; O = S[k + 4] } }
+  }
+  const K = _vCyls, ca = dx * dx + dy * dy
+  for (let k = 0; k < K.length; k += 6) {
+    const x = ox - K[k], y = oy - K[k + 1], b = x * dx + y * dy, q = b * b - ca * (x * x + y * y - K[k + 4])
+    if (q > 0) {
+      let d = 1e9
+      const e = (-b - Math.sqrt(q)) / ca, z = oz + dz * e
+      if (z > K[k + 2] && z < K[k + 3]) d = e
+      else if (dz < 0 && oz > K[k + 3]) { const f = (K[k + 3] - oz) * iz, fx = x + dx * f, fy = y + dy * f; if (fx * fx + fy * fy < K[k + 4]) d = f }
+      if (d > 0 && d < D) { D = d; O = K[k + 5] }
+    }
+  }
+  touche.d = D; touche.o = O; return D
+}
+function visionStep(budgetMs) {
+  if (visionOK) return true
+  const t0 = performance.now(), hasard = i => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x) }
+  if (!_vState) {
+    prepRayon()
+    VUES = [champ(1500, 58, 86), champ(420, 52, 52)]; for (const m of VUES) { m.layers.set(1); m.visible = false }
+    const M = (b, q) => new V3().copy(b.c).applyMatrix4(m1.copy(pose(q, neuves())[b.l]).multiply(b.loc)), q0 = {}; for (const k of JOINTS) q0[k] = P[k](7.5)
+    const li = M(LIDAR_B, q0), oe = M(CAM_SCENE, q0), R0 = Math.hypot(oe.x, oe.y)
+    const NL = 1500, A = new Float32Array(NL * 3), I = new Float32Array(NL * 3)
+    for (let i = 0; i < NL; i++) { const a = i / NL * 2 * Math.PI, dx = Math.cos(a), dy = Math.sin(a), d = rayon3(li.x, li.y, li.z, dx, dy, 0) * (1 + (hasard(i) - .5) * .006), i3 = i * 3; A[i3] = li.x + dx * d; A[i3 + 1] = li.y + dy * d; A[i3 + 2] = li.z; I[i3] = i / NL; I[i3 + 1] = d / 4000; I[i3 + 2] = touche.o }
+    N_LIDAR = nuage(A, I, 19, 'vec3(.3, 1., .6)'); N_LIDAR.o = li
+    const NA = petit ? 520 : 860, NE = petit ? 84 : 130
+    _vState = { oe, R0, NA, NE, i: 0, A: new Float32Array(NA * NE * 3), I: new Float32Array(NA * NE * 3), n: 0 }
+    if (budgetMs > 0 && performance.now() - t0 >= budgetMs) return false
+  }
+  const st = _vState, { oe, R0, NA, NE, A, I } = st
+  while (st.i < NA) {
+    const i = st.i++
+    for (let j = 0; j < NE; j++) {
+      const n = i * NE + j, a = (i + hasard(n) * .5) / NA * 2 * Math.PI, e = lerp(-62, 24, (j + hasard(n + .5) * .5) / NE) * rad
+      const ce = Math.cos(e), ca = Math.cos(a), sa = Math.sin(a), dx = ca * ce, dy = sa * ce, dz = Math.sin(e), ox = ca * R0, oy = sa * R0
+      const d = rayon3(ox, oy, oe.z, dx, dy, dz) * (1 + (hasard(n + .25) - .5) * .008), x = ox + dx * d, y = oy + dy * d, z = oe.z + dz * d
+      if (touche.o < 0 && (x > PIECE.x1 - 60 || y < PIECE.y0 + 60 || z > 1900 || x * x + y * y < 176400 || (y > PIECE.y1 - 60 && x > 200 && x < 1200 && z > 950) || (x < PIECE.x0 + 60 && y < -1050 && y > -1750 && z > 20))) continue
+      const p = st.n; A[p] = x; A[p + 1] = y; A[p + 2] = z; I[p] = i / NA; I[p + 1] = clamp((d - 300) / 2700, 0, 1); I[p + 2] = touche.o; st.n = p + 3
+    }
+    if (budgetMs > 0 && (i & 31) === 31 && performance.now() - t0 >= budgetMs) return false
+  }
+  N_FOND = nuage(A.subarray(0, st.n).slice(), I.subarray(0, st.n).slice(), 13, 'mix(mix(vec3(1., .5, .2), vec3(1., .86, .36), smoothstep(0., .3, info.y)), vec3(.42, .72, 1.), smoothstep(.25, .85, info.y))')
+  const AP = [], IP = []
+  for (let i = 0; i < 5200; i++) { const x = 474 + 692 * hasard(i + .1), y = -446 + 892 * hasard(i + .2), r = Math.hypot(x - MUG.x, y - MUG.y); if (r < MUG.r || r > 470 || hasard(i + .3) < r / 520) continue; AP.push(x, y, MUG.z); IP.push(.25 + r / 700, .5, -1) }
+  for (let i = 0; i < 2600; i++) { const a = hasard(i + .4) * 2 * Math.PI, z = hasard(i + .6) * MUG.h; AP.push(MUG.x + MUG.r * Math.cos(a), MUG.y + MUG.r * Math.sin(a), MUG.z + z); IP.push(z / MUG.h * .25, 0, 6) }
+  N_PRES = nuage(AP, IP, 5, 'mix(vec3(1., .48, .2), vec3(1., .8, .62), step(.4, info.y))')
+  faisceau = pose3(degrade(new T.RingGeometry(40, 2700, 40, 1, 0, .8), (x, y) => .55 * (Math.atan2(y, x) / .8) ** 2)); faisceau.layers.set(1); faisceau.visible = false; faisceau.material.color.set(VERT)
+  mug = new T.Group(); mugM = new T.MeshStandardMaterial({ color: '#ff5a1f', roughness: .34, side: T.DoubleSide, clippingPlanes: [new T.Plane(new V3(0, 0, -1), 0)] })
+  { const { r, h } = MUG, g = new T.LatheGeometry([[0, 0], [r - 6, 0], [r - 1, 2], [r, 7], [r, h - 2], [r - 1.6, h], [r - 3.4, h - 2], [r - 4, 8], [r - 9, 5], [0, 5]].map(p => new T.Vector2(...p)), 48).rotateX(Math.PI / 2), a = new T.TorusGeometry(23, 5.4, 14, 36, Math.PI).rotateZ(-Math.PI / 2).rotateX(Math.PI / 2).scale(.92, 1, 1.12).translate(r - 2, 0, h * .52); for (const G of [g, a]) mug.add(new T.Mesh(G, mugM)); mug.children[1].rotation.z = -.35; mug.visible = false; mug.matrixAutoUpdate = false; monde.add(mug) }
+  MUG_M = new M4().makeTranslation(MUG.x, MUG.y, MUG.z); MUG_REL = mainA(PRISE).clone().invert().multiply(MUG_M)
+  _vState = null; visionOK = true; return true
+}
+function ensureVision() { if (!visionOK) visionStep(0) }
 function regard(t) {
+  if (!visionOK) return
   const fin = P.nuage(t), actif = t > 7.05 && t < 9.05 && fin > 0, bal = P.balaye(t), prof = clamp((etat.cap - 2) / 352, 0, 1)
   for (const n of NUAGES) n.visible = actif
   if (actif) {
@@ -505,44 +587,45 @@ function regard(t) {
 const PASSE = OBJETS.map(([, [a, b]]) => { const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2; return ((Math.atan2(y, x) / 2 / Math.PI + 1) % 1) * 360 + 34 })
 const repere = (i, t) => i === 6 ? sm(8.16, 8.24, t) * (1 - sm(8.56, 8.62, t)) : sm(PASSE[i], PASSE[i] + 14, etat.cap >= 359.9 ? 360 + sm(7.92, 7.99, t) * 80 : etat.cap) * (t < 7.2 ? 0 : 1 - .999 * sm(i ? 8.06 : 8.3, i ? 8.2 : 8.4, t))
 
-/* ---------- « Un condensé de technologie »: the signal runs along the real cables ---------- */
-// `nerf` is the length of cable between the computer and each point of the harness (shortest way through 14 mm cells). The waves are read from it: orders leave the computer, senses come back. Only the cables light up, with soft edges: no halo, nothing that blinks
-await souffle()
-{
+/* ---------- « Un condensé de technologie »: the signal runs along the real cables (deferred) ---------- */
+let nerfOK = false, CERVEAU = null
+function ensureNerf() {
+  if (nerfOK) return; nerfOK = true
   const o = {}; for (const j of JOINTS) o[j] = P[j](9.6)
-  const PO = pose(o, neuves()), pas = 14, cles = new Map(), cel = [], lot = LOTS[3], pos = lot.geometry.attributes.position, nerf = new Float32Array(pos.count), deja = new Set(), v = new V3(), M = new M4(), refs = []
+  const PO = pose(o, neuves()), pas = 14, cles = new Map(), cel = [], lot = LOTS[3], pos = lot.geometry.attributes.position, nerf = new Float32Array(pos.count), deja = new Set(), v = new V3(), M = new M4(), refsI = [], refsC = []
   for (const b of C) if (b.mat === 3) {
     const g = lot.getGeometryIdAt(b.id), { vertexStart: v0, vertexCount: n } = lot.getGeometryRangeAt(g); if (deja.has(g)) continue; deja.add(g)
     M.multiplyMatrices(PO[b.l], b.loc)
     for (let i = v0; i < v0 + n; i++) {
       v.fromBufferAttribute(pos, i).applyMatrix4(M); const X = Math.round(v.x / pas) + 200, Y = Math.round(v.y / pas) + 200, Z = Math.round(v.z / pas) + 20, k = X * 1e6 + Y * 1e3 + Z
       let c = cles.get(k); if (!c) { c = { X, Y, Z, x: 0, y: 0, z: 0, n: 0, d: 1e9, fait: false }; cles.set(k, c); cel.push(c) }
-      c.x += v.x; c.y += v.y; c.z += v.z; c.n++; refs.push(i, c)
+      c.x += v.x; c.y += v.y; c.z += v.z; c.n++; refsI.push(i); refsC.push(c)
     }
   }
-  for (const c of cel) { c.x /= c.n; c.y /= c.n; c.z /= c.n }
-  const centre = b => v.copy(b.c).applyMatrix4(M.multiplyMatrices(PO[b.l], b.loc)).clone(), ecart = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)
-  const tete = centre(C.find(b => b.f === 'calculateur')); let file = []
+  for (let i = 0; i < cel.length; i++) { const c = cel[i]; c.x /= c.n; c.y /= c.n; c.z /= c.n }
+  const bCalc = C.find(b => b.f === 'calculateur')
+  const tete = v.copy(bCalc.c).applyMatrix4(M.multiplyMatrices(PO[bCalc.l], bCalc.loc)).clone()
+  const ecart = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)
+  const file = []
   const pousse = c => { let i = file.push(c) - 1; while (i) { const p = (i - 1) >> 1; if (file[p].d <= c.d) break; file[i] = file[p]; i = p } file[i] = c }
   const tire = () => { const h = file[0], c = file.pop(); if (file.length) { let i = 0; for (;;) { let j = 2 * i + 1; if (j >= file.length) break; if (j + 1 < file.length && file[j + 1].d < file[j].d) j++; if (file[j].d >= c.d) break; file[i] = file[j]; i = j } file[i] = c } return h }
   let p0 = cel[0]; for (const c of cel) if (ecart(c, tete) < ecart(p0, tete)) p0 = c
   p0.d = 0; pousse(p0); const faits = []
+  let reste = cel.slice()
   for (;;) {
     while (file.length) {
       const c = tire(); if (c.fait) continue; c.fait = true; faits.push(c)
       for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let e = -1; e < 2; e++) { const w = cles.get((c.X + a) * 1e6 + (c.Y + b) * 1e3 + c.Z + e); if (w && !w.fait) { const d = c.d + ecart(c, w); if (d < w.d) { w.d = d; pousse(w) } } }
     }
-    // a plug or a joint leaves a gap: jump to the closest cell left
-    const reste = cel.filter(c => !c.fait); if (!reste.length) break
-    let m = 1e9, A, B; for (let i = 0; i < reste.length; i += 2) for (let j = 0; j < faits.length; j += 3) { const r = reste[i], f = faits[j], d = (r.x - f.x) ** 2 + (r.y - f.y) ** 2 + (r.z - f.z) ** 2; if (d < m) { m = d; A = r; B = f } }
+    let wIdx = 0; for (let i = 0; i < reste.length; i++) if (!reste[i].fait) reste[wIdx++] = reste[i]
+    reste.length = wIdx; if (!wIdx) break
+    let m = 1e9, A, B; for (let i = 0; i < wIdx; i += 2) for (let j = 0; j < faits.length; j += 3) { const r = reste[i], f = faits[j], dx = r.x - f.x, dy = r.y - f.y, dz = r.z - f.z, d = dx * dx + dy * dy + dz * dz; if (d < m) { m = d; A = r; B = f } }
     A.d = B.d + Math.sqrt(m); pousse(A)
   }
-  for (let i = 0; i < refs.length; i += 2) nerf[refs[i]] = refs[i + 1].d
+  for (let i = 0; i < refsI.length; i++) nerf[refsI[i]] = refsC[i].d
   lot.geometry.setAttribute('nerf', new T.BufferAttribute(nerf, 1))
-}
-// the brain: the cables around it step back (`bas` in `vive`), the Raspberry Pi stays solid in the glass robot and beats, slowly and never off, as each wave of orders leaves it
-const CERVEAU = (() => {
-  const b = C.find(b => b.f === 'calculateur'), G = new T.BufferGeometry(), S = b.lot.geometry, { indexStart, indexCount } = b.lot.getGeometryRangeAt(b.lot.getGeometryIdAt(b.id)), u = { ...uNerf, uBat: { value: 0 }, uC: { value: b.c } }
+  // the brain: Raspberry Pi stays solid in the glass robot and beats as each wave leaves it
+  const G = new T.BufferGeometry(), S = bCalc.lot.geometry, { indexStart, indexCount } = bCalc.lot.getGeometryRangeAt(bCalc.lot.getGeometryIdAt(bCalc.id)), u = { ...uNerf, uBat: { value: 0 }, uC: { value: bCalc.c } }
   G.setAttribute('position', S.attributes.position); G.setAttribute('normal', S.attributes.normal); G.setAttribute('lum', S.attributes.lum); G.setIndex(S.index); G.setDrawRange(indexStart, indexCount)
   const corps = new T.Mesh(G, new T.ShaderMaterial({ uniforms: u,
     vertexShader: 'uniform vec3 uC; uniform float uBat; attribute vec2 lum; varying vec3 vN, vP, vO; varying float vZ, vL; void main() { vL = lum.x; vO = normal; vec3 p = uC + (position - uC) * (1.04 + .07 * uBat); vec4 m = modelViewMatrix * vec4(p, 1.); vZ = (modelMatrix * vec4(p, 1.)).z; vN = normalMatrix * normal; vP = -m.xyz; gl_Position = projectionMatrix * m; }',
@@ -551,34 +634,38 @@ const CERVEAU = (() => {
     vertexShader: 'uniform vec3 uC; uniform float uBat; varying vec2 vU; void main() { vU = position.xy * 2.; vec4 m = modelViewMatrix * vec4(uC, 1.); m.xy += position.xy * (330. + 70. * uBat); gl_Position = projectionMatrix * m; }',
     fragmentShader: 'uniform float uBat, uNe; varying vec2 vU; void main() { float r = max(0., 1. - length(vU)); gl_FragColor = vec4(1., .5, .18, r * r * (.14 + .3 * uBat) * uNe); }' }))
   for (const m of [corps, lueur]) { m.matrixAutoUpdate = false; m.frustumCulled = false; m.visible = false; monde.add(m) } lueur.layers.set(1); lueur.renderOrder = 4
-  return { b, u, l: [corps, lueur] }
-})()
-await souffle()
+  CERVEAU = { b: bCalc, u, l: [corps, lueur] }
+}
 
 function figure(t, force) {
   const e = P.e(t), k = P.k(t), st = P.socle(t), ga = P.gare(t), lt = P.lettres(t), uV = P.verre(t), on = P.onde(t)
   const x = P.x(t), y = P.y(t), cap = P.cap(t), ouvre = .55 * (1 - INTRO.pieces)
+  if (e > 0 || k > 0) ensureEclate()
+  if (k > 0 && feuille !== (portrait ? 1 : 0)) aplat(portrait ? 1 : 0)
+  if (ga > 0 || t > 5.5) ensureGare()
+  if (t > 7.0 && t < 9.08) ensureVision()
+  if (t > 8.55 && t < 8.9) ensureFil()
+  if (uV > -50 || P.nerf(t) > 0) ensureNerf()
   uni.uE.value = Math.max(e * (1 - sm(FRONT + .08, CLAQUE, t)), k); uni.uB.value = P.bleu(t); uni.uV.value = uV
   // swap opaque (Early-Z) vs clipped materials only on transition
   const estCoupe = uV > -50; if (estCoupe !== coupeActif) { coupeActif = estCoupe; const M = estCoupe ? MATS_COUPE : MATS_PLEIN; for (let i = 0; i < 4; i++) LOTS[i].material = M[i] }
   teinter(t)
 
-  for (const j of JOINTS) qCur[j] = P[j](t)
   const oVis = t < 4.2 && INTRO.balle > CHUTE.de
-  const sig = `${qCur.j1.toFixed(2)}|${qCur.j2.toFixed(2)}|${qCur.j3.toFixed(2)}|${qCur.j4.toFixed(2)}|${qCur.j5.toFixed(2)}|${qCur.j6.toFixed(2)}|${qCur.j7.toFixed(2)}|${x.toFixed(1)}|${y.toFixed(1)}|${cap.toFixed(2)}|${e.toFixed(4)}|${k.toFixed(4)}|${e ? t.toFixed(4) : 0}|${st.toFixed(4)}|${ga.toFixed(3)}|${lt.toFixed(3)}|${ouvre.toFixed(4)}|${INTRO.lettres[0].toFixed(3)}|${INTRO.lettres[2].toFixed(3)}|${oVis ? t.toFixed(4) + '/' + INTRO.balle.toFixed(3) : 0}|${survol ? survol.id : -1}|${survolE.toFixed(3)}|${feuille}`
-  const poseSale = force || sig !== clePose
+  const poseSale = force || t !== pT || (oVis && INTRO.balle !== pIB) || (lt > 0 && (INTRO.lettres[0] !== pIL0 || INTRO.lettres[2] !== pIL2)) || survol !== pSV || survolE !== pSE || feuille !== pFE
   if (poseSale) {
-    clePose = sig
+    pT = t; pIB = INTRO.balle; pIL0 = INTRO.lettres[0]; pIL2 = INTRO.lettres[2]; pSV = survol; pSE = survolE; pFE = feuille
+    for (let i = 0; i < JOINTS.length; i++) qCur[JOINTS[i]] = P[JOINTS[i]](t)
     const av = x / 48 / rad, cote = y / 48 / rad, tour = cap * 324 / 48
-    for (let i = 0; i < 4; i++) qCur['tour_' + ROUES_N[i]] = roues[i] * av + roues[i] * GL[i] * cote - tour
+    for (let i = 0; i < 4; i++) qCur[ROUES_K[i]] = roues[i] * av + roues[i] * GL[i] * cote - tour
     pose(qCur); const cc = choc(t) + 3 * tasse(t); base.compose(p1.set(x, y, saut(t)), basq.setFromAxisAngle(axeZ, cap * rad), v1.set(1 + .008 * cc, 1 + .008 * cc, 1 - .02 * cc)); etat.x = x; etat.y = y; etat.cap = cap
     for (let i = 0; i < LI.length; i++) {
       const l = LI[i]; l.BL.copy(base).multiply(l.W)
       if (e || ouvre) l.IQ.setFromRotationMatrix(l.W).invert()
     }
     const sortie = t > 10.7, assemble = e && t > FRONT, simple = !e && !ouvre && !k
-    for (const b of C) {
-      const l = LI[b.l], BL = l.BL
+    for (let i = 0; i < C.length; i++) {
+      const b = C[i], l = LI[b.l], BL = l.BL
       if (simple) {
         m1.copy(BL).multiply(b.loc)
       } else {
@@ -600,10 +687,6 @@ function figure(t, force) {
       }
       b.lot.setMatrixAt(b.id, m1); b.M4.copy(m1)
     }
-    if (ga !== lastGa) {
-      lastGa = ga; gare.visible = ga > 0; const tr = ga < .999
-      if (ga > 0) for (const m of GARE_CORPS) { m.material.opacity = ga; m.material.transparent = tr }
-    }
     // the orange: on the floor, in the hand, then on the stand
     orange.visible = oVis
     if (oVis) {
@@ -619,15 +702,22 @@ function figure(t, force) {
     }
   }
   // layer-1 overlays (excluded from shadows): charging coil/waves & sensor FOV cones
-  if (gare.visible) {
-    const ch = P.charge(t), aT = Math.PI * .75 - 2 * Math.PI * ch; gare.piste.material.opacity = .26 * ga; gare.tete.visible = ch > 0; gare.tete.material.opacity = ga; for (const m of gare.jauge) { m.visible = ch > 0; m.material.opacity = ga * m.userData.o; m.geometry.setDrawRange(0, 6 * Math.round(240 * ch)) } gare.tete.position.set(RJ * Math.cos(aT), RJ * Math.sin(aT), 6)
+  if (gareOK && ga !== lastGa) {
+    lastGa = ga; gare.visible = ga > 0; const tr = ga < .999
+    if (ga > 0) for (const m of GARE_CORPS) { m.material.opacity = ga; m.material.transparent = tr }
+  }
+  if (gareOK && gare.visible) {
+    const ch = P.charge(t), aT = Math.PI * .75 - 2 * Math.PI * ch; gare.piste.material.opacity = .26 * ga; gare.tete.visible = ch > 0; gare.tete.material.opacity = ga; for (const m of gare.jauge) { m.visible = ch > 0; m.material.opacity = ga * m.userData.o; m.geometry.setDrawRange(0, 6 * Math.round(180 * ch)) } gare.tete.position.set(RJ * Math.cos(aT), RJ * Math.sin(aT), 6)
     gare.bobine.visible = on > 0
     if (on > 0) { gare.bobine.material.opacity = on; gare.bobine.material.emissiveIntensity = 1.4 * on }
     for (let i = 0; i < 4; i++) { const m = ONDES[i]; m.visible = on > 0; if (on > 0) { const u = (((t - 6.3) * 4 + ondePhase + i / 4) % 1 + 1) % 1; m.scale.setScalar(90 + 500 * u); m.material.opacity = on * .8 * (1 - u) ** 1.5 * Math.min(1, u * 8) } }
   }
   const To = t < VERROU ? CLAQUE : VERROU, oc = (t - To) / .2; onde.visible = oc > 0 && oc < 1; if (onde.visible) { onde.position.set(x, y, 4); onde.scale.setScalar(300 + 1500 * (1 - (1 - oc) ** 2.4)); onde.material.opacity = .7 * (1 - oc) ** 2 }
   regard(t)
-  const ne = P.nerf(t); uNerf.uNe.value = ne; uNerf.uPh.value = nerfPhase; CERVEAU.u.uBat.value = (.5 + .5 * Math.cos((nerfPhase - .03) * 2 * Math.PI)) ** 1.6; for (const m of CERVEAU.l) { m.visible = ne > .004; if (m.visible) { m.matrix.copy(CERVEAU.b.M4); m.matrixWorldNeedsUpdate = true } }
+  if (nerfOK) {
+    const ne = P.nerf(t); uNerf.uNe.value = ne; uNerf.uPh.value = nerfPhase; CERVEAU.u.uBat.value = (.5 + .5 * Math.cos((nerfPhase - .03) * 2 * Math.PI)) ** 1.6
+    for (const m of CERVEAU.l) { m.visible = ne > .004; if (m.visible) { m.matrix.copy(CERVEAU.b.M4); m.matrixWorldNeedsUpdate = true } }
+  }
   return poseSale
 }
 
@@ -640,7 +730,7 @@ let W = 1, H = 1, portrait = false, orbite = { a: 0, e: 0, va: 0, ve: 0, ta: 0, 
 let RAIL = [], lastLx = 1e9, lastLy = 1e9
 const vCam = new Float64Array(9), cCam = [0, 0, 0]
 function rail() {
-  const j = C.find(b => b.f === 'moteur_j1'), lieu = { mot: MOT, point: POINT, plat: { c: [0, 0, 0], w: PL.w + 40, h: PL.h + 40 }, j1: { c: v1.copy(j.monde).add(j.C).add(p1.set(5, -430, 60)).toArray() } }
+  const pl = D.plat[portrait ? 1 : 0], lieu = { mot: MOT, point: POINT, plat: { c: [0, 0, 0], w: pl.w + 40, h: pl.h + 40 } }
   const K = CAM.map(k => { k = { ...k, ...(lieu[k.c] || {}), ...(portrait && k.m || {}) }; const z = portrait ? k.p : k.a; return [...k.c, k.az, k.el, Math.log(Math.max(k.w / (z[2] - z[0]) / W, k.h / (z[3] - z[1]) / H)), (z[0] + z[2]) / 2, (z[1] + z[3]) / 2, k.f || 20] })
   RAIL = K[0].map((_, n) => courbe(CAM.map(k => k.t), K.map(k => k[n])))
 }
@@ -660,8 +750,8 @@ function cadre(t) {
   cam.position.set(cx + Math.cos(A) * Math.cos(E) * dist, cy + Math.sin(A) * Math.cos(E) * dist, cz + Math.sin(E) * dist); cam.up.set(0, 0, 1)
   if (el > 80) cam.up.set(-Math.cos(A), -Math.sin(A), 0).lerp(axeZ, clamp((89 - el) / 9, 0, 1) * .5).normalize()
   cam.lookAt(cx, cy, cz); cam.updateMatrixWorld(); cam.updateProjectionMatrix()
-  // anchor key light to robot center once letters leave: zero shadow swimming & zero shadow rerenders on static poses
-  const lx = lettres.visible ? cx : etat.x, ly = lettres.visible ? cy * .5 : etat.y * .5, bl = P.bleu(t)
+  // anchor key light to word center during opening pullback, and to robot once letters leave: zero shadow swimming or unnecessary shadow rerenders
+  const lx = lettres.visible ? (t < .05 ? MOT.c[0] : cx) : etat.x, ly = lettres.visible ? (t < .05 ? 0 : cy * .5) : etat.y * .5, bl = P.bleu(t)
   const lumSale = Math.abs(lx - lastLx) > 1 || Math.abs(ly - lastLy) > 1
   if (lumSale) { lastLx = lx; lastLy = ly; cle.target.position.set(lx, ly, 500); cle.position.set(lx - 1500, -2600, 3900); contre.target.position.copy(cle.target.position); contre.position.set(lx + 2600, 2600, 1500); cle.target.updateMatrixWorld(); contre.target.updateMatrixWorld() }
   ciel.groundColor.set('#cfd5de').lerp(bleuC, bl); ciel.color.set('#ffffff').lerp(bleuP, bl * .4); ciel.intensity = lerp(.72, .75, bl); scene.environmentIntensity = lerp(.56, .5, bl); cle.intensity = lerp(1.75, 1.65, bl); contre.intensity = lerp(.55, .9, bl)
@@ -675,66 +765,168 @@ const SEC = $$('main > section'), FICHE = SEC[SEC.length - 1], TXT = $$('.txt').
 const ETI = $$('.eti').map(el => ({ el, de: +el.dataset.de, fin: +el.dataset.fin, b: () => C.filter(b => new RegExp(el.dataset.p).test(b.f + '@' + b.u))[+el.dataset.n || 0], dx: +el.dataset.x, dy: +el.dataset.y, px: +(el.dataset.px ?? el.dataset.x / 2), py: +(el.dataset.py ?? el.dataset.y / 2), ligne: $('#fils').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')), _w: 0, _vis: false, _o: -1, _t: '', _d: '' }))
 const projOut = { x: 0, y: 0 }, proj = v => { v1.copy(v).project(cam); projOut.x = (v1.x + 1) / 2 * W; projOut.y = (1 - v1.y) / 2 * H; return projOut }
 // the size of Nano folded: dimension lines in the robot's own frame. Shown while Nano comes and picks the orange up: the top of the S does not move until it unfolds (771 mm up to t 2.95)
-const COTES = [['z', 77, [385, 195, 0], [385, 195, 771], .5, 2.8], ['x', 65, [-325, -200, 0], [325, -200, 0], .5, 2.8], ['y', 27, [390, -135, 0], [390, 135, 0], .5, 2.8]].map(([k, cm, a, b, de, fin]) => ({ k, cm, de, fin, a: new V3(...a), b: new V3(...b), ligne: $(`#fils [data-c=${k}]`), el: $(`.mesure[data-c=${k}]`), n: -1, o: 0 }))
+const COTES = [['z', 77, [385, 195, 0], [385, 195, 771], .5, 2.8], ['x', 65, [-325, -200, 0], [325, -200, 0], .5, 2.8], ['y', 27, [390, -135, 0], [390, 135, 0], .5, 2.8]].map(([k, cm, a, b, de, fin]) => { const el = $(`.mesure[data-c=${k}]`); return { k, cm, de, fin, a: new V3(...a), b: new V3(...b), ligne: $(`#fils [data-c=${k}]`), el, bEl: $('b', el), n: -1, o: 0, w: 0, h: 0 } })
 function cotes(t, cache) {
-  for (const c of COTES) {
+  for (let i = 0; i < COTES.length; i++) {
+    const c = COTES[i]
     const o = Math.round(sm(c.de, c.de + .08, t) * (1 - sm(c.fin, c.fin + .1, t)) * cache * 1000) / 1000, x = clamp((t - c.de) / .26, 0, 1), u = x * x * (3 - 2 * x)
     if (o !== c.o) { c.o = o; c.el.style.visibility = o ? 'visible' : 'hidden'; c.el.style.opacity = c.ligne.style.opacity = o }
     if (!o) continue
-    const n = Math.round(c.cm * u); if (n !== c.n) { if (n > 9 !== c.n > 9) c.w = 0; c.n = n; $('b', c.el).textContent = n }
+    const n = Math.round(c.cm * u); if (n !== c.n) { c.n = n; c.bEl.textContent = n }
     let p = proj(p1.copy(c.a).applyMatrix4(base)); const x0 = p.x, y0 = p.y; p = proj(p1.lerpVectors(c.a, c.b, u).applyMatrix4(base)); const x1 = p.x, y1 = p.y
     const l = Math.hypot(x1 - x0, y1 - y0) || 1, k = 5 / l, nx = (y0 - y1) * k, ny = (x1 - x0) * k, f = v => v.toFixed(1)
     c.ligne.setAttribute('d', `M${f(x0 - nx)} ${f(y0 - ny)}L${f(x0 + nx)} ${f(y0 + ny)}M${f(x0)} ${f(y0)}L${f(x1)} ${f(y1)}M${f(x1 - nx)} ${f(y1 - ny)}L${f(x1 + nx)} ${f(y1 + ny)}`)
-    if (!c.w) { c.w = c.el.offsetWidth; c.h = c.el.offsetHeight }
     const w = c.w, h = c.h
     c.el.style.transform = c.k === 'z' ? `translate3d(${f(Math.min((x0 + x1) / 2 + (portrait ? 10 : 14), W - w - 8))}px,${f((y0 + y1) / 2 - h / 2)}px,0)` : `translate3d(${f((x0 + x1) / 2 - w / 2)}px,${f((y0 + y1) / 2 + 12 + Math.abs(y1 - y0) / l * w / 2)}px,0)`
   }
 }
 // the brackets around what Nano recognises, and their names
-const BOITES = OBJETS.map(([n, [a, b]], i) => { const el = document.body.appendChild(document.createElement('span')), ligne = $('#fils').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')); el.className = 'objet'; el.textContent = n; el.ariaHidden = 'true'; ligne.setAttribute('class', 'boite'); if (i === 6) { ligne.style.stroke = el.style.color = 'var(--orange)' } return { el, ligne, a, b, o: 0 } }), COIN = new Float64Array(16), noir = $('#noir'); let lastNoir = -1
+const BOITES = OBJETS.map(([n, [a, b]], i) => { const el = document.body.appendChild(document.createElement('span')), ligne = $('#fils').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')); el.className = 'objet'; el.textContent = n; el.ariaHidden = 'true'; ligne.setAttribute('class', 'boite'); if (i === 6) { ligne.style.stroke = el.style.color = 'var(--orange)' } return { el, ligne, a, b, o: 0, w: 0 } }), COIN = new Float64Array(16), noir = $('#noir'); let lastNoir = -1
 for (const l of ETI) { l.ligne.setAttribute('class', 'fil-capteur'); l.ombre = l.ligne.cloneNode(); l.ombre.setAttribute('class', 'fil-capteur ombre'); l.ligne.before(l.ombre) }
 
-// the sensor beside its name: a wire frame of its real CAD, turning on itself. Every frame keeps the sharp edges and the outline; a small depth map (`Z`) tells what the part hides, drawn faint
-const INCL = .38, FIL = ETI.filter(l => $('canvas', l.el)).map(l => {
-  const cv = $('canvas', l.el), P3 = [], F3 = [], u = new Uint16Array(vb.buffer), u32 = new Uint32Array(ib.buffer), bs = C.filter(b => new RegExp(l.el.dataset.p).test(b.f + '@' + b.u)), c0 = bs[0].c, R = bs[0].geo.R, z = l.el.dataset.haut === 'z', cles = new Map()
-  for (const b of bs) {
-    const g = b.geo, id = []
-    for (let i = 0; i < g.nv; i++) {
-      const o = (g.v0 + i) * 6, p = [0, 1, 2].map(k => g.o[k] + u[o + k] / 65535 * g.s - [c0.x, c0.y, c0.z][k]), q = [0, 1, 2].map(k => p[0] * R[k] + p[1] * R[3 + k] + p[2] * R[6 + k]), v = z ? [q[0], q[2], -q[1]] : q, k = v.map(x => Math.round(x * 12)).join()
-      let n = cles.get(k); if (n === undefined) { cles.set(k, n = P3.length); P3.push(v) } id.push(n)
+// the sensor beside its name: a wire frame of its real CAD, turning on itself (deferred init + flat typed arrays + 1x Z-buffer + ~30fps cadence)
+const INCL = .38, COS_INCL = Math.cos(INCL), SIN_INCL = Math.sin(INCL)
+let filOK = false, FIL = []
+function measureFil() {
+  const dpr = Math.min(devicePixelRatio, 2)
+  for (let i = 0; i < FIL.length; i++) {
+    const f = FIL[i], w = f.cv.clientWidth, h = f.cv.clientHeight
+    f._w = w; f._h = h; f._dpr = dpr
+    if (w) {
+      const cw = Math.round(w * dpr), ch = Math.round(h * dpr)
+      if (f.cv.width !== cw || f.cv.height !== ch) { f.cv.width = cw; f.cv.height = ch }
+      const zw = Math.ceil(w), zh = Math.ceil(h)
+      if (!f.Z || f.Z.length !== zw * zh) { f.Z = new Float32Array(zw * zh); f._zw = zw; f._zh = zh }
     }
-    for (let i = 0; i < g.ni; i += 3) { const a = id[u32[g.i0 + i]], b1 = id[u32[g.i0 + i + 1]], c = id[u32[g.i0 + i + 2]]; if (a !== b1 && b1 !== c && a !== c) F3.push([a, b1, c]) }
   }
-  const N = F3.map(([a, b, c]) => { const [A, B, D] = [P3[a], P3[b], P3[c]], e = B.map((x, i) => x - A[i]), f = D.map((x, i) => x - A[i]), n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], L = Math.hypot(...n) || 1; return n.map(x => x / L) })
-  const E = new Map(); F3.forEach((f, i) => { for (let j = 0; j < 3; j++) { const a = f[j], b = f[(j + 1) % 3], k = a < b ? a * 1e5 + b : b * 1e5 + a, e = E.get(k); if (e) e[3] = i; else E.set(k, [a, b, i, -1]) } })
-  const A = [...E.values()].filter(e => e[3] >= 0).map(e => [...e, N[e[2]].reduce((s, x, i) => s + x * N[e[3]][i], 0) < .86]), m = [0, 1, 2].map(k => { const v = P3.map(p => p[k]); return (Math.min(...v) + Math.max(...v)) / 2 })
-  for (const p of P3) for (let k = 0; k < 3; k++) p[k] -= m[k]
-  const ray = Math.max(...P3.map(p => Math.hypot(p[0], p[2]))), haut = Math.max(...P3.map(p => Math.abs(p[1]))) * Math.cos(INCL) + ray * Math.sin(INCL), n = P3.length; cv.style.aspectRatio = (ray / haut).toFixed(3)
-  return { l, cv, g: cv.getContext('2d'), P3, F3, N, A, ray, haut, a: -.6, X: new Float32Array(n), Y: new Float32Array(n), D: new Float32Array(n), V: new Uint8Array(N.length), Z: null }
-})
-function tourne(dt, chauffe) {
-  for (const f of FIL) {
-    if (!f.l._vis && !chauffe) { f.a = -.6; f.fait = false; continue } if (doux && f.fait) continue; f.fait = true
-    if (!doux) f.a += dt * .9
-    const w = f.cv.clientWidth, h = f.cv.clientHeight, dpr = Math.min(devicePixelRatio, 2); if (!w) continue
-    const zw = Math.ceil(w * 1.5), zh = Math.ceil(h * 1.5); if (!f.Z || f.Z.length !== zw * zh || f.cv.width !== Math.round(w * dpr)) { f.cv.width = Math.round(w * dpr); f.cv.height = Math.round(h * dpr); f.Z = new Float32Array(zw * zh) }
-    const c = Math.cos(f.a), s = Math.sin(f.a), ct = Math.cos(INCL), st = Math.sin(INCL), k = Math.min((w / 2 - 1.5) / f.ray, (h / 2 - 1.5) / f.haut), { g, X, Y, D, V, Z } = f
-    f.P3.forEach((p, i) => { const z = p[2] * c - p[0] * s; X[i] = w / 2 + (p[0] * c + p[2] * s) * k; Y[i] = h / 2 - (p[1] * ct - z * st) * k; D[i] = p[1] * st + z * ct })
-    f.N.forEach((n, i) => { V[i] = (n[2] * c - n[0] * s) * ct + n[1] * st > 0 ? 1 : 0 })
-    Z.fill(-1e9); f.F3.forEach(([a, b, e], i) => {
-      if (!V[i]) return; const ax = X[a] * 1.5, ay = Y[a] * 1.5, bx = X[b] * 1.5, by = Y[b] * 1.5, ex = X[e] * 1.5, ey = Y[e] * 1.5, S = (bx - ax) * (ey - ay) - (by - ay) * (ex - ax); if (Math.abs(S) < 1e-4) return
-      const y1 = Math.min(zh - 1, Math.floor(Math.max(ay, by, ey))), x1 = Math.min(zw - 1, Math.floor(Math.max(ax, bx, ex)))
-      for (let y = Math.max(0, Math.ceil(Math.min(ay, by, ey))); y <= y1; y++) for (let x = Math.max(0, Math.ceil(Math.min(ax, bx, ex))); x <= x1; x++) { const v = ((x - ax) * (ey - ay) - (y - ay) * (ex - ax)) / S, q = ((bx - ax) * (y - ay) - (by - ay) * (x - ax)) / S; if (v < 0 || q < 0 || v + q > 1) continue; const d = D[a] + (D[b] - D[a]) * v + (D[e] - D[a]) * q, o = y * zw + x; if (d > Z[o]) Z[o] = d }
-    })
-    // seen when nothing stands in front, within a pixel
-    const libre = (x, y, d) => { const u = Math.round(x * 1.5), v = Math.round(y * 1.5); for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const a = u + i, b = v + j; if (a < 0 || b < 0 || a >= zw || b >= zh || Z[b * zw + a] < d + .5) return true } return false }
-    const vu = new Path2D(), cache = new Path2D()
-    for (const [a, b, i, j, vif] of f.A) {
-      if (!vif && V[i] === V[j]) continue; const n = Math.max(1, Math.ceil(Math.hypot(X[b] - X[a], Y[b] - Y[a]) / 3)), face = V[i] | V[j]
-      for (let m = 0; m < n; m++) { const u = m / n, v = (m + 1) / n, o = (u + v) / 2, L = face && libre(lerp(X[a], X[b], o), lerp(Y[a], Y[b], o), lerp(D[a], D[b], o)) ? vu : cache; L.moveTo(lerp(X[a], X[b], u), lerp(Y[a], Y[b], u)); L.lineTo(lerp(X[a], X[b], v), lerp(Y[a], Y[b], v)) }
+}
+function ensureFil() {
+  if (filOK) return; filOK = true
+  FIL = ETI.filter(l => $('canvas', l.el)).map(l => {
+    const cv = $('canvas', l.el), P3 = [], F3 = [], bs = C.filter(b => new RegExp(l.el.dataset.p).test(b.f + '@' + b.u)), c0 = bs[0].c, R = bs[0].geo.R, z = l.el.dataset.haut === 'z', cles = new Map()
+    for (const b of bs) {
+      const { vertexStart: v0, vertexCount: nv, indexStart: i0, indexCount: ni } = b.lot.getGeometryRangeAt(b.lot.getGeometryIdAt(b.id))
+      const pos = b.lot.geometry.attributes.position.array, idx = b.lot.geometry.index.array, id = new Int32Array(nv)
+      for (let i = 0; i < nv; i++) {
+        const o = (v0 + i) * 3, px = pos[o] - c0.x, py = pos[o + 1] - c0.y, pz = pos[o + 2] - c0.z
+        const qx = px * R[0] + py * R[3] + pz * R[6], qy = px * R[1] + py * R[4] + pz * R[7], qz = px * R[2] + py * R[5] + pz * R[8]
+        const vx = qx, vy = z ? qz : qy, vz = z ? -qy : qz
+        const k = `${Math.round(vx * 12)},${Math.round(vy * 12)},${Math.round(vz * 12)}`
+        let n = cles.get(k); if (n === undefined) { cles.set(k, n = P3.length / 3); P3.push(vx, vy, vz) } id[i] = n
+      }
+      for (let i = 0; i < ni; i += 3) { const a = id[idx[i0 + i] - v0], b1 = id[idx[i0 + i + 1] - v0], c = id[idx[i0 + i + 2] - v0]; if (a !== b1 && b1 !== c && a !== c) F3.push(a, b1, c) }
+    }
+    const nv = P3.length / 3, nf = F3.length / 3
+    let mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9, mnz = 1e9, mxz = -1e9
+    for (let i = 0; i < P3.length; i += 3) {
+      const x = P3[i], y = P3[i + 1], zz = P3[i + 2]
+      if (x < mnx) mnx = x; if (x > mxx) mxx = x; if (y < mny) mny = y; if (y > mxy) mxy = y; if (zz < mnz) mnz = zz; if (zz > mxz) mxz = zz
+    }
+    const mx = (mnx + mxx) * .5, my = (mny + mxy) * .5, mz = (mnz + mxz) * .5
+    const P3x = new Float32Array(nv), P3y = new Float32Array(nv), P3z = new Float32Array(nv)
+    let ray = 0, maxY = 0
+    for (let i = 0; i < nv; i++) {
+      const x = P3[i * 3] - mx, y = P3[i * 3 + 1] - my, zz = P3[i * 3 + 2] - mz
+      P3x[i] = x; P3y[i] = y; P3z[i] = zz
+      const r = Math.hypot(x, zz); if (r > ray) ray = r; const ay = Math.abs(y); if (ay > maxY) maxY = ay
+    }
+    const Nx = new Float32Array(nf), Ny = new Float32Array(nf), Nz = new Float32Array(nf), F3a = new Uint16Array(F3)
+    const E = new Map()
+    for (let i = 0; i < nf; i++) {
+      const a = F3a[i * 3], b = F3a[i * 3 + 1], c = F3a[i * 3 + 2]
+      const ex = P3x[b] - P3x[a], ey = P3y[b] - P3y[a], ez = P3z[b] - P3z[a]
+      const fx = P3x[c] - P3x[a], fy = P3y[c] - P3y[a], fz = P3z[c] - P3z[a]
+      let nx = ey * fz - ez * fy, ny = ez * fx - ex * fz, nz = ex * fy - ey * fx
+      const L = Math.hypot(nx, ny, nz) || 1; Nx[i] = nx / L; Ny[i] = ny / L; Nz[i] = nz / L
+      const tri = [a, b, c]
+      for (let j = 0; j < 3; j++) { const u = tri[j], v = tri[(j + 1) % 3], k = u < v ? u * 1e5 + v : v * 1e5 + u, e = E.get(k); if (e) e[3] = i; else E.set(k, [u, v, i, -1]) }
+    }
+    const A = []
+    for (const e of E.values()) {
+      if (e[3] < 0) continue
+      const i = e[2], j = e[3], vif = (Nx[i] * Nx[j] + Ny[i] * Ny[j] + Nz[i] * Nz[j]) < .86 ? 1 : 0
+      A.push(e[0], e[1], i, j, vif)
+    }
+    const haut = maxY * COS_INCL + ray * SIN_INCL; cv.style.aspectRatio = (ray / haut).toFixed(3)
+    return { l, cv, g: cv.getContext('2d'), P3x, P3y, P3z, F3: F3a, Nx, Ny, Nz, Ae: new Int32Array(A), ray, haut, a: -.6, _acc: 0, fait: false, X: new Float32Array(nv), Y: new Float32Array(nv), D: new Float32Array(nv), V: new Uint8Array(nf), Z: null, _w: 0, _h: 0, _zw: 0, _zh: 0, _dpr: 1, _vSeg: new Float32Array(4096), _hSeg: new Float32Array(4096) }
+  })
+  for (const l of ETI) { l._w = l.el.offsetWidth; l._h = l.el.offsetHeight }
+  measureFil()
+}
+function tourne(dt) {
+  if (!filOK) return
+  for (let fi = 0; fi < FIL.length; fi++) {
+    const f = FIL[fi]
+    if (!f.l._vis) { f.a = -.6; f.fait = false; f._acc = 0; continue }
+    if (doux && f.fait) continue
+    f._acc += dt
+    if (f.fait && f._acc < .032) continue      // ~30 fps on slow 60px icon: silky smooth at half the CPU
+    const step = f.fait ? f._acc : 0; f._acc = 0; f.fait = true
+    if (!doux) f.a += step * .9
+    const w = f._w, h = f._h, dpr = f._dpr; if (!w) continue
+    const zw = f._zw, zh = f._zh, c = Math.cos(f.a), s = Math.sin(f.a), k = Math.min((w * .5 - 1.5) / f.ray, (h * .5 - 1.5) / f.haut)
+    const hw = w * .5, hh = h * .5, { g, P3x, P3y, P3z, F3, Nx, Ny, Nz, Ae, X, Y, D, V, Z } = f
+    const nv = P3x.length, nf = Nx.length
+    for (let i = 0; i < nv; i++) {
+      const px = P3x[i], py = P3y[i], pz = P3z[i], z = pz * c - px * s
+      X[i] = hw + (px * c + pz * s) * k; Y[i] = hh - (py * COS_INCL - z * SIN_INCL) * k; D[i] = py * SIN_INCL + z * COS_INCL
+    }
+    for (let i = 0; i < nf; i++) V[i] = (Nz[i] * c - Nx[i] * s) * COS_INCL + Ny[i] * SIN_INCL > 0 ? 1 : 0
+    Z.fill(-1e9)
+    for (let i = 0, fi3 = 0; i < nf; i++, fi3 += 3) {
+      if (!V[i]) continue
+      const a = F3[fi3], b = F3[fi3 + 1], e = F3[fi3 + 2]
+      const ax = X[a], ay = Y[a], bx = X[b], by = Y[b], ex = X[e], ey = Y[e]
+      const S = (bx - ax) * (ey - ay) - (by - ay) * (ex - ax)
+      if (S > -1e-4 && S < 1e-4) continue
+      const x0 = Math.max(0, Math.ceil(ax < bx ? (ax < ex ? ax : ex) : (bx < ex ? bx : ex)))
+      const x1 = Math.min(zw - 1, Math.floor(ax > bx ? (ax > ex ? ax : ex) : (bx > ex ? bx : ex)))
+      const y0 = Math.max(0, Math.ceil(ay < by ? (ay < ey ? ay : ey) : (by < ey ? by : ey)))
+      const y1 = Math.min(zh - 1, Math.floor(ay > by ? (ay > ey ? ay : ey) : (by > ey ? by : ey)))
+      if (x0 > x1 || y0 > y1) continue
+      const invS = 1 / S, dvx = (ey - ay) * invS, dvy = -(ex - ax) * invS, dqx = -(by - ay) * invS, dqy = (bx - ax) * invS
+      const da = D[a], dba = D[b] - da, dea = D[e] - da
+      let vy = (x0 - ax) * dvx + (y0 - ay) * dvy, qy = (x0 - ax) * dqx + (y0 - ay) * dqy
+      for (let y = y0, row = y0 * zw; y <= y1; y++, row += zw, vy += dvy, qy += dqy) {
+        let v = vy, q = qy
+        for (let x = x0; x <= x1; x++, v += dvx, q += dqx) {
+          if (v < 0 || q < 0 || v + q > 1) continue
+          const d = da + dba * v + dea * q, o = row + x
+          if (d > Z[o]) Z[o] = d
+        }
+      }
+    }
+    let vn = 0, hn = 0, vSeg = f._vSeg, hSeg = f._hSeg
+    for (let p = 0; p < Ae.length; p += 5) {
+      const ti = Ae[p + 2], tj = Ae[p + 3], vif = Ae[p + 4]
+      const vi = V[ti], vj = V[tj]
+      if (!vif && vi === vj) continue
+      const a = Ae[p], b = Ae[p + 1], xa = X[a], ya = Y[a], da = D[a], dx = X[b] - xa, dy = Y[b] - ya, dd = D[b] - da
+      const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 3.5)), face = vi | vj, invN = 1 / n
+      for (let m = 0; m < n; m++) {
+        const u = m * invN, v = (m + 1) * invN, o = (u + v) * .5
+        let vis = false
+        if (face) {
+          const sx = Math.round(xa + dx * o), sy = Math.round(ya + dy * o), sd = da + dd * o + .65
+          outer: for (let jj = -1; jj <= 1; jj++) {
+            const yy = sy + jj; if (yy < 0 || yy >= zh) { vis = true; break }
+            const row = yy * zw
+            for (let ii = -1; ii <= 1; ii++) { const xx = sx + ii; if (xx < 0 || xx >= zw || Z[row + xx] < sd) { vis = true; break outer } }
+          }
+        }
+        const x1 = xa + dx * u, y1 = ya + dy * u, x2 = xa + dx * v, y2 = ya + dy * v
+        if (vis) {
+          if (vn + 4 > vSeg.length) { const nb = new Float32Array(vSeg.length * 2); nb.set(vSeg); vSeg = f._vSeg = nb }
+          vSeg[vn] = x1; vSeg[vn + 1] = y1; vSeg[vn + 2] = x2; vSeg[vn + 3] = y2; vn += 4
+        } else {
+          if (hn + 4 > hSeg.length) { const nb = new Float32Array(hSeg.length * 2); nb.set(hSeg); hSeg = f._hSeg = nb }
+          hSeg[hn] = x1; hSeg[hn + 1] = y1; hSeg[hn + 2] = x2; hSeg[hn + 3] = y2; hn += 4
+        }
+      }
     }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineCap = 'round'
-    g.globalAlpha = .13; g.lineWidth = .6; g.stroke(cache); g.globalAlpha = 1; g.lineWidth = w > 90 ? 1.1 : .9; g.stroke(vu)
+    if (hn) { g.globalAlpha = .13; g.lineWidth = .6; g.beginPath(); for (let i = 0; i < hn; i += 4) { g.moveTo(hSeg[i], hSeg[i + 1]); g.lineTo(hSeg[i + 2], hSeg[i + 3]) } g.stroke() }
+    if (vn) { g.globalAlpha = 1; g.lineWidth = w > 90 ? 1.1 : .9; g.beginPath(); for (let i = 0; i < vn; i += 4) { g.moveTo(vSeg[i], vSeg[i + 1]); g.lineTo(vSeg[i + 2], vSeg[i + 3]) } g.stroke() }
   }
 }
 const SENS = $$('.sens li').map(el => ({ el, de: +el.dataset.de, fin: +el.dataset.fin }))
@@ -742,18 +934,18 @@ function reperes(t) {
   const n = Math.round(P.nuit(t) * 500) / 500; if (n !== lastNoir) { lastNoir = n; noir.style.opacity = n }
   for (const s of SENS) { const a = t >= s.de && t < s.fin; if (a !== s.a) { s.a = a; s.el.classList.toggle('actif', a) } const v = t >= 8.62; if (v !== s.v) { s.v = v; s.el.classList.toggle('vu', v) } }      // vu: at the end the three sensors light up together, with their labels on the robot
   const vif = t > 7.05 && t < 8.9
-  BOITES.forEach((c, i) => {
-    const o = vif ? Math.round((OBJETS[i].vu || 0) * 1000) / 1000 : 0
+  for (let i = 0; i < BOITES.length; i++) {
+    const c = BOITES[i], o = vif ? Math.round((OBJETS[i].vu || 0) * 1000) / 1000 : 0
     if (o !== c.o) { c.o = o; c.el.style.visibility = o ? 'visible' : 'hidden'; c.el.style.opacity = c.ligne.style.opacity = o }
-    if (!o) return
+    if (!o) continue
     const g = (1 - o) * 60 + (i === 6 ? 14 : 24); let d = '', hx = 0, hy = 1e9
     for (let k = 0; k < 8; k++) { p1.set(GARE + (k & 1 ? c.b[0] + g : c.a[0] - g), k & 2 ? c.b[1] + g : c.a[1] - g, k & 4 ? c.b[2] + g : Math.max(2, c.a[2] - g)); const q = proj(p1); COIN[k * 2] = q.x; COIN[k * 2 + 1] = q.y; if (k & 4 && q.y < hy) { hy = q.y; hx = q.x } }
     for (let k = 0; k < 8; k++) for (const e of [1, 2, 4]) { const x = COIN[k * 2], y = COIN[k * 2 + 1], X = COIN[(k ^ e) * 2], Y = COIN[(k ^ e) * 2 + 1]; d += `M${x.toFixed(1)} ${y.toFixed(1)}l${((X - x) * .2).toFixed(1)} ${((Y - y) * .2).toFixed(1)}` }
-    c.ligne.setAttribute('d', d); c.w ||= c.el.offsetWidth; c.el.style.transform = `translate3d(${clamp(hx - c.w / 2, 8, W - c.w - 8).toFixed(1)}px,${Math.max(8, hy - 26).toFixed(1)}px,0)`
-  })
+    c.ligne.setAttribute('d', d); c.el.style.transform = `translate3d(${clamp(hx - c.w / 2, 8, W - c.w - 8).toFixed(1)}px,${Math.max(8, hy - 26).toFixed(1)}px,0)`
+  }
 }
 let fondEtat = '', estNuit = false, estFin = false, lastHaut = -1, lastTrace = '', coteVis = false, coteO = -1, coteD = '', hautTr = ''
-const auto = $('#auto'), hAuto = $('#auto b'); let lastPlein = -1
+const auto = $('#auto'), hAuto = $('#auto b'); let lastPlein = -1, estPlein = false
 function habille(t) {
   for (const s of TXT) {
     const x = s.el, i = s.i, o = (i ? 1 : INTRO.texte) * Math.min(sm(s.a, s.a + .14, t - i), 1 - sm(s.z, s.z + .12, t - i))
@@ -774,7 +966,9 @@ function habille(t) {
     if (fondEtat === 'off') fond.style.visibility = 'visible'
     if (cp !== fondEtat) { fondEtat = cp; fond.style.clipPath = cp }
   }
-  const plein = Math.round(P.charge(t) * 400) / 400; if (plein !== lastPlein) { lastPlein = plein; hAuto.textContent = Math.floor(plein * 8 + 1e-6); auto.style.setProperty('--plein', plein); auto.classList.toggle('plein', plein >= 1) }
+  const plein = Math.round(P.charge(t) * 400) / 400, pl = plein >= 1 && t > 5.5 && t < 7.2
+  if (plein !== lastPlein) { lastPlein = plein; hAuto.textContent = Math.floor(plein * 8 + 1e-6); auto.style.setProperty('--plein', plein) }
+  if (pl !== estPlein) { estPlein = pl; auto.classList.toggle('plein', pl) }
   reperes(t)
   const nuit = P.encre(t) > .5; if (nuit !== estNuit) { estNuit = nuit; racineS.classList.toggle('nuit', nuit) }
   // the orange runs around the small Nano, the same distance for every chapter; it leans ahead while the scroll is being pushed
@@ -823,7 +1017,7 @@ function habille(t) {
   }
 }
 
-/* ---------- loop: section-triggered autonomous animations, free .fiche scroll, and keyboard navigation ---------- */
+/* ---------- loop: on-demand rAF (0% CPU when idle), section-triggered autonomous animations, free .fiche scroll ---------- */
 // End (hero stop) of each chapter's animation (t value; null = .fiche spec sheet top)
 const ETAPES = [0, 3.95, 5.64, 6.68, 8.72, 9.66, 10.72, 12, null]
 const rang = x => { const n = ETAPES.length - 2; for (let i = 1; i <= n; i++) if (x <= ETAPES[i]) return (i - 1 + (x - ETAPES[i - 1]) / (ETAPES[i] - ETAPES[i - 1])) / n; return 1 }
@@ -850,7 +1044,7 @@ function etapeProche(y) {
   for (let i = 0; i < ETAPES.length - 1; i++) { const d = Math.abs(tc - ETAPES[i]); if (d < md) { md = d; best = i } }
   return best
 }
-let vise = 0, t = 0, tAv = 0, sale = true, survolE = 0, avant = 0, lent = .012, nLents = 0, nRapides = 0
+let vise = 0, t = 0, tAv = 0, sale = true, survolE = 0, avant = 0, lent = .012, nLents = 0, nRapides = 0, rafId = 0, pret = false, lastPulse = 0
 let maxFinesse = Math.min(devicePixelRatio, 2), finesse = maxFinesse, bouge = false, ficheCouvre = false
 let lastWheelAt = 0, paveJusqua = 0, navIdx = -1, navFin = 0, dernAct = 0, sensScroll = 0, touchActif = false
 let estJoue = false, enCours = false, joueDir = 0, finJeuA = 0, cranCharge = 0, contreCharge = 0, cranElan = 0
@@ -858,6 +1052,7 @@ const lenis = new T.Lenis({
   autoRaf: false, lerp: .16, smoothWheel: !doux,
   virtualScroll(e) {
     if (e.event.type !== 'wheel') return
+    reveil()
     const ev = e.event, now = performance.now(), dtW = now - lastWheelAt; lastWheelAt = now
     const ady = Math.abs(ev.deltaY), dy = e.deltaY, dir = Math.sign(dy)
     let estPave = false
@@ -919,6 +1114,13 @@ const lenis = new T.Lenis({
     return false
   }
 })
+function reveil() {
+  if (!pret || rafId || document.hidden) return
+  const now = performance.now()
+  avant = now
+  lenis.time = now - 1000 / 60
+  rafId = requestAnimationFrame(boucle)
+}
 function vaEtape(idx) {
   idx = clamp(idx, 0, ETAPES.length - 1); navIdx = idx; cranCharge = 0; contreCharge = 0; dernAct = 0
   if (INTRO.joue) { INTRO.presse = true; if (attente.isConnected) attente.remove() }
@@ -929,7 +1131,8 @@ function vaEtape(idx) {
   const long = [1, 2, 3, 4].find(n => Math.min(tBut, tCur) >= ETAPES[n - 1] - .01 && Math.max(tBut, tCur) <= ETAPES[n] + .01), s0 = long && secondes(tCur, long), s1 = long && secondes(tBut, long)
   const dur = doux ? 0 : long ? Math.max(.6, Math.abs(s1 - s0) * (joueDir > 0 ? 1 : .45)) : ETAPES[idx] === null ? 1.15 : clamp(.5 + Math.abs(tBut - tCur) * 2.2, .7, 3.4)
   navFin = performance.now() + dur * 1000 + 80
-  lenis.scrollTo(but, { duration: dur, easing: long ? u => u >= 1 ? 1 : (yPourT(ALLURES[long](lerp(s0, s1, rampe(u)))) - yCur) / (but - yCur) : aise, immediate: doux, force: true, onComplete() { enCours = false; navIdx = -1; finJeuA = performance.now(); dernAct = 0 } })
+  lenis.scrollTo(but, { duration: dur, easing: long ? u => u >= 1 ? 1 : (yPourT(ALLURES[long](lerp(s0, s1, rampe(u)))) - yCur) / (but - yCur) : aise, immediate: doux, force: true, onComplete() { enCours = false; navIdx = -1; finJeuA = performance.now(); dernAct = 0; reveil() } })
+  reveil()
 }
 // one chapter on or back, from the arrow of the page or of the keyboard
 function avance(sens) {
@@ -957,13 +1160,16 @@ function taille(force) {
   const nw = innerWidth, nh = toile.clientHeight || innerHeight
   if (!force && petit && nw === lastW && Math.abs(nh - H) < 160) return      // ignore mobile URL-bar height jitter
   lastW = nw; W = nw; H = nh; portrait = W / H < .9; maxFinesse = Math.min(devicePixelRatio, 2); finesse = Math.min(finesse, maxFinesse)
-  rendu.setPixelRatio(finesse); rendu.setSize(W, H, false); compose(portrait); prepareChute(MOT.c[2] + 60 + (portrait ? .43 : .46) * H * Math.max(POINT.w / (portrait ? .89 : .88) / W, MOT.h / (portrait ? .7 : .76) / H)); aplat(portrait ? 1 : 0); rail(); $('#fils').setAttribute('viewBox', `0 0 ${W} ${H}`)
+  rendu.setPixelRatio(finesse); rendu.setSize(W, H, false); compose(portrait); prepareChute(MOT.c[2] + 60 + (portrait ? .43 : .46) * H * Math.max(POINT.w / (portrait ? .89 : .88) / W, MOT.h / (portrait ? .7 : .76) / H)); if (feuille >= 0) aplat(portrait ? 1 : 0); rail(); $('#fils').setAttribute('viewBox', `0 0 ${W} ${H}`)
   const a = $('#attente .anneau')?.getBoundingClientRect()
   if (a && a.width) ANNEAU = { x: a.x + a.width / 2, y: a.y + a.height / 2, d: a.width * 2 * RG.R / 640 }
   else { const d = Math.min(H * .44, W * .58); ANNEAU = { x: W / 2, y: H / 2 - d * .12, d: d * 2 * RG.R / 640 } }
   SEC.forEach(s => { s._i = +s.dataset.i; s._d = +(s.dataset.d ?? 1); s._y = s.offsetTop; s._h = s.offsetHeight })
-  for (const l of ETI) { l._w = l.el.offsetWidth; l._h = l.el.offsetHeight } for (const c of COTES) c.w = 0
-  lenis.resize(); lis(); clePose = ''; lastLx = 1e9; contact.sale(); sale = true
+  for (const l of ETI) { l._w = l.el.offsetWidth; l._h = l.el.offsetHeight }
+  for (const c of COTES) { const prev = c.bEl.textContent; c.bEl.textContent = c.cm; c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; c.bEl.textContent = prev }
+  for (const c of BOITES) c.w = c.el.offsetWidth
+  if (filOK) measureFil()
+  lenis.resize(); lis(); pT = -1; lastLx = 1e9; contact.sale(); sale = true; reveil()
 }
 const sceneVis = [], mondeVis = []
 function enVerre() {      // second pass, over the first: the shells only, as glass (zero allocations)
@@ -973,16 +1179,37 @@ function enVerre() {      // second pass, over the first: the shells only, as gl
   for (let i = 0; i < scene.children.length; i++) scene.children[i].visible = sceneVis[i]
   for (let i = 0; i < monde.children.length; i++) monde.children[i].visible = mondeVis[i]
 }
+function renderScene() {
+  const fullGlass = uni.uV.value >= 1400
+  if (fullGlass) {
+    LOTS[0].visible = LOTS[1].visible = LOTS[2].visible = false
+    rendu.render(scene, cam)
+    LOTS[0].visible = LOTS[1].visible = LOTS[2].visible = true
+    enVerre()
+  } else {
+    rendu.render(scene, cam)
+    if (uni.uV.value > -50) enVerre()
+  }
+}
 function image(muet, force) {
   const poseSale = figure(t, force), lumSale = cadre(t)
   const kk = P.k(t), ee = P.e(t) * (1 - sm(FRONT + .08, CLAQUE, t)), bl = P.bleu(t), sSol = (1 - ee * (1 - kk)) * INTRO.ombre * (1 - .75 * clamp((P.verre(t) + 60) / 1480, 0, 1))
-  const sx = lettres.visible ? lerp(cCam[0], etat.x, t < 5 ? sm(.05, .62, t) : 0) : etat.x
+  const sx = lettres.visible ? (t < .05 ? MOT.c[0] : lerp(cCam[0], etat.x, t < 5 ? sm(.05, .62, t) : 0)) : etat.x
   contact.voir(sx, cCam[1] * .3, lerp(.62, .5, bl) * sSol, lerp(.2, .42, bl) * sSol * (1 - kk), sombre, poseSale, !kk && !ee)
-  if (poseSale || lumSale || force) rendu.shadowMap.needsUpdate = true
-  rendu.render(scene, cam); if (uni.uV.value > -50) enVerre(); if (!muet) habille(t)
+  if ((poseSale || lumSale || force) && uni.uV.value < 1400) rendu.shadowMap.needsUpdate = true
+  renderScene(); if (!muet) habille(t)
+}
+function imagePulse(on, ne) {      // lightweight rest-state redraw: skips pose, camera, shadows and DOM
+  if (on > .01 && gareOK && gare.visible) {
+    for (let i = 0; i < 4; i++) { const m = ONDES[i], u = (((t - 6.3) * 4 + ondePhase + i / 4) % 1 + 1) % 1; m.scale.setScalar(90 + 500 * u); m.material.opacity = on * .8 * (1 - u) ** 1.5 * Math.min(1, u * 8) }
+  }
+  if (ne > .004 && nerfOK) {
+    uNerf.uPh.value = nerfPhase; CERVEAU.u.uBat.value = (.5 + .5 * Math.cos((nerfPhase - .03) * 2 * Math.PI)) ** 1.6
+  }
+  renderScene()
 }
 function boucle(ici) {
-  requestAnimationFrame(boucle); const brut = (ici - avant) / 1000, dt = Math.min(.05, brut); avant = ici
+  const brut = Math.max(0, (ici - avant) / 1000), dt = Math.min(.05, brut); avant = ici
   lenis.raf(ici)
   if (INTRO.joue) { ouverture(INTRO.s + (INTRO.presse || vise > .015 ? dt * 4 : dt)); if (vise > .1 && attente.isConnected) attente.remove(); sale = true }
   if (t !== vise) { tAv = t; t = vise; sale = true } else tAv = t
@@ -1017,33 +1244,48 @@ function boucle(ici) {
       }
     } else { cranCharge = 0; dernAct = 0 }
   }
-  // gentle live pulse of the induction waves while paused on the charging chapter (pose & shadows stay cached)
-  if (!doux && !document.hidden && !ficheCouvre && P.onde(t) > .01) { ondePhase = (ondePhase + dt * .55) % 1; sale = true }
-  if (!doux && !document.hidden && !ficheCouvre && P.nerf(t) > .004) { nerfPhase = (nerfPhase + dt * .6) % 2; sale = true }      // 60 cm of cable a second: slow enough to follow, the real one is instant
-  if (!document.hidden && !ficheCouvre) tourne(dt)      // on their own small canvases: the 3D scene is not drawn again
   const el = cranCharge && !enCours ? clamp(cranCharge / 95, -1, 1) * .035 : 0
   if (Math.abs(el - traceElan) > .0004) { traceElan += (el - traceElan) * (1 - Math.exp(-16 * dt)); sale = true } else traceElan = el
-  if (!sale || ficheCouvre) { sale = false; return }
-  sale = false; image()
-  if (brut > .003 && brut < .08) {
+
+  const onVal = !doux && !document.hidden && !ficheCouvre ? P.onde(t) : 0
+  const neVal = !doux && !document.hidden && !ficheCouvre ? P.nerf(t) : 0
+  let pulse = false
+  if (onVal > .01) { ondePhase = (ondePhase + dt * .55) % 1; pulse = true }
+  if (neVal > .004) { nerfPhase = (nerfPhase + dt * .6) % 2; pulse = true }
+  if (!document.hidden && !ficheCouvre && filOK) tourne(dt)
+
+  let renduFait = false
+  if (sale && !ficheCouvre) {
+    sale = false; image(); renduFait = true; lastPulse = ici
+  } else if (pulse && !ficheCouvre) {
+    if (ici - lastPulse >= 15) { lastPulse = ici; imagePulse(onVal, neVal); renduFait = true }
+  } else {
+    sale = false
+  }
+  if (renduFait && brut > .003 && brut < .08) {
     lent += (brut - lent) * .06
     if (lent > .024 && finesse > 1.25) { if (++nLents > 24) { finesse = Math.max(1.25, finesse - .25); nLents = nRapides = 0; lent = .014; rendu.setPixelRatio(finesse); rendu.setSize(W, H, false); sale = true } }
     else if (lent < .014 && finesse < maxFinesse) { if (++nRapides > 90) { finesse = Math.min(maxFinesse, finesse + .25); nRapides = nLents = 0; rendu.setPixelRatio(finesse); rendu.setSize(W, H, false); sale = true } }
     else { nLents = 0; nRapides = 0 }
   }
+  const visFil = !doux && !ficheCouvre && filOK && FIL.some(f => f.l._vis)
+  const actif = sale || INTRO.joue || enCours || lenis.isAnimating || Math.abs(lenis.velocity) > .01 || o.tient || Math.abs(o.a) + Math.abs(o.e) + Math.abs(o.va) > .02 || Math.abs(sv - survolE) > .001 || dernAct > 0 || Math.abs(traceElan) > .0004 || pulse || visFil
+  rafId = 0
+  if (actif && !document.hidden) rafId = requestAnimationFrame(boucle)
 }
 
 /* ---------- hand: turn the robot, or point at a part once it is flat ---------- */
 const bulle = $('#bulle'), bulleB = $('b', bulle), bulleS = $('span', bulle), rayon = new V3()
 function piece(ev) {
-  if (P.k(t) < 1 || feuille < 0) return null; rayon.set(ev.clientX / W * 2 - 1, 1 - ev.clientY / H * 2, .5).unproject(cam).sub(cam.position).normalize(); const d = -cam.position.z / rayon.z, x = cam.position.x + rayon.x * d - etat.x, y = cam.position.y + rayon.y * d - etat.y; let m = null, s = 1e9
+  if (P.k(t) < 1) return null; if (feuille < 0) aplat(portrait ? 1 : 0)
+  rayon.set(ev.clientX / W * 2 - 1, 1 - ev.clientY / H * 2, .5).unproject(cam).sub(cam.position).normalize(); const d = -cam.position.z / rayon.z, x = cam.position.x + rayon.x * d - etat.x, y = cam.position.y + rayon.y * d - etat.y; let m = null, s = 1e9
   for (const b of C) { if (b.fil) continue; const a = (b.pt ? b.e[1] : b.e[0]) / 2 + 5, c = (b.pt ? b.e[0] : b.e[1]) / 2 + 5; if (Math.abs(x - b.px) < a && Math.abs(y - b.py) < c && a * c < s) { m = b; s = a * c } }
   if (!m && Math.abs(x - PL.s[0]) < 340 && Math.abs(y - PL.s[1]) < 560) m = 'fil'; return m
 }
 const NOM = { fil: { titre: 'Le faisceau, du socle à la main', matiere: 'Cuivre et silicone', achat: true } }
 let bulleCible = null, bulleW = 0
 function montre(b, ev) {
-  if (survol !== b && b !== 'fil') { survol = b; survolE = 0; sale = true }
+  if (survol !== b && b !== 'fil') { survol = b; survolE = 0; sale = true; reveil() }
   if (b === 'fil') survol = null
   if (!b) { bulle.hidden = true; bulleCible = null; return }
   if (b !== bulleCible) {
@@ -1056,13 +1298,14 @@ function montre(b, ev) {
 }
 const MATIERE = { '304 stainless': 'Inox', '1018 steel': 'Acier', 'DD11 steel': 'Acier', Steel: 'Acier', 'TPU 95A': 'TPU souple', FR4: 'Carte électronique', Copper: 'Cuivre', Aluminium: 'Aluminium', '6082-T6': 'Aluminium', '5754-H111': 'Aluminium', 'Aluminium 6082-T6': 'Aluminium', '6061-T6': 'Aluminium', 'Li-ion': 'Lithium-ion', PC: 'Polycarbonate', PA: 'Polyamide', PA66: 'Polyamide', Ceramic: 'Céramique', Nylon: 'Nylon', Epoxy: 'Époxy' }
 let px = 0, py = 0
-addEventListener('pointerdown', e => { cranCharge = 0; dernAct = 0; if (e.target.closest('a,button,.fiche')) return; if (P.k(t) >= 1) { montre(piece(e), e); return } orbite.tient = true; orbite.va = 0; px = e.clientX; py = e.clientY; racineS.classList.add('tient') })
-addEventListener('pointermove', e => { if (orbite.tient) { const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY; orbite.a -= dx * .28; orbite.va = -dx * .28; if (e.pointerType === 'mouse') orbite.e = clamp(orbite.e + dy * .2, -25, 60); sale = true } else if (e.pointerType === 'mouse') { if (P.k(t) >= 1) montre(piece(e), e); else if (survol || !bulle.hidden) { survol = null; bulle.hidden = true; bulleCible = null; sale = true } } })
-for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { orbite.tient = false; racineS.classList.remove('tient') })
+addEventListener('pointerdown', e => { cranCharge = 0; dernAct = 0; if (e.target.closest('a,button,.fiche')) return; if (P.k(t) >= 1) { montre(piece(e), e); return } orbite.tient = true; orbite.va = 0; px = e.clientX; py = e.clientY; racineS.classList.add('tient'); reveil() })
+addEventListener('pointermove', e => { if (orbite.tient) { const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY; orbite.a -= dx * .28; orbite.va = -dx * .28; if (e.pointerType === 'mouse') orbite.e = clamp(orbite.e + dy * .2, -25, 60); sale = true; reveil() } else if (e.pointerType === 'mouse') { if (P.k(t) >= 1) montre(piece(e), e); else if (survol || !bulle.hidden) { survol = null; bulle.hidden = true; bulleCible = null; sale = true; reveil() } } })
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (orbite.tient) { orbite.tient = false; racineS.classList.remove('tient'); reveil() } })
 let lastY = 0, touchY0 = 0
-lenis.on('scroll', () => { const y = lenis.animatedScroll; lis(); if (Math.abs(y - lastY) > 1) { if (!enCours) { sensScroll = Math.sign(y - lastY); dernAct = performance.now() } lastY = y; if (survol || !bulle.hidden) { survol = null; bulle.hidden = true; bulleCible = null } } })
-addEventListener('touchstart', () => { touchActif = true; touchY0 = lenis.animatedScroll; enCours = false; navIdx = -1; cranCharge = 0; contreCharge = 0; dernAct = 0 }, { passive: true })
-for (const n of ['touchend', 'touchcancel']) addEventListener(n, () => { touchActif = false; if (Math.abs(lenis.animatedScroll - touchY0) > 12) dernAct = performance.now() }, { passive: true })
+lenis.on('scroll', () => { const y = lenis.animatedScroll; lis(); if (Math.abs(y - lastY) > 1) { if (!enCours) { sensScroll = Math.sign(y - lastY); dernAct = performance.now() } lastY = y; if (survol || !bulle.hidden) { survol = null; bulle.hidden = true; bulleCible = null } } reveil() })
+addEventListener('scroll', () => { lis(); reveil() }, { passive: true })
+addEventListener('touchstart', () => { touchActif = true; touchY0 = lenis.animatedScroll; enCours = false; navIdx = -1; cranCharge = 0; contreCharge = 0; dernAct = 0; reveil() }, { passive: true })
+for (const n of ['touchend', 'touchcancel']) addEventListener(n, () => { touchActif = false; if (Math.abs(lenis.animatedScroll - touchY0) > 12) { dernAct = performance.now(); reveil() } }, { passive: true })
 addEventListener('keydown', e => {
   if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || lenis.isStopped) return
   if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return
@@ -1075,23 +1318,63 @@ addEventListener('keydown', e => {
   // inside .fiche: allow smooth scrolling to the footer on Down, or back to .fiche top before leaving on Up
   if (s13 && y >= s13._y - 4) {
     const maxY = document.documentElement.scrollHeight - innerHeight
-    if (bas) { if (y < maxY - 4) lenis.scrollTo(maxY, { duration: doux ? 0 : .6, easing: aise, immediate: doux, force: true }); return }
-    if (y > s13._y + 40) { lenis.scrollTo(s13._y, { duration: doux ? 0 : .6, easing: aise, immediate: doux, force: true }); return }
+    if (bas) { if (y < maxY - 4) { lenis.scrollTo(maxY, { duration: doux ? 0 : .6, easing: aise, immediate: doux, force: true }); reveil() } return }
+    if (y > s13._y + 40) { lenis.scrollTo(s13._y, { duration: doux ? 0 : .6, easing: aise, immediate: doux, force: true }); reveil(); return }
     vaEtape(ETAPES.length - 2); return
   }
   avance(bas ? 1 : -1)
 }, { capture: true })
-addEventListener('resize', () => taille(false)); document.fonts?.ready.then(() => { for (const l of ETI) { l._w = l.el.offsetWidth; l._h = l.el.offsetHeight } taille(true) })
+addEventListener('resize', () => taille(false))
+document.addEventListener('visibilitychange', () => { racineS.classList.toggle('cache', document.hidden); if (!document.hidden) reveil() })
+document.fonts?.ready.then(() => {
+  SEC.forEach(s => { s._y = s.offsetTop; s._h = s.offsetHeight })
+  for (const l of ETI) { l._w = l.el.offsetWidth; l._h = l.el.offsetHeight }
+  for (const c of COTES) { const prev = c.bEl.textContent; c.bEl.textContent = c.cm; c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; c.bEl.textContent = prev }
+  for (const c of BOITES) c.w = c.el.offsetWidth
+  if (filOK) measureFil()
+  lenis.resize()
+})
+
+/* ---------- background progressive warmup: prepares chapters 2–6 quietly after opening ---------- */
+const idle = fn => typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 400 }) : setTimeout(fn, 100)
+let warmupDone = false
+function prechauffe() {
+  ensureGare()
+  let step = 0
+  const next = () => {
+    if (warmupDone) return
+    if (document.hidden) { setTimeout(next, 500); return }
+    if (step === 0) { ensureEclate(); step++ }
+    else if (step === 1) { if (visionStep(4)) step++ }
+    else if (step === 2) { ensureNerf(); step++ }
+    else if (step === 3) { ensureFil(); step++ }
+    else if (step === 4) { if (feuille < 0) aplat(portrait ? 1 : 0); step++ }
+    else if (step === 5) {
+      if (INTRO.joue || bouge || enCours || !gareOK) { setTimeout(next, 250); return }
+      // asynchronously precompile secondary chapter shaders (no shadow/contact renders)
+      rendu.compileAsync(scene, cam).then(() => {
+        if (!coupeActif && uni.uV.value <= -50) {
+          for (let i = 0; i < 4; i++) LOTS[i].material = MATS_COUPE[i]
+          rendu.compile(scene, cam)
+          for (let i = 0; i < 4; i++) LOTS[i].material = MATS_PLEIN[i]
+        }
+        scene.overrideMaterial = VERRE; rendu.compile(scene, cam); scene.overrideMaterial = null
+        warmupDone = true
+      })
+      return
+    }
+    idle(next)
+  }
+  setTimeout(() => idle(next), 300)
+}
 
 /* ---------- opening: the loader's picture gives way to the same Nano in 3D as the orange flies off, then the camera steps back ---------- */
 const attends = s => new Promise(r => setTimeout(r, s * 1000)), attente = $('#attente')
-history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); await rendu.compileAsync(scene, cam); chargement.va(.9); await souffle(true)
-for (const x of [8.4, 7.2, 7.6, 9.4, 6.5, 10.7, 3]) { t = x; image(true, true); await souffle(true) }
+history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); await rendu.compileAsync(scene, cam); chargement.va(.96)
 t = vise = tAv = 0; ouverture(doux ? 99 : 0); image(false, true); lenis.stop(); chargement.va(1); await chargement.fini
-function entre() { racineS.classList.add('pret'); lenis.start(); ouverture(doux ? 99 : 0); sale = true }
-entre(); requestAnimationFrame(x => { avant = x; boucle(x) }); setTimeout(() => attente.remove(), 1100)
+function entre() { pret = true; racineS.classList.add('pret'); lenis.start(); ouverture(doux ? 99 : 0); sale = true; reveil() }
+entre(); setTimeout(() => attente.remove(), 950); prechauffe()
 $('#suite').addEventListener('click', () => { if (!lenis.isStopped) avance(1) })
 $('#revoir').addEventListener('click', async e => { e.preventDefault(); enCours = false; navIdx = -1; cranCharge = 0; contreCharge = 0; dernAct = 0; racineS.classList.add('repart'); await attends(.45); racineS.classList.remove('pret', 'revu'); lenis.scrollTo(0, { immediate: true, force: true }); t = vise = tAv = 0; ficheCouvre = false; await attends(.1); racineS.classList.remove('repart'); entre() })
-for (let i = 0; i < 12; i++) { tourne(.05, true); await souffle() }      // the first drawings are the slow ones: done before anyone looks
-window.NANO = { orange, get t() { return t }, ETAPES, vaEtape, INTRO, ouverture(s) { ouverture(s); INTRO.joue = false; image(false, true) }, va(x) { enCours = false; navIdx = -1; cranCharge = 0; contreCharge = 0; dernAct = 0; vise = t = tAv = x; image(false, false); return calcHauteur() }, C, P, CAM, cam, orbite, D, regarde(a) { Object.assign(orbite, a); image(false, false) },
+window.NANO = { orange, get t() { return t }, ETAPES, vaEtape, INTRO, ouverture(s) { ouverture(s); INTRO.joue = false; image(false, true) }, va(x) { enCours = false; navIdx = -1; cranCharge = 0; contreCharge = 0; dernAct = 0; vise = t = tAv = x; image(false, false); if (filOK) tourne(0); reveil(); return calcHauteur() }, C, P, CAM, cam, orbite, D, regarde(a) { Object.assign(orbite, a); image(false, false); reveil() },
   boite(re, x) { t = vise = tAv = x; image(false, true); const o = [1e9, 1e9, -1e9, -1e9]; for (const b of C) if (new RegExp(re).test(b.f)) for (let i = 0; i < 8; i++) { const e = [i & 1 ? .5 : -.5, i & 2 ? .5 : -.5, i & 4 ? .5 : -.5]; p1.copy(b.c); for (let k = 0; k < 3; k++) p1.addScaledVector(v1.fromArray(b.R.elements, k * 4), e[k] * b.e[k]); const p = proj(p1.applyMatrix4(b.M4)); o[0] = Math.min(o[0], p.x / W); o[1] = Math.min(o[1], p.y / H); o[2] = Math.max(o[2], p.x / W); o[3] = Math.max(o[3], p.y / H) } return o.map(v => +v.toFixed(3)) } }
