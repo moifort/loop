@@ -89,8 +89,8 @@ const CAM = [
   { t: 10.3, c: [-200, -60, 330], az: -118, el: 24, w: 1350, h: 1050, a: [.4, .06, .98, .95], p: PH, f: 24 },
   { t: 10.62, c: [-170, 20, 300], az: -112, el: 22, w: 1200, h: 960, a: [.4, .06, .98, .95], p: PH, f: 24 },
   { t: 10.86, c: [-120, 20, 270], az: -104, el: 20, w: 1080, h: 920, a: [.4, .06, .98, .95], p: PH, f: 24 },
-  { t: 11.44, c: 'plat', az: -90, el: 89.5, a: [.03, .15, .97, .97], p: [.04, .17, .96, .97] },
-  { t: 11.98, c: 'plat', az: -90, el: 89.5, a: [.03, .15, .97, .97], p: [.04, .17, .96, .97] },
+  { t: 11.44, c: 'plat', az: -90, el: 89.5, a: [.03, .14, .97, .915], p: [.04, .17, .96, .915] },
+  { t: 11.98, c: 'plat', az: -90, el: 89.5, a: [.03, .14, .97, .915], p: [.04, .17, .96, .915] },
   { t: 12.6, c: [-760, 0, 380], az: -80, el: 14, w: 3000, h: 1900, a: L0, p: [.02, .06, .98, .9], m: { c: [-320, 0, 720], w: 1750, h: 2400 } },
   { t: 12.95, c: 'mot', az: -90, el: 3, a: [.06, .08, .94, .86], p: [.08, .1, .92, .82] },
   { t: 14, c: 'mot', az: -90, el: 3, a: [.06, .08, .94, .86], p: [.08, .1, .92, .82] },
@@ -501,7 +501,7 @@ function cadre(t) {
     const ic = INTRO.camera
     vCam[0] = lerp(0, vCam[0], ic); vCam[1] = lerp(0, vCam[1], ic); vCam[2] = lerp(RG.cz, vCam[2], ic)
     vCam[3] = lerp(-90, vCam[3], ic); vCam[4] = lerp(0, vCam[4], ic); vCam[5] = lerp(Math.log(2 * RG.R / ANNEAU.d), vCam[5], ic)
-    vCam[6] = lerp(ANNEAU.x / W, vCam[6], ic); vCam[7] = lerp(ANNEAU.y / H, vCam[7], ic); vCam[8] = lerp(20, vCam[8], ic)
+    vCam[6] = lerp(ANNEAU.x / W, vCam[6], ic); vCam[7] = lerp(ANNEAU.y / H, vCam[7], ic); vCam[8] = lerp(2 * Math.atan(RG.R / ANNEAU.d * H / 4125) / rad, vCam[8], ic)
   }
   const f = P.suit(t), cx = vCam[0] + etat.x * f, cy = vCam[1] + etat.y * f, cz = vCam[2]; cCam[0] = cx; cCam[1] = cy; cCam[2] = cz
   const az = vCam[3] + orbite.a, el = clamp(vCam[4] + orbite.e, -2, 89.5), dist = Math.exp(vCam[5]) * H / 2 / Math.tan(vCam[8] * rad / 2), A = az * rad, E = el * rad
@@ -520,7 +520,7 @@ function cadre(t) {
 }
 
 /* ---------- text, labels, blue disc (zero forced reflows, dirty-checked DOM writes) ---------- */
-const SEC = $$('main > section'), FICHE = SEC[SEC.length - 1], TXT = $$('.txt').map(el => { const s = el.closest('section'), d = (k, v) => +(el.dataset[k] ?? s.dataset[k] ?? v); return { el, i: +s.dataset.i, a: d('a', .12), z: d('z', .86), large: el.classList.contains('large') } }), fond = $('#bleu'), racineS = document.documentElement, hautBox = $('#haut'), haut = $('#haut b'), cote = $('#cote'), traceFill = $('#trace .prog')
+const SEC = $$('main > section'), FICHE = SEC[SEC.length - 1], TXT = $$('.txt').map(el => { const s = el.closest('section'), d = (k, v) => +(el.dataset[k] ?? s.dataset[k] ?? v); return { el, i: +s.dataset.i, a: d('a', .12), z: d('z', .86), large: el.classList.contains('large') } }), fond = $('#bleu'), racineS = document.documentElement, hautBox = $('#haut'), haut = $('#haut b'), cote = $('#cote'), traceFill = $('#trace .prog'), traceB = $('#trace .bille'), traceR = $('#trace .roule')
 const ETI = $$('.eti').map(el => ({ el, s: +el.closest('section').dataset.i, b: () => C.filter(b => new RegExp(el.dataset.p).test(b.f + '@' + b.u))[+el.dataset.n || 0], dx: +el.dataset.x, dy: +el.dataset.y, px: +(el.dataset.px ?? el.dataset.x / 2), py: +(el.dataset.py ?? el.dataset.y / 2), ligne: $('#fils').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')), _w: 0, _vis: false, _o: -1, _t: '', _d: '' }))
 const projOut = { x: 0, y: 0 }, proj = v => { v1.copy(v).project(cam); projOut.x = (v1.x + 1) / 2 * W; projOut.y = (1 - v1.y) / 2 * H; return projOut }
 let fondEtat = '', estNuit = false, estFin = false, lastHaut = -1, lastTrace = '', coteVis = false, coteO = -1, coteD = '', hautTr = ''
@@ -545,7 +545,9 @@ function habille(t) {
     if (cp !== fondEtat) { fondEtat = cp; fond.style.clipPath = cp }
   }
   const nuit = P.encre(t) > .5; if (nuit !== estNuit) { estNuit = nuit; racineS.classList.toggle('nuit', nuit) }
-  const prog = (Math.min(1, t / FIN) * INTRO.texte).toFixed(4); if (prog !== lastTrace) { lastTrace = prog; traceFill.style.strokeDasharray = `${prog} 2` }
+  // the orange runs around the small Nano, the same distance for every chapter; it leans ahead while the scroll is being pushed
+  const prog = clamp(rang(t) + traceElan, 0, 1).toFixed(4)
+  if (prog !== lastTrace) { lastTrace = prog; const a = prog * 2 * Math.PI; traceFill.style.strokeDasharray = `${prog} 2`; traceB.setAttribute('transform', `translate(${(32 + 21 * Math.sin(a)).toFixed(2)} ${(31.5 + 21 * Math.cos(a)).toFixed(2)})`); traceR.setAttribute('transform', `rotate(${(-prog * 1300).toFixed(1)})`) }
   const kEti = portrait ? clamp(W / 420, 1, 2) : Math.min(1, W / 1500), orbCache = Math.abs(orbite.a) > 50 ? 0 : 1
   // live vertical ruler + height readout right beside the 180 cm column as it rises
   if (hautBox && cote) {
@@ -589,7 +591,9 @@ function habille(t) {
 /* ---------- loop: section-triggered autonomous animations, free .fiche scroll, and keyboard navigation ---------- */
 // End (hero stop) of each chapter's animation (t value; null = .fiche spec sheet top)
 const ETAPES = [0, 3.95, 4.9, 5.66, 6.68, 7.6, 8.72, 9.66, 10.82, 11.72, 13, null]
-const aise = u => u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2
+const rang = x => { const n = ETAPES.length - 2; for (let i = 1; i <= n; i++) if (x <= ETAPES[i]) return (i - 1 + (x - ETAPES[i - 1]) / (ETAPES[i] - ETAPES[i - 1])) / n; return 1 }
+let traceElan = 0
+const aise = u => u * u * (6 - 8 * u + 3 * u * u)      // leaves gently, lands slowly
 // each section starts at time data-i and covers data-d units of it
 function yPourT(x) {
   if (x === null) return FICHE._y
@@ -614,7 +618,7 @@ function etapeProche(y) {
 let vise = 0, t = 0, tAv = 0, sale = true, survolE = 0, avant = 0, lent = .012, nLents = 0, nRapides = 0
 let maxFinesse = Math.min(devicePixelRatio, 2), finesse = maxFinesse, bouge = false, ficheCouvre = false
 let lastWheelAt = 0, paveJusqua = 0, navIdx = -1, navFin = 0, dernAct = 0, sensScroll = 0, touchActif = false
-let enCours = false, joueDir = 0, finJeuA = 0, cranCharge = 0, contreCharge = 0, cranElan = 0
+let estJoue = false, enCours = false, joueDir = 0, finJeuA = 0, cranCharge = 0, contreCharge = 0, cranElan = 0
 const lenis = new T.Lenis({
   autoRaf: false, lerp: .16, smoothWheel: !doux,
   virtualScroll(e) {
@@ -688,9 +692,23 @@ function vaEtape(idx) {
   const tBut = ETAPES[idx] ?? FIN + .55, tCur = tPourY(yCur)
   joueDir = but > yCur ? 1 : -1; enCours = !doux
   const long = tBut <= ETAPES[1] && tCur <= ETAPES[1], s0 = long && secondes(tCur), s1 = long && secondes(tBut)
-  const dur = doux ? 0 : long ? Math.max(.6, Math.abs(s1 - s0) * (joueDir > 0 ? 1 : .5)) : ETAPES[idx] === null ? 1.15 : clamp(.45 + Math.abs(tBut - tCur) * 2.0, .6, 3.1)
+  const dur = doux ? 0 : long ? Math.max(.6, Math.abs(s1 - s0) * (joueDir > 0 ? 1 : .5)) : ETAPES[idx] === null ? 1.15 : clamp(.5 + Math.abs(tBut - tCur) * 2.2, .7, 3.4)
   navFin = performance.now() + dur * 1000 + 80
   lenis.scrollTo(but, { duration: dur, easing: long ? u => u >= 1 ? 1 : (yPourT(ALLURE(lerp(s0, s1, rampe(u)))) - yCur) / (but - yCur) : aise, immediate: doux, force: true, onComplete() { enCours = false; navIdx = -1; finJeuA = performance.now(); dernAct = 0 } })
+}
+// one chapter on or back, from the arrow of the page or of the keyboard
+function avance(sens) {
+  const y = lenis.animatedScroll
+  if (navIdx >= 0) { vaEtape(navIdx + sens); return }
+  if (sens < 0 && y > yPourT(FIN) + 40) { vaEtape(ETAPES.length - 2); return }
+  const cur = tPourY(y)
+  if (sens > 0) {
+    const idx = ETAPES.findIndex(v => v === null || v > cur + .06)
+    vaEtape(idx < 0 ? ETAPES.length - 1 : idx)
+  } else {
+    let idx = 0; for (let i = ETAPES.length - 2; i >= 0; i--) if (ETAPES[i] < cur - .06) { idx = i; break }
+    vaEtape(idx)
+  }
 }
 function lis() {
   const y = lenis.animatedScroll
@@ -705,7 +723,7 @@ function taille(force) {
   if (!force && petit && nw === lastW && Math.abs(nh - H) < 160) return      // ignore mobile URL-bar height jitter
   lastW = nw; W = nw; H = nh; portrait = W / H < .9; maxFinesse = Math.min(devicePixelRatio, 2); finesse = Math.min(finesse, maxFinesse)
   rendu.setPixelRatio(finesse); rendu.setSize(W, H, false); compose(portrait); prepareChute(MOT.c[2] + 60 + (portrait ? .46 : .47) * H * Math.max(POINT.w / (portrait ? .89 : .88) / W, MOT.h / (portrait ? .72 : .78) / H)); aplat(portrait ? 1 : 0); rail(); $('#fils').setAttribute('viewBox', `0 0 ${W} ${H}`)
-  const a = $('#attente .bas')?.getBoundingClientRect()
+  const a = $('#attente .anneau')?.getBoundingClientRect()
   if (a && a.width) ANNEAU = { x: a.x + a.width / 2, y: a.y + a.height / 2, d: a.width * 2 * RG.R / 640 }
   else { const d = Math.min(H * .44, W * .58); ANNEAU = { x: W / 2, y: H / 2 - d * .12, d: d * 2 * RG.R / 640 } }
   SEC.forEach(s => { s._i = +s.dataset.i; s._d = +(s.dataset.d ?? 1); s._y = s.offsetTop; s._h = s.offsetHeight })
@@ -733,6 +751,7 @@ function boucle(ici) {
   lenis.raf(ici)
   if (INTRO.joue) { ouverture(INTRO.s + (INTRO.presse || vise > .015 ? dt * 4 : dt)); if (vise > .1 && attente.isConnected) attente.remove(); sale = true }
   if (t !== vise) { tAv = t; t = vise; sale = true } else tAv = t
+  if (enCours !== estJoue) { estJoue = enCours; racineS.classList.toggle('joue', enCours); if (enCours) racineS.classList.add('revu') }
   const o = orbite, f = Math.exp(-4.4 * dt), vit = dt > 0 ? Math.abs(t - tAv) / dt : 0; bouge = vit > .02 || Math.abs(lenis.velocity) > .5
   if (!o.tient) { if (bouge && Math.abs(o.a) + Math.abs(o.e) > .02) { o.a *= f; o.e *= f; o.va = 0; sale = true } else if (Math.abs(o.va) > .02) { o.a += o.va * dt * 60; o.va *= f; sale = true } }
   const sv = survol ? 1 : 0; if (Math.abs(sv - survolE) > .008) { survolE += (sv - survolE) * (1 - Math.exp(-13 * dt)); sale = true } else if (survolE !== sv) { survolE = sv; sale = true }
@@ -765,6 +784,8 @@ function boucle(ici) {
   }
   // gentle live pulse of the induction waves while paused on the charging chapter (pose & shadows stay cached)
   if (!doux && !document.hidden && !ficheCouvre && P.onde(t) > .01) { ondePhase = (ondePhase + dt * .55) % 1; sale = true }
+  const el = cranCharge && !enCours ? clamp(cranCharge / 95, -1, 1) * .035 : 0
+  if (Math.abs(el - traceElan) > .0004) { traceElan += (el - traceElan) * (1 - Math.exp(-16 * dt)); sale = true } else traceElan = el
   if (!sale || ficheCouvre) { sale = false; return }
   sale = false; image()
   if (brut > .003 && brut < .08) {
@@ -821,27 +842,18 @@ addEventListener('keydown', e => {
     if (y > s13._y + 40) { lenis.scrollTo(s13._y, { duration: doux ? 0 : .6, easing: aise, immediate: doux, force: true }); return }
     vaEtape(ETAPES.length - 2); return
   }
-  if (navIdx >= 0) { vaEtape(navIdx + (bas ? 1 : -1)); return }
-  if (!bas && y > yPourT(FIN) + 40) { vaEtape(ETAPES.length - 2); return }
-  const cur = tPourY(y)
-  if (bas) {
-    const idx = ETAPES.findIndex(v => v === null || v > cur + .06)
-    vaEtape(idx < 0 ? ETAPES.length - 1 : idx)
-  } else {
-    let idx = 0; for (let i = ETAPES.length - 2; i >= 0; i--) if (ETAPES[i] < cur - .06) { idx = i; break }
-    vaEtape(idx)
-  }
+  avance(bas ? 1 : -1)
 }, { capture: true })
 addEventListener('resize', () => taille(false)); document.fonts?.ready.then(() => { for (const l of ETI) l._w = l.el.offsetWidth; taille(true) })
 
-/* ---------- opening: the centered closed loader cross-fades into Nano, then the camera steps back ---------- */
+/* ---------- opening: the loader's picture gives way to the same Nano in 3D as the orange flies off, then the camera steps back ---------- */
 const attends = s => new Promise(r => setTimeout(r, s * 1000)), attente = $('#attente')
 history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); await rendu.compileAsync(scene, cam); chargement.va(.9); await souffle(true)
 for (const x of [8.5, 9.4, 10.75, 11.7, 3]) { t = x; image(true, true); await souffle(true) }
 t = vise = tAv = 0; ouverture(doux ? 99 : 0); image(false, true); lenis.stop(); chargement.va(1); await chargement.fini
-if (!doux) { attente.classList.add('clos'); await attends(.28) }
 function entre() { racineS.classList.add('pret'); lenis.start(); ouverture(doux ? 99 : 0); sale = true }
 entre(); requestAnimationFrame(x => { avant = x; boucle(x) }); setTimeout(() => attente.remove(), 1100)
-$('#revoir').addEventListener('click', async e => { e.preventDefault(); enCours = false; navIdx = -1; cranCharge = 0; contreCharge = 0; dernAct = 0; racineS.classList.add('repart'); await attends(.45); racineS.classList.remove('pret'); lenis.scrollTo(0, { immediate: true, force: true }); t = vise = tAv = 0; ficheCouvre = false; await attends(.1); racineS.classList.remove('repart'); entre() })
+$('#suite').addEventListener('click', () => { if (!lenis.isStopped) avance(1) })
+$('#revoir').addEventListener('click', async e => { e.preventDefault(); enCours = false; navIdx = -1; cranCharge = 0; contreCharge = 0; dernAct = 0; racineS.classList.add('repart'); await attends(.45); racineS.classList.remove('pret', 'revu'); lenis.scrollTo(0, { immediate: true, force: true }); t = vise = tAv = 0; ficheCouvre = false; await attends(.1); racineS.classList.remove('repart'); entre() })
 window.NANO = { orange, get t() { return t }, ETAPES, vaEtape, INTRO, ouverture(s) { ouverture(s); INTRO.joue = false; image(false, true) }, va(x) { enCours = false; navIdx = -1; cranCharge = 0; contreCharge = 0; dernAct = 0; vise = t = tAv = x; image(false, false); return calcHauteur() }, C, P, CAM, cam, orbite, D, regarde(a) { Object.assign(orbite, a); image(false, false) },
   boite(re, x) { t = vise = tAv = x; image(false, true); const o = [1e9, 1e9, -1e9, -1e9]; for (const b of C) if (new RegExp(re).test(b.f)) for (let i = 0; i < 8; i++) { const e = [i & 1 ? .5 : -.5, i & 2 ? .5 : -.5, i & 4 ? .5 : -.5]; p1.copy(b.c); for (let k = 0; k < 3; k++) p1.addScaledVector(v1.fromArray(b.R.elements, k * 4), e[k] * b.e[k]); const p = proj(p1.applyMatrix4(b.M4)); o[0] = Math.min(o[0], p.x / W); o[1] = Math.min(o[1], p.y / H); o[2] = Math.max(o[2], p.x / W); o[3] = Math.max(o[3], p.y / H) } return o.map(v => +v.toFixed(3)) } }

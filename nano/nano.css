@@ -10,32 +10,43 @@ a { color: inherit }
 #scene > * { position: absolute; inset: 0; width: 100%; height: 100% }
 #bleu { background: radial-gradient(110% 90% at 60% 34%, #3a70ff, var(--bleu) 46%, #1246dd); visibility: hidden }
 canvas { opacity: 0; touch-action: pan-y }
-.pret canvas { opacity: 1; transition: opacity .65s ease-in-out }
+.pret canvas { opacity: 1; transition: opacity .34s linear }
 .fiche { transition: opacity .4s } .repart .fiche { opacity: 0 }
 html.lenis { height: auto } .lenis-stopped { overflow: clip }
 #fils { contain: layout style; pointer-events: none; overflow: visible }
 #fils path { fill: none; stroke: #fff; stroke-width: 1.25; opacity: 0 }
 #fils #cote { stroke: var(--encre); stroke-width: 1.5; stroke-linecap: round }
 
-#trace { contain: layout style; position: fixed; z-index: 5; top: 22px; right: max(20px, 2.4vw); width: 32px; height: 39px; overflow: visible; pointer-events: none; opacity: 0; transition: color .3s, opacity .8s }
+#trace { contain: layout style; position: fixed; z-index: 5; top: 22px; right: max(20px, 2.4vw); width: 40px; height: 49px; overflow: visible; pointer-events: none; opacity: 0; transition: color .3s, opacity .8s }
 .pret #trace { opacity: 1; transition-delay: 0s, 1.5s } .pret.fin #trace { opacity: 0; transition-delay: 0s }
 #trace .sil { opacity: .2; fill: currentColor }
-#trace .fond { fill: none; stroke: currentColor; stroke-width: 7.5 }
-#trace .prog { fill: none; stroke: var(--orange); stroke-width: 7.5; stroke-linecap: round; opacity: 1; stroke-dasharray: 0 2 }
+#trace .fond { fill: none; stroke: currentColor; stroke-width: 6 }
+#trace .prog { fill: none; stroke: var(--orange); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0 2 }
+#trace .bille > circle { fill: #ff6a13 }
 .nuit #trace { color: #fff }
 
-/* the loader: closed Nano centered, exact same size and place as the robot's opening frame */
-#attente { position: fixed; inset: 0; pointer-events: none; --d: min(44svh, 58vw) }
-.anneau { position: absolute; left: 50%; top: calc(50% - var(--d) * .12); width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); filter: drop-shadow(0 calc(var(--d) * .05) calc(var(--d) * .055) #1c274629) }
-.anneau svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
-.anneau path { fill: none }
-.anneau .sillon { stroke: #c3c8d1; stroke-width: 18 } .anneau .cuivre { stroke: var(--orange); stroke-width: 13 } .anneau .reflet { stroke: #ffb091; stroke-width: 2.5; transform: translate(-1px, -2.5px); opacity: .7 }
-.anneau .fil { stroke-dasharray: 1 2; stroke-dashoffset: 1 } .anneau .trait { stroke: #dfe2e7; stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; animation: trait 1s cubic-bezier(.6, 0, .2, 1) forwards }
+/* the way on: one press plays the next chapter */
+#suite { position: fixed; z-index: 5; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); width: 48px; height: 48px; margin-left: -24px; padding: 0; border: 0; border-radius: 50%; background: #0f10130d; color: var(--encre); cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .4s, background .25s, color .3s, visibility 0s .4s; -webkit-tap-highlight-color: transparent }
+#suite svg { display: block; width: 22px; height: 22px; margin: 14px 13px 12px; animation: suite 2.4s ease-in-out infinite }
+#suite path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.pret #suite { opacity: 1; visibility: visible; transition-delay: 0s } .pret:not(.revu) #suite { transition-delay: 3.2s, 0s, 0s, 0s }
+.pret.joue #suite { opacity: .3 } .joue #suite svg { animation-play-state: paused } .pret.fin #suite { opacity: 0; visibility: hidden; transition-delay: 0s, 0s, 0s, .4s }
+.nuit #suite { background: #ffffff24; color: #fff } @media (hover: hover) { #suite:hover { background: #0f10131a } .nuit #suite:hover { background: #ffffff3d } }
+@keyframes suite { 0%, 55%, 100% { transform: none } 28% { transform: translateY(4px) } }
+@media (prefers-reduced-motion: reduce) { #suite svg { animation: none } }
+
+/* the loader: the real Nano, closed and centered, exact same size and place as the opening's first frame */
+#attente { position: fixed; inset: 0; pointer-events: none; overflow: hidden; --d: min(44svh, 58vw) }
+.anneau { position: absolute; left: 50%; top: calc(50% - var(--d) * .12); width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); --a: 360deg; --b: 0 }
+.piste { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+.piste path { fill: none; stroke: #dfe3ea; stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; animation: trait .9s cubic-bezier(.6, 0, .2, 1) forwards }
 @keyframes trait { to { stroke-dashoffset: 0 } }
-.seg { opacity: 0; transform: translate(var(--x), var(--y)); transition: opacity .45s, transform .8s cubic-bezier(.2, .9, .25, 1) } .seg.la { opacity: 1; transform: none }
-.socle { opacity: 0; transform: translateY(28px); transition: opacity .65s, transform .9s cubic-bezier(.2, .9, .25, 1) } .socle.la { opacity: 1; transform: none }
-.anneau b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 500; font-size: calc(var(--d) * .1); color: var(--doux); letter-spacing: -.04em; font-variant-numeric: tabular-nums; transition: opacity .3s } .clos b { opacity: 0 }
-.pret #attente { opacity: 0; transition: opacity .6s .15s ease-in-out }
+/* 1000 x 1164 px for 700 x 815 mm, the ring's center 330 mm from the top; it appears behind the orange */
+.anneau img { position: absolute; left: calc(50% - 54.6875%); top: calc(50% - 51.5625%); width: 109.375%; height: auto; max-width: none; opacity: 0; transition: opacity .3s; --m: conic-gradient(from 180deg at 50% 40.49%, transparent var(--a), #000 calc(var(--a) + 24deg), #000 336deg, rgb(0 0 0 / var(--b))); -webkit-mask-image: var(--m); mask-image: var(--m) } .anneau img.la { opacity: 1 }
+.balle { position: absolute; left: 50%; top: 50%; width: 10.6%; height: 10.6%; margin: -5.3%; will-change: transform } .balle svg { display: block; width: 100%; height: 100%; animation: pose .5s cubic-bezier(.2, 1.5, .4, 1) backwards; filter: drop-shadow(0 2px 3px #1c274638) }
+@keyframes pose { from { transform: scale(0) } }
+.balle .pores { fill: #b93f0233 } .queue { fill: #4c7a34 }
+.pret .piste, .pret .anneau img { opacity: 0; transition: opacity 0s .4s }
 
 main { position: relative; pointer-events: none }
 section { position: relative; height: 215vh; height: 215lvh }
@@ -44,7 +55,7 @@ section[data-d] { height: 520vh; height: 520lvh }
 h2 { font-weight: 600; font-size: clamp(40px, 5.6vw, 96px); line-height: .98; letter-spacing: -.045em; text-wrap: balance }
 .txt p { font-size: clamp(17px, 1.36vw, 23px); line-height: 1.42; color: var(--doux); max-width: 25em; text-wrap: pretty }
 .nuit .txt { color: #fff } .nuit .txt p { color: #dbe5ff }
-.accueil { width: 100%; margin: 0; align-items: center; justify-content: flex-end; padding-bottom: 7vh; text-align: center }
+.accueil { width: 100%; margin: 0; align-items: center; justify-content: flex-end; padding-bottom: max(11vh, 84px); text-align: center }
 .accueil h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 #haut { contain: layout style; will-change: transform, opacity; position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; display: flex; align-items: baseline; gap: 4px; color: var(--encre); font-size: clamp(15px, 1.3vw, 21px); font-weight: 500; letter-spacing: -.02em; visibility: hidden; white-space: nowrap }
 .note { margin-top: 3.4vh; display: flex; align-items: flex-end; gap: 18px; color: #fff } .note b { font-weight: 600; font-size: clamp(72px, 9.5vw, 168px); letter-spacing: -.06em; line-height: .8 } .note i { font-style: normal; font-size: .36em; letter-spacing: -.03em; margin-left: .12em } .note span { font-size: clamp(14px, 1vw, 17px); line-height: 1.3; max-width: 10em }
@@ -69,11 +80,11 @@ footer a { border-radius: 6px; min-height: 32px; text-underline-offset: 4px }
 
 @media (pointer: coarse) { .souris { display: none } .doigt { display: block } }
 @media (max-aspect-ratio: 9/10) {
-  .txt { width: 100%; margin: 0; padding: 0 22px 7svh; justify-content: flex-end; gap: 12px }
+  .txt { width: 100%; margin: 0; padding: 0 22px max(7svh, 78px); justify-content: flex-end; gap: 12px }
   h2 { font-size: clamp(38px, 11.4vw, 84px) } .txt p { font-size: clamp(17px, 2.5vw, 24px) }
   #haut { font-size: 13px } #haut b { font-size: 24px }
   .nuit .txt:not(.large)::before { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: 46%; background: linear-gradient(transparent, #1a50ea 45%) }
-  .accueil { padding-bottom: 6svh } .large { flex-direction: column; justify-content: flex-start; padding: 78px 22px 0; gap: 4px }
+  .accueil { padding-bottom: 84px } .large { flex-direction: column; justify-content: flex-start; padding: 78px 22px 0; gap: 4px }
   .eti { font-size: 14px } dl { grid-template-columns: minmax(0, 1fr) }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }

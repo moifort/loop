@@ -7,6 +7,7 @@
 <meta name="description" content="Nano, un robot pour la maison. Quatre roues, un bras, un corps qui se plie en cercle.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='42' fill='none' stroke='%231f5bff' stroke-width='20'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="nano.css">
+<link rel="preload" href="attente.webp" as="image" fetchpriority="high">
 <link rel="modulepreload" href="vendor/three.js">
 <link rel="preload" href="nano.json" as="fetch" crossorigin>
 <link rel="preload" href="nano.bin" as="fetch" crossorigin>
@@ -23,36 +24,52 @@
 <svg id="trace" viewBox="0 0 64 78" aria-hidden="true">
   <g class="sil">
     <rect x="41" y="54" width="5.5" height="7" rx="1.5"/>
-    <rect x="8" y="60" width="48" height="7" rx="3.5"/>
+    <rect x="8" y="61" width="48" height="6" rx="3"/>
     <circle cx="13" cy="68" r="4.5"/><circle cx="51" cy="68" r="4.5"/>
-    <path class="fond" d="M32 52.5 A21 21 0 0 0 32 10.5 A21 21 0 0 0 32 52.5"/>
+    <circle class="fond" cx="32" cy="31.5" r="21"/>
   </g>
   <path class="prog" d="M32 52.5 A21 21 0 0 0 32 10.5 A21 21 0 0 0 32 52.5" pathLength="1"/>
+  <g class="bille" transform="translate(32 52.5)"><circle r="6.6"/><g class="roule"><circle class="queue" cx="2.4" cy="-2.2" r="1.3"/></g></g>
 </svg>
 
-<div id="attente" role="status" aria-label="Chargement"><div class="anneau"><svg class="bas" viewBox="-320 -320 640 640"></svg><b>0</b></div></div>
+<div id="attente" role="status" aria-label="Chargement"><div class="anneau">
+  <svg class="piste" viewBox="-320 -320 640 640"><path d="M0 261 A261 261 0 0 0 0 -261 A261 261 0 0 0 0 261" pathLength="1"/></svg>
+  <img src="attente.webp" alt="" width="1000" height="1164">
+  <div class="balle"><svg viewBox="-34 -34 68 68">
+    <defs><radialGradient id="peau" cx=".38" cy=".3" r=".78"><stop offset="0" stop-color="#ff9a4d"/><stop offset=".42" stop-color="#ff6a13"/><stop offset=".8" stop-color="#ea5206"/><stop offset="1" stop-color="#c94402"/></radialGradient></defs>
+    <circle r="33" fill="url(#peau)"/>
+    <g class="roule"><g class="pores"></g><path class="queue" d="M15 -19l1.7 4 4.3-.7-2.6 3.6 2.6 3.6-4.3-.7-1.7 4-1.7-4-4.3.7 2.6-3.6-2.6-3.6 4.3.7z"/></g>
+  </svg></div>
+</div></div>
 <script>
-// The loader is Nano closed, centered: eight circular sections, one orange thread around the ring, and its wheeled base underneath.
+// The loader: the orange runs around the ring and the real Nano appears behind it (attente.webp, a picture of the opening's first frame).
+// Once everything is ready it speeds up, leaves the ring along its tangent and flies out of the frame. The opening makes it fall back on the word.
 (() => {
-  const A = document.getElementById('attente'), bas = A.querySelector('.bas'), nb = A.querySelector('b'), rad = Math.PI / 180
-  const arc = (a, b, r) => `M${Math.cos(a * rad) * r} ${Math.sin(a * rad) * r}A${r} ${r} 0 0 ${b > a ? 1 : 0} ${Math.cos(b * rad) * r} ${Math.sin(b * rad) * r}`
-  const seg = a => `<g class="seg" style="--x:${Math.cos((a - 22.5) * rad) * 44}px;--y:${Math.sin((a - 22.5) * rad) * 44}px">` + [...Array(12)].map((_, k) => { const u = k / 11, c = 200 + 55 * Math.sin(u * 1.57); return `<path d="${arc(a - .5, a - 44.5, 261)}" transform="translate(${-u * 7} ${-u * 11})" stroke="rgb(${c - 3},${c - 1},${c + 3})" stroke-width="${96 * (1 - u) ** .62 + 2}"/>` }).join('') + '</g>'
-  const cercle = 'M0 261 A261 261 0 0 0 0 -261 A261 261 0 0 0 0 261'
-  const socle = '<g class="socle"><rect x="122" y="294" width="66" height="80" rx="10" fill="#cfd4dc"/><rect x="-296" y="366" width="592" height="50" rx="14" fill="#d9dde4"/><circle cx="-250" cy="414" r="46" fill="#c5cbd4"/><circle cx="-250" cy="414" r="18" fill="#eef0f4"/><circle cx="250" cy="414" r="46" fill="#c5cbd4"/><circle cx="250" cy="414" r="18" fill="#eef0f4"/></g>'
-  const fil = ['sillon', 'cuivre', 'reflet'].map(k => `<path class="fil ${k}" d="${cercle}" pathLength="1"/>`).join('')
-  bas.innerHTML = socle + `<path class="trait" d="${cercle}" pathLength="1"/>` + [90, 45, 0, -45, -90, -135, -180, -225].map(seg).join('') + fil
-  const S = [...bas.querySelectorAll('.seg')], F = [...bas.querySelectorAll('.fil')], soc = bas.querySelector('.socle'); let p = 0, but = .04, av = 0, fini, vu = 0, pct = -1
+  const A = document.getElementById('attente'), boite = A.querySelector('.anneau'), img = A.querySelector('img'), balle = A.querySelector('.balle'), roule = A.querySelector('.balle .roule'), calme = matchMedia('(prefers-reduced-motion: reduce)').matches
+  let g = 5; const al = () => (g = g * 16807 % 2147483647) / 2147483647
+  A.querySelector('.pores').innerHTML = [...Array(46)].map(() => { const r = Math.sqrt(al()) * 30, a = al() * 6.283; return `<circle cx="${(r * Math.cos(a)).toFixed(1)}" cy="${(r * Math.sin(a)).toFixed(1)}" r="${(.7 + al() * .7).toFixed(1)}"/>` }).join('')
+  // o: how far around the ring, in radians, from the bottom up the right side
+  const TOUR = 2 * Math.PI, ENVOL = TOUR + 1.92; let o = 0, w = 0, but = .04, av = 0, fini, acc = 0, vol = null, vue = 0, masque = ''
   window.chargement = { va(x) { but = Math.max(but, x) }, fini: new Promise(r => fini = r) }
+  img.decode().then(() => img.classList.add('la'), () => {})
   requestAnimationFrame(function k(t) {
-    const dt = Math.min(.05, (t - (av || t)) / 1000); av = t; const pret = but >= 1; p = Math.min(but, p + Math.min(pret ? 1.45 : .85, .06 + (but - p) * (pret ? 6.5 : 5)) * dt)
-    const n = Math.round(p * 100); if (n !== pct) { pct = n; nb.textContent = n }
-    const d = 1 - Math.min(1, p); for (const f of F) f.style.strokeDashoffset = d
-    if (p > .03) soc.classList.add('la')
-    const c = Math.min(8, Math.floor(p * 8.6 + .7)); while (vu < c) { S[vu].classList.add('la'); vu++ }
-    p < .9995 ? requestAnimationFrame(k) : setTimeout(fini, 120)
+    const dt = Math.min(.034, (t - (av || t)) / 1000); av = t; vue += dt
+    const e = boite.clientWidth / 640; let x, y
+    if (!vol) {
+      if (calme) { o = Math.min(TOUR, but * TOUR); if (but >= 1) { boite.style.setProperty('--a', '-24deg'); boite.style.setProperty('--b', 1); balle.style.display = 'none'; fini(); return } }
+      else if (but >= 1 && vue > .7) { if (!acc) acc = Math.max(6, (100 - w * w) / 2 / (ENVOL - o)); w = Math.min(10, w + acc * dt) }
+      else { const v = Math.min(4.6, Math.max(0, but * TOUR * .97 - o) * 3.4); w += (v - w) * (1 - Math.exp(-7 * dt)) }
+      if (!calme) o += w * dt
+      if (o >= ENVOL) { o = ENVOL; const v = Math.max(2610, innerHeight / 2 / e * 2.1); vol = { x: 261 * Math.sin(o), y: 261 * Math.cos(o), vx: v * Math.cos(o), vy: -v * Math.sin(o) }; fini() }
+      x = 261 * Math.sin(o); y = 261 * Math.cos(o)
+      const m = ((1 - Math.min(1, o / TOUR)) * 384 - 24).toFixed(1) + 'deg'; if (m !== masque) { masque = m; boite.style.setProperty('--a', m); boite.style.setProperty('--b', Math.max(0, Math.min(1, (o / TOUR - .8) * 6)).toFixed(3)) }
+    } else { vol.vy += 2200 * dt; vol.x += vol.vx * dt; vol.y += vol.vy * dt; x = vol.x; y = vol.y; o += w * dt }
+    balle.style.transform = `translate3d(${(x * e).toFixed(2)}px,${(y * e).toFixed(2)}px,0)`; roule.setAttribute('transform', `rotate(${(-o * 261 / 33 * 57.3 * .45).toFixed(1)})`)
+    if (A.isConnected && !(vol && y * e < -innerHeight)) requestAnimationFrame(k)
   })
 })()
 </script>
+<button id="suite" type="button" aria-label="Section suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
 <div id="bulle" hidden role="status"><b></b><span></span></div>
 <div id="haut" aria-hidden="true"><b>0</b><span>cm</span></div>
 
