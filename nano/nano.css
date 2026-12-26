@@ -63,6 +63,7 @@ h2 { font-weight: 600; font-size: clamp(40px, 5.6vw, 96px); line-height: .98; le
 .mesure { contain: layout style; will-change: transform, opacity; position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; display: flex; align-items: baseline; gap: 4px; color: var(--encre); font-size: clamp(15px, 1.3vw, 21px); font-weight: 500; letter-spacing: -.02em; visibility: hidden; white-space: nowrap }
 .mesure b { font-weight: 600; font-size: clamp(28px, 3vw, 48px); letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums }
 .large { width: 100%; height: auto; padding: 72px max(20px, 3vw) 0; margin: 0; flex-direction: row; align-items: baseline; justify-content: space-between }
+#auto { display: block; white-space: nowrap; font-size: 2.1em; line-height: .86; margin-bottom: .1em; margin-left: -.03em; font-variant-numeric: tabular-nums } #auto b { font-weight: 600 } #auto i { font-style: normal; font-size: .42em; margin-left: .18em; opacity: .7 }
 .large h2 { font-size: clamp(30px, 3.3vw, 56px) }
 .doigt { display: none }
 .eti { contain: layout style; will-change: transform, opacity; position: fixed; left: 0; top: 0; z-index: 3; color: #fff; font-weight: 500; font-size: 16px; line-height: 22px; white-space: nowrap; padding: 0 8px; visibility: hidden }
@@ -90,4 +91,3 @@ footer a { border-radius: 6px; min-height: 32px; text-underline-offset: 4px }
   .eti { font-size: 14px } dl { grid-template-columns: minmax(0, 1fr) }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
-@media (min-aspect-ratio: 9/10) { .court { max-width: 5.6em } .txt .court + p { max-width: 17em } }      /* three lines: the base starts right after */
