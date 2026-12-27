@@ -1,5 +1,5 @@
 // The cards. Under the mouse, each plays its own scene, live: the robot of the film, put in a room of source/cartes.
-// Everything is a pure function of u, from -1, the beginning, to 1, the end, once and no more. u = 0 is the still picture (source/cartes/images.mjs draws it from here), somewhere on the way, so that the scene answers the mouse both ways.
+// Everything is a pure function of u: 0 is the still picture (source/cartes/images.mjs draws it from here), 1 the end. The mouse starts the scene, which plays once. Before 0, down to -1, is what came before the picture; only the first card starts from its beginning.
 // Robot frame, in mm: One stands at 0, x forward, y away from the visitor, z up.
 const rad = Math.PI / 180, TAU = 2 * Math.PI, S = (u, k = 1) => Math.sin(TAU * k * u), O = (u, k = 1) => (1 - Math.cos(TAU * k * u)) / 2      // O: there and back, 0 at both ends
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u) }, adouci = u => u * u * u * (u * (u * 6 - 15) + 10), mel = (a, b, u) => a + (b - a) * u, fr = x => x - Math.floor(x)
@@ -8,10 +8,10 @@ const P = [700, 760], G = [1424, 760], OR = '#ff5a14'      // P, G: a small card
 const autour = (r, a, z) => [-261 + r * Math.cos(a * rad), r * Math.sin(a * rad), z]      // on an arc around the axis of J2, a in degrees
 
 /* geste: main, where the hand is, f, how far it points down (degrees), j7, how open the fingers are. outil: what it holds, along the hand or along dir, its flat side towards face, rolled by a.
-   vue: what the camera looks at, from where, and the height of the picture in mm. plus: what else is there, and how it moves. va: how far One has rolled, tours: how many turns its wheels make on the spot, each way. film: taken from the film, t0 seconds in, va: which second it is */
+   vue: what the camera looks at, from where, and the height of the picture in mm. plus: what else is there, and how it moves. va: how far One has rolled, tours: how many turns its wheels make on the spot, each way. film: taken from the film, t0 seconds in, dt more at the end. plie: One stays folded. s: how long the scene takes, in seconds */
 export const CARTES = {
-  jouets: { decor: 'jouets', film: { objet: 0, t0: 9.35, va: range }, vue: { c: [235, -60, 372], az: -82, el: 12, h: 1310 }, t: G },
-  chaussures: { film: { salle: 1, objet: 1, t0: 11.3, va: u => ({ t: 11.3 + .8 * u }) }, vue: { c: [420, 200, 760], az: -80, el: 7, h: 1900 }, t: G },
+  jouets: { s: 3, decor: 'jouets', outil: '@0', plie: true, geste: range, vue: { c: [115, -150, 292], az: -80, el: 24, h: 1190 }, t: G },
+  chaussures: { film: { salle: 1, objet: 1, t0: 11.3, dt: .8 }, vue: { c: [420, 200, 760], az: -80, el: 7, h: 1900 }, t: G },
   toilettes: { decor: 'wc', outil: 'brosse', geste: u => ({ main: [560 - 44 * O(u), 6 + 32 * S(u), 655 + 10 * O(u, .5)], f: 62, j7: 20 }), vue: { c: [290, 0, 690], az: -70, el: 14, h: 1560 }, t: P },
   vitres: { decor: 'vitre', outil: 'raclette', face: [0, 1, 0], geste: u => ({ main: [330, 398, LAME(u)], f: -22, j7: 20 }), plus: essuie, vue: { c: [190, 200, 1330], az: -98, el: 4, h: 1500 }, t: P },
   miroirs: { decor: 'miroir', outil: 'chiffon', dir: [0, 1, 0], geste: u => ({ main: [420 + 108 * Math.cos(3.7296 - 4 * u), 485, 1560 + 108 * Math.sin(3.7296 - 4 * u)], f: 0, j7: 10 }), vue: { c: [190, 200, 1240], az: -104, el: 6, h: 1640 }, t: P, miroir: { y: 519, x: 420, z: 1560, r: 429 } },
@@ -37,11 +37,11 @@ const TIERS = par(0, .32, 1), HAUT = par(1050, 1330, 1240), LAME = par(1690, 154
 const PORTE = u => -50 + 38 * TIERS(u), L_ECART = [[-50, 4.1], [-45.4, 2.4], [-40.5, .7], [-34.7, -1.1], [-28.5, -2.7], [-22.6, .1], [-17.5, 2.7], [-13.8, 4.6], [-12, 5.5]]
 const ECART = u => { const a = PORTE(u), i = Math.max(1, L_ECART.findIndex(k => k[0] >= a)), [p, q] = [L_ECART[i - 1], L_ECART[i]]; return mel(p[1], q[1], clamp((a - p[0]) / (q[0] - p[0]))) }
 
-// the ball, taken on the way and dropped into the basket. One rolls and lifts it as in the film, from 8.3 to 10.8, slowing down to a stop; then the fingers open (ouvre), the ball falls (tombe) and the hand goes up a little (main)
-const LACHE = 10.8, PANIER = [1090, -522, 167], CHEMIN = par(0, .27, 1)
+// a toy, taken from the floor and put at the bottom of the basket. One does not move, only its arm: down, the fingers close, up and round, down into the basket, the fingers open, up again. u goes from 0 to 1 here, the time itself
+const JOUET = [40, -570, 34], PANIER = [470, -470, 46], CAP = p => Math.atan2(p[1], p[0] + 261) / rad, LOIN = p => Math.hypot(p[0] + 261, p[1])
 function range(u) {
-  const w = CHEMIN(u), a = clamp(w / .74), b = clamp((w - .74) / .26), t = 8.3 + (LACHE - 8.3) * (a < .6 ? 1.25 * a : 1 - 1.5625 * (1 - a) ** 2)
-  return { t, main: t + .4 * adouci(clamp((b - .4) / .6)), ouvre: sm(0, .3, b), tombe: clamp((b - .16) / .44) }
+  const e = (a, b) => adouci(clamp((u - a) / (b - a))), v = e(.3, .62), cap = mel(CAP(JOUET), CAP(PANIER), v), z = 150 - 116 * e(0, .15) + 206 * e(.21, .42) + (PANIER[2] - 240) * e(.54, .77) + 200 * e(.84, 1)
+  return { sol: true, main: autour(mel(LOIN(JOUET), LOIN(PANIER), v), cap, z), j7: 84 - 21 * e(.14, .21) + 21 * e(.77, .85), objet: u < .21 ? JOUET : u > .77 ? PANIER : null, tour: cap - CAP(JOUET) }
 }
 
 /* ---------- what moves around One ---------- */
@@ -78,7 +78,7 @@ function deplie(u, { repli, droit }) { const w = O(u, .5), r = repli(), a = clam
 
 /* ---------- drawn with the film's own renderer, in a corner of its picture, then copied onto the card ---------- */
 export default function cartes(K) {
-  const { T, toile, rendu, scene, monde, C, LI, LOTS, nomL, pose, place, bras, contact, PRES, CHOSES, D, PLI, REPOS, REL, POSEE, BALLE, PRISE } = K, V3 = T.Vector3, M4 = T.Matrix4
+  const { T, toile, rendu, scene, monde, C, LI, LOTS, nomL, pose, place, bras, contact, PRES, CHOSES, D, PLI, REPOS, REL, POSEE } = K, V3 = T.Vector3, M4 = T.Matrix4
   const cam = new T.PerspectiveCamera(24, 1, 100, 60000); cam.up.set(0, 0, 1); cam.layers.enable(1)
   const J = ['j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7'], LOCG = new V3(-166.7, 0, 18.9), TMP = LI.map(() => new M4()), metal = LOTS[2].material, coul = new T.Color(), v1 = new V3(), v2 = new V3(), m1 = new M4(), m2 = new M4(), un = new V3(1, 1, 1)
   const trou = new T.Mesh(new T.RingGeometry(0, 1, 128), new T.MeshBasicMaterial({ color: 0, opacity: 0, transparent: true, blending: T.NoBlending, side: T.DoubleSide })); trou.rotation.x = Math.PI / 2; trou.visible = false; trou.layers.set(1); trou.renderOrder = 9; monde.add(trou)      // the mirror: a hole in the picture, with the room seen from behind it underneath
@@ -90,10 +90,11 @@ export default function cartes(K) {
     for (let i = 0; i < 7; i++) { const x = but.x + 261, r = Math.hypot(x, but.y); q = { j1: 0, j2: -Math.atan2(but.y, x) / rad, j6: -90, j7, ...bras({ r, z: but.z, f, haut: true, j6: -90 }) }; pose(q, TMP); but.add(v1.set(...main)).sub(pt.copy(LOCG).applyMatrix4(TMP[nomL.paume])) }
     return q
   }
-  const etat = (c, u) => { const g = c.geste?.(u); return { g, q: g ? angles(g) : c.q ? c.q(u, chemin) : c.plie ? PLI : REPOS } }
+  const auSol = ({ main: [x, y, z], j7 }) => { const r = Math.sqrt((x + 261) ** 2 + y * y - 18.9 ** 2); return { j1: 180, j2: (Math.atan2(y, x + 261) - Math.atan2(18.9, r)) / rad, ...bras({ r, z, f: 75, haut: false, j6: 90 }), j6: 90, j7 } }      // One folded, the hand down to the floor on the visitor's side, as in the film
+  const etat = (c, u) => { const g = c.geste?.(u); return { g, q: g ? (g.sol ? auSol(g) : angles(g)) : c.q ? c.q(u, chemin) : c.plie ? PLI : REPOS } }
   function tenu(c, g, main, M) {      // where the thing in the hand is, from the palm
     const pt = v1.copy(LOCG).applyMatrix4(main), e = main.elements
-    if (c.outil[0] === '@') { const k = c.taille ? c.taille(g) : 1; return M.makeRotationZ((c.debout || 0) * rad).scale(new V3(k, k, k)).setPosition(pt) }
+    if (c.outil[0] === '@') { const k = c.taille ? c.taille(g) : 1; if (g.objet) pt.set(...g.objet); M.makeRotationZ(((c.debout || 0) + (g.tour || 0)) * rad); if (g.sol) M.multiply(m2.makeRotationFromQuaternion(POSEE)); return M.scale(new V3(k, k, k)).setPosition(pt) }
     const d = g.dir || c.dir, X = d ? new V3(...d) : new V3(-e[0], -e[1], -e[2]).normalize(), Y = new V3(0, 0, 1).cross(X); if (Y.length() < .3) Y.set(0, 1, 0).addScaledVector(X, -X.y); Y.normalize(); const Z = X.clone().cross(Y)
     if (c.face) { Z.crossVectors(X, new V3(...c.face)).normalize(); Y.crossVectors(Z, X) }
     return M.makeBasis(X, Y, Z).multiply(m2.makeRotationX((c.a || 0) * rad)).setPosition(pt)
@@ -146,12 +147,9 @@ export default function cartes(K) {
     }
     if (c.pieces) { const e = assemble(c, u); metal.metalness = e.metal; vue = e.vue }
     else if (c.film) {
-      const { t, main = t, ouvre = 0, tombe = 0 } = c.film.va(u), q = {}, R = PRES[c.film.salle]?.g || c.g, o = CHOSES[c.film.objet], x = K.P.x(t); for (const j of J) q[j] = K.P[j](main); q.j7 = mel(q.j7, 84, ouvre); K.roule(q, x); place(q, x)
-      R.visible = o.visible = true; R.position.z = 0; if (R === c.g) R.position.x = x0; vue = { ...vue, c: [vue.c[0] + x0, vue.c[1], vue.c[2]] }
-      if (!c.film.objet && t < PRISE + .1) o.matrix.makeRotationFromQuaternion(POSEE).setPosition(BALLE.x, BALLE.y, 34); else if (tombe) {      // from where the hand let it go
-        const p = {}, e = o.matrix.elements; for (const j of J) p[j] = K.P[j](t); o.matrix.makeTranslation(x, 0, 0).multiply(pose(p, TMP)[nomL.paume]).multiply(REL[c.film.objet]); const l = Math.min(1, tombe / .7) ** 2, h = tombe > .7 ? .07 * Math.sin(Math.PI * (tombe - .7) / .3) : 0
-        e[12] = mel(e[12], x0 + PANIER[0], l); e[13] = mel(e[13], PANIER[1], l); e[14] = mel(e[14], PANIER[2], l - h)
-      } else o.matrix.copy(LI[nomL.paume].BL).multiply(REL[c.film.objet]); o.matrixWorldNeedsUpdate = true
+      const t = c.film.t0 + c.film.dt * u, q = {}, R = PRES[c.film.salle].g, o = CHOSES[c.film.objet], x = K.P.x(t); for (const j of J) q[j] = K.P[j](t); K.roule(q, x); place(q, x)
+      R.visible = o.visible = true; R.position.z = 0; vue = { ...vue, c: [vue.c[0] + x0, vue.c[1], vue.c[2]] }
+      o.matrix.copy(LI[nomL.paume].BL).multiply(REL[c.film.objet]); o.matrixWorldNeedsUpdate = true
     } else {
       const e = etat(c, u), q = { ...e.q }, a = la = c.va ? c.va(u) : 0; K.roule(q, a + (c.tours || 0) * TAU * 48 * u, 0); place(q, a)
       if (c.o) { tenu(c, c.taille ? u : e.g, LI[nomL.paume].BL, c.o.matrix); c.o.visible = !c.taille || c.taille(u) > .01; c.o.matrixWorldNeedsUpdate = true }
@@ -178,29 +176,25 @@ export default function cartes(K) {
   }
   for (const n in CARTES) CARTES[n].nom = n
 
-  /* ---------- the mouse. It alone moves the scene, as fast as it goes itself: to the right it plays on, to the left it winds back, still it stops. Nothing goes round: past the beginning or the end, the scene waits. When the mouse leaves, the card goes back to its picture ---------- */
+  /* ---------- under the mouse, a card plays its scene, once: from the picture to the end, where it stays. When the mouse leaves, the picture comes back ---------- */
   let actif = null
-  const COURSE = .6, SUIT = 13, RENTRE = 6      // COURSE: from the picture to either end, in widths of the card. SUIT, RENTRE: how closely the scene keeps to the mouse, and how it goes back to the picture, per second
   const api = { get joue() { return !!actif && !actif.calme }, CARTES, monte, dessine, feuille, angles, etat, tenu, pose, TMP }
-  function mesure(c) { const i = c.i, e = Math.max(i.clientWidth / c.t[0], i.clientHeight / c.t[1]) * Math.min(2, devicePixelRatio); c.L = Math.round(c.t[0] * e); c.H = Math.round(c.t[1] * e); c.pas = COURSE * Math.min(i.clientWidth, 900); if (c.im.width !== c.L || c.im.height !== c.H) { c.im.width = c.L; c.im.height = c.H } }
-  function finit(c, doucement) { for (const e of [c.im, c.photo]) e.style.transition = doucement ? 'opacity .35s' : ''; c.i.classList.remove('vit'); c.montre = false; if (actif === c) actif = null }
+  function mesure(c) { const i = c.i, e = Math.max(i.clientWidth / c.t[0], i.clientHeight / c.t[1]) * Math.min(2, devicePixelRatio); c.L = Math.round(c.t[0] * e); c.H = Math.round(c.t[1] * e); if (c.im.width !== c.L || c.im.height !== c.H) { c.im.width = c.L; c.im.height = c.H } }
+  function finit(c) { for (const e of [c.im, c.photo]) e.style.transition = 'opacity .35s'; c.i.classList.remove('vit'); c.montre = false; if (actif === c) actif = null }
   api.lie = (li, nom) => {
-    const c = CARTES[nom]; c.photo = li.querySelector('img'); c.i = c.photo.parentNode; let dedans = false, px = 0
+    const c = CARTES[nom]; c.photo = li.querySelector('img'); c.i = c.photo.parentNode; let dedans = false
     li.addEventListener('pointerenter', async e => {
-      if (e.pointerType === 'touch') return; dedans = true; px = e.clientX; await monte(nom); if (!dedans) return
+      if (e.pointerType === 'touch') return; dedans = true; await monte(nom); if (!dedans) return
       if (!c.im) { c.im = document.createElement('canvas'); c.x = c.im.getContext('2d'); c.photo.after(c.im) }
-      if (actif && actif !== c) finit(actif, true)
-      if (actif !== c) c.u = c.v = 0
-      c.but = c.u; c.part = c.calme = false; mesure(c); actif = c; K.reveil()
+      if (actif) finit(actif)
+      c.temps = 0; c.calme = false; mesure(c); actif = c; K.reveil()
     })
-    li.addEventListener('pointermove', e => { if (actif !== c || c.part) return; c.but = clamp(c.but + (e.clientX - px) / c.pas, -1, 1); px = e.clientX; c.calme = false; K.reveil() })      // until the room is there, px waits: nothing of the way is lost
-    li.addEventListener('pointerleave', () => { dedans = false; if (actif === c) { c.part = true; c.but = 0; c.calme = false; K.reveil() } })
+    li.addEventListener('pointerleave', () => { dedans = false; if (actif === c) finit(c) })
   }
   api.taille = () => { if (actif) { mesure(actif); actif.calme = false; K.reveil() } }
   api.avance = dt => {
-    const c = actif, w = c.part ? RENTRE : SUIT, d = c.u - c.but, k = (c.v + w * d) * dt, e = Math.exp(-w * dt); c.u = c.but + (d + k) * e; c.v = (c.v - w * k) * e
-    if (Math.abs(c.u - c.but) < .0008 && Math.abs(c.v) < .01) { c.u = c.but; c.v = 0; c.calme = true }
-    dessine(c, c.u, c.x, c.L, c.H); if (c.part && c.calme) return finit(c)
+    const c = actif; c.u = c.s ? c.temps : sm(0, 1, c.temps); dessine(c, c.u, c.x, c.L, c.H); if (c.temps >= 1) c.calme = true
+    c.temps = Math.min(1, c.temps + dt / (c.s || 2))
     if (!c.montre) { c.montre = true; for (const e of [c.im, c.photo]) e.style.transition = ''; c.i.classList.add('vit') }
   }
   return api

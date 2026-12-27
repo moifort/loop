@@ -1,5 +1,5 @@
-// the still pictures of the cards: the middle, u = 0, of each scene of cartes.js, drawn by the page itself, with nothing behind
-//   node images.mjs ../../images [name,name] [u]        needs puppeteer-core, Chrome and the page served on port 8766. u: another moment, from -1 to 1
+// the still pictures of the cards: u = 0 of each scene of cartes.js, drawn by the page itself, with nothing behind
+//   node images.mjs ../../images [name,name] [u]        needs puppeteer-core, Chrome and the page served on port 8766. u: another moment, up to 1, the end
 import p from 'puppeteer-core'; import fs from 'fs'
 setTimeout(() => { console.log('timeout'); process.exit(1) }, 100000)
 const [, , dst, seul, u = 0] = process.argv, b = await p.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu'] }), g = await b.newPage()
