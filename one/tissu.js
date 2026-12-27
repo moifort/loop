@@ -85,9 +85,9 @@ export function chaussette(K) {
 const COTE = 290
 export function torchon(K) {
   const { T, parts } = K, N = 25, plat = [], OR = new T.Color('#ff5a14'), C = Math.cos(.9), S = Math.sin(.9); for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) plat.push([COTE * (i / (N - 1) - .5), COTE * (j / (N - 1) - .5)])
-  return tissu(K, { N, M: N, FA: 2, FB: 2, plat, raide: [.02, .2, 3.5, 3.5, 30], air: 3, sol: { c: [50, 640], K: [170, 160], l: Object.values(parts).flat(), plafond: 400 }, touche: [10, 3, 0],
+  return tissu(K, { N, M: N, FA: 2, FB: 2, plat, raide: [.02, .08, .9, .9, 5], air: 3.4, sol: { c: [50, 640], K: [170, 160], l: Object.values(parts).flat(), plafond: 400 }, touche: [10, 3, 0],
     depart(X, Y, ou) { const x = X * C - Y * S, y = X * S + Y * C, r = .68; return [ou.x + r * x + 8, ou.y + r * y - 10, 352 + 24 * Math.sin(x / 17 + y / 60 + 1) + 24 * Math.sin(y / 21 - x / 50)] },
-    bord: (i, j, I, J) => i === 0 || j === 0 || i === I - 1 || j === J - 1, epais: (i, j, I, J) => 2.6 * Math.sqrt(1 - Math.max(0, 1 - Math.min(i, j, I - 1 - i, J - 1 - j) / 2) ** 2), couleur: () => OR })
+    bord: (i, j, I, J) => i === 0 || j === 0 || i === I - 1 || j === J - 1, epais: (i, j, I, J) => 3.8 * Math.sqrt(1 - Math.max(0, 1 - Math.min(i, j, I - 1 - i, J - 1 - j) / 2) ** 2), couleur: () => OR })
 }
 
 /* ---------- the French flag, on a stick that the fingers hold: 3 by 2, sewn along the stick. It follows with a delay. A light breeze, from behind One, opens it: blue, white, red from left to right for the visitor. It is steady at both ends, so that the flag stops as it started ---------- */

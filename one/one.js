@@ -508,10 +508,12 @@ if (!doux) {
 const nom = li => /(\w+)\.webp/.exec($('img', li).getAttribute('src'))[1], survol = !doux && matchMedia('(hover: hover) and (pointer: fine)').matches, approche = (e, f) => new IntersectionObserver((l, o) => { if (l[0].isIntersecting) { o.disconnect(); f() } }, { rootMargin: '60%' }).observe(e)
 const cartes = () => cartes.p ??= import('./cartes.js').then(m => {
   vives = m.default({ T, toile, rendu, scene, monde, C, LI, LOTS, nomL, P, pose, place, roule, bras, contact, sombre, eclaire, chargeur, dessine3, reveil, PRES, CHOSES, piste, D, PLI, REPOS, REL, POSEE, matD, installe: charge, lire: u => lireGzip(u).then(lirePieces), cache() { lettres.visible = borne.visible = false; if (PILE) PILE.m.visible = false; for (const p of PRES) p.g.visible = false; for (const o of CHOSES) o.visible = false } })
-  for (const li of $$('#maison li:has(img):not(.logos)')) vives.lie(li, nom(li), survol && !!li.closest('.grille')); return vives
+  for (const li of $$('#maison li:has(img):not(.logos)')) vives.lie(li, nom(li), survol && !!li.closest('.grille') && nom(li) !== 'reparer'); return vives
 })
 approche($('.galerie'), () => import('./galerie.js').then(m => m.default($('.galerie'), { doux, cartes, nom })).catch(() => {}))
-if (survol) for (const l of $$('.grille')) approche(l, () => cartes().then(async v => { for (const li of l.querySelectorAll('li:has(img)')) { await new Promise(r => (window.requestIdleCallback || setTimeout)(r)); await v.monte(nom(li)) } }).catch(() => {}))
+if (survol) for (const l of $$('.grille')) approche(l, () => cartes().then(async v => { for (const li of l.querySelectorAll('li:has(img)')) { await new Promise(r => (window.requestIdleCallback || setTimeout)(r)); nom(li) === 'reparer' ? await v.suit(li, 'reparer') : await v.monte(nom(li)) } }).catch(() => {}))
+// the hours count up when their card comes into view; the scene counts them again under the mouse
+if (!doux) { const e = $('.eclair em'); new IntersectionObserver((l, o) => { const r = l.at(-1).intersectionRatio; if (r) e.textContent = 0; if (r < .95) return; o.disconnect(); let t0; const f = t => { t0 ??= t; const u = clamp((t - t0) / 1800, 0, 1); if (e.closest('li').querySelector('.vit')) return; e.textContent = Math.round(e.dataset.n * (1 - (1 - u) ** 2)); if (u < 1) requestAnimationFrame(f) }; requestAnimationFrame(f) }, { threshold: [0, .01, .95] }).observe(e) }
 /* ---------- the crowd (simulation.js) ---------- */
 const simule = () => simule.p ??= import('./simulation.js').then(m => m.default({ T, toile, rendu, scene, monde, C, place, contact, sombre, eclaire, piste, CHOSES, reveil, lire: lireGzip, doux, cache() { lettres.visible = borne.visible = false; if (PILE) PILE.m.visible = false; for (const p of PRES) p.g.visible = false; for (const o of CHOSES) o.visible = false } }, $('#simulation'))).then(v => { simu = v; reveil(); return v })
 approche($('#simulation'), () => simule().catch(() => {}))

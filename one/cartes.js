@@ -7,7 +7,7 @@ import * as R from './reseau.js'
 const rad = Math.PI / 180, TAU = 2 * Math.PI
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u) }, adouci = u => u * u * u * (u * (u * 6 - 15) + 10), mel = (a, b, u) => a + (b - a) * u, fr = x => x - Math.floor(x)
 const par = (a, b, c) => u => b + (c - a) / 2 * u + ((a + c) / 2 - b) * u * u      // from a to c, through b on the picture. b keeps to the middle half, or it would turn back
-const P = [1000, 760], G = [2040, 760], F = [2136, 1140], T2 = [2040, 1800], L4 = [2840, 970], CAP_T = u => -35 - 360 * sm(0, 1, u), OR = '#ff5a14'      // P, G: a small card, a wide one, T2: a tall one, L4: one as wide as the page. As wide as they get on a large screen: a narrower card keeps the height and loses both sides. F: a card of the gallery, with its words on the left
+const P = [1000, 760], G = [2040, 760], F = [2136, 1140], T2 = [2040, 1800], L4 = [2840, 970], TOURNE = .5, CAP_T = u => -35 - 360 * sm(0, 1, u / TOURNE), OR = '#ff5a14'      // P, G: a small card, a wide one, T2: a tall one, L4: one as wide as the page. The network has its own, One on its left edge, which every card shows. As wide as they get on a large screen: a narrower card keeps the height and loses both sides. F: a card of the gallery, with its words on the left
 const autour = (r, a, z, [x, y] = [-261, 0]) => [x + r * Math.cos(a * rad), y + r * Math.sin(a * rad), z]      // on an arc around the axis of J2, a in degrees
 
 /* geste: main, where the hand is, or what is wiped, along dir. envers: upside down. f, how far the hand points down (degrees), j1, how far the S is tilted, 180 when One is folded, coude: the elbow up. j7, how open the fingers are. objet: where the thing is, when the hand does not have it. outil: what it holds, along the hand or along dir, rolled by a. tampon: a magnet holds it on the flat of the gripper, and it wipes at this point of the palm, large mm around.
@@ -27,13 +27,13 @@ export const CARTES = {
   placards: { s: 4, lin: true, decor: 'placard', geste: pousse, plus: ({ parts }) => u => { parts[100][0].rotation.z = (PORTE(u) + 50) * rad }, vue: { c: [515, 100, 1000], az: -74, el: 7, h: 2340 }, t: T2 },
   sale: { s: 7, lin: true, decor: 'sale', base: u => [ROULE_S(u), 0, 0], geste: ramasse, pris: [.12, .185], lache: .765, bac: [690, 15], plus: chaussette, vue: { c: [200, -60, 650], az: -76, el: 14, h: 1960 }, t: G },
   chaussures: { s: 6.5, lin: true, decor: 'tapis', outil: '@1', debout: -90, base: u => [ROULE(u) + 261, 0, 0], geste: pose_, vue: { c: [190, -150, 330], az: -80, el: 14, h: 1240 }, t: G },
-  dimensions: { s: 6.4, lin: true, plie: true, vire: true, base: u => [0, 0, CAP_T(u)], cotes: tailles, vue: { c: [0, 0, 322], az: -90, el: 9, h: 1215 }, t: G },
+  dimensions: { s: 8.4, lin: true, q: deplie, vire: true, base: u => [0, 0, CAP_T(u)], cotes: tailles, camera: u => { const e = sm(TOURNE - .06, .9, u); return { c: [0, 0, mel(322, 590, e)], az: -90, el: 9, h: mel(1215, 1830, e) } }, t: G },
   hauteur: { s: 6.4, lin: true, image: 1, q: (u, { nano }) => nano(u), outil: '@0', plus: colonne, cotes: hauteurs, vue: { c: [75, 0, 900], az: -78, el: 9, h: 2300 }, t: G },
   portee: { s: 6, lin: true, image: .34, decor: 'portee', outil: '@4', debout: 35, base: [0, 261, 90], geste: loin, cotes: distance, vue: { c: [455, 60, 675], az: -118, el: 15, h: 1660 }, t: G },
-  autonomie: { plie: true, charge: true, vue: { c: [0, 0, 330], az: -72, el: 19, h: 1600 }, t: P },
-  bras: { outil: '@4', debout: 35, geste: u => ({ main: [700 - 120 * u * u, 0, 1190 + 170 * u], f: 8 - 14 * u, j7: 67 }), vue: { c: [430, 0, 1190], az: -76, el: 8, h: 960 }, t: P },
+  autonomie: { plie: true, charge: true, image: 1, vue: { c: [0, 0, 330], az: -72, el: 19, h: 1600 }, t: P },
+  bras: { s: 3.4, seul: /^(bras|avant_bras|poignet|paume|doigt|cables_j[456])/, image: 1, outil: '@4', debout: 35, geste: souleve, cotes: poids, vue: { c: [340, 0, 1140], az: -80, el: 6, h: 900 }, t: P },
   vision: { s: DUREE, lin: true, image: 1, prepare, q: articule, base: u => [0, 0, tour(u)], camera, plus: voit, cotes: reperes, t: G },
-  reseau: { s: R.DUREE, lin: true, image: 1, prepare: R.prepare, geste: R.geste, camera: R.camera, passes: R.reseau, t: G },
+  reseau: { s: R.DUREE, lin: true, image: 1, prepare: R.prepare, geste: R.geste, camera: R.camera, passes: R.reseau, t: [1300, 760] },
   reparer: { pieces: true, t: L4 },
   france: { s: 6, lin: true, geste: salue, plus: drapeau, vue: { c: [-60, 0, 1490], az: -46, el: 9, h: 1700 }, t: [400, 400] },      // not a card: the avatar of the page, at the bottom right (source/cartes/avatar.mjs)
   app: { plie: true, vue: { c: [0, 0, 292], az: -62, el: 12, h: 1167 }, t: [1240, 1040] },      // not a card either: the picture on the iPhone
@@ -140,10 +140,16 @@ function colonne({ T, g, c, matiere }) {
 }
 // the measures: from a to b, what is written, how visible, and on which side of the line. One folded turns on itself and its sizes turn with it: each side shows its own when it faces the visitor, and the height goes round with the base, at its back or on its side, whichever stands clear of the ring
 const EN = window.__EN, metres = x => x.toFixed(2).replace('.', EN ? '.' : ',') + ' m'
-function hauteurs(u, trait) { const h = nano('socle', u); trait(0, [-430, 0, 0], [-430, 0, 1288], metres(1.29), sm(3.5, 3.6, nano('t', u)), 'g'); trait(1, [620, -18.9, 0], [620, -18.9, 1800 * h], metres(1.8 * h), sm(.05, .2, h), 'd') }
+function hauteurs(u, trait) { const h = nano('socle', u); trait(0, [620, -18.9, 0], [620, -18.9, 1800 * h], metres(1.8 * h), sm(.05, .2, h), 'd') }
+// Compact unfolds as it would leave its charger: the way back of the film (straight from the open arm to PLI, checked on the CAD), read from its end. HAUT_S: the top of the S on this way, in mm
+const OUVERT = { j1: 0, j2: 0, j3: 29, j4: -67, j5: 93, j6: -90, j7: 60 }, HAUT_S = [[.34, 771], [.5, 775], [.55, 801], [.6, 825], [.65, 840], [.7, 979], [.75, 1153], [.8, 1250], [.86, 1288]], ouvre = u => .34 + .66 * clamp((u - TOURNE) / (.98 - TOURNE)); let hautS
+function deplie(u, { PLI }) { const k = 1 - ouvre(u), q = {}; for (const j in OUVERT) q[j] = mel(OUVERT[j], PLI[j], adouci(clamp(k / (j === 'j1' ? .66 : .42)))); return q }
+// the mug goes up, its weight hangs under it and counts up to what the hand carries
+function souleve(u) { const e = adouci(u); return { main: [640 - 70 * e * e, 0, 1080 + 260 * e], f: 12 - 18 * e, j7: 67 } }
+function poids(u, _, note, plan) { const [x, , z] = souleve(u).main, [X, Y] = plan.vu([x + 4, 0, z - 52]), f = a => a.toFixed(1); note(0, { d: `M${f(X)} ${f(Y + 14)}V${f(Y + 74)}`, x: f(X), y: f(Y + 74), dy: '1.05em', texte: Math.round(50 * adouci(clamp(u / .94))) * 10 + ' g', o: 1, ou: 'b' }) }
 function tailles(u, trait) {
   const a = CAP_T(u) * rad, c = Math.cos(a), s = Math.sin(a), p = (x, y) => [x * c - y * s, x * s + y * c, 0], vu = f => sm(.12, .5, f)      // vu: how much a side faces the visitor, who is at -y
-  const k = Math.abs(c), bout = k > .5, h = bout ? p(-425, 0) : p(0, 265); trait(0, h, [h[0], h[1], 771], '77 cm', bout ? sm(.5, .64, k) : 1 - sm(.36, .5, k), h[0] < 0 ? 'g' : 'd'); const y = c > 0 ? -205 : 205, x = s < 0 ? 395 : -395
+  const k = Math.abs(c), bout = k > .5, h = bout ? p(-425, 0) : p(0, 265); const z = hautS(ouvre(u)); h[0] -= 210 * sm(TOURNE, .62, u) - 150 * sm(.8, .96, u); trait(0, h, [h[0], h[1], z], z < 995 ? Math.round(z / 10) + ' cm' : metres(z / 1000), bout ? sm(.5, .64, k) : 1 - sm(.36, .5, k), h[0] < 0 ? 'g' : 'd'); const y = c > 0 ? -205 : 205, x = s < 0 ? 395 : -395
   trait(1, p(-325, y), p(325, y), '65 cm', vu(Math.abs(c)), 'b'); trait(2, p(x, -135), p(x, 135), '27 cm', vu(Math.abs(s)), 'b')
 }
 // how far it reaches: a mug, 80 cm past the edge of a table 75 cm high. One stands along the table, as in the simulator (Débarrasser la table). Worked out with its masses of 27 December 2026 and 500 g in the hand, it could go to 86 cm there, and to 93 cm above a worktop
@@ -160,7 +166,7 @@ export default function cartes(K) {
   const cam = new T.PerspectiveCamera(24, 1, 100, 60000); cam.up.set(0, 0, 1); cam.layers.enable(1)
   const J = ['j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7'], LOCG = new V3(-166.7, 0, 18.9), MUG = new V3(-194.7, 0, 24.6), PLAT = new M4().makeTranslation(-100, 0, 36).multiply(new M4().makeRotationZ(Math.PI)), TMP = LI.map(() => new M4()), metal = LOTS[2].material, coul = new T.Color(), v1 = new V3(), v2 = new V3(), m1 = new M4(), m2 = new M4(), un = new V3(1, 1, 1)
   const lus = {}, chaud = K.CHOSES[2].material, lit = n => lus[n] ??= K.lire(`cartes/${n}.bin`).then(p => p[n])
-  const chemin = { nano: u => Object.fromEntries(J.map(j => [j, nano(j, u)])), P: K.P, auSol: g => auSol(g) }; for (const j in NANO) pistes[j] = K.piste(...NANO[j]); regle(K.piste)
+  const chemin = { nano: u => Object.fromEntries(J.map(j => [j, nano(j, u)])), P: K.P, PLI, auSol: g => auSol(g) }; for (const j in NANO) pistes[j] = K.piste(...NANO[j]); hautS = K.piste(...HAUT_S); regle(K.piste)
 
   // the angles of the joints, until bout, a point of the palm, is where it is wanted. The S is tilted by j1 around x, 723 mm up: seen from it, J2 is upright and the arm in its plane
   function angles({ main, f, j7, j1 = 0, j6 = -90, bout = LOCG, coude }) {
@@ -202,6 +208,7 @@ export default function cartes(K) {
     if (c.outil) { const o = c.o = new T.Group(); o.matrixAutoUpdate = false; g.add(o); if (outil) piece(outil, o); else { const k = CHOSES[+c.outil[1]], m = new T.Mesh(k.geometry, k.material); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; o.add(m) } }
     c.bouge = c.plus?.({ T, g, c, parts, PRES, C, LI, nomL, pose, plan: plan(c), matiere: chaud, serre: u => etat(c, u).q.j7, paume: u => { const { q, b } = etat(c, u); return m1.makeRotationZ(b[2] * rad).setPosition(b[0], b[1], 0).multiply(pose(q, TMP)[nomL.paume]) } })
     if (c.pieces) c.vol = envol()
+    if (c.seul) c.listes = LOTS.map(L => L.niv.map(([d, n]) => { const m = new Int32Array(n); for (const b of C) if (b.lot === L && !c.seul.test(LI[b.l].n)) m[b.id] = 0; return [d, m] }))      // the other links are not drawn
     if (c.passes) c.rendu = c.passes({ T, g, C, LOTS, rendu, scene, monde, cam })
     c.pret = true; return c
   }
@@ -251,8 +258,8 @@ export default function cartes(K) {
       if (c.charge) K.chargeur(0, true, 1, JAUGE(u), 1, fr(1.25 * u + .1))
     }
     vise(vue); c.bouge?.(u, cadre[1], b0, LI[nomL.paume].BL); c.rendu?.regle(u)
-    tout()
-    tire(vue); c.cotes?.(u, trait(c), note(c), plan(c), C)
+    tout(); const toutes = c.listes && LOTS.map(L => L.niv), listes = l => LOTS.forEach((L, i) => { L.niv = l[i]; K.dessine3(L, 0) }); if (toutes) { contact.cache(); listes(c.listes) }
+    tire(vue); if (toutes) listes(toutes); c.cotes?.(u, trait(c), note(c), plan(c), C)
     colle(x, L, H)
     c.g.visible = false; metal.metalness = .92; rendu.setScissorTest(false); rendu.setViewport(0, 0, toile.width / pr, toile.height / pr)
   }
@@ -260,12 +267,12 @@ export default function cartes(K) {
 
   /* ---------- a card plays its scene once and stays at its end: under the mouse (lie, survol), or when the gallery says so (lance). ferme: its picture comes back ---------- */
   let actif = null, arret = false
-  const api = { get joue() { return !!actif && !actif.calme && !arret }, CARTES, monte, dessine, feuille, angles, etat, tenu, pose, TMP }
+  const api = { get joue() { return !!actif && !actif.calme && !arret || enRoute() }, CARTES, monte, dessine, feuille, angles, etat, tenu, pose, TMP }
   function mesure(c) {      // the card shows its picture as object-fit: cover does, and only that part is drawn
     const W = c.i.clientWidth, H = c.i.clientHeight, e = Math.max(W / c.t[0], H / c.t[1]), d = Math.min(2, devicePixelRatio, 2400 / W), [px, py] = getComputedStyle(c.photo).objectPosition.split(' ').map(a => parseFloat(a) / 100)
     c.L = Math.round(W * d); c.H = Math.round(H * d); c.part = [c.t[0] * e * d, c.t[1] * e * d, px * (c.t[0] * e - W) * d, py * (c.t[1] * e - H) * d]; if (c.im.width !== c.L || c.im.height !== c.H) { c.im.width = c.L; c.im.height = c.H }
   }
-  function finit(c) { if (c.svg) c.svg.innerHTML = c.svg0; for (const e of [c.im, c.photo]) e.style.transition = 'opacity .35s'; c.i.classList.remove('vit'); c.montre = false; if (actif === c) actif = null; setTimeout(() => { if (!c.montre && actif !== c) c.im.width = c.im.height = 0 }, 500) }      // and its memory
+  function finit(c) { if (c.nombre) c.nombre.textContent = c.nombre.dataset.n; if (c.svg) c.svg.innerHTML = c.svg0; for (const e of [c.im, c.photo]) e.style.transition = 'opacity .35s'; c.i.classList.remove('vit'); c.montre = false; if (actif === c) actif = null; setTimeout(() => { if (!c.montre && actif !== c) c.im.width = c.im.height = 0 }, 500) }      // and its memory
   api.lance = async (nom, voulu = () => true) => {      // gives how long it takes
     const c = await monte(nom); if (!voulu()) return
     if (!c.im) { c.im = document.createElement('canvas'); c.x = c.im.getContext('2d'); c.photo.after(c.im) }
@@ -274,13 +281,23 @@ export default function cartes(K) {
   api.pause = a => { if (arret !== a) { arret = a; K.reveil() } }
   api.ferme = nom => { const c = CARTES[nom]; if (c.montre || actif === c) finit(c) }
   api.lie = (li, nom, survol) => {
-    const c = CARTES[nom]; c.photo = li.querySelector('img'); c.i = c.photo.closest('i'); c.svg = c.i.querySelector('.cotes'); c.svg0 = c.svg?.innerHTML; let dedans = false; if (!survol) return
+    const c = CARTES[nom]; c.photo = li.querySelector('img'); c.i = c.photo.closest('i'); c.svg = c.i.querySelector('.cotes'); c.svg0 = c.svg?.innerHTML; c.nombre = li.querySelector('b em'); let dedans = false; if (!survol) return
     li.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') { dedans = true; if (actif) finit(actif); api.lance(nom, () => dedans) } })
     li.addEventListener('pointerleave', () => { dedans = false; api.ferme(nom) }); if (li.matches(':hover')) { dedans = true; api.lance(nom, () => dedans) }      // the mouse was there before the scenes
   }
+  // the last card goes with the page, down and up: u is how far the page has come, reached with a little delay
+  let suivi = null
+  api.suit = async (li, nom) => {
+    const c = await monte(nom); c.x = (c.im = document.createElement('canvas')).getContext('2d'); c.photo.after(c.im); c.u = 0; suivi = c; let vue = false
+    const lit = () => { if (!vue) return; const r = li.getBoundingClientRect(), H = innerHeight, reste = document.documentElement.scrollHeight - H - scrollY, fin = Math.max((H - r.height) / 2 - .06 * H, r.top - reste + 20), debut = Math.max(H - .8 * r.height, fin + 260); c.but = clamp((debut - r.top) / (debut - fin)); if (!c.montre) c.u = c.but; K.reveil() }
+    new IntersectionObserver(l => { vue = l.at(-1).isIntersecting; if (vue) { mesure(c); lit() } else { c.i.classList.remove('vit'); c.montre = false; c.but = c.u; c.im.width = c.im.height = 0 } }, { rootMargin: '10%' }).observe(li); addEventListener('scroll', lit, { passive: true })
+  }
+  const enRoute = () => !!suivi?.im.width && (!suivi.montre || suivi.u !== suivi.but)
   api.taille = () => { for (const n in CARTES) if (CARTES[n].montre) { const c = CARTES[n]; mesure(c); dessine(c, c.u, c.x, c.L, c.H, 1, c.part) } K.reveil() }
   api.avance = dt => {
-    const c = actif, de = c.de || 0; c.u = de + (1 - de) * (c.lin ? c.temps : sm(0, 1, c.temps)); dessine(c, c.u, c.x, c.L, c.H, 1, c.part); if (c.temps >= 1) c.calme = true
+    if (enRoute()) { const c = suivi; c.u += (c.but - c.u) * (1 - Math.exp(-11 * dt)); if (Math.abs(c.but - c.u) < .0008) c.u = c.but; dessine(c, c.u, c.x, c.L, c.H, 1, c.part); if (!c.montre) { c.montre = true; c.i.classList.add('vit') } }
+    if (!actif || actif.calme || arret) return
+    const c = actif, de = c.de || 0; c.u = de + (1 - de) * (c.lin ? c.temps : sm(0, 1, c.temps)); dessine(c, c.u, c.x, c.L, c.H, 1, c.part); if (c.nombre) c.nombre.textContent = Math.round(c.nombre.dataset.n * JAUGE(c.u)); if (c.temps >= 1) c.calme = true
     c.temps = Math.min(1, c.temps + dt / (c.s || 3))
     if (!c.montre) { c.montre = true; for (const e of [c.im, c.photo]) e.style.transition = c.image ? 'opacity .35s' : ''; c.i.classList.add('vit') }
   }
