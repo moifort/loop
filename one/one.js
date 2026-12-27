@@ -46,18 +46,25 @@ function bras({ r, z, f, haut = true, j6 = 0 }) {
 }
 
 /* ---------- the film, second by second ---------- */
-const DEPART = 5.2, PRISE = 8.9, LEVE = [9.2, 16.2], COUPES = [7.7, 10.6, 11.75, 12.9, 14.05], POSE = 16.95, FIN = 19      // COUPES: from one room to the next at once, like from one video to another
-const SCENES = ['jouets', 'entree', 'linge', 'plantes', 'vaisselle'], FORMES = ['balle', 'chaussure', 'serviette', 'arrosoir', 'tasse']
-const X0 = -1528, BALLE = { x: X0 + 1770, y: -570 }      // One starts at X0 and stops at 0, beside the ball, the full stop after the word. Then it rolls on through the rooms while the hand goes up, and stops at the sink
+const DEPART = 5.2, PRISE = 8.9, LEVE = [9.1, 16.2], COUPES = [7.7, 10.6, 11.75, 12.9, 14.05], POSE = 16.95, FIN = 19      // COUPES: from one room to the next at once, like from one video to another
+const SCENES = ['jouets', 'entree', 'linge', 'salon', 'vaisselle'], FORMES = ['balle', 'chaussure', 'serviette', 'telecommande', 'tasse']
+const X0 = -1528, BALLE = { x: X0 + 1770, y: -570 }      // One starts at X0. The ball is the full stop after the word
 const PLI = { j1: 180, j2: 0, j3: 111.7, j4: -130, j5: -100, j6: -90, j7: 0 }, JOINTS = ['j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7'], CLES = Object.fromEntries(JOINTS.map(j => [j, []])), P = {}
 const jalon = (t, q) => { for (const j in q) CLES[j].push([t, q[j]]) }
-P.x = piste([5.5, X0], [7.9, 0], [9.15, 0], [10.6, 340], [14.05, 1850], [15.7, 2250])
+// One rolls at one even speed from the word to the sink: it does not stop for the ball, 60 mm further than 0 when the hand closes
+const pente = u => u <= 0 ? 0 : u < 1 ? u ** 3 * (1 - u / 2) : u - .5, allant = t => .9 * pente((t - 5.3) / .9) - 1.5 * pente((t - 14.6) / 1.5), VIT = (60 - X0) / allant(PRISE + .1)      // pente: the way made since a speed began to grow from 0 to 1. VIT: mm/s
+P.x = t => X0 + VIT * allant(t)
 // unfolding, as on the technical page: a path checked on the CAD, contact by contact. The first third of it takes the arm out of the ring
 const DEPLIE = { j2: piste([0, 0], [.27, -90]), j3: piste([.084, 111.7], [.324, 80]), j4: piste([.084, -130], [.324, -118]), j5: piste([.084, -100], [.324, -52]), j6: piste([.084, -90], [.324, 0]), j7: piste([.084, 0], [.324, 26]) }
-jalon(0, PLI); jalon(6.1, PLI); for (let i = 1; i <= 14; i++) { const u = i / 14 * .324, q = {}; for (const j in DEPLIE) q[j] = DEPLIE[j](u); jalon(lerp(6.1, 7.7, i / 14), q) }
+jalon(0, PLI); jalon(5.7, PLI); for (let i = 1; i <= 14; i++) { const u = i / 14 * .324, q = {}; for (const j in DEPLIE) q[j] = DEPLIE[j](u); jalon(lerp(5.7, 7.3, i / 14), q) }
 // the two ends of the gesture: the hand at a height above the floor, One folded, and above the basin, One unfolded
 const AU_SOL = z => ({ j2: -50, j6: 90, ...bras({ r: 760, z, f: 75, haut: false, j6: 90 }) }), DESSUS = z => ({ j2: 0, j6: -90, ...bras({ r: 958, z, f: 55, j6: -90 }) })
-for (let i = 0; i <= 8; i++) jalon(lerp(8.3, 8.85, i / 8), AU_SOL(lerp(34, 230, (1 - i / 8) ** 2)))
+// the ball is taken on the way: over it, the hand goes back along One as fast as One goes forward, so it stands still above the floor from 8.65 to 9.1
+const SUIT = t => {
+  const D = t < 9 ? -.35 * (.5 - (t - 8.3) / .35 + pente((t - 8.3) / .35)) : .4 * pente((t - 9.1) / .4), x = BALLE.x + (t < 9 && t > 8.65 ? 0 : VIT * D) - P.x(t) + 261, r = Math.sqrt(x * x + BALLE.y ** 2 - DECAL ** 2)      // J2's axis is 261 mm behind the middle of One
+  return { ...bras({ r, z: 34 + 170 * (1 - clamp((t - 8.3) / .55, 0, 1)) ** 2 + 60 * adouci(clamp((t - 9.05) / .5, 0, 1)), f: 75, haut: false, j6: 90 }), j2: (Math.atan2(BALLE.y, x) - Math.atan2(DECAL, r)) / rad, j6: 90 }
+}
+for (let i = 0; i < 16; i++) jalon(lerp(8.3, LEVE[0], i / 16), SUIT(lerp(8.3, LEVE[0], i / 16)))
 { // in between, one single rise: the S opens while the arm goes up, every joint at once. This path was searched for: the thing stays upright,
   // the hand never comes back down, the wrist stays under 100 degrees and One keeps 40 mm before it would tip over. Then straight down into the basin, begun before the rise is quite over
   const A = AU_SOL(34), B = DESSUS(1080), [t0, t1] = LEVE, d = t1 - t0, m = .9
@@ -65,10 +72,10 @@ for (let i = 0; i <= 8; i++) jalon(lerp(8.3, 8.85, i / 8), AU_SOL(lerp(34, 230, 
   const lisse = Y => u => { const i = Math.min(4, Math.floor(u * 5)), v = u * 5 - i, w = 1 - v, p = k => k ? k < 5 ? (Y[k + 1] - Y[k - 1]) / 2 : Y[5] - Y[4] : Y[1] - Y[0]; return Y[i] * (1 + 2 * v) * w * w + p(i) * v * w * w + Y[i + 1] * v * v * (3 - 2 * v) - p(i + 1) * v * v * w }
   const F = {}; for (const j in V) F[j] = lisse([A[j], ...V[j], B[j]])
   const allure = t => { const x = clamp(t - t0, 0, d), k = 1 / (d - m); return x < m ? k * x * x / m / 2 : x > d - m ? 1 - k * (d - x) ** 2 / m / 2 : k * (x - m / 2) }      // sets off gently, keeps an even pace, slows down gently
-  for (let i = 0; i <= 96; i++) { const t = lerp(t0, POSE, i / 96), u = allure(t), D = DESSUS(1080 - 228 * adouci(clamp((t - 14.95) / (POSE - 14.95), 0, 1))), q = { j1: 180 * (1 - u) }; for (const j in F) q[j] = F[j](u) + D[j] - B[j]; jalon(t, q) }
+  for (let i = 0; i <= 96; i++) { const t = lerp(t0, POSE, i / 96), u = allure(t), D = DESSUS(1080 - 228 * adouci(clamp((t - 14.95) / (POSE - 14.95), 0, 1))), q = { j1: 180 * (1 - u) }, S = SUIT(t), w = 1 - adouci(clamp((t - t0) / 1.4, 0, 1)); for (const j in F) q[j] = F[j](u) + D[j] - B[j] + w * (S[j] - A[j]); jalon(t, q) }
   for (let i = 0; i <= 14; i++) jalon(lerp(POSE + .4, POSE + 1.6, i / 14), DESSUS(lerp(852, 1130, adouci(i / 14))))
 }
-for (const [s, v] of [[8.4, 84], [8.85, 84], [9.05, 63], [COUPES[3] - .002, 63], [COUPES[3], 34], [COUPES[4] - .002, 34], [COUPES[4], 67], [POSE + .05, 67], [POSE + .35, 88], [POSE + 1.6, 60]]) CLES.j7.push([s, v])
+for (const [s, v] of [[8.4, 84], [8.85, 84], [9.05, 63], [COUPES[3] - .002, 63], [COUPES[3], 19], [COUPES[4] - .002, 19], [COUPES[4], 67], [POSE + .05, 67], [POSE + .35, 88], [POSE + 1.6, 60]]) CLES.j7.push([s, v])
 for (const j of JOINTS) { const l = CLES[j].sort((a, b) => a[0] - b[0]).filter((k, i, L) => !i || k[0] - L[i - 1][0] > 1e-4); P[j] = courbe(l.map(k => k[0]), l.map(k => k[1])) }
 
 /* ---------- the camera: what to look at (x from One's own place), from where, how much must fit, and in which part of the screen (landscape, then upright; null: down to the button) ---------- */
@@ -172,7 +179,7 @@ const contact = (() => {
   }
 })()
 
-/* ---------- the word: One, folded, is its o. The n and the e are drawn with the ring's own radii and stand on the floor, like its wheels ---------- */
+/* ---------- the word: One, folded, is its o. The n and the e are drawn with the ring's own radii and stand level with it ---------- */
 const RG = { cz: 462, R: 309, r: 213 }, EP = RG.R - RG.r, ESP = 104, LN = 540
 const lettres = new T.Group(); lettres.position.x = X0; monde.add(lettres)
 const matL = new T.MeshStandardMaterial({ color: '#f3f2ef', roughness: .5, clippingPlanes: [new T.Plane(new V3(0, 0, 1), 0)], clipShadows: true })      // cut at the floor: a letter comes up through it
@@ -184,13 +191,14 @@ const LET = (() => {
   return [[n, LN], [e, 2 * R]].map(([s, l]) => { const m = new T.Mesh(extr(s), matL); m.castShadow = m.receiveShadow = true; m.userData.l = l; lettres.add(m); return m })
 })()
 let MOT
+const BAS = RG.cz - RG.R
 { let x = RG.R; for (const m of LET) { x += ESP; m.position.x = x; x += m.userData.l } const d = BALLE.x + 34 - X0, c = (x - RG.R) / 2; MOT = { c: [c, 0, 400], w: 2 * Math.max((x + RG.R) / 2, (d - c) * 1.03), h: 800 } }
 
 // the opening's fall, in real time: from above the frame onto the shoulder of a letter, then over to the floor beside Nano, where it rolls to a stop. 0 is the hit on the letter
 const POSEE = new Q4().setFromEuler(new T.Euler(.35, .3, 0)), CHUTE = { l: [], de: 0, fin: 1, z0: 0, vz: 0, dx: 1, dy: 0 }, G_CHUTE = 7000, axeB = new V3()
 function prepareChute(haut) {
   const m = LET[1].position, R = RG.R, f = 14 * rad, pas = 1 / 240
-  const x0 = X0 + m.x + R + (R + 34) * Math.sin(f), y0 = -52, z0 = R + (R + 34) * Math.cos(f), dx = BALLE.x - x0, dy = BALLE.y - y0, D = Math.hypot(dx, dy)
+  const x0 = X0 + m.x + R + (R + 34) * Math.sin(f), y0 = -52, z0 = BAS + R + (R + 34) * Math.cos(f), dx = BALLE.x - x0, dy = BALLE.y - y0, D = Math.hypot(dx, dy)
   const h = Math.max(780, haut - z0), V = Math.sqrt(2 * G_CHUTE * h)
   const distV = v => { let d = 0, z = z0, vz = V * .5, sol = false; for (let n = 0; n < 2400 && v > 0; n++) { d += v * pas; if (sol) v -= 640 * pas; else { vz -= G_CHUTE * pas; z += vz * pas; if (z < 34) { z = 34; vz *= -.5; v *= .86; if (vz < 240) sol = true } } } return d }
   const joue = v => { const l = []; let d = 0, z = z0, vz = V * .5, a = 0, sol = false; for (let n = 0; n < 2400 && v > 0; n++) { l.push([d, z, a]); d += v * pas; a += v * pas / 34 * (sol ? 1 : .45); if (sol) v -= 640 * pas; else { vz -= G_CHUTE * pas; z += vz * pas; if (z < 34) { z = 34; vz *= -.5; v *= .86; if (vz < 240) sol = true } } } return l }
@@ -287,7 +295,7 @@ const m1 = new M4(), p1 = new V3(), q1 = new Q4(), v1 = new V3(), base = new M4(
 const LOCG = new V3(-166.7, 0, 18.9), qCur = {}, MAINS = neuves()
 const mainA = t => { const o = {}; for (const k of JOINTS) o[k] = P[k](t); return new M4().makeTranslation(P.x(t), 0, 0).multiply(pose(o, MAINS)[nomL.paume]) }, grip = t => LOCG.clone().applyMatrix4(mainA(t))
 // how each thing sits in the hand: straight up in the room halfway through its shot, turned the way the hand points, plus an angle, and held so many mm from its middle
-const REL = [[PRISE + .1, 0], [11.2, 0], [12.3, 0, 88], [13.5, 0, 14], [POSE, 35]].map(([t, a, d = 0], i) => { const H = mainA(t), e = H.elements, M = i ? new M4().makeRotationZ(Math.atan2(-e[1], -e[0]) + a * rad) : new M4().makeRotationFromQuaternion(POSEE); return H.clone().invert().multiply(M.setPosition(i ? grip(t) : new V3(BALLE.x, BALLE.y, 34))).multiply(new M4().makeTranslation(d, 0, 0)) })
+const REL = [[PRISE + .1, 0], [11.2, 0], [12.3, 0, 88], [13.5, 0], [POSE, 35]].map(([t, a, d = 0], i) => { const H = mainA(t), e = H.elements, M = i ? new M4().makeRotationZ(Math.atan2(-e[1], -e[0]) + a * rad) : new M4().makeRotationFromQuaternion(POSEE); return H.clone().invert().multiply(M.setPosition(i ? grip(t) : new V3(BALLE.x, BALLE.y, 34))).multiply(new M4().makeTranslation(d, 0, 0)) })
 const POSEE_M = mainA(POSE).multiply(REL[4])
 function objets(t) {
   const n = plan(t), main = LI[nomL.paume].BL; PRES.forEach(({ g }, i) => { g.visible = i === n })
@@ -304,7 +312,7 @@ function figure(t) {
   for (let i = 0; i < LI.length; i++) LI[i].BL.copy(base).multiply(LI[i].W)
   for (let i = 0; i < C.length; i++) { const b = C[i]; m1.copy(LI[b.l].BL).multiply(b.loc); b.lot.setMatrixAt(b.id, m1); b.M4.copy(m1) }
   lettres.visible = t < DEPART + 1.6
-  if (lettres.visible) for (let i = 0; i < 2; i++) { const m = LET[i], monte = 1 - (1 - clamp((t - 1.05 - .16 * i) / 1.55, 0, 1)) ** 4, part = adouci(clamp((t - DEPART + .1 - .14 * i) / .8, 0, 1)), s = t - 2.5, b = i === 1 && s > 0 ? 22 * Math.exp(-5.5 * s) * Math.sin(s * 21) : 0; m.visible = monte > 0 && part < 1; m.scale.z = 1 - b / 618; m.position.z = -(1 - monte + part) * 1.12 * 2 * RG.R }
+  if (lettres.visible) for (let i = 0; i < 2; i++) { const m = LET[i], monte = 1 - (1 - clamp((t - 1.05 - .16 * i) / 1.55, 0, 1)) ** 4, part = adouci(clamp((t - DEPART + .1 - .14 * i) / .8, 0, 1)), s = t - 2.5, b = i === 1 && s > 0 ? 22 * Math.exp(-5.5 * s) * Math.sin(s * 21) : 0; m.visible = monte > 0 && part < 1; m.position.z = BAS - b - (1 - monte + part) * 1.12 * (BAS + 2 * RG.R) }
   objets(t)
 }
 
