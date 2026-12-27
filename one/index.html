@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>One</title>
-<meta name="description" content="One, le premier robot grand public made in France. Il ramasse, il range, il débarrasse.">
+<title>Lino One</title>
+<meta name="description" content="Lino One, le premier robot grand public made in France. Il ramasse, il range, il débarrasse.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-430 -332 860 860'%3E%3Cg fill='%231d1d1f'%3E%3Ccircle r='256' fill='none' stroke='%231d1d1f' stroke-width='106'/%3E%3Cpath d='M123 270H185V347H291Q309 347 309 365V450A56 56 0 0 1 198 433H-198A56 56 0 0 1 -309 450V365Q-309 347 -291 347H123Z'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="one.css">
 <link rel="preload" href="attente.webp" as="image" fetchpriority="high">
@@ -17,7 +17,7 @@
 
 <nav aria-label="Menu"><div>
   <!-- the word of the film, in mm: One, down to a ring on its base, is the o; the n and the e have the ring's own radii (LET in one.js) and stand level with it, its base goes below the line -->
-  <a class="nom" href="./" aria-label="One"><svg viewBox="-312 -312 1990 821" aria-hidden="true"><path fill-rule="evenodd" d="M0 -309A309 309 0 1 0 0 309A309 309 0 1 0 0 -309ZM0 -213A213 213 0 1 1 0 213A213 213 0 1 1 0 -213Z"/><path d="M123 270H185V347H291Q309 347 309 365V450A56 56 0 0 1 198 433H-198A56 56 0 0 1 -309 450V365Q-309 347 -291 347H123Z"/><path d="M413 309V-309H509V-241A270 270 0 0 1 953 -39V309H857V-39A174 174 0 0 0 509 -39V309Z"/><path fill-rule="evenodd" d="M1366 -309A309 309 0 1 0 1602.7 198.6L1529.2 136.9A213 213 0 0 1 1157.4 43H1672A309 309 0 0 0 1366 -309ZM1366 -213A213 213 0 0 1 1574.6 -43H1157.4A213 213 0 0 1 1366 -213Z"/></svg></a>
+  <a class="nom" href="./" aria-label="Lino One"><svg viewBox="-2346 -505 4024 1014" aria-hidden="true"><path fill-rule="evenodd" d="M-2343 -502h96V309h-96ZM-2107 -309h96V309h-96ZM-2059 -502a62 62 0 1 1 0 124a62 62 0 1 1 0 -124ZM-1871 309V-309h96v68A270 270 0 0 1 -1331 -39V309h-96V-39A174 174 0 0 0 -1775 -39V309ZM-918 -309a309 309 0 1 0 0 618a309 309 0 1 0 0 -618Zm0 96a213 213 0 1 1 0 426a213 213 0 1 1 0 -426Z"/><path fill-rule="evenodd" d="M0 -309A309 309 0 1 0 0 309A309 309 0 1 0 0 -309ZM0 -213A213 213 0 1 1 0 213A213 213 0 1 1 0 -213Z"/><path d="M123 270H185V347H291Q309 347 309 365V450A56 56 0 0 1 198 433H-198A56 56 0 0 1 -309 450V365Q-309 347 -291 347H123Z"/><path d="M413 309V-309H509V-241A270 270 0 0 1 953 -39V309H857V-39A174 174 0 0 0 509 -39V309Z"/><path fill-rule="evenodd" d="M1366 -309A309 309 0 1 0 1602.7 198.6L1529.2 136.9A213 213 0 0 1 1157.4 43H1672A309 309 0 0 0 1366 -309ZM1366 -213A213 213 0 0 1 1574.6 -43H1157.4A213 213 0 0 1 1366 -213Z"/></svg></a>
   <a href="./" aria-current="true" data-en="Overview">Présentation</a>
   <a href="#maison" data-en="At home">À la maison</a>
   <a href="../nano/caracteristiques/" data-en="Tech Specs">Caractéristiques</a>
@@ -148,7 +148,6 @@
       <div><dt data-en="Battery">Batterie</dt><dd>Lithium-ion, 12 V, 30 Ah</dd></div>
       <div><dt data-en="Battery life">Autonomie</dt><dd data-en="8 h, wireless charging">8 h, recharge par induction</dd></div>
     </dl>
-    <p class="liens"><a href="../nano/caracteristiques/"><span data-en="See how it is made">Voir comment il est fait</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4.5 13.5 10 8 15.5"/></svg></a></p>
   </section>
 </main>
 
@@ -163,7 +162,7 @@
   if (qs) for (const a of document.querySelectorAll('a[href="./"], a[href^="../nano"]')) a.href += '?lang=' + qs
   if (/^fr\b/i.test(lang)) return
   window.__EN = true; document.documentElement.lang = 'en'
-  document.querySelector('meta[name="description"]').content = 'One, the first consumer robot made in France. It picks up, puts away and clears.'
+  document.querySelector('meta[name="description"]').content = 'Lino One, the first consumer robot made in France. It picks up, puts away and clears.'
   document.getElementById('attente').setAttribute('aria-label', 'Loading')
   for (const e of document.querySelectorAll('[data-en]')) e.innerHTML = e.dataset.en
   for (const e of document.querySelectorAll('[data-en-label]')) e.setAttribute('aria-label', e.dataset.enLabel)
