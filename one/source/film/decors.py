@@ -343,7 +343,10 @@ def vaisselle():
     n0 = len(OBJ); lathe(0, 0, [(0, 0), (60, 0), (70, 10), (130, 70), (150, 96), (144, 100), (122, 74), (62, 18), (0, 14)], W1, n=52); [ell(62 * math.cos(a), 62 * math.sin(a), 74, 42, 42, 40, W, 22) for a in (.3, 1.9, 3.4, 4.9)]; ell(0, 0, 122, 42, 42, 40, W, 22); groupe(n0, pose(1200, 480, H), (1200, 480, H), .36)
 
 # ---------- one mesh for each: position, normal, colour and its own shade, pivot and delay ----------
-SCENES = dict(jouets=jouets, entree=entree, linge=linge, salon=salon, vaisselle=vaisselle)
+SCENES, NOM = dict(jouets=jouets, entree=entree, linge=linge, salon=salon, vaisselle=vaisselle), 'film'
+if '--cartes' in sys.argv: NOM, ici = 'cartes', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../cartes/decors.py'); exec(compile(open(ici).read(), ici, 'exec'))      # the rooms and the tools of the cards instead
+seul = next((a[7:].split(',') for a in sys.argv if a.startswith('--seul=')), None)
+if seul: FORMES, SCENES = ({k: v for k, v in d.items() if k in seul} for d in (FORMES, SCENES))
 S.render.engine = 'CYCLES'; S.cycles.use_denoising = False; w = bpy.data.worlds.new('w'); S.world = w; S.render.bake.target = 'VERTEX_COLORS'
 srgb = lambda c: np.where(c <= .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055)
 head, blob, TOUS = [], b'', []
@@ -358,15 +361,15 @@ for nom, f in [*FORMES.items(), *SCENES.items()]:
     bpy.ops.object.select_all(action='DESELECT'); [q.select_set(True) for q in Q]; bpy.context.view_layer.objects.active = Q[0]; bpy.ops.object.join() if len(Q) > 1 else 0; o = bpy.context.view_layer.objects.active; me = o.data
     sol.hide_render = not decor; S.cycles.samples = 256; w.light_settings.distance = .5 if decor else .06; me.color_attributes.active_color = me.color_attributes['ombre']; bpy.ops.object.bake(type='AO'); me.calc_loop_triangles(); n = len(me.loops)
     def att(k): a = np.empty(n * 4, 'f4'); me.attributes[k].data.foreach_get('color', a); return a.reshape(-1, 4)
-    co = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('co', co); vi = np.empty(n, 'i4'); me.loops.foreach_get('vertex_index', vi); no = np.array([x.vector for x in me.corner_normals], 'f4'); P = np.round(co.reshape(-1, 3)[vi] * (2e3 if decor else 1e5))
+    co = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('co', co); vi = np.empty(n, 'i4'); me.loops.foreach_get('vertex_index', vi); no = np.array([x.vector for x in me.corner_normals], 'f4'); ech = .5 if decor else .01 if abs(co).max() < .32 else .02; P = np.round(co.reshape(-1, 3)[vi] * 1e3 / ech)
     om = att('ombre')[:, 0]; _, iv = np.unique(np.hstack([P, np.round(no * 40)]).astype('i4'), axis=0, return_inverse=True); iv = iv.ravel(); om = (np.bincount(iv, om) / np.bincount(iv))[iv][:, None]      # evened out between the corners that meet
     pv = np.round(att('piv')); PV, part = np.unique(pv, axis=0, return_inverse=True); part = part.ravel()
     if decor: P = P - 2 * pv[:, :3]
     R = np.hstack([part[:, None], P, np.round(no * 127), np.round(srgb(att('coul')[:, :3]) * 255), np.round(np.clip(.42 + .58 * om, 0, 1) * 255)]).astype('i4'); U, inv = np.unique(R, axis=0, return_inverse=True); inv = inv.ravel(); tri = np.empty(len(me.loop_triangles) * 3, 'i4'); me.loop_triangles.foreach_get('loops', tri); tri = tri.reshape(-1, 3); tri = tri[np.argsort(part[tri[:, 0]], kind='stable')]; ix = inv[tri].ravel(); assert len(U) < 65536, (nom, len(U))
-    n_ = np.bincount(part[tri[:, 0]], minlength=len(PV)) * 3; i_ = np.concatenate([[0], np.cumsum(n_)[:-1]]); head.append(dict(n=nom, nv=len(U), ni=len(ix), e=.5 if decor else .01, p=[[*map(int, p), int(a), int(b)] for p, a, b in zip(PV, i_, n_)])); z = U[:, :1] * 0
+    n_ = np.bincount(part[tri[:, 0]], minlength=len(PV)) * 3; i_ = np.concatenate([[0], np.cumsum(n_)[:-1]]); head.append(dict(n=nom, nv=len(U), ni=len(ix), e=ech, p=[[*map(int, p), int(a), int(b)] for p, a, b in zip(PV, i_, n_)])); z = U[:, :1] * 0
     blob += np.hstack([U[:, 1:4], z]).astype('<i2').tobytes() + np.hstack([U[:, 4:7], z]).astype('i1').tobytes() + U[:, 7:11].astype('u1').tobytes() + ix.astype('<u2').tobytes() + b'\0' * (-(len(ix) * 2) % 4)
     print(nom, len(PV), 'parts', len(U), 'vertices', len(ix) // 3, 'triangles', flush=True); TOUS.append((nom, o)); o.hide_render = True
-h = json.dumps(head).encode(); h += b' ' * (-len(h) % 4); z = gzip.compress(struct.pack('<I', len(h)) + h + blob, 9, mtime=0); open(f'{OUT}/film.bin', 'wb').write(z); print('film.bin', len(z) // 1024, 'KB')
+h = json.dumps(head).encode(); h += b' ' * (-len(h) % 4); z = gzip.compress(struct.pack('<I', len(h)) + h + blob, 9, mtime=0); open(f'{OUT}/{NOM}.bin', 'wb').write(z); print(NOM + '.bin', len(z) // 1024, 'KB')
 
 if VUE:
     mt = bpy.data.materials.new('v'); mt.use_nodes = True; nt = mt.node_tree; nt.nodes.clear(); bs, at, oo = nt.nodes.new('ShaderNodeBsdfDiffuse'), nt.nodes.new('ShaderNodeAttribute'), nt.nodes.new('ShaderNodeOutputMaterial'); at.attribute_name = 'coul'; nt.links.new(at.outputs['Color'], bs.inputs['Color']); nt.links.new(bs.outputs[0], oo.inputs[0])

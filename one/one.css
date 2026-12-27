@@ -4,7 +4,7 @@
 * { box-sizing: border-box; margin: 0; min-width: 0 }
 html { background: #fff; -webkit-text-size-adjust: 100%; scroll-padding-top: var(--barre) }
 body { font: 400 17px/1.47 -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Helvetica Neue', Arial, sans-serif; letter-spacing: -.022em; color: var(--encre); -webkit-font-smoothing: antialiased; overflow-x: clip }
-h1, h2, .mot, b, dd { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Helvetica Neue', Arial, sans-serif }
+h1, h2, .mot, b { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Helvetica Neue', Arial, sans-serif }
 a { color: inherit; text-decoration: none }
 
 /* the menu: it comes down once the word is there */
@@ -61,13 +61,15 @@ dialog h2 { font-weight: 600; font-size: 28px; line-height: 1.14; letter-spacing
 #maison { position: relative; margin-top: calc(var(--ecart) - var(--leve, var(--ecart))); padding: 0 var(--marge) 28px; scroll-margin-top: calc(.5 * var(--ecart)) }
 #maison > * { max-width: 1440px; margin-left: auto; margin-right: auto }
 #maison > h2 { font-weight: 600; font-size: clamp(44px, 5.6vw, 104px); line-height: 1.05; letter-spacing: -.035em }
-ul { list-style: none; padding: 0; margin-top: clamp(22px, 3.4vh, 38px); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 22px) }
-li { grid-column: span 2 } li:nth-child(-n+2) { grid-column: span 3 }
-li a { position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 28px; background: var(--gris); padding: clamp(22px, 2.1vw, 34px) clamp(22px, 2.1vw, 34px) 0 }
-li b { font-weight: 600; font-size: clamp(24px, 2.1vw, 36px); line-height: 1.1; letter-spacing: -.025em } li span { margin-top: 6px; color: var(--doux); font-size: clamp(16px, 1.15vw, 19px); line-height: 1.38 }
-li img { display: block; width: calc(100% + 2 * clamp(22px, 2.1vw, 34px)); max-width: none; margin: 8px calc(-1 * clamp(22px, 2.1vw, 34px)) 0; aspect-ratio: 3 / 2.3; object-fit: cover; transition: transform .8s cubic-bezier(.2, .7, .2, 1) } li:nth-child(-n+2) img { aspect-ratio: 3 / 1.75 } li a:hover img { transform: scale(1.025) }
-dl { margin-top: var(--ecart); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 3vw } dl div { display: flex; flex-direction: column; gap: 4px }
-dd { font-weight: 600; font-size: clamp(26px, 2.8vw, 48px); line-height: 1.08; letter-spacing: -.03em } dt { color: var(--doux); font-size: clamp(16px, 1.15vw, 19px) }
+#technique { padding-top: calc(1.5 * var(--ecart)) }
+/* the cards: the film's own studio, the thing One works on in orange */
+ul { list-style: none; padding: 0; margin-top: clamp(22px, 3.4vh, 38px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 18px); --p: clamp(20px, 1.8vw, 30px) }
+li { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 28px; background: radial-gradient(120% 90% at 50% 40%, #fbfbfc 20%, #f3f4f6 72%, #eceef1); padding-top: var(--p) } .l2 { grid-column: span 2 } .l4 { grid-column: 1 / -1 }
+li b { padding: 0 var(--p); font-weight: 600; font-size: clamp(23px, 2vw, 34px); line-height: 1.08; letter-spacing: -.032em } li span { padding: 0 var(--p); margin-top: 7px; color: var(--doux); font-size: clamp(15px, 1.12vw, 18px); line-height: 1.36; text-wrap: pretty }
+li i { position: relative; display: block; flex: 1 1 auto; margin-top: 12px; aspect-ratio: 700 / 760 } .l2 i { aspect-ratio: 1424 / 760 } li img, .cotes { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover } .fondu img { -webkit-mask-image: linear-gradient(transparent, #000 15%); mask-image: linear-gradient(transparent, #000 15%) } li img { transition: transform .8s cubic-bezier(.2, .7, .2, 1) } li:hover img { transform: scale(1.02) } li:hover .cotes { transform: scale(1.02) }
+.l4 { aspect-ratio: 2160 / 840; justify-content: center; padding: 0 } .l4 b, .l4 span { position: relative; z-index: 1; width: 40% } .l4 b { font-size: clamp(34px, 3.9vw, 68px) } .l4 span { margin-top: 14px; font-size: clamp(17px, 1.4vw, 22px) } .l4 b, .l4 span { padding-left: calc(1.6 * var(--p)) } .l4 i { position: absolute; inset: 0; margin: 0; aspect-ratio: auto } .l4 img { object-position: 50% 0 }
+.cotes { overflow: visible; transition: transform .8s cubic-bezier(.2, .7, .2, 1) } .cotes path { fill: none; stroke: #ff5a14; stroke-width: 3 } .cotes text { font: 600 38px -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, sans-serif; letter-spacing: -.02em; fill: var(--encre) }
+@supports (animation-timeline: view()) { li { animation: vient linear both; animation-timeline: view(); animation-range: entry 0% entry 45% } @keyframes vient { from { opacity: 0; transform: translateY(44px) } } }
 .agir { margin-top: calc(.8 * var(--ecart)); display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px 40px } .agir .liens { margin-top: 13px }
 footer { margin-top: calc(.8 * var(--ecart)); padding-top: 16px; border-top: 1px solid #d2d2d7 } footer p { color: var(--doux); font-size: 12px; line-height: 1.5; letter-spacing: -.01em; max-width: 60em }
 :focus-visible { outline: 3px solid var(--bleu); outline-offset: 4px; border-radius: 6px }
@@ -76,7 +78,11 @@ footer { margin-top: calc(.8 * var(--ecart)); padding-top: 16px; border-top: 1px
 @media (max-aspect-ratio: 9/10) {
   .mot, .fin { left: 24px; right: 24px; top: auto; bottom: calc(var(--pied) + 112px); margin: 0; font-size: clamp(38px, 10.9vw, 96px); white-space: normal } .fin { font-size: clamp(38px, 10.6vw, 84px) } .liens { margin-top: 16px }
   .signe { font-size: 16px; left: 8px; right: 8px }
-  li, li:nth-child(-n+2) { grid-column: span 6 } li:nth-child(n) img { aspect-ratio: 3 / 2 } dl { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
+@media (max-width: 1100px) { ul { --p: 18px } li b { font-size: 21px } li span { font-size: 14.5px } .l2 b { font-size: 24px } }
+@media (max-width: 860px) {
+  ul { grid-template-columns: repeat(2, minmax(0, 1fr)) } .l4 { aspect-ratio: auto; justify-content: flex-start; padding-top: var(--p) } .l4 b, .l4 span { width: auto; padding-left: var(--p) } .l4 i { position: relative; margin-top: 12px; aspect-ratio: 3 / 2 } .l4 img { object-position: 66% 50% }
+}
+@media (max-width: 520px) { ul { --p: 16px } li { border-radius: 22px } li b { font-size: 20px } li span { font-size: 14px } .l2 b, .l4 b { font-size: 26px } .l2 span, .l4 span { font-size: 16px } .cotes text { font-size: 50px } .cotes path { stroke-width: 5 } }
 @media (max-width: 520px) { nav .nom + a { display: none } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } html { scroll-behavior: auto } }

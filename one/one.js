@@ -440,7 +440,8 @@ function boucle(ici) {
   const court = joue && !couvert && (!s || t < DEPART - .2)      // the film waits while the page is scrolled, but the word is written to the end
   if (court) { t = Math.min(FIN, t + dt); if (t >= FIN) joue = false; sale = true }
   if (!o.tient && (Math.abs(o.a) + Math.abs(o.e) > .02 || Math.abs(o.va) > .02)) { const f = Math.exp(-3.2 * dt); o.a = o.a * f + o.va * dt * 60; o.e *= f; o.va *= f; sale = true }
-  if (sale && !couvert) {
+  if (sale && couvert) { sale = false; habille(t) }      // the film is out of sight, but the cards still have to appear after a jump down the page
+  if (sale) {
     sale = false; image()
     if (brut > .003 && brut < .08) { lent += (brut - lent) * .06; if (lent > .024 && finesse > 1.25) { if (++nLents > 24) { finesse = Math.max(1.25, finesse - .25); nLents = 0; lent = .014; rendu.setPixelRatio(finesse); rendu.setSize(W, H, false); sale = true } } else nLents = 0 }
   }

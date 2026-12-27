@@ -65,22 +65,36 @@
   </header>
 
   <section id="maison">
-    <h2 data-en="You come home.<br>It’s already tidy.">Vous rentrez.<br>C’est déjà rangé.</h2>
+    <!-- the pictures: source/cartes. l2, l4: how many columns out of four; the order fills whole rows, on two columns too. fondu: the room goes out of the picture at the top, it fades there -->
+    <h2 data-en="You come home.<br>It’s already done.">Vous rentrez.<br>C’est déjà fait.</h2>
     <ul>
-      <li><a href="#" data-va="6.5"><b data-en="Toys">Les jouets</b><span data-en="It picks them up off the floor, one by one.">Il les ramasse par terre, un par un.</span><img src="images/jouets.webp" alt="" loading="lazy"></a></li>
-      <li><a href="#" data-va="14.05"><b data-en="Dishes">La vaisselle</b><span data-en="The mug goes from the living room to the sink.">Le mug passe du salon à l’évier.</span><img src="images/vaisselle.webp" alt="" loading="lazy"></a></li>
-      <li><a href="#" data-va="10.6"><b data-en="Shoes">Les chaussures</b><span data-en="Back in pairs, under the bench.">Par paires, sous le banc.</span><img src="images/entree.webp" alt="" loading="lazy"></a></li>
-      <li><a href="#" data-va="11.75"><b data-en="Laundry">Le linge</b><span data-en="The towel goes back on its pile.">La serviette retourne sur la pile.</span><img src="images/linge.webp" alt="" loading="lazy"></a></li>
-      <li><a href="#" data-va="12.9"><b data-en="The remote">La télécommande</b><span data-en="Always in the same place.">Toujours à la même place.</span><img src="images/salon.webp" alt="" loading="lazy"></a></li>
+      <li class="l2"><b data-en="Whatever is lying around.">Tout ce qui traîne.</b><span data-en="Toys, clothes, papers. It picks them up off the floor, one at a time.">Jouets, vêtements, papiers. Il ramasse par terre, un objet à la fois.</span><i class="fondu"><img src="images/jouets.webp" alt="" width="1424" height="760" loading="lazy"></i></li>
+      <li><b data-en="Windows.">Les vitres.</b><span data-en="Up to 1.80 m high, no stepladder.">Jusqu’à 1,80 m, sans escabeau.</span><i class="fondu"><img src="images/vitres.webp" alt="" width="700" height="760" loading="lazy"></i></li>
+      <li><b data-en="The toilet.">Les toilettes.</b><span data-en="It scrubs the bowl for you.">Il frotte la cuvette à votre place.</span><i><img src="images/toilettes.webp" alt="" width="700" height="760" loading="lazy"></i></li>
+      <li><b data-en="Mirrors.">Les miroirs.</b><span data-en="One wipe, no more marks.">Un coup de chiffon, plus de traces.</span><i><img src="images/miroirs.webp" alt="" width="700" height="760" loading="lazy"></i></li>
+      <li><b data-en="Dust.">La poussière.</b><span data-en="It runs the duster along the shelves.">Il passe le plumeau sur les étagères.</span><i class="fondu"><img src="images/plumeau.webp" alt="" width="700" height="760" loading="lazy"></i></li>
+      <li class="l2"><b data-en="The dishwasher.">Le lave-vaisselle.</b><span data-en="It empties it and puts the dishes away.">Il le vide et range la vaisselle.</span><i><img src="images/lave_vaisselle.webp" alt="" width="1424" height="760" loading="lazy"></i></li>
+      <li class="l4"><b data-en="It keeps watch.">Il monte la garde.</b><span data-en="It does its rounds and listens. A loud noise, a smoke alarm: it switches to response mode, goes to look and lets you know.">Il fait sa ronde et il écoute. Un bruit fort, une alarme incendie : il passe en mode intervention, va voir et vous prévient.</span><i><img src="images/garde.webp" alt="" width="2160" height="840" loading="lazy"></i></li>
+      <li class="l2"><b data-en="Laundry.">Le linge.</b><span data-en="Out of the washing machine, into the dryer.">Il le sort de la machine et le met au sèche-linge.</span><i><img src="images/linge.webp" alt="" width="1424" height="760" loading="lazy"></i></li>
+      <li><b data-en="Appliances.">Les machines.</b><span data-en="It starts the dishwasher and the washing machine.">Il lance le lave-vaisselle et le lave-linge.</span><i><img src="images/machines.webp" alt="" width="700" height="760" loading="lazy"></i></li>
+      <li><b data-en="Cupboards.">Les placards.</b><span data-en="It closes the doors left open.">Il referme les portes restées ouvertes.</span><i class="fondu"><img src="images/placards.webp" alt="" width="700" height="760" loading="lazy"></i></li>
+      <li><b data-en="Tables.">Les tables.</b><span data-en="It clears them, then wipes them.">Il débarrasse, puis il essuie.</span><i><img src="images/tables.webp" alt="" width="700" height="760" loading="lazy"></i></li>
+      <li><b data-en="The sink.">L’évier.</b><span data-en="It scrubs and rinses.">Il frotte et il rince.</span><i><img src="images/evier.webp" alt="" width="700" height="760" loading="lazy"></i></li>
+      <li class="l2"><b data-en="Shoes.">Les chaussures.</b><span data-en="Back in pairs, under the bench.">Par paires, sous le banc.</span><i class="fondu"><img src="images/chaussures.webp" alt="" width="1424" height="760" loading="lazy"></i></li>
     </ul>
-    <dl>
-      <div><dd data-en="8 hours">8 heures</dd><dt data-en="of battery life">d’autonomie</dt></div>
-      <div><dd>77 cm</dd><dt data-en="high once folded">de haut une fois replié</dt></div>
-      <div><dd>65 × 27 cm</dd><dt data-en="on the floor">au sol</dt></div>
-      <div><dd data-en="A few screws">Quelques vis</dd><dt data-en="to repair it">pour le réparer</dt></div>
-    </dl>
+    <h2 id="technique" data-en="Packed with<br>technology.">Un condensé<br>de technologie.</h2>
+    <ul>
+      <li class="l2"><b data-en="Compact, yet tall.">Compact, mais grand.</b><span data-en="Folded, it takes 65 × 27 cm on the floor. Unfolded, it places an object at 1.80 m.">Plié, il prend 65 × 27 cm au sol. Déplié, il pose un objet à 1,80 m.</span><i><img src="images/dimensions.webp" alt="" width="1424" height="760" loading="lazy"><svg class="cotes" viewBox="0 0 1424 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M187 692h28M187 425h28M201 692V425M237 716v24M462 716v24M237 728H462M809 692h28M809 244h28M823 692V244M1192 692h28M1192 64h28M1206 692V64"/><text x="180" y="572" text-anchor="end">77 cm</text><text x="482" y="742">65 cm</text><text x="800" y="482" text-anchor="end" data-en="1.29 m">1,29 m</text><text x="1230" y="392" data-en="1.80 m">1,80 m</text></svg></i></li>
+      <li><b data-en="8 hours.">8 heures.</b><span data-en="Then it goes back to charge on its own, with no cable.">Puis il rentre seul se recharger, sans fil.</span><i><img src="images/autonomie.webp" alt="" width="700" height="760" loading="lazy"></i></li>
+      <li><b data-en="A 72 cm arm.">72 cm de bras.</b><span data-en="It carries up to 500 g.">Il porte jusqu’à 500 g.</span><i><img src="images/bras.webp" alt="" width="700" height="760" loading="lazy"></i></li>
+      <li><b data-en="4 wheels.">4 roues.</b><span data-en="Forward, backward, and turning on the spot.">Il avance, il recule, il tourne sur place.</span><i class="fondu"><img src="images/roues.webp" alt="" width="700" height="760" loading="lazy"></i></li>
+      <li><b data-en="11 motors.">11 moteurs.</b><span data-en="7 from the body to the hand, 4 for the wheels.">7 du corps à la main, 4 pour les roues.</span><i><img src="images/moteurs.webp" alt="" width="700" height="760" loading="lazy"></i></li>
+      <li class="l2"><b data-en="Advanced vision.">Une vision avancée.</b><span data-en="A 360° LiDAR, a depth camera and a camera in the hand.">Un LiDAR à 360°, une caméra de profondeur et une caméra dans la main.</span><i><img src="images/vision.webp" alt="" width="1424" height="760" loading="lazy"></i></li>
+      <li class="l2"><b data-en="AI on board.">L’IA à bord.</b><span data-en="A Raspberry Pi 5 in the base. Real time, to the tip of the hand.">Un Raspberry Pi 5 dans le socle. Temps réel, jusqu’au bout de la main.</span><i><img src="images/ia.webp" alt="" width="1424" height="760" loading="lazy"></i></li>
+      <li class="l2"><b data-en="Built to last.">Conçu pour durer.</b><span data-en="Remove a few screws, and the part is swapped.">Quelques vis à retirer, et la pièce est changée.</span><i><img src="images/reparer.webp" alt="" width="1424" height="760" loading="lazy"></i></li>
+    </ul>
     <div class="agir"><div class="achat"><a class="plein" href="#precommande" data-en="Pre-order">Précommander</a><p data-en="Estimated delivery in 2028">Livraison estimée en 2028</p></div><p class="liens"><a href="../nano/caracteristiques/"><span data-en="See how it is made">Voir comment il est fait</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4.5 13.5 10 8 15.5"/></svg></a></p></div>
-    <footer><p data-en="The robot in the film is the real 3D model of One. Its movements come from calculation. The first unit is yet to be built and measured.">Le robot du film est la vraie 3D de One. Ses gestes viennent du calcul. Le premier exemplaire reste à construire et à mesurer.</p></footer>
+    <footer><p data-en="The robot in the pictures is the real 3D model of One. Its movements come from calculation. The first unit is yet to be built and measured. The tasks shown are the ones planned for delivery.">Le robot des images est la vraie 3D de One. Ses gestes viennent du calcul. Le premier exemplaire reste à construire et à mesurer. Les tâches montrées sont celles prévues à la livraison.</p></footer>
   </section>
 </main>
 
