@@ -11,7 +11,7 @@ for (const n of seul ? seul.split(',') : await g.evaluate(() => Object.keys(V.CA
   const [d, t] = await g.evaluate(async (n, u) => { const c = await V.monte(n), [L, H] = c.t, o = V.feuille(L, H); V.dessine(c, u ?? c.image ?? c.de ?? 0, o.getContext('2d'), L, H, 2); return [o.toDataURL('image/webp', .86), c.traits] }, n, u === undefined ? null : +u), o = Buffer.from(d.split(',')[1], 'base64')
   fs.writeFileSync(`${dst}/${n}.webp`, o); console.log(n, o.length >> 10, 'KB')
   if (t?.length && u === undefined) {
-    const s = t.map(k => `<g${k.o < 1 ? ` style="opacity:${k.o}"` : ''}><path d="${k.d}"/><text x="${k.x}" y="${k.y}" dy="${k.dy}" text-anchor="${{ g: 'end', d: 'start', b: 'middle' }[k.ou]}"${/ m$/.test(k.texte) ? ` data-en="${k.texte.replace(',', '.')}"` : ''}>${k.texte}</text></g>`).join('')
+    const s = t.map(k => `<g${k.o < 1 ? ` style="opacity:${k.o}"` : ''}><path d="${k.d}"/><text x="${k.x}" y="${k.y}" dy="${k.dy}" text-anchor="${{ g: 'end', d: 'start', b: 'middle' }[k.ou]}"${/ m$/.test(k.texte) ? ` data-en="${k.texte.replace(',', '.')}"` : k.en && k.en !== k.texte ? ` data-en="${k.en}"` : ''}>${k.texte}</text></g>`).join('')
     fs.writeFileSync(page, fs.readFileSync(page, 'utf8').replace(new RegExp(`(<img src="images/${n}\\.webp"[^>]*><svg class="cotes"[^>]*>).*?(</svg>)`), (_, a, z) => a + s + z))
   }
 }
