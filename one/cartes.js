@@ -1,60 +1,60 @@
 // The cards. Under the mouse, each plays its own scene, live: the robot of the film, put in a room of source/cartes.
-// Everything is a pure function of u, from 0 to 1 and round again: u = 0 is the still picture (source/cartes/images.mjs draws it from here), and the mouse only sets how fast u goes.
+// Everything is a pure function of u, from -1, the beginning, to 1, the end, once and no more. u = 0 is the still picture (source/cartes/images.mjs draws it from here), somewhere on the way, so that the scene answers the mouse both ways.
 // Robot frame, in mm: One stands at 0, x forward, y away from the visitor, z up.
 const rad = Math.PI / 180, TAU = 2 * Math.PI, S = (u, k = 1) => Math.sin(TAU * k * u), O = (u, k = 1) => (1 - Math.cos(TAU * k * u)) / 2      // O: there and back, 0 at both ends
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u) }, adouci = u => u * u * u * (u * (u * 6 - 15) + 10), mel = (a, b, u) => a + (b - a) * u
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u) }, adouci = u => u * u * u * (u * (u * 6 - 15) + 10), mel = (a, b, u) => a + (b - a) * u, fr = x => x - Math.floor(x)
+const par = (a, b, c) => u => b + (c - a) / 2 * u + ((a + c) / 2 - b) * u * u      // from a to c, through b on the picture. b keeps to the middle half, or it would turn back
 const P = [700, 760], G = [1424, 760], OR = '#ff5a14'      // P, G: a small card, a wide one
 const autour = (r, a, z) => [-261 + r * Math.cos(a * rad), r * Math.sin(a * rad), z]      // on an arc around the axis of J2, a in degrees
 
-/* s: seconds for one turn. geste: main, where the hand is, f, how far it points down (degrees), j7, how open the fingers are. outil: what it holds, along the hand or along dir, its flat side towards face, rolled by a.
-   vue: what the camera looks at, from where, and the height of the picture in mm. plus: what else is there, and how it moves. va: how far One has rolled, tours: how many turns its wheels make on the spot */
+/* geste: main, where the hand is, f, how far it points down (degrees), j7, how open the fingers are. outil: what it holds, along the hand or along dir, its flat side towards face, rolled by a.
+   vue: what the camera looks at, from where, and the height of the picture in mm. plus: what else is there, and how it moves. va: how far One has rolled, tours: how many turns its wheels make on the spot, each way. film: taken from the film, t0 seconds in, dt before and after */
 export const CARTES = {
-  jouets: { s: 5.4, film: { salle: 0, objet: 0, t0: 9.35, t: u => 9.25 + 1.15 * Math.sin(TAU * u + .0871) }, vue: { c: [420, -40, 560], az: -80, el: 9, h: 1400 }, t: G },
-  chaussures: { s: 5.4, film: { salle: 1, objet: 1, t0: 11.3, t: u => 11.2 + .9 * Math.sin(TAU * u + .1113) }, vue: { c: [420, 200, 760], az: -80, el: 7, h: 1900 }, t: G },
-  toilettes: { s: 3.2, decor: 'wc', outil: 'brosse', geste: u => ({ main: [560 - 44 * O(u, 2), 6 + 32 * S(u, 2), 655 + 10 * O(u)], f: 62, j7: 20 }), vue: { c: [290, 0, 690], az: -70, el: 14, h: 1560 }, t: P },
-  vitres: { s: 5.2, decor: 'vitre', outil: 'raclette', face: [0, 1, 0], geste: u => ({ main: [330, 398, 1690 - 400 * O(u)], f: -22, j7: 20 }), plus: essuie, vue: { c: [190, 200, 1330], az: -98, el: 4, h: 1500 }, t: P },
-  miroirs: { s: 3.6, decor: 'miroir', outil: 'chiffon', dir: [0, 1, 0], geste: u => ({ main: [420 + 108 * Math.cos(TAU * u + 3.7296), 485, 1560 + 108 * Math.sin(TAU * u + 3.7296)], f: 0, j7: 10 }), vue: { c: [190, 200, 1240], az: -104, el: 6, h: 1640 }, t: P, miroir: { y: 519, x: 420, z: 1560, r: 429 } },
-  tables: { s: 4.6, decor: 'table', outil: 'chiffon', dir: [0, 0, -1], geste: u => ({ main: autour(955.3 - 14 * O(u, 2), -5.41 + 11 * S(u), 766), f: 60, j7: 10 }), plus: miettes, vue: { c: [450, 0, 790], az: -76, el: 17, h: 1660 }, t: P },
-  evier: { s: 3, decor: 'evier', outil: 'eponge', geste: u => ({ main: [690 + 40 * S(u, 2), -30 + 70 * O(u, 2), 890 + 5 * S(u)], f: 55, j7: 46 }), vue: { c: [500, 0, 1050], az: -64, el: 24, h: 1080 }, t: P },
-  lave_vaisselle: { s: 5, decor: 'lave_vaisselle', outil: 'assiette', dir: [0, 0, -1], a: 90, geste: u => { const w = O(u), h = adouci(clamp(w * 1.5)); return { main: [545 + 150 * w, -230 + 200 * adouci(w), 700 + 420 * h], f: 78 - 40 * h, j7: 3 } }, vue: { c: [640, -60, 650], az: -66, el: 17, h: 1560 }, t: G },
-  linge: { s: 4.6, decor: 'machines', outil: 'serviette', a: 90, geste: u => { const w = O(u), k = -(u < .5 ? .05 : .26) * S(u) * w ** .6; return { main: [718 + 32 * w, -192 - 20 * w, 885 + 110 * w], f: 70 - 30 * w, j7: 8, dir: [Math.sin(k), 0, -Math.cos(k)] } }, vue: { c: [780, 0, 660], az: -80, el: 12, h: 1560 }, t: G },
-  machines: { s: 3.2, decor: 'lancer', geste: u => ({ main: [613 - 90 * (sm(.1, .36, u) - sm(.6, .9, u)), 28, 779 + 16 * (sm(.1, .4, u) - sm(.6, .9, u))], f: 0, j7: 0 }), plus: bouton, vue: { c: [440, 0, 740], az: -128, el: 14, h: 1420 }, t: P },
-  placards: { s: 4.4, decor: 'placard', geste: u => { const a = PORTE(u) - 2.97, e = ECART(u); return { main: [430 + 367 * Math.cos(a * rad) + e * Math.sin(PORTE(u) * rad), 260 + 367 * Math.sin(a * rad) - e * Math.cos(PORTE(u) * rad), 1240], f: 0, j7: 0 } }, plus: ({ parts }) => u => { parts[100][0].rotation.z = (PORTE(u) + 50) * rad }, vue: { c: [470, 100, 960], az: -74, el: 7, h: 1960 }, t: P },
-  plumeau: { s: 4, decor: 'etagere', outil: 'plumeau', geste: u => ({ main: [480 + 110 * O(u), -20 + 34 * S(u, 2), 1592 + 7 * S(u, 4)], f: -4 + 5 * S(u, 4), j7: 18 }), vue: { c: [520, 0, 1300], az: -78, el: 6, h: 1500 }, t: P },
-  garde: { s: 7, decor: 'garde', va: u => 430 * O(u), geste: u => ({ main: autour(781 - 60 * O(u, 2), 34 * S(u, 2), 1420 - 90 * O(u, 2)), f: -12, j7: 26 }), plus: alerte, vue: { c: [-520, 0, 975], az: -72, el: 12, h: 2180 }, t: [2160, 840] },
-  dimensions: { s: 7, fixe: { vue: { c: [1050, 0, 900], az: -90, el: 3, h: 2180 } }, q: deplie, outil: '@0', taille: u => 1 - sm(.12, .3, O(u)), vue: { c: [-700, 0, 900], az: -90, el: 3, h: 2180 }, t: G },
-  autonomie: { s: 5, plie: true, charge: true, vue: { c: [58, 0, 330], az: -72, el: 19, h: 1600 }, t: P },
-  bras: { s: 4, outil: '@4', debout: 35, geste: u => ({ main: [700 - 190 * O(u), 0, 1190 + 70 * S(u)], f: 8, j7: 67 }), vue: { c: [430, 0, 1190], az: -76, el: 8, h: 960 }, t: P },
-  roues: { s: 2.4, plie: true, tours: 1, vue: { c: [252, -150, 58], az: -58, el: 12, h: 300 }, t: P },
-  moteurs: { s: 5, tours: 2, geste: u => ({ main: [600 - 130 * O(u), 190 * S(u), 1330 - 150 * O(u) + 20 * S(u, 2)], f: 20 - 20 * O(u), j7: 30 + 30 * O(u, 2) }), filtre: /^(moteur_|servo_|mecanisme_)/, teinte: () => true, vue: { c: [120, 0, 690], az: -76, el: 8, h: 1600 }, t: P },
-  vision: { s: 5, geste: u => ({ main: autour(901, 15 * S(u), 1230), f: 16, j7: 30 }), plus: voit, vue: { c: [640, 300, 760], az: -66, el: 15, h: 2050 }, t: G },
-  ia: { s: 4.4, geste: u => ({ main: [640 - 110 * O(u), 150 * S(u), 1330 - 130 * O(u) + 20 * S(u, 2)], f: 12, j7: 30 }), filtre: /^(calculateur|cable|faisceau_|carte|hub_usb|camera_)/, teinte: b => b.f === 'calculateur' || b.mat === 3, onde: true, lueur: 'calculateur', vue: { c: [60, 0, 660], az: -74, el: 9, h: 1560 }, t: G },
-  reparer: { s: 8, pieces: true, vue: { c: [20, 0, 0], az: -90, el: 60, h: 1500 }, t: G },
+  jouets: { film: { salle: 0, objet: 0, t0: 9.35, dt: 1.05 }, vue: { c: [420, -40, 560], az: -80, el: 9, h: 1400 }, t: G },
+  chaussures: { film: { salle: 1, objet: 1, t0: 11.3, dt: .8 }, vue: { c: [420, 200, 760], az: -80, el: 7, h: 1900 }, t: G },
+  toilettes: { decor: 'wc', outil: 'brosse', geste: u => ({ main: [560 - 44 * O(u), 6 + 32 * S(u), 655 + 10 * O(u, .5)], f: 62, j7: 20 }), vue: { c: [290, 0, 690], az: -70, el: 14, h: 1560 }, t: P },
+  vitres: { decor: 'vitre', outil: 'raclette', face: [0, 1, 0], geste: u => ({ main: [330, 398, LAME(u)], f: -22, j7: 20 }), plus: essuie, vue: { c: [190, 200, 1330], az: -98, el: 4, h: 1500 }, t: P },
+  miroirs: { decor: 'miroir', outil: 'chiffon', dir: [0, 1, 0], geste: u => ({ main: [420 + 108 * Math.cos(3.7296 - 4 * u), 485, 1560 + 108 * Math.sin(3.7296 - 4 * u)], f: 0, j7: 10 }), vue: { c: [190, 200, 1240], az: -104, el: 6, h: 1640 }, t: P, miroir: { y: 519, x: 420, z: 1560, r: 429 } },
+  tables: { decor: 'table', outil: 'chiffon', dir: [0, 0, -1], geste: u => ({ main: autour(955.3 - 14 * (BALAI(u) / 11) ** 2, -5.41 + BALAI(u), 766), f: 60, j7: 10 }), plus: miettes, vue: { c: [450, 0, 790], az: -76, el: 17, h: 1660 }, t: P },
+  evier: { decor: 'evier', outil: 'eponge', geste: u => ({ main: [690 + 40 * S(u), -30 + 70 * O(u), 890 + 5 * S(u, .5)], f: 55, j7: 46 }), vue: { c: [500, 0, 1050], az: -64, el: 24, h: 1080 }, t: P },
+  lave_vaisselle: { decor: 'lave_vaisselle', outil: 'assiette', dir: [0, 0, -1], a: 90, geste: u => { const w = TIERS(u), h = adouci(clamp(w * 1.5)); return { main: [545 + 150 * w, -230 + 200 * adouci(w), 700 + 420 * h], f: 78 - 40 * h, j7: 3 } }, vue: { c: [640, -60, 650], az: -66, el: 17, h: 1560 }, t: G },
+  linge: { decor: 'machines', outil: 'serviette', a: 90, geste: u => { const w = TIERS(u), k = -.1 * Math.sqrt(w * (1 - w)) * w ** .6; return { main: [718 + 70 * w, -192 - 48 * w, 885 + 330 * w], f: 70 - 30 * w, j7: 8, dir: [Math.sin(k), 0, -Math.cos(k)] } }, vue: { c: [780, 0, 660], az: -80, el: 12, h: 1560 }, t: G },
+  machines: { decor: 'lancer', geste: u => ({ main: [613 - 90 * sm(.25, u < 0 ? 1 : .9, Math.abs(u)), 28, 779 + 16 * sm(.25, 1, Math.abs(u))], f: 0, j7: 0 }), plus: bouton, vue: { c: [440, 0, 740], az: -128, el: 14, h: 1420 }, t: P },
+  placards: { decor: 'placard', geste: u => { const a = PORTE(u) - 2.97, e = ECART(u); return { main: [430 + 367 * Math.cos(a * rad) + e * Math.sin(PORTE(u) * rad), 260 + 367 * Math.sin(a * rad) - e * Math.cos(PORTE(u) * rad), 1240], f: 0, j7: 0 } }, plus: ({ parts }) => u => { parts[100][0].rotation.z = (PORTE(u) + 50) * rad }, vue: { c: [470, 100, 960], az: -74, el: 7, h: 1960 }, t: P },
+  plumeau: { decor: 'etagere', outil: 'plumeau', geste: u => { const w = TIERS(u); return { main: [480 + 110 * w, -20 + 34 * S(w), 1592 + 7 * S(w, 2)], f: -4 + 5 * S(w, 2), j7: 18 } }, vue: { c: [520, 0, 1300], az: -78, el: 6, h: 1500 }, t: P },
+  garde: { decor: 'garde', va: par(-300, 0, 330), geste: u => ({ main: autour(781 - 60 * O(u, .5), 34 * S(u, .5), 1420 - 90 * O(u, .5)), f: -12, j7: 26 }), plus: alerte, vue: { c: [-520, 0, 975], az: -72, el: 12, h: 2180 }, t: [2160, 840] },
+  dimensions: { fixe: { vue: { c: [1050, 0, 900], az: -90, el: 3, h: 2180 } }, q: deplie, outil: '@0', taille: u => 1 - sm(.12, .3, O(u, .5)), vue: { c: [-700, 0, 900], az: -90, el: 3, h: 2180 }, t: G },
+  autonomie: { plie: true, charge: true, vue: { c: [58, 0, 330], az: -72, el: 19, h: 1600 }, t: P },
+  bras: { outil: '@4', debout: 35, geste: u => ({ main: [700 - 120 * u * u, 0, 1190 + 170 * u], f: 8 - 14 * u, j7: 67 }), vue: { c: [430, 0, 1190], az: -76, el: 8, h: 960 }, t: P },
+  roues: { plie: true, tours: 1, vue: { c: [252, -150, 58], az: -58, el: 12, h: 300 }, t: P },
+  moteurs: { tours: 1, geste: u => ({ main: [605 + 125 * u, 150 * u, HAUT(u)], f: 24 - 16 * u, j7: 30 + 30 * O(u) }), filtre: /^(moteur_|servo_|mecanisme_)/, teinte: () => true, vue: { c: [120, 0, 690], az: -76, el: 8, h: 1600 }, t: P },
+  vision: { geste: u => ({ main: autour(901, 15 * S(u, .25), 1230), f: 16, j7: 30 }), plus: voit, vue: { c: [640, 300, 760], az: -66, el: 15, h: 2050 }, t: G },
+  ia: { geste: u => ({ main: [640 + 105 * u, 130 * u, HAUT(u)], f: 18 - 14 * u, j7: 30 }), filtre: /^(calculateur|cable|faisceau_|carte|hub_usb|camera_)/, teinte: b => b.f === 'calculateur' || b.mat === 3, onde: true, lueur: 'calculateur', vue: { c: [60, 0, 660], az: -74, el: 9, h: 1560 }, t: G },
+  reparer: { pieces: true, vue: { c: [20, 0, 0], az: -90, el: 60, h: 1500 }, t: G },
 }
-// the cupboard door, in degrees: open, pushed, then open again. ECART: how far the hand keeps from it, so that the finger always touches it and no more
-const PORTE = u => -50 + 38 * (sm(0, .46, u) - sm(.56, 1, u)), L_ECART = [[-50, 4.1], [-45.4, 2.4], [-40.5, .7], [-34.7, -1.1], [-28.5, -2.7], [-22.6, .1], [-17.5, 2.7], [-13.8, 4.6], [-12, 5.5]]
+const TIERS = par(0, .32, 1), HAUT = par(1050, 1330, 1240), LAME = par(1690, 1540, 1290), BALAI = par(11, 5, -11), JAUGE = par(0, .72, 1), IMPULSION = par(-.25, .4, 1.25)      // a third of the way on the picture, the height of a hand that shows itself, the height of the blade, the angle of the cloth, how full the battery, how far the impulse has come
+// the cupboard door, in degrees: open, then pushed shut. ECART: how far the hand keeps from it, so that the finger always touches it and no more
+const PORTE = u => -50 + 38 * TIERS(u), L_ECART = [[-50, 4.1], [-45.4, 2.4], [-40.5, .7], [-34.7, -1.1], [-28.5, -2.7], [-22.6, .1], [-17.5, 2.7], [-13.8, 4.6], [-12, 5.5]]
 const ECART = u => { const a = PORTE(u), i = Math.max(1, L_ECART.findIndex(k => k[0] >= a)), [p, q] = [L_ECART[i - 1], L_ECART[i]]; return mel(p[1], q[1], clamp((a - p[0]) / (q[0] - p[0]))) }
 
 /* ---------- what moves around One ---------- */
-// the pane, wiped from the blade up. Once the blade is back up, the rain comes back
+// the pane, wiped from the blade up
 function essuie({ T, g, outil }) {
   const y = 535, x0 = 251, x1 = 859, z1 = 2119, a = new T.Color('#e6eff8'), b = new T.Color('#fdfeff'), c = new T.Color()
-  const pan = z => { const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(new Float32Array(24), 3)); G.setAttribute('color', new T.BufferAttribute(new Float32Array(24), 3)); G.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]); const m = new T.Mesh(G, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, toneMapped: false, transparent: z > 0 })); m.position.y = y - .5 - z; m.frustumCulled = false; m.renderOrder = z; g.add(m); return m }
-  const met = (m, u) => { const M = outil(u), [l, h] = [-156, 156].map(k => new T.Vector3(150, 0, k).applyMatrix4(M)).sort((p, q) => p.z - q.z), P = m.geometry.attributes.position, C = m.geometry.attributes.color; [[x0, h.z], [x1, h.z], [x1, z1], [x0, z1], [h.x, h.z], [l.x, l.z], [x1, l.z], [x1, h.z]].forEach(([x, z], i) => { P.setXYZ(i, x, 0, z); c.copy(b).lerp(a, (z - 1300) / 820).toArray(C.array, i * 3) }); P.needsUpdate = C.needsUpdate = true }
-  const net = pan(0), reste = pan(1); met(reste, .5)
-  return u => { met(net, u); reste.visible = u > .5; reste.material.opacity = 1 - sm(.7, .97, u) }
+  const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(new Float32Array(24), 3)); G.setAttribute('color', new T.BufferAttribute(new Float32Array(24), 3)); G.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]); const m = new T.Mesh(G, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, toneMapped: false })); m.position.y = y - .5; m.frustumCulled = false; g.add(m)
+  return u => { const M = outil(u), [l, h] = [-156, 156].map(k => new T.Vector3(150, 0, k).applyMatrix4(M)).sort((p, q) => p.z - q.z), P = m.geometry.attributes.position, C = m.geometry.attributes.color; [[x0, h.z], [x1, h.z], [x1, z1], [x0, z1], [h.x, h.z], [l.x, l.z], [x1, l.z], [x1, h.z]].forEach(([x, z], i) => { P.setXYZ(i, x, 0, z); c.copy(b).lerp(a, (z - 1300) / 820).toArray(C.array, i * 3) }); P.needsUpdate = C.needsUpdate = true }
 }
-function miettes({ parts }) { return u => { for (let k = 0; k < 8; k++) { const a = -17 + 3 * k + 5.41, q = Math.asin(clamp((Math.abs(a) - 6) / 11)) / TAU + (a > 0 ? 0 : .5), e = Math.max(1 - sm(q, q + .035, u), sm(.9, .99, u)); for (const m of parts[100 * (k + 1)]) { m.visible = e > .01; m.scale.setScalar(Math.max(e, .01)) } } } }
+function miettes({ parts }) { return u => { for (let k = 0; k < 8; k++) { const a = -11.59 + 3 * k, e = 1 - sm(-a - 6.6, -a - 5.4, -BALAI(u)); for (const m of parts[100 * (k + 1)]) { m.visible = e > .01; m.scale.setScalar(Math.max(e, .01)) } } } }      // each goes as the edge of the cloth, 6 degrees ahead, comes on it
 const cercle = (T, g, e, op, couleur = OR) => { const m = new T.Mesh(new T.RingGeometry(1 - e, 1, 160), new T.MeshBasicMaterial({ color: couleur, transparent: true, opacity: op, depthWrite: false, side: T.DoubleSide, toneMapped: false })); m.layers.set(1); m.renderOrder = 4; g.add(m); return m }
 function bouton({ T, g }) {      // the button answers when it is pressed
   const l = [0, 1].map(i => { const m = cercle(T, g, i ? .3 : .07, 0); m.rotation.y = Math.PI / 2; m.position.set(633, 0, 775); return m })
-  return u => { const p = clamp(((u + .08) % 1) / .45); l.forEach((m, i) => { m.visible = p < 1; m.scale.setScalar(34 + 92 * p); m.material.opacity = (i ? .16 : .95) * (1 - p) ** 1.4 }) }
+  return u => { const p = clamp((u + .2) / 1.15); l.forEach((m, i) => { m.visible = p > 0 && p < 1; m.scale.setScalar(34 + 92 * p); m.material.opacity = (i ? .16 : .95) * (1 - p) ** 1.4 }) }
 }
-const ondes = (T, g, n, [r0, r1], place, vite = 1) => { const l = Array.from({ length: n }, (_, i) => [cercle(T, g, .016, 0), cercle(T, g, .045, 0)].map(m => (place(m), [m, i]))).flat(); return u => l.forEach(([m, i], k) => { const p = (i / n + u * vite) % 1; m.scale.setScalar(r0 + (r1 - r0) * p); m.material.opacity = (k % 2 ? .2 : .95) * (1 - p) ** 1.3 * Math.min(1, p * 9) }) }
+const ondes = (T, g, n, [r0, r1], place, vite = 1) => { const l = Array.from({ length: n }, (_, i) => [cercle(T, g, .016, 0), cercle(T, g, .045, 0)].map(m => (place(m), [m, i]))).flat(); return u => l.forEach(([m, i], k) => { const p = fr(i / n + u * vite); m.scale.setScalar(r0 + (r1 - r0) * p); m.material.opacity = (k % 2 ? .2 : .95) * (1 - p) ** 1.3 * Math.min(1, p * 9) }) }
 // on its rounds: what the LiDAR sweeps on the floor, and the sound that comes from the smoke detector
 function alerte({ T, g }) {
-  const s = new T.Group(), sol = ondes(T, s, 4, [240, 1750], m => m.position.set(-262, 0, 4), 3), arcs = Array.from({ length: 5 }, () => { const m = new T.Mesh(new T.RingGeometry(.972, 1, 60, 1, Math.PI * 1.07, Math.PI * .5), new T.MeshBasicMaterial({ color: OR, transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false })); m.layers.set(1); m.renderOrder = 4; m.position.set(930, -60, 1825); m.rotation.x = Math.PI / 2; g.add(m); return m }); g.add(s)
-  return (u, h, x) => { s.position.x = x; sol(u); arcs.forEach((m, i) => { const p = ((i + .35) / 5 + u * 5) % 1; m.scale.setScalar(95 + 370 * p); m.material.opacity = .95 * (1 - p) ** 1.1 * Math.min(1, p * 9) }) }
+  const s = new T.Group(), sol = ondes(T, s, 4, [240, 1750], m => m.position.set(-262, 0, 4), 1.5), arcs = Array.from({ length: 5 }, () => { const m = new T.Mesh(new T.RingGeometry(.972, 1, 60, 1, Math.PI * 1.07, Math.PI * .5), new T.MeshBasicMaterial({ color: OR, transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false })); m.layers.set(1); m.renderOrder = 4; m.position.set(930, -60, 1825); m.rotation.x = Math.PI / 2; g.add(m); return m }); g.add(s)
+  return (u, h, x) => { s.position.x = x; sol(u); arcs.forEach((m, i) => { const p = fr((i + .35) / 5 + u * 2.5); m.scale.setScalar(95 + 370 * p); m.material.opacity = .95 * (1 - p) ** 1.1 * Math.min(1, p * 9) }) }
 }
 // what One sees: the living room of the film, as nothing but points, orange when near. A wave goes through them, from the LiDAR outwards
 function voit({ T, g, PRES }) {
@@ -63,11 +63,11 @@ function voit({ T, g, PRES }) {
     let q = A / 1500; q = Math.floor(q) + (al() < q % 1 ? 1 : 0); for (let k = 0; k < q; k++) { let a = al(), b = al(); if (a + b > 1) { a = 1 - a; b = 1 - b } e.copy(v[0]).addScaledVector(v[1], a).addScaledVector(v[2], b).addScaledVector(v[0], -a - b); e.x += 420; e.y += 60; const d = e.distanceTo(o0), u = clamp((d - 700) / 1500), pres = Math.abs(e.z - 118) < 9; P.push(e.x, e.y, e.z); (pres ? c.copy(or) : u < .5 ? c.copy(or).lerp(cl, u * 2) : c.copy(cl).lerp(gr, u * 2 - 1)); K.push(c.r, c.g, c.b); Z.push(pres ? 1.7 : 1) } } }
   const G = new T.BufferGeometry(), un = { front: { value: 0 }, px: { value: 1 } }; G.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); G.setAttribute('color', new T.BufferAttribute(new Float32Array(K), 3)); G.setAttribute('t', new T.BufferAttribute(new Float32Array(Z), 1))
   const m = new T.Points(G, new T.ShaderMaterial({ uniforms: un, vertexColors: true, toneMapped: false, vertexShader: 'uniform float front, px; attribute float t; varying vec3 k; void main() { float o = exp(-pow((distance(position.xy, vec2(-262., 0.)) - front) / 130., 2.)); k = mix(color, vec3(1., .102, .007), .96 * o); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_PointSize = px * t * (1. + .55 * o); }', fragmentShader: 'varying vec3 k; void main() { if (length(gl_PointCoord - .5) > .5) discard; gl_FragColor = linearToOutputTexel(vec4(k, 1.)); }' })); m.layers.set(1); m.frustumCulled = false; g.add(m)
-  const sol = ondes(T, g, 3, [240, 1150], m => m.position.set(-262, 0, 4), 3)
-  return (u, h) => { sol(u); un.px.value = 7 * h / 760; un.front.value = 300 + 3300 * ((u + .02) % 1) }
+  const sol = ondes(T, g, 3, [240, 1150], m => m.position.set(-262, 0, 4), 1.5), front = par(300, 1500, 3600)
+  return (u, h) => { sol(u); un.px.value = 7 * h / 760; un.front.value = front(u) }
 }
-// tall, then folded back into its ring, and up again: the film's own way of folding
-function deplie(u, { repli, droit }) { const w = O(u), r = repli(), a = clamp(w / .2), b = clamp((w - .2) / .8), q = {}; if (a < 1) { const e = adouci(a); for (const j in droit) q[j] = mel(droit[j], r.q(0)[j], e); return q } return r.q(b) }
+// folded in its ring, tall on the picture, then folded again: the film's own way of folding
+function deplie(u, { repli, droit }) { const w = O(u, .5), r = repli(), a = clamp(w / .4), b = clamp((w - .4) / .6), q = {}; if (a < 1) { const e = adouci(a); for (const j in droit) q[j] = mel(droit[j], r.q(0)[j], e); return q } return r.q(b) }
 
 /* ---------- drawn with the film's own renderer, in a corner of its picture, then copied onto the card ---------- */
 export default function cartes(K) {
@@ -115,8 +115,8 @@ export default function cartes(K) {
     const l = C.map((b, i) => { const p = PL.p[i], a = b.fil ? SF.clone().multiply(A[b.l]).multiply(b.loc) : m4().makeTranslation(p[0], p[1], b.e[2] / 2 + .5).multiply(m4().makeRotationZ(p[2] ? Math.PI / 2 : 0)).multiply(m4().copy(b.R).transpose()).multiply(m4().makeTranslation(-b.c.x, -b.c.y, -b.c.z)), z = B[b.l].clone().multiply(b.loc), h = b.c.clone().applyMatrix4(z).z; return { b, a: sort(a), z: sort(z), h } })
     const H = Math.max(...l.map(x => x.h)); l.forEach((x, i) => { x.d = .5 * clamp(x.h / H) * .8 + .1 * ((i * .618) % 1) }); return l      // from the base up
   }
-  function assemble(c, u) {
-    const v = clamp(1.12 * (1 - Math.abs(2 * u - 1))), q = new T.Quaternion(), p = new V3()
+  function assemble(c, u) {      // whole, in pieces on the picture, then whole again
+    const v = clamp(1.12 * Math.abs(u)), q = new T.Quaternion(), p = new V3()
     for (const { b, a, z, d } of c.vol) { const e = adouci(clamp((v - d) / .5)); p.lerpVectors(a.p, z.p, e); p.z += 260 * Math.sin(Math.PI * e) * (1 - .5 * e); q.slerpQuaternions(a.q, z.q, e); m1.compose(p, q, un); b.lot.setMatrixAt(b.id, m1); b.M4.copy(m1) }
     const e = adouci(v); return { metal: mel(.2, .92, e), vue: { c: [20, 0, mel(0, 330, e)], az: mel(-90, -78, e), el: mel(60, 24, e), h: mel(1500, 1240, e) } }
   }
@@ -139,15 +139,15 @@ export default function cartes(K) {
     }
     if (c.pieces) { const e = assemble(c, u); metal.metalness = e.metal; vue = e.vue }
     else if (c.film) {
-      const t = c.film.t(u), q = {}, R = PRES[c.film.salle], o = CHOSES[c.film.objet]; for (const j of J) q[j] = K.P[j](t); K.roule(q, K.P.x(t)); place(q, K.P.x(t))
+      const t = c.film.t0 + c.film.dt * u, q = {}, R = PRES[c.film.salle], o = CHOSES[c.film.objet]; for (const j of J) q[j] = K.P[j](t); K.roule(q, K.P.x(t)); place(q, K.P.x(t))
       if (!c.film.salle) K.montent(99); R.g.visible = o.visible = true; R.g.position.z = 0; vue = { ...vue, c: [vue.c[0] + x0, vue.c[1], vue.c[2]] }
       if (!c.film.objet && t < PRISE + .1) o.matrix.makeRotationFromQuaternion(POSEE).setPosition(BALLE.x, BALLE.y, 34); else o.matrix.copy(LI[nomL.paume].BL).multiply(REL[c.film.objet]); o.matrixWorldNeedsUpdate = true
     } else {
       const e = etat(c, u), q = { ...e.q }, a = la = c.va ? c.va(u) : 0; K.roule(q, a + (c.tours || 0) * TAU * 48 * u, 0); place(q, a)
       if (c.o) { tenu(c, c.taille ? u : e.g, LI[nomL.paume].BL, c.o.matrix); c.o.visible = !c.taille || c.taille(u) > .01; c.o.matrixWorldNeedsUpdate = true }
-      if (c.charge) K.chargeur(0, true, 1, u ? sm(.14, .9, u) : 1, 1, (2 * u + .1) % 1, u ? Math.max(1 - sm(.02, .12, u), sm(.13, .16, u)) : 1)
+      if (c.charge) K.chargeur(0, true, 1, JAUGE(u), 1, fr(1.25 * u + .1))
     }
-    const front = ((2 * u) % 1) * 1.5 - .25      // onde: an impulse goes from the computer, 0, to the hand, 1
+    const front = IMPULSION(u)      // onde: an impulse goes from the computer, 0, to the hand, 1
     c.bouge?.(u, h, la)
     if (c.filtre) for (const b of c.teints) { const f = c.onde ? Math.exp(-(((b.loin - front) / .1) ** 2)) : 0; b.lot.setColorAt(b.id, coul.set(OR).multiplyScalar((b.mat === 3 ? 1.5 : 2.4) * (1 + f))) }
     tout()
@@ -160,7 +160,7 @@ export default function cartes(K) {
     if (c.filtre) {      // the whole robot, pale, then only the pieces that matter
       x.globalAlpha = .2; colle(x, L, H); x.globalAlpha = 1
       const halo = (p, r, f) => { p.project(cam); const X = (p.x + 1) / 2 * L, Y = (1 - p.y) / 2 * H, g = x.createRadialGradient(X, Y, 0, X, Y, H * r); g.addColorStop(0, `rgba(255,90,20,${.45 * f})`); g.addColorStop(.4, `rgba(255,90,20,${.15 * f})`); g.addColorStop(1, 'rgba(255,90,20,0)'); x.fillStyle = g; x.fillRect(0, 0, L, H) }
-      if (c.lueur) { const b = c.teints.find(b => b.f === c.lueur); halo(v1.copy(b.c).applyMatrix4(b.M4), .2, .8 + .35 * Math.cos(2 * TAU * u)) }
+      if (c.lueur) { const b = c.teints.find(b => b.f === c.lueur); halo(v1.copy(b.c).applyMatrix4(b.M4), .2, .8 + .35 * Math.cos(TAU * u)) }
       if (c.onde && front > 0 && front < 1) { const k = c.fil, i = Math.max(1, k.findIndex(b => b.loin >= front)), a = k[i - 1], b = k[i]; halo(v1.copy(a.c).applyMatrix4(a.M4).lerp(v2.copy(b.c).applyMatrix4(b.M4), (front - a.loin) / (b.loin - a.loin || 1)), .13, 1.5 * Math.min(1, 6 * front, 6 * (1 - front))) }
       contact.cache(); for (const B of LOTS) K.dessine3(B, c.nom); tire(vue); colle(x, L, H); for (const B of LOTS) K.dessine3(B, 0); for (const b of c.teints) b.lot.setColorAt(b.id, coul.set(b.c0))
     } else colle(x, L, H)
@@ -168,28 +168,30 @@ export default function cartes(K) {
   }
   for (const n in CARTES) CARTES[n].nom = n
 
-  /* ---------- the mouse. A card starts when it comes in. Going right hurries it on, going left holds it back, then winds it back: the faster the mouse, the more so. When it leaves, the card goes back to its picture ---------- */
-  let actif = null, dx = 0, px = 0, souris = 0
-  const REF = 280, api = { get joue() { return !!actif }, CARTES, monte, dessine, feuille, angles, etat, tenu, pose, TMP }      // REF: px/s that double the pace, or stop it
-  function mesure(c) { const i = c.i, e = Math.max(i.clientWidth / c.t[0], i.clientHeight / c.t[1]) * Math.min(2, devicePixelRatio); c.L = Math.round(c.t[0] * e); c.H = Math.round(c.t[1] * e); if (c.im.width !== c.L || c.im.height !== c.H) { c.im.width = c.L; c.im.height = c.H } }
+  /* ---------- the mouse. It alone moves the scene, as fast as it goes itself: to the right it plays on, to the left it winds back, still it stops. Nothing goes round: past the beginning or the end, the scene waits. When the mouse leaves, the card goes back to its picture ---------- */
+  let actif = null
+  const COURSE = .6, SUIT = 13, RENTRE = 6      // COURSE: from the picture to either end, in widths of the card. SUIT, RENTRE: how closely the scene keeps to the mouse, and how it goes back to the picture, per second
+  const api = { get joue() { return !!actif && !actif.calme }, CARTES, monte, dessine, feuille, angles, etat, tenu, pose, TMP }
+  function mesure(c) { const i = c.i, e = Math.max(i.clientWidth / c.t[0], i.clientHeight / c.t[1]) * Math.min(2, devicePixelRatio); c.L = Math.round(c.t[0] * e); c.H = Math.round(c.t[1] * e); c.pas = COURSE * Math.min(i.clientWidth, 900); if (c.im.width !== c.L || c.im.height !== c.H) { c.im.width = c.L; c.im.height = c.H } }
   function finit(c, doucement) { for (const e of [c.im, c.photo]) e.style.transition = doucement ? 'opacity .35s' : ''; c.i.classList.remove('vit'); c.montre = false; if (actif === c) actif = null }
-  api.lie = (li, nom, seul) => {
-    const c = CARTES[nom]; c.photo = li.querySelector('img'); c.i = c.photo.parentNode; let dedans = false
+  api.lie = (li, nom) => {
+    const c = CARTES[nom]; c.photo = li.querySelector('img'); c.i = c.photo.parentNode; let dedans = false, px = 0
     li.addEventListener('pointerenter', async e => {
-      if (e.pointerType === 'touch') return; dedans = true; px = e.clientX; dx = 0; await monte(nom); if (!dedans) return
+      if (e.pointerType === 'touch') return; dedans = true; px = e.clientX; await monte(nom); if (!dedans) return
       if (!c.im) { c.im = document.createElement('canvas'); c.x = c.im.getContext('2d'); c.photo.after(c.im) }
       if (actif && actif !== c) finit(actif, true)
-      if (actif !== c) { c.u = c.v = 0 } c.part = false; souris = 0; mesure(c); actif = c; K.reveil()
+      if (actif !== c) c.u = c.v = 0
+      c.but = c.u; c.part = c.calme = false; mesure(c); actif = c; K.reveil()
     })
-    li.addEventListener('pointermove', e => { if (actif === c) dx += e.clientX - px; px = e.clientX })
-    li.addEventListener('pointerleave', () => { dedans = false; if (actif === c) { c.part = true; c.but = Math.round(c.u) } })
+    li.addEventListener('pointermove', e => { if (actif !== c || c.part) return; c.but = clamp(c.but + (e.clientX - px) / c.pas, -1, 1); px = e.clientX; c.calme = false; K.reveil() })      // until the room is there, px waits: nothing of the way is lost
+    li.addEventListener('pointerleave', () => { dedans = false; if (actif === c) { c.part = true; c.but = 0; c.calme = false; K.reveil() } })
   }
-  api.taille = () => { if (actif) mesure(actif) }
+  api.taille = () => { if (actif) { mesure(actif); actif.calme = false; K.reveil() } }
   api.avance = dt => {
-    const c = actif; if (dt <= 0) dt = 1e-3; const v = dx / dt; dx = 0
-    if (c.part) { const d = c.u - c.but, w = 9, k = (c.v + w * d) * dt, e = Math.exp(-w * dt); c.u = c.but + (d + k) * e; c.v = (c.v - w * k) * e; if (Math.abs(c.u - c.but) < .0008) return dessine(c, 0, c.x, c.L, c.H), finit(c) }
-    else { souris += (v - souris) * (1 - Math.exp(-dt / (Math.abs(v) > Math.abs(souris) ? .05 : .2))); c.v += (clamp(1 + souris / REF, -3.5, 5) / c.s - c.v) * (1 - Math.exp(-dt / .09)); c.u += c.v * dt }
-    dessine(c, c.u - Math.floor(c.u), c.x, c.L, c.H); if (!c.montre) { c.montre = true; for (const e of [c.im, c.photo]) e.style.transition = ''; c.i.classList.add('vit') }
+    const c = actif, w = c.part ? RENTRE : SUIT, d = c.u - c.but, k = (c.v + w * d) * dt, e = Math.exp(-w * dt); c.u = c.but + (d + k) * e; c.v = (c.v - w * k) * e
+    if (Math.abs(c.u - c.but) < .0008 && Math.abs(c.v) < .01) { c.u = c.but; c.v = 0; c.calme = true }
+    dessine(c, c.u, c.x, c.L, c.H); if (c.part && c.calme) return finit(c)
+    if (!c.montre) { c.montre = true; for (const e of [c.im, c.photo]) e.style.transition = ''; c.i.classList.add('vit') }
   }
   return api
 }
