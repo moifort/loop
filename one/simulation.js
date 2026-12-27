@@ -68,8 +68,8 @@ export default async function ({ T, toile, rendu, scene, monde, C, place, contac
   await rendu.compileAsync(foule, cam, scene).catch(() => {})      // ahead of the first picture, so that the page does not stop
   const ecran = boite.querySelector('canvas'), x2 = ecran.getContext('2d'), dits = [...boite.querySelectorAll('.dit')]
   const nb = [1, 2].map(i => dits[i].querySelector('b')), lang = document.documentElement.lang === 'en' ? 'en-US' : 'fr-FR', ecrit = { format: n => n.toLocaleString(lang).replace(/\u202f/g, '\u00a0') }; if (doux) [1e7, 1e5].forEach((n, i) => nb[i].textContent = ecrit.format(n))
-  let tete = .26, sous = [.26, .26], temps = 0, duree = [0, 0], p = -1, but = 0, L = 0, H = 0, W = 0, Hc = 0, vus = 0
-  function mesure() { W = ecran.clientWidth; Hc = ecran.clientHeight; const fin = e => e.offsetTop + e.offsetHeight; tete = (fin(dits[0]) + 22) / Hc; sous = [1, 2].map(i => (fin(dits[i]) + 22) / Hc); const d = Math.min(2, devicePixelRatio, toile.width / W, toile.height / Hc); L = Math.round(W * d); H = Math.round(Hc * d); if (ecran.width !== L || ecran.height !== H) { ecran.width = L; ecran.height = H } }
+  let carte = -1, tete = .26, sous = [.26, .26], temps = 0, duree = [0, 0], p = -1, but = 0, L = 0, H = 0, W = 0, Hc = 0, vus = 0
+  function mesure() { W = ecran.clientWidth; Hc = ecran.clientHeight; const fin = e => e.offsetTop + e.offsetHeight; tete = (fin(dits[0]) + 22) / Hc; sous = [1, 2].map(i => (fin(dits[i]) + 22) / Hc); boite.style.setProperty('--ch', fin(dits[2]) + 26 + 'px'); boite.style.setProperty('--cx', dits[2].offsetLeft + 'px'); const d = Math.min(2, devicePixelRatio, toile.width / W, toile.height / Hc); L = Math.round(W * d); H = Math.round(Hc * d); if (ecran.width !== L || ecran.height !== H) { ecran.width = L; ecran.height = H } }
   const met = (o, x, y, g, z, a, b, c) => { const n = o.n * 3, m = o.n++ * 4, A = o.geometry.attributes.aOu.array, B = o.geometry.attributes.aGe.array; A[m] = x; A[m + 1] = y; A[m + 2] = g; A[m + 3] = z; B[n] = a; B[n + 1] = b; B[n + 2] = c }
 
   function dessine(p, x = x2, l = L, h = H) {
@@ -111,8 +111,9 @@ export default async function ({ T, toile, rendu, scene, monde, C, place, contac
   const COMPTE = [t => 2.37e6 * (t < 1.4 ? t * t / 2.8 : t - .7), t => 99999 * (1 - Math.exp(-t / 7))]
   function compteur(dt) { if (!doux) COMPTE.forEach((f, i) => { if (!dits[i + 1].o) duree[i] = 0; else nb[i].textContent = ecrit.format(Math.round(f(duree[i] += dt))) }) }
   const loin = () => document.documentElement.classList.toggle('loin', api.joue && p > .25 && p < .65)      // the menu goes away while the crowd is at its widest
+  function borde() { const c = adouci(clamp((p - .8) / .17)); if (c !== carte) ecran.parentElement.style.setProperty('--c', (carte = c).toFixed(4)) }      // at the end the picture is a card like those of the next section
   const api = { joue: false, dessine, get vus() { return vus }, set temps(t) { temps = t }, lots, cam,
-    avance(dt) { but = ou(); p = p < 0 || doux ? but : p + (but - p) * (1 - Math.exp(-9 * dt)); if (Math.abs(p - but) < 1e-4) p = but; if (!doux) temps += dt; mesure(); parle(); compteur(dt); loin(); dessine(p); boite.classList.add('vit'); if (doux) api.joue = false } }
+    avance(dt) { but = ou(); p = p < 0 || doux ? but : p + (but - p) * (1 - Math.exp(-9 * dt)); if (Math.abs(p - but) < 1e-4) p = but; if (!doux) temps += dt; mesure(); parle(); compteur(dt); borde(); loin(); dessine(p); boite.classList.add('vit'); if (doux) api.joue = false } }
   new IntersectionObserver(l => { api.joue = l.at(-1).isIntersecting; if (api.joue) reveil(); else loin() }).observe(boite); if (doux) addEventListener('scroll', () => { const r = boite.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) { api.joue = true; reveil() } }, { passive: true })
   return api
 }

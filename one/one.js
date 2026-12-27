@@ -388,9 +388,9 @@ function rail() {
   const bout = (x, y, z = 0) => { const p = new V3(x, y, z).project(camS); return [(1 + p.x) / 2 * W, (1 - p.y) / 2 * H] }      // where a point of the floor is in the picture
   vise(camS, K.at(-1), 0, 0, 0); if (!portrait) racine.style.setProperty('--bouton', Math.round(Math.max(62, Hv - achat.offsetHeight - Math.min(bas, bout(...COIN)[1] + 26) - 75)) + 'px')      // under the picture, with room left for the arrow
   RG_CAM = vers(portrait ? CAM_GARE : CAM.at(-1)); vise(camS, K.at(-1), 0, 0, 0); racine.style.setProperty('--roues', Math.round(bout(-250, -125)[1]) + 'px')
-  vise(camS, K[0], X0, 0, 0); racine.style.setProperty('--tete', Math.round(bout(X0, 0, RG.cz + RG.R)[1]) + 'px')      // the top of the word: the name of the company is above it
-  GARE = 900; if (portrait) RG_CAM[0] += GARE; else while (GARE > 500 && bout(GARE + RJ, 0)[0] > W - 30) GARE -= 20      // the whole ring stays in the picture
-  vise(camS, RG_CAM, 0, 0, 0); Y_GARE = (portrait ? .7 : .74) * (bout(GARE, 0)[1] - 52); let fin = achat.offsetTop + achat.offsetHeight; for (let i = 0; i < 24; i++) fin = Math.max(fin, bout(GARE + RJ * Math.cos(i * Math.PI / 12), RJ * Math.sin(i * Math.PI / 12))[1] - 24); racine.style.setProperty('--leve', Math.max(0, Math.round(Hv - fin)) + 'px')
+  vise(camS, K[0], X0, 0, 0); { const [x, y] = bout(X0 + RG.R + ESP, -56, RG.cz + RG.R); racine.style.setProperty('--tete', Math.round(y) + 'px'); racine.style.setProperty('--n', x.toFixed(1) + 'px') }      // the top left corner of the big « n »: the name of the company stands on it
+  GARE = 900; if (portrait) RG_CAM[0] += GARE; vise(camS, RG_CAM, 0, 0, 0); RG_CAM[6] += .5 - bout(GARE, 0)[0] / W; vise(camS, RG_CAM, 0, 0, 0);      // One rolls straight ahead and the camera goes along: the charger ends in the middle of the page, over the button
+  Y_GARE = (portrait ? .7 : .74) * (bout(GARE, 0)[1] - 52); let fin = achat.offsetTop + achat.offsetHeight; for (let i = 0; i < 24; i++) fin = Math.max(fin, bout(GARE + RJ * Math.cos(i * Math.PI / 12), RJ * Math.sin(i * Math.PI / 12))[1] - 24); racine.style.setProperty('--leve', Math.max(0, Math.round(Hv - fin)) + 'px')
   RAIL = K[0].map((_, n) => courbe(CAM.map(k => k.t), K.map(k => k[n])))
 }
 const camS = cam.clone()
@@ -502,7 +502,7 @@ if (!doux) {
 const nom = li => /(\w+)\.webp/.exec($('img', li).getAttribute('src'))[1], survol = !doux && matchMedia('(hover: hover) and (pointer: fine)').matches, approche = (e, f) => new IntersectionObserver((l, o) => { if (l[0].isIntersecting) { o.disconnect(); f() } }, { rootMargin: '60%' }).observe(e)
 const cartes = () => cartes.p ??= import('./cartes.js').then(m => {
   vives = m.default({ T, toile, rendu, scene, monde, C, LI, LOTS, nomL, P, pose, place, roule, bras, contact, sombre, eclaire, chargeur, dessine3, reveil, PRES, CHOSES, piste, D, PLI, REPOS, REL, POSEE, matD, installe: charge, lire: u => lireGzip(u).then(lirePieces), cache() { lettres.visible = borne.visible = false; if (PILE) PILE.m.visible = false; for (const p of PRES) p.g.visible = false; for (const o of CHOSES) o.visible = false } })
-  for (const li of $$('#maison li:has(img)')) vives.lie(li, nom(li), survol && !!li.closest('.grille')); return vives
+  for (const li of $$('#maison li:has(img):not(.logos)')) vives.lie(li, nom(li), survol && !!li.closest('.grille')); return vives
 })
 approche($('.galerie'), () => import('./galerie.js').then(m => m.default($('.galerie'), { doux, cartes, nom })).catch(() => {}))
 if (survol) for (const l of $$('.grille')) approche(l, () => cartes().then(async v => { for (const li of l.querySelectorAll('li:has(img)')) { await new Promise(r => (window.requestIdleCallback || setTimeout)(r)); await v.monte(nom(li)) } }).catch(() => {}))

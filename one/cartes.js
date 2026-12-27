@@ -21,7 +21,7 @@ export const CARTES = {
   tables: { s: 5, lin: true, decor: 'table', outil: 'lingette', tampon: [-100, 0, 63], base: [100, 0, 0], geste: u => { const [r, a] = TABLE(adouci(u)); return { main: autour(r, a, 741), dir: [0, 0, -1], f: 0, j6: 0, j7: 0 } }, large: 34, plus: miettes, vue: { c: [450, 0, 790], az: -76, el: 20, h: 1660, dx: 0.13 }, t: F },
   garde: { de: -1, s: 5, decor: 'garde', base: u => [RONDE(u), 0, 0], geste: guette, plus: alerte, vue: { c: [185, 0, 1020], az: -76, el: 5, h: 2290 }, t: T2 },
   machines: { de: -1, decor: 'lancer', geste: u => ({ main: [613 - 90 * sm(.25, u < 0 ? 1 : .9, Math.abs(u)), 28, 779 + 16 * sm(.25, 1, Math.abs(u))], f: 0, j7: 0 }), plus: bouton, vue: { c: [430, 0, 640], az: -128, el: 14, h: 1700 }, t: G },
-  vitres: { s: 6, lin: true, decor: 'vitre', outil: 'lingette', tampon: [-100, 0, 63], base: [400, -32, 40], geste: u => { const [x, z] = VITRE(mel(DEJA, 1, adouci(u))); return { main: [x, 537, z], dir: [0, 1, 0], f: -90, j6: 0, j7: 0 } }, plus: voile, vue: { c: [390, 250, 1300], az: -52, el: 6, h: 1440 }, t: G },
+  vitres: { s: 6, lin: true, decor: 'vitre', outil: 'lingette', tampon: [-100, 0, 63], base: [400, -32, 40], geste: u => { const [x, z] = VITRE(mel(DEJA, 1, adouci(u))); return { main: [x, 537, z], dir: [0, 1, 0], f: -90, j6: 0, j7: 0 } }, plus: voile, vue: { c: [350, 250, 915], az: -52, el: 6, h: 2020 }, t: G },
   canape: { s: 6.5, lin: true, decor: 'canape', outil: '@0', base: u => [GLISSE(u) - 261, 261, 90], geste: dessous, vue: { c: [-40, 150, 360], az: -108, el: 9, h: 1360 }, t: G },
   placards: { s: 4, lin: true, decor: 'placard', geste: pousse, plus: ({ parts }) => u => { parts[100][0].rotation.z = (PORTE(u) + 50) * rad }, vue: { c: [515, 100, 1000], az: -74, el: 7, h: 2340 }, t: T2 },
   sale: { s: 7, lin: true, decor: 'sale', base: u => [ROULE_S(u), 0, 0], geste: ramasse, pris: [.12, .185], lache: .765, bac: [690, 15], plus: chaussette, vue: { c: [200, -60, 650], az: -76, el: 14, h: 1960 }, t: G },
@@ -32,9 +32,8 @@ export const CARTES = {
   autonomie: { plie: true, charge: true, vue: { c: [0, 0, 330], az: -72, el: 19, h: 1600 }, t: P },
   bras: { outil: '@4', debout: 35, geste: u => ({ main: [700 - 120 * u * u, 0, 1190 + 170 * u], f: 8 - 14 * u, j7: 67 }), vue: { c: [430, 0, 1190], az: -76, el: 8, h: 960 }, t: P },
   vision: { s: DUREE, lin: true, image: 1, prepare, q: articule, base: u => [0, 0, tour(u)], camera, plus: voit, cotes: reperes, t: G },
-  connecte: { s: 6, lin: true, image: 1, decor: 'connecte', geste: u => { const v = adouci(clamp((u - .3) / .5)); return { main: autour(mel(640, 700, v), mel(-14, 24, v), mel(1180, 1290, v)), f: mel(14, -4, v), j7: 26 } }, plus: maison, vue: { c: [20, 0, 941], az: -76, el: 7, h: 2148 }, t: [1780, 1432] },
   reparer: { pieces: true, t: L4 },
-  france: { s: 6, lin: true, geste: salue, plus: drapeau, vue: { c: [0, 0, 1548], az: -46, el: 9, h: 1500 }, t: [280, 280] },      // not a card: the avatar of the page, at the bottom right (source/cartes/avatar.mjs)
+  france: { s: 6, lin: true, geste: salue, plus: drapeau, vue: { c: [-60, 0, 1490], az: -46, el: 9, h: 1700 }, t: [400, 400] },      // not a card: the avatar of the page, at the bottom right (source/cartes/avatar.mjs)
   app: { plie: true, vue: { c: [0, 0, 292], az: -62, el: 12, h: 1167 }, t: [1240, 1040] },      // not a card either: the picture on the iPhone
 }
 const JAUGE = par(0, .72, 1), RONDE = u => mel(-330, 70, sm(-1, .35, u))      // how full the battery, how far One is on its rounds
@@ -83,7 +82,7 @@ function guette(u) { const v = sm(-.35, .45, u), a = 26 * Math.sin(3.6 * (u + 1)
 // made in France: the whole arm waves the flag from side to side, J2 turns and nothing else moves. It comes back to where it started
 function salue(u) {
   const e = etape(u), w = (1 - Math.cos(TAU * 3 * u)) * e(0, .12) * (1 - e(.76, .97))
-  return { main: autour(640, -4 - 35 * w, 1270), f: 4, j7: 10 }
+  return { main: autour(760, -4 - 35 * w, 1500), f: -8, j7: 10 }
 }
 
 /* ---------- what moves around One ---------- */
@@ -122,18 +121,6 @@ function alerte({ T, g, c }) {
     s.position.x = b[0]; sol(u); arcs.forEach((m, i) => { const p = fr(((i >> 1) + .35) / 5 + u * 3); m.scale.setScalar(80 + 365 * p); m.material.opacity = (i % 2 ? .2 : .95) * (1 - p) ** 1.2 * Math.min(1, p * 9) })
     const v = sm(.05, .45, u); coins.visible = v > .01; coins.scale.setScalar(1.7 - .7 * v); for (const m of coins.children) m.material.opacity = v
     main.extractBasis(Y, X, Z); Y.negate(); O_.set(-112, 0, 4).applyMatrix4(main); const loin = mel(760, O_.distanceTo(X.set(...BIP)) + 40, sm(-.35, .45, u)), r = loin * mel(.36, .27, v); X.crossVectors(Y, Z).normalize(); cone.matrix.makeBasis(X.multiplyScalar(r), Y.multiplyScalar(loin), Z.multiplyScalar(r)).setPosition(O_); cone.matrixWorldNeedsUpdate = true; un.p.value = fr(2.6 * u)
-  }
-}
-// what One is connected to: a word is heard by the speaker, the order goes to One, then from One to the blind, which comes down, and to the lamp, which lights up
-function maison({ T, g, c, parts }) {
-  const P = [[-150, 0, 190], [740, -250, 640], [575, 460, 1880], [-640, 330, 1420]].map(p => new T.Vector3(...p)), lien = (a, b, h, t0) => { const m = a.clone().lerp(b, .42); m.z = Math.max(a.z, b.z) + h; const l3 = Array.from({ length: 25 }, (_, i) => { const t = i / 24, w = 1 - t; return a.clone().multiplyScalar(w * w).addScaledVector(m, 2 * t * w).addScaledVector(b, t * t) }), un = { o: { value: 0 }, p: { value: 0 } }, l = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(l3), 120, 4, 8), new T.ShaderMaterial({ uniforms: un, transparent: true, depthWrite: false, toneMapped: false, vertexShader: 'varying float v; void main() { v = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform float o, p; varying float v; void main() { float d = p - v, q = d < 0. ? exp(-d * d * 9000.) : exp(-d * 9.); gl_FragColor = linearToOutputTexel(vec4(1., .102, .007, o * step(v, p) * (.5 + .5 * q))); }' })); l.layers.set(1); l.renderOrder = 4; l.frustumCulled = false; g.add(l); return u => { const p = clamp((u - t0) / .2); un.p.value = p * 1.6; un.o.value = Math.min(1, p * 8); return p } }
-  const vers = [lien(P[1], P[0], 420, .16), lien(P[0], P[2], 260, .36), lien(P[0], P[3], 520, .42)], son = new T.Group(), arcs = [0, 1, 2, 3].map(i => { const m = cercle(T, g, i % 2 ? .06 : .02, 0); g.remove(m); son.add(m); return [m, i] }); son.position.copy(P[1]).setZ(652); g.add(son)
-  const [tissu] = parts[100], [barre] = parts[200], z = barre.position.z, lueur = new T.Mesh(parts[300][0].geometry, new T.MeshBasicMaterial({ color: '#ffd3a1', transparent: true, opacity: 0, toneMapped: false, side: T.DoubleSide, depthWrite: false })); lueur.position.copy(parts[300][0].position); lueur.layers.set(1); lueur.renderOrder = 2; g.add(lueur)
-  const f = Object.assign(document.createElement('canvas'), { width: 128, height: 128 }), x = f.getContext('2d'), d = x.createRadialGradient(64, 64, 0, 64, 64, 64); for (const [a, o] of [[0, .62], [.25, .36], [.55, .1], [1, 0]]) d.addColorStop(a, `rgb(255 190 120 / ${o})`); x.fillStyle = d; x.fillRect(0, 0, 128, 128); const tex = new T.CanvasTexture(f); tex.colorSpace = T.SRGBColorSpace
-  const halo = new T.Mesh(new T.PlaneGeometry(1150, 1150), new T.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); halo.position.set(P[3].x, P[3].y, 1420); halo.rotation.set(Math.PI / 2 - c.vue.el * rad, 0, 0); halo.rotation.order = 'ZXY'; halo.rotation.z = (c.vue.az + 90) * rad; halo.layers.set(1); halo.renderOrder = 3; g.add(halo)
-  return u => {
-    arcs.forEach(([m, i]) => { const p = clamp((u - .05 * (i >> 1)) / .2); m.visible = p > 0 && p < 1; m.scale.setScalar(70 + 230 * p); m.material.opacity = (i % 2 ? .22 : .95) * (1 - p) ** 1.3 * Math.min(1, p * 9) }); for (const l of vers) l(u)
-    const b = mel(.07, .72, adouci(clamp((u - .54) / .4))); tissu.scale.z = b; barre.position.z = z + 36 - 1130 * b; const a = sm(.62, .78, u); lueur.material.opacity = .85 * a; halo.material.opacity = a; lueur.visible = halo.visible = a > 0
   }
 }
 // « Compact, mais grand »: the gesture of Nano's technical page, with its own angles (nano/nano.js, checked on the CAD): the ball from the floor, then 1.80 m up. The stand comes out of the floor before the ball is over it. t: Nano's own time, second by second
