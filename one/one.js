@@ -304,6 +304,7 @@ const matD = mat({ vertexColors: true, roughness: .5, side: T.DoubleSide, clippi
 })
 const sommet = m => { const { start: a, count: n } = m.geometry.drawRange, p = m.geometry.attributes.position, ix = m.geometry.index; let h = 0; for (let i = a; i < a + n; i++) h = Math.max(h, p.getZ(ix.getX(i))); return m.position.z + h }
 for (const p of PRES) p.h = 1.05 * Math.max(...p.l.map(sommet))
+const COIN = [1e9, 1e9]; for (const m of PRES[4].l) { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; if (m.position.z + b.min.z < 40) { COIN[0] = Math.min(COIN[0], m.position.x + b.min.x); COIN[1] = Math.min(COIN[1], m.position.y + b.min.y) } }      // the kitchen's nearest corner on the floor, the lowest thing next to the button
 const MONTENT = PRES[0].l.map(m => ({ m, x: m.position.x, z: m.position.z, haut: sommet(m) }))
 for (const a of MONTENT) a.h = 1.06 * Math.max(...MONTENT.filter(b => Math.abs(a.x - b.x) < 180).map(b => b.haut))      // things on top of each other come up together
 function montent(t) { for (const { m, x, z, h } of MONTENT) { const u = clamp((t - COUPES[0] - .35 * x / 1000) / 1.7, 0, 1); m.visible = u > 0; m.position.z = z - h * (1 - adouci(1 - (1 - u) ** 2)) } }
@@ -371,10 +372,13 @@ function gare(t) {
 let W = 1, H = 1, Hv = 1, portrait = false, RAIL = [], orbite = { a: 0, e: 0, va: 0 }, lumX = 1e9, RG_CAM = []
 const vCam = new Float64Array(9)
 function rail() {
-  const vers = k => { k = { ...k, ...(k.c === 'mot' ? MOT : {}), ...(portrait && k.m || {}) }; const z = (portrait ? k.p : k.a).map(v => v ?? ($('.film .achat').offsetTop - 47) / Hv); return [...k.c, k.az, k.el, Math.log(Math.max(k.w / (z[2] - z[0]) / W, k.h / (z[3] - z[1]) / Hv)), (z[0] + z[2]) / 2, (z[1] + z[3]) / 2 * Hv / H, k.f || 20] }, K = CAM.map(vers)
+  racine.style.removeProperty('--bouton'); const achat = $('.film .achat'), bas = achat.offsetTop      // the lowest the button can be: the picture is framed above it
+  const vers = k => { k = { ...k, ...(k.c === 'mot' ? MOT : {}), ...(portrait && k.m || {}) }; const z = (portrait ? k.p : k.a).map(v => v ?? (bas - 47) / Hv); return [...k.c, k.az, k.el, Math.log(Math.max(k.w / (z[2] - z[0]) / W, k.h / (z[3] - z[1]) / Hv)), (z[0] + z[2]) / 2, (z[1] + z[3]) / 2 * Hv / H, k.f || 20] }, K = CAM.map(vers)
   const bout = (x, y) => { const p = new V3(x, y, 0).project(camS); return [(1 + p.x) / 2 * W, (1 - p.y) / 2 * H] }      // where a point of the floor is in the picture
+  vise(camS, K.at(-1), 0, 0, 0); if (!portrait) racine.style.setProperty('--bouton', Math.round(Hv - achat.offsetHeight - Math.min(bas, bout(...COIN)[1] + 26)) + 'px')      // right under the picture
   RG_CAM = vers(portrait ? CAM_GARE : CAM.at(-1)); vise(camS, K.at(-1), 0, 0, 0); racine.style.setProperty('--roues', Math.round(bout(-250, -125)[1]) + 'px')
   GARE = 1200; if (portrait) RG_CAM[0] += GARE; else while (GARE > 500 && bout(GARE + RJ, 0)[0] > W - 30) GARE -= 20      // the whole ring stays in the picture
+  vise(camS, RG_CAM, 0, 0, 0); let fin = achat.offsetTop + achat.offsetHeight; for (let i = 0; i < 24; i++) fin = Math.max(fin, bout(GARE + RJ * Math.cos(i * Math.PI / 12), RJ * Math.sin(i * Math.PI / 12))[1] - 24); racine.style.setProperty('--leve', Math.max(0, Math.round(Hv - fin)) + 'px')
   RAIL = K[0].map((_, n) => courbe(CAM.map(k => k.t), K.map(k => k[n])))
 }
 const camS = cam.clone()
@@ -404,7 +408,7 @@ function habille(t) {
     const e = x.sec ? +(t >= x.a) : sm(x.a, x.a + x.d, t), v = (x.net ? +(t < x.b) : 1 - sm(x.b, x.b + .3, t)) * (x.reste && !(portrait && x.fin) ? 1 : 1 - sm(0, .16, s)), o = Math.round(e * v * 1000) / 1000; if (o === x.o) continue
     x.o = o; x.el.style.opacity = o; x.el.style.visibility = o ? 'visible' : 'hidden'; x.el.style.transform = `translate3d(0,${((1 - e) * 34 - (1 - v) * 22).toFixed(1)}px,0)`
   }
-  fond.style.opacity = 1 - sm(0, .22, s)
+  fond.style.opacity = 1 - sm(0, .22, s); const m0 = sm(0, .14, s); if (m0 !== habille.m0) $('#maison').style.opacity = habille.m0 = m0
   const m = t > 1.7; if (m !== habille.m) racine.classList.toggle('menu', habille.m = m); const f = t >= FIN - .9; if (f !== habille.f) racine.classList.toggle('fini', habille.f = f)
 }
 
