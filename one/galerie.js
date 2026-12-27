@@ -43,7 +43,7 @@ export default function galerie(G, { doux, cartes, nom }) {
   bouton.addEventListener('click', () => { joue = !joue; reprend() })
   new IntersectionObserver(l => {
     const r = l.at(-1).intersectionRatio, v = r >= .5; if (!r && lu) { lu = false; tour++; D[i].classList.remove('court'); V?.ferme(N[i]) }      // out of sight: this card will start again
-    if (v !== vu) { vu = v; G.classList.toggle('la', v); reprend() }
+    if (v !== vu) { vu = v; reprend() }
   }, { threshold: [0, .5] }).observe(bande)
   suit(); etat()
 }
