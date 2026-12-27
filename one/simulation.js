@@ -58,7 +58,7 @@ export default async function ({ T, toile, rendu, scene, monde, C, place, contac
   /* ---------- the way of the camera, from 0 to 1 ---------- */
   const ln = Math.log, RAIL = {      // h: the height of the picture in mm, c: what it looks at, dx: how far to the right of the middle
     h: piste([0, ln(1480)], [.08, ln(1560)], [.3, ln(10500)], [.48, ln(42000)], [.58, ln(45000)], [.84, ln(31000)], [1, ln(14500)]), az: piste([0, -80], [.08, -79], [.55, -60], [1, -50]), el: piste([0, 13], [.08, 13.5], [.32, 25], [.55, 31], [.86, 38], [1, 36]),
-    x: piste([0, 90], [.1, 90], [.4, 0], [1, 0]), z: piste([0, 400], [.1, 400], [.5, 0], [1, 0]), dx: piste([0, .1], [.1, .1], [.3, 0], [1, 0]), dy: piste([0, .06], [.1, .06], [.4, .04], [.62, .05], [.86, .12], [1, .13]),
+    x: piste([0, 90], [.1, 90], [.4, 0], [1, 0]), z: piste([0, 400], [.1, 400], [.5, 0], [1, 0]), dx: piste([0, .1], [.1, .1], [.3, 0], [1, 0]), dy: piste([0, .04], [.4, .04], [.62, .05], [.86, .12], [1, .13]),
     pas: piste([.55, 0], [.82, 1]), pieces: piste([.61, 0], [.9, 1]), leve: piste([.07, 0], [.2, 5], [.31, 12], [.46, 60]) }      // leve: how far around the first one the others have come up
   const cam = new T.PerspectiveCamera(24, 1, 100, 1e6), v = new V3(), coin = new V3(), toit = new M4(), m1 = new M4(); cam.up.set(0, 0, 1); cam.layers.enable(1)
   const hasard = (i, j, k) => { const x = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return x - Math.floor(x) }
@@ -67,17 +67,17 @@ export default async function ({ T, toile, rendu, scene, monde, C, place, contac
 
   await rendu.compileAsync(foule, cam, scene).catch(() => {})      // ahead of the first picture, so that the page does not stop
   const ecran = boite.querySelector('canvas'), x2 = ecran.getContext('2d'), dits = [...boite.querySelectorAll('.dit')]
-  let temps = 0, p = -1, but = 0, L = 0, H = 0, W = 0, Hc = 0, vus = 0
-  function mesure() { W = ecran.clientWidth; Hc = ecran.clientHeight; const d = Math.min(2, devicePixelRatio, toile.width / W, toile.height / Hc); L = Math.round(W * d); H = Math.round(Hc * d); if (ecran.width !== L || ecran.height !== H) { ecran.width = L; ecran.height = H } }
+  let tete = .26, sous = .26, temps = 0, p = -1, but = 0, L = 0, H = 0, W = 0, Hc = 0, vus = 0
+  function mesure() { W = ecran.clientWidth; Hc = ecran.clientHeight; const fin = e => e.offsetTop + e.offsetHeight; tete = (fin(dits[0]) + 22) / Hc; sous = (Math.max(...dits.map(fin)) + 22) / Hc; const d = Math.min(2, devicePixelRatio, toile.width / W, toile.height / Hc); L = Math.round(W * d); H = Math.round(Hc * d); if (ecran.width !== L || ecran.height !== H) { ecran.width = L; ecran.height = H } }
   const met = (o, x, y, g, z, a, b, c) => { const n = o.n * 3, m = o.n++ * 4, A = o.geometry.attributes.aOu.array, B = o.geometry.attributes.aGe.array; A[m] = x; A[m + 1] = y; A[m + 2] = g; A[m + 3] = z; B[n] = a; B[n + 1] = b; B[n + 2] = c }
 
   function dessine(p, x = x2, l = L, h = H) {
     const asp = l / h, debout = clamp((1 - asp) / .5), hv = Math.exp(RAIL.h(p)) * mel(1, mel(1.75, 1.35, clamp(p / .5)), debout), az = RAIL.az(p) * rad, el = RAIL.el(p) * rad, d = hv / 2 / Math.tan(12 * rad), k = RAIL.pas(p), pas = mel(...PAS, k), cr = RAIL.pieces(p), pr = rendu.getPixelRatio(), moi = PIECES[0]
     const centre = r => [mel(r.mil[0], (r.sol[0] + r.sol[1]) / 2, k), mel(r.mil[1], (r.sol[2] + r.sol[3]) / 2, k)], centres = PIECES.map(centre)
     cam.aspect = asp; cam.near = Math.max(100, d * .3); cam.far = d * 4; const cx = RAIL.x(p) - centres[0][0] * 1, cz = RAIL.z(p)
-    cam.position.set(cx + Math.cos(az) * Math.cos(el) * d, Math.sin(az) * Math.cos(el) * d - 60 * (1 - clamp(p / .4)), cz + Math.sin(el) * d); cam.lookAt(cx, -60 * (1 - clamp(p / .4)), cz)
-    cam.setViewOffset(l, h, -RAIL.dx(p) * (1 - debout) * l, -(RAIL.dy(p) + .04 * debout) * h, l, h); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); toit.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)
-    const r = Math.min(1, d / 40000); const loin = a => d * Math.sin(el) / Math.sin(el - a * rad) * Math.cos(a * rad); uni.uVoile.value.set(loin(2), loin(mel(9, mel(6.6, 8.4, k), r)))      // white from under the words up
+    cam.position.set(cx + Math.cos(az) * Math.cos(el) * d, Math.sin(az) * Math.cos(el) * d - 60 * (1 - clamp(p / .4)), cz + Math.sin(el) * d); cam.lookAt(cx, -60 * (1 - clamp(p / .4)), cz); const dy = mel(tete - .5 + 385 / hv, RAIL.dy(p) + .04 * debout, adouci(clamp((p - .06) / .3)))      // at first, One's head is right under the words
+    cam.setViewOffset(l, h, -RAIL.dx(p) * (1 - debout) * l, -dy * h, l, h); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); toit.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)
+    const r = Math.min(1, d / 40000); const loin = a => d * Math.sin(el) / Math.sin(el - a * rad) * Math.cos(a * rad); uni.uVoile.value.set(loin(2), loin(mel(9, Math.min(10.5, Math.atan((.5 + dy - sous) * 2 * Math.tan(12 * rad)) / rad), r)))      // white from under the words up
     // the cells in sight: those between the four corners of the picture, on the floor
     const I = [1e9, -1e9, 1e9, -1e9]; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { coin.set(a, b, .5).applyMatrix4(cam.projectionMatrixInverse).applyMatrix4(cam.matrixWorld).sub(cam.position).normalize(); const t = Math.min(d * 1.7, coin.z < -.01 ? -cam.position.z / coin.z : 1e9), X = (cam.position.x + coin.x * t) / pas, Y = (cam.position.y + coin.y * t) / pas; I[0] = Math.min(I[0], X); I[1] = Math.max(I[1], X); I[2] = Math.min(I[2], Y); I[3] = Math.max(I[3], Y) }
     const heros = HAUT_ROBOT / hv * h > HEROS, px = h / 2 / Math.tan(12 * rad) * HAUT_ROBOT, marge = pas * .75, e = toit.elements; for (const o of foule.children) o.n = 0; vus = 0
@@ -105,7 +105,7 @@ export default async function ({ T, toile, rendu, scene, monde, C, place, contac
 
   /* ---------- in the page ---------- */
   const ou = () => { const r = boite.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight)) }
-  function parle() { dits.forEach((e, i) => { const [a, b] = [[-1, .16], [.27, .58], [.68, 2]][i], o = clamp((p - a) / .06) * clamp((b - p) / .06); if (e.o !== o) { e.o = o; e.style.opacity = o; e.style.visibility = o ? 'visible' : 'hidden'; e.style.transform = `translate3d(0,${((p < (a + b) / 2 ? 1 : -1) * (1 - o) * 26).toFixed(1)}px,0)` } }) }
+  function parle() { dits.forEach((e, i) => { const [a, b] = [[-1, .13], [.27, .58], [.68, 2]][i], o = clamp((p - a) / .06) * clamp((b - p) / .06); if (e.o !== o) { e.o = o; e.style.opacity = o; e.style.visibility = o ? 'visible' : 'hidden'; e.style.transform = `translate3d(0,${((p < (a + b) / 2 ? 1 : -1) * (1 - o) * 26).toFixed(1)}px,0)` } }) }
   const api = { joue: false, dessine, get vus() { return vus }, set temps(t) { temps = t }, lots, cam,
     avance(dt) { but = ou(); p = p < 0 || doux ? but : p + (but - p) * (1 - Math.exp(-9 * dt)); if (Math.abs(p - but) < 1e-4) p = but; if (!doux) temps += dt; mesure(); parle(); dessine(p); boite.classList.add('vit'); if (doux) api.joue = false } }
   new IntersectionObserver(l => { api.joue = l.at(-1).isIntersecting; if (api.joue) reveil() }).observe(boite); if (doux) addEventListener('scroll', () => { const r = boite.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) { api.joue = true; reveil() } }, { passive: true })

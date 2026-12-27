@@ -72,7 +72,6 @@ dialog h2 { font-weight: 600; font-size: 28px; line-height: 1.14; letter-spacing
 #maison { position: relative; margin-top: calc(var(--ecart) - var(--leve, var(--ecart))); padding: 0 var(--marge) calc(1.5 * var(--ecart)); scroll-margin-top: calc(.5 * var(--ecart)) }
 #maison > * { max-width: 1440px; margin-left: auto; margin-right: auto }
 #maison > h2 { font-weight: 600; font-size: clamp(44px, 5.6vw, 104px); line-height: 1.05; letter-spacing: -.035em }
-@media (min-width: 861px) { #maison > h2 br { display: none } }
 #technique, #chiffres, .suite { padding-top: calc(1.5 * var(--ecart)) }
 /* the cards: the film's own studio, the thing One works on in orange */
 ul { list-style: none; padding: 0 } li { position: relative; overflow: hidden; border-radius: 28px; background: radial-gradient(120% 90% at 50% 40%, #fbfbfc 20%, #f3f4f6 72%, #eceef1) }
@@ -96,9 +95,11 @@ li i { position: relative; display: block } li img, li canvas, .cotes { position
 .grille { margin-top: clamp(22px, 3.4vh, 38px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 18px); --p: clamp(20px, 1.8vw, 30px) } .grille li { display: flex; flex-direction: column; padding-top: var(--p) } .l2 { grid-column: span 2 } .l4 { grid-column: 1 / -1 }
 .grille b { padding: 0 var(--p); font-weight: 600; font-size: clamp(23px, 2vw, 34px); line-height: 1.08; letter-spacing: -.032em } .grille span { padding: 0 var(--p); margin-top: 7px; color: var(--doux); font-size: clamp(15px, 1.12vw, 18px); line-height: 1.36; text-wrap: pretty }
 .grille i { flex: 1 1 auto; margin-top: 12px; aspect-ratio: 700 / 760 } .l2 i { aspect-ratio: 1424 / 760 } .l4 i { aspect-ratio: 2136 / 970 } .grille .fondu img, .grille .fondu canvas { -webkit-mask-image: linear-gradient(transparent, #000 15%); mask-image: linear-gradient(transparent, #000 15%) }
-/* the bento: two columns, a tall one on the left, one on the right, and wide ones beside them. Four rows, all full, all of the same height */
+/* the bento: two columns, a tall one on the left, then one on the right, and wide ones beside them. Two rows each time, all full, all of the same height */
 .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr } .bento .haut { grid-row: span 2 } .bento i { aspect-ratio: 1424 / 760 } .bento .haut i { aspect-ratio: auto; min-height: 0 }
 .cotes { overflow: visible } .cotes path { fill: none; stroke: #ff5a14; stroke-width: 3 } .cotes g { transition: opacity .2s } .cotes text { font: 600 38px -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, sans-serif; letter-spacing: -.02em; fill: var(--encre) }
+.reste { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .9s cubic-bezier(.3, 0, .1, 1) } .reste > div { min-height: 0; overflow: clip } .reste .grille { margin-top: clamp(10px, 1.2vw, 18px) } .reste.la { grid-template-rows: 1fr; visibility: visible }
+.voir { margin-top: 26px; text-align: center } .voir button { padding: 12px 20px 13px 24px; border: 0; border-radius: 99px; background: rgb(232 232 237 / .72); color: var(--encre); font: inherit; cursor: pointer; transition: background .2s; -webkit-tap-highlight-color: transparent } .voir button:hover { background: #dfdfe5 } .voir svg { width: .95em; height: .95em; margin-left: 4px; vertical-align: -.12em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 /* the connected home: the phones (SVG in the page; the mouse over the card plays the end of the task), and the names of what One talks to */
 .duo { grid-auto-rows: auto } .bento.duo .haut { grid-row: auto } .bento.duo .haut i { aspect-ratio: 712 / 716 } .duo p { margin: 14px var(--p) 0; display: flex; flex-wrap: wrap; gap: 7px } .duo img, .duo canvas { object-position: 50% 0 } .duo small { padding: 7px 12px; border-radius: 99px; background: #fff; font-size: 13.5px; font-weight: 500; letter-spacing: -.015em; white-space: nowrap }
 .tel svg { position: absolute; inset: 0; width: 100%; height: 100%; font-style: normal; fill: #1d1d1f } .tel text { letter-spacing: -.015em } .tel .jauge { transform: scaleX(.375); transform-box: fill-box; transition: transform .5s } .tel .apres { opacity: 0 } .tel .avant, .tel .apres { transition: opacity .3s }
@@ -108,9 +109,9 @@ li i { position: relative; display: block } li img, li canvas, .cotes { position
 .nuit { background: radial-gradient(90% 80% at 50% 56%, #303136, #1b1c1f 55%, #101113); color: #fff } .nuit span { color: #a1a1a6 } .nuit .cotes { overflow: hidden } .nuit .cotes path { stroke: #fff; stroke-width: 2; stroke-linecap: round } .nuit .cotes text { font-weight: 500; font-size: 30px; fill: #fff; stroke: rgb(16 17 19 / .72); stroke-width: 7px; stroke-linejoin: round; paint-order: stroke } .nuit .cotes g:nth-child(7) path { stroke: #ff5a14 } .nuit .cotes g:nth-child(7) text { fill: #ff7a3d }
 @supports (animation-timeline: view()) { .grille li, .bande { animation: vient linear both; animation-timeline: view(); animation-range: entry 0% entry 45% } @keyframes vient { from { opacity: 0; transform: translateY(44px) } } }
 /* the crowd: a tall stretch of page, whose screen stays in sight while the camera goes back */
-#maison > #simulation { max-width: none; margin: calc(1.5 * var(--ecart)) calc(-1 * var(--marge)) 0; height: 420vh } .ecran { position: sticky; top: 0; height: 100vh; overflow: hidden; background: linear-gradient(#fff 34%, #f3f4f6 88%, #fff) } @supports (height: 100svh) { .ecran { height: 100svh } }
+#maison > #simulation { max-width: none; margin: 0 calc(-1 * var(--marge)); height: 420vh } .ecran { position: sticky; top: 0; height: 100vh; overflow: hidden; background: linear-gradient(#fff 34%, #f3f4f6 88%, #fff) } @supports (height: 100svh) { .ecran { height: 100svh } }
 .ecran canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; -webkit-mask-image: linear-gradient(#000 88%, transparent); mask-image: linear-gradient(#000 88%, transparent) } .vit .ecran canvas { opacity: 1 }
-.dit { position: absolute; left: max(var(--marge), 50% - 720px); right: var(--marge); top: calc(var(--barre) + clamp(28px, 6vh, 72px)); opacity: 0; will-change: opacity, transform } .dit:first-of-type { opacity: 1 } .dit h2 { font-weight: 600; font-size: clamp(44px, 5.6vw, 104px); line-height: 1.05; letter-spacing: -.035em } .dit p { margin-top: 14px; max-width: 38em; font-size: clamp(17px, 1.45vw, 24px); line-height: 1.36; color: var(--doux); text-wrap: pretty }
+.dit { position: absolute; left: max(var(--marge), 50% - 720px); right: var(--marge); top: calc(var(--barre) + clamp(20px, 3.4vh, 40px)); opacity: 0; will-change: opacity, transform } .dit:first-of-type { opacity: 1 } .dit h2 { font-weight: 600; font-size: clamp(44px, 5.6vw, 104px); line-height: 1.05; letter-spacing: -.035em } .dit p { margin-top: 14px; max-width: 38em; font-size: clamp(17px, 1.45vw, 24px); line-height: 1.36; color: var(--doux); text-wrap: pretty }
 /* the figures, as on the technical page of Nano */
 dl { margin-top: clamp(22px, 3.4vh, 38px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(28px, 6vw, 96px) } dl div { padding: 20px 0 22px; border-top: 1px solid #d2d2d7 } dt { color: var(--doux); font-size: clamp(15px, 1.12vw, 18px); line-height: 1.36 }
 dd { margin-top: 2px; font: 600 clamp(20px, 1.8vw, 30px)/1.2 -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Helvetica Neue', Arial, sans-serif; letter-spacing: -.025em; text-wrap: balance }
@@ -118,7 +119,7 @@ dd { margin-top: 2px; font: 600 clamp(20px, 1.8vw, 30px)/1.2 -apple-system, Blin
 .secours { position: fixed; inset: auto 20px 20px; text-align: center }
 
 @media (max-aspect-ratio: 9/10) {
-  .mot, .fin { left: 24px; right: 24px; top: auto; bottom: calc(var(--pied) + 112px); margin: 0; font-size: clamp(38px, 10.9vw, 96px); white-space: normal } .fin { font-size: clamp(38px, 10.6vw, 84px) } .liens { margin-top: 16px }
+  .mot, .fin { left: 24px; right: 24px; top: auto; bottom: calc(var(--pied) + 112px); margin: 0; font-size: clamp(38px, 10.9vw, 96px); white-space: normal } .fin { font-size: clamp(30px, 9.2vw, 84px); white-space: nowrap } .liens { margin-top: 16px }
   .signe { font-size: 16px; left: 8px; right: 8px }
 }
 @media (max-width: 1200px) {
@@ -129,13 +130,14 @@ dd { margin-top: 2px; font: 600 clamp(20px, 1.8vw, 30px)/1.2 -apple-system, Blin
 @media (max-width: 1100px) { .cotes text { font-size: 46px } .nuit .cotes text { font-size: 40px } .nuit .cotes path { stroke-width: 3 } .grille { --p: 18px } .grille b { font-size: 21px } .grille span { font-size: 14.5px } .l2 b { font-size: 24px } }
 @media (max-width: 860px) { .grille { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
 @media (max-width: 734px) {
+  #maison > h2, .dit h2 { font-size: clamp(20px, 6.6vw, 44px); white-space: nowrap }      /* one line each */
   dl { grid-template-columns: minmax(0, 1fr) } dl div { padding: 16px 0 18px }
   .bento { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto } .bento .haut { grid-row: auto } .bento .haut i { aspect-ratio: 1424 / 1800 }
   #maison > .galerie { --h: max(460px, min(560px, 100svh - var(--barre) - 104px)) } .bande li { border-radius: 22px } .bande p { left: 22px; top: 24px; width: calc(100% - 44px); font-size: 21px; line-height: 1.19 } .bande li i { top: 124px }
   .commande { gap: 10px; margin-top: 18px } .points, .lecture, .points button { height: 48px } .lecture { width: 48px } .points { padding: 0 12px; --o: 4px } .points i { width: 6px; height: 6px } .points [aria-current] i, .points [aria-current]:hover i { width: 30px }
 }
-@media (max-width: 520px) { .grille { --p: 16px } .grille li { border-radius: 22px } .grille b { font-size: 20px } .grille span { font-size: 14px } .l2 b, .bento b { font-size: 26px } .l2 span, .bento span { font-size: 16px } .cotes text { font-size: 54px } .cotes path { stroke-width: 5 } }
-@media (max-width: 734px) { #france { scale: .76; right: 20px; bottom: max(14px, env(safe-area-inset-bottom)); transform-origin: 50% 50% } }
+@media (max-width: 520px) { .grille { --p: 16px } .grille li { border-radius: 22px } .grille b { font-size: 20px } .grille span { font-size: 14px } .l2 b, .bento b { font-size: 22px } .l2 span, .bento span { font-size: 16px } .cotes text { font-size: 54px } .cotes path { stroke-width: 5 } }
+@media (max-width: 734px) { #france { scale: .68; right: 10px; bottom: max(14px, env(safe-area-inset-bottom)); transform-origin: 50% 50% } }
 @media (max-width: 520px) { nav .nom + a { display: none } nav .nom svg { height: 32px } }
 @media (max-width: 370px) { nav > div { gap: 12px; padding: 0 14px } nav a { font-size: 12px } nav .nom svg { height: 26px } }
 @media (prefers-reduced-motion: reduce) { *, ::after { transition: none !important; animation: none !important } .lecture { display: none } .points [aria-current] i::after { transform: none } html { scroll-behavior: auto } }

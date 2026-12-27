@@ -58,7 +58,7 @@
     <p class="mot" data-plan="2" data-en="Laundry.">Le linge.</p>
     <p class="mot" data-plan="3" data-en="The remote.">La télécommande.</p>
     <p class="mot" data-plan="4" data-a="17.3" data-en="Dishes.">La vaisselle.</p>
-    <div class="mot fin" data-de="17.8"><h2 data-en="One gesture.<br>The whole house.">Un seul geste.<br>Toute la maison.</h2><p class="liens"><a href="#" data-va="0"><span data-en="Watch again">Revoir</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 10a6.2 6.2 0 1 1-2-4.55M14.6 2.4v3.4h-3.4"/></svg></a><a href="#maison" id="plus"><span data-en="Learn more">En savoir plus</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4.5 13.5 10 8 15.5"/></svg></a></p></div>
+    <div class="mot fin" data-de="17.8"><h2 data-en="It tidies the house.">Il range la maison.</h2><p class="liens"><a href="#" data-va="0"><span data-en="Watch again">Revoir</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 10a6.2 6.2 0 1 1-2-4.55M14.6 2.4v3.4h-3.4"/></svg></a><a href="#maison" id="plus"><span data-en="Learn more">En savoir plus</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4.5 13.5 10 8 15.5"/></svg></a></p></div>
     <div class="achat" data-de="2.7"><a class="plein" href="#precommande" data-en="Pre-order">Précommander</a><p data-en="Estimated delivery in 2028">Livraison estimée en 2028</p></div>
     <button id="suite" type="button" aria-label="Suite" data-en-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
     </div>
@@ -66,7 +66,7 @@
 
   <section id="maison">
     <!-- the gallery (galerie.js): one card at a time. The pictures are where the scenes of cartes.js start. --x: which part of a picture a narrow screen keeps. fondu: the room goes out of the picture at the top, it fades there on a narrow screen -->
-    <h2 data-en="Head out. <br>It’s all handled.">Partez. <br>Il s’occupe de tout.</h2>
+    <h2 data-en="Head out. It’s all handled.">Partez. Il s’occupe de tout.</h2>
     <div class="galerie">
       <div class="bande"><ul>
         <li><p><b data-en="Whatever is lying around.">Tout ce qui traîne.</b> <span data-en="Toys, clothes, papers. It picks them up off the floor, one at a time.">Jouets, vêtements, papiers. Il ramasse par terre, un objet à&nbsp;la&nbsp;fois.</span></p><i style="--x: 63%"><img src="images/jouets.webp" alt="" width="2136" height="1140" loading="lazy"></i></li>
@@ -78,25 +78,29 @@
       <div class="commande"><div class="points"></div><button class="lecture" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="p" d="M6.6 4v12M13.4 4v12"/><path class="l" d="M6.5 3.9v12.2L16 10z"/></svg></button></div>
     </div>
     <!-- the pictures are where the scenes of cartes.js start, which plays them once under the mouse. The tall ones are two rows high: on the left, then on the right -->
-    <h2 class="suite" data-en="And so <br>much more.">Et bien plus <br>encore.</h2>
+    <h2 class="suite" data-en="And so much more.">Et bien plus encore.</h2>
     <ul class="grille bento">
       <li class="haut"><b data-en="It keeps watch.">Il monte la garde.</b><span data-en="It does its rounds and listens. A smoke alarm, a loud noise: it goes to look and lets you know.">Il fait sa ronde et il écoute. Une alarme incendie, un bruit fort : il va voir et vous prévient.</span><i><img src="images/garde.webp" alt="" width="1424" height="1800" loading="lazy"></i></li>
       <li><b data-en="It starts the machines.">Il lance les machines.</b><span data-en="The dishwasher and the washing machine.">Le lave-vaisselle et le lave-linge.</span><i><img src="images/machines.webp" alt="" width="1424" height="760" loading="lazy"></i></li>
       <li><b data-en="It cleans the windows.">Il nettoie les vitres.</b><span data-en="With the same cloth. Up to 1.80 m high, no stepladder.">Avec la même lingette. Jusqu’à 1,80 m, sans escabeau.</span><i class="fondu"><img src="images/vitres.webp" alt="" width="1424" height="760" loading="lazy"></i></li>
-      <li><b data-en="It reaches the awkward spots.">Il va là où c’est difficile.</b><span data-en="Under the sofa, in a 12 cm gap, it gets the lost ball back.">Sous le canapé, dans 12 cm de haut, il récupère la balle perdue.</span><i><img src="images/canape.webp" alt="" width="1424" height="760" loading="lazy"></i></li>
+    </ul>
+    <!-- the rest of the scenarios, folded until the button is pressed (one.js) -->
+    <div class="reste" id="reste"><div><ul class="grille bento">
+      <li><b data-en="It reaches under the furniture.">Il va sous les meubles.</b><span data-en="Under a sofa 12 cm off the floor, it gets the lost ball back.">Sous un canapé à 12 cm du sol, il récupère la balle perdue.</span><i><img src="images/canape.webp" alt="" width="1424" height="760" loading="lazy"></i></li>
       <li class="haut"><b data-en="It closes the cupboards.">Il ferme les placards.</b><span data-en="It pushes shut the doors left open.">Il repousse les portes restées ouvertes.</span><i class="fondu"><img src="images/placards.webp" alt="" width="1424" height="1800" loading="lazy"></i></li>
       <li><b data-en="It picks up the dirty laundry.">Il ramasse le linge sale.</b><span data-en="A sock left on the floor ends up in the basket.">Une chaussette par terre finit dans le bac.</span><i><img src="images/sale.webp" alt="" width="1424" height="760" loading="lazy"></i></li>
-    </ul>
+    </ul></div></div>
+    <p class="voir"><button type="button" aria-expanded="false" aria-controls="reste"><span data-en="See more">Voir plus</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 7.5 10 13l5.5-5.5"/></svg></button></p>
     <!-- one robot at work, then thousands, then their rooms (simulation.js). The scroll moves the camera back; the words follow it -->
     <div id="simulation"><div class="ecran"><canvas aria-hidden="true"></canvas>
-      <div class="dit"><h2 data-en="It trains on its own.">Il s’entraîne seul.</h2><p data-en="In a simulator. It tries a gesture, scores it, and starts again.">Dans un simulateur. Il essaie un geste, le note, et recommence.</p></div>
-      <div class="dit"><h2 data-en="Thousands of times.">Des milliers de fois.</h2><p data-en="Thousands of Ones at once, each working on its own gesture.">Des milliers de One en même temps, chacun avec son geste.</p></div>
+      <div class="dit"><h2 data-en="Millions of simulations.">Des millions de simulations.</h2><p data-en="One trains on its own. It tries a gesture, scores it, and starts again.">One s’entraîne seul. Il essaie un geste, le note, et recommence.</p></div>
+      <div class="dit"><h2 data-en="Millions of times.">Des millions de fois.</h2><p data-en="Thousands of Ones at once, each working on its own gesture.">Des milliers de One en même temps, chacun avec son geste.</p></div>
       <div class="dit"><h2 data-en="In every room.">Dans toutes les pièces.</h2><p data-en="Hundreds of kitchens, living rooms and bedrooms. Before it comes into yours.">Des centaines de cuisines, de salons et de chambres. Avant d’arriver chez vous.</p></div>
     </div></div>
-    <h2 id="technique" data-en="Packed with <br>technology.">Un condensé <br>de technologie.</h2>
+    <h2 id="technique" data-en="Packed with technology.">Un condensé de technologie.</h2>
     <!-- the pictures are where the scenes of cartes.js start, which plays them once under the mouse. l2: two columns out of four, l4: all of them. Without a mouse the last one shows its end, the pieces; the order fills whole rows, on two columns too -->
     <ul class="grille">
-      <li class="l2"><b data-en="Compact.">Compact.</b><span data-en="Folded, it takes 65 × 27 cm on the floor and stands 77 cm high.">Plié, il prend 65 × 27 cm au sol et 77 cm de haut.</span><i><img src="images/dimensions.webp" alt="" width="1424" height="760" loading="lazy"><svg class="cotes" viewBox="0 0 1424 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g><path d="M435.0 604.3L409.0 605.0M422.0 604.6L408.5 89.7M421.5 89.4L395.5 90.1"/><text x="395.2" y="347.2" dy=".35em" text-anchor="end">77 cm</text></g><g><path d="M457.9 613.9L463.4 588.5M460.7 601.2L824.5 679.9M821.8 692.6L827.2 667.1"/><text x="642.6" y="640.5" dy="1.5em" text-anchor="middle">65 cm</text></g><g><path d="M903.1 687.2L890.8 664.2M897.0 675.7L988.0 627.0M994.1 638.5L981.9 615.5"/><text x="942.5" y="651.4" dy="1.5em" text-anchor="middle">27 cm</text></g></svg></i></li>
+      <li class="l2"><b data-en="Compact.">Compact.</b><span data-en="Folded, it takes 65 × 27 cm on the floor and stands 77 cm high.">Plié, il prend 65 × 27 cm au sol et 77 cm de haut.</span><i><img src="images/dimensions.webp" alt="" width="1424" height="760" loading="lazy"><svg class="cotes" viewBox="0 0 1424 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g><path d="M435.0 604.3L409.0 605.0M422.0 604.6L408.5 89.7M421.5 89.4L395.5 90.1"/><text x="395.2" y="347.2" dy=".35em" text-anchor="end">77 cm</text></g><g><path d="M457.9 613.9L463.4 588.5M460.7 601.2L824.5 679.9M821.8 692.6L827.2 667.1"/><text x="642.6" y="640.5" dy="1.5em" text-anchor="middle">65 cm</text></g><g><path d="M903.1 687.2L890.8 664.2M897.0 675.7L988.0 627.0M994.1 638.5L981.9 615.5"/><text x="942.5" y="670.7" dy="1.5em" text-anchor="middle">27 cm</text></g></svg></i></li>
       <li><b data-en="8 hours.">8 heures.</b><span data-en="Then it goes back to charge on its own, with no cable.">Puis il rentre seul se recharger, sans fil.</span><i><img src="images/autonomie.webp" alt="" width="700" height="760" loading="lazy"></i></li>
       <li><b data-en="A 72 cm arm.">72 cm de bras.</b><span data-en="It carries up to 500 g.">Il porte jusqu’à 500 g.</span><i><img src="images/bras.webp" alt="" width="700" height="760" loading="lazy"></i></li>
       <li class="l2"><b data-en="It reaches high.">Il va haut.</b><span data-en="It picks a ball up off the floor and puts it down at 1.80 m.">Il ramasse une balle par terre et la pose à 1,80 m.</span><i><img src="images/hauteur.webp" alt="" width="1424" height="760" loading="lazy"><svg class="cotes" viewBox="0 0 1424 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g><path d="M568.8 655.7L542.8 656.0M555.8 655.8L550.1 249.0M563.1 248.8L537.1 249.2"/><text x="532.9" y="452.4" dy=".35em" text-anchor="end" data-en="1.29 m">1,29 m</text></g><g><path d="M899.5 680.2L873.5 679.7M886.5 680.0L896.1 78.0M909.1 78.2L883.1 77.7"/><text x="911.3" y="379.0" dy=".35em" text-anchor="start" data-en="1.80 m">1,80 m</text></g></svg></i></li>
@@ -106,7 +110,7 @@
       <li class="l2 l4"><b data-en="Built to last.">Conçu pour durer.</b><span data-en="Remove a few screws, and the part is swapped.">Quelques vis à retirer, et la pièce est changée.</span><i><picture><source media="(hover: none), (pointer: coarse), (prefers-reduced-motion: reduce)" srcset="images/pieces.webp"><img src="images/reparer.webp" alt="" width="2136" height="970" loading="lazy"></picture></i></li>
     </ul>
     <!-- the connected home. The phones are drawn here, their words follow the language of the page; app.webp is the first card of the gallery, closer -->
-    <h2 class="suite" id="connecte" data-en="Connected to <br>your home.">Connecté à <br>votre maison.</h2>
+    <h2 class="suite" id="connecte" data-en="Connected to your home.">Connecté à votre maison.</h2>
     <ul class="grille bento duo">
       <li class="haut tel"><b data-en="In your pocket.">Dans votre poche.</b><span data-en="The One app, on iPhone and Android. You give it a task, it tells you when it’s done.">L’app One, sur iPhone et Android. Vous lui confiez une tâche, il vous prévient quand c’est fait.</span><i><svg viewBox="0 0 712 716" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
         <g transform="translate(382 100) scale(.74)">
@@ -133,7 +137,7 @@
           <g class="avis"><rect x="10" y="58" width="370" height="72" rx="26" fill="#fff"/><rect x="24" y="74" width="40" height="40" rx="10" fill="#d64200"/><circle cx="44" cy="90" r="8" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M34 104h20" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><text x="78" y="90" font-size="16" font-weight="600" data-en="The living room is tidy.">Le salon est rangé.</text><text x="78" y="111" font-size="15" data-en="8 items back in place.">8 objets à leur place.</text><text x="364" y="89" font-size="13" fill="#8a8a8f" text-anchor="end" data-en="now">maintenant</text></g>
         </g>
       </svg></i></li>
-      <li class="haut"><b data-en="It talks to the house.">Il parle avec la maison.</b><span data-en="Blinds, lights, speakers, detectors. One word is enough.">Volets, lumières, enceintes, détecteurs. Un mot suffit.</span><p><small>Matter</small><small>Thread</small><small>Apple HomeKit</small><small>Google Home</small><small>Alexa</small><small>Home Assistant</small></p><i><img src="images/connecte.webp" alt="" width="1424" height="1800" loading="lazy"></i></li>
+      <li class="haut"><b data-en="It runs your devices.">Il commande vos appareils.</b><span data-en="Blinds, lights, speakers, detectors. One word is enough.">Volets, lumières, enceintes, détecteurs. Un mot suffit.</span><p><small>Matter</small><small>Thread</small><small>Apple HomeKit</small><small>Google Home</small><small>Alexa</small><small>Home Assistant</small></p><i><img src="images/connecte.webp" alt="" width="1424" height="1800" loading="lazy"></i></li>
     </ul>
     <!-- the figures of the 3D and of the calculations: the weight is the last line of robot/banc/historique.csv -->
     <h2 id="chiffres" data-en="Specifications.">Les spécifications.</h2>

@@ -251,7 +251,7 @@ export default function cartes(K) {
   }
   const trait = c => (k, a, b, texte, o, ou) => {      // a measure, from a to b
     const [A, B] = [a, b].map(plan(c).vu), X = B[0] - A[0], Y = B[1] - A[1], D = Math.hypot(X, Y) || 1, n = [-Y / D * 13, X / D * 13], f = (p, s) => `${(p[0] + s * n[0]).toFixed(1)} ${(p[1] + s * n[1]).toFixed(1)}`, m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]
-    note(c)(k, { d: `M${f(A, 1)}L${f(A, -1)}M${f(A, 0)}L${f(B, 0)}M${f(B, 1)}L${f(B, -1)}`, x: (m[0] + (ou === 'g' ? -20 : ou === 'd' ? 20 : 0)).toFixed(1), y: m[1].toFixed(1), dy: ou === 'b' ? '1.5em' : '.35em', texte, o: D < 4 ? 0 : o, ou })
+    note(c)(k, { d: `M${f(A, 1)}L${f(A, -1)}M${f(A, 0)}L${f(B, 0)}M${f(B, 1)}L${f(B, -1)}`, x: (m[0] + (ou === 'g' ? -20 : ou === 'd' ? 20 : 0)).toFixed(1), y: (m[1] + (ou === 'b' ? .4 * Math.abs(Y) * clamp(1.45 - Math.abs(X) / 200) : 0)).toFixed(1), dy: ou === 'b' ? '1.5em' : '.35em', texte, o: D < 4 ? 0 : o, ou })
   }
   const vire = (q, a) => { for (const r of ['avant_gauche', 'arriere_gauche', 'avant_droite', 'arriere_droite']) q['tour_' + r] -= a * 324 / 48 }      // the wheels, when One turns on itself by a degrees
   function dessine(c, u, x, L, H, fin = 1, part = [L, H, 0, 0]) {

@@ -16,6 +16,7 @@ const pBin = lireGzip('robot.bin', (c, tot) => chargement.va(.06 + .62 * Math.mi
 const pFilm = lireGzip('film.bin'), pMeshopt = T.MeshoptDecoder.ready
 
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], EN = !!window.__EN
+$('.voir button').addEventListener('click', e => { $('#reste').classList.add('la'); e.currentTarget.setAttribute('aria-expanded', 'true'); $('.voir').hidden = true })      // the rest of the scenarios, once and for all
 const { clamp, lerp, smoothstep } = T.MathUtils, V3 = T.Vector3, M4 = T.Matrix4, Q4 = T.Quaternion, rad = Math.PI / 180
 const doux = matchMedia('(prefers-reduced-motion: reduce)').matches, petit = matchMedia('(pointer: coarse)').matches
 const sm = (a, b, t) => smoothstep(t, a, b), adouci = u => u * u * u * (u * (u * 6 - 15) + 10)
@@ -78,15 +79,15 @@ for (let i = 0; i < 16; i++) jalon(lerp(8.3, LEVE[0], i / 16), SUIT(lerp(8.3, LE
 for (const [s, v] of [[8.4, 84], [8.85, 84], [9.05, 63], [COUPES[3] - .002, 63], [COUPES[3], 19], [COUPES[4] - .002, 19], [COUPES[4], 67], [POSE + .05, 67], [POSE + .35, 88], [POSE + 1.6, 60]]) CLES.j7.push([s, v])
 for (const j of JOINTS) { const l = CLES[j].sort((a, b) => a[0] - b[0]).filter((k, i, L) => !i || k[0] - L[i - 1][0] > 1e-4); P[j] = courbe(l.map(k => k[0]), l.map(k => k[1])) }
 
-/* ---------- the camera: what to look at (x from One's own place), from where, how much must fit, and in which part of the screen (landscape, then upright; null: down to the button) ---------- */
-const MI = [.2, .08, .8, null], PH = [.02, .08, .98, .48], MOT_A = [.1, .08, .9, .67], MOT_P = [.07, .06, .93, .6]
+/* ---------- the camera: what to look at (x from One's own place), from where, how much must fit, and in which part of the screen (landscape, then upright; null: down to the button, or down to the words when they are under the picture) ---------- */
+const MI = [.2, .1, .8, null], PH = [.02, .1, .98, null], MOT_A = [.1, .13, .9, .73], MOT_P = [.07, .14, .93, .74]
 const CAM = [
   { t: 0, c: 'mot', az: -90, el: 3, a: MOT_A, p: MOT_P },
   { t: DEPART, c: 'mot', az: -90, el: 3, a: MOT_A, p: MOT_P },
   // from here to the end, one slow move around One, which stays in the middle: the cuts change everything but that
   { t: 7.7, c: [70, -60, 640], az: -86, el: 7, w: 1900, h: 1500, a: MI, p: PH, f: 24, m: { w: 1500 } },
   { t: COUPES[4], c: [70, -60, 680], az: -78, el: 10, w: 1900, h: 1500, a: MI, p: PH, f: 24, m: { w: 1500 } },
-  { t: FIN, c: [70, -60, 700], az: -72, el: 17, w: 1900, h: 1500, a: MI, p: PH, f: 24, m: { w: 1500 } },
+  { t: FIN, c: [70, -60, 700], az: -72, el: 17, w: 1900, h: 1500, a: MI, p: PH, f: 24, m: { c: [230, -60, 700], w: 1500, h: 1600 } },      // upright, a little to the side: the sink stays in
 ]
 
 /* ---------- after the film. The first screen goes up with the page; as soon as it does, the film goes on by itself: the room goes down through the floor,
@@ -382,8 +383,8 @@ function chargeur(x, la, on, ch, n, ph, plein = 1) {      // on: the current pas
 let W = 1, H = 1, Hv = 1, portrait = false, RAIL = [], orbite = { a: 0, e: 0, va: 0 }, lumX = 1e9, lumG = 0, RG_CAM = []
 const vCam = new Float64Array(9)
 function rail() {
-  racine.style.removeProperty('--bouton'); const achat = $('.film .achat'), bas = achat.offsetTop      // the picture is framed above this
-  const vers = k => { k = { ...k, ...(k.c === 'mot' ? MOT : {}), ...(portrait && k.m || {}) }; const z = (portrait ? k.p : k.a).map(v => v ?? (bas - 47) / Hv); return [...k.c, k.az, k.el, Math.log(Math.max(k.w / (z[2] - z[0]) / W, k.h / (z[3] - z[1]) / Hv)), (z[0] + z[2]) / 2, (z[1] + z[3]) / 2 * Hv / H, k.f || 20] }, K = CAM.map(vers)
+  racine.style.removeProperty('--bouton'); const achat = $('.film .achat'), bas = achat.offsetTop, sous = portrait ? $('.film .fin').offsetTop - 26 : bas - 47      // the picture is framed above this
+  const vers = k => { k = { ...k, ...(k.c === 'mot' ? MOT : {}), ...(portrait && k.m || {}) }; const z = (portrait ? k.p : k.a).map(v => v ?? sous / Hv); return [...k.c, k.az, k.el, Math.log(Math.max(k.w / (z[2] - z[0]) / W, k.h / (z[3] - z[1]) / Hv)), (z[0] + z[2]) / 2, (z[1] + z[3]) / 2 * Hv / H, k.f || 20] }, K = CAM.map(vers)
   const bout = (x, y) => { const p = new V3(x, y, 0).project(camS); return [(1 + p.x) / 2 * W, (1 - p.y) / 2 * H] }      // where a point of the floor is in the picture
   vise(camS, K.at(-1), 0, 0, 0); if (!portrait) racine.style.setProperty('--bouton', Math.round(Math.max(62, Hv - achat.offsetHeight - Math.min(bas, bout(...COIN)[1] + 26) - 75)) + 'px')      // under the picture, with room left for the arrow
   RG_CAM = vers(portrait ? CAM_GARE : CAM.at(-1)); vise(camS, K.at(-1), 0, 0, 0); racine.style.setProperty('--roues', Math.round(bout(-250, -125)[1]) + 'px')
@@ -420,7 +421,7 @@ function habille(t) {
     x.o = o; x.el.style.opacity = o; x.el.style.visibility = o ? 'visible' : 'hidden'; x.el.style.transform = `translate3d(0,${((1 - e) * 34 - (1 - v) * 22).toFixed(1)}px,0)`
   }
   fond.style.opacity = 1 - sm(0, .22, s); const m0 = sm(0, .14, s); if (m0 !== habille.m0) { const m = $('#maison').style; m.opacity = habille.m0 = m0; m.pointerEvents = m0 ? '' : 'none' }      // out of sight at the top of the page, where it lies over the arrow
-  const m = t > 1.7; if (m !== habille.m) racine.classList.toggle('menu', habille.m = m); const f = t >= FIN - .9; if (f !== habille.f) racine.classList.toggle('fini', habille.f = f)
+  const m = t > 1.7 || couvert; if (m !== habille.m) racine.classList.toggle('menu', habille.m = m); const f = t >= FIN - .9; if (f !== habille.f) racine.classList.toggle('fini', habille.f = f)
 }
 
 /* ---------- loop: it draws only when something moves ---------- */
@@ -471,7 +472,7 @@ for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (
 const onglets = $$('nav a:not(.nom)'), maison = $('#maison'); let retour = false      // on the way back up to watch the film again
 function couvre() {
   const y = Math.max(0, scrollY), h = film.offsetHeight, c = y > h - 60, u = Math.max(0, (y - DEBUT * h) / (Y_GARE - DEBUT * h)), but = retour || !u ? 0 : doux || u >= 1 ? 1 : ARRIVE * u; if (y < .02 * h) retour = false; if (but !== sB) { sB = but; sale = true }
-  if (c !== couvert) { couvert = c; if (!c) sale = true }
+  if (c !== couvert) { couvert = c; if (!c) sale = true; else if (!habille.m) racine.classList.toggle('menu', habille.m = true) }      // whoever scrolls before the word is there gets the menu too
   reveil(); racine.classList.toggle('bas', y > 8)
   const n = +(y > maison.offsetTop - .45 * innerHeight); if (n !== couvre.n) { couvre.n = n; onglets.forEach((a, i) => i === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')) }      // the line under the menu
 }
