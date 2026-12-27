@@ -7,7 +7,7 @@ import * as R from './reseau.js'
 const rad = Math.PI / 180, TAU = 2 * Math.PI
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u) }, adouci = u => u * u * u * (u * (u * 6 - 15) + 10), mel = (a, b, u) => a + (b - a) * u, fr = x => x - Math.floor(x)
 const par = (a, b, c) => u => b + (c - a) / 2 * u + ((a + c) / 2 - b) * u * u      // from a to c, through b on the picture. b keeps to the middle half, or it would turn back
-const P = [1000, 760], G = [2040, 760], F = [2136, 1140], T2 = [2040, 1800], L4 = [2840, 970], TOURNE = .38, CAP_T = u => -35 - 360 * sm(0, 1, u / TOURNE), OR = '#ff5a14'      // P, G: a small card, a wide one, T2: a tall one, L4: one as wide as the page. The network has its own, One on its left edge, which every card shows. As wide as they get on a large screen: a narrower card keeps the height and loses both sides. F: a card of the gallery, with its words on the left
+const P = [1000, 760], G = [2040, 760], F = [2136, 1140], T2 = [2040, 1800], L4 = [2840, 970], TOURNE = .26, CAP_T = u => 145 - 180 * sm(0, 1, u / TOURNE), LEVEE = 4, OR = '#ff5a14'      // P, G: a small card, a wide one, T2: a tall one, L4: one as wide as the page. The network has its own, One on its left edge, which every card shows. As wide as they get on a large screen: a narrower card keeps the height and loses both sides. F: a card of the gallery, with its words on the left
 const autour = (r, a, z, [x, y] = [-261, 0]) => [x + r * Math.cos(a * rad), y + r * Math.sin(a * rad), z]      // on an arc around the axis of J2, a in degrees
 
 /* geste: main, where the hand is, or what is wiped, along dir. envers: upside down. bascule: how far it has tipped over. f, how far the hand points down (degrees), j1, how far the S is tilted, 180 when One is folded, coude: the elbow up. j7, how open the fingers are. objet: where the thing is, when the hand does not have it. outil: what it holds, along the hand or along dir, rolled by a. tampon: a magnet holds it on the flat of the gripper, and it wipes at this point of the palm, large mm around.
@@ -27,18 +27,18 @@ export const CARTES = {
   placards: { s: 4, lin: true, decor: 'placard', geste: pousse, plus: ({ parts }) => u => { parts[100][0].rotation.z = (PORTE(u) + 50) * rad }, vue: { c: [515, 100, 1000], az: -74, el: 7, h: 2340 }, t: T2 },
   sale: { s: 8.4, lin: true, decor: 'sale', suit: .5, base: u => [ROULE_S(u), 0, 0], geste: ramasse, pris: [.1, .155], lache: .85, bac: [690, 15], plus: chaussette, film: 1, vue: { c: [200, -60, 650], az: -76, el: 14, h: 1960 }, t: G },
   chaussures: { s: 6.5, lin: true, decor: 'tapis', outil: '@1', debout: -90, base: u => [ROULE(u) + 261, 0, 0], geste: pose_, vue: { c: [190, -150, 330], az: -80, el: 14, h: 1240 }, t: G },
-  dimensions: { s: 7.4, lin: true, q: deplie, vire: true, base: u => [0, 0, CAP_T(u)], cotes: tailles, camera: u => { const e = sm(TOURNE - .06, .9, u); return { c: [0, 0, mel(322, 590, e)], az: -90, el: 9, h: mel(1215, 1830, e) } }, t: G },
-  hauteur: { s: 8, lin: true, image: 1, suit: .5, base: u => [ROULE_H(u), 0, 0], q: (u, { nano }) => nano(u), outil: '@0', plus: colonne, cotes: hauteurs, vue: { c: [75, 0, 900], az: -78, el: 9, h: 2300 }, t: G },
+  dimensions: { s: 5.8, lin: true, q: deplie, vire: true, base: u => [0, 0, CAP_T(u)], cotes: tailles, camera: u => { const e = sm(-.1, .84, apres(u)); return { c: [0, 0, mel(322, 590, e)], az: -90, el: 9, h: mel(1215, 1830, e) } }, t: G },
+  hauteur: { s: 6.4, lin: true, image: 1, suit: .5, base: u => [ROULE_H(u), 0, 0], q: (u, { nano }) => nano(u), outil: '@0', plus: colonne, cotes: hauteurs, vue: { c: [75, 0, 900], az: -78, el: 9, h: 2300 }, t: G },
   portee: { s: 6, lin: true, image: .34, decor: 'portee', outil: '@4', debout: 35, base: [0, 261, 90], geste: loin, cotes: distance, vue: { c: [455, 60, 675], az: -118, el: 15, h: 1660 }, t: G },
-  autonomie: { plie: true, charge: true, image: 1, vue: { c: [0, 0, 330], az: -72, el: 19, h: 1600 }, t: P },
-  bras: { s: 4.8, lin: true, seul: /^(bras|avant_bras|poignet|paume|doigt|cables_j[456])/, image: .72, outil: '@4', debout: 35, geste: souleve, cotes: poids, vue: { c: [340, 0, 1140], az: -80, el: 6, h: 900 }, t: P },
+  bras: { s: LEVEE, lin: true, seul: /^(bras|avant_bras|poignet|paume|doigt|cables_j[456])/, image: .74, outil: '@4', debout: 35, geste: souleve, cotes: poids, vue: { c: [340, 0, 1140], az: -80, el: 6, h: 900 }, t: P },
   vision: { s: DUREE, lin: true, image: 1, prepare, q: articule, base: u => [0, 0, tour(u)], camera, plus: voit, cotes: reperes, t: G },
   reseau: { s: R.DUREE, lin: true, image: 1, prepare: R.prepare, geste: R.geste, camera: R.camera, passes: R.reseau, t: [1300, 760] },
   reparer: { pieces: true, t: L4 },
+  autonomie: { plie: true, charge: true, vue: { c: [0, 0, 330], az: -72, el: 19, h: 1600 }, t: P },      // drawn on the page by autonomie.js, over the pictures made from here
   france: { s: 6, lin: true, geste: salue, plus: drapeau, film: 0, vue: { c: [-60, 0, 1490], az: -46, el: 9, h: 1700 }, t: [460, 400] },      // not a card: the avatar of the page, at the bottom right (source/cartes/avatar.mjs)
   app: { plie: true, vue: { c: [0, 0, 292], az: -62, el: 12, h: 1167 }, t: [1240, 1040] },      // not a card either: the picture on the iPhone
 }
-const JAUGE = par(0, .72, 1), RONDE = u => mel(-330, 70, sm(-1, .35, u))      // how full the battery, how far One is on its rounds
+const RONDE = u => mel(-330, 70, sm(-1, .35, u))      // how far One is on its rounds
 // the way of the cloth: rows of length L, e apart, each back from the one before, with a half turn between them. The same speed all along
 const lacet = (u, L, e, n) => { let d = clamp(u) * (n * L + (n - 1) * Math.PI * e / 2); for (let k = 0; ; k++) { const r = k % 2; if (d <= L || k === n - 1) return [r ? L - d : d, k * e]; d -= L; const a = 2 * d / e; if (a < Math.PI) return [(r ? 0 : L) + (r ? -1 : 1) * e / 2 * Math.sin(a), k * e + e / 2 * (1 - Math.cos(a))]; d -= Math.PI * e / 2 } }
 const TABLE = u => { const [d, k] = lacet(u, 351, 140, 2); return [985 - k, 13 - d / 351 * 22] }, DEJA = .13, VITRE = u => { const [d, k] = lacet(u, 280, 140, 4); return [400 + d, 1735 - k] }      // on the table: the distance from J2 and the angle. On the pane: x and z, and how far it has gone on the picture
@@ -141,23 +141,23 @@ function colonne({ T, g, c, matiere }) {
   const m = new T.Mesh(new T.BoxGeometry(150, 150, 1800).translate(0, 0, -900), new T.MeshStandardMaterial({ color: '#f3f2ef', roughness: .5, clippingPlanes: matiere.clippingPlanes, clipShadows: true })); m.castShadow = m.receiveShadow = true; g.add(m)
   return u => { const h = nano('socle', u); m.visible = h > .002; m.position.set(...HAUT_180, 1800 * h) }
 }
-// the measures: from a to b, what is written, how visible, and on which side of the line. One folded turns on itself and its sizes turn with it: each side shows its own when it faces the visitor, and the height goes round with the base, at its back or on its side, whichever stands clear of the ring
+// the measures: from a to b, what is written, how visible, and on which side of the line. One folded turns on itself and its sizes turn with it: each side shows its own when it faces the visitor, and the height stands on the left, clear of the ring: at one end of the base, or on its side
 const EN = window.__EN, metres = x => x.toFixed(2).replace('.', EN ? '.' : ',') + ' m'
 function hauteurs(u, trait) { const h = nano('socle', u); trait(0, [620, -18.9, 0], [620, -18.9, 1800 * h], metres(1.8 * h), sm(.05, .2, h), 'd') }
 // Compact unfolds as it would leave its charger: the way back of the film (straight from the open arm to PLI, checked on the CAD), read from its end. HAUT_S: the top of the S on this way, in mm
-const OUVERT = { j1: 0, j2: 0, j3: 29, j4: -67, j5: 93, j6: -90, j7: 60 }, HAUT_S = [[.34, 771], [.5, 775], [.55, 801], [.6, 825], [.65, 840], [.7, 979], [.75, 1153], [.8, 1250], [.86, 1288]], ouvre = u => .34 + .66 * clamp((u - TOURNE) / (.98 - TOURNE)); let hautS
+const OUVERT = { j1: 0, j2: 0, j3: 29, j4: -67, j5: 93, j6: -90, j7: 60 }, HAUT_S = [[.34, 771], [.5, 775], [.55, 801], [.6, 825], [.65, 840], [.7, 979], [.75, 1153], [.8, 1250], [.86, 1288]], apres = u => (u - TOURNE) / (1 - TOURNE), ouvre = u => .34 + .66 * clamp((apres(u) + .1) / 1.07); let hautS
 function deplie(u, { PLI }) { const k = 1 - ouvre(u), q = {}; for (const j in OUVERT) q[j] = mel(OUVERT[j], PLI[j], adouci(clamp(k / (j === 'j1' ? .66 : .42)))); return q }
-// the mug goes up, its weight hangs under it and counts up to what the hand carries. Then the fingers open: it falls out of the picture, and the arm, lighter, springs up a little
-const LACHE = .785, tombe = u => 4905 * (4.8 * Math.max(0, u - LACHE)) ** 2
+// the mug goes up, its weight hangs under it and counts up to what the hand carries. As soon as it is there the fingers open: it falls out of the picture, and the arm, lighter, springs up a little
+const LACHE = .755, tombe = u => 4905 * (LEVEE * Math.max(0, u - LACHE)) ** 2
 function souleve(u) {
-  const e = adouci(clamp(u / .66)), h = Math.max(0, u - LACHE) * 4.8, main = [640 - 70 * e * e, 0, 1080 + 260 * e], b = 26 * Math.exp(-4.5 * h) * Math.sin(13 * h)
-  return { main: [main[0], 0, main[2] + b], f: 12 - 18 * e, j7: 67 + 17 * etape(u)(.755, .82), objet: h ? [main[0], 0, main[2] - tombe(u)] : null, bascule: 150 * h }
+  const e = adouci(clamp(u / .8)), h = Math.max(0, u - LACHE) * LEVEE, main = [640 - 70 * e * e, 0, 1080 + 260 * e], b = 26 * Math.exp(-4.5 * h) * Math.sin(13 * h)
+  return { main: [main[0], 0, main[2] + b], f: 12 - 18 * e, j7: 67 + 17 * etape(u)(.72, .79), objet: h ? [main[0], 0, main[2] - tombe(u)] : null, bascule: 150 * h }
 }
-function poids(u, _, note, plan) { const [x, , z] = souleve(Math.min(u, LACHE)).main, [X, Y] = plan.vu([x + 4, 0, z - 52 - tombe(u)]), f = a => a.toFixed(1); note(0, { d: `M${f(X)} ${f(Y + 14)}V${f(Y + 74)}`, x: f(X), y: f(Y + 74), dy: '1.05em', texte: Math.round(50 * adouci(clamp(u / .62))) * 10 + ' g', o: u > .95 ? 0 : 1, ou: 'b' }) }
+function poids(u, _, note, plan) { const [x, , z] = souleve(Math.min(u, LACHE)).main, [X, Y] = plan.vu([x + 4, 0, z - 52 - tombe(u)]), f = a => a.toFixed(1); note(0, { d: `M${f(X)} ${f(Y + 14)}V${f(Y + 74)}`, x: f(X), y: f(Y + 74), dy: '1.05em', texte: Math.round(50 * adouci(clamp(u / .72))) * 10 + ' g', o: u > .95 ? 0 : 1, ou: 'b' }) }
 function tailles(u, trait) {
   const a = CAP_T(u) * rad, c = Math.cos(a), s = Math.sin(a), p = (x, y) => [x * c - y * s, x * s + y * c, 0], vu = f => sm(.12, .5, f)      // vu: how much a side faces the visitor, who is at -y
-  const k = Math.abs(c), bout = k > .5, h = bout ? p(-425, 0) : p(0, 265); const z = hautS(ouvre(u)); h[0] -= 210 * sm(TOURNE, .62, u) - 150 * sm(.8, .96, u); trait(0, h, [h[0], h[1], z], z < 995 ? Math.round(z / 10) + ' cm' : metres(z / 1000), bout ? sm(.5, .64, k) : 1 - sm(.36, .5, k), h[0] < 0 ? 'g' : 'd'); const y = c > 0 ? -205 : 205, x = s < 0 ? 395 : -395
-  const o = 1 - sm(TOURNE, TOURNE + .12, u); trait(1, p(-325, y), p(325, y), '65 cm', o * vu(Math.abs(c)), 'b'); trait(2, p(x, -135), p(x, 135), '27 cm', o * vu(Math.abs(s)), 'b')      // once it opens, its height alone
+  const k = Math.abs(c), bout = k > .5, h = bout ? p(c > 0 ? -425 : 425, 0) : p(0, 265); const z = hautS(ouvre(u)); h[0] -= 210 * sm(0, .39, apres(u)) - 150 * sm(.68, .94, apres(u)); trait(0, h, [h[0], h[1], z], z < 995 ? Math.round(z / 10) + ' cm' : metres(z / 1000), bout ? sm(.5, .64, k) : 1 - sm(.36, .5, k), h[0] < 0 ? 'g' : 'd'); const y = c > 0 ? -205 : 205, x = s < 0 ? 395 : -395
+  const o = 1 - sm(0, .19, apres(u)); trait(1, p(-325, y), p(325, y), '65 cm', o * vu(Math.abs(c)), 'b'); trait(2, p(x, -135), p(x, 135), '27 cm', o * vu(Math.abs(s)), 'b')      // once it opens, its height alone
 }
 // how far it reaches: a mug, 80 cm past the edge of a table 75 cm high. One stands along the table, as in the simulator (Débarrasser la table). Worked out with its masses of 27 December 2026 and 500 g in the hand, it could go to 86 cm there, and to 93 cm above a worktop
 const BORD = 165, FOND = 965
@@ -263,7 +263,7 @@ export default function cartes(K) {
     else {
       const e = etat(c, u), q = { ...e.q }; b0 = e.b; X = (c.suit || 0) * b0[0]; const [fait, cote] = depuis([0, 0, b0[2]], b0); K.roule(q, fait, 0, cote); if (c.camera || c.vire) vire(q, b0[2]); place(q, ...b0)
       if (c.o) { tenu(c, e.g, LI[nomL.paume].BL, c.o.matrix, u); c.o.matrixWorldNeedsUpdate = true }
-      if (c.charge) K.chargeur(0, true, 1, JAUGE(u), 1, fr(1.25 * u + .1))
+      if (c.charge) K.chargeur(0, true, 1, 1, 1, .35)
     }
     K.eclaire(X, 1); vise(vue); c.bouge?.(u, cadre[1], b0, LI[nomL.paume].BL); c.rendu?.regle(u)
     tout(); const toutes = c.listes && LOTS.map(L => L.niv), listes = l => LOTS.forEach((L, i) => { L.niv = l[i]; K.dessine3(L, 0) }); if (toutes) { contact.cache(); listes(c.listes) }
@@ -280,7 +280,7 @@ export default function cartes(K) {
     const W = c.i.clientWidth, H = c.i.clientHeight, e = Math.max(W / c.t[0], H / c.t[1]), d = Math.min(2, devicePixelRatio, 2400 / W), [px, py] = getComputedStyle(c.photo).objectPosition.split(' ').map(a => parseFloat(a) / 100)
     c.L = Math.round(W * d); c.H = Math.round(H * d); c.part = [c.t[0] * e * d, c.t[1] * e * d, px * (c.t[0] * e - W) * d, py * (c.t[1] * e - H) * d]; if (c.im.width !== c.L || c.im.height !== c.H) { c.im.width = c.L; c.im.height = c.H }
   }
-  function finit(c) { if (c.nombre) c.nombre.textContent = c.nombre.dataset.n; if (c.svg) c.svg.innerHTML = c.svg0; for (const e of [c.im, c.photo]) e.style.transition = 'opacity .35s'; c.i.classList.remove('vit'); c.montre = false; if (actif === c) actif = null; setTimeout(() => { if (!c.montre && actif !== c) c.im.width = c.im.height = 0 }, 500) }      // and its memory
+  function finit(c) { if (c.svg) c.svg.innerHTML = c.svg0; for (const e of [c.im, c.photo]) e.style.transition = 'opacity .35s'; c.i.classList.remove('vit'); c.montre = false; if (actif === c) actif = null; setTimeout(() => { if (!c.montre && actif !== c) c.im.width = c.im.height = 0 }, 500) }      // and its memory
   api.lance = async (nom, voulu = () => true) => {      // gives how long it takes
     const c = await monte(nom); if (!voulu()) return
     if (!c.im) { c.im = document.createElement('canvas'); c.x = c.im.getContext('2d'); c.photo.after(c.im) }
@@ -296,7 +296,7 @@ export default function cartes(K) {
   api.pause = a => { if (arret !== a) { arret = a; K.reveil() } }
   api.ferme = nom => { const c = CARTES[nom]; if (c.montre || actif === c) finit(c) }
   api.lie = (li, nom, survol) => {
-    const c = CARTES[nom]; c.photo = li.querySelector('img'); c.i = c.photo.closest('i'); c.svg = c.i.querySelector('.cotes'); c.svg0 = c.svg?.innerHTML; c.nombre = li.querySelector('b em'); let dedans = false; if (!survol) return
+    const c = CARTES[nom]; c.photo = li.querySelector('img'); c.i = c.photo.closest('i'); c.svg = c.i.querySelector('.cotes'); c.svg0 = c.svg?.innerHTML; let dedans = false; if (!survol) return
     li.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') { dedans = true; if (actif) finit(actif); api.lance(nom, () => dedans) } })
     li.addEventListener('pointerleave', () => { dedans = false; api.ferme(nom) }); if (li.matches(':hover')) { dedans = true; api.lance(nom, () => dedans) }      // the mouse was there before the scenes
   }
@@ -312,7 +312,7 @@ export default function cartes(K) {
   api.avance = dt => {
     if (enRoute()) { const c = suivi; c.u += (c.but - c.u) * (1 - Math.exp(-11 * dt)); if (Math.abs(c.but - c.u) < .0008) c.u = c.but; enChemin = c.montre && c.u !== c.but; dessine(c, c.u, c.x, c.L, c.H, 1, c.part); enChemin = false; if (!c.montre) { c.montre = true; c.i.classList.add('vit') } }
     if (!actif || actif.calme || arret) return
-    const c = actif, de = c.de || 0; c.u = de + (1 - de) * (c.lin ? c.temps : sm(0, 1, c.temps)); enChemin = c.montre && c.temps < 1; dessine(c, c.u, c.x, c.L, c.H, 1, c.part); enChemin = false; if (c.nombre) c.nombre.textContent = Math.round(c.nombre.dataset.n * JAUGE(c.u)); if (c.temps >= 1) c.calme = true
+    const c = actif, de = c.de || 0; c.u = de + (1 - de) * (c.lin ? c.temps : sm(0, 1, c.temps)); enChemin = c.montre && c.temps < 1; dessine(c, c.u, c.x, c.L, c.H, 1, c.part); enChemin = false; if (c.temps >= 1) c.calme = true
     c.temps = Math.min(1, c.temps + dt / (c.s || 3))
     if (!c.montre) { c.montre = true; for (const e of [c.im, c.photo]) e.style.transition = c.image ? 'opacity .35s' : ''; c.i.classList.add('vit') }
   }
