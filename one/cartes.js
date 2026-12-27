@@ -1,7 +1,7 @@
 // The cards. Under the mouse, each plays its own scene, live: the robot of the film, put in a room of source/cartes.
 // Everything is a pure function of u: 0 is the still picture (source/cartes/images.mjs draws it from here), 1 the end. The mouse starts the scene, which plays once. Before 0, down to -1, is what came before the picture; the cards of the gallery start from there (de).
 // Robot frame, in mm: One stands at 0, x forward, y away from the visitor, z up.
-import { chaussette, torchon } from './tissu.js'
+import { chaussette, torchon, drapeau } from './tissu.js'
 import { DUREE, regle, prepare, articule, tour, camera, voit, reperes } from './vision.js'
 const rad = Math.PI / 180, TAU = 2 * Math.PI
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u) }, adouci = u => u * u * u * (u * (u * 6 - 15) + 10), mel = (a, b, u) => a + (b - a) * u, fr = x => x - Math.floor(x)
@@ -34,6 +34,7 @@ export const CARTES = {
   ia: { geste: u => ({ main: [640 + 105 * u, 130 * u, HAUT(u)], f: 18 - 14 * u, j7: 30 }), filtre: /^(calculateur|cable|faisceau_|carte|hub_usb|camera_)/, teinte: b => b.f === 'calculateur' || b.mat === 3, onde: true, lueur: 'calculateur', vue: { c: [60, 0, 660], az: -74, el: 9, h: 1560 }, t: G },
   connecte: { s: 6, lin: true, image: 1, decor: 'connecte', geste: u => { const v = adouci(clamp((u - .3) / .5)); return { main: autour(mel(640, 700, v), mel(-14, 24, v), mel(1180, 1290, v)), f: mel(14, -4, v), j7: 26 } }, plus: maison, vue: { c: [20, 0, 665], az: -76, el: 7, h: 2700 }, t: T2 },
   reparer: { pieces: true, t: L4 },
+  france: { s: 5, lin: true, geste: salue, plus: drapeau, vue: { c: [260, 0, 1330], az: -70, el: 7, h: 1333 }, t: [272, 272] },      // not a card: the avatar of the page, at the bottom right (source/cartes/avatar.mjs)
 }
 const HAUT = par(1050, 1330, 1240), JAUGE = par(0, .72, 1), IMPULSION = par(-.25, .4, 1.25), RONDE = u => mel(-330, 70, sm(-1, .35, u))      // the height of a hand that shows itself, how full the battery, how far the impulse has come, how far One is on its rounds
 // the way of the cloth: rows of length L, e apart, each back from the one before, with a half turn between them. The same speed all along
@@ -78,6 +79,11 @@ function pousse(u) { const p = PORTE(u), a = (p - 2.97) * rad, e = ECART(p) + 90
 // on its rounds: the hand looks to one side, to the other, then up at the alarm
 const BIP = [680, 0, 1927]
 function guette(u) { const v = sm(-.35, .45, u), a = 26 * Math.sin(3.6 * (u + 1)) * (1 - v), m = autour(mel(690, 610, v), a, mel(1180, 1330, v)), x = m[0] + RONDE(u); return { main: [x, m[1], m[2]], f: mel(2, -Math.atan2(BIP[2] - m[2], BIP[0] - x) / rad, v), j7: 34 } }
+// made in France: the hand waves the flag from the wrist, and comes back to where it started. The S follows a little
+function salue(u) {
+  const e = etape(u), w = Math.sin(TAU * 4 * u) * e(0, .13) * (1 - e(.68, .88)), f = 6 + 24 * w
+  return { main: autour(420 - 14 * w + 170 * Math.cos(f * rad), 0, 1250 + 12 * w - 170 * Math.sin(f * rad)), f, j1: 1.6 * w, j7: 10 }
+}
 
 /* ---------- what moves around One ---------- */
 // the haze on the pane, with its drops, wiped off along the way of the cloth

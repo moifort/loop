@@ -489,6 +489,13 @@ pret = true; racine.classList.add('pret'); va(0); const charge = installe(); cha
 for (const a of $$('[data-va]')) a.addEventListener('click', e => { e.preventDefault(); retour = scrollY > 0; s = sB = 0; scrollTo({ top: 0, behavior: doux ? 'auto' : 'smooth' }); va(+a.dataset.va) })
 for (const a of [$('#suite'), $('#plus')]) a.addEventListener('click', e => { e.preventDefault(); descend(maison.offsetTop - 80, 1900) })
 for (const a of $$('a[href="#precommande"]')) a.addEventListener('click', e => { e.preventDefault(); $('#precommande').showModal() })
+/* ---------- made in France: the picture of the badge is replaced by the one that moves, which plays once ---------- */
+if (!doux) {
+  const F = $('#france'), i = $('img', F); let film = null, lien = null, fin = 0
+  const agite = () => { if (!film || performance.now() < fin) return; fin = performance.now() + 5000; if (lien) URL.revokeObjectURL(lien); i.src = lien = URL.createObjectURL(film) }
+  F.addEventListener('pointerenter', agite); F.addEventListener('click', agite)
+  const pose_ = () => racine.classList.contains('menu') ? fetch('images/avatar.webp').then(r => r.blob()).then(b => { film = b; setTimeout(agite, 900) }).catch(() => {}) : setTimeout(pose_, 400); pose_()
+}
 /* ---------- at home: the gallery (galerie.js) and the grid under it. The scenes of both are in cartes.js; without them the pictures stay ---------- */
 const nom = li => /(\w+)\.webp/.exec($('img', li).getAttribute('src'))[1], survol = !doux && matchMedia('(hover: hover) and (pointer: fine)').matches, approche = (e, f) => new IntersectionObserver((l, o) => { if (l[0].isIntersecting) { o.disconnect(); f() } }, { rootMargin: '60%' }).observe(e)
 const cartes = () => cartes.p ??= import('./cartes.js').then(m => {
