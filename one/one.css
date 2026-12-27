@@ -32,9 +32,9 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0 }
 .pret .piste, .pret .anneau img { opacity: 0; transition: opacity 0s .32s }
 .pret #attente.vite .piste, .pret #attente.vite .anneau img { opacity: 0; transition: opacity .22s ease-out }
 
-/* the film */
+/* the film: it stays in place and fades as the page scrolls (one.js), before the rest of the page comes up */
 main { position: relative }
-.film { position: relative; height: 100vh; height: 100svh; min-height: 480px; overflow: clip; cursor: grab; touch-action: pan-y } .tient .film { cursor: grabbing; user-select: none; -webkit-user-select: none }
+.film { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 480px; overflow: clip; cursor: grab; touch-action: pan-y } .tient .film { cursor: grabbing; user-select: none; -webkit-user-select: none }
 h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 .film [data-de], .film [data-plan] { opacity: 0; visibility: hidden; will-change: transform, opacity }
 .signe { position: absolute; left: 20px; right: 20px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 158px); text-align: center; font-size: clamp(17px, 1.5vw, 24px); letter-spacing: -.015em; color: var(--doux) }
@@ -56,7 +56,7 @@ dialog { margin: auto; width: min(440px, calc(100vw - 40px)); padding: 38px 34px
 dialog h2 { font-weight: 600; font-size: 28px; line-height: 1.14; letter-spacing: -.028em } dialog p { margin: 12px 0 26px; color: var(--doux) }
 
 /* at home */
-#maison { position: relative; background: #fff; padding: clamp(90px, 13vh, 170px) var(--marge) 34px }
+#maison { position: relative; margin-top: 14vh; margin-top: 14svh; padding: clamp(90px, 13vh, 170px) var(--marge) 34px }
 #maison > * { max-width: 1440px; margin-left: auto; margin-right: auto }
 #maison > h2 { font-weight: 600; font-size: clamp(44px, 5.6vw, 104px); line-height: 1.05; letter-spacing: -.035em }
 ul { list-style: none; padding: 0; margin-top: clamp(40px, 7vh, 84px); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 22px) }

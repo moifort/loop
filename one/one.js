@@ -46,7 +46,7 @@ function bras({ r, z, f, haut = true, j6 = 0 }) {
 }
 
 /* ---------- the film, second by second ---------- */
-const DEPART = 5.2, PRISE = 8.9, LEVE = [9.1, 16.2], COUPES = [7.7, 10.6, 11.75, 12.9, 14.05], POSE = 16.95, FIN = 19      // COUPES: from one room to the next at once, like from one video to another
+const DEPART = 5.2, PRISE = 8.9, LEVE = [9.1, 16.2], COUPES = [6.5, 10.6, 11.75, 12.9, 14.05], POSE = 16.95, FIN = 19      // COUPES: from one room to the next at once, like from one video to another. Only the first one, the toys, comes in softly
 const SCENES = ['jouets', 'entree', 'linge', 'salon', 'vaisselle'], FORMES = ['balle', 'chaussure', 'serviette', 'telecommande', 'tasse']
 const X0 = -1528, BALLE = { x: X0 + 1770, y: -570 }      // One starts at X0. The ball is the full stop after the word
 const PLI = { j1: 180, j2: 0, j3: 111.7, j4: -130, j5: -100, j6: -90, j7: 0 }, JOINTS = ['j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7'], CLES = Object.fromEntries(JOINTS.map(j => [j, []])), P = {}
@@ -84,7 +84,7 @@ const CAM = [
   { t: 0, c: 'mot', az: -90, el: 3, a: MOT_A, p: MOT_P },
   { t: DEPART, c: 'mot', az: -90, el: 3, a: MOT_A, p: MOT_P },
   // from here to the end, one slow move around One, which stays in the middle: the cuts change everything but that
-  { t: COUPES[0], c: [70, -60, 640], az: -86, el: 7, w: 1900, h: 1500, a: MI, p: PH, f: 24, m: { w: 1500 } },
+  { t: 7.7, c: [70, -60, 640], az: -86, el: 7, w: 1900, h: 1500, a: MI, p: PH, f: 24, m: { w: 1500 } },
   { t: COUPES[4], c: [70, -60, 680], az: -78, el: 10, w: 1900, h: 1500, a: MI, p: PH, f: 24, m: { w: 1500 } },
   { t: FIN, c: [70, -60, 700], az: -72, el: 17, w: 1900, h: 1500, a: MI, p: PH, f: 24, m: { w: 1500 } },
 ]
@@ -281,12 +281,15 @@ const brutF = await pFilm, tF = new DataView(brutF.buffer, brutF.byteOffset).get
     FILM[h.n] = h.p.map(([x, y, z, d, i0, nb]) => { const G = new T.BufferGeometry(); for (const k in A) G.setAttribute(k, A[k]); G.setIndex(I); G.setDrawRange(i0, nb); return { G, piv: [x, y, z] } }); await souffle()
   }
 }
-// the rooms, whole from their first picture to their last. Their 0 is where One is halfway through the shot; in the kitchen, where it stops
+// the rooms, whole from their first picture to their last, but for the toys: they come up through the floor, as the letters went down, the nearest first. Their 0 is where One is halfway through the shot; in the kitchen, where it stops
 const plan = t => { let i = -1; while (i < 4 && t >= COUPES[i + 1]) i++; return i }      // -1: the word, nothing around
-const matD = mat({ vertexColors: true, roughness: .5, side: T.DoubleSide }), PRES = SCENES.map((nom, i) => {
+const matD = mat({ vertexColors: true, roughness: .5, side: T.DoubleSide, clippingPlanes: [new T.Plane(new V3(0, 0, 1), 1)], clipShadows: true }), PRES = SCENES.map((nom, i) => {
   const g = new T.Group(); g.position.x = [0, P.x(11.2), P.x(12.3), P.x(13.5), P.x(FIN)][i]; monde.add(g)
   const l = FILM[nom].map(({ G, piv }) => { const m = new T.Mesh(G, matD); m.position.set(...piv); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; g.add(m); return m }); return { g, l }
 })
+const MONTENT = PRES[0].l.map(m => { const { start: s, count: n } = m.geometry.drawRange, p = m.geometry.attributes.position, ix = m.geometry.index; let h = 0; for (let i = s; i < s + n; i++) h = Math.max(h, p.getZ(ix.getX(i))); return { m, x: m.position.x, z: m.position.z, haut: m.position.z + h } })
+for (const a of MONTENT) a.h = 1.06 * Math.max(...MONTENT.filter(b => Math.abs(a.x - b.x) < 180).map(b => b.haut))      // things on top of each other come up together
+function montent(t) { for (const { m, x, z, h } of MONTENT) { const u = clamp((t - COUPES[0] - .35 * x / 1000) / 1.7, 0, 1); m.visible = u > 0; m.position.z = z - h * (1 - adouci(1 - (1 - u) ** 2)) } }
 // the thing in the hand
 const CHOSES = FORMES.map(nom => { const o = new T.Mesh(FILM[nom][0].G, mat({ vertexColors: true, roughness: nom === 'serviette' ? .95 : .42, side: T.DoubleSide })); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.matrixAutoUpdate = false; o.visible = false; monde.add(o); return o })
 
@@ -298,7 +301,7 @@ const mainA = t => { const o = {}; for (const k of JOINTS) o[k] = P[k](t); retur
 const REL = [[PRISE + .1, 0], [11.2, 0], [12.3, 0, 88], [13.5, 0], [POSE, 35]].map(([t, a, d = 0], i) => { const H = mainA(t), e = H.elements, M = i ? new M4().makeRotationZ(Math.atan2(-e[1], -e[0]) + a * rad) : new M4().makeRotationFromQuaternion(POSEE); return H.clone().invert().multiply(M.setPosition(i ? grip(t) : new V3(BALLE.x, BALLE.y, 34))).multiply(new M4().makeTranslation(d, 0, 0)) })
 const POSEE_M = mainA(POSE).multiply(REL[4])
 function objets(t) {
-  const n = plan(t), main = LI[nomL.paume].BL; PRES.forEach(({ g }, i) => { g.visible = i === n })
+  const n = plan(t), main = LI[nomL.paume].BL; PRES.forEach(({ g }, i) => { g.visible = i === n }); if (!n) montent(t)
   CHOSES.forEach((o, i) => {
     o.visible = i === Math.max(0, n) && t > 2.5 + CHUTE.de; if (!o.visible) return
     if (i === 0 && t < PRISE + .1) { chute(t - 2.5, o); o.updateMatrix() } else if (i === 4 && t > POSE) o.matrix.copy(POSEE_M); else o.matrix.copy(main).multiply(REL[i])
@@ -339,11 +342,11 @@ cle.intensity = 1.75; contre.intensity = .67; ciel.intensity = .72; ciel.groundC
 Object.assign(cle.shadow.camera, { left: -1900, right: 1900, top: 1800, bottom: -1800, near: 200, far: 8800 }); cle.shadow.camera.updateProjectionMatrix()
 
 /* ---------- words ---------- */
-// the name of a room (data-plan) comes and goes with it, at once. The other words fade
-const TXT = $$('.film [data-de], .film [data-plan]').map(el => { const n = el.dataset.plan; return { el, sec: !!n, net: !!n && !el.dataset.a, a: +(n ? COUPES[n] : el.dataset.de), b: +(el.dataset.a ?? COUPES[+n + 1] ?? 99), o: -1 } }), racine = document.documentElement
+// the name of a room (data-plan) comes and goes with it, at once. The other words fade, and so does the first name when it comes in
+const TXT = $$('.film [data-de], .film [data-plan]').map(el => { const n = el.dataset.plan; return { el, sec: +n > 0, net: !!n && !el.dataset.a, d: n ? .9 : .5, a: +(n ? COUPES[n] + (+n ? 0 : .4) : el.dataset.de), b: +(el.dataset.a ?? COUPES[+n + 1] ?? 99), o: -1 } }), racine = document.documentElement
 function habille(t) {
   for (const s of TXT) {
-    const e = s.sec ? +(t >= s.a) : sm(s.a, s.a + .5, t), v = s.net ? +(t < s.b) : 1 - sm(s.b, s.b + .3, t), o = Math.round(e * v * 1000) / 1000; if (o === s.o) continue
+    const e = s.sec ? +(t >= s.a) : sm(s.a, s.a + s.d, t), v = s.net ? +(t < s.b) : 1 - sm(s.b, s.b + .3, t), o = Math.round(e * v * 1000) / 1000; if (o === s.o) continue
     s.o = o; s.el.style.opacity = o; s.el.style.visibility = o ? 'visible' : 'hidden'; s.el.style.transform = `translate3d(0,${((1 - e) * 34 - (1 - v) * 22).toFixed(1)}px,0)`
   }
   const m = t > 1.7; if (m !== habille.m) racine.classList.toggle('menu', habille.m = m); const f = t >= FIN - .9; if (f !== habille.f) racine.classList.toggle('fini', habille.f = f)
@@ -385,7 +388,14 @@ const scn = $('.film')
 scn.addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; orbite.tient = true; orbite.va = 0; px = e.clientX; py = e.clientY; racine.classList.add('tient'); reveil() })
 addEventListener('pointermove', e => { if (!orbite.tient) return; const dx = e.clientX - px, dy = e.clientY - py, lim = 40, k = .2 * (dx * orbite.a < 0 ? 1 - Math.min(1, Math.abs(orbite.a) / lim) ** 2 : 1); px = e.clientX; py = e.clientY; orbite.a = clamp(orbite.a - dx * k, -lim, lim); if (e.pointerType === 'mouse') orbite.e = clamp(orbite.e + dy * .1, -6, 18); sale = true; reveil() })
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (orbite.tient) { orbite.tient = false; racine.classList.remove('tient'); reveil() } })
-const couvre = () => { const c = scrollY > scn.offsetHeight - 60; if (c !== couvert) { couvert = c; if (!c) sale = true; reveil() } racine.classList.toggle('bas', scrollY > 40) }
+// scrolling down: the picture and its words go up together, slower than the page, and fade into the white. Out of sight, the film waits
+const decor = $('#scene')
+function couvre() {
+  const h = scn.offsetHeight, y = Math.max(0, scrollY), o = 1 - sm(.03, .5, y / h), c = o <= 0
+  if (o !== couvre.o) { couvre.o = o; decor.style.opacity = scn.style.opacity = o; toile.style.transform = scn.style.transform = doux || !y ? '' : `translate3d(0,${(-.3 * Math.min(y, h * .5)).toFixed(1)}px,0)` }
+  if (c !== couvert) { couvert = scn.inert = c; decor.style.visibility = c ? 'hidden' : ''; if (!c) sale = true; reveil() }
+  racine.classList.toggle('bas', y > 40)
+}
 addEventListener('scroll', couvre, { passive: true }); addEventListener('resize', () => taille(false)); document.addEventListener('visibilitychange', () => { racine.classList.toggle('cache', document.hidden); if (!document.hidden) reveil() })
 
 /* ---------- opening: the loader's picture gives way to the same One in 3D. The whole film is drawn once ahead, behind it, so that nothing stutters ---------- */
@@ -394,6 +404,6 @@ for (const [i, x] of [3, 9, 11.2, 12.3, 13.5, 16].entries()) { t = x; image(true
 t = doux ? FIN : 0; image(true); chargement.va(1); await chargement.fini
 pret = true; racine.classList.add('pret'); va(0); setTimeout(() => attente.remove(), 1200)
 for (const a of $$('[data-va]')) a.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: doux ? 'auto' : 'smooth' }); va(+a.dataset.va) })
-$('#suite').addEventListener('click', () => scrollTo({ top: scn.offsetHeight, behavior: doux ? 'auto' : 'smooth' }))
+$('#suite').addEventListener('click', () => scrollTo({ top: $('#maison').offsetTop, behavior: doux ? 'auto' : 'smooth' }))
 for (const a of $$('a[href="#precommande"]')) a.addEventListener('click', e => { e.preventDefault(); $('#precommande').showModal() })
 window.ONE = { get t() { return t }, FIN, va(x) { t = x; joue = false; sale = false; image(true) }, joue: va, C, LI, nomL, P, cam, orbite, bras, grip, CHOSES, PRES }
