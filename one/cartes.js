@@ -30,6 +30,7 @@ export const CARTES = {
   bras: { outil: '@4', debout: 35, geste: u => ({ main: [700 - 120 * u * u, 0, 1190 + 170 * u], f: 8 - 14 * u, j7: 67 }), vue: { c: [430, 0, 1190], az: -76, el: 8, h: 960 }, t: P },
   vision: { geste: u => ({ main: autour(901, 15 * S(u, .25), 1230), f: 16, j7: 30 }), plus: voit, vue: { c: [640, 300, 760], az: -66, el: 15, h: 2050 }, t: G },
   ia: { geste: u => ({ main: [640 + 105 * u, 130 * u, HAUT(u)], f: 18 - 14 * u, j7: 30 }), filtre: /^(calculateur|cable|faisceau_|carte|hub_usb|camera_)/, teinte: b => b.f === 'calculateur' || b.mat === 3, onde: true, lueur: 'calculateur', vue: { c: [60, 0, 660], az: -74, el: 9, h: 1560 }, t: G },
+  connecte: { s: 6, lin: true, image: 1, decor: 'connecte', geste: u => { const v = adouci(clamp((u - .3) / .5)); return { main: autour(mel(640, 700, v), mel(-14, 24, v), mel(1180, 1290, v)), f: mel(14, -4, v), j7: 26 } }, plus: maison, vue: { c: [20, 0, 665], az: -76, el: 7, h: 2700 }, t: T2 },
   reparer: { pieces: true, t: L4 },
 }
 const HAUT = par(1050, 1330, 1240), JAUGE = par(0, .72, 1), IMPULSION = par(-.25, .4, 1.25), RONDE = u => mel(-330, 70, sm(-1, .35, u))      // the height of a hand that shows itself, how full the battery, how far the impulse has come, how far One is on its rounds
@@ -112,6 +113,18 @@ function alerte({ T, g, c }) {
     s.position.x = b[0]; sol(u); arcs.forEach((m, i) => { const p = fr(((i >> 1) + .35) / 5 + u * 3); m.scale.setScalar(80 + 365 * p); m.material.opacity = (i % 2 ? .2 : .95) * (1 - p) ** 1.2 * Math.min(1, p * 9) })
     const v = sm(.05, .45, u); coins.visible = v > .01; coins.scale.setScalar(1.7 - .7 * v); for (const m of coins.children) m.material.opacity = v
     main.extractBasis(Y, X, Z); Y.negate(); O_.set(-112, 0, 4).applyMatrix4(main); const loin = mel(760, O_.distanceTo(X.set(...BIP)) + 40, sm(-.35, .45, u)), r = loin * mel(.36, .27, v); X.crossVectors(Y, Z).normalize(); cone.matrix.makeBasis(X.multiplyScalar(r), Y.multiplyScalar(loin), Z.multiplyScalar(r)).setPosition(O_); cone.matrixWorldNeedsUpdate = true; un.p.value = fr(2.6 * u)
+  }
+}
+// what One is connected to: a word is heard by the speaker, the order goes to One, then from One to the blind, which comes down, and to the lamp, which lights up
+function maison({ T, g, c, parts }) {
+  const P = [[-150, 0, 190], [740, -250, 640], [575, 460, 1880], [-640, 330, 1420]].map(p => new T.Vector3(...p)), lien = (a, b, h, t0) => { const m = a.clone().lerp(b, .42); m.z = Math.max(a.z, b.z) + h; const l3 = Array.from({ length: 25 }, (_, i) => { const t = i / 24, w = 1 - t; return a.clone().multiplyScalar(w * w).addScaledVector(m, 2 * t * w).addScaledVector(b, t * t) }), un = { o: { value: 0 }, p: { value: 0 } }, l = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(l3), 120, 4, 8), new T.ShaderMaterial({ uniforms: un, transparent: true, depthWrite: false, toneMapped: false, vertexShader: 'varying float v; void main() { v = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform float o, p; varying float v; void main() { float d = p - v, q = d < 0. ? exp(-d * d * 9000.) : exp(-d * 9.); gl_FragColor = linearToOutputTexel(vec4(1., .102, .007, o * step(v, p) * (.5 + .5 * q))); }' })); l.layers.set(1); l.renderOrder = 4; l.frustumCulled = false; g.add(l); return u => { const p = clamp((u - t0) / .2); un.p.value = p * 1.6; un.o.value = Math.min(1, p * 8); return p } }
+  const vers = [lien(P[1], P[0], 420, .16), lien(P[0], P[2], 260, .36), lien(P[0], P[3], 520, .42)], son = new T.Group(), arcs = [0, 1, 2, 3].map(i => { const m = cercle(T, g, i % 2 ? .06 : .02, 0); g.remove(m); son.add(m); return [m, i] }); son.position.copy(P[1]).setZ(652); g.add(son)
+  const [tissu] = parts[100], [barre] = parts[200], z = barre.position.z, lueur = new T.Mesh(parts[300][0].geometry, new T.MeshBasicMaterial({ color: '#ffd3a1', transparent: true, opacity: 0, toneMapped: false, side: T.DoubleSide, depthWrite: false })); lueur.position.copy(parts[300][0].position); lueur.layers.set(1); lueur.renderOrder = 2; g.add(lueur)
+  const f = Object.assign(document.createElement('canvas'), { width: 128, height: 128 }), x = f.getContext('2d'), d = x.createRadialGradient(64, 64, 0, 64, 64, 64); for (const [a, o] of [[0, .62], [.25, .36], [.55, .1], [1, 0]]) d.addColorStop(a, `rgb(255 190 120 / ${o})`); x.fillStyle = d; x.fillRect(0, 0, 128, 128); const tex = new T.CanvasTexture(f); tex.colorSpace = T.SRGBColorSpace
+  const halo = new T.Mesh(new T.PlaneGeometry(1150, 1150), new T.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); halo.position.set(P[3].x, P[3].y, 1420); halo.rotation.set(Math.PI / 2 - c.vue.el * rad, 0, 0); halo.rotation.order = 'ZXY'; halo.rotation.z = (c.vue.az + 90) * rad; halo.layers.set(1); halo.renderOrder = 3; g.add(halo)
+  return u => {
+    arcs.forEach(([m, i]) => { const p = clamp((u - .05 * (i >> 1)) / .2); m.visible = p > 0 && p < 1; m.scale.setScalar(70 + 230 * p); m.material.opacity = (i % 2 ? .22 : .95) * (1 - p) ** 1.3 * Math.min(1, p * 9) }); for (const l of vers) l(u)
+    const b = mel(.07, .72, adouci(clamp((u - .54) / .4))); tissu.scale.z = b; barre.position.z = z + 36 - 1130 * b; const a = sm(.62, .78, u); lueur.material.opacity = .85 * a; halo.material.opacity = a; lueur.visible = halo.visible = a > 0
   }
 }
 // what One sees: the living room of the film, as nothing but points, orange when near. A wave goes through them, from the LiDAR outwards
@@ -282,7 +295,7 @@ export default function cartes(K) {
   api.lie = (li, nom, survol) => {
     const c = CARTES[nom]; c.photo = li.querySelector('img'); c.i = c.photo.closest('i'); c.svg = c.i.querySelector('.cotes'); c.svg0 = c.svg?.innerHTML; let dedans = false; if (!survol) return
     li.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') { dedans = true; if (actif) finit(actif); api.lance(nom, () => dedans) } })
-    li.addEventListener('pointerleave', () => { dedans = false; api.ferme(nom) })
+    li.addEventListener('pointerleave', () => { dedans = false; api.ferme(nom) }); if (li.matches(':hover')) { dedans = true; api.lance(nom, () => dedans) }      // the mouse was there before the scenes
   }
   api.taille = () => { for (const n in CARTES) if (CARTES[n].montre) { const c = CARTES[n]; mesure(c); dessine(c, c.u, c.x, c.L, c.H, 1, c.part) } K.reveil() }
   api.avance = dt => {
