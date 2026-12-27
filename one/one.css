@@ -134,7 +134,7 @@ dd { margin-top: 2px; font: 600 clamp(20px, 1.8vw, 30px)/1.2 -apple-system, Blin
   #maison > .galerie { --h: max(460px, min(560px, 100svh - var(--barre) - 104px)) } .bande li { border-radius: 22px } .bande p { left: 22px; top: 24px; width: calc(100% - 44px); font-size: 21px; line-height: 1.19 } .bande li i { top: 124px }
   .commande { gap: 10px; margin-top: 18px } .points, .lecture, .points button { height: 48px } .lecture { width: 48px } .points { padding: 0 12px; --o: 4px } .points i { width: 6px; height: 6px } .points [aria-current] i, .points [aria-current]:hover i { width: 30px }
 }
-@media (max-width: 520px) { .grille { --p: 16px } .grille li { border-radius: 22px } .grille b { font-size: 20px } .grille span { font-size: 14px } .l2 b, .bento b { font-size: 26px } .l2 span, .bento span { font-size: 16px } .cotes text { font-size: 54px } .cotes path { stroke-width: 5 } .l4 i:has(.cotes) { aspect-ratio: 1560 / 970 } }
+@media (max-width: 520px) { .grille { --p: 16px } .grille li { border-radius: 22px } .grille b { font-size: 20px } .grille span { font-size: 14px } .l2 b, .bento b { font-size: 26px } .l2 span, .bento span { font-size: 16px } .cotes text { font-size: 54px } .cotes path { stroke-width: 5 } }
 @media (max-width: 734px) { #france { scale: .76; right: 20px; bottom: max(14px, env(safe-area-inset-bottom)); transform-origin: 50% 50% } }
 @media (max-width: 520px) { nav .nom + a { display: none } nav .nom svg { height: 32px } }
 @media (max-width: 370px) { nav > div { gap: 12px; padding: 0 14px } nav a { font-size: 12px } nav .nom svg { height: 26px } }

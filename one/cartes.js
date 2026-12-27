@@ -6,11 +6,11 @@ import { DUREE, regle, prepare, articule, tour, camera, voit, reperes } from './
 const rad = Math.PI / 180, TAU = 2 * Math.PI
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u) }, adouci = u => u * u * u * (u * (u * 6 - 15) + 10), mel = (a, b, u) => a + (b - a) * u, fr = x => x - Math.floor(x)
 const par = (a, b, c) => u => b + (c - a) / 2 * u + ((a + c) / 2 - b) * u * u      // from a to c, through b on the picture. b keeps to the middle half, or it would turn back
-const P = [700, 760], G = [1424, 760], F = [2136, 1140], T2 = [1424, 1800], L4 = [2136, 970], OR = '#ff5a14'      // P, G: a small card, a wide one, T2: a tall one, L4: one as wide as the page. F: a card of the gallery, with its words on the left
+const P = [700, 760], G = [1424, 760], F = [2136, 1140], T2 = [1424, 1800], L4 = [2136, 970], CAP_T = u => -35 - 360 * sm(0, 1, u), OR = '#ff5a14'      // P, G: a small card, a wide one, T2: a tall one, L4: one as wide as the page. F: a card of the gallery, with its words on the left
 const autour = (r, a, z, [x, y] = [-261, 0]) => [x + r * Math.cos(a * rad), y + r * Math.sin(a * rad), z]      // on an arc around the axis of J2, a in degrees
 
 /* geste: main, where the hand is, or what is wiped, along dir. envers: upside down. f, how far the hand points down (degrees), j1, how far the S is tilted, 180 when One is folded, coude: the elbow up. j7, how open the fingers are. objet: where the thing is, when the hand does not have it. outil: what it holds, along the hand or along dir, rolled by a. tampon: a magnet holds it on the flat of the gripper, and it wipes at this point of the palm, large mm around.
-   base: where One is on the floor, x, y, and where it looks (degrees), 0 0 0 if it is not said. vue: what the camera looks at, from where, and the height of the picture in mm. plus: what else is there, and how it moves. plie: One stays folded. autre: a second One, folded, on the left of the picture, which turns. cotes: the measures drawn over the picture (tailles), in the .cotes of the page. image: the still picture is this moment, not the start
+   base: where One is on the floor, x, y, and where it looks (degrees), 0 0 0 if it is not said. vue: what the camera looks at, from where, and the height of the picture in mm. plus: what else is there, and how it moves. plie: One stays folded. vire: One turns on itself, its wheels too. cotes: the measures drawn over the picture (tailles), in the .cotes of the page. image: the still picture is this moment, not the start
    camera: in place of vue, when it moves. prepare: what must be worked out before the first picture. cotes also gets note, to write anything over the picture, and plan, to know where a point is on it
    s: how long the scene takes, in seconds, 3 if it is not said. lin: the scene has its own pace. de: where it starts. vue.dx: how far to the right of the middle, in widths of the picture */
 export const CARTES = {
@@ -26,9 +26,10 @@ export const CARTES = {
   placards: { s: 4, lin: true, decor: 'placard', geste: pousse, plus: ({ parts }) => u => { parts[100][0].rotation.z = (PORTE(u) + 50) * rad }, vue: { c: [515, 100, 1000], az: -74, el: 7, h: 2340 }, t: T2 },
   sale: { s: 7, lin: true, decor: 'sale', base: u => [ROULE_S(u), 0, 0], geste: ramasse, pris: [.12, .185], lache: .765, bac: [690, 15], plus: chaussette, vue: { c: [200, -60, 650], az: -76, el: 14, h: 1960 }, t: G },
   chaussures: { s: 6.5, lin: true, decor: 'tapis', outil: '@1', debout: -90, base: u => [ROULE(u) + 261, 0, 0], geste: pose_, vue: { c: [190, -150, 330], az: -80, el: 14, h: 1240 }, t: G },
-  dimensions: { s: 6.4, lin: true, image: 1, autre: { vue: { c: [0, 0, 850], az: -90, el: 9, h: 2260, dx: -.19 }, tour: u => -35 - 360 * sm(0, 1, u) }, q: (u, { nano }) => nano(u), outil: '@0', plus: colonne, cotes: tailles, vue: { c: [0, 0, 850], az: -78, el: 9, h: 2260, dx: .145 }, t: L4 },
+  dimensions: { s: 6.4, lin: true, plie: true, vire: true, base: u => [0, 0, CAP_T(u)], cotes: tailles, vue: { c: [0, 0, 345], az: -90, el: 9, h: 1130 }, t: G },
+  hauteur: { s: 6.4, lin: true, image: 1, q: (u, { nano }) => nano(u), outil: '@0', plus: colonne, cotes: hauteurs, vue: { c: [75, 0, 900], az: -78, el: 9, h: 2300 }, t: G },
   portee: { s: 6, lin: true, image: .34, decor: 'portee', outil: '@4', debout: 35, base: [0, 261, 90], geste: loin, cotes: distance, vue: { c: [455, 60, 675], az: -118, el: 15, h: 1660 }, t: G },
-  autonomie: { plie: true, charge: true, vue: { c: [58, 0, 330], az: -72, el: 19, h: 1600 }, t: P },
+  autonomie: { plie: true, charge: true, vue: { c: [0, 0, 330], az: -72, el: 19, h: 1600 }, t: P },
   bras: { outil: '@4', debout: 35, geste: u => ({ main: [700 - 120 * u * u, 0, 1190 + 170 * u], f: 8 - 14 * u, j7: 67 }), vue: { c: [430, 0, 1190], az: -76, el: 8, h: 960 }, t: P },
   vision: { s: DUREE, lin: true, image: 1, prepare, q: articule, base: u => [0, 0, tour(u)], camera, plus: voit, cotes: reperes, t: G },
   ia: { geste: u => ({ main: [640 + 105 * u, 130 * u, HAUT(u)], f: 18 - 14 * u, j7: 30 }), filtre: /^(calculateur|cable|faisceau_|carte|hub_usb|camera_)/, teinte: b => b.f === 'calculateur' || b.mat === 3, onde: true, lueur: 'calculateur', vue: { c: [60, 0, 660], az: -74, el: 9, h: 1560 }, t: G },
@@ -148,11 +149,11 @@ function colonne({ T, g, c, matiere }) {
   const m = new T.Mesh(new T.BoxGeometry(150, 150, 1800).translate(0, 0, -900), new T.MeshStandardMaterial({ color: '#f3f2ef', roughness: .5, clippingPlanes: matiere.clippingPlanes, clipShadows: true })); m.castShadow = m.receiveShadow = true; g.add(m)
   return u => { const h = nano('socle', u); m.visible = h > .002; m.position.set(...HAUT_180, 1800 * h) }
 }
-// the measures: from a to b, what is written, how visible, and on which side of the line. vue: 1 for the One on the left, which turns, and whose three sizes turn with it: each side shows its own when it faces the visitor
+// the measures: from a to b, what is written, how visible, and on which side of the line. One folded turns on itself and its sizes turn with it: each side shows its own when it faces the visitor
 const EN = window.__EN, metres = x => x.toFixed(2).replace('.', EN ? '.' : ',') + ' m'
-function tailles(u, vue, trait) {
-  if (!vue) { const h = nano('socle', u); trait(3, [-430, 0, 0], [-430, 0, 1288], metres(1.29), sm(3.5, 3.6, nano('t', u)), 'g'); return trait(4, [620, -18.9, 0], [620, -18.9, 1800 * h], metres(1.8 * h), sm(.05, .2, h), 'd') }
-  const a = CARTES.dimensions.autre.tour(u) * rad, c = Math.cos(a), s = Math.sin(a), p = (x, y) => [x * c - y * s, x * s + y * c, 0], vu = f => sm(.12, .5, f)      // vu: how much a side faces the visitor, who is at -y
+function hauteurs(u, trait) { const h = nano('socle', u); trait(0, [-430, 0, 0], [-430, 0, 1288], metres(1.29), sm(3.5, 3.6, nano('t', u)), 'g'); trait(1, [620, -18.9, 0], [620, -18.9, 1800 * h], metres(1.8 * h), sm(.05, .2, h), 'd') }
+function tailles(u, trait) {
+  const a = CAP_T(u) * rad, c = Math.cos(a), s = Math.sin(a), p = (x, y) => [x * c - y * s, x * s + y * c, 0], vu = f => sm(.12, .5, f)      // vu: how much a side faces the visitor, who is at -y
   trait(0, [-440, 0, 0], [-440, 0, 771], '77 cm', 1, 'g'); const y = c > 0 ? -205 : 205, x = s < 0 ? 395 : -395
   trait(1, p(-325, y), p(325, y), '65 cm', vu(Math.abs(c)), 'b'); trait(2, p(x, -135), p(x, 135), '27 cm', vu(Math.abs(s)), 'b')
 }
@@ -162,7 +163,7 @@ function loin(u) {
   const e = etape(u), a = e(0, .3), r = e(.46, .92), x = mel(mel(740, FOND, a), 740, r), z = 797 + 250 * (1 - e(.04, .27)) + 40 * e(.38, .5) + 150 * r
   return { main: [x, 0, z], f: mel(mel(4, 22, a), 6, r), coude: true, j7: 84 - 17 * e(.3, .36), objet: u < .36 ? [FOND, 0, 797] : null }
 }
-function distance(u, vue, trait) { const x = Math.min(FOND, u > .3 ? FOND : loin(u).main[0]), d = x - BORD; trait(0, [BORD, -80, 751], [x, -80, 751], Math.round(d / 10) + ' cm', 1, 'b') }
+function distance(u, trait) { const x = Math.min(FOND, u > .3 ? FOND : loin(u).main[0]), d = x - BORD; trait(0, [BORD, -80, 751], [x, -80, 751], Math.round(d / 10) + ' cm', 1, 'b') }
 
 /* ---------- drawn with the film's own renderer, in a corner of its picture, then copied onto the card ---------- */
 export default function cartes(K) {
@@ -191,7 +192,7 @@ export default function cartes(K) {
     return { g, b, q: c.tampon ? aPlat(c, g, b) : angles({ ...g, main: depuis(b, g.main) }) }
   }
   function tenu(c, g, main, M, u) {      // where the thing in the hand is, from the palm
-    if (c.autre) {      // the ball: on the floor, in the hand, on the stand
+    if (c.nom === 'hauteur') {      // the ball: on the floor, in the hand, on the stand
       const t = nano('t', u), a = u => pose(chemin.nano(u), LI.map(() => new M4()))[nomL.paume].clone(); c.prise ??= a(.4531).invert().multiply(m2.makeRotationFromQuaternion(POSEE)).setPosition(LOCG); c.fin ??= a(.88).multiply(c.prise).setPosition(...HAUT_180, 1834)
       return t <= 2.75 ? M.makeRotationFromQuaternion(POSEE).setPosition(...SOL) : t < 3.76 ? M.copy(main).multiply(c.prise) : M.copy(c.fin)
     }
@@ -232,16 +233,16 @@ export default function cartes(K) {
   }
 
   /* ---------- one picture of a card ---------- */
-  let l = 0, h = 0, d0 = 0, cadre = null      // cadre: the whole picture, in px, and where the part to draw is in it. d0: where the half that is drawn starts in that part
+  let l = 0, h = 0, cadre = null      // cadre: the whole picture, in px, and where the part to draw is in it
   function vise(v) {
     const d = v.h / 2 / Math.tan(12 * rad), A = v.az * rad, E = v.el * rad
-    const [L, H, x, y] = cadre, o = x - (v.dx || 0) * L; cam.near = Math.max(60, d - 4500); cam.far = d + 9000; cam.position.set(v.c[0] + Math.cos(A) * Math.cos(E) * d, v.c[1] + Math.sin(A) * Math.cos(E) * d, v.c[2] + Math.sin(E) * d); cam.lookAt(...v.c); cam.updateMatrixWorld(); cam.setViewOffset(L, H, o + d0, y, l, h)
+    const [L, H, x, y] = cadre, o = x - (v.dx || 0) * L; cam.near = Math.max(60, d - 4500); cam.far = d + 9000; cam.position.set(v.c[0] + Math.cos(A) * Math.cos(E) * d, v.c[1] + Math.sin(A) * Math.cos(E) * d, v.c[2] + Math.sin(E) * d); cam.lookAt(...v.c); cam.updateMatrixWorld(); cam.setViewOffset(L, H, o, y, l, h)
   }
-  const colle = (x, L, H, k = L / l) => x.drawImage(toile, 0, toile.height - h, l, h, d0 * k, 0, l * k, H), feuille = (L, H) => Object.assign(document.createElement('canvas'), { width: L, height: H })
+  const colle = (x, L, H) => x.drawImage(toile, 0, toile.height - h, l, h, 0, 0, L, H), feuille = (L, H) => Object.assign(document.createElement('canvas'), { width: L, height: H })
   // the plan of the picture, in units of c.t. vu: where a point of the room is on it. pose: puts a thing at x, y, as far as d, facing the visitor, taille wide
   const plan = c => ({
-    vu: p => { v1.set(...p).project(cam); return [((v1.x + 1) / 2 * l + d0 + cadre[2]) / cadre[0] * c.t[0], ((1 - v1.y) / 2 * h + cadre[3]) / cadre[1] * c.t[1]] },
-    pose(o, x, y, d, taille) { const k = d.clone().sub(cam.position).dot(cam.getWorldDirection(v2)); v1.copy(d).project(cam); o.position.set((x / c.t[0] * cadre[0] - cadre[2] - d0) / l * 2 - 1, 1 - (y / c.t[1] * cadre[1] - cadre[3]) / h * 2, v1.z).unproject(cam); o.quaternion.copy(cam.quaternion); o.scale.setScalar(taille * 2 * k * Math.tan(12 * rad) / c.t[1]) }
+    vu: p => { v1.set(...p).project(cam); return [((v1.x + 1) / 2 * l + cadre[2]) / cadre[0] * c.t[0], ((1 - v1.y) / 2 * h + cadre[3]) / cadre[1] * c.t[1]] },
+    pose(o, x, y, d, taille) { const k = d.clone().sub(cam.position).dot(cam.getWorldDirection(v2)); v1.copy(d).project(cam); o.position.set((x / c.t[0] * cadre[0] - cadre[2]) / l * 2 - 1, 1 - (y / c.t[1] * cadre[1] - cadre[3]) / h * 2, v1.z).unproject(cam); o.quaternion.copy(cam.quaternion); o.scale.setScalar(taille * 2 * k * Math.tan(12 * rad) / c.t[1]) }
   })
   // what is written over the picture, a line d and a word: kept in c.traits (images.mjs), and drawn in the page if the card is there
   const note = c => (k, t) => {
@@ -254,17 +255,13 @@ export default function cartes(K) {
   }
   const vire = (q, a) => { for (const r of ['avant_gauche', 'arriere_gauche', 'avant_droite', 'arriere_droite']) q['tour_' + r] -= a * 324 / 48 }      // the wheels, when One turns on itself by a degrees
   function dessine(c, u, x, L, H, fin = 1, part = [L, H, 0, 0]) {
-    const k = Math.min(fin, toile.width / L, toile.height / H), pr = rendu.getPixelRatio(); h = Math.round(H * k); cadre = part.map(a => a * k); let vue = c.camera ? c.camera(u) : c.vue, b0 = [0, 0, 0]; const large = Math.round(L * k), moitie = c.autre ? clamp(Math.round(cadre[0] * .5 - cadre[2]), 1, large - 1) : 0; l = large; d0 = 0; c.traits ??= []
+    const k = Math.min(fin, toile.width / L, toile.height / H), pr = rendu.getPixelRatio(); h = Math.round(H * k); cadre = part.map(a => a * k); let vue = c.camera ? c.camera(u) : c.vue, b0 = [0, 0, 0]; l = Math.round(L * k); c.traits ??= []
     K.cache(); c.g.visible = true; K.eclaire(0, 1)
     const tire = v => { vise(v); rendu.render(scene, cam) }, tout = () => { contact.voir(260, 0, .62, .2, K.sombre, true, true, true); rendu.setViewport(0, 0, l / pr, h / pr); rendu.setScissor(0, 0, l / pr, h / pr); rendu.setScissorTest(true); rendu.shadowMap.needsUpdate = true }
     x.clearRect(0, 0, L, H); x.imageSmoothingQuality = 'high'
-    if (c.autre) {      // the two halves, one after the other: there is only one robot
-      l = moitie; c.g.visible = false; const a = c.autre.tour(u), q = { ...PLI }; K.roule(q, 0, 0); vire(q, a)
-      place(q, 0, 0, a); tout(); tire(c.autre.vue); c.cotes(u, 1, trait(c)); colle(x, L, H, L / large); c.g.visible = true; d0 = moitie; l = large - moitie
-    }
     if (c.pieces) { const e = demonte(c, u); metal.metalness = e.metal; vue = e.vue }
     else {
-      const e = etat(c, u), q = { ...e.q }; b0 = e.b; const [fait, cote] = depuis([0, 0, b0[2]], b0); K.roule(q, fait, 0, cote); if (c.camera) vire(q, b0[2]); place(q, ...b0)
+      const e = etat(c, u), q = { ...e.q }; b0 = e.b; const [fait, cote] = depuis([0, 0, b0[2]], b0); K.roule(q, fait, 0, cote); if (c.camera || c.vire) vire(q, b0[2]); place(q, ...b0)
       if (c.o) { tenu(c, e.g, LI[nomL.paume].BL, c.o.matrix, u); c.o.matrixWorldNeedsUpdate = true }
       if (c.charge) K.chargeur(0, true, 1, JAUGE(u), 1, fr(1.25 * u + .1))
     }
@@ -272,14 +269,14 @@ export default function cartes(K) {
     vise(vue); c.bouge?.(u, cadre[1], b0, LI[nomL.paume].BL)
     if (c.filtre) for (const b of c.teints) { const f = c.onde ? Math.exp(-(((b.loin - front) / .1) ** 2)) : 0; b.lot.setColorAt(b.id, coul.set(OR).multiplyScalar((b.mat === 3 ? 1.5 : 2.4) * (1 + f))) }
     tout()
-    tire(vue); c.cotes?.(u, 0, trait(c), note(c), plan(c), C)
+    tire(vue); c.cotes?.(u, trait(c), note(c), plan(c), C)
     if (c.filtre) {      // the whole robot, pale, then only the pieces that matter
       x.globalAlpha = .2; colle(x, L, H); x.globalAlpha = 1
       const halo = (p, r, f) => { p.project(cam); const X = (p.x + 1) / 2 * L, Y = (1 - p.y) / 2 * H, g = x.createRadialGradient(X, Y, 0, X, Y, H * r); g.addColorStop(0, `rgba(255,90,20,${.45 * f})`); g.addColorStop(.4, `rgba(255,90,20,${.15 * f})`); g.addColorStop(1, 'rgba(255,90,20,0)'); x.fillStyle = g; x.fillRect(0, 0, L, H) }
       if (c.lueur) { const b = c.teints.find(b => b.f === c.lueur); halo(v1.copy(b.c).applyMatrix4(b.M4), .2, .8 + .35 * Math.cos(TAU * u)) }
       if (c.onde && front > 0 && front < 1) { const k = c.fil, i = Math.max(1, k.findIndex(b => b.loin >= front)), a = k[i - 1], b = k[i]; halo(v1.copy(a.c).applyMatrix4(a.M4).lerp(v2.copy(b.c).applyMatrix4(b.M4), (front - a.loin) / (b.loin - a.loin || 1)), .13, 1.5 * Math.min(1, 6 * front, 6 * (1 - front))) }
       contact.cache(); for (const B of LOTS) K.dessine3(B, c.nom); tire(vue); colle(x, L, H); for (const B of LOTS) K.dessine3(B, 0); for (const b of c.teints) b.lot.setColorAt(b.id, coul.set(b.c0))
-    } else colle(x, L, H, L / large)
+    } else colle(x, L, H)
     c.g.visible = false; metal.metalness = .92; rendu.setScissorTest(false); rendu.setViewport(0, 0, toile.width / pr, toile.height / pr)
   }
   for (const n in CARTES) CARTES[n].nom = n

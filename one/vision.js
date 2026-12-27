@@ -2,7 +2,7 @@
 // The LiDAR sweeps, the depth camera fills the volumes while One turns on itself, the hand camera finds the mug and the hand takes it. At the end, the names of the three sensors.
 // Everything is a pure function of u, like the other scenes of cartes.js. t: Nano's own time. The room only exists as points: rays, thrown once at a few solids.
 const rad = Math.PI / 180, TAU = 2 * Math.PI, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u) }, mel = (a, b, u) => a + (b - a) * u
-const J = ['j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7'], EN = typeof window !== 'undefined' && window.__EN, VERT = '#4dff9a', PRISE = 8.53
+const J = ['j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7'], VERT = '#4dff9a', PRISE = 8.53
 const CLES = {
   j1: [[7.09, 0], [8, 0]], j2: [[7.05, 0], [8, 0]],
   j3: [[7.12, 73.2], [7.96, 73.2], [8.3, 89.26], [8.37, 80.79], [8.42, 73.92], [8.48, 66.52], [8.53, 66.52], [8.6, 69.66], [8.72, 74.8], [8.76, 74.8]],
@@ -72,7 +72,7 @@ export const prepare = ({ T, C, LI, pose }) => pret ??= (async () => {
 const PASSE = OBJETS.map(([, [a, b]]) => ((Math.atan2(a[1] + b[1], a[0] + b[0]) / TAU + 1) % 1) * 360 + 34)
 const connu = (i, t) => { const cap = P.cap(t); return i === 6 ? sm(8.18, 8.26, t) * (1 - sm(8.56, 8.62, t)) : sm(PASSE[i], PASSE[i] + 14, cap >= 359.9 ? 360 + sm(7.92, 7.99, t) * 80 : cap) * (t < 7.2 ? 0 : 1 - sm(8.06, 8.18, t)) }
 // the three sensors: their body, their names, where these go (from the sensor, in units of the picture), and when they come
-const CAPTEURS = [['camera_scene', [['Caméra', 'de profondeur'], ['Depth', 'camera']], -92, -34, 8.61], ['lidar', [['LiDAR'], ['LiDAR']], -74, -54, 8.63], ['camera_prise', [['Caméra', 'de la main'], ['Hand', 'camera']], 74, -104, 8.65]], TAILLE = 92      // of the wire frame
+const CAPTEURS = [['camera_scene', -92, -34, 8.61], ['lidar', -74, -54, 8.63], ['camera_prise', 74, -104, 8.65]], TAILLE = 92      // of the wire frame
 export function voit({ T, g, C, LI, nomL, pose, plan }) {
   const V3 = T.Vector3, uVue = { uPx: { value: 1 }, uLoin: { value: 1 }, uMug: { value: 0 }, uObj: { value: new Float32Array(8) } }, Z = new V3(0, 0, 1), Y = new V3(0, 1, 0), v = new V3(), q = new T.Quaternion(), corps = f => C.find(b => b.f === f), ou = b => v.copy(b.c).applyMatrix4(b.M4)
   const nuage = ([p, n], taille, teinte) => {
@@ -96,7 +96,7 @@ export function voit({ T, g, C, LI, nomL, pose, plan }) {
   const mug = new T.Group(), matiere = new T.MeshStandardMaterial({ color: '#ff5a1f', roughness: .34, side: T.DoubleSide, clippingPlanes: [new T.Plane(new V3(0, 0, -1), 0)] }), { r, h } = MUG
   for (const G of [new T.LatheGeometry([[0, 0], [r - 6, 0], [r - 1, 2], [r, 7], [r, h - 2], [r - 1.6, h], [r - 3.4, h - 2], [r - 4, 8], [r - 9, 5], [0, 5]].map(p => new T.Vector2(...p)), 48).rotateX(Math.PI / 2), new T.TorusGeometry(23, 5.4, 14, 36, Math.PI).rotateZ(-Math.PI / 2).rotateX(Math.PI / 2).scale(.92, 1, 1.12).translate(r - 2, 0, h * .52).rotateZ(-.35)]) mug.add(new T.Mesh(G, matiere)); mug.matrixAutoUpdate = false; g.add(mug)
   const POSE = new T.Matrix4().makeTranslation(MUG.x, MUG.y, MUG.z), REL = pose(Object.fromEntries(J.map(j => [j, P[j](PRISE)])), LI.map(() => new T.Matrix4()))[nomL.paume].clone().invert().multiply(POSE)
-  const fils = CAPTEURS.map(([f, noms, dx, dy, de]) => ({ ...fil(T, g, C.filter(b => b.f === f), f === 'lidar'), b: corps(f), dx, dy, de, deux: noms[0].length > 1 }))
+  const fils = CAPTEURS.map(([f, dx, dy, de]) => ({ ...fil(T, g, C.filter(b => b.f === f), f === 'lidar'), b: corps(f), dx, dy, de }))
   return (u, H, base, main) => {
     const t = quand(u), cap = P.cap(t), bal = P.balaye(t)
     uVue.uPx.value = H / 2 / Math.tan(12 * rad); uVue.uMug.value = t > PRISE ? 1e4 : MUG.z + (MUG.h + 2) * P.mug(t) - 1; uVue.uLoin.value = 1 - .55 * sm(8.06, 8.3, t); for (let i = 0; i < 7; i++) uVue.uObj.value[i] = i === 6 && t > PRISE - .1 ? 0 : connu(i, t)
@@ -110,7 +110,7 @@ export function voit({ T, g, C, LI, nomL, pose, plan }) {
     for (const k of fils) { const o = sm(k.de, k.de + .06, t); k.m.visible = o > 0; if (!o) continue; const [X, Yp] = coude(plan.vu(ou(k.b)), k); plan.pose(k.m, X + Math.sign(k.dx) * (14 + TAILLE / 2), Yp, ou(k.b), TAILLE); k.tourne(angle, o) }
   }
 }
-// where the line from a sensor ends, beside its name
+// where the line from a sensor ends, beside its wire frame
 const coude = ([x, y], { dx, dy }) => [x + dx + Math.sign(dx) * 34, y + dy]
 // a sensor as a wire frame, hidden lines hidden: the sharp edges of its own CAD, over a dark body
 function fil(T, g, l, debout) {
@@ -124,18 +124,17 @@ function fil(T, g, l, debout) {
   return { m, tourne(a, op) { dedans.rotation.set(.38, a, 0); o.value = op } }
 }
 
-/* ---------- over the picture: the brackets around what One recognises, their names, then the names of the sensors ---------- */
-export function reperes(u, _, trait, note, plan, C) {
-  const t = quand(u), f = x => x.toFixed(1), dit = l => l[EN ? 1 : 0]
-  OBJETS.forEach(([nom, [a, b]], i) => {
-    const o = connu(i, t), e = (1 - o) * 60 + (i === 6 ? 14 : 24); if (o < .004) return note(i, { d: '', x: 0, y: 0, dy: 0, texte: '', o: 0, ou: 'b' })
-    const p = Array.from({ length: 8 }, (_, k) => plan.vu([k & 1 ? b[0] + e : a[0] - e, k & 2 ? b[1] + e : a[1] - e, k & 4 ? b[2] + e : Math.max(2, a[2] - e)])), h = p.slice(4).reduce((m, q) => q[1] < m[1] ? q : m); let d = ''
+/* ---------- over the picture: the brackets around what One recognises, then a line from each sensor to its wire frame. No words: the card says them ---------- */
+export function reperes(u, trait, note, plan, C) {
+  const t = quand(u), f = x => x.toFixed(1), trace = (i, d, o) => note(i, { d, x: 0, y: 0, dy: 0, texte: '', o, ou: 'b' })
+  OBJETS.forEach(([, [a, b]], i) => {
+    const o = connu(i, t), e = (1 - o) * 60 + (i === 6 ? 14 : 24); if (o < .004) return trace(i, '', 0)
+    const p = Array.from({ length: 8 }, (_, k) => plan.vu([k & 1 ? b[0] + e : a[0] - e, k & 2 ? b[1] + e : a[1] - e, k & 4 ? b[2] + e : Math.max(2, a[2] - e)])); let d = ''
     p.forEach(([x, y], k) => { for (const c of [1, 2, 4]) { const [X, Y] = p[k ^ c]; d += `M${f(x)} ${f(y)}l${f((X - x) * .2)} ${f((Y - y) * .2)}` } })
-    note(i, { d, x: f(clamp(h[0], 90, 1334)), y: f(Math.max(40, h[1] - 16)), dy: 0, texte: dit(nom), en: nom[1], o, ou: 'b' })
+    trace(i, d, o)
   })
-  let k = 7
-  for (const [n, noms, dx, dy, de] of CAPTEURS) {
-    const b = C.find(b => b.f === n), o = sm(de, de + .06, t), [x, y] = plan.vu(b.c.clone().applyMatrix4(b.M4)), [X, Y] = coude([x, y], { dx, dy }), g = dx < 0, tx = f(X + Math.sign(dx) * (28 + TAILLE)), l = dit(noms)
-    l.forEach((m, i) => note(k++, { d: i || !o ? '' : `M${f(x)} ${f(y)}L${f(x + dx)} ${f(Y)}H${f(X)}`, x: tx, y: f(Y), dy: l.length < 2 ? '.35em' : i ? '.92em' : '-.2em', texte: m, en: noms[1][i], o, ou: g ? 'g' : 'd' }))
-  }
+  CAPTEURS.forEach(([n, dx, dy, de], i) => {
+    const b = C.find(b => b.f === n), o = sm(de, de + .06, t), [x, y] = plan.vu(b.c.clone().applyMatrix4(b.M4)), [X, Y] = coude([x, y], { dx, dy })
+    trace(7 + i, o ? `M${f(x)} ${f(y)}L${f(x + dx)} ${f(Y)}H${f(X)}` : '', o)
+  })
 }
