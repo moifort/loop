@@ -1,4 +1,4 @@
-"""The rooms and the tools of the cards (« C'est déjà fait »). Run by film/decors.py, whose helpers it uses: python ../film/decors.py out/ --cartes [--seul=wc,brosse]
+"""The rooms and the tools of the cards, one file each. Run by film/decors.py, whose helpers it uses: python film/decors.py ../cartes --cartes [--seul=wc,brosse]
 
 In mm, One stands at 0 and looks towards +x; its base ends at x = 325, y = -135 to 135. Its shoulder is above 0, 1245 mm high once unfolded, and its hand reaches 880 mm from there.
 The tools: 0 is where the fingers close, +x goes out of the hand.
@@ -100,7 +100,11 @@ def table():
         for k in range(4): feuille(bm, tige(*[1e3 * c for c in M @ Vector((L * (.45 + .18 * k) / 1e3, 0, .006))], a + (1 if k % 2 else -1) * 1.1, 38), 74, 40, chute=.4, n=5)
     add(mesh(bm), W2, smooth=True); groupe(n0, pose(1140, 330, 740))
     n0 = len(OBJ); lathe(0, 0, [(0, 0), (66, 0), (70, 3), (112, 17), (118, 20), (112, 22), (70, 8), (0, 6)], W, n=64); reprend(tasse, 10, 0, 52, 40, W1, W1); groupe(n0, pose(1240, -90, 740))
-    rd = random.Random(5); [ell(rd.gauss(850, 60), rd.gauss(-150, 60), 742, *([rd.uniform(3.5, 8)] * 2), 4, rd.choice((W3, W4, '#b9b7b3')), 10) for _ in range(46)]
+    rd = random.Random(5)      # crumbs, along the arc the cloth goes through, in eight bunches from one end to the other: each goes away as the cloth passes
+    for k in range(8):
+        n0 = len(OBJ); a0 = -17 + 3 * k
+        for _ in range(7): a = math.radians(a0 + rd.uniform(-1.6, 1.6)); q = rd.gauss(975, 42); ell(-261 + q * math.cos(a), q * math.sin(a), 742, *([rd.uniform(3.5, 8)] * 2), 4, rd.choice((W3, W4, '#b9b7b3')), 10)
+        groupe(n0, None, (round(-261 + 975 * math.cos(math.radians(a0))), round(975 * math.sin(math.radians(a0))), 740), .1 * (k + 1))
 def evier():
     vaisselle(); rd = random.Random(8)
     n0 = len(OBJ)
@@ -157,7 +161,7 @@ def placard():
     for a, b, c, d, z0, z1 in [(x0, x0 + e, y0, y1, 0, H), (x1 - e, x1, y0, y1, 0, H), (x0, x1, y1 - e, y1, 0, H), (x0, x1, y0, y1, H - e, H), (x0, x1, y0, y1, 60, 60 + e), (m - 11, m + 11, y0 + 4, y1, 60, H)]: box(a, b, c, d, z0, z1, W1, r=2)
     def poignee(x): box(x - 6, x + 6, -46, -34, 980, 1180, W3, r=5); [box(x - 5, x + 5, -38, -20, z, z + 12, W3) for z in (1000, 1148)]
     box(x0 + 10, x1 - 10, y0 + 30, y1, 0, 60, W3); n0 = len(OBJ); box(2, x1 - m - 2, -22, -1, 66, H - 4, W, r=4); poignee(38); groupe(n0, pose(m, y0))
-    n0 = len(OBJ); box(2, m - x0 - 2, -22, -1, 66, H - 4, W, r=4); poignee(m - x0 - 38); groupe(n0, pose(x0, y0, 0, -50))
+    n0 = len(OBJ); box(2, m - x0 - 2, -22, -1, 66, H - 4, W, r=4); poignee(m - x0 - 38); groupe(n0, pose(x0, y0, 0, -50), (x0, y0, 0), .1)      # this door turns: a part of its own, around its hinge
     [box(x0 + e, m - 10, y0 + 16, y1 - e, z - 18, z, W, r=2) for z in (420, 780, 1140, 1500, 1800)]
     def pile(x, z, k, r=100):
         for i in range(k): lathe(x, 440, [(0, 10 * i), (.55 * r, 10 * i), (.95 * r, 10 * i + 15), (r, 10 * i + 18), (.95 * r, 10 * i + 20), (0, 10 * i + 8)], (W, W2)[i % 2], n=48, z=z)

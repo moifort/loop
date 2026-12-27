@@ -369,7 +369,11 @@ for nom, f in [*FORMES.items(), *SCENES.items()]:
     n_ = np.bincount(part[tri[:, 0]], minlength=len(PV)) * 3; i_ = np.concatenate([[0], np.cumsum(n_)[:-1]]); head.append(dict(n=nom, nv=len(U), ni=len(ix), e=ech, p=[[*map(int, p), int(a), int(b)] for p, a, b in zip(PV, i_, n_)])); z = U[:, :1] * 0
     blob += np.hstack([U[:, 1:4], z]).astype('<i2').tobytes() + np.hstack([U[:, 4:7], z]).astype('i1').tobytes() + U[:, 7:11].astype('u1').tobytes() + ix.astype('<u2').tobytes() + b'\0' * (-(len(ix) * 2) % 4)
     print(nom, len(PV), 'parts', len(U), 'vertices', len(ix) // 3, 'triangles', flush=True); TOUS.append((nom, o)); o.hide_render = True
-h = json.dumps(head).encode(); h += b' ' * (-len(h) % 4); z = gzip.compress(struct.pack('<I', len(h)) + h + blob, 9, mtime=0); open(f'{OUT}/{NOM}.bin', 'wb').write(z); print(NOM + '.bin', len(z) // 1024, 'KB')
+def ecrit(nom, tetes, corps): h = json.dumps(tetes).encode(); h += b' ' * (-len(h) % 4); z = gzip.compress(struct.pack('<I', len(h)) + h + corps, 9, mtime=0); open(f'{OUT}/{nom}.bin', 'wb').write(z); print(nom + '.bin', len(z) // 1024, 'KB')
+if NOM == 'film': ecrit(NOM, head, blob)
+else:      # the cards: each room and each tool is a file, fetched when it is wanted
+    q = 0
+    for t in head: n = t['nv'] * 16 + t['ni'] * 2; n += -n % 4; ecrit(t['n'], [t], blob[q:q + n]); q += n
 
 if VUE:
     mt = bpy.data.materials.new('v'); mt.use_nodes = True; nt = mt.node_tree; nt.nodes.clear(); bs, at, oo = nt.nodes.new('ShaderNodeBsdfDiffuse'), nt.nodes.new('ShaderNodeAttribute'), nt.nodes.new('ShaderNodeOutputMaterial'); at.attribute_name = 'coul'; nt.links.new(at.outputs['Color'], bs.inputs['Color']); nt.links.new(bs.outputs[0], oo.inputs[0])

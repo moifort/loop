@@ -8,10 +8,12 @@
 - After the film, `s` goes from 0 to 1 with the scroll: One sets off once the page has gone up by `DEBUT`, rolls onto its charger when it has gone up by `Y_GARE`, no sooner, then charges by itself. It stops and goes back with the page, and never moves faster than `VITE`: the room goes down through the floor, One folds itself up along the film's own path played backwards (`repli`) and rolls onto its charger straight ahead (`GARE`, `ici`). It works from any second of the film. `ONE.vaS(.5)` shows it halfway.
 - `station.bin`: the charger, copy of Nano's file (made by `nano/source/station.py`).
 - `film.bin`: the five things and the five rooms. `python source/film/decors.py out/`, then copy `out/film.bin` here.
-- `images/`: the pictures of the cards, all taken with the page's own robot, in its own studio (page served on port 8766).
-  - `source/cartes/`: the rooms and the tools (`decors.py`, run by `python source/film/decors.py out/ --cartes`, `--seul=wc,brosse` for some of them) and the studio that puts One in them (`node source/cartes/images.mjs out/cartes.bin images`, add `vitres,garde` for some of them). `CARTES`, in `images.mjs`, says where the hand is, what it holds and where the picture is taken from. The technical cards come from there too: seen through (`filtre`), flat (`plat`), as points (`POINTS`), on the charger (`charge`).
-  - `node source/film/images.mjs images`: the two cards taken from the film itself, toys and shoes.
-  - The measures on « Compact, mais grand » are drawn in `index.html` (`.cotes`), at the places `images.mjs` prints (`mires`).
+- `cartes.js`: the cards at home. Under the mouse, each plays its own scene, drawn live on the film's own canvas (the robot is loaded once), in a corner of it, then copied onto the card. With no mouse, or when the visitor asks for less motion, the pictures stay still and none of this is loaded.
+  - A scene is a function of `u`, from 0 to 1 and round again. `CARTES` says for each how long a turn takes (`s`), where the hand goes (`geste`), what it holds (`outil`), what else moves (`plus`) and where it is seen from (`vue`). `jouets` and `chaussures` are taken from the film itself (`film`).
+  - The mouse sets the pace: still, one turn takes `s` seconds; going right hurries it on, going left holds it back, then winds it back (`REF`: the px/s that double the pace, or stop it). When it leaves, the card goes back to its picture.
+  - `cartes/`: the rooms and the tools, one file each, made by `python source/film/decors.py cartes --cartes` (`--seul=wc,brosse` for some of them) from `source/cartes/decors.py`. Fetched when the section comes near.
+- `images/`: the pictures of the cards, that is each scene at `u` = 0: `node source/cartes/images.mjs images` (add `vitres,garde` for some of them, then `.4` for another moment). To be made again when a scene changes: the picture gives way to the live scene without a jump.
+  - The measures on « Compact, mais grand » are drawn in `index.html` (`.cotes`), in the units of the picture (1424 × 760).
 - « Précommander » opens a panel, there is no shop yet. Put the real address in place of `#precommande` in the two links of `index.html`.
 - `inter.woff2`: Inter (SIL Open Font License), for the devices that do not have San Francisco.
 
