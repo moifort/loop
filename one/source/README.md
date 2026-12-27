@@ -33,7 +33,7 @@
   - The two phones next to it are SVG, in `index.html`: their words have their `data-en`, their motion under the mouse is in `one.css`. They are mock-ups, the app does not exist yet. `images/app.webp` is the scene `jouets` at `u = .06`, on a transparent ground, 1080 × 800, seen with `{ c: [115, -150, 300], az: -74, el: 17, h: 1240 }`.
   - `reparer`: One whole, then taken apart. Without a mouse the card shows the end instead, `pieces.webp`: the same command with `reparer 1` in another folder, brought down to 1424 px wide.
 - « Précommander » opens a panel, there is no shop yet. Put the real address in place of `#precommande` in `index.html`.
-- « One en chiffres » takes the table of Nano's technical page. The figures come from the 3D and the calculations: change them there when the robot changes (the weight: last line of `robot/banc/historique.csv`).
+- « Les spécifications » takes the table of Nano's technical page. The figures come from the 3D and the calculations: change them there when the robot changes (the weight: last line of `robot/banc/historique.csv`).
 - `inter.woff2`: Inter (SIL Open Font License), for the devices that do not have San Francisco.
 
 `window.ONE.va(12.5)` shows the film at a given second, `ONE.joue(12.5)` plays it from there.
