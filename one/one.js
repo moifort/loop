@@ -1,0 +1,411 @@
+// The home page of One. It opens on a film: the word, then one single gesture, from a toy picked up off the floor to a mug set down in the sink.
+// The thing in the hand turns into another one on its way, and what stands around changes with it. Everything is drawn live, from the robot's real CAD.
+// Robot frame, in mm: x forward, y left, z up. t is the film's clock, in seconds.
+import * as T from './vendor/three.js'
+
+/* ---------- everything the film needs, asked for at once ---------- */
+let octets = 2700000
+async function lireGzip(u, suivi) {
+  const r = await fetch(u); if (!r.ok) throw Error(u)
+  const tot = +r.headers.get('content-length') || 0; let c = 0
+  const ts = new TransformStream({ transform(ch, ctrl) { c += ch.byteLength; suivi?.(c, tot); ctrl.enqueue(ch) } })
+  return new Uint8Array(await new Response(r.body.pipeThrough(ts).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+}
+const pJson = fetch('robot.json').then(r => { if (!r.ok) throw Error('robot.json'); return r.json() }).then(d => { octets = d.octets || octets; return d })
+const pBin = lireGzip('robot.bin', (c, tot) => chargement.va(.06 + .62 * Math.min(1, c / (tot || octets))))
+const pFilm = lireGzip('film.bin'), pMeshopt = T.MeshoptDecoder.ready
+
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], EN = !!window.__EN
+const { clamp, lerp, smoothstep } = T.MathUtils, V3 = T.Vector3, M4 = T.Matrix4, Q4 = T.Quaternion, rad = Math.PI / 180
+const doux = matchMedia('(prefers-reduced-motion: reduce)').matches, petit = matchMedia('(pointer: coarse)').matches
+const sm = (a, b, t) => smoothstep(t, a, b), adouci = u => u * u * u * (u * (u * 6 - 15) + 10)
+
+/* ---------- tracks of [time, value]. One smooth curve goes through the keys (monotone cubic): it only rests where two keys are equal ---------- */
+const courbe = (T, V) => {
+  const n = T.length, h = [], d = [], p = Array(n).fill(0)
+  for (let i = 0; i < n - 1; i++) { h[i] = T[i + 1] - T[i]; d[i] = (V[i + 1] - V[i]) / h[i] }
+  for (let i = 1; i < n - 1; i++) if (d[i - 1] * d[i] > 0) { const a = 2 * h[i] + h[i - 1], b = h[i] + 2 * h[i - 1]; p[i] = (a + b) / (a / d[i - 1] + b / d[i]) }
+  let i = 0
+  return t => {
+    if (t <= T[0]) return V[0]; if (t >= T[n - 1]) return V[n - 1]
+    while (i < n - 2 && T[i + 1] < t) i++; while (i > 0 && T[i] > t) i--
+    const u = (t - T[i]) / h[i], w = 1 - u
+    return V[i] * (1 + 2 * u) * w * w + p[i] * h[i] * u * w * w + V[i + 1] * u * u * (3 - 2 * u) - p[i + 1] * h[i] * u * u * w
+  }
+}
+const piste = (...k) => courbe(k.map(a => a[0]), k.map(a => a[1]))
+
+/* ---------- the arm: from where the hand must be to the angles of the joints ---------- */
+// r: distance of the grip from J2's axis, z: its height, f: how far the hand points down (degrees), haut: S unfolded or folded. Checked against the CAD's own links (NANO.verifie)
+const L1 = 380, L2 = 340, L3 = 166.7, EPAULE = 261, DECAL = 18.9
+function bras({ r, z, f, haut = true, j6 = 0 }) {
+  const sg = haut ? -1 : 1, a3 = (haut ? f : -f) * rad, d = Math.abs(j6) < 45 ? DECAL : 0
+  const X = r - EPAULE - L3 * Math.cos(a3) + d * Math.sin(a3) * (haut ? 1 : 1), Y = sg * (z - (haut ? 1245 : 201)) - L3 * Math.sin(a3) - d * Math.cos(a3)
+  const c = clamp((X * X + Y * Y - L1 * L1 - L2 * L2) / (2 * L1 * L2), -1, 1), a4 = -Math.acos(c), a1 = Math.atan2(Y, X) - Math.atan2(L2 * Math.sin(a4), L1 + L2 * Math.cos(a4))
+  return { j3: a1 / rad, j4: a4 / rad, j5: (a3 - a1 - a4) / rad }
+}
+
+/* ---------- the film, second by second ---------- */
+const DEPART = 5.2, PRISE = 9, MUES = [10.5, 13.2, 15.9, 18.6], POSE = 21.75, FIN = 24
+const SCENES = ['jouets', 'entree', 'linge', 'livres', 'vaisselle'], FORMES = ['balle', 'chaussure', 'serviette', 'livre', 'tasse'], ARRIVE = [DEPART + .35, ...MUES]
+const X1 = -4500, X0 = X1 - 1964, BALLE = { x: X0 + 1770, y: -636 }      // One starts at X0 and ends at 0. The ball is the full stop after the word
+const PLI = { j1: 180, j2: 0, j3: 111.7, j4: -130, j5: -100, j6: -90, j7: 0 }, JOINTS = ['j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7'], CLES = Object.fromEntries(JOINTS.map(j => [j, []])), P = {}
+const jalon = (t, q) => { for (const j in q) CLES[j].push([t, q[j]]) }
+P.x = piste([5.5, X0], [8.4, X1], [9.45, X1], [10.6, X1 + 330], [19.7, -290], [20.95, 0])
+// unfolding, as on the technical page: a path checked on the CAD, contact by contact. The first third of it takes the arm out of the ring
+const DEPLIE = { j2: piste([0, 0], [.27, -90]), j3: piste([.084, 111.7], [.324, 80]), j4: piste([.084, -130], [.324, -118]), j5: piste([.084, -100], [.324, -52]), j6: piste([.084, -90], [.324, 0]), j7: piste([.084, 0], [.324, 26]) }
+// a gesture of the hand, given in space: the joints follow
+function tend(t0, t1, f, pas = 1 / 12) { const n = Math.ceil((t1 - t0) / pas); for (let i = 0; i <= n; i++) { const t = lerp(t0, t1, i / n), g = f(t), q = bras(g); if (g.a !== undefined) q.j2 = g.a; jalon(t, q) } }
+jalon(0, PLI); jalon(6.3, PLI); for (let i = 1; i <= 14; i++) { const u = i / 14 * .324, q = {}; for (const j in DEPLIE) q[j] = DEPLIE[j](u); jalon(lerp(6.3, 7.9, i / 14), q) } jalon(7.9, { j1: 180 })
+{ // folded, the arm works like a crane: down to the ball, and up again
+  const A = piste([8.25, -90], [8.7, -84], [9.3, -84], [10.3, -90]), R = piste([8.25, 600], [8.7, 640], [9.3, 640], [10.3, 610]), Z = piste([8.25, 420], [8.92, 34], [9.1, 34], [10.4, 400], [12.6, 430], [13.2, 400]), F = piste([12.7, 90], [13.6, 23])
+  tend(8.25, 13.6, t => ({ a: A(t), r: lerp(R(t), 661, sm(12.7, 13.6, t)), z: lerp(Z(t), 377, sm(12.7, 13.6, t)), f: F(t), haut: false }))
+  for (const [s, v] of [[7.9, 26], [8.7, 84], [8.92, 84], [9.12, 63]]) CLES.j7.push([s, v])
+}
+{ // One gets up: the ring opens, the arm goes over the top and comes back in front. Then it carries, and sets down
+  jalon(13.6, { j1: 180, j2: -90, j6: 0 }); jalon(15.15, { j2: -90 }); jalon(15.7, { j1: 0 }); jalon(16.0, { j2: 0 })
+  // the wrist stays under 100 degrees: beyond, the forearm would touch the hand
+  const R = piste([16.1, 800], [17.1, 880], [18.2, 900], [19.6, 925], [20.9, 958], [22.1, 958], [23.2, 850]), Z = piste([16.1, 1260], [17.1, 1190], [18.2, 1160], [19.6, 1110], [20.7, 1080], [POSE - .05, 852], [22.05, 852], [23.2, 1180]), F = piste([16.1, 12], [17, 36], [18, 38], [18.9, 55], [22.1, 55], [23.2, 26])
+  tend(16.1, 23.2, t => ({ r: R(t), z: Z(t), f: F(t), j6: 90 }))
+  for (const [s, v] of [[15.7, 0], [16.5, 90], [23.2, 90]]) CLES.j6.push([s, v])
+  for (const [s, v] of [[15.8, 63], [16.4, 45], [18.4, 45], [18.9, 67], [POSE, 67], [POSE + .3, 88], [23.2, 60]]) CLES.j7.push([s, v])
+}
+for (const j of JOINTS) { const l = CLES[j].sort((a, b) => a[0] - b[0]).filter((k, i, L) => !i || k[0] - L[i - 1][0] > 1e-4); P[j] = courbe(l.map(k => k[0]), l.map(k => k[1])) }
+
+/* ---------- the camera: what to look at (x from One's own place), from where, how much must fit, and in which part of the screen (landscape, then upright) ---------- */
+const DR = [.42, .13, .98, .93], PH = [.02, .11, .98, .66]
+const CAM = [
+  { t: 0, c: 'mot', az: -90, el: 3, a: [.1, .12, .9, .82], p: [.07, .1, .93, .78] },
+  { t: DEPART, c: 'mot', az: -90, el: 3, a: [.1, .12, .9, .82], p: [.07, .1, .93, .78] },
+  { t: 7.9, c: [130, -60, 640], az: -80, el: 9, w: 2500, h: 1750, a: DR, p: PH, f: 24, m: { w: 1900, c: [60, -60, 600] } },
+  { t: 9.1, c: [60, -120, 560], az: -77, el: 10, w: 2300, h: 1550, a: DR, p: PH, f: 24, m: { w: 1850, c: [140, -120, 600] } },
+  { t: 11.4, c: [230, 60, 930], az: -78, el: 7, w: 2500, h: 2250, a: DR, p: PH, f: 24, m: { w: 1800, c: [60, 60, 760] } },
+  { t: 12.9, c: [260, 60, 930], az: -76, el: 7, w: 2500, h: 2250, a: DR, p: PH, f: 24, m: { w: 1800, c: [100, 60, 760] } },
+  { t: 14.6, c: [160, 60, 900], az: -73, el: 8, w: 2500, h: 2050, a: DR, p: PH, f: 24, m: { w: 1800, c: [60, 60, 860] } },
+  { t: 16.5, c: [260, 100, 960], az: -74, el: 6, w: 2500, h: 2150, a: DR, p: PH, f: 24, m: { w: 1850, c: [160, 100, 900] } },
+  { t: 18.4, c: [330, 100, 940], az: -75, el: 7, w: 2500, h: 2100, a: DR, p: PH, f: 24, m: { w: 1850, c: [200, 100, 880] } },
+  { t: 20.4, c: [480, 60, 880], az: -69, el: 16, w: 2100, h: 1650, a: DR, p: PH, f: 24, m: { w: 1700 } },
+  { t: 21.9, c: [640, 0, 900], az: -64, el: 24, w: 1500, h: 1080, a: [.45, .13, .98, .93], p: PH, f: 24, m: { w: 1700, c: [520, 0, 880] } },
+  { t: FIN, c: [400, 80, 760], az: -66, el: 13, w: 2500, h: 1850, a: DR, p: PH, f: 24, m: { w: 1950 } },
+]
+
+let bouchee = performance.now()
+const _mc = new MessageChannel(), _mq = []
+_mc.port1.onmessage = () => { const f = _mq.shift(); if (f) f() }
+const souffle = (force, ms = 12) => (force || performance.now() - bouchee > ms) ? new Promise(r => { _mq.push(() => { bouchee = performance.now(); r() }); _mc.port2.postMessage(0) }) : undefined
+
+/* ---------- renderer and light ---------- */
+const toile = $('#nano'), rendu = new T.WebGLRenderer({ canvas: toile, antialias: true, alpha: true, powerPreference: 'high-performance' })
+rendu.debug.checkShaderErrors = false
+rendu.shadowMap.enabled = true; rendu.shadowMap.autoUpdate = false; rendu.shadowMap.type = T.BasicShadowMap; rendu.toneMapping = T.NeutralToneMapping; rendu.setClearColor(0, 0); rendu.localClippingEnabled = true
+// soft shadow: 6 blocker + 12 Vogel-disk taps turned per pixel, wider as the caster gets further
+T.ShaderChunk.shadowmap_pars_fragment = T.ShaderChunk.shadowmap_pars_fragment.replace(/float depth = textureLod\( shadowMap, shadowCoord\.xy, 0\.0 \)\.r;[\s\S]*?#endif/, `
+  float a0 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * 6.2831853, bl = 0., nb = 0.;
+  for (int i = 0; i < 6; i++) { float r = sqrt((float(i) + .5) / 6.), th = float(i) * 2.3999632 + a0; float d = textureLod(shadowMap, shadowCoord.xy + vec2(cos(th), sin(th)) * r * shadowRadius * 1.4 / shadowMapSize, 0.).r; if (d < shadowCoord.z) { bl += d; nb += 1.; } }
+  if (nb > 0.) { float pen = clamp((shadowCoord.z - bl / nb) * 26., .06, 1.) * shadowRadius; shadow = 0.;
+    for (int i = 0; i < 12; i++) { float r = sqrt((float(i) + .5) / 12.), th = float(i) * 2.3999632 + a0; shadow += step(shadowCoord.z, textureLod(shadowMap, shadowCoord.xy + vec2(cos(th), sin(th)) * r * pen / shadowMapSize, 0.).r); } shadow /= 12.; }`)
+const scene = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 100, 60000), monde = new T.Group(); cam.up.set(0, 0, 1); scene.add(monde)
+const cle = new T.DirectionalLight('#fff', 2.3), contre = new T.DirectionalLight('#fff', .9), ciel = new T.HemisphereLight('#fff', '#dfe3ea', .55); scene.add(cle, cle.target, contre, contre.target, ciel); ciel.position.set(0, 0, 1)
+cle.castShadow = true; cle.shadow.mapSize.set(petit ? 1024 : 2048, petit ? 1024 : 2048); cle.shadow.radius = petit ? 7 : 15; cle.shadow.bias = -.0004; cle.shadow.normalBias = 1.6; Object.assign(cle.shadow.camera, { left: -1700, right: 1700, top: 1700, bottom: -1700, near: 200, far: 8200 })
+{ // studio: big soft boxes around a grey room
+  const s = new T.Scene(), pg = new T.PlaneGeometry(1, 1), ms = []
+  s.background = new T.Color(.42, .43, .45)
+  const box = (w, h, x, y, z, i) => { const mt = new T.MeshBasicMaterial({ color: new T.Color(i, i, i), side: T.DoubleSide }), m = new T.Mesh(pg, mt); ms.push(mt); m.scale.set(w, h, 1); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m) }
+  box(16, 16, 0, 0, 20, 5); box(6, 22, -20, -8, 6, 5.5); box(3, 20, 20, -6, 5, 7); box(20, 4, 0, 22, 8, 3); box(30, 30, 0, 0, -20, .5)
+  const p = new T.PMREMGenerator(rendu); scene.environment = p.fromScene(s, .035).texture; p.dispose(); pg.dispose(); for (const mt of ms) mt.dispose()
+}
+
+const mat = (o, ao = 1) => { const m = new T.MeshStandardMaterial(o); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 lum; varying vec2 vLum;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLum = lum;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vLum;').replace('#include <aomap_fragment>', `
+  float lu = mix(1., vLum.y, ${ao.toFixed(2)}); reflectedLight.indirectDiffuse *= lu; reflectedLight.indirectSpecular *= lu * lu; reflectedLight.directDiffuse *= mix(.55, 1., lu); reflectedLight.directSpecular *= lu;`) }; return m }
+const MATS_PLEIN = [mat({ roughness: .46 }), mat({ roughness: .38 }), mat({ roughness: .42, metalness: .92 }), mat({ roughness: .5 }, .7)]
+/* ---------- soft contact shadow on the floor, seen from below (cached when static) ---------- */
+const sol = { visible: false }, sombre = new T.Color()
+let LOTS = [], niveau = 0      // which index list is drawn: 0 all, 1 from afar (phones), 2 shadows
+const NIV_OMBRE = 2, dessine3 = (L, n) => { L._multiDrawStarts = L.niv[n][0]; L._multiDrawCounts = L.niv[n][1] }, niveler = n => { for (const L of LOTS) dessine3(L, n) }
+const contact = (() => {
+  const N1 = petit ? 256 : 352, N2 = petit ? 160 : 224, R = 4600, RO = 6000, o = { type: T.HalfFloatType }
+  const a = new T.WebGLRenderTarget(N1, N1, o), b = new T.WebGLRenderTarget(N1, N1, o), c = new T.OrthographicCamera(-R / 2, R / 2, R / 2, -R / 2, 0, 700)
+  const a2 = new T.WebGLRenderTarget(N2, N2, o), b2 = new T.WebGLRenderTarget(N2, N2, o), c2 = new T.OrthographicCamera(-RO / 2, RO / 2, RO / 2, -RO / 2, 0, 1700)
+  const prof = new T.MeshDepthMaterial({ side: T.DoubleSide }); prof.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace(/gl_FragColor = vec4\( vec3\( 1\.0 - fragCoordZ \), opacity \);/, 'gl_FragColor = vec4(vec3(0.), pow(1. - fragCoordZ, 5.));') }; prof.depthTest = prof.depthWrite = false; prof.transparent = true
+  // 9-tap hardware-bilinear Gaussian + smooth border feather so the shadow plane never shows a hard clipped edge
+  const flou = new T.ShaderMaterial({
+    uniforms: { m: { value: null }, d: { value: new T.Vector2() } },
+    vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader: `varying vec2 u;uniform sampler2D m;uniform vec2 d;void main(){
+      float s = texture2D(m, u).a * .10910
+        + (texture2D(m, u + d * 1.4733).a + texture2D(m, u - d * 1.4733).a) * .19984
+        + (texture2D(m, u + d * 3.4378).a + texture2D(m, u - d * 3.4378).a) * .14071
+        + (texture2D(m, u + d * 5.4030).a + texture2D(m, u - d * 5.4030).a) * .07484
+        + (texture2D(m, u + d * 7.3692).a + texture2D(m, u - d * 7.3692).a) * .03006;
+      vec2 b = smoothstep(0., .12, min(u, 1. - u));
+      gl_FragColor = vec4(0., 0., 0., s * b.x * b.y);}`,
+    depthTest: false, depthWrite: false, blending: T.NoBlending
+  })
+  const ombre = new T.MeshDepthMaterial({ side: T.DoubleSide, transparent: true, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor }); ombre.onBeforeCompile = s => { s.uniforms.pente = { value: new T.Vector2(-1500 / 3900, 2600 / 3900) }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 pente; varying float haut;').replace('#include <project_vertex>', '#include <project_vertex>\nhaut = -mvPosition.z; gl_Position = projectionMatrix * vec4(mvPosition.xy + pente * haut, mvPosition.z, 1.);'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float haut;\nvoid main() {').replace(/gl_FragColor = vec4\( vec3\( 1\.0 - fragCoordZ \), opacity \);/, 'gl_FragColor = vec4(0., 0., 0., haut < 0. ? 0. : mix(1., .42, clamp(haut / 1300., 0., 1.)));') }
+  const plein = new T.Mesh(new T.PlaneGeometry(2, 2), flou), sc = new T.Scene(), cc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); plein.frustumCulled = false; sc.add(plein)
+  const nappe = new T.Mesh(new T.PlaneGeometry(R, R), new T.MeshBasicMaterial({ map: a.texture, transparent: true, depthWrite: false, opacity: .5 })); nappe.renderOrder = 1; scene.add(nappe)
+  const douce = new T.Mesh(new T.PlaneGeometry(RO, RO), new T.MeshBasicMaterial({ map: a2.texture, transparent: true, depthWrite: false })); scene.add(douce); for (const m of [nappe, douce]) { m.scale.x = -1; m.material.side = T.DoubleSide }
+  const pas1 = [1.1 * N1 / 512, 1.2 * N1 / 512], pas2 = [1.0 * N2 / 256, 1.9 * N2 / 256]
+  let lx1 = 1e9, ly1 = 1e9, lx2 = 1e9, ly2 = 1e9, ok1 = false, ok2 = false, tour = false
+  const tire = (mat, ca, A, B, N, x, y, pas) => {
+    ca.position.set(x, y, 0); ca.up.set(0, 1, 0); ca.lookAt(x, y, 100); ca.updateMatrixWorld()
+    scene.overrideMaterial = mat; rendu.setRenderTarget(A); rendu.clear(); rendu.render(scene, ca); scene.overrideMaterial = null
+    for (const r of pas) {
+      flou.uniforms.m.value = A.texture; flou.uniforms.d.value.set(r / N, 0); rendu.setRenderTarget(B); rendu.render(sc, cc)
+      flou.uniforms.m.value = B.texture; flou.uniforms.d.value.set(0, r / N); rendu.setRenderTarget(A); rendu.render(sc, cc)
+    }
+  }
+  return {
+    sale() { ok1 = ok2 = false },
+    voir(x, y, force, portee, teinte, poseSale, ferme, tout) {
+      if (poseSale) ok1 = ok2 = false
+      const f1 = force > .01, f2 = portee > .01
+      nappe.material.opacity = force; douce.material.opacity = portee; douce.material.color.copy(teinte)
+      let maj1 = f1 && (!ok1 || Math.abs(x - lx1) > 1.5 || Math.abs(y - ly1) > 1.5)
+      let maj2 = f2 && (!ok2 || Math.abs(x - lx2) > 1.5 || Math.abs(y - ly2) > 1.5)
+      if (petit && !tout && maj1 && maj2) { if (tour = !tour) maj1 = false; else maj2 = false; sale = true }      // a phone draws the two floor shadows in turn
+      if (maj1 || maj2) {
+        const sh = rendu.shadowMap.autoUpdate, w3 = LOTS[3] && LOTS[3].visible
+        nappe.visible = douce.visible = rendu.shadowMap.autoUpdate = false
+        if (ferme && LOTS[3]) LOTS[3].visible = false
+        niveler(2)
+        if (maj1) { nappe.position.set(x, y, 1); tire(prof, c, a, b, N1, x, y, pas1); lx1 = x; ly1 = y; ok1 = true }
+        if (maj2) { douce.position.set(x, y + 260, .5); tire(ombre, c2, a2, b2, N2, x, y + 260, pas2); lx2 = x; ly2 = y; ok2 = true }
+        rendu.setRenderTarget(null); rendu.shadowMap.autoUpdate = sh; niveler(niveau)
+        if (LOTS[3]) LOTS[3].visible = w3
+      }
+      nappe.visible = f1; douce.visible = f2
+    }
+  }
+})()
+
+/* ---------- the word: One, folded, is its o. The n and the e are drawn with the ring's own radii ---------- */
+const RG = { cz: 462, R: 309, r: 213 }, EP = RG.R - RG.r, ESP = 104, LN = 540
+const lettres = new T.Group(); lettres.position.x = X0; monde.add(lettres)
+const matL = new T.MeshStandardMaterial({ color: '#f3f2ef', roughness: .5, clippingPlanes: [new T.Plane(new V3(0, 0, 1), 0)], clipShadows: true })      // cut at the floor: a letter comes up through it
+const extr = s => { const g = new T.ExtrudeGeometry(s, { depth: 88, bevelEnabled: true, bevelThickness: 12, bevelSize: 10, bevelOffset: -10, bevelSegments: 3, curveSegments: 40 }); g.translate(0, 0, -44); g.rotateX(Math.PI / 2); return g }
+const LET = (() => {
+  const H = 2 * RG.R, n = new T.Shape(), Ro = LN / 2, Ri = Ro - EP, h = H - Ro
+  n.moveTo(0, 0); n.lineTo(EP, 0); n.lineTo(EP, h); n.absarc(Ro, h, Ri, Math.PI, 0, true); n.lineTo(LN - EP, 0); n.lineTo(LN, 0); n.lineTo(LN, h); n.absarc(Ro, h, Ro, 0, Math.PI - Math.acos((Ro - EP) / Ro), false); n.lineTo(EP, H); n.lineTo(0, H); n.lineTo(0, 0)
+  const e = new T.Shape(), R = RG.R, r = RG.r, b = 43, o = 40 * rad, a = Math.asin(b / r); e.absarc(R, R, R, -Math.asin(b / R), 2 * Math.PI - o, false); e.absarc(R, R, r, -o, -Math.PI + a, true); e.lineTo(R + Math.sqrt(R * R - b * b), R - b); const trou = new T.Path(); trou.absarc(R, R, r, a, Math.PI - a, false); trou.closePath(); e.holes.push(trou)
+  return [[n, LN], [e, 2 * R]].map(([s, l]) => { const m = new T.Mesh(extr(s), matL); m.castShadow = m.receiveShadow = true; m.userData.l = l; lettres.add(m); return m })
+})()
+let MOT
+{ const bas = RG.cz - RG.R; let x = RG.R; for (const m of LET) { x += ESP; m.position.set(x, 0, bas); m.userData.z = bas; x += m.userData.l } const d = BALLE.x + 34 - X0, c = (x - RG.R) / 2; MOT = { c: [c, 0, 400], w: 2 * Math.max((x + RG.R) / 2, (d - c) * 1.03), h: 800 } }
+
+// the opening's fall, in real time: from above the frame onto the shoulder of a letter, then over to the floor beside Nano, where it rolls to a stop. 0 is the hit on the letter
+const POSEE = new Q4().setFromEuler(new T.Euler(.35, .3, 0)), CHUTE = { l: [], de: 0, fin: 1, z0: 0, vz: 0, dx: 1, dy: 0 }, G_CHUTE = 7000, axeB = new V3()
+function prepareChute(haut) {
+  const m = LET[1].position, R = RG.R, f = 14 * rad, pas = 1 / 240
+  const x0 = X0 + m.x + R + (R + 34) * Math.sin(f), y0 = -52, z0 = m.z + 2 * RG.R - R + (R + 34) * Math.cos(f), dx = BALLE.x - x0, dy = BALLE.y - y0, D = Math.hypot(dx, dy)
+  const h = Math.max(780, haut - z0), V = Math.sqrt(2 * G_CHUTE * h)
+  const distV = v => { let d = 0, z = z0, vz = V * .5, sol = false; for (let n = 0; n < 2400 && v > 0; n++) { d += v * pas; if (sol) v -= 640 * pas; else { vz -= G_CHUTE * pas; z += vz * pas; if (z < 34) { z = 34; vz *= -.5; v *= .86; if (vz < 240) sol = true } } } return d }
+  const joue = v => { const l = []; let d = 0, z = z0, vz = V * .5, a = 0, sol = false; for (let n = 0; n < 2400 && v > 0; n++) { l.push([d, z, a]); d += v * pas; a += v * pas / 34 * (sol ? 1 : .45); if (sol) v -= 640 * pas; else { vz -= G_CHUTE * pas; z += vz * pas; if (z < 34) { z = 34; vz *= -.5; v *= .86; if (vz < 240) sol = true } } } return l }
+  let a = 50, b = 6000; for (let i = 0; i < 26; i++) { const v = (a + b) / 2; if (distV(v) > D) b = v; else a = v }
+  Object.assign(CHUTE, { l: joue(a), de: -Math.sqrt(2 * h / G_CHUTE), x0, y0, z0, dx: dx / D, dy: dy / D }); CHUTE.fin = (CHUTE.l.length - 1) * pas
+}
+function chute(s, o) {
+  const l = CHUTE.l, n = l.length - 1, u = clamp(s * 240, 0, n), i = Math.min(Math.floor(u), n - 1), f = u - i, d = lerp(l[i][0], l[i + 1][0], f)
+  if (s >= CHUTE.fin) o.position.set(BALLE.x, BALLE.y, 34)
+  else o.position.set(CHUTE.x0 + CHUTE.dx * d, CHUTE.y0 + CHUTE.dy * d, s < 0 ? CHUTE.z0 + G_CHUTE / 2 * (CHUTE.de ** 2 - (s - CHUTE.de) ** 2) : lerp(l[i][1], l[i + 1][1], f))
+  o.quaternion.setFromAxisAngle(axeB.set(-CHUTE.dy, CHUTE.dx, 0), lerp(l[i][2], l[i + 1][2], f) - l[n][2] + Math.min(0, s) * 3).multiply(POSEE)
+}
+cam.layers.enable(1)      // light only: kept out of the floor-shadow passes
+
+/* ---------- await parallel downloads & decode ---------- */
+const [D, buf] = await Promise.all([pJson, pBin, pMeshopt])
+const qM = D.q || { p: 65535, a: 255, n: 127, i: 4 }, qP = qM.p || 65535, qA = qM.a || 255, qN = qM.n || 127, iBytes = qM.i || 4
+let vb = new Uint8Array(D.nv * 12), ib = new Uint8Array(D.ni * iBytes), nib = []
+T.MeshoptDecoder.decodeVertexBuffer(vb, D.nv, 12, buf.subarray(0, D.ev)); await souffle()
+T.MeshoptDecoder.decodeIndexBuffer(ib, D.ni, iBytes, buf.subarray(D.ev, D.ev + D.ei)); await souffle()
+{ let o = D.ev + D.ei; for (const v of D.niv) { const x = new Uint16Array(v.ni); T.MeshoptDecoder.decodeIndexBuffer(new Uint8Array(x.buffer), v.ni, 2, buf.subarray(o, o += v.ei)); nib.push(x) } await souffle() }      // the same bodies with fewer triangles (source/niveaux.mjs): seen from afar, and for the shadows
+
+/* ---------- links: the robot moves with its real joints ---------- */
+const m43 = a => { const m = new M4(), e = m.elements; for (let c = 0; c < 4; c++) for (let r = 0; r < 3; r++) e[c * 4 + r] = a[c * 3 + r]; e[15] = 1; return m }
+const LI = D.liens.map(l => ({ ...l, A: l.A && m43(l.A), B: l.B && m43(l.B), W: new M4(), BL: new M4(), IQ: new Q4() })), rz = new M4()
+const nomL = Object.fromEntries(LI.map((l, i) => [l.n, i]))
+function pose(q, out) { for (let i = 0; i < LI.length; i++) { const l = LI[i], W = out ? out[i] : l.W; if (l.p < 0) { W.identity(); continue } rz.makeRotationZ((q[l.j] || 0) * l.r * rad); W.copy(out ? out[l.p] : LI[l.p].W).multiply(l.A).multiply(rz).multiply(l.B) } return out }
+const REPOS = { j1: 0, j2: 0, j3: 60, j4: -120, j5: 0, j6: 0, j7: 26 }, neuves = () => LI.map(() => new M4()), W0 = pose(REPOS, neuves()), WE = pose({ ...REPOS, j3: 24, j4: -46 }, neuves())
+
+/* ---------- bodies: one batch per material, one matrix per body ---------- */
+const C = D.corps.map(b => { const g = D.geo[b.g], loc = m43(b.M), mir = loc.determinant() < 0; if (mir) loc.multiply(new M4().makeScale(1, -1, 1)); const c = new V3(...g.c); if (mir) c.y *= -1; return { ...b, c0: b.c, mat: b.c === '#ff5a1f' ? 3 : b.mat, geo: g, mir, loc, c, R: m43([...[0, 1, 2].map(k => [0, 3, 6].map(r => g.R[r + k] * (mir && r === 3 ? -1 : 1) * (mir && k === 1 ? -1 : 1))).flat(), 0, 0, 0]), e: g.e, off: new V3(), fil: b.f.startsWith('cables_'), M4: new M4() } })
+{ // geometry (pre-populated bounds skip Three.js per-vertex scans; unrolled dequantization)
+  const uv = new Uint16Array(vb.buffer), i8 = new Int8Array(vb.buffer), idxAll = iBytes === 2 ? new Uint16Array(ib.buffer) : new Uint32Array(ib.buffer)
+  let a = 0, i = 0, l1 = 0, l2 = 0; for (const g of D.geo) { g.v0 = a; g.i0 = i; g.l0 = [l1, l2]; a += g.nv; i += g.ni; l1 += g.li[0]; l2 += g.li[1] }
+  const cles = new Map(), MB = MATS_PLEIN.map(() => ({ nv: 0, ni: 0, n: 0, l: [] }))
+  for (const b of C) { const k = b.g + (b.mir ? 'm' : '') + '/' + b.mat, B = MB[b.mat]; B.n++; if (!cles.has(k)) { cles.set(k, null); B.nv += b.geo.nv; B.ni += b.geo.ni + b.geo.li[0] + b.geo.li[1]; B.l.push([k, b]) } }
+  const _pg = new T.PlaneGeometry(1, 1); _pg.computeBoundingBox(); _pg.computeBoundingSphere()
+  const Box3 = _pg.boundingBox.constructor, Sphere = _pg.boundingSphere.constructor; _pg.dispose()
+  const aoMul = 255 / qA, nMul = 127 / qN, grandSphere = new Sphere(new V3(), 1e5), tmpBox = new Box3(), tmpSph = new Sphere()
+  let faits = 0; for (const [m, B] of MB.entries()) {
+    const L = B.lot = new T.BatchedMesh(B.n, B.nv, B.ni, MATS_PLEIN[m]); L.castShadow = L.receiveShadow = true; L.frustumCulled = false; L.sortObjects = false; L.perObjectFrustumCulled = false; L.boundingSphere = grandSphere; monde.add(L); LOTS[m] = L
+    for (const [k, b] of B.l) {
+      await souffle(); chargement.va(.74 + .18 * faits++ / cles.size)
+      const g = b.geo, nv = g.nv, sy = b.mir ? -1 : 1, kP = g.s / qP, ox = g.o[0], oy = g.o[1], oz = g.o[2]
+      const p = new Float32Array(nv * 3), n = new Int8Array(nv * 4), l = new Uint8Array(nv * 2)
+      for (let i = 0, o = g.v0; i < nv; i++, o++) {
+        const uo = o * 6, bo = o * 12, i3 = i * 3, i4 = i * 4, i2 = i * 2
+        p[i3] = ox + uv[uo] * kP; p[i3 + 1] = sy * (oy + uv[uo + 1] * kP); p[i3 + 2] = oz + uv[uo + 2] * kP
+        n[i4] = Math.round(i8[bo + 8] * nMul); n[i4 + 1] = Math.round(sy * i8[bo + 9] * nMul); n[i4 + 2] = Math.round(i8[bo + 10] * nMul)
+        l[i2] = Math.round(vb[bo + 6] * aoMul); l[i2 + 1] = Math.round(vb[bo + 7] * aoMul)
+      }
+      const ix = new Uint16Array(g.ni + g.li[0] + g.li[1]); ix.set(idxAll.subarray(g.i0, g.i0 + g.ni)); ix.set(nib[0].subarray(g.l0[0], g.l0[0] + g.li[0]), g.ni); ix.set(nib[1].subarray(g.l0[1], g.l0[1] + g.li[1]), g.ni + g.li[0])
+      if (b.mir) for (let i = 0; i < ix.length; i += 3) { const x = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = x }
+      const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(p, 3)); G.setAttribute('normal', new T.BufferAttribute(n, 4, true)); G.setAttribute('lum', new T.BufferAttribute(l, 2, true)); G.setIndex(new T.BufferAttribute(ix, 1))
+      const y0 = b.mir ? -(oy + g.s) : oy, y1 = b.mir ? -oy : oy + g.s
+      tmpBox.min.set(ox, y0, oz); tmpBox.max.set(ox + g.s, y1, oz + g.s)
+      tmpSph.center.set(ox + g.s * .5, (y0 + y1) * .5, oz + g.s * .5); tmpSph.radius = g.s * .87
+      G.boundingBox = tmpBox; G.boundingSphere = tmpSph
+      const id = L.addGeometry(G), q = L._geometryInfo[id]; cles.set(k, id); q.indexCount = q.count = g.ni      // the lighter lists lie just behind the full one
+    }
+  }
+  const col = new T.Color(); for (const b of C) { b.lot = LOTS[b.mat]; b.id = b.lot.addInstance(cles.get(b.g + (b.mir ? 'm' : '') + '/' + b.mat)); b.lot.setColorAt(b.id, col.set(b.c0)) }
+  vb = ib = null; nib.length = 0
+  for (const L of LOTS) {      // what multiDraw draws, for each of the three lists
+    L._updateDrawParameters(cam, L.geometry, L.material); const n = L._instanceInfo.length
+    L.niv = [[L._multiDrawStarts, L._multiDrawCounts], [new Int32Array(n), new Int32Array(n)], [new Int32Array(n), new Int32Array(n)]]
+  }
+  for (const b of C) { const { indexStart: i0 } = b.lot.getGeometryRangeAt(b.lot.getGeometryIdAt(b.id)), o = b.lot._multiDrawBytesPerElement, [, n1, n2] = b.lot.niv, g = b.geo; n1[0][b.id] = (i0 + g.ni) * o; n1[1][b.id] = g.li[0]; n2[0][b.id] = (i0 + g.ni + g.li[0]) * o; n2[1][b.id] = g.li[1] }
+  for (const L of LOTS) { L.onBeforeShadow = () => dessine3(L, NIV_OMBRE); L.onAfterShadow = () => dessine3(L, niveau) }
+}
+
+/* ---------- the things and the sets (source/film) ---------- */
+const brutF = await pFilm, tF = new DataView(brutF.buffer, brutF.byteOffset).getUint32(0, true), FILM = {}
+{
+  let q = 4 + tF; const lit = (Type, n) => { const a = new Type(brutF.buffer, brutF.byteOffset + q, n); q += a.byteLength; return a }, lin = new Float32Array(256).map((_, i) => new T.Color().setRGB(i / 255, 0, 0, T.SRGBColorSpace).r)
+  for (const h of JSON.parse(new TextDecoder().decode(brutF.subarray(4, q)))) {
+    const p = lit(Int16Array, h.nv * 4), n = lit(Int8Array, h.nv * 4), c = lit(Uint8Array, h.nv * 4), ix = lit(Uint16Array, h.ni); q += -q & 3
+    const xyz = new Float32Array(h.nv * 3), col = new Float32Array(h.nv * 3), lum = new Uint8Array(h.nv * 2); for (let i = 0; i < h.nv; i++) { for (let k = 0; k < 3; k++) { xyz[i * 3 + k] = p[i * 4 + k] * h.e; col[i * 3 + k] = lin[c[i * 4 + k]] } lum[i * 2] = 255; lum[i * 2 + 1] = c[i * 4 + 3] }
+    const A = { position: new T.BufferAttribute(xyz, 3), normal: new T.BufferAttribute(n, 4, true), color: new T.BufferAttribute(col, 3), lum: new T.BufferAttribute(lum, 2, true) }, I = new T.BufferAttribute(ix, 1)
+    FILM[h.n] = h.p.map(([x, y, z, d, i0, nb]) => { const G = new T.BufferGeometry(); for (const k in A) G.setAttribute(k, A[k]); G.setIndex(I); G.setDrawRange(i0, nb); return { G, piv: [x, y, z], d: d / 1000 } }); await souffle()
+  }
+}
+// the sets: each piece grows from its own foot as it comes, and shrinks back as it goes
+const matD = mat({ vertexColors: true, roughness: .5, side: T.DoubleSide }), PRES = SCENES.map((nom, i) => {
+  const g = new T.Group(), a = ARRIVE[i], b = ARRIVE[i + 1] ?? 99; g.position.x = i === 0 ? X1 : i === 4 ? 0 : P.x((a + b) / 2); monde.add(g)
+  const l = FILM[nom].map(({ G, piv, d }) => { const m = new T.Mesh(G, matD); m.position.set(...piv); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.d = d; g.add(m); return m }); return { g, a, b, l }
+})
+const surgit = u => { const v = u - 1; return 1 + 2.4 * v * v * v + 1.4 * v * v }
+function decors(t) {
+  for (const { g, a, b, l } of PRES) {
+    g.visible = t > a && t < b + .5; if (!g.visible) continue
+    for (const m of l) { const u = clamp((t - a - m.userData.d) / .62, 0, 1), v = clamp((t - b) / .3, 0, 1), s = u <= 0 ? 0 : surgit(u) * (1 - v * v * (3 - 2 * v)); m.visible = s > .002; if (m.visible) m.scale.setScalar(s) }
+  }
+}
+// the thing in the hand. To become the next one it goes back to a ball, then swells into its new shape: each corner slides to the ball along its own radius
+const CHOSES = FORMES.map(nom => {
+  const u = { uM: { value: 1 }, uT: { value: 0 } }, m = mat({ vertexColors: true, roughness: nom === 'serviette' ? .95 : .42, side: T.DoubleSide }), base = m.onBeforeCompile
+  m.onBeforeCompile = s => { base(s); Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uM, uT;').replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb = mix(vec3(1., .102, .007), vColor.rgb, smoothstep(.35, .9, uM));')
+    .replace('#include <beginnormal_vertex>', 'vec3 dirB = normalize(position + vec3(1e-4)); vec3 objectNormal = normalize(mix(dirB, normal, clamp(uM, 0., 1.)));').replace('#include <begin_vertex>', 'vec3 transformed = mix(dirB * 34., position, uM); { float a = uT * (1. - uM) + uT * .004 * transformed.z * (1. - uM), c = cos(a), s = sin(a); transformed.xy = mat2(c, s, -s, c) * transformed.xy; }') }
+  m.customProgramCacheKey = () => 'chose'
+  const o = new T.Mesh(FILM[nom][0].G, m); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.matrixAutoUpdate = false; o.visible = false; o.userData.u = u; monde.add(o); return o
+})
+const balle = CHOSES[0]
+
+
+/* ---------- one frame ---------- */
+const m1 = new M4(), p1 = new V3(), q1 = new Q4(), v1 = new V3(), base = new M4(), roues = [1, 1, -1, -1], ROUES_K = ['tour_avant_gauche', 'tour_arriere_gauche', 'tour_avant_droite', 'tour_arriere_droite']
+const LOCG = new V3(-166.7, 0, 18.9), qCur = {}, MAINS = neuves(), UN = new V3(1, 1, 1)
+const mainA = t => { const o = {}; for (const k of JOINTS) o[k] = P[k](t); return new M4().makeTranslation(P.x(t), 0, 0).multiply(pose(o, MAINS)[nomL.paume]) }, grip = t => LOCG.clone().applyMatrix4(mainA(t))
+// how each thing sits in the hand: straight up in the room at the second given here, turned by an angle around the vertical
+const REL = [[PRISE + .1, 0], [11.6, 0], [12.4, 0], [17.3, 0], [20, 35]].map(([t, a], i) => { const g = i ? grip(t) : new V3(BALLE.x, BALLE.y, 34), M = i ? new M4().makeRotationZ(a * rad) : new M4().makeRotationFromQuaternion(POSEE); return mainA(t).invert().multiply(M.setPosition(g)) })
+const POSEE_M = mainA(POSE + .08).multiply(REL[4])
+function objets(t) {
+  const main = LI[nomL.paume].BL
+  for (let i = 0; i < 5; i++) {
+    const o = CHOSES[i], a = i ? MUES[i - 1] : -9, b = MUES[i] ?? 99; o.visible = t >= a && t < b && (i > 0 || t > DEBUT_BALLE()); if (!o.visible) continue
+    const e = clamp((t - a) / .62, 0, 1), s = clamp((b - t) / .34, 0, 1), u = o.userData.u; u.uM.value = Math.min(i ? e >= 1 ? 1 : surgit(e) : 1, s * s * (3 - 2 * s)); u.uT.value = e < 1 ? -5 * (1 - e) : 3 * (1 - s)
+    if (i === 0 && t < PRISE + .1) { chute(t - 2.5, o); o.updateMatrix() } else if (i === 4 && t > POSE + .08) o.matrix.copy(POSEE_M); else o.matrix.copy(main).multiply(REL[i])
+    o.matrixWorldNeedsUpdate = true
+  }
+}
+const DEBUT_BALLE = () => 2.5 + CHUTE.de
+function figure(t) {
+  const x = P.x(t); for (const j of JOINTS) qCur[j] = P[j](t)
+  for (let i = 0; i < 4; i++) qCur[ROUES_K[i]] = roues[i] * (x - X0) / 48 / rad
+  pose(qCur); base.makeTranslation(x, 0, 0)
+  for (let i = 0; i < LI.length; i++) LI[i].BL.copy(base).multiply(LI[i].W)
+  for (let i = 0; i < C.length; i++) { const b = C[i]; m1.copy(LI[b.l].BL).multiply(b.loc); b.lot.setMatrixAt(b.id, m1); b.M4.copy(m1) }
+  lettres.visible = t < DEPART + 1.6
+  if (lettres.visible) for (let i = 0; i < 2; i++) { const m = LET[i], monte = 1 - (1 - clamp((t - 1.05 - .16 * i) / 1.55, 0, 1)) ** 4, part = adouci(clamp((t - DEPART + .1 - .14 * i) / .8, 0, 1)), s = t - 2.5, b = i === 1 && s > 0 ? 22 * Math.exp(-5.5 * s) * Math.sin(s * 21) : 0; m.visible = monte > 0 && part < 1; m.position.z = m.userData.z - b - (1 - monte + part) * 1.12 * (m.userData.z + 2 * RG.R) }
+  objets(t); decors(t)
+}
+
+/* ---------- camera and light ---------- */
+let W = 1, H = 1, Hv = 1, portrait = false, RAIL = [], orbite = { a: 0, e: 0, va: 0 }, lumX = 1e9
+const vCam = new Float64Array(9)
+function rail() {
+  const K = CAM.map(k => { k = { ...k, ...(k.c === 'mot' ? MOT : {}), ...(portrait && k.m || {}) }; const z = portrait ? k.p : k.a; return [...k.c, k.az, k.el, Math.log(Math.max(k.w / (z[2] - z[0]) / W, k.h / (z[3] - z[1]) / Hv)), (z[0] + z[2]) / 2, (z[1] + z[3]) / 2 * Hv / H, k.f || 20] })
+  RAIL = K[0].map((_, n) => courbe(CAM.map(k => k.t), K.map(k => k[n])))
+}
+function cadre(t) {
+  for (let i = 0; i < 9; i++) vCam[i] = RAIL[i](t)
+  if (window.ONE && ONE.vueFixe) { const v = ONE.vueFixe; vCam.set([...v.c, v.az, v.el, Math.log(v.h / H), .5, .5, 24]) }      // for source/film/images.mjs
+  const ic = adouci(clamp((t - .45) / 2.05, 0, 1))      // the first picture is the loader's: One alone, in the middle
+  if (ic < 1) { const de = [0, 0, RG.cz, -90, 0, Math.log(2 * RG.R / ANNEAU.d), ANNEAU.x / W, ANNEAU.y / H, 2 * Math.atan(RG.R / ANNEAU.d * H / 4125) / rad]; for (let i = 0; i < 9; i++) vCam[i] = lerp(de[i], vCam[i], ic) }
+  const x = P.x(t), cx = x + vCam[0], cy = vCam[1], cz = vCam[2], dist = Math.exp(vCam[5]) * H / 2 / Math.tan(vCam[8] * rad / 2), A = (vCam[3] + orbite.a) * rad, E = clamp(vCam[4] + orbite.e, .5, 60) * rad
+  cam.fov = vCam[8]; cam.aspect = W / H; cam.setViewOffset(W, H, W / 2 - vCam[6] * W, H / 2 - vCam[7] * H, W, H); cam.near = Math.max(60, dist - 4500); cam.far = dist + 9000
+  cam.position.set(cx + Math.cos(A) * Math.cos(E) * dist, cy + Math.sin(A) * Math.cos(E) * dist, cz + Math.sin(E) * dist); cam.lookAt(cx, cy, cz); cam.updateMatrixWorld(); cam.updateProjectionMatrix()
+  // the light goes along with One, by whole steps of the shadow's grid: it does not shimmer
+  const g = sm(DEPART, DEPART + 2, t), pas = 3700 / cle.shadow.mapSize.x * 8, lx = Math.round((x + lerp(MOT.c[0], 330, g)) / pas) * pas
+  if (lx !== lumX) { lumX = lx; const a = -120 * rad, e = 48.6 * rad; cle.target.position.set(lx, 200 * g, 500); cle.position.set(Math.cos(a) * Math.cos(e), Math.sin(a) * Math.cos(e), Math.sin(e)).multiplyScalar(4915).add(cle.target.position); cle.target.updateMatrixWorld(); contre.target.position.set(lx, 0, 700); contre.position.set(lx + 2600, 2600, 1700); contre.target.updateMatrixWorld() }
+}
+cle.intensity = 1.75; contre.intensity = .67; ciel.intensity = .72; ciel.groundColor.set('#cfd5de'); scene.environmentIntensity = .56; sombre.set('#0a1430')
+Object.assign(cle.shadow.camera, { left: -1900, right: 1900, top: 1800, bottom: -1800, near: 200, far: 8800 }); cle.shadow.camera.updateProjectionMatrix()
+
+/* ---------- words ---------- */
+const TXT = $$('.film [data-de]').map(el => ({ el, a: +el.dataset.de, b: +(el.dataset.a ?? 99), o: -1 })), racine = document.documentElement
+function habille(t) {
+  for (const s of TXT) {
+    const e = sm(s.a, s.a + .5, t), v = 1 - sm(s.b, s.b + .3, t), o = Math.round(e * v * 1000) / 1000; if (o === s.o) continue
+    s.o = o; s.el.style.opacity = o; s.el.style.visibility = o ? 'visible' : 'hidden'; s.el.style.transform = `translate3d(0,${((1 - e) * 34 - (1 - v) * 22).toFixed(1)}px,0)`
+  }
+  const m = t > 1.7; if (m !== habille.m) racine.classList.toggle('menu', habille.m = m); const f = t >= FIN - .9; if (f !== habille.f) racine.classList.toggle('fini', habille.f = f)
+}
+
+/* ---------- loop: it draws only when something moves ---------- */
+let t = 0, joue = false, sale = true, avant = 0, rafId = 0, pret = false, couvert = false, lent = .012, nLents = 0, maxFinesse = Math.min(devicePixelRatio, 2), finesse = maxFinesse, ANNEAU, lastW = 0
+function reveil() { if (!pret || rafId || document.hidden) return; avant = performance.now(); rafId = requestAnimationFrame(boucle) }
+function taille(force) {
+  // Hv: the height really in sight, where the words stand. On a phone the picture goes on behind the browser's bar, but nothing must be framed there
+  const nw = innerWidth, nh = toile.clientHeight || innerHeight, hv = Math.min(nh, $('.film').clientHeight || nh); if (!force && petit && nw === lastW && Math.abs(nh - H) < 160 && Math.abs(hv - Hv) < 24) return
+  lastW = nw; W = nw; H = nh; Hv = hv; portrait = W / H < .9; maxFinesse = Math.min(devicePixelRatio, 2); finesse = Math.min(finesse, maxFinesse); rendu.setPixelRatio(finesse); rendu.setSize(W, H, false)
+  prepareChute(MOT.c[2] + 60 + (portrait ? .5 : .52) * H * Math.max(MOT.w / (portrait ? .86 : .8) / W, MOT.h / .7 / Hv)); rail()
+  const a = $('#attente .anneau')?.getBoundingClientRect(); if (a && a.width) ANNEAU = { x: a.x + a.width / 2, y: a.y + a.height / 2, d: a.width * 2 * RG.R / 640 }; else { const d = Math.min(H * .44, W * .58); ANNEAU = { x: W / 2, y: H / 2 - d * .12, d: d * 2 * RG.R / 640 } }
+  contact.sale(); sale = true; reveil()
+}
+function image(tout) {
+  figure(t); cadre(t)
+  if (petit) { const mm = Math.exp(vCam[5]) / finesse, n = mm > (niveau ? 1 : 1.15) ? 1 : 0; if (n !== niveau) niveler(niveau = n) }      // under one pixel of difference
+  const g = sm(DEPART, DEPART + 2, t), o = adouci(clamp((t - .05) / .95, 0, 1)); contact.voir(P.x(t) + lerp(MOT.c[0], 260, g), 260 * g, .62 * o, .2 * o, sombre, true, true, tout)
+  rendu.shadowMap.needsUpdate = true; rendu.render(scene, cam); habille(t)
+}
+function boucle(ici) {
+  const brut = Math.max(0, (ici - avant) / 1000), dt = Math.min(.05, brut), o = orbite; avant = ici; rafId = 0
+  if (joue && !couvert) { t = Math.min(FIN, t + dt); if (t >= FIN) joue = false; sale = true }
+  if (!o.tient && (Math.abs(o.a) + Math.abs(o.e) > .02 || Math.abs(o.va) > .02)) { const f = Math.exp(-3.2 * dt); o.a = o.a * f + o.va * dt * 60; o.e *= f; o.va *= f; sale = true }
+  if (sale && !couvert) {
+    sale = false; image()
+    if (brut > .003 && brut < .08) { lent += (brut - lent) * .06; if (lent > .024 && finesse > 1.25) { if (++nLents > 24) { finesse = Math.max(1.25, finesse - .25); nLents = 0; lent = .014; rendu.setPixelRatio(finesse); rendu.setSize(W, H, false); sale = true } } else nLents = 0 }
+  }
+  if ((sale || (joue && !couvert) || o.tient || Math.abs(o.a) + Math.abs(o.e) + Math.abs(o.va) > .02) && !document.hidden) rafId = requestAnimationFrame(boucle)
+}
+function va(x) { t = x; joue = !doux; sale = true; if (doux) t = FIN; reveil() }
+
+/* ---------- hand: turn around a little ---------- */
+let px = 0, py = 0
+const scn = $('.film')
+scn.addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; orbite.tient = true; orbite.va = 0; px = e.clientX; py = e.clientY; racine.classList.add('tient'); reveil() })
+addEventListener('pointermove', e => { if (!orbite.tient) return; const dx = e.clientX - px, dy = e.clientY - py, lim = 40, k = .2 * (dx * orbite.a < 0 ? 1 - Math.min(1, Math.abs(orbite.a) / lim) ** 2 : 1); px = e.clientX; py = e.clientY; orbite.a = clamp(orbite.a - dx * k, -lim, lim); if (e.pointerType === 'mouse') orbite.e = clamp(orbite.e + dy * .1, -6, 18); sale = true; reveil() })
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (orbite.tient) { orbite.tient = false; racine.classList.remove('tient'); reveil() } })
+const couvre = () => { const c = scrollY > scn.offsetHeight - 60; if (c !== couvert) { couvert = c; if (!c) sale = true; reveil() } racine.classList.toggle('bas', scrollY > 40) }
+addEventListener('scroll', couvre, { passive: true }); addEventListener('resize', () => taille(false)); document.addEventListener('visibilitychange', () => { racine.classList.toggle('cache', document.hidden); if (!document.hidden) reveil() })
+
+/* ---------- opening: the loader's picture gives way to the same One in 3D. The whole film is drawn once ahead, behind it, so that nothing stutters ---------- */
+const attente = $('#attente'); history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); chargement.va(.86); await rendu.compileAsync(scene, cam)
+for (const [i, x] of [3, 9, 12, 14.6, 17.4, 21].entries()) { t = x; image(true); chargement.va(.88 + .02 * i); await souffle(true) }
+t = doux ? FIN : 0; image(true); chargement.va(1); await chargement.fini
+pret = true; racine.classList.add('pret'); va(0); setTimeout(() => attente.remove(), 1200)
+for (const a of $$('[data-va]')) a.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: doux ? 'auto' : 'smooth' }); va(+a.dataset.va) })
+$('#suite').addEventListener('click', () => scrollTo({ top: scn.offsetHeight, behavior: doux ? 'auto' : 'smooth' }))
+window.ONE = { get t() { return t }, FIN, va(x) { t = x; joue = false; sale = false; image(true) }, joue: va, C, LI, nomL, P, cam, orbite, bras, grip, CHOSES, PRES }

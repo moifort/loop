@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One</title>
+<meta name="description" content="One, le premier robot grand public made in France. Il ramasse, il range, il débarrasse.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='42' fill='none' stroke='%231d1d1f' stroke-width='20'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="one.css">
+<link rel="preload" href="attente.webp" as="image" fetchpriority="high">
+<link rel="modulepreload" href="vendor/three.js">
+<link rel="preload" href="robot.json" as="fetch" crossorigin>
+<link rel="preload" href="robot.bin" as="fetch" crossorigin>
+<link rel="preload" href="film.bin" as="fetch" crossorigin>
+</head>
+<body>
+
+<nav aria-label="Menu"><div>
+  <a class="nom" href="./">One</a>
+  <a href="./" aria-current="page" data-en="Overview">Présentation</a>
+  <a href="#maison" data-en="At home">À la maison</a>
+  <a href="../nano/caracteristiques/" data-en="Tech Specs">Caractéristiques</a>
+</div></nav>
+
+<div id="scene" aria-hidden="true"><canvas id="nano"></canvas></div>
+
+<div id="attente" role="status" aria-label="Chargement"><div class="anneau">
+  <svg class="piste" viewBox="-320 -320 640 640"><path d="M0 261 A261 261 0 0 0 0 -261 A261 261 0 0 0 0 261" pathLength="1"/></svg>
+  <img src="attente.webp" alt="" width="1000" height="1164">
+</div></div>
+<script>
+// The loader: the real robot appears all around its ring as the page loads (attente.webp, a picture of the film's first frame), then the same one takes over in 3D
+(() => {
+  const A = document.getElementById('attente'), boite = A.querySelector('.anneau'), img = A.querySelector('img'), calme = matchMedia('(prefers-reduced-motion: reduce)').matches
+  let o = 0, w = 0, but = .04, av = 0, fini, vite = false, masque = ''      // o: how much of the ring is uncovered, from the bottom up the right side
+  window.chargement = { va(x) { but = Math.max(but, x) }, fini: new Promise(r => fini = r) }
+  img.decode().then(() => { if (!vite) img.classList.add('la') }, () => {})
+  const montre = p => { const m = ((1 - p) * 408 - 48).toFixed(1) + 'deg'; if (m !== masque) { masque = m; boite.style.setProperty('--a', m); boite.style.setProperty('--b', Math.max(0, Math.min(1, (p - .8) * 6)).toFixed(3)) } }
+  requestAnimationFrame(function k(t) {
+    const dt = Math.min(.034, (t - (av || t)) / 1000); av = t
+    if (but >= 1) { vite = !calme && o < .92; if (vite) A.classList.add('vite'); else montre(1); fini(); return }
+    if (calme) o = but
+    else { const v = Math.min(.73, Math.max(0, but * .97 - o) * 3.4); w += (v - w) * (1 - Math.exp(-7 * dt)); o += w * dt }
+    montre(o); requestAnimationFrame(k)
+  })
+})()
+</script>
+
+<main>
+  <!-- data-de, data-a: when a text comes in and goes, in seconds of the film (one.js) -->
+  <header class="film">
+    <h1>One</h1>
+    <p class="signe" data-de="2.4" data-a="4.9"><span data-en="The first consumer robot made&nbsp;in&nbsp;France">Le premier robot grand public made&nbsp;in&nbsp;France</span>&nbsp;<svg class="drapeau" viewBox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"/><path fill="#000091" d="M0 0h10v20H0z"/><path fill="#e1000f" d="M20 0h10v20H20z"/></svg></p>
+    <p class="mot" data-de="6.4" data-a="10.35" data-en="Toys.">Les jouets.</p>
+    <p class="mot" data-de="10.9" data-a="13.05" data-en="Shoes.">Les chaussures.</p>
+    <p class="mot" data-de="13.6" data-a="15.75" data-en="Laundry.">Le linge.</p>
+    <p class="mot" data-de="16.3" data-a="18.45" data-en="Books.">Les livres.</p>
+    <p class="mot" data-de="19" data-a="22.4" data-en="Dishes.">La vaisselle.</p>
+    <div class="mot fin" data-de="22.9"><h2 data-en="One gesture.<br>The whole house.">Un seul geste.<br>Toute la maison.</h2><p class="liens"><a href="#" data-va="0"><span data-en="Watch again">Revoir</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 10a6.2 6.2 0 1 1-2-4.55M14.6 2.4v3.4h-3.4"/></svg></a><a href="../nano/caracteristiques/"><span data-en="Tech specs">Caractéristiques</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4.5 13.5 10 8 15.5"/></svg></a></p></div>
+    <button id="suite" type="button" aria-label="Suite" data-en-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+  </header>
+
+  <section id="maison">
+    <h2 data-en="You come home.<br>It’s already tidy.">Vous rentrez.<br>C’est déjà rangé.</h2>
+    <ul>
+      <li><a href="#" data-va="5.4"><b data-en="Toys">Les jouets</b><span data-en="It picks them up off the floor, one by one.">Il les ramasse par terre, un par un.</span><img src="images/jouets.webp" alt="" loading="lazy"></a></li>
+      <li><a href="#" data-va="18.5"><b data-en="Dishes">La vaisselle</b><span data-en="The mug goes from the living room to the sink.">Le mug passe du salon à l’évier.</span><img src="images/vaisselle.webp" alt="" loading="lazy"></a></li>
+      <li><a href="#" data-va="10.4"><b data-en="Shoes">Les chaussures</b><span data-en="Back in pairs, under the bench.">Par paires, sous le banc.</span><img src="images/entree.webp" alt="" loading="lazy"></a></li>
+      <li><a href="#" data-va="13.1"><b data-en="Laundry">Le linge</b><span data-en="The towel goes back on its pile.">La serviette retourne sur la pile.</span><img src="images/linge.webp" alt="" loading="lazy"></a></li>
+      <li><a href="#" data-va="15.8"><b data-en="Books">Les livres</b><span data-en="Up to 500 g, back on the shelf.">Jusqu’à 500 g, jusque sur l’étagère.</span><img src="images/livres.webp" alt="" loading="lazy"></a></li>
+    </ul>
+    <dl>
+      <div><dd data-en="8 hours">8 heures</dd><dt data-en="of battery life">d’autonomie</dt></div>
+      <div><dd>77 cm</dd><dt data-en="high once folded">de haut une fois replié</dt></div>
+      <div><dd>65 × 27 cm</dd><dt data-en="on the floor">au sol</dt></div>
+      <div><dd data-en="A few screws">Quelques vis</dd><dt data-en="to repair it">pour le réparer</dt></div>
+    </dl>
+    <p class="agir"><a class="plein" href="../nano/caracteristiques/" data-en="See how it is made">Voir comment il est fait</a></p>
+    <footer><p data-en="The robot in the film is the real 3D model of One. Its movements come from calculation. The first unit is yet to be built and measured.">Le robot du film est la vraie 3D de One. Ses gestes viennent du calcul. Le premier exemplaire reste à construire et à mesurer.</p></footer>
+  </section>
+</main>
+
+<noscript><p class="secours">Cette page montre One en 3D. Il faut activer JavaScript pour la voir. / This page shows One in 3D. Please enable JavaScript.</p></noscript>
+<script>
+// French if the browser prefers fr*, English otherwise (?lang=en or ?lang=fr overrides). Each text carries its English in data-en
+(() => {
+  const qs = new URLSearchParams(location.search).get('lang'), lang = qs || (navigator.languages && navigator.languages[0]) || navigator.language || ''
+  if (qs) for (const a of document.querySelectorAll('a[href="./"], a[href^="../nano"]')) a.href += '?lang=' + qs
+  if (/^fr\b/i.test(lang)) return
+  window.__EN = true; document.documentElement.lang = 'en'
+  document.querySelector('meta[name="description"]').content = 'One, the first consumer robot made in France. It picks up, puts away and clears.'
+  document.getElementById('attente').setAttribute('aria-label', 'Loading')
+  for (const e of document.querySelectorAll('[data-en]')) e.innerHTML = e.dataset.en
+  for (const e of document.querySelectorAll('[data-en-label]')) e.setAttribute('aria-label', e.dataset.enLabel)
+})()
+</script>
+<script type="module" src="one.js"></script>
+</body>
+</html>
