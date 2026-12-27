@@ -205,5 +205,32 @@ def bibliotheque():      # its front is at y = 400. One dusts the books of the f
         n0 = len(OBJ); a = math.radians(90 + lerp(19, -17, (k + .5) / 17) + rd.uniform(-.5, .5)); r = 981 + rd.uniform(-66, 30); x, y = 600 + r * math.cos(a), -466 + r * math.sin(a)
         for _ in range(34): b, q = rd.uniform(0, 6.283), rd.uniform(0, 1) ** .6; ell(x + 23 * q * math.cos(b), y + 74 * q * math.sin(b), 1235, rd.uniform(1.6, 5), rd.uniform(1.6, 5), rd.uniform(2, 3.4), rd.choice((W4, '#a3a19d', '#b9b7b3')), 6)
         groupe(n0, None, (round(x), round(y), 1236), .1 * (k + 1))
+def chemise(col, l=640, pl=0):      # a tee-shirt on its hanger, facing y, the hook at 0
+    n, m = 20, 27; bm = bmesh.new(); V = {}; Z = [(0, 62), (26, 96), (58, 176), (84, 226), (110, 246), (262, 262), (268, 208), (l, 214)]
+    def large(z): i = max(1, next(k for k, p in enumerate(Z) if p[0] >= z - 1e-6)); (a, b), (c, d) = Z[i - 1], Z[i]; return lerp(b, d, (z - a) / (c - a))
+    for i in range(m + 1):
+        z = l * i / m; w = large(z)
+        for j in range(n + 1):
+            u = 2 * j / n - 1; x = u * w; pli = (z / l) ** 1.2 * (11 * math.sin(x / 27 + pl) + 7 * math.sin(x / 15 + 2 * pl + z / 210)); e = (16 - 6 * z / l) * math.sqrt(max(0, 1 - u ** 4))
+            for k in ((0, 1) if abs(u) < 1 else (0,)): V[k, i, j] = bm.verts.new((x / 1e3, (pli + (e, -e)[k]) / 1e3, (-70 - z) / 1e3))
+    v = lambda k, i, j: V.get((k, i, j)) or V[0, i, j]
+    for i in range(m):
+        for j in range(n): bm.faces.new((v(1, i, j), v(1, i + 1, j), v(1, i + 1, j + 1), v(1, i, j + 1))); bm.faces.new((v(0, i, j), v(0, i, j + 1), v(0, i + 1, j + 1), v(0, i + 1, j)))
+    add(mesh(bm), col, smooth=True); tube([(0, 0, -62), (0, 0, -26), (12, 0, -10), (10, 0, 8), (-4, 0, 12), (-14, 0, 2)], 2.6, W3, n=8)
+def sale():      # the bin of the dirty washing, a tall basket, nearly full: a part of its own (d = .1), on which the page drops the sock (tissu.js). Its middle is at (690, 15), its rim 540 mm high. Behind it, a rail of clothes
+    n0 = len(OBJ); H = 540; panier(0, 0, 164, 188, H, 20, vide=True)
+    for x, y, z, w, d, h, c, a, b in ((-10, 10, 490, 320, 300, 130, W2, 20, 0), (-76, -48, 532, 190, 190, 86, W, 34, 8), (72, 50, 536, 200, 180, 92, W1, -28, -9), (64, -80, 528, 170, 150, 84, W3, 12, 10), (-56, 84, 532, 190, 150, 80, W1, 70, -6)): pillow(x, y, z, w, d, h, c, rz=a, rx=b, p=.3, n=16)
+    n1 = len(OBJ); bm = bmesh.new(); V = []      # a sleeve, hanging over the rim
+    for i in range(22):
+        t = i / 21; r, z = [(120 + 82 * min(1, t / .3), 566 - 6 * t / .3), (204 + 8 * math.sin((t - .3) * 4), 560 - 230 * (t - .3))][t > .3]
+        V.append([bm.verts.new(((r + 5 * math.sin(9 * v + 6 * t)) / 1e3, v * lerp(74, 58, t) / 1e3, (z - 16 * v * v * (t < .34)) / 1e3)) for v in (2 * k / 12 - 1 for k in range(13))])
+    for p, q in zip(V, V[1:]):
+        for k in range(12): bm.faces.new((p[k], p[k + 1], q[k + 1], q[k]))
+    add(mesh(bm), W, smooth=True); k = OBJ[-1][0].modifiers.new('s', 'SOLIDIFY'); k.thickness = .009; groupe(n1, pose(0, 0, 0, -128)); groupe(n0, pose(690, 15), (690, 15, 0), .1)
+    n0 = len(OBJ); L, h = 430, 1560
+    for s in (-1, 1): tube([(s * L, 0, 30), (s * L, 0, h)], 12, W2, n=16); tube([(s * L, -210, 14), (s * L, 210, 14)], 13, W2, n=14); [ell(s * L, y, 14, 15, 15, 15, W3, 14) for y in (-212, 212)]
+    tube([(-L - 40, 0, h), (L + 40, 0, h)], 12, W2, n=16); tube([(-L, 0, 170), (L, 0, 170)], 9, W2, n=12)
+    for i, (x, c, l) in enumerate(((-300, W, 640), (-205, W2, 700), (-95, W1, 620), (0, W3, 680), (110, W, 720), (215, W2, 640), (310, W1, 690))): n1 = len(OBJ); chemise(c, l, 1.7 * i); groupe(n1, pose(x, 0, h + 4, 78 + 9 * math.sin(2.3 * i)))
+    groupe(n0, pose(700, 620, 0, -24))
 FORMES = dict(lingette=lingette, plumeau=plumeau, linge=linge_)
-SCENES = dict(jouets=jouets, lave_vaisselle=lave_vaisselle, buanderie=buanderie, table=table, garde=garde, lancer=lancer, vitre=vitre, placard=placard, canape=canape, tapis=tapis, bibliotheque=bibliotheque)
+SCENES = dict(jouets=jouets, lave_vaisselle=lave_vaisselle, buanderie=buanderie, table=table, garde=garde, lancer=lancer, vitre=vitre, placard=placard, canape=canape, tapis=tapis, bibliotheque=bibliotheque, sale=sale)

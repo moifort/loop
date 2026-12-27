@@ -1,6 +1,7 @@
 // The cards. Under the mouse, each plays its own scene, live: the robot of the film, put in a room of source/cartes.
 // Everything is a pure function of u: 0 is the still picture (source/cartes/images.mjs draws it from here), 1 the end. The mouse starts the scene, which plays once. Before 0, down to -1, is what came before the picture; the cards of the gallery start from there (de).
 // Robot frame, in mm: One stands at 0, x forward, y away from the visitor, z up.
+import chaussette from './tissu.js'
 const rad = Math.PI / 180, TAU = 2 * Math.PI, S = (u, k = 1) => Math.sin(TAU * k * u), O = (u, k = 1) => (1 - Math.cos(TAU * k * u)) / 2      // O: there and back, 0 at both ends
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u) }, adouci = u => u * u * u * (u * (u * 6 - 15) + 10), mel = (a, b, u) => a + (b - a) * u, fr = x => x - Math.floor(x)
 const par = (a, b, c) => u => b + (c - a) / 2 * u + ((a + c) / 2 - b) * u * u      // from a to c, through b on the picture. b keeps to the middle half, or it would turn back
@@ -21,6 +22,7 @@ export const CARTES = {
   vitres: { s: 6, lin: true, decor: 'vitre', outil: 'lingette', tampon: [-100, 0, 63], base: [400, -32, 40], geste: u => { const [x, z] = VITRE(mel(DEJA, 1, adouci(u))); return { main: [x, 537, z], dir: [0, 1, 0], f: -90, j6: 0, j7: 0 } }, plus: voile, vue: { c: [390, 250, 1300], az: -52, el: 6, h: 1440 }, t: G },
   canape: { s: 6.5, lin: true, decor: 'canape', outil: '@0', base: u => [GLISSE(u) - 261, 261, 90], geste: dessous, vue: { c: [-40, 150, 360], az: -108, el: 9, h: 1360 }, t: G },
   placards: { s: 4, lin: true, decor: 'placard', geste: pousse, plus: ({ parts }) => u => { parts[100][0].rotation.z = (PORTE(u) + 50) * rad }, vue: { c: [515, 100, 1000], az: -74, el: 7, h: 2340 }, t: T2 },
+  sale: { s: 7, lin: true, decor: 'sale', base: u => [ROULE_S(u), 0, 0], geste: ramasse, pris: [.12, .185], lache: .765, bac: [690, 15], plus: chaussette, vue: { c: [205, -60, 830], az: -76, el: 14, h: 2150 }, t: T2 },
   chaussures: { s: 6.5, lin: true, decor: 'tapis', outil: '@1', debout: -90, base: u => [ROULE(u) + 261, 0, 0], geste: pose_, vue: { c: [190, -150, 330], az: -80, el: 14, h: 1240 }, t: G },
   dimensions: { fixe: { vue: { c: [1050, 0, 900], az: -90, el: 3, h: 2180 } }, q: deplie, outil: '@0', taille: u => 1 - sm(.12, .3, O(u, .5)), vue: { c: [-700, 0, 900], az: -90, el: 3, h: 2180 }, t: G },
   autonomie: { plie: true, charge: true, vue: { c: [58, 0, 330], az: -72, el: 19, h: 1600 }, t: P },
@@ -59,6 +61,14 @@ function dessous(u) { const e = etape(u), v = e(.84, 1), x = GLISSE(u) + 843; re
 // the shoes, as in the simulator again (Chaussures): One folded, its arm to the side, the hand upright, 444 mm from the axis of J2. Up by 16 cm, 80 cm of road, down on the mat
 const ROULE = u => -500 + 800 * etape(u)(.3, .72)
 function pose_(u) { const e = etape(u), x = ROULE(u), z = 60 + 164 * e(.17, .3) - 162.5 * e(.72, .84); return { main: [x, -444, z + 130 * (1 - e(0, .1)) + 164 * e(.9, 1)], f: 87, j1: 180, j6: 90, j7: 84 - 21 * e(.1, .17) + 21 * e(.84, .9), objet: u < .17 ? [-500, -444, 60] : u > .84 ? [300, -444, 61.5] : null } }
+// the dirty washing: One folded takes the sock from the floor, then rises along the path of the film, from the ball to the sink, while it rolls up to the bin, and drops it in there. The film's own 7 s, in half the time; its beginning is made again, because there One does not stop
+const ROULE_S = u => -240 * (1 - etape(u)(.23, .64)), LEVE = [.195, .7]
+function ramasse(u, { P, auSol }) {
+  const e = etape(u), j7 = 84 - 71 * e(.12, .185) + 60 * e(.765, .81), bas = auSol({ main: [182, -570, 30 + 120 * (1 - e(0, .11))], j7 }); if (u <= LEVE[0]) return { q: bas }
+  const t = 9.1 + 7.2 * clamp((u - LEVE[0]) / (LEVE[1] - LEVE[0])) - .75 * e(.84, 1), T = 10.5, d = 1.4, v = (t - T + d) / d, q = {}
+  for (const j in bas) q[j] = t >= T ? P[j](t) : bas[j] * (2 * v ** 3 - 3 * v * v + 1) + P[j](T) * (3 * v * v - 2 * v ** 3) + (P[j](T + .01) - P[j](T - .01)) / .02 * d * (v ** 3 - v * v)
+  return { q: { ...q, j7 } }
+}
 // the cupboard door, in degrees: open, then pushed shut. ECART: how far the hand keeps from it, so that the finger always touches it and no more
 const PORTE = u => -50 * (1 - etape(u)(.04, .84)), L_ECART = [[-50, 4], [-45, 2.2], [-40, .5], [-35, -1], [-30, -2.3], [-25, -1.2], [-20, 1.5], [-15, 4.1], [-10, 6.8], [-5, 9.5], [0, 12.1]]
 const ECART = a => { const i = Math.max(1, L_ECART.findIndex(k => k[0] >= a)), [p, q] = [L_ECART[i - 1], L_ECART[i]]; return mel(p[1], q[1], clamp((a - p[0]) / (q[0] - p[0]))) }
@@ -123,8 +133,8 @@ export default function cartes(K) {
   const { T, toile, rendu, scene, monde, C, LI, LOTS, nomL, pose, place, bras, contact, PRES, CHOSES, D, PLI, REPOS, REL, POSEE } = K, V3 = T.Vector3, M4 = T.Matrix4
   const cam = new T.PerspectiveCamera(24, 1, 100, 60000); cam.up.set(0, 0, 1); cam.layers.enable(1)
   const J = ['j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7'], LOCG = new V3(-166.7, 0, 18.9), MUG = new V3(-194.7, 0, 24.6), PLAT = new M4().makeTranslation(-100, 0, 36).multiply(new M4().makeRotationZ(Math.PI)), TMP = LI.map(() => new M4()), metal = LOTS[2].material, coul = new T.Color(), v1 = new V3(), v2 = new V3(), m1 = new M4(), m2 = new M4(), un = new V3(1, 1, 1)
-  const lus = {}, lit = n => lus[n] ??= K.lire(`cartes/${n}.bin`).then(p => p[n])
-  const repli = () => repli.r ??= K.repli(14.4), droit = angles({ main: [520, 0, 1800], f: -8, j7: 63 }), chemin = { droit, repli: () => ({ q: b => { const r = repli(); return Object.fromEntries(J.map((j, i) => [j, r.f[i](r.L * b)])) } }) }
+  const lus = {}, chaud = K.CHOSES[2].material, lit = n => lus[n] ??= K.lire(`cartes/${n}.bin`).then(p => p[n])
+  const repli = () => repli.r ??= K.repli(14.4), droit = angles({ main: [520, 0, 1800], f: -8, j7: 63 }), chemin = { droit, repli: () => ({ q: b => { const r = repli(); return Object.fromEntries(J.map((j, i) => [j, r.f[i](r.L * b)])) } }), P: K.P, auSol: g => auSol(g) }
 
   // the angles of the joints, until bout, a point of the palm, is where it is wanted. The S is tilted by j1 around x, 723 mm up: seen from it, J2 is upright and the arm in its plane
   function angles({ main, f, j7, j1 = 0, j6 = -90, bout = LOCG, coude }) {
@@ -141,7 +151,7 @@ export default function cartes(K) {
   const auSol = ({ main: [x, y, z], j7 }) => { const r = Math.sqrt((x + 261) ** 2 + y * y - 18.9 ** 2); return { j1: 180, j2: (Math.atan2(y, x + 261) - Math.atan2(18.9, r)) / rad, ...bras({ r, z, f: 75, haut: false, j6: 90 }), j6: 90, j7 } }      // One folded, the hand down to the floor on the visitor's side, as in the film
   const socle = (c, u) => typeof c.base === 'function' ? c.base(u) : c.base || [0, 0, 0], depuis = ([a, b, cap], [x, y, z]) => { const c = Math.cos(cap * rad), s = Math.sin(cap * rad); return [(x - a) * c + (y - b) * s, (y - b) * c - (x - a) * s, z] }      // a point of the room, seen from One
   function etat(c, u) {      // q: the angles, b: the base, g: the gesture
-    const g = c.geste?.(u), b = socle(c, u); if (!g) return { g, b, q: c.q ? c.q(u, chemin) : c.plie ? PLI : REPOS }; if (g.sol) return { g, b, q: auSol(g) }
+    const g = c.geste?.(u, chemin), b = socle(c, u); if (!g) return { g, b, q: c.q ? c.q(u, chemin) : c.plie ? PLI : REPOS }; if (g.sol) return { g, b, q: auSol(g) }; if (g.q) return { g, b, q: g.q }
     return { g, b, q: c.tampon ? aPlat(c, g, b) : angles({ ...g, main: depuis(b, g.main) }) }
   }
   function tenu(c, g, main, M) {      // where the thing in the hand is, from the palm
@@ -160,7 +170,7 @@ export default function cartes(K) {
     const g = c.g = new T.Group(), parts = {}, piece = (l, dans) => { for (const { G, piv, d } of l) { const m = new T.Mesh(G, d === 9000 ? new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, toneMapped: false }) : K.matD); m.position.set(...piv); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; dans.add(m); (parts[d] ??= []).push(m) } }
     g.visible = false; monde.add(g); if (salle) piece(salle, g)
     if (c.outil) { const o = c.o = new T.Group(); o.matrixAutoUpdate = false; g.add(o); if (outil) piece(outil, o); else { const k = CHOSES[+c.outil[1]], m = new T.Mesh(k.geometry, k.material); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; o.add(m) } }
-    c.bouge = c.plus?.({ T, g, c, parts, PRES })
+    c.bouge = c.plus?.({ T, g, c, parts, PRES, matiere: chaud, serre: u => etat(c, u).q.j7, paume: u => { const { q, b } = etat(c, u); return m1.makeRotationZ(b[2] * rad).setPosition(b[0], b[1], 0).multiply(pose(q, TMP)[nomL.paume]) } })
     if (c.filtre) {      // the pieces that matter, alone: a list of what to draw for each material
       c.teints = C.filter(b => c.filtre.test(b.f) && c.teinte(b)); for (const L of LOTS) L.niv[nom] = [L.niv[0][0], new Int32Array(L.niv[0][1])]
       for (const b of C) if (!c.filtre.test(b.f)) b.lot.niv[nom][1][b.id] = 0
