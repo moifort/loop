@@ -165,7 +165,7 @@ const contact = (() => {
   const nappe = new T.Mesh(new T.PlaneGeometry(R, R), new T.MeshBasicMaterial({ map: a.texture, transparent: true, depthWrite: false, opacity: .5 })); nappe.renderOrder = 1; scene.add(nappe)
   const douce = new T.Mesh(new T.PlaneGeometry(RO, RO), new T.MeshBasicMaterial({ map: a2.texture, transparent: true, depthWrite: false })); scene.add(douce); for (const m of [nappe, douce]) { m.scale.x = -1; m.material.side = T.DoubleSide }
   const pas1 = [1.1 * N1 / 512, 1.2 * N1 / 512], pas2 = [1.0 * N2 / 256, 1.9 * N2 / 256]
-  let lx1 = 1e9, ly1 = 1e9, lx2 = 1e9, ly2 = 1e9, ok1 = false, ok2 = false, tour = false
+  let lx1 = 1e9, ly1 = 1e9, lx2 = 1e9, ly2 = 1e9, ok1 = false, ok2 = false, tour = false, dernier = null
   const tire = (mat, ca, A, B, N, x, y, pas) => {
     ca.position.set(x, y, 0); ca.up.set(0, 1, 0); ca.lookAt(x, y, 100); ca.updateMatrixWorld()
     scene.overrideMaterial = mat; rendu.setRenderTarget(A); rendu.clear(); rendu.render(scene, ca); scene.overrideMaterial = null
@@ -177,13 +177,14 @@ const contact = (() => {
   return {
     sale() { ok1 = ok2 = false },
     cache() { nappe.visible = douce.visible = false },
-    voir(x, y, force, portee, teinte, poseSale, ferme, tout) {
+    voir(x, y, force, portee, teinte, poseSale, ferme, tout, qui = 'film') {      // tout: both shadows now. qui: who is drawn, the film, a card or the crowd: the shadows of another one are no use
+      if (qui !== dernier) { dernier = qui; tout = true }
       if (poseSale) ok1 = ok2 = false
       const f1 = force > .01, f2 = portee > .01
       nappe.material.opacity = force; douce.material.opacity = portee; douce.material.color.copy(teinte)
       let maj1 = f1 && (!ok1 || Math.abs(x - lx1) > 1.5 || Math.abs(y - ly1) > 1.5)
       let maj2 = f2 && (!ok2 || Math.abs(x - lx2) > 1.5 || Math.abs(y - ly2) > 1.5)
-      if (petit && !tout && maj1 && maj2) { if (tour = !tour) maj1 = false; else maj2 = false; sale = true }      // a phone draws the two floor shadows in turn
+      if (!tout && maj1 && maj2) { if (tour = !tour) maj1 = false; else maj2 = false; sale = true }      // while things move the two floor shadows are drawn in turn, one picture out of two each: they cost as much as the robot
       if (maj1 || maj2) {
         const sh = rendu.shadowMap.autoUpdate, w3 = LOTS[3] && LOTS[3].visible
         nappe.visible = douce.visible = rendu.shadowMap.autoUpdate = false
@@ -291,13 +292,15 @@ const C = D.corps.map(b => { const g = D.geo[b.g], loc = m43(b.M), mir = loc.det
 }
 
 /* ---------- the things and the sets (source/film) ---------- */
+// where a thing stands among the others when they are sorted: said here, or three.js goes through all its points at the first picture
+const Boule = (() => { const g = new T.PlaneGeometry(1, 1); g.computeBoundingSphere(); return g.boundingSphere.constructor })(), autour = (G, x = 0, y = 0, z = 0) => { G.boundingSphere = new Boule(new V3(x, y, z), 1e5); return G }
 async function lirePieces(brut) {      // {name: [{ G: geometry, piv: its place, d: its mark }]}
   let q = 4 + new DataView(brut.buffer, brut.byteOffset).getUint32(0, true); const res = {}, lit = (Type, n) => { const a = new Type(brut.buffer, brut.byteOffset + q, n); q += a.byteLength; return a }, lin = new Float32Array(256).map((_, i) => new T.Color().setRGB(i / 255, 0, 0, T.SRGBColorSpace).r)
   for (const h of JSON.parse(new TextDecoder().decode(brut.subarray(4, q)))) {
     const p = lit(Int16Array, h.nv * 4), n = lit(Int8Array, h.nv * 4), c = lit(Uint8Array, h.nv * 4), ix = lit(Uint16Array, h.ni); q += -q & 3
-    const xyz = new Float32Array(h.nv * 3), col = new Float32Array(h.nv * 3), lum = new Uint8Array(h.nv * 2); for (let i = 0; i < h.nv; i++) { for (let k = 0; k < 3; k++) { xyz[i * 3 + k] = p[i * 4 + k] * h.e; col[i * 3 + k] = lin[c[i * 4 + k]] } lum[i * 2] = 255; lum[i * 2 + 1] = c[i * 4 + 3] }
+    const xyz = new Float32Array(h.nv * 3), col = new Float32Array(h.nv * 3), lum = new Uint8Array(h.nv * 2), a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]; for (let i = 0; i < h.nv; i++) { if (!(i & 1023)) await souffle(0, 5); for (let k = 0; k < 3; k++) { const v = p[i * 4 + k]; if (v < a[k]) a[k] = v; if (v > b[k]) b[k] = v; xyz[i * 3 + k] = p[i * 4 + k] * h.e; col[i * 3 + k] = lin[c[i * 4 + k]] } lum[i * 2] = 255; lum[i * 2 + 1] = c[i * 4 + 3] }
     const A = { position: new T.BufferAttribute(xyz, 3), normal: new T.BufferAttribute(n, 4, true), color: new T.BufferAttribute(col, 3), lum: new T.BufferAttribute(lum, 2, true) }, I = new T.BufferAttribute(ix, 1)
-    res[h.n] = h.p.map(([x, y, z, d, i0, nb]) => { const G = new T.BufferGeometry(); for (const k in A) G.setAttribute(k, A[k]); G.setIndex(I); G.setDrawRange(i0, nb); return { G, piv: [x, y, z], d } }); await souffle()
+    res[h.n] = h.p.map(([x, y, z, d, i0, nb]) => { const G = new T.BufferGeometry(); for (const k in A) G.setAttribute(k, A[k]); G.setIndex(I); G.setDrawRange(i0, nb); autour(G, ...a.map((v, k) => (v + b[k]) / 2 * h.e)); return { G, piv: [x, y, z], d } }); await souffle()
   }
   return res
 }
@@ -432,7 +435,7 @@ function habille(t) {
 
 /* ---------- loop: it draws only when something moves ---------- */
 const film = $('.film'), scn = $('.plateau')
-let t = 0, joue = false, sale = true, avant = 0, rafId = 0, pret = false, couvert = false, lent = .012, nLents = 0, vives = null, simu = null, maxFinesse = Math.min(devicePixelRatio, 2), finesse = maxFinesse, ANNEAU, lastW = 0
+let t = 0, joue = false, sale = true, avant = 0, rafId = 0, pret = false, couvert = false, lent = .012, nLents = 0, plein = 0, vives = null, simu = null, amorces = [], maxFinesse = Math.min(devicePixelRatio, 2), finesse = maxFinesse, ANNEAU, lastW = 0
 function reveil() { if (!pret || rafId || document.hidden) return; avant = performance.now(); rafId = requestAnimationFrame(boucle) }
 function taille(force) {
   // Hv: the height really in sight, where the words stand. On a phone the picture goes on behind the browser's bar, but nothing must be framed there
@@ -449,6 +452,12 @@ function image(tout) {
   const g = sm(DEPART, DEPART + 2, t), o = adouci(clamp((t - .05) / .95, 0, 1)); contact.voir(ici(t) + lerp(MOT.c[0], 260, g), 260 * g, .62 * o, .2 * o, sombre, true, true, tout)
   rendu.shadowMap.needsUpdate = true; rendu.render(scene, cam); habille(t)
 }
+// a machine that cannot keep up gets fewer pixels, step by step. If the fewest change nothing, the rhythm is the browser's own (a phone that saves its battery stays at 30 pictures a second): all the pixels come back
+function ajuste(dt) {
+  lent += (dt - lent) * .06; if (plein < 0 || lent < .024) { nLents = 0; return } if (++nLents < 25) return
+  if (finesse > 1.25) { plein ||= lent; finesse = Math.max(1.25, finesse - .25) } else if (plein && lent > .93 * plein) { plein = -1; finesse = maxFinesse } else return
+  nLents = 0; lent = .014; rendu.setPixelRatio(finesse); rendu.setSize(W, H, false); contact.sale(); sale = true
+}
 function boucle(ici) {
   const brut = Math.max(0, (ici - avant) / 1000), dt = Math.min(.05, brut), o = orbite; avant = ici; rafId = 0
   if (s !== sB) {
@@ -459,15 +468,17 @@ function boucle(ici) {
   const court = joue && !couvert && (!s || t < DEPART - .2)      // the film waits while the page is scrolled, but the word is written to the end
   if (court) { t = Math.min(FIN, t + dt); if (t >= FIN) joue = false; sale = true }
   if (!o.tient && (Math.abs(o.a) + Math.abs(o.e) > .02 || Math.abs(o.va) > .02)) { const f = Math.exp(-3.2 * dt); o.a = o.a * f + o.va * dt * 60; o.e *= f; o.va *= f; sale = true }
+  if (amorces.length) { amorces.shift()(); sale = true; if (couvert) rendu.clear() }      // what a section will need, given to the graphics card one piece per picture, before it is in sight
   if (simu?.joue) { simu.avance(dt); sale = true; if (couvert) rendu.clear() }
   if (vives?.joue) { vives.avance(dt); sale = true; if (couvert) rendu.clear() }      // drawn on the film's own canvas: if the film is in sight, it is drawn again over it; if only its last strip is, the card is wiped off
   if (sale && couvert) { sale = false; habille(t) }      // the film is out of sight, but the cards still have to appear after a jump down the page
   if (sale) {
     sale = false; image()
-    if (brut > .003 && brut < .08 && !vives?.joue && !simu?.joue) { lent += (brut - lent) * .06; if (lent > .024 && finesse > 1.25) { if (++nLents > 24) { finesse = Math.max(1.25, finesse - .25); nLents = 0; lent = .014; rendu.setPixelRatio(finesse); rendu.setSize(W, H, false); sale = true } } else nLents = 0 }
+    if (brut > .003 && brut < .08) ajuste(brut)
   }
-  if ((sale || vives?.joue || simu?.joue || court || s !== sB || o.tient || Math.abs(o.a) + Math.abs(o.e) + Math.abs(o.va) > .02) && !document.hidden) rafId = requestAnimationFrame(boucle)
+  if ((sale || amorces.length || vives?.joue || simu?.joue || court || s !== sB || o.tient || Math.abs(o.a) + Math.abs(o.e) + Math.abs(o.va) > .02) && !document.hidden) rafId = requestAnimationFrame(boucle)
 }
+const amorce = f => new Promise(r => { amorces.push(() => { f(); r() }); reveil() })
 function va(x) { t = x; joue = !doux; sale = true; if (doux) t = FIN; reveil() }
 
 /* ---------- hand: turn around a little ---------- */
@@ -505,16 +516,17 @@ if (!doux) {
   const pose_ = () => racine.classList.contains('menu') ? fetch('images/avatar.webp').then(r => r.blob()).then(b => { film = b; setTimeout(agite, 900) }).catch(() => {}) : setTimeout(pose_, 400); pose_()
 }
 /* ---------- at home: the gallery (galerie.js) and the grid under it. The scenes of both are in cartes.js; without them the pictures stay ---------- */
-const nom = li => /(\w+)\.webp/.exec($('img', li).getAttribute('src'))[1], survol = !doux && matchMedia('(hover: hover) and (pointer: fine)').matches, approche = (e, f) => new IntersectionObserver((l, o) => { if (l[0].isIntersecting) { o.disconnect(); f() } }, { rootMargin: '60%' }).observe(e)
+const VIVES = 'li:has(img):not(.logos, .tel)', nom = li => /(\w+)\.webp/.exec($('img', li).getAttribute('src'))[1], survol = !doux && matchMedia('(hover: hover) and (pointer: fine)').matches, approche = (e, f, m = '60%') => new IntersectionObserver((l, o) => { if (l[0].isIntersecting) { o.disconnect(); f() } }, { rootMargin: m }).observe(e)
 const cartes = () => cartes.p ??= import('./cartes.js').then(m => {
-  vives = m.default({ T, toile, rendu, scene, monde, C, LI, LOTS, nomL, P, pose, place, roule, bras, contact, sombre, eclaire, chargeur, dessine3, reveil, PRES, CHOSES, piste, D, PLI, REPOS, REL, POSEE, matD, installe: charge, lire: u => lireGzip(u).then(lirePieces), cache() { lettres.visible = borne.visible = false; if (PILE) PILE.m.visible = false; for (const p of PRES) p.g.visible = false; for (const o of CHOSES) o.visible = false } })
-  for (const li of $$('#maison li:has(img):not(.logos)')) vives.lie(li, nom(li), survol && !!li.closest('.grille') && nom(li) !== 'reparer'); return vives
+  vives = m.default({ T, toile, rendu, scene, monde, C, LI, LOTS, nomL, P, pose, place, roule, bras, contact, sombre, eclaire, chargeur, dessine3, reveil, PRES, CHOSES, piste, D, PLI, REPOS, REL, POSEE, matD, installe: charge, reste: () => finesse / maxFinesse, brut: lireGzip, souffle, autour, amorce, lire: u => lireGzip(u).then(lirePieces), cache() { lettres.visible = borne.visible = false; if (PILE) PILE.m.visible = false; for (const p of PRES) p.g.visible = false; for (const o of CHOSES) o.visible = false } })
+  for (const li of $$('#maison ' + VIVES)) vives.lie(li, nom(li), survol && !!li.closest('.grille') && nom(li) !== 'reparer'); return vives
 })
 approche($('.galerie'), () => import('./galerie.js').then(m => m.default($('.galerie'), { doux, cartes, nom })).catch(() => {}))
-if (survol) for (const l of $$('.grille')) approche(l, () => cartes().then(async v => { for (const li of l.querySelectorAll('li:has(img)')) { await new Promise(r => (window.requestIdleCallback || setTimeout)(r)); nom(li) === 'reparer' ? await v.suit(li, 'reparer') : await v.monte(nom(li)) } }).catch(() => {}))
+if (survol) for (const l of $$('.grille')) approche(l, () => cartes().then(async v => { for (const li of l.querySelectorAll(VIVES)) { await new Promise(r => (window.requestIdleCallback || setTimeout)(r)); nom(li) === 'reparer' ? await v.suit(li, 'reparer') : await v.chauffe(nom(li)) } }).catch(() => {}))
+{ const l = $('.eclair').closest('li'); new IntersectionObserver(o => l.classList.toggle('hors', !o.at(-1).isIntersecting)).observe(l) }      // the glow of the battery rests when it is out of sight
 // the hours count up when their card comes into view; the scene counts them again under the mouse
 if (!doux) { const e = $('.eclair em'); new IntersectionObserver((l, o) => { const r = l.at(-1).intersectionRatio; if (r) e.textContent = 0; if (r < .95) return; o.disconnect(); let t0; const f = t => { t0 ??= t; const u = clamp((t - t0) / 1800, 0, 1); if (e.closest('li').querySelector('.vit')) return; e.textContent = Math.round(e.dataset.n * (1 - (1 - u) ** 2)); if (u < 1) requestAnimationFrame(f) }; requestAnimationFrame(f) }, { threshold: [0, .01, .95] }).observe(e) }
 /* ---------- the crowd (simulation.js) ---------- */
-const simule = () => simule.p ??= import('./simulation.js').then(m => m.default({ T, toile, rendu, scene, monde, C, place, contact, sombre, eclaire, piste, CHOSES, reveil, lire: lireGzip, doux, cache() { lettres.visible = borne.visible = false; if (PILE) PILE.m.visible = false; for (const p of PRES) p.g.visible = false; for (const o of CHOSES) o.visible = false } }, $('#simulation'))).then(v => { simu = v; reveil(); return v })
-approche($('#simulation'), () => simule().catch(() => {}))
+const simule = () => simule.p ??= import('./simulation.js').then(m => m.default({ T, toile, rendu, scene, monde, C, place, contact, sombre, eclaire, piste, CHOSES, reveil, amorce, souffle, autour, lire: lireGzip, doux, cache() { lettres.visible = borne.visible = false; if (PILE) PILE.m.visible = false; for (const p of PRES) p.g.visible = false; for (const o of CHOSES) o.visible = false } }, $('#simulation'))).then(v => { simu = v; reveil(); return v })
+approche($('#simulation'), () => simule().catch(() => {}), '220%')      // well ahead: it is the heaviest
 window.ONE = { get t() { return t }, FIN, get s() { return s }, vaS(x) { s = sB = x; sale = false; image(true) }, borne, lettres, q: qCur, va(x) { t = x; joue = false; sale = false; image(true) }, joue: va, C, LI, nomL, P, cam, orbite, bras, grip, CHOSES, PRES, cartes, simule, rendu }

@@ -67,6 +67,7 @@ export function reseau({ T, g, C, LOTS, rendu, scene, monde, cam }) {
   for (const m of [corps, lueur]) { m.matrixAutoUpdate = false; m.frustumCulled = false; g.add(m) } lueur.layers.set(1); lueur.renderOrder = 4
   const seuls = (l, f) => { const etats = [scene, monde].map(p => p.children.map(o => o.visible)); for (const o of scene.children) o.visible = o === monde; for (const o of monde.children) o.visible = l.includes(o); f();[scene, monde].forEach((p, k) => p.children.forEach((o, i) => o.visible = etats[k][i])) }
   return {
+    matieres: () => [[...pleins, fils], [verre, verre, verre, halo]],      // by lot, for cartes.js to compile them ahead
     regle(x) { u.uV.value = ligne(x); u.uNe.value = vie(x); u.uPh.value = phase(x); u.uBat.value = (.5 + .5 * Math.cos((phase(x) - .03) * TAU)) ** 1.6; for (const m of [corps, lueur]) { m.matrix.copy(b.M4); m.matrixWorldNeedsUpdate = true } },
     ombre: x => 1 - .8 * sm(.03, .24, x),
     // three passes: what is solid, then the shells in glass over it, then the glow

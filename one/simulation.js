@@ -5,7 +5,7 @@ const rad = Math.PI / 180, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, 
 const PAS = [2100, 3900]      // from one robot to the next, alone, then each in its room
 const HAUT_ROBOT = 1300, FINS = [300, 85], HEROS = 230      // px on the screen: above which height the heavier copies are drawn, and the film's own robot
 
-export default async function ({ T, toile, rendu, scene, monde, C, place, contact, sombre, eclaire, cache, piste, CHOSES, reveil, lire, doux }, boite) {
+export default async function ({ T, toile, rendu, scene, monde, C, place, contact, sombre, eclaire, cache, piste, CHOSES, reveil, amorce, souffle, autour, lire, doux }, boite) {
   const brut = await lire('simulation.bin'), n0 = new DataView(brut.buffer, brut.byteOffset).getUint32(0, true), D = JSON.parse(new TextDecoder().decode(brut.subarray(4, 4 + n0))); let q = 4 + n0
   const lit = (Type, n) => { const a = new Type(brut.buffer.slice(brut.byteOffset + q, brut.byteOffset + (q += n * Type.BYTES_PER_ELEMENT))); return a }, { F, TEX, pieces: PIECES } = D, G = PIECES.length, M4 = T.Matrix4, V3 = T.Vector3
 
@@ -13,14 +13,14 @@ export default async function ({ T, toile, rendu, scene, monde, C, place, contac
   // three.js draws copies when it sees these marks: its own classes for that are not in vendor/three.js
   const copies = (g, n = 0) => Object.assign(g, { isInstancedBufferGeometry: true, instanceCount: n }), parCopie = (a, n) => Object.assign(new T.BufferAttribute(a, n), { isInstancedBufferAttribute: true, meshPerAttribute: 1 })
   const FLOTTANT = 1015, PROCHE = 1003, donnees = (data, width, height, o) => Object.assign(new T.CanvasTexture({ data, width, height }), { isDataTexture: true, generateMipmaps: false, flipY: false, unpackAlignment: 1, ...o })
-  const lots = {}; for (const [n, { nv, ni, e }] of Object.entries(D.lots)) {
+  const lots = {}; for (const [n, { nv, ni, e, plat }] of Object.entries(D.lots)) {
     const P = lit(Int16Array, nv * 4), A = lit(Uint8Array, nv * 8), I = lit(Uint16Array, ni + ni % 2); if (!ni) continue
-    const N = new Int8Array(nv * 4), K = new Uint8Array(nv * 4), Q = new Uint8Array(nv * 4), g = new T.BufferGeometry(); for (let i = 0; i < nv; i++) { for (let k = 0; k < 4; k++) { N[i * 4 + k] = A[i * 8 + k]; K[i * 4 + k] = A[i * 8 + 4 + k] } Q[i * 4] = P[i * 4 + 3]; Q[i * 4 + 1] = N[i * 4 + 3] }
-    g.setAttribute('position', new T.BufferAttribute(P, 4)); g.setAttribute('normal', new T.BufferAttribute(N, 4, true)); g.setAttribute('teinte', new T.BufferAttribute(K, 4, true)); g.setAttribute('sorte', new T.BufferAttribute(Q, 4)); g.setIndex(new T.BufferAttribute(I.subarray(0, ni), 1)); lots[n] = { g, e }
+    const N = new Int8Array(nv * 4), K = new Uint8Array(nv * 4), Q = new Uint8Array(nv * 4), g = new T.BufferGeometry(); for (let i = 0; i < nv; i++) { if (!(i & 1023)) await souffle(0, 5); for (let k = 0; k < 4; k++) { N[i * 4 + k] = A[i * 8 + k]; K[i * 4 + k] = A[i * 8 + 4 + k] } Q[i * 4] = P[i * 4 + 3]; Q[i * 4 + 1] = N[i * 4 + 3] }
+    g.setAttribute('position', new T.BufferAttribute(P, 4)); g.setAttribute('normal', new T.BufferAttribute(N, 4, true)); g.setAttribute('teinte', new T.BufferAttribute(K, 4, true)); g.setAttribute('sorte', new T.BufferAttribute(Q, 4)); g.setIndex(new T.BufferAttribute(I.subarray(0, ni), 1)); lots[n] = { g, e, plat }
   }
-  const t16 = lit(Int16Array, G * F * 120), tab = new Float32Array(t16.length); for (let i = 0; i < tab.length; i++) tab[i] = t16[i] / (i % 4 === 3 ? 8 : 16384)
+  const t16 = lit(Int16Array, G * F * 120), tab = new Float32Array(t16.length); for (let i = 0; i < tab.length; i++) { if (!(i & 8191)) await souffle(0, 5); tab[i] = t16[i] / (i % 4 === 3 ? 8 : 16384) }
   const uni = { uTab: { value: donnees(tab, 30, G * F, { type: FLOTTANT, minFilter: PROCHE, magFilter: PROCHE }) }, uTemps: { value: 0 }, uVoile: { value: new T.Vector2(1e6, 2e6) }, uLisse: { value: 1 } }
-  const o8 = lit(Uint8Array, TEX * TEX * G), rgba = new Uint8Array(o8.length * 4); for (let i = 0; i < o8.length; i++) rgba[i * 4] = o8[i]; const OMBRES = donnees(rgba, TEX, TEX * G, { minFilter: T.LinearFilter, magFilter: T.LinearFilter })
+  const o8 = lit(Uint8Array, TEX * TEX * G), rgba = new Uint8Array(o8.length * 4); for (let i = 0; i < o8.length; i++) { if (!(i & 8191)) await souffle(0, 5); rgba[i * 4] = o8[i] } const OMBRES = donnees(rgba, TEX, TEX * G, { minFilter: T.LinearFilter, magFilter: T.LinearFilter })
 
   /* ---------- drawing many at once ---------- */
   // aOu: where the copy is, how far its room has grown, how far the robot has come up through the floor, as the things of the film do. aGe: its gesture, where it starts in it, how long there and back takes. A gesture is played, then played backwards, with a short rest at both ends
@@ -29,8 +29,8 @@ export default async function ({ T, toile, rendu, scene, monde, C, place, contac
     void membre(int l, out vec4 a, out vec4 b, out vec4 c) { float f = moment(), k = min(floor(f), ${(F - 2).toFixed(1)}); f -= k; int y = int(aGe.x) * ${F} + int(k), x = l * 3;
       a = mix(texelFetch(uTab, ivec2(x, y), 0), texelFetch(uTab, ivec2(x, y + 1), 0), f); b = mix(texelFetch(uTab, ivec2(x + 1, y), 0), texelFetch(uTab, ivec2(x + 1, y + 1), 0), f); c = mix(texelFetch(uTab, ivec2(x + 2, y), 0), texelFetch(uTab, ivec2(x + 2, y + 1), 0), f); }`
   const VOILE = 'uniform vec2 uVoile; varying float vLoin;', voile = 'smoothstep(uVoile.x, uVoile.y, vLoin)'
-  const matiere = e => {
-    const m = new T.MeshStandardMaterial({ roughness: .46, side: T.DoubleSide }); m.onBeforeCompile = s => {
+  const matiere = (e, plat) => {      // plat: each triangle is flat, its normal is found while it is drawn
+    const m = new T.MeshStandardMaterial({ roughness: .46, side: T.DoubleSide, flatShading: !!plat }); m.onBeforeCompile = s => {
       Object.assign(s.uniforms, uni, { uE: { value: e } })
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${COMMUN}\nattribute vec4 teinte; attribute vec4 sorte; uniform float uE; varying vec4 vTeinte; varying float vMetal, vLoin, vZ, vClair;`).replace('#include <beginnormal_vertex>', `
         vec4 lx, ly, lz; float lien = floor(sorte.x + .5); if (lien > 9.5) { lx = vec4(1., 0., 0., 0.); ly = vec4(0., 1., 0., 0.); lz = vec4(0., 0., aOu.z, 0.); } else { membre(int(lien), lx, ly, lz); if (lien > 8.5) lz *= aOu.z; }
@@ -42,8 +42,8 @@ export default async function ({ T, toile, rendu, scene, monde, C, place, contac
     }; return m
   }
   const MAX = 7000, foule = new T.Group(); foule.visible = false; scene.add(foule)
-  const ajoute = (g, m, max, ordre = 0) => { const o = new T.Mesh(g, m); g.setAttribute('aOu', parCopie(new Float32Array(max * 4), 4)); g.setAttribute('aGe', parCopie(new Float32Array(max * 3), 3)); for (const k of ['aOu', 'aGe']) g.attributes[k].usage = 35048; copies(g); o.frustumCulled = false; o.renderOrder = ordre; o.layers.set(1); o.n = 0; foule.add(o); return o }
-  for (const n in lots) lots[n].o = ajoute(lots[n].g, matiere(lots[n].e), n.startsWith('robot') ? MAX : 700)
+  const ajoute = (g, m, max, ordre = 0) => { const o = new T.Mesh(g, m); g.setAttribute('aOu', parCopie(new Float32Array(max * 4), 4)); g.setAttribute('aGe', parCopie(new Float32Array(max * 3), 3)); for (const k of ['aOu', 'aGe']) g.attributes[k].usage = 35048; copies(g); autour(g); o.frustumCulled = false; o.renderOrder = ordre; o.layers.set(1); o.n = 0; foule.add(o); return o }
+  for (const n in lots) lots[n].o = ajoute(lots[n].g, matiere(lots[n].e, lots[n].plat), n.startsWith('robot') ? MAX : 700)
   const plan = () => { const g = new T.PlaneGeometry(1, 1); g.deleteAttribute('normal'); return g }, plat = (ordre, vertexShader, fragmentShader, plus = {}) => ajoute(plan(), new T.ShaderMaterial({ uniforms: { ...uni, ...plus }, transparent: true, depthWrite: false, toneMapped: false, vertexShader, fragmentShader }), MAX, ordre)
   // the floor under each one: a thin square, the ground of its simulation; the floor of its room, with the shadow of the furniture; its own shadow
   const carres = plat(1, `attribute vec4 aOu; attribute vec3 aGe; uniform float uCote; varying vec2 vP; varying float vA; ${VOILE} void main() { vP = position.xy * uCote; vA = (1. - aOu.z) * aOu.w; vec4 p = modelViewMatrix * vec4(aGe.xy + vP, 0., 1.); vLoin = -p.z; gl_Position = projectionMatrix * p; }`,
@@ -65,7 +65,9 @@ export default async function ({ T, toile, rendu, scene, monde, C, place, contac
   const cellules = new Map(), cellule = (i, j) => { const k = i * 4096 + j; let c = cellules.get(k); if (!c) { const g = i || j ? (((i * 3 + j * 4 + Math.floor(hasard(i, j, 1) * 3)) % G) + G) % G : 0; cellules.set(k, c = { g, o: i || j ? hasard(i, j, 2) : 0, s: (2 * PIECES[g].s + 1) * (i || j ? .9 + .25 * hasard(i, j, 3) : 1), r: hasard(i, j, 4) }) } return c }
   const allure = t => { t = (t - Math.floor(t)) * 2; return t < 1 ? clamp(t / .92) : 1 - clamp((t - 1) / .92) }      // the same as moment(), for the robot in the middle
 
-  await rendu.compileAsync(foule, cam, scene).catch(() => {})      // ahead of the first picture, so that the page does not stop
+  // ahead of the first picture, so that the page does not stop: the programs, then each thing drawn once, one per picture, on one pixel
+  await rendu.compileAsync(foule, cam, scene).catch(() => {}); foule.updateMatrixWorld(true)
+  for (const o of foule.children) await amorce(() => { const m = monde.visible; monde.visible = false; foule.visible = true; for (const a of foule.children) a.visible = a === o; o.geometry.instanceCount = 1; rendu.setScissor(0, 0, 1, 1); rendu.setScissorTest(true); rendu.render(scene, cam); rendu.setScissorTest(false); foule.visible = false; monde.visible = m })
   const ecran = boite.querySelector('canvas'), x2 = ecran.getContext('2d'), dits = [...boite.querySelectorAll('.dit')]
   const nb = [1, 2].map(i => dits[i].querySelector('b')), lang = document.documentElement.lang === 'en' ? 'en-US' : 'fr-FR', ecrit = { format: n => n.toLocaleString(lang).replace(/\u202f/g, '\u00a0') }; if (doux) [1e7, 1e5].forEach((n, i) => nb[i].textContent = ecrit.format(n))
   let carte = -1, tete = .26, sous = [.26, .26], temps = 0, duree = [0, 0], p = -1, but = 0, L = 0, H = 0, W = 0, Hc = 0, vus = 0
@@ -98,7 +100,7 @@ export default async function ({ T, toile, rendu, scene, monde, C, place, contac
     if (heros) {
       const f = allure(temps / cellule(0, 0).s) * (F - 1), a = Math.min(F - 2, Math.floor(f)), w = f - a, A = moi.q[a], B = moi.q[a + 1], Q = {}; ['j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7'].forEach((j, i) => { Q[j] = mel(A[i], B[i], w) })
       place(Q, -centres[0][0], -centres[0][1], 0); const o = CHOSES[0], t = (k, i) => mel(tab[(k * 10 + 8) * 12 + i], tab[((k + 1) * 10 + 8) * 12 + i], w); o.visible = true; o.matrix.set(...Array.from({ length: 12 }, (_, i) => t(a, i)), 0, 0, 0, 1); o.matrix.elements[12] -= centres[0][0]; o.matrix.elements[13] -= centres[0][1]; o.matrixWorldNeedsUpdate = true
-      contact.voir(-centres[0][0], -centres[0][1], .62, .2, sombre, true, true, true); rendu.shadowMap.needsUpdate = true
+      contact.voir(-centres[0][0], -centres[0][1], .62, .2, sombre, true, true, !api.joue, 'foule'); rendu.shadowMap.needsUpdate = true
     } else contact.cache()
     foule.visible = true; rendu.setViewport(0, 0, l / pr, h / pr); rendu.setScissor(0, 0, l / pr, h / pr); rendu.setScissorTest(true); rendu.render(scene, cam); foule.visible = false; monde.visible = true; CHOSES[0].visible = false
     x.clearRect(0, 0, l, h); x.drawImage(toile, 0, toile.height - h, l, h, 0, 0, l, h); rendu.setScissorTest(false); rendu.setViewport(0, 0, toile.width / pr, toile.height / pr)
@@ -112,8 +114,9 @@ export default async function ({ T, toile, rendu, scene, monde, C, place, contac
   function compteur(dt) { if (!doux) COMPTE.forEach((f, i) => { if (!dits[i + 1].o) duree[i] = 0; else nb[i].textContent = ecrit.format(Math.round(f(duree[i] += dt))) }) }
   const loin = () => document.documentElement.classList.toggle('loin', api.joue && p > .25 && p < .65)      // the menu goes away while the crowd is at its widest
   function borde() { const c = adouci(clamp((p - .8) / .17)); if (c !== carte) ecran.parentElement.style.setProperty('--c', (carte = c).toFixed(4)) }      // at the end the picture is a card like those of the next section
+  let neuf = true, large = 0; new ResizeObserver(() => { neuf = true; reveil() }).observe(ecran); document.fonts?.ready.then(() => { neuf = true })      // the sizes are read again only when they change
   const api = { joue: false, dessine, get vus() { return vus }, set temps(t) { temps = t }, lots, cam,
-    avance(dt) { but = ou(); p = p < 0 || doux ? but : p + (but - p) * (1 - Math.exp(-9 * dt)); if (Math.abs(p - but) < 1e-4) p = but; if (!doux) temps += dt; mesure(); parle(); compteur(dt); borde(); loin(); dessine(p); boite.classList.add('vit'); if (doux) api.joue = false } }
+    avance(dt) { but = ou(); p = p < 0 || doux ? but : p + (but - p) * (1 - Math.exp(-9 * dt)); if (Math.abs(p - but) < 1e-4) p = but; if (!doux) temps += dt; if (neuf || toile.width !== large) { neuf = false; large = toile.width; mesure() } parle(); compteur(dt); borde(); loin(); dessine(p); boite.classList.add('vit'); if (doux) api.joue = false } }
   new IntersectionObserver(l => { api.joue = l.at(-1).isIntersecting; if (api.joue) reveil(); else loin() }).observe(boite); if (doux) addEventListener('scroll', () => { const r = boite.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) { api.joue = true; reveil() } }, { passive: true })
   return api
 }

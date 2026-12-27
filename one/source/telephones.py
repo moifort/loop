@@ -1,10 +1,23 @@
-"""Writes the two phones (SVG) in one/index.html and their styles in one/one.css: glass panels over the screen, a plan as a robot vacuum draws it, in greys."""
-import re
+"""Writes the two phones in one/index.html and their styles in one/one.css: glass panels over the screen, a plan as a robot vacuum draws it, in greys.
+What never moves, glass and blurs, goes into a picture, images/telephones.webp, drawn by Chrome: as SVG it stopped the page for a third of a second when it came into view. Only the words and what moves stay SVG (vit).
+Needs Chrome and cwebp."""
+import re, subprocess, tempfile
 from pathlib import Path
 P = str(Path(__file__).resolve().parents[1] / 'index.html')
 O, V = '#ff5a14', '#1f9d4d'
 n = lambda v: f'{v:.2f}'.rstrip('0').rstrip('.')
 defs, ids = [], iter(range(99))
+vit = lambda s: f'\x01{s}\x02'      # what is not in the picture
+fixe = lambda s: s.replace('\x01', '').replace('\x02', '')
+
+
+def separe(s):      # what goes in the picture, what stays SVG
+    a, b, k = [], [], 0
+    for x in re.split('([\x01\x02])', s):
+        if x == '\x01': k += 1
+        elif x == '\x02': k -= 1
+        else: (b if k else a).append(x)
+    return ''.join(a), ''.join(b)
 
 
 def t(x, y, sz, fr, en=None, w=400, f=None, a=None, c=None, plus=''):
@@ -14,7 +27,7 @@ def t(x, y, sz, fr, en=None, w=400, f=None, a=None, c=None, plus=''):
     if a: at += f' text-anchor="{a}"'
     if c: at += f' class="{c}"'
     if en: at += f' data-en="{en}"'
-    return f'<text{at}{plus}>{fr}</text>'
+    return vit(f'<text{at}{plus}>{fr}</text>')
 
 
 def trait(d, c, l=2, plus=''): return f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{l}" stroke-linecap="round" stroke-linejoin="round"{plus}/>'
@@ -22,7 +35,7 @@ def trait(d, c, l=2, plus=''): return f'<path d="{d}" fill="none" stroke="{c}" s
 
 def tick(x, y, r, i=None):
     k = r / 11
-    return f'<g class="ok"' + (f' style="--t: {i}s"' if i else '') + f'><circle cx="{n(x)}" cy="{n(y)}" r="{r}" fill="{V}"/>' + trait(f'm{n(x - 4.8 * k)} {n(y + .4 * k)} {n(3.5 * k)} {n(3.5 * k)} {n(6.4 * k)}-{n(7.2 * k)}', '#fff', n(2.2 * k)) + '</g>'
+    return vit(f'<g class="ok"' + (f' style="--t: {i}s"' if i else '') + f'><circle cx="{n(x)}" cy="{n(y)}" r="{r}" fill="{V}"/>' + trait(f'm{n(x - 4.8 * k)} {n(y + .4 * k)} {n(3.5 * k)} {n(3.5 * k)} {n(6.4 * k)}-{n(7.2 * k)}', '#fff', n(2.2 * k)) + '</g>')
 
 
 def verre(x, y, w, h, r, fond, sombre=False, loupe=None, ombre=True, teinte=None):
@@ -69,11 +82,11 @@ def pin(x, y, px, py, w, fr, en, i, gauche):      # a point on the robot, its li
 
 H = 40      # how much lower than in its picture One is
 fond = f'<g id="one"><rect width="390" height="844" rx="56" fill="url(#menthe)"/><rect width="390" height="844" rx="56" fill="url(#lueur)"/><ellipse cx="197" cy="{362 + H}" rx="172" ry="50" fill="{V}" fill-opacity=".09" stroke="{V}" stroke-opacity=".5" stroke-width="1.6"/><ellipse cx="197" cy="{362 + H}" rx="128" ry="36" fill="none" stroke="{V}" stroke-opacity=".28" stroke-width="1.4"/><image href="images/app.webp" x="-18.5" y="{112 + H}" width="427" height="358"/></g>'
-liste = '<g id="liste">' + verre(14, 442, 362, 306, 36, 'one', loupe=9) + rang(478, MOTEUR, 'Moteurs', 'Motors', 'Normaux', 'Normal', 1.4) + rang(536, PILE, 'Batterie', 'Battery', '98 %', '98%', 1.65) + rang(594, OEIL, 'Caméras et LiDAR', 'Cameras and LiDAR', 'Propres', 'Clean', 1.9) + rang(652, ROUE, 'Roues', 'Wheels', 'Libres', 'Free', 2.05) + rang(710, COEUR, 'Pinces', 'Grippers', 'Souples', 'Supple', 2.15, False) + '</g>'
+liste = '<g id="liste">' + verre(14, 442, 362, 306, 36, 'one', loupe=9) + rang(478, MOTEUR, 'Moteurs', 'Motors', 'Normaux', 'Normal', 1.4) + rang(536, PILE, 'Batterie', 'Battery', '98 %', '98%', 1.65) + rang(594, OEIL, 'Caméras et LiDAR', 'Cameras and LiDAR', 'Propres', 'Clean', 1.9) + rang(652, ROUE, 'Roues', 'Wheels', 'Libres', 'Free', 2.05) + fixe(rang(710, COEUR, 'Pinces', 'Grippers', 'Souples', 'Supple', 2.15, False)) + '</g>'      # the last row is behind the glass of the bar
 iph = [
     '<g transform="translate(35 40) scale(.86)">',
     '  <path d="M-14 128v34M-14 190v62M-14 268v62M404 210v98" stroke="#b9b4ac" stroke-width="5" stroke-linecap="round"/>' + cadre(390, 844, 56, 12, 'metal', '#eef4f0'),
-    '  <g clip-path="url(#ecranI)">' + fond + f'<rect class="scan" x="30" y="{130 + H}" width="330" height="70" fill="url(#rayon)"/>',
+    '  <g clip-path="url(#ecranI)">' + fond + vit(f'<g clip-path="url(#sous)"><rect class="scan" x="30" y="{130 + H}" width="330" height="70" fill="url(#rayon)"/></g>'),
     '  <rect x="133" y="12" width="124" height="36" rx="18" fill="#0b0b0d"/>' + t(66, 37, 17, '9:41', w=600, a='middle') + '<path d="M300 35v-4M305.5 35v-6.5M311 35v-9M316.5 35v-12" stroke="#1d1d1f" stroke-width="3.4" stroke-linecap="round"/><rect x="327" y="22" width="26" height="14" rx="4.5" fill="none" stroke="#1d1d1f" stroke-opacity=".4"/><rect x="329" y="24" width="19" height="10" rx="2.6"/>',
     '  ' + t(24, 104, 34, 'Tout va bien', 'All is well', w=700, c='bilan') + t(24, 128, 16, 'Contrôlé aujourd’hui à 9:41', 'Checked today at 9:41', f=G, c='bilan') + verre(326, 70, 48, 48, 24, 'one') + icone(350, 94, 'M7.500-3A8 8 0 1 0 8 2M8.300-8v5.200h-5.200'.replace('.500', '.5').replace('.300', '.3').replace('.200', '.2'), '#1d1d1f', 2.2),
     '  ' + pin(159, 211 + H, 14, 178 + H, 84, 'Bras', 'Arm', .5, True) + pin(129, 323 + H, 14, 286 + H, 88, 'LiDAR', None, .85, True) + pin(212, 337 + H, 276, 258 + H, 100, 'Batterie', 'Battery', 1.2, False),
@@ -130,36 +143,47 @@ g2, B = '#a3a6ad', '#fff'
 andr = [
     '<g transform="translate(382 100) scale(.74)">',
     '  <path d="M424 176v96M424 300v52" stroke="#6d7078" stroke-width="5" stroke-linecap="round"/>' + cadre(412, 915, 42, 9, 'graphite', '#101113'),
-    '  <g clip-path="url(#ecranA)">' + carte + vif,
+    '  <g clip-path="url(#ecranA)">' + carte + vit(vif),
     '  <circle cx="206" cy="27" r="11" fill="#000"/>' + t(30, 33, 15, '9:41', w=500, f=B) + '<path d="M340 34V21l-13 13z" fill="#fff"/><rect x="354" y="20" width="9" height="15" rx="2.2" fill="#fff"/><path d="M356.5 19h4" stroke="#fff" stroke-width="2"/>' + t(368, 33, 14, '97', w=500, f=B),
     '  ' + t(24, 86, 27, 'Chez vous', 'At home', w=600, f=B) + t(24, 107, 14.5, '84 m² · batterie 97 %', '84 m² · battery 97%', f=g2) + verre(288, 61, 104, 48, 24, 'plan', True) + icone(314, 85, 'M-9-5.500h12v11h-12zM3-1.500l6-3.500v10l-6-3.500'.replace('.500', '.5'), B, 1.9) + '<path d="M340 73v24" stroke="#fff" stroke-opacity=".2"/>' + icone(366, 85, MOTEUR, B, 1.9),
     '  ' + verre(344, 494, 50, 104, 25, 'plan', True, loupe=6) + icone(369, 520, 'M-7-7h4M-7-7v4M7 7h-4M7 7v-4M7-7h-4M7-7v4M-7 7h4M-7 7v-4M0-3.500v7M-3.500 0h7'.replace('.500', '.5'), B, 1.9) + '<path d="M356 546h26" stroke="#fff" stroke-opacity=".2"/>' + icone(369, 572, 'M0-8.500a8.500 8.500 0 1 0 .01 0M-6-6 6 6'.replace('.500', '.5'), B, 1.9),
     '  ' + verre(12, 616, 388, 206, 44, 'plan', True, loupe=10),
     '  ' + t(38, 654, 19, 'Range le salon', 'Tidying the living room', w=600, f=B) + t(38, 676, 14.5, '3 objets sur 8', '3 items out of 8', f=g2, c='avant') + t(38, 676, 14.5, 'C’est fait', 'All done', f=B, w=500, c='apres') + t(374, 664, 17, '7 min', w=500, f=B, a='end'),
     '  ' + verre(22, 706, 368, 104, 52, None, True, ombre=False, teinte='#fff" fill-opacity=".07') + icone(82, 746, 'M-8-7h16M-8 0h16M-8 7h16M-3-9.500v5M4-2.500v5M-5 4.500v5'.replace('.500', '.5'), B, 1.9) + t(82, 778, 13.5, 'Pièces', 'Rooms', f=B, a='middle') + icone(330, 746, MAISON + 'M0 5v-6M-2.500 1.500 0-1 2.500 1.500'.replace('.500', '.5'), B, 1.9) + t(330, 778, 13.5, 'À la base', 'To base', f=B, a='middle'),
-    f'  <circle cx="206" cy="752" r="46" fill="#1b1c1f"/><circle cx="206" cy="752" r="41" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="7"/><circle class="jauge" pathLength="1" cx="206" cy="752" r="41" fill="none" stroke="{O}" stroke-width="7" stroke-linecap="round" transform="rotate(-90 206 752)"/><path d="M198.500 741v22M213.500 741v22" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'.replace('.500', '.5'),
+    '  <circle cx="206" cy="752" r="46" fill="#1b1c1f"/><circle cx="206" cy="752" r="41" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="7"/>' + vit(f'<circle class="jauge" pathLength="1" cx="206" cy="752" r="41" fill="none" stroke="{O}" stroke-width="7" stroke-linecap="round" transform="rotate(-90 206 752)"/>') + '<path d="M198.500 741v22M213.500 741v22" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'.replace('.500', '.5'),
     '  </g>',
     '</g>']
 
+RAYON = f'<linearGradient id="rayon" x2="0" y2="1"><stop stop-color="{V}" stop-opacity="0"/><stop offset=".96" stop-color="{V}" stop-opacity=".28"/><stop offset=".97" stop-color="{V}"/><stop offset="1" stop-color="{V}"/></linearGradient>'
+rond = lambda x, y, w, h, r: f'M{x + r} {y}h{w - 2 * r}a{r} {r} 0 0 1 {r} {r}v{h - 2 * r}a{r} {r} 0 0 1-{r} {r}h-{w - 2 * r}a{r} {r} 0 0 1-{r}-{r}v-{h - 2 * r}a{r} {r} 0 0 1 {r}-{r}z'
+SOUS = f'<clipPath id="sous"><path clip-rule="evenodd" d="M0 0H390V442H0z{rond(14, 161 + H, 84, 34, 17)}{rond(14, 269 + H, 88, 34, 17)}{rond(276, 241 + H, 100, 34, 17)}"/></clipPath>'      # the ray goes behind the glass: the pills are cut out of it, the list too
 defs = ['<linearGradient id="metal" x2="1" y2=".25"><stop stop-color="#efece7"/><stop offset=".3" stop-color="#b8b2a9"/><stop offset=".62" stop-color="#e6e2dc"/><stop offset="1" stop-color="#a49e95"/></linearGradient><linearGradient id="graphite" x2="1" y2=".25"><stop stop-color="#8d9199"/><stop offset=".45" stop-color="#4c4f56"/><stop offset="1" stop-color="#7b7f87"/></linearGradient>'
         '<linearGradient id="menthe" x2="0" y2="1"><stop stop-color="#e2f1e8"/><stop offset=".42" stop-color="#f4f7f6"/><stop offset=".56" stop-color="#dcebe2"/><stop offset="1" stop-color="#eef1f4"/></linearGradient><radialGradient id="lueur" cx=".92" cy=".1" r=".7"><stop stop-color="#ffdfce" stop-opacity=".42"/><stop offset="1" stop-color="#ffd9c4" stop-opacity="0"/></radialGradient>'
         '<radialGradient id="nuit" cx=".8" cy=".02" r="1.1"><stop stop-color="#33363c"/><stop offset=".4" stop-color="#17181b"/><stop offset="1" stop-color="#08090a"/></radialGradient>'
-        f'<linearGradient id="rayon" x2="0" y2="1"><stop stop-color="{V}" stop-opacity="0"/><stop offset=".96" stop-color="{V}" stop-opacity=".28"/><stop offset=".97" stop-color="{V}"/><stop offset="1" stop-color="{V}"/></linearGradient>'
         # the glass: its tint, clear then smoked, and its rim, bright where the light comes in and where it goes out
         '<linearGradient id="lait" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".62"/><stop offset="1" stop-color="#fff" stop-opacity=".44"/></linearGradient><linearGradient id="fume" x2="0" y2="1"><stop stop-color="#8c9099" stop-opacity=".3"/><stop offset="1" stop-color="#3a3c42" stop-opacity=".5"/></linearGradient>'
         '<linearGradient id="filet" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#aeb6bd" stop-opacity=".45"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="filetN" x2=".7" y2="1"><stop stop-color="#fff" stop-opacity=".62"/><stop offset=".4" stop-color="#fff" stop-opacity=".12"/><stop offset=".62" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>'
         '<filter id="flou" x="0" y="0" width="1" height="1"><feGaussianBlur stdDeviation="7"/></filter>'
         '<pattern id="lattes" width="22" height="64" patternUnits="userSpaceOnUse"><path d="M0 0v64M11 0v64M0 18h11M11 50h11" stroke="#fff" stroke-opacity=".055" stroke-width=".8"/></pattern><pattern id="lattesC" width="22" height="64" patternUnits="userSpaceOnUse"><path d="M0 0v64M11 0v64M0 18h11M11 50h11" stroke="#000" stroke-opacity=".08" stroke-width=".8"/></pattern>'
         '<clipPath id="ecranI"><rect width="390" height="844" rx="56"/></clipPath><clipPath id="ecranA"><rect width="412" height="915" rx="42"/></clipPath>'] + defs
-svg = '\n'.join('        ' + l for l in ['<defs>' + ''.join(defs) + '</defs>'] + andr + iph)
-li = f'''<li class="haut tel"><b data-en="The One app.">L’app One.</b><span data-en="On iPhone and Android. You follow One on the map, you see that all is well.">Sur iPhone et Android. Vous suivez One sur le plan, vous voyez si tout va bien.</span><i><svg viewBox="0 0 712 716" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+image, vivant = zip(*(separe('\n'.join(l[1:-1])) for l in (andr, iph)))
+with tempfile.TemporaryDirectory() as d:      # twice the size of the drawing: the card is never wider than 470 px
+    dessin = f'<defs>{"".join(defs)}</defs>' + ''.join(f'{l[0]}{m}{l[-1]}' for l, m in zip((andr, iph), image))
+    Path(d, 'a.html').write_text(f'''<!DOCTYPE html><meta charset="utf-8"><base href="{Path(P).as_uri()}"><style>body {{ margin: 0 }} svg {{ display: block; fill: #1d1d1f; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; letter-spacing: -.015em; -webkit-font-smoothing: antialiased }}</style><svg width="712" height="716" viewBox="0 0 712 716">{dessin}</svg>''', encoding='utf8')
+    chrome = subprocess.Popen(['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '--headless=new', '--allow-file-access-from-files', '--hide-scrollbars', '--force-device-scale-factor=2', '--window-size=712,716', '--default-background-color=00000000', f'--user-data-dir={d}/c', f'--screenshot={d}/a.png', Path(d, 'a.html').as_uri()], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    for ligne in chrome.stderr:      # it takes long to close: the picture is written, that is enough
+        if 'written to file' in ligne: break
+    chrome.kill(); chrome.wait()
+    subprocess.run(['cwebp', '-quiet', '-q', '84', '-alpha_q', '90', '-m', '6', f'{d}/a.png', '-o', str(Path(P).with_name('images') / 'telephones.webp')], check=True)
+svg = '\n'.join('        ' + l for l in [f'<defs>{RAYON}{SOUS}</defs>'] + [f'{l[0]}{v}</g>' for l, v in zip((andr, iph), (re.sub(r'\s*\n\s*', '', v) for v in vivant))])
+li = f'''<li class="haut tel"><b data-en="The One app.">L’app One.</b><span data-en="On iPhone and Android. You follow One on the map, you see that all is well.">Sur iPhone et Android. Vous suivez One sur le plan, vous voyez si tout va bien.</span><i><img src="images/telephones.webp" alt="" width="1424" height="1432" loading="lazy" decoding="async"><svg viewBox="0 0 712 716" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
 {svg}
       </svg></i></li>'''
 s = open(P, encoding='utf8').read()
 m = re.findall(r'<li class="haut tel">.*?</svg></i></li>', s, re.S); assert len(m) == 1
 s = s.replace(m[0], li); open(P, 'w', encoding='utf8').write(s)
 
-css = f'''.tel svg {{ position: absolute; inset: 0; width: 100%; height: 100%; font-style: normal; fill: #1d1d1f }} .tel text {{ letter-spacing: -.015em }} .tel .jauge {{ stroke-dasharray: 1; stroke-dashoffset: .625; transition: stroke-dashoffset .5s }} .tel .trace {{ stroke-dasharray: 1 1.1 }} .tel .apres {{ opacity: 0 }} .tel .avant, .tel .apres, .tel .jouets * {{ transition: opacity .3s }}
+css = f'''.tel img {{ object-fit: contain; object-position: 50% 100% }} .tel svg {{ position: absolute; inset: 0; width: 100%; height: 100%; font-style: normal; fill: #1d1d1f }} .tel text {{ letter-spacing: -.015em }} .tel .jauge {{ stroke-dasharray: 1; stroke-dashoffset: .625; transition: stroke-dashoffset .5s }} .tel .trace {{ stroke-dasharray: 1 1.1 }} .tel .apres {{ opacity: 0 }} .tel .avant, .tel .apres, .tel .jouets * {{ transition: opacity .3s }}
 .tel .ok, .tel .onde {{ transform-box: fill-box; transform-origin: 50% 50% }} .tel .scan, .tel .onde {{ opacity: 0 }} .tel .point {{ offset-path: path('{TRAJET}'); offset-rotate: 0deg; offset-distance: 100% }}
 /* under the mouse, the phone on the left checks One from top to bottom, the one on the right follows it to the living room */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {{
@@ -168,5 +192,5 @@ css = f'''.tel svg {{ position: absolute; inset: 0; width: 100%; height: 100%; f
 }} @keyframes va {{ from {{ offset-distance: 0% }} }} @keyframes trace {{ from {{ stroke-dashoffset: 1 }} }} @keyframes onde {{ from {{ opacity: .8 }} to {{ opacity: 0; transform: scale(4.5) }} }} @keyframes allume {{ from {{ opacity: 0 }} to {{ opacity: 1 }} }} @keyframes eteint {{ to {{ opacity: 0 }} }} @keyframes coche {{ from {{ opacity: 0; transform: scale(.3) }} to {{ opacity: 1; transform: none }} }} @keyframes scan {{ 0% {{ opacity: 0 }} 12%, 85% {{ opacity: 1 }} 100% {{ opacity: 0; transform: translateY(225px) }} }}
 '''
 Cs = P.replace('index.html', 'one.css'); s = open(Cs, encoding='utf8').read()
-i = s.index('.tel svg {'); j = s.index('/* what One sees: the only dark card')
+i = s.index('.tel img {') if '.tel img {' in s else s.index('.tel svg {'); j = s.index('/* what One sees: the only dark card')
 s = s[:i] + css + s[j:]; open(Cs, 'w', encoding='utf8').write(s); print('ok', len(li))

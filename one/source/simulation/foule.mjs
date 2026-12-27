@@ -2,9 +2,9 @@
 //   node foule.mjs ../../simulation.bin        needs puppeteer-core, meshoptimizer, Chrome and the page served on port 8766
 // The gestures come from cartes.js, played in the page itself: a gesture changed there changes here too, once this has run again.
 import p from 'puppeteer-core'; import fs from 'fs'; import zlib from 'zlib'
-import { MeshoptSimplifier as MS } from 'meshoptimizer/simplifier'
+import { MeshoptSimplifier as MS } from 'meshoptimizer/simplifier'; import { MeshoptEncoder as ME } from 'meshoptimizer/encoder'
 const F = 48, ici = process.env.ONE || new URL('../../', import.meta.url).pathname, dst = process.argv[2]
-await MS.ready
+await MS.ready; await ME.ready
 
 /* ---------- the rooms: which scene, turned by cap so that its back is against a wall, and what stands around ---------- */
 // The walls are at the back, y, and on the left, -x. mur: a hole in the back wall [x0, x1, z0, z1], in the room's own frame. plus: [kind, x, y, ...], from the corner of the two walls, x to the right, y towards us
@@ -82,11 +82,11 @@ const robot = (mini, cible, err) => {
   return parts.map((m, l) => m && [l, allege(m, cible * S[l] / tot, err, ['Prune', 'Permissive'])]).filter(Boolean)
 }
 const N = +process.env.N0 || 22000
-// from a little further, the shells and what shows of the base, without what is inside, and with the normals of the faces that are left
-const facettes = M => { const R = { P: [], N: [], C: [], M: [], I: [] }; for (let t = 0; t < M.I.length; t += 3) { const q = [0, 1, 2].map(k => M.I[t + k]), p = q.map(i => M.P.slice(i * 3, i * 3 + 3)), u = [0, 1, 2].map(k => p[1][k] - p[0][k]), v = [0, 1, 2].map(k => p[2][k] - p[0][k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n); if (l < 1e-6) continue; q.forEach((i, k) => { R.I.push(R.P.length / 3); R.P.push(...p[k]); R.N.push(...n.map(x => x / l)); R.C.push(...M.C.slice(i * 4, i * 4 + 4)); R.M.push(M.M[i]) }) } return R }
+// from a little further, the shells and what shows of the base, without what is inside. Each triangle is flat: the page finds its normal while it draws (plat), so that a point shared by several triangles is worked out once, five times less work for the same picture
+const partage = M => { const vus = new Map(), R = { P: [], N: [], C: [], M: [], I: [] }; for (let t = 0; t < M.I.length; t += 3) { const q = [0, 1, 2].map(k => { const i = M.I[t + k], c = [...M.P.slice(i * 3, i * 3 + 3).map(x => Math.round(x * 5)), ...M.C.slice(i * 4, i * 4 + 4).map(x => Math.round(x * 255)), M.M[i]].join(); let v = vus.get(c); if (v === undefined) { vus.set(c, v = R.P.length / 3); R.P.push(...M.P.slice(i * 3, i * 3 + 3)); R.N.push(...M.N.slice(i * 3, i * 3 + 3)); R.C.push(...M.C.slice(i * 4, i * 4 + 4)); R.M.push(M.M[i]) } return v }); if (q[0] !== q[1] && q[1] !== q[2] && q[2] !== q[0]) R.I.push(...q) } return R }
 const DEHORS = /^(s1_|s2_[12]$|s3_[12]$|couvercle|support_hub|capot|bras|avant_bras|poignet$|paume$|doigt$|gant|cables_|faisceau_|cable_|embase_lidar|relais|fusibles|sangles|servo_|barre_acier|mecanisme_j|chassis|lest|cassette|platine|berceau|batterie|equerre|roue$|calculateur|arret_urgence|lidar|moteur_j[123]|camera_scene|porte_fusibles)/
 const clair = (M, k = 1) => { for (let i = 0; i < M.C.length; i++) M.C[i] = i % 4 === 3 ? Math.max(.72, M.C[i]) : k * M.C[i]; return M }
-const milieu = cible => { const parts = Array.from({ length: PARTS }, (_, l) => { const s = corps.filter(b => b.l === l && DEHORS.test(b.f)); return s.length ? soude(unit(s)) : null }), S = parts.map(m => m ? Math.sqrt(aire(m)) : 0), tot = S.reduce((a, b) => a + b, 0); return parts.map((m, l) => m && [l, clair(facettes(allege(m, cible * S[l] / tot, .02, ['Prune', 'Permissive'])))]).filter(Boolean) }
+const milieu = cible => { const parts = Array.from({ length: PARTS }, (_, l) => { const s = corps.filter(b => b.l === l && DEHORS.test(b.f)); return s.length ? soude(unit(s)) : null }), S = parts.map(m => m ? Math.sqrt(aire(m)) : 0), tot = S.reduce((a, b) => a + b, 0); return parts.map((m, l) => m && [l, clair(partage(allege(m, cible * S[l] / tot, .02, ['Prune', 'Permissive'])))]).filter(Boolean) }
 // from very far, simple solids: each half of the S is an arc, measured on its shells with One folded, when they all make one ring around (0, 462); the arm is made of boxes, along each piece
 const points = (l, re, W) => { const R = []; for (const b of corps) if (b.l === l && re.test(b.f)) for (let i = 0; i < b.P.length; i += 3) { const [x, y, z] = [b.P[i], b.P[i + 1], b.P[i + 2]]; R.push(W ? [0, 1, 2].map(k => W[k] * x + W[4 + k] * y + W[8 + k] * z + W[12 + k]) : [x, y, z]) } return R }, part = (l, q) => { const s = [...l].sort((a, b) => a - b); return s[Math.floor(q * (s.length - 1))] }
 const OR = hexa('#ff5a1f'), BLANC = hexa('#f3f2ef'), NOIR = hexa('#2a2c31')
@@ -105,6 +105,7 @@ function barre(l, re, c = BLANC) {      // a box along the longest direction of 
   const h = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].sort((a, b) => Math.abs(a.reduce((s, x, i) => s + x * X[i], 0)) - Math.abs(b.reduce((s, x, i) => s + x * X[i], 0)))[0], cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], u = cr(X, h), L = Math.hypot(...u), Y = u.map(x => x / L), Z = cr(X, Y), d = A => { const v = P.map(p => A.reduce((s, x, i) => s + x * p[i], 0)); return [part(v, .01), part(v, .99)] }
   return pave([0, 0, 0], X, Y, Z, [...d(X), ...d(Y), ...d(Z)], c)
 }
+const facettes = M => { const R = { P: [], N: [], C: [], M: [], I: [] }; for (let t = 0; t < M.I.length; t += 3) { const q = [0, 1, 2].map(k => M.I[t + k]), p = q.map(i => M.P.slice(i * 3, i * 3 + 3)), u = [0, 1, 2].map(k => p[1][k] - p[0][k]), v = [0, 1, 2].map(k => p[2][k] - p[0][k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n); if (l < 1e-6) continue; q.forEach((i, k) => { R.I.push(R.P.length / 3); R.P.push(...p[k]); R.N.push(...n.map(x => x / l)); R.C.push(...M.C.slice(i * 4, i * 4 + 4)); R.M.push(M.M[i]) }) } return R }
 const loin = () => { const base = corps.filter(b => !b.l && /^(chassis|lest|cassette|batterie|platine|berceau|roue$|equerre|arret_urgence|lidar|porte_fusibles|calculateur)/.test(b.f)); return [[0, unit([clair(facettes(grossier(soude(unit(base)), 230)), .62), arc(0, /^s1_/)])], [1, arc(1, /^s2_[12]$/)], [2, arc(2, /^s3_[12]$/)], [3, barre(3, /^bras/)], [4, barre(4, /^avant_bras/)], [5, barre(5, /^poignet$/)], [6, unit([barre(6, /^paume$/), barre(6, /^gant/, NOIR)])], [7, barre(7, /^gant/, NOIR)]] }
 const LOTS = {}
 
@@ -171,7 +172,8 @@ for (const [n, parts] of Object.entries(LOTS)) {
   const nv = parts.reduce((s, [, M]) => s + M.P.length / 3, 0), ni = parts.reduce((s, [, M]) => s + M.I.length, 0), P = new Int16Array(nv * 4), A = new Uint8Array(nv * 8), I = new Uint16Array(ni + ni % 2); if (nv > 65535) throw Error(n + ' ' + nv)
   let max = 1; for (const [, M] of parts) for (const x of M.P) max = Math.max(max, Math.abs(x)); const e = max / 32767; let v = 0, k = 0
   for (const [l, M] of parts) { for (const i of M.I) I[k++] = i + v; for (let i = 0; i < M.P.length / 3; i++, v++) { for (let a = 0; a < 3; a++) { P[v * 4 + a] = Math.round(M.P[i * 3 + a] / e); A[v * 8 + a] = Math.round(M.N[i * 3 + a] * 127) & 255; A[v * 8 + 4 + a] = Math.round(255 * M.C[i * 4 + a]) } P[v * 4 + 3] = l; A[v * 8 + 3] = Math.round(M.M[i] * 127); A[v * 8 + 7] = Math.round(255 * Math.min(1, M.C[i * 4 + 3] > 1 ? M.C[i * 4 + 3] / 255 : M.C[i * 4 + 3])) } }
-  tete.lots[n] = { nv, ni, e }; met(P); met(A); met(I); console.log(n.padEnd(22), ni / 3 | 0, 'triangles')
+  const J = Uint32Array.from(I.subarray(0, ni)), [ordre, reste] = ME.reorderMesh(J, true, false), P2 = new Int16Array(reste * 4), A2 = new Uint8Array(reste * 8); for (let i = 0; i < nv; i++) { const j = ordre[i]; if (j < reste) { P2.set(P.subarray(i * 4, i * 4 + 4), j * 4); A2.set(A.subarray(i * 8, i * 8 + 8), j * 8) } } I.set(J)      // in the order in which the graphics card finds most points already worked out
+  tete.lots[n] = { nv: reste, ni, e, ...(n === 'robot1' && { plat: 1 }) }; met(P2); met(A2); met(I); console.log(n.padEnd(22), ni / 3 | 0, 'triangles', reste, 'points')
 }
 met(table); met(ombres)
 const J = Buffer.from(JSON.stringify(tete)), n = Buffer.alloc(4), vide = Buffer.alloc(-(4 + J.length) & 3, 32); n.writeUInt32LE(J.length + vide.length)

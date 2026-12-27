@@ -34,7 +34,7 @@ export default function galerie(G, { doux, cartes, nom }) {
   async function debut() {
     const k = ++tour, n = i; lu = true
     let s; try { V ??= await cartes(); s = await V.lance(N[n], () => k === tour) } catch { /* the picture stays */ }
-    if (k !== tour) return; D[n].style.setProperty('--s', (s || 3) + REPOS + 's'); D[n].classList.add('court'); V?.pause(!marche()); V?.monte(N[n < fin ? n + 1 : 0]).catch(() => {})
+    if (k !== tour) return; D[n].style.setProperty('--s', (s || 3) + REPOS + 's'); D[n].classList.add('court'); V?.pause(!marche()); V?.chauffe(N[n < fin ? n + 1 : 0]).catch(() => {})
   }
   function suite() { attend = false; va(i < fin ? i + 1 : 0) }
   function bout(k) { if (k !== tour || anim) return; if (V?.joue || !marche()) return setTimeout(bout, 60, k); if (Math.abs(ou() - i) > .02) attend = true; else suite() }      // the dot is full: never before the gesture is over, on a slow machine it comes after
