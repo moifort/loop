@@ -18,21 +18,25 @@ def axe(points,fins,h0,q,hmax):
         out+=list(a+np.cumsum(d))
     return np.array(out)*1e-3
 class Bobines:
-    def __init__(s,ecart=15.5,f=130e3,ferrite=2.,alu=4.,acier=17.,fer_r=60.,piece=None,ouverture=0.,sous=0.,raffine=1.,rint=20.,rext=58.,cu=3.,socle_metal=True):
-        """mm. ecart = coil face to coil face. piece = (radius, thickness, sigma, mu) laid on the pad"""
+    def __init__(s,ecart=15.5,f=130e3,ferrite=2.,alu=4.,acier=17.,fer_r=60.,piece=None,ouverture=0.,sous=0.,raffine=1.,rint=20.,rext=58.,cu=3.,socle_metal=True,encastre=0.):
+        """mm. ecart = coil face to coil face. piece = (radius, thickness, sigma, mu) laid on the pad.
+        encastre = radius of a window cut through the plate: the coil sits in it, its face 2 mm under the plate, a 0.5 mm aluminium sheet between its ferrite and the steel, 2 mm short of the window's edge"""
         s.f=f;w=2*np.pi*f;s.w=w;cap=5.5-ferrite-cu                       # 5.5 mm coil assembly: resin, copper, ferrite
         z1=1.5+ferrite;z2=z1+cu;top=1.5+5.5;s.ztop=top;zb=top+ecart;     # floor pad: base 1.5, ferrite, copper
         y1=zb+cap;y2=y1+cu;y3=y2+ferrite;zd=zb+5.5;s.zd=zd               # Nano: resin, copper, ferrite, then the plate
         zp=9.                                                             # top of the pad cover
         fins=[zd,zd+alu,zd+alu+acier];pz=[-150,-20,0,1.5,z1,z2,top,zp,zb,y1,y2,y3,zd,zd+alu,zd+alu+acier,zd+60,zd+200];pr=[0,rint,rext,fer_r,75,112,190,320]
         if ouverture:pr.append(ouverture)
+        if encastre:pr+=[encastre-2,encastre];pz+=[zd+.5-alu,zd+.5,zd+.5+acier];fins=[zd+.5-alu,zd,zd+.5]
         if piece:pz+=[zp+piece[1]];pr+=[piece[0]];fins+=[zp,zp+piece[1]]
         r=axe(pr,[piece[0]] if piece else [],.05/raffine if piece else 1,1.35,3/raffine);z=axe(pz,fins,.04/raffine,1.3,3/raffine);s.r,s.z=r,z
         R,Z=np.meshgrid((r[1:]+r[:-1])/2*1e3,(z[1:]+z[:-1])/2*1e3,indexing='ij');mu=np.ones_like(R);sg=np.zeros_like(R)
         dans=lambda a,b,c,d:(R>a)&(R<b)&(Z>c)&(Z<d)
         fer=dans(0,fer_r,1.5,z1)|dans(0,fer_r,y2,y3) if ferrite>.01 else np.zeros_like(R,bool);mu[fer]=2000
-        s.alu=dans(ouverture,190,zd,zd+alu) if socle_metal else np.zeros_like(fer);sg[s.alu]=2.6e7
-        s.acier=dans(0,112,zd+alu,zd+alu+acier) if socle_metal else np.zeros_like(fer);sg[s.acier]=5.5e6;mu[s.acier]=150
+        s.alu=dans(ouverture,190,zd,zd+alu) if socle_metal else np.zeros_like(fer)
+        s.acier=dans(0,112,zd+alu,zd+alu+acier) if socle_metal else np.zeros_like(fer)
+        if encastre:s.alu=dans(encastre,190,zd+.5-alu,zd+.5)|dans(0,encastre-2,zd,zd+.5);s.acier=dans(0,112,zd+.5,zd+.5+acier)
+        sg[s.alu]=2.6e7;sg[s.acier]=5.5e6;mu[s.acier]=150
         s.piece=dans(0,piece[0],zp,zp+piece[1]) if piece else np.zeros_like(fer)
         if piece:sg[s.piece]=piece[2];mu[s.piece]=piece[3]
         s.c1=dans(rint,rext,z1,z2);s.c2=dans(rint,rext,y1,y2);s.aire=(rext-rint)*cu*1e-6

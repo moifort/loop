@@ -1,0 +1,30 @@
+partdown 3
+part "Peau de la bobine, sous la fenêtre" {
+  material "PETG"
+  made by print(walls: 4, infill: 100)
+  color "#e8c07d"
+
+  // Repère de Nano. La bobine est dans la fenêtre du plancher : cette peau de 3 mm la ferme et la porte
+  param fond_epais = 1 mm in 0.8..1.4 mm "Épaisseur sous la bobine"
+  let bas = 25 mm
+  let plancher = 28 mm
+
+  sketch contour on xy(bas) {
+    carre = rect(160 mm, 160 mm, center: [-60 mm, 0], corner: 6 mm)
+    bosse = rect(40 mm, 32 mm, center: [12 mm, 0], corner: 8 mm)
+  }
+  bac = extrude(contour, plancher - bas)
+  // Pente tout autour : une barre de seuil glisse au lieu d’accrocher
+  pente = chamfer(edges(bac.bottom, bac.sides), 2 mm)
+  sketch creux_plan on xy(plancher) {
+    logement = rect(121 mm, 121 mm, center: [-60 mm, 0], corner: 6 mm)
+    canal = rect(26 mm, 12 mm, center: [10 mm, 0], corner: 3 mm)
+  }
+  creux = cut(creux_plan, depth: plancher - bas - fond_epais)
+  // Quatre M3 fraisées, vissées dans le plancher taraudé, à 6 mm du bord de la fenêtre
+  vis = hole(bac.bottom, at: [[-133 mm, 73 mm], [-133 mm, -73 mm], [13 mm, 73 mm], [13 mm, -73 mm]], d: 3.3 mm, countersink_d: 6.4 mm)
+
+  frame glisse = place(origin: [-60 mm, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [-60 mm, 0, 25 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

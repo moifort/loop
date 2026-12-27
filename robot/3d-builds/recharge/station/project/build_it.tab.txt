@@ -263,7 +263,7 @@
   },
   {
    "title": "Remettre la base de Nano",
-   "note": "Batterie débranchée jusqu’au réglage de la sortie.\nColler le thermostat à plat sur le flanc de la batterie, sous l’adhésif aluminium.",
+   "note": "Batterie débranchée jusqu’au réglage de la sortie.\nColler le thermostat à plat sur le flanc de la batterie, sous l’adhésif aluminium. L’adhésif couvre tout le flanc face au circuit : il renvoie sa chaleur. Loin des cosses, il conduit.",
    "moves": [
     {
      "add": "nano_cassette",

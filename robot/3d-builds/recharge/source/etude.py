@@ -26,6 +26,7 @@ PLEIN = 4 * 12.3                          # W, the module at its full 4 A: bound
 BLOC = 60 * .85                           # W, the same module behind the 60 W supply of the station
 NUIT = dict(calculateur=3., convertisseur=.5)                                      # motors cut, computer idle
 ALLUME = dict(calculateur=5., convertisseur=1., cartes_servo=1., relais=1.7)       # everything on, the arm held: the relay coil alone takes 1.7 W
+ENCASTREE = dict(ecart=19., encastre=71.)                                          # variant: coil in a 134 mm square window, 71 mm being between its inner circle (67) and the circle of its area (76)
 THERMOSTAT, OUVERTURE = (6.5, 76, 88), (40., 50.)                                 # where it sits on the battery, and when a 45 °C one may open: ± 5 °C
 
 
@@ -33,7 +34,7 @@ def watts(b, amperes, k=1, nano=NUIT, bride=True):
     """Heat of each part. Coil and plate from the field model, the rest of the module loss split between its two boards."""
     p, total = en.pertes(amperes, k); m = b.marche(p if bride else PLEIN)
     cartes = max(0., total - m["cu1"] - m["cu2"] - m["alu"]) / 2
-    w = dict(bobine_sol=m["cu1"], bobine=m["cu2"], plancher=m["alu"], recepteur=cartes, batterie=.05 + .06 * amperes ** 2, protection=.08 * amperes ** 2)
+    w = dict(bobine_sol=m["cu1"], bobine=m["cu2"], plancher=m["alu"] + m["acier"], recepteur=cartes, batterie=.05 + .06 * amperes ** 2, protection=.08 * amperes ** 2)
     return {**w, **nano}, cartes
 
 
@@ -101,9 +102,15 @@ def etude():
             c = Nano({"piece": objets[n][i]}, 20., piece=(0, .886 * p[0], max(p[1], .5))).permanent(); R["bobines"][f"{n}{s}_C"] = c.lire()["piece"][0]
     p = PIECES["feuille_alu"]; R["bobines"]["feuille_alu_bloc_60W_C"] = Nano({"piece": Bobines(piece=p).marche(BLOC)["piece"]}, 20., piece=(0, .886 * p[0], max(p[1], .5))).permanent().lire()["piece"][0]
     R["bobines"]["feuille_alu_a_la_coupure_C"] = coupure(objets["feuille_alu"][0])
-    fin = Nano(watts(b, A)[0], 20., fin=.5).permanent().lire(); R["controle_maille_C"] = max(abs(fin[k][0] - vues["nuit_normale"].lire()[k][0]) for k in ("batterie", "plancher", "bobine", "recepteur"))
+    a, o = CAS["pire_cas"]; fin = Nano(watts(b, **a)[0], fin=.6, **o).permanent().lire(); R["controle_maille_C"] = max(abs(fin[k][0] - vues["pire_cas"].lire()[k][0]) for k in ("batterie", "plancher", "bobine", "recepteur"))
     montee = Nano(watts(b, A)[0], 20., fin=1.5).montee(12, 1200)
     r = [q["recepteur"][0] - 20 for _, q in montee]; R["montee"] = dict(recepteur_95pct_h=next(h for (h, _), v in zip(montee, r) if v > .95 * r[-1]), batterie_12h=montee[-1][1]["batterie"][0])
+    v = Bobines(**ENCASTREE); m = v.marche(en.pertes(A, 1)[0]); ni = m["ni"]; e = R["encastree"] = dict(couplage=v.k, plancher_W=m["alu"], acier_W=m["acier"], reste_a_15mm=decalage(15, ecart=ENCASTREE["ecart"])[1], champ_bord_plein_uT=1e6 * v.B(ni, -1j * ni, 135, 14) * np.sqrt(PLEIN / en.pertes(A, 1)[0]))
+    for n in ("nuit_normale", "canicule", "pire_cas"):
+        a, o = CAS[n]; c = Nano(watts(v, **a)[0], encastre=True, **o).permanent(); assert abs(c.bilan) < 1e-4, n; t = c.lire()
+        for k in ("batterie", "recepteur", "bobine", "dessus_plaque"): e[f"{n}_{k}"] = t[k][0]
+    p = PIECES["feuille_alu"]; f = Bobines(**ENCASTREE, piece=p)              # weaker coupling, more current in the floor coil: a forgotten foil gets hotter
+    for s, q in (("", en.pertes(A, 1)[0]), ("_bloc_60W", BLOC)): e[f"feuille_alu{s}_C"] = Nano({"piece": f.marche(q)["piece"]}, 20., piece=(0, .886 * p[0], max(p[1], .5)), encastre=True).permanent().lire()["piece"][0]
     e = R["energie"] = {}
     for c, n in zip(en.MENAGE, ("bas", "probable", "haut")):
         e[f"{n}_traite_h"] = en.autonomie(c)
@@ -123,6 +130,8 @@ CIBLES = [
     ("Boîtier, air des cartes, pire cas, °C", ("boitier", "cartes_pire_cas"), "<=", 55), ("Boîtier, air du bloc, pire cas, °C", ("boitier", "bloc_pire_cas"), "<=", 66),
     ("Inductance ajoutée par 60 cm de fil, %", ("boitier", "fil_inductance_pct"), "<=", 3),
     ("Papier aluminium quand les sondes coupent, °C", ("bobines", "feuille_alu_a_la_coupure_C"), "<=", 85),
+    ("Encastrée : couplage", ("encastree", "couplage"), ">=", .4), ("Encastrée : chaleur dans le plancher, W", ("encastree", "plancher_W"), "<=", .5), ("Encastrée : champ au bord de Nano, µT", ("encastree", "champ_bord_plein_uT"), "<=", 27),
+    ("Encastrée : batterie, pire cas, °C", ("encastree", "pire_cas_batterie"), "<=", 45), ("Encastrée : dessus de la plaque, pire cas, °C", ("encastree", "pire_cas_dessus_plaque"), "<=", 48),
     ("Écart avec la formule de Maxwell, %", ("bobines", "controle_maxwell"), "<=", 3), ("Effet de la maille, °C", ("controle_maille_C",), "<=", .5),
 ]
 A_DECIDER = [("Recharge de 15 à 90 % à 2 A, h", ("energie", "recharge_2A_nuit_h"), "<=", 12), ("Recharge de 15 à 90 % à 3 A, h", ("energie", "recharge_3A_nuit_h"), "<=", 12)]   # 2 A is a condition of the night charge: only its owner changes it

@@ -7,7 +7,7 @@ Conception du 25 décembre 2026, validée par Thibaut. Redessinée le 26 décemb
 > - La plaque, le câble et le boîtier ne changent pas.
 > - L’ancienne place du circuit récepteur est prise par les fusibles, le gros relais et la résistance de frein. Le circuit passe **au-dessus de la barre d’acier**, tenu par la sangle qui y est déjà.
 > - **Sept trous à ajouter dans Nano**, dont six dans les tôles, à mettre au plan de découpe **avant de commander**.
-> - Chaleur : batterie à 22 °C une nuit normale, 37 °C en canicule, 44,5 °C dans le pire cas, pour 45 au plus.
+> - Chaleur : batterie à 22 °C une nuit normale, 37 °C en canicule, 43,7 °C dans le pire cas, pour 45 au plus.
 > - À 2 A, une batterie vide demande **13 h**, moteurs coupés. 30 h si tout reste allumé.
 > - La nuit ne s’ouvre qu’après les cinq conditions de [DECISIONS.md](../../prototype/7-preuves/DECISIONS.md). **Ne rien acheter pour la station avant la réponse de Rebelcell.**
 
@@ -15,11 +15,12 @@ Conception du 25 décembre 2026, validée par Thibaut. Redessinée le 26 décemb
 
 | Question | Avis |
 |---|---|
-| **Percer les tôles dès la première commande ?** Un trou de 16 mm dans l’aluminium et dans chacune des trois tôles d’acier, à X 16,5, Y 0. Deux paires de M3 taraudées dans l’aluminium, à X −127 et 7, Y ±67. Un trou de 12,5 mm dans le fond du berceau | Oui. Au laser, ils ne coûtent presque rien. Après montage, il faut vider le socle et percer 17 mm d’acier. `lot-a-toles.zip` n’est pas encore modifié |
+| **Percer les tôles dès la première commande ?** Un trou de 16 mm dans chacune des trois tôles d’acier, à X 16,5, Y 0. Un trou de 12,5 mm dans le fond du berceau | Oui. Au laser, ils ne coûtent presque rien. Après montage, il faut vider le socle et percer 17 mm d’acier. `lot-a-toles.zip` n’est pas encore modifié |
+| **Commander le plancher avec la fenêtre ?** Une fenêtre de 134 mm, une fente de 12 mm pour les fils, quatre M3 taraudées à X −133 et 13, Y ±73, et la chute de la fenêtre. Voir [Bobine encastrée](#bobine-encastrée) | Oui. Le même plancher sert aux deux versions : si l’essai 13 échoue, la chute rebouche la fenêtre et le bac de 6,5 mm, élargi à 164 mm, se visse dans les mêmes trous |
 | **Couper les moteurs seul, la nuit ?** Aujourd’hui, seul le bouton d’arrêt ouvre le gros relais. La condition 4 ne peut pas être tenue sans quelqu’un | Un second petit relais Pololu 2480, le même que celui des roues, 8 €. Son contact fermé au repos se met en série avec la bobine du gros relais : si le Pi tombe en panne, le bras reste tenu. À relire avec le schéma |
-| **Rester à 2 A ?** | Oui. À 3 A, la nuit suffit, 8 h, mais le pire cas ne passe plus : batterie à 48 °C, air du boîtier à 62 °C côté cartes, pour 55 au plus |
+| **Rester à 2 A ?** | Oui. À 3 A, la nuit suffit, 8 h, mais le pire cas ne passe plus : batterie à 47 °C, air du boîtier à 62 °C côté cartes, pour 55 au plus |
 
-- 3D · [Station de recharge de Nano](https://claude.ai/artifact/EZ84LdBzDcyeRPgRe9G3W2), privée. Onglet « Build it » pour le montage, « Try it » pour voir Nano se garer. Copie dans [`station/project/`](station/project/).
+- 3D · [Station de recharge de Nano](https://claude.ai/artifact/EZ84LdBzDcyeRPgRe9G3W2) et sa variante [bobine encastrée](https://claude.ai/artifact/TdMEudRSKGm3tR7xH672fP), privées. Onglet « Build it » pour le montage, « Try it » pour voir Nano se garer. Copie dans [`station/project/`](station/project/).
 - [Questions au fabricant et essais sur table](essais.md), à faire avant d’imprimer.
 
 ![Nano arrive de côté sur sa plaque](station/arrivee.jpg)
@@ -85,7 +86,7 @@ Une plaque de 9 mm, cachée sous Nano. Un câble plat. Un seul boîtier, avec le
 | Support | Posé sur la barre d’acier, X 28 à 107. La sangle de la barre passe par-dessus. **Aucune vis, aucun taraudage dans l’acier** |
 | Circuit récepteur | À plat sur ce support, X 15 à 105, Y 14 à 104, à 92 mm du sol. Carrée, la carte se pose dans les quatre sens |
 | Carte de protection, à faire | Sur le même support, côté droit, 68 × 28 mm réservés |
-| Thermostat | Collé sur le flanc de la batterie, face au circuit : le point le plus chaud |
+| Thermostat | Collé sur le flanc de la batterie, face au circuit : le point le plus chaud. L’adhésif aluminium qui le tient couvre tout ce flanc, 12 cm × 50 mm, à 95 mm des cosses |
 | Sortie | Sur la ligne de charge existante. Le fil rouge C3f et le noir C3i sont coupés sous la carte, leurs quatre bouts y montent. Le fusible F3 de 5 A les protège |
 
 **Compatibilité avec le socle du 26 décembre**
@@ -111,6 +112,46 @@ Une plaque de 9 mm, cachée sous Nano. Un câble plat. Un seul boîtier, avec le
 
 Supposé, à reprendre sur les pièces reçues : place des composants et des bornes sur les deux circuits, diamètre des fils de bobine, place des cosses de la batterie.
 
+## Bobine encastrée
+
+Variante dessinée le 27 décembre, à la demande de Thibaut. **La bosse passe de 6,5 à 3 mm.** Le choix se fait à l’[essai 13](essais.md).
+
+![La bobine sous le plancher aujourd’hui, dans le plancher avec la variante](station/encastree.jpg)
+
+La bobine descend dans une fenêtre découpée dans le plancher d’aluminium. Le lest ne change pas. Du haut vers le bas :
+
+| Pièce | Hauteur au-dessus du sol |
+|---|---|
+| Lest en acier, avec son trou de 16 mm | à partir de 32 mm |
+| Feuille d’aluminium de 0,5 mm, 130 × 130 mm, collée sous le lest | 31,5 à 32 mm |
+| Bobine et ferrite, dans la fenêtre de 134 mm | 26 à 31,5 mm |
+| Peau imprimée de 3 mm, 1 mm sous la bobine, 4 vis M3 × 6 | 25 à 28 mm |
+
+| | Sous le plancher | Encastrée |
+|---|---|---|
+| Bosse | 6,5 mm | **3 mm** |
+| Garde au sol, au centre | 21,5 mm | **25 mm** |
+| Libre au-dessus de la plaque | 12,5 mm | **16 mm** |
+| Écart de bobine à bobine, 15 à 35 sur la fiche | 15,5 mm | 19 mm |
+| Couplage, 0,40 au moins | 0,58 | 0,50 |
+| Chaleur dans le plancher et le lest | 0,14 W | 0,15 W |
+| Batterie, pire cas | 43,7 °C | 43,7 °C |
+| Champ au bord de Nano, module non bridé, 27 µT au plus | 7,7 µT | 8,2 µT |
+| Papier aluminium oublié, à 23 W, sans aucune coupure | 97 °C | 104 °C |
+| Masse | | −190 g |
+| Marge au freinage, 10 mm au moins | 12,8 mm | 12,2 mm |
+| Pièces en plus | | une feuille d’aluminium |
+
+- **Le risque** · La bobine est entourée d’aluminium à 7 mm. La détection d’objet du TE03 peut le prendre pour un objet oublié, plus facilement que dans la version actuelle. Aucun calcul ne le dit : c’est l’essai 13.
+- **Un papier aluminium oublié chauffe un peu plus** · Le couplage est plus faible, la bobine du sol prend plus de courant. Les sondes coupent toujours quand il est à 78 °C.
+- **Fente à ébavurer** · Les fils de la bobine passent à 2 mm de son bord, sans tube de silicone à cet endroit.
+- **La feuille de 0,5 mm est nécessaire.** Sans elle, l’acier chauffe de 0,9 W, pour 0,5 W visés. Elle doit couvrir la fenêtre à 5 mm près de chaque côté.
+- **Le plancher reste assez raide** · Il ne fait que 4 % de la raideur du socle, le lest fait le reste. La fenêtre en retire la moitié. Estimé à la main.
+- **Pourquoi pas zéro ?** Il faudrait aussi ouvrir la tôle de lest de 5 mm : une deuxième tôle à refaire, 580 g de lest en moins tout en bas, pour 1 mm gagné.
+- Pièces de la variante dans [`station/encastree/`](station/encastree/), une par une. Le reste est commun.
+
+![Le dessous de Nano, avec la peau de 3 mm](station/dessous.jpg)
+
 ## La coupure indépendante
 
 Condition 3 de la charge de nuit. Elle marche sans le Pi et sans le logiciel. **La place est dessinée, pas le schéma.**
@@ -122,7 +163,7 @@ Condition 3 de la charge de nuit. Elle marche sans le Pi et sans le logiciel. **
 | Thermostat | la batterie passe 45 °C. Ces pièces ont ± 5 °C : il s’ouvre entre 40 et 50 °C |
 | Batterie | son propre circuit coupe aussi. Rebelcell ne publie pas les seuils |
 
-- En canicule, le thermostat lit 37 °C (calculé) : il ne coupe pas à tort.
+- En canicule, le thermostat lit 36 °C (calculé) : il ne coupe pas à tort.
 - Le seuil de 50 °C, dans le mauvais cas, dépasse les 45 °C de la notice. Un modèle à ± 3 °C serait mieux, s’il existe avec une fiche.
 - La carte mesure aussi le courant de charge, pour l’accostage et l’alerte. Le nouveau socle n’avait plus cette mesure.
 - **À faire relire par quelqu’un de qualifié avant tout essai.**
@@ -169,16 +210,17 @@ Modèle 3D du nouveau socle posé sur la plaque, en régime établi. Échange av
 
 | | Batterie | Dessus de la plaque | Circuit récepteur |
 |---|---|---|---|
-| **Nuit normale, 20 °C, 2 A** | **22 °C** | 21 °C | 36 °C |
-| **Canicule, 35 °C, 2 A** | **37 °C** | 36 °C | 51 °C |
-| Pire cas : 35 °C, housse, tapis, tout allumé, module non bridé | **44,5 °C**, pour 45 au plus | 40 °C | 70 °C |
-| 3 A, canicule | 39 °C | 36 °C | 59 °C |
-| 3 A, pire cas | **48 °C : refusé** | 41 °C | 87 °C |
+| **Nuit normale, 20 °C, 2 A** | **22 °C** | 21 °C | 37 °C |
+| **Canicule, 35 °C, 2 A** | **37 °C** | 36 °C | 52 °C |
+| Pire cas : 35 °C, housse, tapis, tout allumé, module non bridé | **43,7 °C**, pour 45 au plus | 40 °C | 71 °C |
+| 3 A, canicule | 38 °C | 36 °C | 60 °C |
+| 3 A, pire cas | **47 °C : refusé** | 41 °C | 89 °C |
 
 - **Le point chaud est le circuit récepteur**, 2,8 W. Il chauffe la batterie par son flanc, à travers 7,5 mm d’air. Une nuit normale, c’est 2 °C de plus que la pièce.
+- **L’adhésif aluminium sur ce flanc est nécessaire** : il renvoie la chaleur du circuit. Sans lui, le pire cas donne 45,1 °C, au-dessus de la limite. Les 44,5 °C écrits ici le matin du 27 décembre étaient trop bas : le calcul lisait la batterie trop loin de sa face chaude.
 - La barre d’acier de 2 kg, juste dessous, étale cette chaleur.
 - Le reste ne compte pas : 0,2 W dans les bobines et le plancher, 0,3 W dans la batterie.
-- Le pire cas passe avec 0,5 °C de marge, moins que l’erreur du calcul. Les conditions de la nuit l’écartent : sol dur, moteurs coupés, rien sur Nano. **Pas de housse pendant la charge.**
+- Le pire cas passe avec 1,3 °C de marge, moins que l’erreur du calcul. Les conditions de la nuit l’écartent : sol dur, moteurs coupés, rien sur Nano. **Pas de housse pendant la charge.**
 - Le support en PETG reste sous 55 °C.
 
 | Air dans le boîtier | Côté cartes | Côté bloc |
@@ -211,7 +253,7 @@ Le calcul suppose que l’objet chauffe autant hors du centre qu’au centre. À
 
 `uv run --no-project 3d-builds/recharge/source/place.py` cherche les contacts entre la station, le récepteur et Nano, et compare les tailles du modèle de chaleur à celles des pièces. C’est le contrôle `station`.
 
-`source/rendu.py` refait les trois images de Nano à partir de la 3D.
+`source/rendu.py` refait les images de Nano à partir de la 3D. `source/variante.py` assemble le projet 3D de la bobine encastrée. Les deux contrôles couvrent aussi cette version.
 
 Estimé, à mesurer : rendement du module à 12,3 V et 2 A (80 %, de 73 à 86 %), ferrite et bobinage du TE03, fréquence, consommation de Nano, échange avec l’air (± 30 %).
 

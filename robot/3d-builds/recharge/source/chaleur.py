@@ -10,7 +10,7 @@ MAT = {
     "beton": (1.4, 1.4, 2.0e6, 8.), "parquet": (.15, .15, 1.0e6, 8.), "plastique": (.25, .25, 1.6e6, 8.),
     "bobine": (3., 1., 2.8e6, 8.), "plancher": (170., 170., 2.43e6, 3.5), "lest": (50., 50., 3.7e6, 4.),
     "joint": (.5, .5, 1e6, 4.), "batterie": (1., 1., 1.6e6, 8.), "barre": (50., 10., 3.7e6, 8.),
-    "fond": (.09, .09, 5e5, 4.), "sous_carte": (.026, .064, 1.2e3, 5.), "interstice": (.064, .064, 1.2e3, 5.),
+    "fond": (.09, .09, 5e5, 4.), "sous_carte": (.026, .064, 1.2e3, 5.), "interstice": (.036, .036, 1.2e3, 5.),
     "carte": (8., 8., 1.5e6, 9.), "boitier": (20., 20., 2.0e6, 8.), "petg": (.2, .2, 1.5e6, 8.),
     "piece": (60., 60., 3.6e6, 8.), "lame": (.026, .04, 1.2e3, 5.), "entrefer": (.026, .087, 1.2e3, 5.),
 }
@@ -28,10 +28,12 @@ def axe(points, zones, gros):
 DX = 60                                   # the coil centre is the origin: it sits at X -60 on Nano
 
 
-def boites(piece=None):
-    """(name, material, x0, x1, y0, y1, z0, z1), painted in order. Nano's boxes are written in its own axes, then moved by DX"""
+def boites(piece=None, encastre=False):
+    """(name, material, x0, x1, y0, y1, z0, z1), painted in order. Nano's boxes are written in its own axes, then moved by DX.
+    encastre: the coil sits in a window of the aluminium plate, on a 0.5 mm aluminium sheet, closed by a 3 mm skin"""
     N = [("lame", "lame", -325, 325, -135, 135, 0, 28)]
-    # berceau floor: 3 mm of PETG, 70 % windows under the battery and the bar. Thin air under the receiver board and beside the battery: conduction and radiation only
+    # berceau floor: 3 mm of PETG, 70 % windows under the battery and the bar. Thin air under the receiver board and beside the battery: conduction and radiation only.
+    # Beside the battery, aluminium tape on its flank cuts the radiation: emissivity 0.1 instead of 0.9, .036 W/mK in all instead of .064
     R = [("plancher", "plancher", -296, 296, -80, 80, 28, 32), ("plancher", "plancher", -190, 190, -130, 130, 28, 32),
          ("joint", "joint", -188, 188, -123, 119, 32, 33), ("lest", "lest", -188, 188, -123, 119, 33, 49),
          ("platine", "petg", -190, -91, -123, 119, 49, 52), ("fond", "petg", -91, 109, -123, -44, 49, 52), ("fond", "fond", -91, 109, -44, 119, 49, 52),
@@ -41,20 +43,22 @@ def boites(piece=None):
          ("calculateur", "boitier", 28, 118, -113, -94, 61, 117.5), ("convertisseur", "boitier", -77, -14, -120, -104, 54, 81),
          ("cartes_servo", "carte", -70, -28, -101, -68, 57, 67.6), ("relais", "boitier", -183.5, -155, -104.5, -48.5, 68, 96)]
     m = lambda L: [(n, k, a + DX, b + DX, *r) for n, k, a, b, *r in L]
-    B = [("sol", "beton", -500, 500, -350, 350, -80, -14), ("sol", "parquet", -500, 500, -350, 350, -14, 0), *m(N), ("entrefer", "entrefer", -75, 75, -75, 75, 9, 21.5),
+    B = [("sol", "beton", -500, 500, -350, 350, -80, -14), ("sol", "parquet", -500, 500, -350, 350, -14, 0), *m(N), ("entrefer", "entrefer", -75, 75, -75, 75, 9, 25 if encastre else 21.5),
          ("plaque", "plastique", -75, 75, -75, 75, 0, 9), ("bobine_sol", "bobine", -60, 60, -60, 60, 1.5, 7),
-         ("capot", "plastique", -76, 76, -76, 76, 21.5, 28), ("bobine", "bobine", -60, 60, -60, 60, 22.5, 28), *m(R)]
+         *([] if encastre else [("capot", "plastique", -76, 76, -76, 76, 21.5, 28), ("bobine", "bobine", -60, 60, -60, 60, 22.5, 28)]), *m(R)]
+    if encastre: B += [("capot", "plastique", -80, 80, -80, 80, 25, 28), ("fenetre", "lame", -67, 67, -67, 67, 28, 32), ("plancher", "plancher", -65, 65, -65, 65, 31.5, 32), ("bobine", "bobine", -60, 60, -60, 60, 26, 31.5)]
     if piece:
         x, r, e = piece; B.append(("piece", "piece", x - r, x + r, -r, r, 9, 9 + e))
     return B
 
 
 class Nano:
-    def __init__(s, watts, ambiante=20., piece=None, housse=False, film=1., fin=1., sol="parquet"):
-        B = boites(piece); s.Ta = ambiante; s.watts = watts
+    def __init__(s, watts, ambiante=20., piece=None, housse=False, film=1., fin=1., sol="parquet", encastre=False):
+        B = boites(piece, encastre); s.Ta = ambiante; s.watts = watts
         lim = lambda i: [v for b in B for v in b[2 + 2 * i:4 + 2 * i]]
         fx = [(-80, 170, 7.5 * fin)] + ([(piece[0] - 1.5 * piece[1], piece[0] + 1.5 * piece[1], 2.)] if piece else [])
-        x = axe(lim(0) + [-325 + DX, 325 + DX], fx, 25 * fin); y = axe(lim(1) + [-135, 135], [(-80, 80, 7.5 * fin)] + ([(-1.5 * piece[1], 1.5 * piece[1], 2.)] if piece else []), 20 * fin)
+        # X 7: a thin cell on the battery's hot face, or its hottest point is read too deep, 0.6 °C too low in the worst case
+        x = axe(lim(0) + [-325 + DX, 325 + DX, 7 + DX], fx, 25 * fin); y = axe(lim(1) + [-135, 135], [(-80, 80, 7.5 * fin)] + ([(-1.5 * piece[1], 1.5 * piece[1], 2.)] if piece else []), 20 * fin)
         z = axe(lim(2) + [200], [(-14, 0, 5 * fin), (0, 33, 3 * fin), (33, 145, 9 * fin)], 30 * fin); s.x, s.y, s.z = x, y, z
         dx, dy, dz = (np.diff(v) * 1e-3 for v in (x, y, z)); X, Y, Z = np.meshgrid(*[(v[1:] + v[:-1]) / 2 for v in (x, y, z)], indexing="ij")
         n = X.shape; s.n = n; nom = np.full(n, -1); kh = np.zeros(n); kv = np.zeros(n); C = np.zeros(n); hf = np.zeros(n); s.noms = []

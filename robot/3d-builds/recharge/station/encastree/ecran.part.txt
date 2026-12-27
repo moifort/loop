@@ -1,0 +1,12 @@
+partdown 3
+part "Feuille d’aluminium, derrière la bobine" {
+  material "1050 aluminium" (density: 2700 kg/m3)
+  bought
+  designation "Feuille d’aluminium de 0,5 mm, 130 × 130 mm, adhésif double face fin"
+  color "#d5dade"
+  // Collée sous le lest, dans la fenêtre. Elle arrête le champ qui sort de la ferrite : l’acier ne chauffe pas
+
+  sketch plan on xy(31.5 mm) { feuille = rect(130 mm, 130 mm, center: [-60 mm, 0], corner: 3 mm) }
+  feuille = extrude(plan, 0.49 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

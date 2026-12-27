@@ -2,7 +2,7 @@ partdown 3
 part "Thermostat, sur le flanc de la batterie" {
   material "PA66"
   bought
-  designation "1 thermostat à ouverture, 45 °C, 12 V continu et 5 A, avec fiche de son fabricant. 5 cm d’adhésif aluminium"
+  designation "1 thermostat à ouverture, 45 °C, 12 V continu et 5 A, avec fiche de son fabricant. 12 cm d’adhésif aluminium de 50 mm"
   color "#e03131"
   // Fermé au repos, il s’ouvre à 45 °C et coupe la charge tout seul. Collé sur la batterie en face du circuit récepteur, là où le calcul la trouve la plus chaude
   // rough: encombrement courant de ces thermostats, 20 × 8 × 3,5 mm. Référence à choisir sur fiche

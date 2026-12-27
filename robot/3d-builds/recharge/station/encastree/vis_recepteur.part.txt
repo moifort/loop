@@ -1,0 +1,14 @@
+partdown 3
+part "Vis du récepteur : 4 M3" {
+  material "304 stainless"
+  bought
+  designation "4 vis M3 × 6 fraisées"
+  color "#8a9099"
+  // Dans le plancher taraudé. Le circuit, lui, n’a aucune vis : la sangle de la barre tient son support
+
+  sketch tiges_plan on xy(25.1 mm) { tiges = repeat(circle(d: 2.5 mm), at: [[-133 mm, 73 mm], [-133 mm, -73 mm], [13 mm, 73 mm], [13 mm, -73 mm]]) }
+  tiges = extrude(tiges_plan, 6 mm)
+  sketch tetes_plan on xy(25.1 mm) { tetes = repeat(circle(d: 6 mm), at: [[-133 mm, 73 mm], [-133 mm, -73 mm], [13 mm, 73 mm], [13 mm, -73 mm]]) }
+  tetes = extrude(tetes_plan, 1.7 mm, draft: 45 deg)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
