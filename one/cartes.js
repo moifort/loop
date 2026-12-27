@@ -81,10 +81,13 @@ function pousse(u) { const p = PORTE(u), a = (p - 2.97) * rad, e = ECART(p) + 90
 // on its rounds: the hand looks to one side, to the other, then up at the alarm
 const BIP = [680, 0, 1927]
 function guette(u) { const v = sm(-.35, .45, u), a = 26 * Math.sin(3.6 * (u + 1)) * (1 - v), m = autour(mel(690, 610, v), a, mel(1180, 1330, v)), x = m[0] + RONDE(u); return { main: [x, m[1], m[2]], f: mel(2, -Math.atan2(BIP[2] - m[2], BIP[0] - x) / rad, v), j7: 34 } }
-// made in France: the whole arm waves the flag from side to side, J2 turns and nothing else moves. It comes back to where it started
+// made in France: One waves the flag as a person does. The body leads, the shoulder follows, then the elbow, then the wrist, each a little later than the one before (retard, in radians of a wave); the hand draws a flat eight,
+// rises in the middle and sinks at both ends, and the stick trails behind it, then flicks over. The second of the three waves is the widest. The fingers do not move: they hold the stick. It ends where it started
+const SALUT = { j1: 0, j2: 5, j3: 15, j4: -101, j5: 72, j6: -90, j7: 10 }
 function salue(u) {
-  const e = etape(u), w = (1 - Math.cos(TAU * 3 * u)) * e(0, .12) * (1 - e(.76, .97))
-  return { main: autour(760, -4 - 35 * w, 1500), f: -8, j7: 10 }
+  const e = etape(u), A = e(0, .16) * (1 - e(.74, .98)) * (.86 + .14 * Math.sin(Math.PI * u) ** 2), f = TAU * 3 * u, onde = (retard, n = 1) => Math.sin(n * f - retard), va = retard => 1 - Math.cos(f - retard), d = {}
+  d.j1 = -6 * va(-.45) + 2.5; d.j2 = 35 * va(0); d.j3 = 7 * onde(-1.2, 2); d.j4 = 11 * onde(-.6, 2) - 6 * onde(.5); d.j5 = -.7 * (d.j3 + d.j4) + 9 * onde(.9, 2); d.j6 = 27 * onde(.55)
+  const q = { ...SALUT }; for (const j in d) q[j] += A * d[j]; return { q }
 }
 
 /* ---------- what moves around One ---------- */
