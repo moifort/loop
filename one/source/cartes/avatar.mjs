@@ -2,7 +2,7 @@
 //   PY=python3 node avatar.mjs ../../images        needs puppeteer-core, Chrome, the page served on port 8766, and a Python that has Pillow
 import p from 'puppeteer-core'; import fs from 'fs'; import os from 'os'; import path from 'path'; import { execFileSync } from 'child_process'
 setTimeout(() => { console.log('timeout'); process.exit(1) }, 100000)
-const dst = path.resolve(process.argv[2]), N = 20, PX = 272, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'avatar-'))      // N: pictures a second. PX: twice what the page shows
+const dst = path.resolve(process.argv[2]), N = 20, PX = 280, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'avatar-'))      // N: pictures a second. PX: twice what the page shows
 const b = await p.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu'] }), g = await b.newPage(); g.on('pageerror', e => console.log('!', e.message))
 await g.setViewport({ width: 1200, height: 800, deviceScaleFactor: 2 }); await g.goto('http://localhost:8766/one/?lang=fr'); await g.waitForFunction('window.ONE', { timeout: 25000 })
 const l = await g.evaluate(async (N, PX) => { ONE.va(ONE.FIN); const V = await ONE.cartes(), c = await V.monte('france'), n = c.s * N, o = V.feuille(PX, PX), x = o.getContext('2d'), R = []; for (let i = 0; i <= n; i++) { V.dessine(c, i / n, x, PX, PX, 3); R.push(o.toDataURL().split(',')[1]) } return R }, N, PX); await b.close()

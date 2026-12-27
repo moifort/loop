@@ -26,19 +26,18 @@ export const CARTES = {
   placards: { s: 4, lin: true, decor: 'placard', geste: pousse, plus: ({ parts }) => u => { parts[100][0].rotation.z = (PORTE(u) + 50) * rad }, vue: { c: [515, 100, 1000], az: -74, el: 7, h: 2340 }, t: T2 },
   sale: { s: 7, lin: true, decor: 'sale', base: u => [ROULE_S(u), 0, 0], geste: ramasse, pris: [.12, .185], lache: .765, bac: [690, 15], plus: chaussette, vue: { c: [200, -60, 650], az: -76, el: 14, h: 1960 }, t: G },
   chaussures: { s: 6.5, lin: true, decor: 'tapis', outil: '@1', debout: -90, base: u => [ROULE(u) + 261, 0, 0], geste: pose_, vue: { c: [190, -150, 330], az: -80, el: 14, h: 1240 }, t: G },
-  dimensions: { s: 6.4, lin: true, plie: true, vire: true, base: u => [0, 0, CAP_T(u)], cotes: tailles, vue: { c: [0, 0, 345], az: -90, el: 9, h: 1130 }, t: G },
+  dimensions: { s: 6.4, lin: true, plie: true, vire: true, base: u => [0, 0, CAP_T(u)], cotes: tailles, vue: { c: [0, 0, 322], az: -90, el: 9, h: 1215 }, t: G },
   hauteur: { s: 6.4, lin: true, image: 1, q: (u, { nano }) => nano(u), outil: '@0', plus: colonne, cotes: hauteurs, vue: { c: [75, 0, 900], az: -78, el: 9, h: 2300 }, t: G },
   portee: { s: 6, lin: true, image: .34, decor: 'portee', outil: '@4', debout: 35, base: [0, 261, 90], geste: loin, cotes: distance, vue: { c: [455, 60, 675], az: -118, el: 15, h: 1660 }, t: G },
   autonomie: { plie: true, charge: true, vue: { c: [0, 0, 330], az: -72, el: 19, h: 1600 }, t: P },
   bras: { outil: '@4', debout: 35, geste: u => ({ main: [700 - 120 * u * u, 0, 1190 + 170 * u], f: 8 - 14 * u, j7: 67 }), vue: { c: [430, 0, 1190], az: -76, el: 8, h: 960 }, t: P },
   vision: { s: DUREE, lin: true, image: 1, prepare, q: articule, base: u => [0, 0, tour(u)], camera, plus: voit, cotes: reperes, t: G },
-  ia: { geste: u => ({ main: [640 + 105 * u, 130 * u, HAUT(u)], f: 18 - 14 * u, j7: 30 }), filtre: /^(calculateur|cable|faisceau_|carte|hub_usb|camera_)/, teinte: b => b.f === 'calculateur' || b.mat === 3, onde: true, lueur: 'calculateur', vue: { c: [60, 0, 660], az: -74, el: 9, h: 1560 }, t: G },
   connecte: { s: 6, lin: true, image: 1, decor: 'connecte', geste: u => { const v = adouci(clamp((u - .3) / .5)); return { main: autour(mel(640, 700, v), mel(-14, 24, v), mel(1180, 1290, v)), f: mel(14, -4, v), j7: 26 } }, plus: maison, vue: { c: [20, 0, 941], az: -76, el: 7, h: 2148 }, t: [1780, 1432] },
   reparer: { pieces: true, t: L4 },
-  france: { s: 5, lin: true, geste: salue, plus: drapeau, vue: { c: [0, 0, 960], az: -46, el: 11, h: 2460, dx: -.1 }, t: [272, 272] },      // not a card: the avatar of the page, at the bottom right (source/cartes/avatar.mjs)
+  france: { s: 6, lin: true, geste: salue, plus: drapeau, vue: { c: [0, 0, 1548], az: -46, el: 9, h: 1500 }, t: [280, 280] },      // not a card: the avatar of the page, at the bottom right (source/cartes/avatar.mjs)
   app: { plie: true, vue: { c: [0, 0, 292], az: -62, el: 12, h: 1167 }, t: [1240, 1040] },      // not a card either: the picture on the iPhone
 }
-const HAUT = par(1050, 1330, 1240), JAUGE = par(0, .72, 1), IMPULSION = par(-.25, .4, 1.25), RONDE = u => mel(-330, 70, sm(-1, .35, u))      // the height of a hand that shows itself, how full the battery, how far the impulse has come, how far One is on its rounds
+const JAUGE = par(0, .72, 1), RONDE = u => mel(-330, 70, sm(-1, .35, u))      // how full the battery, how far One is on its rounds
 // the way of the cloth: rows of length L, e apart, each back from the one before, with a half turn between them. The same speed all along
 const lacet = (u, L, e, n) => { let d = clamp(u) * (n * L + (n - 1) * Math.PI * e / 2); for (let k = 0; ; k++) { const r = k % 2; if (d <= L || k === n - 1) return [r ? L - d : d, k * e]; d -= L; const a = 2 * d / e; if (a < Math.PI) return [(r ? 0 : L) + (r ? -1 : 1) * e / 2 * Math.sin(a), k * e + e / 2 * (1 - Math.cos(a))]; d -= Math.PI * e / 2 } }
 const TABLE = u => { const [d, k] = lacet(u, 351, 140, 2); return [985 - k, 13 - d / 351 * 22] }, DEJA = .13, VITRE = u => { const [d, k] = lacet(u, 280, 140, 4); return [400 + d, 1735 - k] }      // on the table: the distance from J2 and the angle. On the pane: x and z, and how far it has gone on the picture
@@ -84,7 +83,7 @@ function guette(u) { const v = sm(-.35, .45, u), a = 26 * Math.sin(3.6 * (u + 1)
 // made in France: the whole arm waves the flag from side to side, J2 turns and nothing else moves. It comes back to where it started
 function salue(u) {
   const e = etape(u), w = (1 - Math.cos(TAU * 3 * u)) * e(0, .12) * (1 - e(.76, .97))
-  return { main: autour(640, 10 - 37 * w, 1270), f: 4, j7: 10 }
+  return { main: autour(640, -4 - 35 * w, 1270), f: 4, j7: 10 }
 }
 
 /* ---------- what moves around One ---------- */
@@ -150,12 +149,12 @@ function colonne({ T, g, c, matiere }) {
   const m = new T.Mesh(new T.BoxGeometry(150, 150, 1800).translate(0, 0, -900), new T.MeshStandardMaterial({ color: '#f3f2ef', roughness: .5, clippingPlanes: matiere.clippingPlanes, clipShadows: true })); m.castShadow = m.receiveShadow = true; g.add(m)
   return u => { const h = nano('socle', u); m.visible = h > .002; m.position.set(...HAUT_180, 1800 * h) }
 }
-// the measures: from a to b, what is written, how visible, and on which side of the line. One folded turns on itself and its sizes turn with it: each side shows its own when it faces the visitor
+// the measures: from a to b, what is written, how visible, and on which side of the line. One folded turns on itself and its sizes turn with it: each side shows its own when it faces the visitor, and the height goes round with the base, at its back or on its side, whichever stands clear of the ring
 const EN = window.__EN, metres = x => x.toFixed(2).replace('.', EN ? '.' : ',') + ' m'
 function hauteurs(u, trait) { const h = nano('socle', u); trait(0, [-430, 0, 0], [-430, 0, 1288], metres(1.29), sm(3.5, 3.6, nano('t', u)), 'g'); trait(1, [620, -18.9, 0], [620, -18.9, 1800 * h], metres(1.8 * h), sm(.05, .2, h), 'd') }
 function tailles(u, trait) {
   const a = CAP_T(u) * rad, c = Math.cos(a), s = Math.sin(a), p = (x, y) => [x * c - y * s, x * s + y * c, 0], vu = f => sm(.12, .5, f)      // vu: how much a side faces the visitor, who is at -y
-  trait(0, [-440, 0, 0], [-440, 0, 771], '77 cm', 1, 'g'); const y = c > 0 ? -205 : 205, x = s < 0 ? 395 : -395
+  const k = Math.abs(c), bout = k > .5, h = bout ? p(-425, 0) : p(0, 265); trait(0, h, [h[0], h[1], 771], '77 cm', bout ? sm(.5, .64, k) : 1 - sm(.36, .5, k), h[0] < 0 ? 'g' : 'd'); const y = c > 0 ? -205 : 205, x = s < 0 ? 395 : -395
   trait(1, p(-325, y), p(325, y), '65 cm', vu(Math.abs(c)), 'b'); trait(2, p(x, -135), p(x, 135), '27 cm', vu(Math.abs(s)), 'b')
 }
 // how far it reaches: a mug, 80 cm past the edge of a table 75 cm high. One stands along the table, as in the simulator (Débarrasser la table). Worked out with its masses of 27 December 2026 and 500 g in the hand, it could go to 86 cm there, and to 93 cm above a worktop
@@ -213,11 +212,6 @@ export default function cartes(K) {
     g.visible = false; monde.add(g); if (salle) piece(salle, g)
     if (c.outil) { const o = c.o = new T.Group(); o.matrixAutoUpdate = false; g.add(o); if (outil) piece(outil, o); else { const k = CHOSES[+c.outil[1]], m = new T.Mesh(k.geometry, k.material); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; o.add(m) } }
     c.bouge = c.plus?.({ T, g, c, parts, PRES, C, LI, nomL, pose, plan: plan(c), matiere: chaud, serre: u => etat(c, u).q.j7, paume: u => { const { q, b } = etat(c, u); return m1.makeRotationZ(b[2] * rad).setPosition(b[0], b[1], 0).multiply(pose(q, TMP)[nomL.paume]) } })
-    if (c.filtre) {      // the pieces that matter, alone: a list of what to draw for each material
-      c.teints = C.filter(b => c.filtre.test(b.f) && c.teinte(b)); for (const L of LOTS) L.niv[nom] = [L.niv[0][0], new Int32Array(L.niv[0][1])]
-      for (const b of C) if (!c.filtre.test(b.f)) b.lot.niv[nom][1][b.id] = 0
-      if (c.onde) { const R = { chassis: .06, s2_1: .25, s3_1: .46, bras: .66, avant_bras: .82, poignet: .93, paume: 1 }, N = { j1: .15, j2: .35, j3: .56, j4: .74, j5: .88, j6: .97 }; for (const b of c.teints) b.loin = b.f === 'calculateur' ? 0 : R[LI[b.l].n] ?? N[LI[b.l].n.split('_')[1]]; c.fil = c.teints.filter((b, i, l) => b.loin === 0 || b.f.startsWith('cables_') && l.findIndex(x => x.loin === b.loin && x.f.startsWith('cables_')) === i).sort((a, b) => a.loin - b.loin) }
-    }
     if (c.pieces) c.vol = envol()
     c.pret = true; return c
   }
@@ -248,7 +242,7 @@ export default function cartes(K) {
   // what is written over the picture, a line d and a word: kept in c.traits (images.mjs), and drawn in the page if the card is there
   const note = c => (k, t) => {
     t.o = +t.o.toFixed(3); c.traits[k] = t; const g = c.svg?.children[k]; if (!g) return
-    g.style.opacity = t.o; const [p, e] = g.children; p.setAttribute('d', t.d); e.setAttribute('x', t.x); e.setAttribute('y', t.y); if (e.textContent !== t.texte) e.textContent = t.texte
+    g.style.opacity = t.o; const [p, e] = g.children; p.setAttribute('d', t.d); e.setAttribute('x', t.x); e.setAttribute('y', t.y); e.setAttribute('text-anchor', { g: 'end', d: 'start', b: 'middle' }[t.ou] ?? 'middle'); if (e.textContent !== t.texte) e.textContent = t.texte
   }
   const trait = c => (k, a, b, texte, o, ou) => {      // a measure, from a to b
     const [A, B] = [a, b].map(plan(c).vu), X = B[0] - A[0], Y = B[1] - A[1], D = Math.hypot(X, Y) || 1, n = [-Y / D * 13, X / D * 13], f = (p, s) => `${(p[0] + s * n[0]).toFixed(1)} ${(p[1] + s * n[1]).toFixed(1)}`, m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]
@@ -266,18 +260,10 @@ export default function cartes(K) {
       if (c.o) { tenu(c, e.g, LI[nomL.paume].BL, c.o.matrix, u); c.o.matrixWorldNeedsUpdate = true }
       if (c.charge) K.chargeur(0, true, 1, JAUGE(u), 1, fr(1.25 * u + .1))
     }
-    const front = IMPULSION(u)      // onde: an impulse goes from the computer, 0, to the hand, 1
     vise(vue); c.bouge?.(u, cadre[1], b0, LI[nomL.paume].BL)
-    if (c.filtre) for (const b of c.teints) { const f = c.onde ? Math.exp(-(((b.loin - front) / .1) ** 2)) : 0; b.lot.setColorAt(b.id, coul.set(OR).multiplyScalar((b.mat === 3 ? 1.5 : 2.4) * (1 + f))) }
     tout()
     tire(vue); c.cotes?.(u, trait(c), note(c), plan(c), C)
-    if (c.filtre) {      // the whole robot, pale, then only the pieces that matter
-      x.globalAlpha = .2; colle(x, L, H); x.globalAlpha = 1
-      const halo = (p, r, f) => { p.project(cam); const X = (p.x + 1) / 2 * L, Y = (1 - p.y) / 2 * H, g = x.createRadialGradient(X, Y, 0, X, Y, H * r); g.addColorStop(0, `rgba(255,90,20,${.45 * f})`); g.addColorStop(.4, `rgba(255,90,20,${.15 * f})`); g.addColorStop(1, 'rgba(255,90,20,0)'); x.fillStyle = g; x.fillRect(0, 0, L, H) }
-      if (c.lueur) { const b = c.teints.find(b => b.f === c.lueur); halo(v1.copy(b.c).applyMatrix4(b.M4), .2, .8 + .35 * Math.cos(TAU * u)) }
-      if (c.onde && front > 0 && front < 1) { const k = c.fil, i = Math.max(1, k.findIndex(b => b.loin >= front)), a = k[i - 1], b = k[i]; halo(v1.copy(a.c).applyMatrix4(a.M4).lerp(v2.copy(b.c).applyMatrix4(b.M4), (front - a.loin) / (b.loin - a.loin || 1)), .13, 1.5 * Math.min(1, 6 * front, 6 * (1 - front))) }
-      contact.cache(); for (const B of LOTS) K.dessine3(B, c.nom); tire(vue); colle(x, L, H); for (const B of LOTS) K.dessine3(B, 0); for (const b of c.teints) b.lot.setColorAt(b.id, coul.set(b.c0))
-    } else colle(x, L, H)
+    colle(x, L, H)
     c.g.visible = false; metal.metalness = .92; rendu.setScissorTest(false); rendu.setViewport(0, 0, toile.width / pr, toile.height / pr)
   }
   for (const n in CARTES) CARTES[n].nom = n

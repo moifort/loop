@@ -67,8 +67,9 @@ export default async function ({ T, toile, rendu, scene, monde, C, place, contac
 
   await rendu.compileAsync(foule, cam, scene).catch(() => {})      // ahead of the first picture, so that the page does not stop
   const ecran = boite.querySelector('canvas'), x2 = ecran.getContext('2d'), dits = [...boite.querySelectorAll('.dit')]
-  let tete = .26, sous = .26, temps = 0, p = -1, but = 0, L = 0, H = 0, W = 0, Hc = 0, vus = 0
-  function mesure() { W = ecran.clientWidth; Hc = ecran.clientHeight; const fin = e => e.offsetTop + e.offsetHeight; tete = (fin(dits[0]) + 22) / Hc; sous = (Math.max(...dits.map(fin)) + 22) / Hc; const d = Math.min(2, devicePixelRatio, toile.width / W, toile.height / Hc); L = Math.round(W * d); H = Math.round(Hc * d); if (ecran.width !== L || ecran.height !== H) { ecran.width = L; ecran.height = H } }
+  const nb = [1, 2].map(i => dits[i].querySelector('b')), lang = document.documentElement.lang === 'en' ? 'en-US' : 'fr-FR', ecrit = { format: n => n.toLocaleString(lang).replace(/\u202f/g, '\u00a0') }; if (doux) [1e7, 1e5].forEach((n, i) => nb[i].textContent = ecrit.format(n))
+  let tete = .26, sous = [.26, .26], temps = 0, duree = [0, 0], p = -1, but = 0, L = 0, H = 0, W = 0, Hc = 0, vus = 0
+  function mesure() { W = ecran.clientWidth; Hc = ecran.clientHeight; const fin = e => e.offsetTop + e.offsetHeight; tete = (fin(dits[0]) + 22) / Hc; sous = [1, 2].map(i => (fin(dits[i]) + 22) / Hc); const d = Math.min(2, devicePixelRatio, toile.width / W, toile.height / Hc); L = Math.round(W * d); H = Math.round(Hc * d); if (ecran.width !== L || ecran.height !== H) { ecran.width = L; ecran.height = H } }
   const met = (o, x, y, g, z, a, b, c) => { const n = o.n * 3, m = o.n++ * 4, A = o.geometry.attributes.aOu.array, B = o.geometry.attributes.aGe.array; A[m] = x; A[m + 1] = y; A[m + 2] = g; A[m + 3] = z; B[n] = a; B[n + 1] = b; B[n + 2] = c }
 
   function dessine(p, x = x2, l = L, h = H) {
@@ -77,7 +78,7 @@ export default async function ({ T, toile, rendu, scene, monde, C, place, contac
     cam.aspect = asp; cam.near = Math.max(100, d * .3); cam.far = d * 4; const cx = RAIL.x(p) - centres[0][0] * 1, cz = RAIL.z(p)
     cam.position.set(cx + Math.cos(az) * Math.cos(el) * d, Math.sin(az) * Math.cos(el) * d - 60 * (1 - clamp(p / .4)), cz + Math.sin(el) * d); cam.lookAt(cx, -60 * (1 - clamp(p / .4)), cz); const dy = mel(tete - .5 + 385 / hv, RAIL.dy(p) + .04 * debout, adouci(clamp((p - .06) / .3)))      // at first, One's head is right under the words
     cam.setViewOffset(l, h, -RAIL.dx(p) * (1 - debout) * l, -dy * h, l, h); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); toit.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)
-    const r = Math.min(1, d / 40000); const loin = a => d * Math.sin(el) / Math.sin(el - a * rad) * Math.cos(a * rad); uni.uVoile.value.set(loin(2), loin(mel(9, Math.min(10.5, Math.atan((.5 + dy - sous) * 2 * Math.tan(12 * rad)) / rad), r)))      // white from under the words up
+    const r = Math.min(1, d / 40000); const loin = a => d * Math.sin(el) / Math.sin(el - a * rad) * Math.cos(a * rad); uni.uVoile.value.set(loin(2), loin(mel(9, Math.min(10.5, Math.atan((.5 + dy - mel(...sous, clamp((p - .54) / .12))) * 2 * Math.tan(12 * rad)) / rad), r)))      // white from under the words up
     // the cells in sight: those between the four corners of the picture, on the floor
     const I = [1e9, -1e9, 1e9, -1e9]; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { coin.set(a, b, .5).applyMatrix4(cam.projectionMatrixInverse).applyMatrix4(cam.matrixWorld).sub(cam.position).normalize(); const t = Math.min(d * 1.7, coin.z < -.01 ? -cam.position.z / coin.z : 1e9), X = (cam.position.x + coin.x * t) / pas, Y = (cam.position.y + coin.y * t) / pas; I[0] = Math.min(I[0], X); I[1] = Math.max(I[1], X); I[2] = Math.min(I[2], Y); I[3] = Math.max(I[3], Y) }
     const heros = HAUT_ROBOT / hv * h > HEROS, px = h / 2 / Math.tan(12 * rad) * HAUT_ROBOT, marge = pas * .75, e = toit.elements; for (const o of foule.children) o.n = 0; vus = 0
@@ -106,9 +107,12 @@ export default async function ({ T, toile, rendu, scene, monde, C, place, contac
   /* ---------- in the page ---------- */
   const ou = () => { const r = boite.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight)) }
   function parle() { dits.forEach((e, i) => { const [a, b] = [[-1, .13], [.27, .58], [.68, 2]][i], o = clamp((p - a) / .06) * clamp((b - p) / .06); if (e.o !== o) { e.o = o; e.style.opacity = o; e.style.visibility = o ? 'visible' : 'hidden'; e.style.transform = `translate3d(0,${((p < (a + b) / 2 ? 1 : -1) * (1 - o) * 26).toFixed(1)}px,0)` } }) }
-  const loin = () => document.documentElement.classList.toggle('loin', api.joue && p > .3 && p < .74)      // the menu goes away while the crowd is at its widest
+  // the simulations go by from the moment the crowd is there, then the rooms, which slow down before 100 000
+  const COMPTE = [t => 2.37e6 * (t < 1.4 ? t * t / 2.8 : t - .7), t => 99999 * (1 - Math.exp(-t / 7))]
+  function compteur(dt) { if (!doux) COMPTE.forEach((f, i) => { if (!dits[i + 1].o) duree[i] = 0; else nb[i].textContent = ecrit.format(Math.round(f(duree[i] += dt))) }) }
+  const loin = () => document.documentElement.classList.toggle('loin', api.joue && p > .25 && p < .65)      // the menu goes away while the crowd is at its widest
   const api = { joue: false, dessine, get vus() { return vus }, set temps(t) { temps = t }, lots, cam,
-    avance(dt) { but = ou(); p = p < 0 || doux ? but : p + (but - p) * (1 - Math.exp(-9 * dt)); if (Math.abs(p - but) < 1e-4) p = but; if (!doux) temps += dt; mesure(); parle(); loin(); dessine(p); boite.classList.add('vit'); if (doux) api.joue = false } }
+    avance(dt) { but = ou(); p = p < 0 || doux ? but : p + (but - p) * (1 - Math.exp(-9 * dt)); if (Math.abs(p - but) < 1e-4) p = but; if (!doux) temps += dt; mesure(); parle(); compteur(dt); loin(); dessine(p); boite.classList.add('vit'); if (doux) api.joue = false } }
   new IntersectionObserver(l => { api.joue = l.at(-1).isIntersecting; if (api.joue) reveil(); else loin() }).observe(boite); if (doux) addEventListener('scroll', () => { const r = boite.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) { api.joue = true; reveil() } }, { passive: true })
   return api
 }

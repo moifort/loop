@@ -383,11 +383,12 @@ function chargeur(x, la, on, ch, n, ph, plein = 1) {      // on: the current pas
 let W = 1, H = 1, Hv = 1, portrait = false, RAIL = [], orbite = { a: 0, e: 0, va: 0 }, lumX = 1e9, lumG = 0, RG_CAM = []
 const vCam = new Float64Array(9)
 function rail() {
-  racine.style.removeProperty('--bouton'); const achat = $('.film .achat'), bas = achat.offsetTop, sous = portrait ? $('.film .fin').offsetTop - 26 : bas - 47      // the picture is framed above this
-  const vers = k => { k = { ...k, ...(k.c === 'mot' ? MOT : {}), ...(portrait && k.m || {}) }; const z = (portrait ? k.p : k.a).map(v => v ?? sous / Hv); return [...k.c, k.az, k.el, Math.log(Math.max(k.w / (z[2] - z[0]) / W, k.h / (z[3] - z[1]) / Hv)), (z[0] + z[2]) / 2, (z[1] + z[3]) / 2 * Hv / H, k.f || 20] }, K = CAM.map(vers)
-  const bout = (x, y) => { const p = new V3(x, y, 0).project(camS); return [(1 + p.x) / 2 * W, (1 - p.y) / 2 * H] }      // where a point of the floor is in the picture
+  racine.style.removeProperty('--bouton'); const achat = $('.film .achat'), bas = achat.offsetTop, sous = portrait ? $('.film .fin').offsetTop - 26 : bas - 47      // the picture is framed above this. On a wide screen it stays in the middle, as wide as the page under it, with air on both sides
+  const vers = k => { const l = portrait ? 1 : Math.min(1, 1260 / W) * (k.c === 'mot' ? 1 : .9); k = { ...k, ...(k.c === 'mot' ? MOT : {}), ...(portrait && k.m || {}) }; const z = (portrait ? k.p : k.a).map((v, i) => v === null ? sous / Hv : i % 2 ? v : .5 + (v - .5) * l); return [...k.c, k.az, k.el, Math.log(Math.max(k.w / (z[2] - z[0]) / W, k.h / (z[3] - z[1]) / Hv)), (z[0] + z[2]) / 2, (z[1] + z[3]) / 2 * Hv / H, k.f || 20] }, K = CAM.map(vers)
+  const bout = (x, y, z = 0) => { const p = new V3(x, y, z).project(camS); return [(1 + p.x) / 2 * W, (1 - p.y) / 2 * H] }      // where a point of the floor is in the picture
   vise(camS, K.at(-1), 0, 0, 0); if (!portrait) racine.style.setProperty('--bouton', Math.round(Math.max(62, Hv - achat.offsetHeight - Math.min(bas, bout(...COIN)[1] + 26) - 75)) + 'px')      // under the picture, with room left for the arrow
   RG_CAM = vers(portrait ? CAM_GARE : CAM.at(-1)); vise(camS, K.at(-1), 0, 0, 0); racine.style.setProperty('--roues', Math.round(bout(-250, -125)[1]) + 'px')
+  vise(camS, K[0], X0, 0, 0); racine.style.setProperty('--tete', Math.round(bout(X0, 0, RG.cz + RG.R)[1]) + 'px')      // the top of the word: the name of the company is above it
   GARE = 900; if (portrait) RG_CAM[0] += GARE; else while (GARE > 500 && bout(GARE + RJ, 0)[0] > W - 30) GARE -= 20      // the whole ring stays in the picture
   vise(camS, RG_CAM, 0, 0, 0); Y_GARE = (portrait ? .7 : .74) * (bout(GARE, 0)[1] - 52); let fin = achat.offsetTop + achat.offsetHeight; for (let i = 0; i < 24; i++) fin = Math.max(fin, bout(GARE + RJ * Math.cos(i * Math.PI / 12), RJ * Math.sin(i * Math.PI / 12))[1] - 24); racine.style.setProperty('--leve', Math.max(0, Math.round(Hv - fin)) + 'px')
   RAIL = K[0].map((_, n) => courbe(CAM.map(k => k.t), K.map(k => k[n])))
@@ -433,7 +434,7 @@ function taille(force) {
   const nw = innerWidth, nh = toile.clientHeight || innerHeight, hv = Math.min(nh, scn.clientHeight || nh); if (!force && petit && nw === lastW && Math.abs(nh - H) < 160 && Math.abs(hv - Hv) < 24) return
   lastW = nw; W = nw; H = nh; Hv = hv; portrait = W / H < .9; maxFinesse = Math.min(devicePixelRatio, 2); finesse = Math.min(finesse, maxFinesse); rendu.setPixelRatio(finesse); rendu.setSize(W, H, false)
   prepareChute(MOT.c[2] + 60 + (portrait ? .5 : .52) * H * Math.max(MOT.w / (portrait ? .86 : .8) / W, MOT.h / .7 / Hv)); rail()
-  const a = $('#attente .anneau')?.getBoundingClientRect(); if (a && a.width) ANNEAU = { x: a.x + a.width / 2, y: a.y + a.height / 2, d: a.width * 2 * RG.R / 640 }; else { const d = Math.min(H * .44, W * .58); ANNEAU = { x: W / 2, y: H / 2 - d * .12, d: d * 2 * RG.R / 640 } }
+  const a = $('#attente .anneau')?.getBoundingClientRect(); if (a && a.width) ANNEAU = { x: a.x + a.width / 2, y: a.y + a.height / 2, d: a.width * 2 * RG.R / 640 }; else { const d = Math.min(H * .4, W * .58); ANNEAU = { x: W / 2, y: H / 2 - d * .12, d: d * 2 * RG.R / 640 } }
   contact.sale(); sale = true; reveil()
 }
 function image(tout) {
@@ -493,7 +494,7 @@ for (const a of $$('a[href="#precommande"]')) a.addEventListener('click', e => {
 /* ---------- made in France: the picture of the badge is replaced by the one that moves, which plays once ---------- */
 if (!doux) {
   const F = $('#france'), i = $('img', F); let film = null, lien = null, fin = 0
-  const agite = () => { if (!film || performance.now() < fin) return; fin = performance.now() + 5000; if (lien) URL.revokeObjectURL(lien); i.src = lien = URL.createObjectURL(film) }
+  const agite = () => { if (!film || performance.now() < fin) return; fin = performance.now() + 6000; if (lien) URL.revokeObjectURL(lien); i.src = lien = URL.createObjectURL(film) }
   F.addEventListener('pointerenter', agite); F.addEventListener('click', agite)
   const pose_ = () => racine.classList.contains('menu') ? fetch('images/avatar.webp').then(r => r.blob()).then(b => { film = b; setTimeout(agite, 900) }).catch(() => {}) : setTimeout(pose_, 400); pose_()
 }
