@@ -90,10 +90,10 @@ const CAM = [
 ]
 
 /* ---------- after the film. The first screen goes up with the page; as soon as it does, the film goes on by itself: the room goes down through the floor,
-   One folds itself up again, rolls ahead, then sideways onto its charger. Back at the top of the page, the same thing backwards ---------- */
+   One folds itself up again and rolls straight ahead, as in the whole film, onto its charger. Back at the top of the page, the same thing backwards ---------- */
 let s = 0, sB = 0      // from 0, the film, to 1, One on its charger. sB: where it is going
 const DUREE = 3.2, part = (a, b, x = s) => adouci(clamp((x - a) / (b - a), 0, 1))
-const GARE = [900, -620], VA = t => [P.x(t) + GARE[0] * part(.16, .62), GARE[1] * part(.5, .84)]      // the charger, from where One is when it leaves, and the way there: ahead first, so that no wheel rolls over the plate
+let GARE = 1200; const ici = t => P.x(t) + GARE * part(.14, .84)      // the charger, this far ahead of where One is when it leaves
 const CAM_GARE = { c: [70, -40, 420], az: -76, el: 17, w: 1480, h: 1160, p: [.02, .2, .98, .68], f: 24 }      // upright only: the camera goes with One, which comes down in place of the words. In landscape it stays where the film left it
 // folding: the film's own path, backwards, from wherever the arm is. Two short cuts: it does not go back down into the sink, nor down to the floor
 let REPLI = null
@@ -327,9 +327,9 @@ function objets(t) {
   })
 }
 function figure(t) {
-  const [x, y] = VA(t), r = s > 0 && repli(t), u = r && r.L * part(.02, .66); JOINTS.forEach((j, n) => { qCur[j] = r ? r.f[n](u) : P[j](t) })
-  for (let i = 0; i < 4; i++) qCur[ROUES_K[i]] = (roues[i] * (x - X0) + [1, -1, 1, -1][i] * -y) / 48 / rad      // sideways, the wheels of one side turn against each other
-  pose(qCur); base.makeTranslation(x, y, 0)
+  const x = ici(t), r = s > 0 && repli(t), u = r && r.L * part(.02, .66); JOINTS.forEach((j, n) => { qCur[j] = r ? r.f[n](u) : P[j](t) })
+  for (let i = 0; i < 4; i++) qCur[ROUES_K[i]] = roues[i] * (x - X0) / 48 / rad
+  pose(qCur); base.makeTranslation(x, 0, 0)
   for (let i = 0; i < LI.length; i++) LI[i].BL.copy(base).multiply(LI[i].W)
   for (let i = 0; i < C.length; i++) { const b = C[i]; m1.copy(LI[b.l].BL).multiply(b.loc); b.lot.setMatrixAt(b.id, m1); b.M4.copy(m1) }
   lettres.visible = t < DEPART + 1.6
@@ -361,7 +361,7 @@ async function installe() {
 function gare(t) {
   borne.visible = PILE && s > .2; if (!PILE) return
   const on = part(.82, .9), ch = part(.82, 1), n = part(.2, .42); PILE.m.visible = on > 0; if (!borne.visible) return
-  borne.position.set(P.x(t) + GARE[0], GARE[1], -60 * (1 - n)); borne.piste.material.opacity = .8 * n; borne.piste.position.z = 65 - 60 * n
+  borne.position.set(P.x(t) + GARE, 0, -60 * (1 - n)); borne.piste.material.opacity = .8 * n; borne.piste.position.z = 65 - 60 * n
   for (const m of JAUGE) { m.visible = ch > 0; m.material.opacity = m.userData.o; m.geometry.setDrawRange(0, 6 * Math.round(180 * ch)) }
   ONDES.forEach((m, i) => { if (m.visible = on > 0) { const u = (phase + i / 4) % 1; m.scale.setScalar(90 + 500 * u); m.material.opacity = on * .75 * (1 - u) ** 1.5 * Math.min(1, u * 8) } })
   const u = PILE.u; u.uOn.value = on; u.uCh.value = ch; u.uBat.value = .5 + .5 * Math.sin(phase * 2 * Math.PI); PILE.m.matrix.copy(PILE.b.M4); PILE.m.matrixWorldNeedsUpdate = true
@@ -374,8 +374,7 @@ function rail() {
   const vers = k => { k = { ...k, ...(k.c === 'mot' ? MOT : {}), ...(portrait && k.m || {}) }; const z = (portrait ? k.p : k.a).map(v => v ?? ($('.film .achat').offsetTop - 47) / Hv); return [...k.c, k.az, k.el, Math.log(Math.max(k.w / (z[2] - z[0]) / W, k.h / (z[3] - z[1]) / Hv)), (z[0] + z[2]) / 2, (z[1] + z[3]) / 2 * Hv / H, k.f || 20] }, K = CAM.map(vers)
   const bout = (x, y) => { const p = new V3(x, y, 0).project(camS); return [(1 + p.x) / 2 * W, (1 - p.y) / 2 * H] }      // where a point of the floor is in the picture
   RG_CAM = vers(portrait ? CAM_GARE : CAM.at(-1)); vise(camS, K.at(-1), 0, 0, 0); racine.style.setProperty('--roues', Math.round(bout(-250, -125)[1]) + 'px')
-  GARE[0] = portrait ? 640 : 1200; GARE[1] = -620; if (portrait) { RG_CAM[0] += GARE[0]; RG_CAM[1] += GARE[1] }
-  else for (let i = 0; i < 40; i++) { if (GARE[1] < -260 && bout(GARE[0], GARE[1] - RJ)[1] > Hv - 26) GARE[1] += 20; if (GARE[0] > 500 && bout(GARE[0] + RJ, GARE[1])[0] > W - 30) GARE[0] -= 20 }      // the whole ring stays in the picture
+  GARE = 1200; if (portrait) RG_CAM[0] += GARE; else while (GARE > 500 && bout(GARE + RJ, 0)[0] > W - 30) GARE -= 20      // the whole ring stays in the picture
   RAIL = K[0].map((_, n) => courbe(CAM.map(k => k.t), K.map(k => k[n])))
 }
 const camS = cam.clone()
@@ -425,7 +424,7 @@ function image(tout) {
   cadre(t); figure(t)
   if (petit) { const mm = Math.exp(vCam[5]) / finesse, n = mm > (niveau ? 1 : 1.15) ? 1 : 0; if (n !== niveau) niveler(niveau = n) }      // under one pixel of difference
   const n = plan(t); if (n !== image.n) { image.n = n; tout = true }      // no shadow of the room before is left after a cut
-  const g = sm(DEPART, DEPART + 2, t), o = adouci(clamp((t - .05) / .95, 0, 1)); const [x, y] = VA(t); contact.voir(x + lerp(MOT.c[0], 260, g), y + 260 * g, .62 * o, .2 * o, sombre, true, true, tout)
+  const g = sm(DEPART, DEPART + 2, t), o = adouci(clamp((t - .05) / .95, 0, 1)); contact.voir(ici(t) + lerp(MOT.c[0], 260, g), 260 * g, .62 * o, .2 * o, sombre, true, true, tout)
   rendu.shadowMap.needsUpdate = true; rendu.render(scene, cam); habille(t)
 }
 function boucle(ici) {

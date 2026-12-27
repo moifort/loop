@@ -58,7 +58,7 @@ dialog { margin: auto; width: min(440px, calc(100vw - 40px)); padding: 38px 34px
 dialog h2 { font-weight: 600; font-size: 28px; line-height: 1.14; letter-spacing: -.028em } dialog p { margin: 12px 0 26px; color: var(--doux) }
 
 /* at home */
-#maison { position: relative; margin-top: -10px; padding: 0 var(--marge) 28px; scroll-margin-top: calc(.5 * var(--ecart)) }
+#maison { position: relative; padding: 0 var(--marge) 28px; scroll-margin-top: calc(.5 * var(--ecart)) }
 #maison > * { max-width: 1440px; margin-left: auto; margin-right: auto }
 #maison > h2 { font-weight: 600; font-size: clamp(44px, 5.6vw, 104px); line-height: 1.05; letter-spacing: -.035em }
 ul { list-style: none; padding: 0; margin-top: clamp(22px, 3.4vh, 38px); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 22px) }
