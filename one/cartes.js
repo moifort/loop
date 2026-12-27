@@ -35,7 +35,8 @@ export const CARTES = {
   ia: { geste: u => ({ main: [640 + 105 * u, 130 * u, HAUT(u)], f: 18 - 14 * u, j7: 30 }), filtre: /^(calculateur|cable|faisceau_|carte|hub_usb|camera_)/, teinte: b => b.f === 'calculateur' || b.mat === 3, onde: true, lueur: 'calculateur', vue: { c: [60, 0, 660], az: -74, el: 9, h: 1560 }, t: G },
   connecte: { s: 6, lin: true, image: 1, decor: 'connecte', geste: u => { const v = adouci(clamp((u - .3) / .5)); return { main: autour(mel(640, 700, v), mel(-14, 24, v), mel(1180, 1290, v)), f: mel(14, -4, v), j7: 26 } }, plus: maison, vue: { c: [20, 0, 941], az: -76, el: 7, h: 2148 }, t: [1780, 1432] },
   reparer: { pieces: true, t: L4 },
-  france: { s: 5, lin: true, geste: salue, plus: drapeau, vue: { c: [260, 0, 1330], az: -70, el: 7, h: 1333 }, t: [272, 272] },      // not a card: the avatar of the page, at the bottom right (source/cartes/avatar.mjs)
+  france: { s: 5, lin: true, geste: salue, plus: drapeau, vue: { c: [0, 0, 960], az: -46, el: 11, h: 2460, dx: -.1 }, t: [272, 272] },      // not a card: the avatar of the page, at the bottom right (source/cartes/avatar.mjs)
+  app: { plie: true, vue: { c: [0, 0, 292], az: -62, el: 12, h: 1167 }, t: [1240, 1040] },      // not a card either: the picture on the iPhone
 }
 const HAUT = par(1050, 1330, 1240), JAUGE = par(0, .72, 1), IMPULSION = par(-.25, .4, 1.25), RONDE = u => mel(-330, 70, sm(-1, .35, u))      // the height of a hand that shows itself, how full the battery, how far the impulse has come, how far One is on its rounds
 // the way of the cloth: rows of length L, e apart, each back from the one before, with a half turn between them. The same speed all along
@@ -80,10 +81,10 @@ function pousse(u) { const p = PORTE(u), a = (p - 2.97) * rad, e = ECART(p) + 90
 // on its rounds: the hand looks to one side, to the other, then up at the alarm
 const BIP = [680, 0, 1927]
 function guette(u) { const v = sm(-.35, .45, u), a = 26 * Math.sin(3.6 * (u + 1)) * (1 - v), m = autour(mel(690, 610, v), a, mel(1180, 1330, v)), x = m[0] + RONDE(u); return { main: [x, m[1], m[2]], f: mel(2, -Math.atan2(BIP[2] - m[2], BIP[0] - x) / rad, v), j7: 34 } }
-// made in France: the hand waves the flag from the wrist, and comes back to where it started. The S follows a little
+// made in France: the whole arm waves the flag from side to side, J2 turns and nothing else moves. It comes back to where it started
 function salue(u) {
-  const e = etape(u), w = Math.sin(TAU * 4 * u) * e(0, .13) * (1 - e(.68, .88)), f = 6 + 24 * w
-  return { main: autour(420 - 14 * w + 170 * Math.cos(f * rad), 0, 1250 + 12 * w - 170 * Math.sin(f * rad)), f, j1: 1.6 * w, j7: 10 }
+  const e = etape(u), w = (1 - Math.cos(TAU * 3 * u)) * e(0, .12) * (1 - e(.76, .97))
+  return { main: autour(640, 10 - 37 * w, 1270), f: 4, j7: 10 }
 }
 
 /* ---------- what moves around One ---------- */
