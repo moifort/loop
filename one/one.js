@@ -95,15 +95,15 @@ const CAM = [
 let s = 0, sB = 0      // from 0, the film, to 1, One on its charger. sB: where the scroll wants it
 // the scroll leads: One sets off after DEBUT of the film's height and rolls onto its charger (s = ARRIVE) when the page has gone up by Y_GARE, no sooner. Then it charges by itself.
 // s follows the scroll with a light spring (RESSORT), and the whole way never takes less than VITE seconds
-const DEBUT = .04, ARRIVE = .7, RESSORT = 16, VITE = .65; let Y_GARE = 500, elan = 0
+const DEBUT = .02, ARRIVE = .7, RESSORT = 16, VITE = 1.1; let Y_GARE = 500, elan = 0
 const part = (a, b, x = s) => adouci(clamp((x - a) / (b - a), 0, 1))
-let GARE = 900; const ici = t => P.x(t) + GARE * part(.08, .7)      // the charger, this far ahead of where One is when it leaves
+let GARE = 640; const ici = t => P.x(t) + GARE * part(.03, .7)      // the charger, this far ahead of where One is when it leaves
 const CAM_GARE = { c: [70, -40, 420], az: -76, el: 17, w: 1480, h: 1160, p: [.02, .2, .98, .68], f: 24 }      // upright only: the camera goes with One, which comes down in place of the words. In landscape it stays where the film left it
-// folding: the film's own path, backwards, from wherever the arm is. Two short cuts: it does not go back down into the sink, nor down to the floor
+// folding, while it rolls. Once the S has opened: straight to the folded pose, the arm first, or it would come down through the base (source/README.md). Before that: the film's own path backwards, without going down to the floor again
 let REPLI = null
 function repli(t) {
   if (REPLI?.t === t) return REPLI
-  const l = [t], q = u => JOINTS.map(j => P[j](u)), bas = t > 9.6 ? 7.8 : t; for (let u = 14.4; u > 9.5; u -= .4) if (u < t - .2) l.push(u); if (bas < t) l.push(7.8); for (let u = 7.7; u > 5.65; u -= .1) if (u < bas - .05) l.push(u)
+  const l = [t], q = u => JOINTS.map(j => P[j](u)), bas = t > 9.6 ? 7.8 : t; for (let u = 11.2; u > 9.5; u -= .4) if (u < t - .2) l.push(u); if (bas < t) l.push(7.8); for (let u = 7.7; u > 5.65; u -= .1) if (u < bas - .05) l.push(u)
   const K = l.map(q), U = [0]; for (let i = 1; i < K.length; i++) U[i] = U[i - 1] + Math.max(.5, ...K[i].map((v, n) => Math.abs(v - K[i - 1][n]) * (n === 6 ? .3 : 1)))
   return REPLI = { t, L: U.at(-1), f: K.length > 1 ? JOINTS.map((_, n) => courbe(U, K.map(k => k[n]))) : JOINTS.map((_, n) => () => K[0][n]) }
 }
@@ -340,7 +340,7 @@ function place(q, x, y = 0, cap = 0) {      // every body of the robot, for thes
   for (let i = 0; i < C.length; i++) { const b = C[i]; m1.copy(LI[b.l].BL).multiply(b.loc); b.lot.setMatrixAt(b.id, m1); b.M4.copy(m1) }
 }
 function figure(t) {
-  const x = ici(t), r = s > 0 && repli(t), u = r && r.L * part(0, .56); JOINTS.forEach((j, n) => { qCur[j] = r ? r.f[n](u) : P[j](t) })
+  const x = ici(t), droit = P.j1(t) < 130, r = s > 0 && !droit && repli(t), u = r && r.L * part(0, .62); JOINTS.forEach((j, n) => { qCur[j] = r ? r.f[n](u) : s > 0 ? lerp(P[j](t), PLI[j], part(0, n ? .42 : .66)) : P[j](t) })
   roule(qCur, x)
   place(qCur, x)
   lettres.visible = t < DEPART + 1.6

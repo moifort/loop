@@ -106,8 +106,9 @@ export default async function ({ T, toile, rendu, scene, monde, C, place, contac
   /* ---------- in the page ---------- */
   const ou = () => { const r = boite.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight)) }
   function parle() { dits.forEach((e, i) => { const [a, b] = [[-1, .13], [.27, .58], [.68, 2]][i], o = clamp((p - a) / .06) * clamp((b - p) / .06); if (e.o !== o) { e.o = o; e.style.opacity = o; e.style.visibility = o ? 'visible' : 'hidden'; e.style.transform = `translate3d(0,${((p < (a + b) / 2 ? 1 : -1) * (1 - o) * 26).toFixed(1)}px,0)` } }) }
+  const loin = () => document.documentElement.classList.toggle('loin', api.joue && p > .3 && p < .74)      // the menu goes away while the crowd is at its widest
   const api = { joue: false, dessine, get vus() { return vus }, set temps(t) { temps = t }, lots, cam,
-    avance(dt) { but = ou(); p = p < 0 || doux ? but : p + (but - p) * (1 - Math.exp(-9 * dt)); if (Math.abs(p - but) < 1e-4) p = but; if (!doux) temps += dt; mesure(); parle(); dessine(p); boite.classList.add('vit'); if (doux) api.joue = false } }
-  new IntersectionObserver(l => { api.joue = l.at(-1).isIntersecting; if (api.joue) reveil() }).observe(boite); if (doux) addEventListener('scroll', () => { const r = boite.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) { api.joue = true; reveil() } }, { passive: true })
+    avance(dt) { but = ou(); p = p < 0 || doux ? but : p + (but - p) * (1 - Math.exp(-9 * dt)); if (Math.abs(p - but) < 1e-4) p = but; if (!doux) temps += dt; mesure(); parle(); loin(); dessine(p); boite.classList.add('vit'); if (doux) api.joue = false } }
+  new IntersectionObserver(l => { api.joue = l.at(-1).isIntersecting; if (api.joue) reveil(); else loin() }).observe(boite); if (doux) addEventListener('scroll', () => { const r = boite.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) { api.joue = true; reveil() } }, { passive: true })
   return api
 }
