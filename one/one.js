@@ -92,8 +92,10 @@ const CAM = [
 /* ---------- after the film. The first screen goes up with the page; as soon as it does, the film goes on by itself: the room goes down through the floor,
    One folds itself up again and rolls straight ahead, as in the whole film, onto its charger. Back at the top of the page, the same thing backwards ---------- */
 let s = 0, sB = 0      // from 0, the film, to 1, One on its charger. sB: where it is going
-const DUREE = 3.2, part = (a, b, x = s) => adouci(clamp((x - a) / (b - a), 0, 1))
-let GARE = 1200; const ici = t => P.x(t) + GARE * part(.14, .84)      // the charger, this far ahead of where One is when it leaves
+// it takes DUREE seconds, less when the page goes faster: One must be on its charger while it is still in sight, that is before the page has gone up by Y_GARE. VITE: its shortest time
+const DUREE = 2.2, VITE = .85; let Y_GARE = 300, elan = 0, presse = false
+const part = (a, b, x = s) => adouci(clamp((x - a) / (b - a), 0, 1))
+let GARE = 900; const ici = t => P.x(t) + GARE * part(.08, .7)      // the charger, this far ahead of where One is when it leaves
 const CAM_GARE = { c: [70, -40, 420], az: -76, el: 17, w: 1480, h: 1160, p: [.02, .2, .98, .68], f: 24 }      // upright only: the camera goes with One, which comes down in place of the words. In landscape it stays where the film left it
 // folding: the film's own path, backwards, from wherever the arm is. Two short cuts: it does not go back down into the sink, nor down to the floor
 let REPLI = null
@@ -319,7 +321,7 @@ const mainA = t => { const o = {}; for (const k of JOINTS) o[k] = P[k](t); retur
 const REL = [[PRISE + .1, 0], [11.2, 0], [12.3, 0, 88], [13.5, 0], [POSE, 35]].map(([t, a, d = 0], i) => { const H = mainA(t), e = H.elements, M = i ? new M4().makeRotationZ(Math.atan2(-e[1], -e[0]) + a * rad) : new M4().makeRotationFromQuaternion(POSEE); return H.clone().invert().multiply(M.setPosition(i ? grip(t) : new V3(BALLE.x, BALLE.y, 34))).multiply(new M4().makeTranslation(d, 0, 0)) })
 const POSEE_M = mainA(POSE).multiply(REL[4])
 function objets(t) {
-  const n = plan(t), main = LI[nomL.paume].BL, d = part(0, .2), libre = 1 - part(0, .1); PRES.forEach(({ g, h }, i) => { g.visible = i === n && d < 1; g.position.z = -h * d }); if (!n) montent(t)
+  const n = plan(t), main = LI[nomL.paume].BL, d = part(0, .17), libre = 1 - part(0, .1); PRES.forEach(({ g, h }, i) => { g.visible = i === n && d < 1; g.position.z = -h * d }); if (!n) montent(t)
   CHOSES.forEach((o, i) => {
     const seul = i === 0 && t < PRISE + .1 || i === 4 && t > POSE      // on the floor or in the sink: it goes down too. In the hand: it fades to nothing
     o.visible = i === Math.max(0, n) && t > 2.5 + CHUTE.de && (seul ? d < 1 : libre > .01); if (!o.visible) return
@@ -328,7 +330,7 @@ function objets(t) {
   })
 }
 function figure(t) {
-  const x = ici(t), r = s > 0 && repli(t), u = r && r.L * part(.02, .66); JOINTS.forEach((j, n) => { qCur[j] = r ? r.f[n](u) : P[j](t) })
+  const x = ici(t), r = s > 0 && repli(t), u = r && r.L * part(0, .56); JOINTS.forEach((j, n) => { qCur[j] = r ? r.f[n](u) : P[j](t) })
   for (let i = 0; i < 4; i++) qCur[ROUES_K[i]] = roues[i] * (x - X0) / 48 / rad
   pose(qCur); base.makeTranslation(x, 0, 0)
   for (let i = 0; i < LI.length; i++) LI[i].BL.copy(base).multiply(LI[i].W)
@@ -360,8 +362,8 @@ async function installe() {
   m.matrixAutoUpdate = m.frustumCulled = m.visible = false; m.layers.set(1); m.renderOrder = 3; monde.add(m); PILE = { b, u, m }
 }
 function gare(t) {
-  borne.visible = PILE && s > .2; if (!PILE) return
-  const on = part(.82, .9), ch = part(.82, 1), n = part(.2, .42); PILE.m.visible = on > 0; if (!borne.visible) return
+  borne.visible = PILE && s > .12; if (!PILE) return
+  const on = part(.62, .7), ch = part(.64, .96), n = part(.12, .32); PILE.m.visible = on > 0; if (!borne.visible) return
   borne.position.set(P.x(t) + GARE, 0, -60 * (1 - n)); borne.piste.material.opacity = .8 * n; borne.piste.position.z = 65 - 60 * n
   for (const m of JAUGE) { m.visible = ch > 0; m.material.opacity = m.userData.o; m.geometry.setDrawRange(0, 6 * Math.round(180 * ch)) }
   ONDES.forEach((m, i) => { if (m.visible = on > 0) { const u = (phase + i / 4) % 1; m.scale.setScalar(90 + 500 * u); m.material.opacity = on * .75 * (1 - u) ** 1.5 * Math.min(1, u * 8) } })
@@ -377,8 +379,8 @@ function rail() {
   const bout = (x, y) => { const p = new V3(x, y, 0).project(camS); return [(1 + p.x) / 2 * W, (1 - p.y) / 2 * H] }      // where a point of the floor is in the picture
   vise(camS, K.at(-1), 0, 0, 0); if (!portrait) racine.style.setProperty('--bouton', Math.round(Math.max(62, Hv - achat.offsetHeight - Math.min(bas, bout(...COIN)[1] + 26) - 75)) + 'px')      // under the picture, with room left for the arrow
   RG_CAM = vers(portrait ? CAM_GARE : CAM.at(-1)); vise(camS, K.at(-1), 0, 0, 0); racine.style.setProperty('--roues', Math.round(bout(-250, -125)[1]) + 'px')
-  GARE = 1200; if (portrait) RG_CAM[0] += GARE; else while (GARE > 500 && bout(GARE + RJ, 0)[0] > W - 30) GARE -= 20      // the whole ring stays in the picture
-  vise(camS, RG_CAM, 0, 0, 0); let fin = achat.offsetTop + achat.offsetHeight; for (let i = 0; i < 24; i++) fin = Math.max(fin, bout(GARE + RJ * Math.cos(i * Math.PI / 12), RJ * Math.sin(i * Math.PI / 12))[1] - 24); racine.style.setProperty('--leve', Math.max(0, Math.round(Hv - fin)) + 'px')
+  GARE = 900; if (portrait) RG_CAM[0] += GARE; else while (GARE > 500 && bout(GARE + RJ, 0)[0] > W - 30) GARE -= 20      // the whole ring stays in the picture
+  vise(camS, RG_CAM, 0, 0, 0); Y_GARE = .55 * (bout(GARE, 0)[1] - 52); let fin = achat.offsetTop + achat.offsetHeight; for (let i = 0; i < 24; i++) fin = Math.max(fin, bout(GARE + RJ * Math.cos(i * Math.PI / 12), RJ * Math.sin(i * Math.PI / 12))[1] - 24); racine.style.setProperty('--leve', Math.max(0, Math.round(Hv - fin)) + 'px')
   RAIL = K[0].map((_, n) => courbe(CAM.map(k => k.t), K.map(k => k[n])))
 }
 const camS = cam.clone()
@@ -433,7 +435,7 @@ function image(tout) {
 }
 function boucle(ici) {
   const brut = Math.max(0, (ici - avant) / 1000), dt = Math.min(.05, brut), o = orbite; avant = ici; rafId = 0
-  if (s !== sB) { s = doux || couvert ? sB : sB ? Math.min(1, s + dt / DUREE) : Math.max(0, s - 1.8 * dt / DUREE); sale = true }
+  if (s !== sB) { const du = clamp((1.4 * scrollY / Y_GARE - s) * 12, 1 / DUREE, 1 / VITE); elan += ((sB ? presse ? 1 / VITE : du : -1 / 1.2) - elan) * (1 - Math.exp(-20 * dt)); s = doux || couvert ? sB : clamp(s + elan * dt, 0, 1); sale = true } else elan = 0
   if (s > .84 && PILE && !doux && !couvert) { phase = (phase + dt * .55) % 1; sale = true }
   const court = joue && !couvert && (!s || t < DEPART - .2)      // the film waits while the page is scrolled, but the word is written to the end
   if (court) { t = Math.min(FIN, t + dt); if (t >= FIN) joue = false; sale = true }
@@ -453,15 +455,15 @@ addEventListener('pointermove', e => { if (!orbite.tient) return; const dx = e.c
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (orbite.tient) { orbite.tient = false; racine.classList.remove('tient'); reveil() } })
 const onglets = $$('nav a:not(.nom)'), maison = $('#maison'); let retour = false      // on the way back up to watch the film again
 function couvre() {
-  const y = Math.max(0, scrollY), h = film.offsetHeight, c = y > h - 60, but = y < .02 * h ? 0 : retour ? 0 : y > .04 * h ? 1 : sB; if (y < .02 * h) retour = false; if (but !== sB) { sB = but; sale = true }
+  const y = Math.max(0, scrollY), h = film.offsetHeight, c = y > h - 60, but = presse ? 1 : y < .02 * h ? 0 : retour ? 0 : y > .03 * h ? 1 : sB; if (y < .02 * h) retour = false; if (but !== sB) { sB = but; sale = true }
   if (c !== couvert) { couvert = c; if (!c) sale = true }
   reveil(); racine.classList.toggle('bas', y > 8)
   const n = +(y > maison.offsetTop - .45 * innerHeight); if (n !== couvre.n) { couvre.n = n; onglets.forEach((a, i) => i === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')) }      // the line under the menu
 }
 // the arrow: One goes to its charger at its own pace, whatever the browser's smooth scroll does. Any gesture takes over
 let glisse = 0
-function descend(y1, ms) { const y0 = scrollY, t0 = performance.now(), n = ++glisse; if (doux) return scrollTo(0, y1); requestAnimationFrame(function k(x) { if (n !== glisse) return; const u = clamp((x - t0) / ms, 0, 1); scrollTo(0, lerp(y0, y1, u < .5 ? 2 * u * u : 1 - 2 * (1 - u) ** 2)); if (u < 1) requestAnimationFrame(k) }) }
-for (const n of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(n, () => { glisse++; retour = false }, { passive: true })
+function descend(y1, ms) { const y0 = scrollY, t0 = performance.now(), n = ++glisse; if (doux) return scrollTo(0, y1); requestAnimationFrame(function k(x) { if (n !== glisse) return; const u = clamp((x - t0) / ms, 0, 1); scrollTo(0, lerp(y0, y1, u < .5 ? 2 * u * u : 1 - 2 * (1 - u) ** 2)); if (u < 1) requestAnimationFrame(k); else presse = false }) }
+for (const n of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(n, () => { glisse++; retour = presse = false }, { passive: true })
 addEventListener('scroll', couvre, { passive: true }); addEventListener('resize', () => taille(false)); document.addEventListener('visibilitychange', () => { racine.classList.toggle('cache', document.hidden); if (!document.hidden) reveil() })
 
 /* ---------- opening: the loader's picture gives way to the same One in 3D. The whole film is drawn once ahead, behind it, so that nothing stutters ---------- */
@@ -470,6 +472,6 @@ for (const [i, x] of [3, 9, 11.2, 12.3, 13.5, 16].entries()) { t = x; image(true
 t = doux ? FIN : 0; image(true); chargement.va(1); await chargement.fini
 pret = true; racine.classList.add('pret'); va(0); installe().then(() => rendu.compileAsync(scene, cam)).then(() => { sale = true; reveil() }).catch(() => {}); setTimeout(() => attente.remove(), 1200)
 for (const a of $$('[data-va]')) a.addEventListener('click', e => { e.preventDefault(); retour = scrollY > 0; s = sB = 0; scrollTo({ top: 0, behavior: doux ? 'auto' : 'smooth' }); va(+a.dataset.va) })
-for (const a of [$('#suite'), $('#plus')]) a.addEventListener('click', e => { e.preventDefault(); descend(maison.offsetTop - 80, 1900) })
+for (const a of [$('#suite'), $('#plus')]) a.addEventListener('click', e => { e.preventDefault(); presse = !doux; if (presse) { sB = 1; reveil() } descend(maison.offsetTop - 80, 1900) })
 for (const a of $$('a[href="#precommande"]')) a.addEventListener('click', e => { e.preventDefault(); $('#precommande').showModal() })
 window.ONE = { get t() { return t }, FIN, get s() { return s }, vaS(x) { s = sB = x; sale = false; image(true) }, borne, lettres, q: qCur, va(x) { t = x; joue = false; sale = false; image(true) }, joue: va, C, LI, nomL, P, cam, orbite, bras, grip, CHOSES, PRES }
