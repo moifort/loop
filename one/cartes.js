@@ -13,7 +13,7 @@ const autour = (r, a, z, [x, y] = [-261, 0]) => [x + r * Math.cos(a * rad), y + 
 /* geste: main, where the hand is, or what is wiped, along dir. envers: upside down. bascule: how far it has tipped over. f, how far the hand points down (degrees), j1, how far the S is tilted, 180 when One is folded, coude: the elbow up. j7, how open the fingers are. objet: where the thing is, when the hand does not have it. outil: what it holds, along the hand or along dir, rolled by a. tampon: a magnet holds it on the flat of the gripper, and it wipes at this point of the palm, large mm around.
    base: where One is on the floor, x, y, and where it looks (degrees), 0 0 0 if it is not said. vue: what the camera looks at, from where, and the height of the picture in mm. plus: what else is there, and how it moves. plie: One stays folded. vire: One turns on itself, its wheels too. cotes: the measures drawn over the picture (tailles), in the .cotes of the page. image: the still picture is this moment, not the start
    film: its cloth was worked out ahead (cartes/<name>.tissu.bin); 0: it is worked out here, never on the page. camera: in place of vue, when it moves. prepare: what must be worked out before the first picture. cotes also gets note, to write anything over the picture, and plan, to know where a point is on it. passes: the scene draws One itself, in its own way
-   s: how long the scene takes, in seconds, 3 if it is not said. lin: the scene has its own pace. de: where it starts. suit: One comes from far: the shadows and the light go along with it, this share of the way. vue.dx: how far to the right of the middle, in widths of the picture */
+   s: how long the scene takes, in seconds, 3 if it is not said. lin: the scene has its own pace. de: where it starts. suit: One comes from far: the shadows and the light go along with it, this share of the way. vue.dx: how far to the right of the middle, in widths of the picture. seule: it starts by itself when it comes to the middle of the screen (arrive) */
 export const CARTES = {
   jouets: { s: 3, lin: true, decor: 'jouets', outil: '@0', plie: true, geste: range, vue: { c: [115, -150, 292], az: -80, el: 24, h: 1190, dx: 0.07 }, t: F },
   poussiere: { s: 4.5, lin: true, decor: 'bibliotheque', outil: 'plumeau', tampon: [-315, 0, 70], base: [600 + 261 * Math.cos(55 * rad), -466 + 261 * Math.sin(55 * rad), 55], geste: u => ({ main: autour(981, mel(110, 71.5, adouci(u)), 1236, [600, -466]), dir: [0, 0, -1], f: 0, j6: 0, j7: 0 }), large: 60, plus: miettes, vue: { c: [610, 0, 830], az: -40, el: 10, h: 2020, dx: 0.07 }, t: F },
@@ -31,7 +31,7 @@ export const CARTES = {
   hauteur: { s: 6.4, lin: true, image: 1, suit: .5, base: u => [ROULE_H(u), 0, 0], q: (u, { nano }) => nano(u), outil: '@0', plus: colonne, cotes: hauteurs, vue: { c: [75, 0, 900], az: -78, el: 9, h: 2300 }, t: G },
   portee: { s: 6, lin: true, image: .34, decor: 'portee', outil: '@4', debout: 35, base: [0, 261, 90], geste: loin, cotes: distance, vue: { c: [455, 60, 675], az: -118, el: 15, h: 1660 }, t: G },
   bras: { s: LEVEE, lin: true, seul: /^(bras|avant_bras|poignet|paume|doigt|cables_j[456])/, image: .74, outil: '@4', debout: 35, geste: souleve, cotes: poids, vue: { c: [340, 0, 1140], az: -80, el: 6, h: 900 }, t: P },
-  vision: { s: DUREE, lin: true, image: 1, prepare, q: articule, base: u => [0, 0, tour(u)], camera, plus: voit, cotes: reperes, t: G },
+  vision: { s: DUREE, lin: true, image: 1, seule: true, prepare, q: articule, base: u => [0, 0, tour(u)], camera, plus: voit, cotes: reperes, t: G },
   reseau: { s: R.DUREE, lin: true, image: 1, prepare: R.prepare, geste: R.geste, camera: R.camera, passes: R.reseau, t: [1300, 760] },
   reparer: { pieces: true, t: L4 },
   autonomie: { plie: true, charge: true, vue: { c: [0, 0, 330], az: -72, el: 19, h: 1600 }, t: P },      // drawn on the page by autonomie.js, over the pictures made from here
@@ -273,7 +273,7 @@ export default function cartes(K) {
   }
   for (const n in CARTES) CARTES[n].nom = n
 
-  /* ---------- a card plays its scene once and stays at its end: under the mouse (lie, survol), or when the gallery says so (lance). ferme: its picture comes back ---------- */
+  /* ---------- a card plays its scene once and stays at its end: under the mouse (lie, survol), when it comes to the middle of the screen (seule, arrive), or when the gallery says so (lance). ferme: its picture comes back ---------- */
   let actif = null, arret = false
   const api = { get joue() { return !!actif && !actif.calme && !arret || enRoute() }, CARTES, monte, dessine, feuille, angles, etat, tenu, pose, TMP }
   function mesure(c) {      // the card shows its picture as object-fit: cover does, and only that part is drawn
@@ -297,8 +297,16 @@ export default function cartes(K) {
   api.ferme = nom => { const c = CARTES[nom]; if (c.montre || actif === c) finit(c) }
   api.lie = (li, nom, survol) => {
     const c = CARTES[nom]; c.photo = li.querySelector('img'); c.i = c.photo.closest('i'); c.svg = c.i.querySelector('.cotes'); c.svg0 = c.svg?.innerHTML; let dedans = false; if (!survol) return
-    li.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') { dedans = true; if (actif) finit(actif); api.lance(nom, () => dedans) } })
-    li.addEventListener('pointerleave', () => { dedans = false; api.ferme(nom) }); if (li.matches(':hover')) { dedans = true; api.lance(nom, () => dedans) }      // the mouse was there before the scenes
+    if (c.seule) arrive(li, c)
+    li.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') { if (c.seule && (performance.now() - defile < 250 || actif === c && !c.calme)) return; dedans = true; if (actif) finit(actif); api.lance(nom, () => dedans) } })
+    li.addEventListener('pointerleave', () => { dedans = false; if (!c.seule) api.ferme(nom) }); if (!c.seule && li.matches(':hover')) { dedans = true; api.lance(nom, () => dedans) }      // the mouse was there before the scenes
+  }
+  // it plays once when its middle comes to the middle of the screen, and again if it has been out of sight. The mouse does not cut it short, and a card that slides under a still mouse does not start before its place
+  let defile = 0
+  function arrive(li, c) {
+    let la = false, lu = false; addEventListener('scroll', () => defile = performance.now(), { passive: true })
+    new IntersectionObserver(l => { la = l.at(-1).intersectionRatio >= .5; if (!la || lu || c.montre || actif === c) return; lu = true; if (actif) finit(actif); api.lance(c.nom, () => la || (lu = false)) }, { rootMargin: '-10% 0px -45%', threshold: .5 }).observe(li)
+    new IntersectionObserver(l => { if (!l.at(-1).isIntersecting) { lu = false; api.ferme(c.nom) } }).observe(li)
   }
   // the last card goes with the page, down and up: u is how far the page has come, reached with a little delay
   let suivi = null
