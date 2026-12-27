@@ -475,12 +475,13 @@ let px = 0, py = 0
 film.addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; orbite.tient = true; orbite.va = 0; px = e.clientX; py = e.clientY; racine.classList.add('tient'); reveil() })
 addEventListener('pointermove', e => { if (!orbite.tient) return; const dx = e.clientX - px, dy = e.clientY - py, lim = 40, k = .2 * (dx * orbite.a < 0 ? 1 - Math.min(1, Math.abs(orbite.a) / lim) ** 2 : 1); px = e.clientX; py = e.clientY; orbite.a = clamp(orbite.a - dx * k, -lim, lim); if (e.pointerType === 'mouse') orbite.e = clamp(orbite.e + dy * .1, -6, 18); sale = true; reveil() })
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (orbite.tient) { orbite.tient = false; racine.classList.remove('tient'); reveil() } })
-const onglets = $$('nav a:not(.nom)'), maison = $('#maison'); let retour = false      // on the way back up to watch the film again
+const onglets = $$('.onglets a'), parties = onglets.map(a => a.hash && $(a.hash)), maison = $('#maison'); let retour = false      // on the way back up to watch the film again
 function couvre() {
   const y = Math.max(0, scrollY), h = film.offsetHeight, c = y > h - 60, u = Math.max(0, (y - DEBUT * h) / (Y_GARE - DEBUT * h)), but = retour || !u ? 0 : doux || u >= 1 ? 1 : ARRIVE * u; if (y < .02 * h) retour = false; if (but !== sB) { sB = but; sale = true }
   if (c !== couvert) { couvert = c; if (!c) sale = true; else if (!habille.m) racine.classList.toggle('menu', habille.m = true) }      // whoever scrolls before the word is there gets the menu too
   reveil(); racine.classList.toggle('bas', y > 8)
-  const n = +(y > maison.offsetTop - .45 * innerHeight); if (n !== couvre.n) { couvre.n = n; onglets.forEach((a, i) => i === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')) }      // the line under the menu
+  const n = parties.reduce((n, e, i) => e && e.getBoundingClientRect().top < .45 * innerHeight ? i : n, 0); if (n === couvre.n) return
+  couvre.n = n; onglets.forEach((a, i) => i === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); const a = onglets[n], b = a.parentElement; b.scrollTo({ left: a.offsetLeft - (b.clientWidth - a.offsetWidth) / 2, behavior: doux ? 'instant' : 'smooth' })      // the line under the menu, which slides on a phone
 }
 // the arrow: One goes to its charger at its own pace, whatever the browser's smooth scroll does. Any gesture takes over
 let glisse = 0
