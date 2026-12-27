@@ -1,5 +1,6 @@
 """Writes the two phones in one/index.html and their styles in one/one.css: glass panels over the screen, a plan as the app of a robot vacuum shows it, in greys: five rooms, the base, a no-go zone.
 What never moves, glass and blurs, goes into a picture, images/telephones.webp, drawn by Chrome: as SVG it stopped the page for a third of a second when it came into view. Only the words and what moves stay SVG (vit).
+Nothing moves there without a mouse: a phone gets the whole of it as one picture, telephones-fr.webp or telephones-en.webp, and no SVG.
 Needs Chrome and cwebp."""
 import re, subprocess, tempfile
 from pathlib import Path
@@ -150,16 +151,21 @@ defs = ['<linearGradient id="metal" x2="1" y2=".25"><stop stop-color="#efece7"/>
         '<pattern id="hachures" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fff" fill-opacity=".22"/><path d="M0 0v8" stroke="#1d1d1f" stroke-opacity=".3" stroke-width="2.4"/></pattern>'
         '<clipPath id="ecranI"><rect width="390" height="844" rx="56"/></clipPath><clipPath id="ecranA"><rect width="412" height="915" rx="42"/></clipPath>'] + defs
 image, vivant = zip(*(separe('\n'.join(l[1:-1])) for l in (andr, iph)))
-with tempfile.TemporaryDirectory() as d:      # twice the size of the drawing: the card is never wider than 470 px
-    dessin = f'<defs>{"".join(defs)}</defs>' + ''.join(f'{l[0]}{m}{l[-1]}' for l, m in zip((andr, iph), image))
-    Path(d, 'a.html').write_text(f'''<!DOCTYPE html><meta charset="utf-8"><base href="{Path(P).as_uri()}"><style>body {{ margin: 0 }} svg {{ display: block; fill: #1d1d1f; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; letter-spacing: -.015em; -webkit-font-smoothing: antialiased }}</style><svg width="712" height="716" viewBox="0 0 712 716">{dessin}</svg>''', encoding='utf8')
+def photo(html, nom):      # the drawing, twice its size, on nothing
+  with tempfile.TemporaryDirectory() as d:
+    Path(d, 'a.html').write_text(html, encoding='utf8')
     chrome = subprocess.Popen(['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '--headless=new', '--allow-file-access-from-files', '--hide-scrollbars', '--force-device-scale-factor=2', '--window-size=712,716', '--default-background-color=00000000', f'--user-data-dir={d}/c', f'--screenshot={d}/a.png', Path(d, 'a.html').as_uri()], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
     for ligne in chrome.stderr:      # it takes long to close: the picture is written, that is enough
         if 'written to file' in ligne: break
     chrome.kill(); chrome.wait()
-    subprocess.run(['cwebp', '-quiet', '-q', '84', '-alpha_q', '90', '-m', '6', f'{d}/a.png', '-o', str(Path(P).with_name('images') / 'telephones.webp')], check=True)
+    subprocess.run(['cwebp', '-quiet', '-q', '84', '-alpha_q', '90', '-m', '6', f'{d}/a.png', '-o', str(Path(P).with_name('images') / nom)], check=True)
+
+
+STYLE = '''<!DOCTYPE html><meta charset="utf-8"><base href="%s"><style>body { margin: 0 } svg { display: block; fill: #1d1d1f; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; letter-spacing: -.015em; -webkit-font-smoothing: antialiased } %s</style>'''
+dessin = f'<defs>{"".join(defs)}</defs>' + ''.join(f'{l[0]}{m}{l[-1]}' for l, m in zip((andr, iph), image))
+photo(STYLE % (Path(P).as_uri(), '') + f'<svg width="712" height="716" viewBox="0 0 712 716">{dessin}</svg>', 'telephones.webp')      # twice the size of the drawing: the card is never wider than 470 px
 svg = '\n'.join('        ' + l for l in [f'<defs>{RAYON}{SOUS}</defs>'] + [f'{l[0]}{v}</g>' for l, v in zip((andr, iph), (re.sub(r'\s*\n\s*', '', v) for v in vivant))])
-li = f'''<li class="haut tel"><b data-en="The One app.">L’app One.</b><span data-en="On iPhone and Android. You follow One on the map, you see that all is well.">Sur iPhone et Android. Vous suivez One sur le plan, vous voyez si tout va bien.</span><i><img src="images/telephones.webp" alt="" width="1424" height="1432" loading="lazy" decoding="async"><svg viewBox="0 0 712 716" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+li = f'''<li class="haut tel"><b data-en="The One app.">L’app One.</b><span data-en="On iPhone and Android. You follow One on the map, you see that all is well.">Sur iPhone et Android. Vous suivez One sur le plan, vous voyez si tout va bien.</span><i><picture><source media="(hover: none), (pointer: coarse)" srcset="images/telephones-fr.webp" data-en-srcset="images/telephones-en.webp"><img src="images/telephones.webp" alt="" width="1424" height="1432" loading="lazy" decoding="async"></picture><svg viewBox="0 0 712 716" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
 {svg}
       </svg></i></li>'''
 s = open(P, encoding='utf8').read()
@@ -168,12 +174,16 @@ s = s.replace(m[0], li); open(P, 'w', encoding='utf8').write(s)
 
 css = f'''.tel img {{ object-fit: contain; object-position: 50% 100% }} .tel svg {{ position: absolute; inset: 0; width: 100%; height: 100%; font-style: normal; fill: #1d1d1f }} .tel text {{ letter-spacing: -.015em }} .tel .jauge {{ stroke-dasharray: 1; stroke-dashoffset: .625; transition: stroke-dashoffset .5s }} .tel .trace {{ stroke-dasharray: 1 1.1; stroke-dashoffset: {1 - FAIT:.3f}; transition: stroke-dashoffset .5s }} .tel .apres {{ opacity: 0 }} .tel .avant, .tel .apres, .tel .jouets * {{ transition: opacity .3s }}
 .tel .ok, .tel .onde {{ transform-box: fill-box; transform-origin: 50% 50% }} .tel .scan, .tel .onde {{ opacity: 0 }} .tel .point {{ offset-path: path('{TRAJET}'); offset-rotate: 0deg; offset-distance: {100 * FAIT:.1f}%; transition: offset-distance .5s }}
+@media (hover: none), (pointer: coarse) {{ .tel svg {{ display: none }} }}
 /* under the mouse, the phone on the left checks One from top to bottom, the one on the right follows it to the end of its task, at the speed of the real one */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {{
   .tel:hover .jauge {{ stroke-dashoffset: 0; transition: stroke-dashoffset {DUREE - 2.6:.1f}s 2.6s linear }} .tel:hover .avant, .tel:hover .jouets * {{ opacity: 0 }} .tel:hover .apres {{ opacity: 1 }} .tel:hover .avant, .tel:hover .apres {{ transition-delay: {DUREE + .1:.1f}s }} .tel:hover .jouets * {{ transition-delay: var(--t) }} .tel:hover .point {{ offset-distance: 100%; transition: offset-distance {DUREE:.1f}s linear }} .tel:hover .trace {{ stroke-dashoffset: 0; transition: stroke-dashoffset {DUREE:.1f}s linear }} .tel:hover .onde {{ animation: onde 1.1s {DUREE:.1f}s 2 ease-out }}
   .tel:hover .scan {{ animation: scan 2.1s cubic-bezier(.4, 0, .5, 1) }} .tel:hover .ok {{ animation: eteint .2s forwards, coche .5s var(--t) cubic-bezier(.2, .9, .3, 1.5) forwards }} .tel:hover .bilan {{ animation: eteint .2s forwards, allume .5s 2.3s forwards }}
 }} @keyframes onde {{ from {{ opacity: .8 }} to {{ opacity: 0; transform: scale(4.5) }} }} @keyframes allume {{ from {{ opacity: 0 }} to {{ opacity: 1 }} }} @keyframes eteint {{ to {{ opacity: 0 }} }} @keyframes coche {{ from {{ opacity: 0; transform: scale(.3) }} to {{ opacity: 1; transform: none }} }} @keyframes scan {{ 0% {{ opacity: 0 }} 12%, 85% {{ opacity: 1 }} 100% {{ opacity: 0; transform: translateY(225px) }} }}
 '''
+for lang in ('fr', 'en'):
+    mots = re.sub(r'(<text[^>]*) data-en="([^"]*)"([^>]*)>[^<]*<', r'\1\3>\2<', svg) if lang == 'en' else svg
+    photo(STYLE % (Path(P).as_uri(), css.split('@media (hover: none)')[0].replace('width: 100%; height: 100%', 'width: 712px; height: 716px') + ' img { display: block; width: 712px; height: 716px }') + f'<div class="tel"><img src="images/telephones.webp"><svg viewBox="0 0 712 716">{mots}</svg></div>', f'telephones-{lang}.webp')
 Cs = P.replace('index.html', 'one.css'); s = open(Cs, encoding='utf8').read()
 i = s.index('.tel img {') if '.tel img {' in s else s.index('.tel svg {'); j = s.index('/* what One sees: the only dark card')
 s = s[:i] + css + s[j:]; open(Cs, 'w', encoding='utf8').write(s); print('ok', len(li))

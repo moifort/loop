@@ -124,7 +124,7 @@ T.ShaderChunk.shadowmap_pars_fragment = T.ShaderChunk.shadowmap_pars_fragment.re
   if (nb > 0.) { float pen = clamp((shadowCoord.z - bl / nb) * 26., .06, 1.) * shadowRadius; shadow = 0.;
     for (int i = 0; i < 12; i++) { float r = sqrt((float(i) + .5) / 12.), th = float(i) * 2.3999632 + a0; shadow += step(shadowCoord.z, textureLod(shadowMap, shadowCoord.xy + vec2(cos(th), sin(th)) * r * pen / shadowMapSize, 0.).r); } shadow /= 12.; }`)
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 100, 60000), monde = new T.Group(); cam.up.set(0, 0, 1); scene.add(monde)
-const cle = new T.DirectionalLight('#fff', 2.3), contre = new T.DirectionalLight('#fff', .9), ciel = new T.HemisphereLight('#fff', '#dfe3ea', .55); scene.add(cle, cle.target, contre, contre.target, ciel); ciel.position.set(0, 0, 1)
+const cle = new T.DirectionalLight('#fff', 2.3), contre = new T.DirectionalLight('#fff', .9), ciel = new T.HemisphereLight('#fff', '#dfe3ea', .55); scene.add(cle, cle.target, contre, contre.target, ciel); ciel.position.set(0, 0, 1); for (const l of [cle, contre, ciel]) l.layers.enable(5)      // the same lights in every pass, or three.js sets every material up again
 cle.castShadow = true; cle.shadow.mapSize.set(petit ? 1024 : 2048, petit ? 1024 : 2048); cle.shadow.radius = petit ? 7 : 15; cle.shadow.bias = -.0004; cle.shadow.normalBias = 1.6; Object.assign(cle.shadow.camera, { left: -1700, right: 1700, top: 1700, bottom: -1700, near: 200, far: 8200 })
 { // studio: big soft boxes around a grey room
   const s = new T.Scene(), pg = new T.PlaneGeometry(1, 1), ms = []
@@ -139,13 +139,15 @@ const mat = (o, ao = 1) => { const m = new T.MeshStandardMaterial(o); m.onBefore
 const MATS_PLEIN = [mat({ roughness: .46 }), mat({ roughness: .38 }), mat({ roughness: .42, metalness: .92 }), mat({ roughness: .5 }, .7)]
 /* ---------- soft contact shadow on the floor, seen from below (cached when static) ---------- */
 const sol = { visible: false }, sombre = new T.Color()
-let LOTS = [], niveau = 0      // which index list is drawn: 0 all, 1 from afar (phones), 2 shadows
+const LOT = 5; let LOTS = [], niveau = 0      // which index list is drawn: 0 all, 1 from afar (phones), 2 shadows
 const NIV_OMBRE = 2, dessine3 = (L, n) => { L._multiDrawStarts = L.niv[n][0]; L._multiDrawCounts = L.niv[n][1] }, niveler = n => { for (const L of LOTS) dessine3(L, n) }
 const contact = (() => {
   const N1 = petit ? 256 : 352, N2 = petit ? 160 : 224, R = 4600, RO = 6000, o = { type: T.HalfFloatType }
-  const a = new T.WebGLRenderTarget(N1, N1, o), b = new T.WebGLRenderTarget(N1, N1, o), c = new T.OrthographicCamera(-R / 2, R / 2, R / 2, -R / 2, 0, 700)
-  const a2 = new T.WebGLRenderTarget(N2, N2, o), b2 = new T.WebGLRenderTarget(N2, N2, o), c2 = new T.OrthographicCamera(-RO / 2, RO / 2, RO / 2, -RO / 2, 0, 1700)
-  const prof = new T.MeshDepthMaterial({ side: T.DoubleSide }); prof.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace(/gl_FragColor = vec4\( vec3\( 1\.0 - fragCoordZ \), opacity \);/, 'gl_FragColor = vec4(vec3(0.), pow(1. - fragCoordZ, 5.));') }; prof.depthTest = prof.depthWrite = false; prof.transparent = true
+  const b = new T.WebGLRenderTarget(N1, N1, o), c = new T.OrthographicCamera(-R / 2, R / 2, R / 2, -R / 2, 0, 700)
+  const b2 = new T.WebGLRenderTarget(N2, N2, o), c2 = new T.OrthographicCamera(-RO / 2, RO / 2, RO / 2, -RO / 2, 0, 1700)
+  // the film has its shadows, the cards and the crowd have theirs: when a card plays beside the film at rest, those of the film are still good. m, map: how the light saw them
+  const JEUX = [0, 1].map(() => ({ a: new T.WebGLRenderTarget(N1, N1, o), a2: new T.WebGLRenderTarget(N2, N2, o), x1: 1e9, y1: 1e9, x2: 1e9, y2: 1e9, ok1: false, ok2: false, carte: null, m: new M4() }))
+  const prof = new T.MeshDepthMaterial({ side: T.DoubleSide }); prof.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace(/gl_FragColor = vec4\( vec3\( 1\.0 - fragCoordZ \), opacity \);/, 'gl_FragColor = vec4(vec3(0.), pow(1. - fragCoordZ, 5.));') }; prof.depthTest = prof.depthWrite = false; prof.transparent = prof.forceSinglePass = true      // forceSinglePass: both faces at once. Without it three.js draws what is see-through and two-sided twice, and sets its material up again each time
   // 9-tap hardware-bilinear Gaussian + smooth border feather so the shadow plane never shows a hard clipped edge
   const flou = new T.ShaderMaterial({
     uniforms: { m: { value: null }, d: { value: new T.Vector2() } },
@@ -160,38 +162,42 @@ const contact = (() => {
       gl_FragColor = vec4(0., 0., 0., s * b.x * b.y);}`,
     depthTest: false, depthWrite: false, blending: T.NoBlending
   })
-  const ombre = new T.MeshDepthMaterial({ side: T.DoubleSide, transparent: true, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor }); ombre.onBeforeCompile = s => { s.uniforms.pente = { value: new T.Vector2(-1500 / 3900, 2600 / 3900) }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 pente; varying float haut;').replace('#include <project_vertex>', '#include <project_vertex>\nhaut = -mvPosition.z; gl_Position = projectionMatrix * vec4(mvPosition.xy + pente * haut, mvPosition.z, 1.);'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float haut;\nvoid main() {').replace(/gl_FragColor = vec4\( vec3\( 1\.0 - fragCoordZ \), opacity \);/, 'gl_FragColor = vec4(0., 0., 0., haut < 0. ? 0. : mix(1., .42, clamp(haut / 1300., 0., 1.)));') }
+  const ombre = new T.MeshDepthMaterial({ side: T.DoubleSide, forceSinglePass: true, transparent: true, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor }); ombre.onBeforeCompile = s => { s.uniforms.pente = { value: new T.Vector2(-1500 / 3900, 2600 / 3900) }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 pente; varying float haut;').replace('#include <project_vertex>', '#include <project_vertex>\nhaut = -mvPosition.z; gl_Position = projectionMatrix * vec4(mvPosition.xy + pente * haut, mvPosition.z, 1.);'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float haut;\nvoid main() {').replace(/gl_FragColor = vec4\( vec3\( 1\.0 - fragCoordZ \), opacity \);/, 'gl_FragColor = vec4(0., 0., 0., haut < 0. ? 0. : mix(1., .42, clamp(haut / 1300., 0., 1.)));') }
   const plein = new T.Mesh(new T.PlaneGeometry(2, 2), flou), sc = new T.Scene(), cc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); plein.frustumCulled = false; sc.add(plein)
-  const nappe = new T.Mesh(new T.PlaneGeometry(R, R), new T.MeshBasicMaterial({ map: a.texture, transparent: true, depthWrite: false, opacity: .5 })); nappe.renderOrder = 1; scene.add(nappe)
-  const douce = new T.Mesh(new T.PlaneGeometry(RO, RO), new T.MeshBasicMaterial({ map: a2.texture, transparent: true, depthWrite: false })); scene.add(douce); for (const m of [nappe, douce]) { m.scale.x = -1; m.material.side = T.DoubleSide }
+  const nappe = new T.Mesh(new T.PlaneGeometry(R, R), new T.MeshBasicMaterial({ map: JEUX[0].a.texture, transparent: true, depthWrite: false, opacity: .5 })); nappe.renderOrder = 1; scene.add(nappe)
+  const douce = new T.Mesh(new T.PlaneGeometry(RO, RO), new T.MeshBasicMaterial({ map: JEUX[0].a2.texture, transparent: true, depthWrite: false })); scene.add(douce); for (const m of [nappe, douce]) { m.scale.x = -1; m.material.side = T.DoubleSide; m.material.forceSinglePass = true }
   const pas1 = [1.1 * N1 / 512, 1.2 * N1 / 512], pas2 = [1.0 * N2 / 256, 1.9 * N2 / 256]
-  let lx1 = 1e9, ly1 = 1e9, lx2 = 1e9, ly2 = 1e9, ok1 = false, ok2 = false, tour = false, dernier = null
+  // the robot is drawn as a batch and the rest is not: one material for both would be set up again, whole, each time three.js goes from one to the other. LOT: the layer where the robot is alone
+  const jumeau = m => { const k = m.clone(); k.onBeforeCompile = m.onBeforeCompile; return k }, lot = new Map([[prof, jumeau(prof)], [ombre, jumeau(ombre)]])
+  let J = JEUX[0], tour = false
+  const passe = (mat, ca) => { scene.overrideMaterial = mat; rendu.render(scene, ca) }
   const tire = (mat, ca, A, B, N, x, y, pas) => {
     ca.position.set(x, y, 0); ca.up.set(0, 1, 0); ca.lookAt(x, y, 100); ca.updateMatrixWorld()
-    scene.overrideMaterial = mat; rendu.setRenderTarget(A); rendu.clear(); rendu.render(scene, ca); scene.overrideMaterial = null
+    rendu.setRenderTarget(A); const vus = LOTS.map(L => L.visible); for (const L of LOTS) L.visible = false; passe(mat, ca); LOTS.forEach((L, i) => L.visible = vus[i]); rendu.autoClear = false; ca.layers.set(LOT); passe(lot.get(mat), ca); ca.layers.set(0); rendu.autoClear = true; scene.overrideMaterial = null
     for (const r of pas) {
       flou.uniforms.m.value = A.texture; flou.uniforms.d.value.set(r / N, 0); rendu.setRenderTarget(B); rendu.render(sc, cc)
       flou.uniforms.m.value = B.texture; flou.uniforms.d.value.set(0, r / N); rendu.setRenderTarget(A); rendu.render(sc, cc)
     }
   }
   return {
-    sale() { ok1 = ok2 = false },
+    sale() { for (const j of JEUX) j.ok1 = j.ok2 = false },
     cache() { nappe.visible = douce.visible = false },
     voir(x, y, force, portee, teinte, poseSale, ferme, tout, qui = 'film') {      // tout: both shadows now. qui: who is drawn, the film, a card or the crowd: the shadows of another one are no use
-      if (qui !== dernier) { dernier = qui; tout = true }
-      if (poseSale) ok1 = ok2 = false
+      const j = JEUX[+(qui !== 'film')], om = cle.shadow; if (j.carte !== qui) { j.carte = qui; tout = true }
+      if (j !== J) { J.map = om.map; J.m.copy(om.matrix); J = j; om.map = J.map || null; om.matrix.copy(J.m); nappe.material.map = J.a.texture; douce.material.map = J.a2.texture; nappe.position.set(J.x1, J.y1, 1); douce.position.set(J.x2, J.y2, .5) }
+      if (poseSale) J.ok1 = J.ok2 = false
       const f1 = force > .01, f2 = portee > .01
       nappe.material.opacity = force; douce.material.opacity = portee; douce.material.color.copy(teinte)
-      let maj1 = f1 && (!ok1 || Math.abs(x - lx1) > 1.5 || Math.abs(y - ly1) > 1.5)
-      let maj2 = f2 && (!ok2 || Math.abs(x - lx2) > 1.5 || Math.abs(y - ly2) > 1.5)
+      let maj1 = f1 && (!J.ok1 || Math.abs(x - J.x1) > 1.5 || Math.abs(y - J.y1) > 1.5)
+      let maj2 = f2 && (!J.ok2 || Math.abs(x - J.x2) > 1.5 || Math.abs(y + 260 - J.y2) > 1.5)
       if (!tout && maj1 && maj2) { if (tour = !tour) maj1 = false; else maj2 = false; sale = true }      // while things move the two floor shadows are drawn in turn, one picture out of two each: they cost as much as the robot
       if (maj1 || maj2) {
         const sh = rendu.shadowMap.autoUpdate, w3 = LOTS[3] && LOTS[3].visible
         nappe.visible = douce.visible = rendu.shadowMap.autoUpdate = false
         if (ferme && LOTS[3]) LOTS[3].visible = false
         niveler(2)
-        if (maj1) { nappe.position.set(x, y, 1); tire(prof, c, a, b, N1, x, y, pas1); lx1 = x; ly1 = y; ok1 = true }
-        if (maj2) { douce.position.set(x, y + 260, .5); tire(ombre, c2, a2, b2, N2, x, y + 260, pas2); lx2 = x; ly2 = y; ok2 = true }
+        if (maj1) { nappe.position.set(J.x1 = x, J.y1 = y, 1); tire(prof, c, J.a, b, N1, x, y, pas1); J.ok1 = true }
+        if (maj2) { douce.position.set(J.x2 = x, J.y2 = y + 260, .5); tire(ombre, c2, J.a2, b2, N2, x, y + 260, pas2); J.ok2 = true }
         rendu.setRenderTarget(null); rendu.shadowMap.autoUpdate = sh; niveler(niveau)
         if (LOTS[3]) LOTS[3].visible = w3
       }
@@ -288,7 +294,7 @@ const C = D.corps.map(b => { const g = D.geo[b.g], loc = m43(b.M), mir = loc.det
     L.niv = [[L._multiDrawStarts, L._multiDrawCounts], [new Int32Array(n), new Int32Array(n)], [new Int32Array(n), new Int32Array(n)]]
   }
   for (const b of C) { const { indexStart: i0 } = b.lot.getGeometryRangeAt(b.lot.getGeometryIdAt(b.id)), o = b.lot._multiDrawBytesPerElement, [, n1, n2] = b.lot.niv, g = b.geo; n1[0][b.id] = (i0 + g.ni) * o; n1[1][b.id] = g.li[0]; n2[0][b.id] = (i0 + g.ni + g.li[0]) * o; n2[1][b.id] = g.li[1] }
-  for (const L of LOTS) { L.onBeforeShadow = () => dessine3(L, NIV_OMBRE); L.onAfterShadow = () => dessine3(L, niveau) }
+  const vuLampe = new T.MeshDepthMaterial(); for (const L of LOTS) { L.layers.enable(LOT); L.customDepthMaterial = vuLampe; L.onBeforeShadow = () => dessine3(L, NIV_OMBRE); L.onAfterShadow = () => dessine3(L, niveau) }
 }
 
 /* ---------- the things and the sets (source/film) ---------- */
@@ -363,7 +369,7 @@ async function installe() {
     const m = pose(new T.Mesh(G, sm3(p.c))); if (/^(boitier|pieds)/.test(p.n)) { m.rotation.z = Math.PI; m.position.set(28, 110, 0) }
   }
   pose(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[8, 0, 5], [60, 0, 3.4], [330, 0, 3.4], [395, 0, 12]].map(p => new V3(...p))), 32, 3.2, 8), sm3('#c4c8ce'))).scale.z = .5
-  const plat = (g, c, r) => { const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: c, toneMapped: false, transparent: true, depthWrite: false, side: T.DoubleSide })); m.renderOrder = r; m.layers.set(1); borne.add(m); return m }, cercle = (l, c) => { const m = plat(new T.RingGeometry(RJ - l, RJ + l, 180, 1, Math.PI * .75, -2 * Math.PI), c, 5); m.position.z = 5; return m }
+  const plat = (g, c, r) => { const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: c, toneMapped: false, transparent: true, depthWrite: false, side: T.DoubleSide, forceSinglePass: true })); m.renderOrder = r; m.layers.set(1); borne.add(m); return m }, cercle = (l, c) => { const m = plat(new T.RingGeometry(RJ - l, RJ + l, 180, 1, Math.PI * .75, -2 * Math.PI), c, 5); m.position.z = 5; return m }
   borne.piste = cercle(7, '#cdd3db'); for (const [l, a] of [[9, 1], [20, .2], [38, .1]]) { const m = cercle(l, VERT); m.userData.o = a; JAUGE.push(m) }
   for (let i = 0; i < 4; i++) { const m = plat(new T.RingGeometry(.94, 1, 80), VERT, 4); m.position.set(-60, 0, 4); ONDES.push(m) }
   const b = C.find(b => b.f === 'batterie'), S = b.lot.geometry, { indexStart, indexCount } = b.lot.getGeometryRangeAt(b.lot.getGeometryIdAt(b.id)), G = new T.BufferGeometry(); for (const k of ['position', 'normal', 'lum']) G.setAttribute(k, S.attributes[k]); G.setIndex(S.index); G.setDrawRange(indexStart, indexCount)
@@ -440,7 +446,7 @@ function habille(t) {
 
 /* ---------- loop: it draws only when something moves ---------- */
 const film = $('.film'), scn = $('.plateau')
-let t = 0, joue = false, sale = true, avant = 0, rafId = 0, pret = false, couvert = false, lent = .012, nLents = 0, plein = 0, vives = null, simu = null, amorces = [], maxFinesse = Math.min(devicePixelRatio, 2), finesse = maxFinesse, ANNEAU, lastW = 0
+let t = 0, joue = false, sale = true, avant = 0, rafId = 0, pret = false, couvert = false, lent = .012, nLents = 0, plein = 0, vives = null, simu = null, amorces = [], tic = false, maxFinesse = Math.min(devicePixelRatio, 2), finesse = maxFinesse, ANNEAU, lastW = 0
 function reveil() { if (!pret || rafId || document.hidden) return; avant = performance.now(); rafId = requestAnimationFrame(boucle) }
 function taille(force) {
   // Hv: the height really in sight, where the words stand. On a phone the picture goes on behind the browser's bar, but nothing must be framed there
@@ -448,14 +454,15 @@ function taille(force) {
   lastW = nw; W = nw; H = nh; Hv = hv; portrait = W / H < .9; maxFinesse = Math.min(devicePixelRatio, 2); finesse = Math.min(finesse, maxFinesse); rendu.setPixelRatio(finesse); rendu.setSize(W, H, false)
   prepareChute(MOT.c[2] + 60 + (portrait ? .5 : .52) * H * Math.max(MOT.w / (portrait ? .86 : .8) / W, MOT.h / .7 / Hv)); rail()
   const a = $('#attente .anneau')?.getBoundingClientRect(); if (a && a.width) ANNEAU = { x: a.x + a.width / 2, y: a.y + a.height / 2, d: a.width * 2 * RG.R / 640 }; else { const d = Math.min(H * .4, W * .58); ANNEAU = { x: W / 2, y: H / 2 - d * .12, d: d * 2 * RG.R / 640 } }
-  contact.sale(); sale = true; reveil()
+  image.t = -1; contact.sale(); sale = true; reveil()
 }
 function image(tout) {
   cadre(t); figure(t)
   if (petit) { const mm = Math.exp(vCam[5]) / finesse, n = mm > (niveau ? 1 : 1.15) ? 1 : 0; if (n !== niveau) niveler(niveau = n) }      // under one pixel of difference
   const n = plan(t); if (n !== image.n) { image.n = n; tout = true }      // no shadow of the room before is left after a cut
-  const g = sm(DEPART, DEPART + 2, t), o = adouci(clamp((t - OUVRE - .05) / .95, 0, 1)); contact.voir(ici(t) + lerp(MOT.c[0], 260, g), 260 * g, .62 * o, .2 * o, sombre, true, true, tout)
-  rendu.shadowMap.needsUpdate = true; rendu.render(scene, cam); habille(t)
+  const g = sm(DEPART, DEPART + 2, t), o = adouci(clamp((t - OUVRE - .05) / .95, 0, 1)); const bouge = tout || t !== image.t || s !== image.s; image.t = t; image.s = s
+  contact.voir(ici(t) + lerp(MOT.c[0], 260, g), 260 * g, .62 * o, .2 * o, sombre, bouge, true, tout)      // nothing has moved: the shadows of the picture before are still good
+  rendu.shadowMap.needsUpdate = bouge; rendu.render(scene, cam); habille(t)
 }
 // a machine that cannot keep up gets fewer pixels, step by step. If the fewest change nothing, the rhythm is the browser's own (a phone that saves its battery stays at 30 pictures a second): all the pixels come back
 function ajuste(dt) {
@@ -473,7 +480,7 @@ function boucle(ici) {
   const court = joue && !couvert && (!s || t < CHOC + CHUTE.fin)      // the film waits while the page is scrolled, but not before the word is written and the ball at rest
   if (court) { t = Math.min(FIN, t + dt); if (t >= FIN) joue = false; sale = true }
   if (!o.tient && (Math.abs(o.a) + Math.abs(o.e) > .02 || Math.abs(o.va) > .02)) { const f = Math.exp(-3.2 * dt); o.a = o.a * f + o.va * dt * 60; o.e *= f; o.va *= f; sale = true }
-  if (amorces.length) { amorces.shift()(); sale = true; if (couvert) rendu.clear() }      // what a section will need, given to the graphics card one piece per picture, before it is in sight
+  if (amorces.length && !((vives?.joue || simu?.joue || court) && (tic = !tic))) { amorces.shift()(); sale = true; if (couvert) rendu.clear() }      // what a section will need, given to the graphics card one piece per picture, before it is in sight. One picture out of two if something plays
   if (simu?.joue) { simu.avance(dt); sale = true; if (couvert) rendu.clear() }
   if (vives?.joue) { vives.avance(dt); sale = true; if (couvert) rendu.clear() }      // drawn on the film's own canvas: if the film is in sight, it is drawn again over it; if only its last strip is, the card is wiped off
   if (sale && couvert) { sale = false; habille(t) }      // the film is out of sight, but the cards still have to appear after a jump down the page
@@ -509,7 +516,7 @@ addEventListener('scroll', couvre, { passive: true }); addEventListener('resize'
 const attente = $('#attente'); history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); chargement.va(.86); await rendu.compileAsync(scene, cam)
 for (const [i, x] of [3, 9, 11.2, 12.3, 13.5, 16].entries()) { t = x; image(true); chargement.va(.88 + .02 * i); await souffle(true) }
 t = doux ? FIN : OUVRE; image(true); chargement.va(1); await chargement.fini
-pret = true; racine.classList.add('pret'); va(0); const charge = installe(); charge.then(() => rendu.compileAsync(scene, cam)).then(() => { sale = true; reveil() }).catch(() => {}); setTimeout(() => attente.remove(), 1200)
+pret = true; racine.classList.add('pret'); va(0); const charge = installe(); charge.then(() => rendu.compileAsync(scene, cam)).then(() => { image.t = -1; sale = true; reveil() }).catch(() => {}); setTimeout(() => attente.remove(), 1200)
 for (const a of $$('[data-va]')) a.addEventListener('click', e => { e.preventDefault(); retour = scrollY > 0; s = sB = 0; scrollTo({ top: 0, behavior: doux ? 'auto' : 'smooth' }); va(+a.dataset.va) })
 for (const a of [$('#suite'), $('#plus')]) a.addEventListener('click', e => { e.preventDefault(); descend(maison.offsetTop - 80, 1900) })
 for (const a of $$('a[href="#precommande"]')) a.addEventListener('click', e => { e.preventDefault(); $('#precommande').showModal() })

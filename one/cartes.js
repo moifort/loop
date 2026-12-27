@@ -106,7 +106,7 @@ function miettes({ parts, c }) {
   const l = Object.keys(parts).filter(k => +k).map(k => { const m = parts[k], p = m[0].position; let u = 0; while (u < 1) { const [x, y] = c.geste(u).main; if (Math.hypot(x - p.x, y - p.y) < c.large) break; u += .002 } return { m, u } })
   return u => { for (const { m, u: a } of l) for (const o of m) o.visible = u < a }
 }
-const cercle = (T, g, e, op, couleur = OR) => { const m = new T.Mesh(new T.RingGeometry(1 - e, 1, 160), new T.MeshBasicMaterial({ color: couleur, transparent: true, opacity: op, depthWrite: false, side: T.DoubleSide, toneMapped: false })); m.layers.set(1); m.renderOrder = 4; g.add(m); return m }
+const cercle = (T, g, e, op, couleur = OR) => { const m = new T.Mesh(new T.RingGeometry(1 - e, 1, 160), new T.MeshBasicMaterial({ color: couleur, transparent: true, opacity: op, depthWrite: false, side: T.DoubleSide, forceSinglePass: true, toneMapped: false })); m.layers.set(1); m.renderOrder = 4; g.add(m); return m }
 function bouton({ T, g }) {      // the button answers when it is pressed
   const l = [0, 1].map(i => { const m = cercle(T, g, i ? .3 : .07, 0); m.rotation.y = Math.PI / 2; m.position.set(633, 0, 775); return m })
   return u => { const p = clamp((u + .2) / 1.15); l.forEach((m, i) => { m.visible = p > 0 && p < 1; m.scale.setScalar(34 + 92 * p); m.material.opacity = (i ? .16 : .95) * (1 - p) ** 1.4 }) }
@@ -114,7 +114,7 @@ function bouton({ T, g }) {      // the button answers when it is pressed
 const ondes = (T, g, n, [r0, r1], place, vite = 1) => { const l = Array.from({ length: n }, (_, i) => [cercle(T, g, .016, 0), cercle(T, g, .045, 0)].map(m => (place(m), [m, i]))).flat(); return u => l.forEach(([m, i], k) => { const p = fr(i / n + u * vite); m.scale.setScalar(r0 + (r1 - r0) * p); m.material.opacity = (k % 2 ? .2 : .95) * (1 - p) ** 1.3 * Math.min(1, p * 9) }) }
 // on its rounds: what it sweeps on the floor, around the middle of its base, the sound that comes from the detector, in arcs around it, and what the camera of the hand looks at, a cone. It closes on the detector and marks it
 function alerte({ T, g, c }) {
-  const s = new T.Group(), sol = ondes(T, s, 4, [240, 1500], m => m.position.set(0, 0, 4), 1.5), son = new T.Group(), orange = o => new T.MeshBasicMaterial({ color: OR, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide, toneMapped: false, ...o }); g.add(s, son)
+  const s = new T.Group(), sol = ondes(T, s, 4, [240, 1500], m => m.position.set(0, 0, 4), 1.5), son = new T.Group(), orange = o => new T.MeshBasicMaterial({ color: OR, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide, forceSinglePass: true, toneMapped: false, ...o }); g.add(s, son)
   son.position.set(...BIP); son.rotation.set(Math.PI / 2, 0, 0); son.rotation.order = 'ZXY'; son.rotation.z = (c.vue.az + 90) * rad      // it faces the visitor
   const arcs = Array.from({ length: 10 }, (_, i) => { const m = new T.Mesh(new T.RingGeometry(i % 2 ? .93 : .974, 1, 90, 1, Math.PI * 1.13, Math.PI * .74), orange()); m.layers.set(1); m.renderOrder = 4; son.add(m); return m })
   const coins = new T.Group(); for (const [x, y] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) for (const [w, h] of [[32, 7], [7, 32]]) { const m = new T.Mesh(new T.PlaneGeometry(w, h), orange({ depthTest: false })); m.position.set(x * (92 - w / 2), y * (92 - h / 2), 0); m.layers.set(1); m.renderOrder = 6; coins.add(m) } son.add(coins)
@@ -232,7 +232,7 @@ export default function cartes(K) {
   }
 
   /* ---------- one picture of a card ---------- */
-  let enChemin = false      // the scene is playing: another picture comes right after this one
+  let enChemin = false, sec = false      // enChemin: the scene is playing, another picture comes right after this one. sec: no new shadows (chauffe)
   let l = 0, h = 0, cadre = null      // cadre: the whole picture, in px, and where the part to draw is in it
   function vise(v) {
     const d = v.h / 2 / Math.tan(12 * rad), A = v.az * rad, E = v.el * rad
@@ -257,7 +257,7 @@ export default function cartes(K) {
   function dessine(c, u, x, L, H, fin = 1, part = [L, H, 0, 0]) {
     const k = Math.min(fin * K.reste(), toile.width / L, toile.height / H), pr = rendu.getPixelRatio(); h = Math.round(H * k); cadre = part.map(a => a * k); let vue = c.camera ? c.camera(u) : c.vue, b0 = [0, 0, 0]; l = Math.round(L * k); c.traits ??= []
     let X = 0; K.cache(); c.g.visible = true
-    const tire = v => { vise(v); if (c.rendu) c.rendu.tire(u); else rendu.render(scene, cam) }, o = c.rendu?.ombre(u) ?? 1, tout = () => { contact.voir(260 + X, 0, .62 * o, .2 * o, K.sombre, true, true, !enChemin, c.nom); rendu.setViewport(0, 0, l / pr, h / pr); rendu.setScissor(0, 0, l / pr, h / pr); rendu.setScissorTest(true); rendu.shadowMap.needsUpdate = true }
+    const tire = v => { vise(v); if (c.rendu) c.rendu.tire(u); else rendu.render(scene, cam) }, o = c.rendu?.ombre(u) ?? 1, tout = () => { if (!sec) contact.voir(260 + X, 0, .62 * o, .2 * o, K.sombre, true, true, !enChemin, c.nom); rendu.setViewport(0, 0, l / pr, h / pr); rendu.setScissor(0, 0, l / pr, h / pr); rendu.setScissorTest(true); rendu.shadowMap.needsUpdate = !sec }
     x.clearRect(0, 0, L, H); x.imageSmoothingQuality = 'high'
     if (c.pieces) { const e = demonte(c, u); metal.metalness = e.metal; vue = e.vue }
     else {
@@ -291,7 +291,7 @@ export default function cartes(K) {
     const mat = c.rendu?.matieres, avant = LOTS.map(l => l.material), pret = []; pret.push(rendu.compileAsync(c.g, cam, scene))
     for (const l of mat?.() ?? []) { l.forEach((m, i) => { if (m) LOTS[i].material = m }); pret.push(rendu.compileAsync(monde, cam, scene)); LOTS.forEach((l, i) => l.material = avant[i]) }
     await Promise.all(pret).catch(() => {})
-    const x = feuille(16, 16).getContext('2d'); for (const u of [.1, .3, .5, .7, .85, 1]) await K.amorce(() => { if (actif === c || c.montre) return; const { svg } = c; c.svg = null; dessine(c, u, x, 16, 16); c.svg = svg })
+    const x = feuille(16, 16).getContext('2d'); for (const u of [.1, .3, .5, .7, .85, 1]) await K.amorce(() => { if (actif === c || c.montre) return; const { svg } = c; c.svg = null; sec = u > .1; dessine(c, u, x, 16, 16); sec = false; c.svg = svg })      // the shadows once: they cost more than the rest, and another card may be playing
   })
   api.pause = a => { if (arret !== a) { arret = a; K.reveil() } }
   api.ferme = nom => { const c = CARTES[nom]; if (c.montre || actif === c) finit(c) }
