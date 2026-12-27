@@ -3,10 +3,11 @@
 `one/` stands on its own: it only links to `nano/caracteristiques/` for the technical page, and shares no file with `nano/`.
 
 - `index.html`, `one.css`, `one.js`: the page. No build step.
-- The film is drawn live by `one.js`, on one clock (`t`, 24 s). `MUES` holds the seconds at which the thing in the hand changes, `CAM` the camera, and `data-de` / `data-a` in `index.html` the words.
+- The film is drawn live by `one.js`, on one clock (`t`, 19 s). One keeps one single gesture, from the floor to the sink, and stays in the middle of the picture. `COUPES` holds the seconds at which the picture cuts from one room to the next, `CAM` the camera, `P.x` how One rolls. In `index.html`, `data-plan` ties a word to its room, `data-de` / `data-a` time the others.
 - `robot.json`, `robot.bin`, `attente.webp`, `vendor/three.js`: copies of Nano's files (how they are made: `nano/source/README.md`).
-- `film.bin`: the five things and the five sets. `python source/film/decors.py out/`, then copy `out/film.bin` here.
+- `film.bin`: the five things and the five rooms. `python source/film/decors.py out/`, then copy `out/film.bin` here.
 - `images/`: the pictures of the cards, taken from the film. `node source/film/images.mjs images`, page served on port 8766.
+- « Précommander » opens a panel, there is no shop yet. Put the real address in place of `#precommande` in the two links of `index.html`.
 - `inter.woff2`: Inter (SIL Open Font License), for the devices that do not have San Francisco.
 
 `window.ONE.va(12.5)` shows the film at a given second, `ONE.joue(12.5)` plays it from there.

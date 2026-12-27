@@ -1,5 +1,5 @@
 // The home page of One. It opens on a film: the word, then one single gesture, from a toy picked up off the floor to a mug set down in the sink.
-// The thing in the hand turns into another one on its way, and what stands around changes with it. Everything is drawn live, from the robot's real CAD.
+// One never leaves the middle of the picture: four hard cuts change the room and the thing in its hand, not its gesture. Everything is drawn live, from the robot's real CAD.
 // Robot frame, in mm: x forward, y left, z up. t is the film's clock, in seconds.
 import * as T from './vendor/three.js'
 
@@ -46,47 +46,40 @@ function bras({ r, z, f, haut = true, j6 = 0 }) {
 }
 
 /* ---------- the film, second by second ---------- */
-const DEPART = 5.2, PRISE = 9, MUES = [10.5, 13.2, 15.9, 18.6], POSE = 21.75, FIN = 24
-const SCENES = ['jouets', 'entree', 'linge', 'livres', 'vaisselle'], FORMES = ['balle', 'chaussure', 'serviette', 'livre', 'tasse'], ARRIVE = [DEPART + .35, ...MUES]
-const X1 = -4500, X0 = X1 - 1964, BALLE = { x: X0 + 1770, y: -636 }      // One starts at X0 and ends at 0. The ball is the full stop after the word
+const DEPART = 5.2, PRISE = 8.9, LEVE = [9.2, 16.2], COUPES = [7.7, 10.6, 11.75, 12.9, 14.05], POSE = 16.95, FIN = 19      // COUPES: from one room to the next at once, like from one video to another
+const SCENES = ['jouets', 'entree', 'linge', 'plantes', 'vaisselle'], FORMES = ['balle', 'chaussure', 'serviette', 'arrosoir', 'tasse']
+const X0 = -1528, BALLE = { x: X0 + 1770, y: -570 }      // One starts at X0 and stops at 0, beside the ball, the full stop after the word. Then it rolls on through the rooms while the hand goes up, and stops at the sink
 const PLI = { j1: 180, j2: 0, j3: 111.7, j4: -130, j5: -100, j6: -90, j7: 0 }, JOINTS = ['j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7'], CLES = Object.fromEntries(JOINTS.map(j => [j, []])), P = {}
 const jalon = (t, q) => { for (const j in q) CLES[j].push([t, q[j]]) }
-P.x = piste([5.5, X0], [8.4, X1], [9.45, X1], [10.6, X1 + 330], [19.7, -290], [20.95, 0])
+P.x = piste([5.5, X0], [7.9, 0], [9.15, 0], [10.6, 340], [14.05, 1850], [15.7, 2250])
 // unfolding, as on the technical page: a path checked on the CAD, contact by contact. The first third of it takes the arm out of the ring
 const DEPLIE = { j2: piste([0, 0], [.27, -90]), j3: piste([.084, 111.7], [.324, 80]), j4: piste([.084, -130], [.324, -118]), j5: piste([.084, -100], [.324, -52]), j6: piste([.084, -90], [.324, 0]), j7: piste([.084, 0], [.324, 26]) }
-// a gesture of the hand, given in space: the joints follow
-function tend(t0, t1, f, pas = 1 / 12) { const n = Math.ceil((t1 - t0) / pas); for (let i = 0; i <= n; i++) { const t = lerp(t0, t1, i / n), g = f(t), q = bras(g); if (g.a !== undefined) q.j2 = g.a; jalon(t, q) } }
-jalon(0, PLI); jalon(6.3, PLI); for (let i = 1; i <= 14; i++) { const u = i / 14 * .324, q = {}; for (const j in DEPLIE) q[j] = DEPLIE[j](u); jalon(lerp(6.3, 7.9, i / 14), q) } jalon(7.9, { j1: 180 })
-{ // folded, the arm works like a crane: down to the ball, and up again
-  const A = piste([8.25, -90], [8.7, -84], [9.3, -84], [10.3, -90]), R = piste([8.25, 600], [8.7, 640], [9.3, 640], [10.3, 610]), Z = piste([8.25, 420], [8.92, 34], [9.1, 34], [10.4, 400], [12.6, 430], [13.2, 400]), F = piste([12.7, 90], [13.6, 23])
-  tend(8.25, 13.6, t => ({ a: A(t), r: lerp(R(t), 661, sm(12.7, 13.6, t)), z: lerp(Z(t), 377, sm(12.7, 13.6, t)), f: F(t), haut: false }))
-  for (const [s, v] of [[7.9, 26], [8.7, 84], [8.92, 84], [9.12, 63]]) CLES.j7.push([s, v])
+jalon(0, PLI); jalon(6.1, PLI); for (let i = 1; i <= 14; i++) { const u = i / 14 * .324, q = {}; for (const j in DEPLIE) q[j] = DEPLIE[j](u); jalon(lerp(6.1, 7.7, i / 14), q) }
+// the two ends of the gesture: the hand at a height above the floor, One folded, and above the basin, One unfolded
+const AU_SOL = z => ({ j2: -50, j6: 90, ...bras({ r: 760, z, f: 75, haut: false, j6: 90 }) }), DESSUS = z => ({ j2: 0, j6: -90, ...bras({ r: 958, z, f: 55, j6: -90 }) })
+for (let i = 0; i <= 8; i++) jalon(lerp(8.3, 8.85, i / 8), AU_SOL(lerp(34, 230, (1 - i / 8) ** 2)))
+{ // in between, one single rise: the S opens while the arm goes up, every joint at once. This path was searched for: the thing stays upright,
+  // the hand never comes back down, the wrist stays under 100 degrees and One keeps 40 mm before it would tip over. Then straight down into the basin, begun before the rise is quite over
+  const A = AU_SOL(34), B = DESSUS(1080), [t0, t1] = LEVE, d = t1 - t0, m = .9
+  const V = { j2: [-16.6, 1.5, -3.2, -5.9], j3: [61.2, 75.6, 59.1, 45], j4: [-127.9, -122, -101.4, -84.2], j5: [2.8, 22.4, 71.6, 81.3], j6: [38.9, 13.5, -18, -46] }      // at 1/5, 2/5, 3/5 and 4/5 of the way
+  const lisse = Y => u => { const i = Math.min(4, Math.floor(u * 5)), v = u * 5 - i, w = 1 - v, p = k => k ? k < 5 ? (Y[k + 1] - Y[k - 1]) / 2 : Y[5] - Y[4] : Y[1] - Y[0]; return Y[i] * (1 + 2 * v) * w * w + p(i) * v * w * w + Y[i + 1] * v * v * (3 - 2 * v) - p(i + 1) * v * v * w }
+  const F = {}; for (const j in V) F[j] = lisse([A[j], ...V[j], B[j]])
+  const allure = t => { const x = clamp(t - t0, 0, d), k = 1 / (d - m); return x < m ? k * x * x / m / 2 : x > d - m ? 1 - k * (d - x) ** 2 / m / 2 : k * (x - m / 2) }      // sets off gently, keeps an even pace, slows down gently
+  for (let i = 0; i <= 96; i++) { const t = lerp(t0, POSE, i / 96), u = allure(t), D = DESSUS(1080 - 228 * adouci(clamp((t - 14.95) / (POSE - 14.95), 0, 1))), q = { j1: 180 * (1 - u) }; for (const j in F) q[j] = F[j](u) + D[j] - B[j]; jalon(t, q) }
+  for (let i = 0; i <= 14; i++) jalon(lerp(POSE + .4, POSE + 1.6, i / 14), DESSUS(lerp(852, 1130, adouci(i / 14))))
 }
-{ // One gets up: the ring opens, the arm goes over the top and comes back in front. Then it carries, and sets down
-  jalon(13.6, { j1: 180, j2: -90, j6: 0 }); jalon(15.15, { j2: -90 }); jalon(15.7, { j1: 0 }); jalon(16.0, { j2: 0 })
-  // the wrist stays under 100 degrees: beyond, the forearm would touch the hand
-  const R = piste([16.1, 800], [17.1, 880], [18.2, 900], [19.6, 925], [20.9, 958], [22.1, 958], [23.2, 850]), Z = piste([16.1, 1260], [17.1, 1190], [18.2, 1160], [19.6, 1110], [20.7, 1080], [POSE - .05, 852], [22.05, 852], [23.2, 1180]), F = piste([16.1, 12], [17, 36], [18, 38], [18.9, 55], [22.1, 55], [23.2, 26])
-  tend(16.1, 23.2, t => ({ r: R(t), z: Z(t), f: F(t), j6: 90 }))
-  for (const [s, v] of [[15.7, 0], [16.5, 90], [23.2, 90]]) CLES.j6.push([s, v])
-  for (const [s, v] of [[15.8, 63], [16.4, 45], [18.4, 45], [18.9, 67], [POSE, 67], [POSE + .3, 88], [23.2, 60]]) CLES.j7.push([s, v])
-}
+for (const [s, v] of [[8.4, 84], [8.85, 84], [9.05, 63], [COUPES[3] - .002, 63], [COUPES[3], 34], [COUPES[4] - .002, 34], [COUPES[4], 67], [POSE + .05, 67], [POSE + .35, 88], [POSE + 1.6, 60]]) CLES.j7.push([s, v])
 for (const j of JOINTS) { const l = CLES[j].sort((a, b) => a[0] - b[0]).filter((k, i, L) => !i || k[0] - L[i - 1][0] > 1e-4); P[j] = courbe(l.map(k => k[0]), l.map(k => k[1])) }
 
-/* ---------- the camera: what to look at (x from One's own place), from where, how much must fit, and in which part of the screen (landscape, then upright) ---------- */
-const DR = [.42, .13, .98, .93], PH = [.02, .11, .98, .66]
+/* ---------- the camera: what to look at (x from One's own place), from where, how much must fit, and in which part of the screen (landscape, then upright; null: down to the button) ---------- */
+const MI = [.2, .1, .8, null], PH = [.02, .1, .98, .52], MOT_A = [.1, .1, .9, .74], MOT_P = [.07, .08, .93, .68]
 const CAM = [
-  { t: 0, c: 'mot', az: -90, el: 3, a: [.1, .12, .9, .82], p: [.07, .1, .93, .78] },
-  { t: DEPART, c: 'mot', az: -90, el: 3, a: [.1, .12, .9, .82], p: [.07, .1, .93, .78] },
-  { t: 7.9, c: [130, -60, 640], az: -80, el: 9, w: 2500, h: 1750, a: DR, p: PH, f: 24, m: { w: 1900, c: [60, -60, 600] } },
-  { t: 9.1, c: [60, -120, 560], az: -77, el: 10, w: 2300, h: 1550, a: DR, p: PH, f: 24, m: { w: 1850, c: [140, -120, 600] } },
-  { t: 11.4, c: [230, 60, 930], az: -78, el: 7, w: 2500, h: 2250, a: DR, p: PH, f: 24, m: { w: 1800, c: [60, 60, 760] } },
-  { t: 12.9, c: [260, 60, 930], az: -76, el: 7, w: 2500, h: 2250, a: DR, p: PH, f: 24, m: { w: 1800, c: [100, 60, 760] } },
-  { t: 14.6, c: [160, 60, 900], az: -73, el: 8, w: 2500, h: 2050, a: DR, p: PH, f: 24, m: { w: 1800, c: [60, 60, 860] } },
-  { t: 16.5, c: [260, 100, 960], az: -74, el: 6, w: 2500, h: 2150, a: DR, p: PH, f: 24, m: { w: 1850, c: [160, 100, 900] } },
-  { t: 18.4, c: [330, 100, 940], az: -75, el: 7, w: 2500, h: 2100, a: DR, p: PH, f: 24, m: { w: 1850, c: [200, 100, 880] } },
-  { t: 20.4, c: [480, 60, 880], az: -69, el: 16, w: 2100, h: 1650, a: DR, p: PH, f: 24, m: { w: 1700 } },
-  { t: 21.9, c: [640, 0, 900], az: -64, el: 24, w: 1500, h: 1080, a: [.45, .13, .98, .93], p: PH, f: 24, m: { w: 1700, c: [520, 0, 880] } },
-  { t: FIN, c: [400, 80, 760], az: -66, el: 13, w: 2500, h: 1850, a: DR, p: PH, f: 24, m: { w: 1950 } },
+  { t: 0, c: 'mot', az: -90, el: 3, a: MOT_A, p: MOT_P },
+  { t: DEPART, c: 'mot', az: -90, el: 3, a: MOT_A, p: MOT_P },
+  // from here to the end, one slow move around One, which stays in the middle: the cuts change everything but that
+  { t: COUPES[0], c: [70, -60, 640], az: -86, el: 7, w: 1900, h: 1500, a: MI, p: PH, f: 24, m: { w: 1500 } },
+  { t: COUPES[4], c: [70, -60, 680], az: -78, el: 10, w: 1900, h: 1500, a: MI, p: PH, f: 24, m: { w: 1500 } },
+  { t: FIN, c: [70, -60, 700], az: -72, el: 17, w: 1900, h: 1500, a: MI, p: PH, f: 24, m: { w: 1500 } },
 ]
 
 let bouchee = performance.now()
@@ -179,7 +172,7 @@ const contact = (() => {
   }
 })()
 
-/* ---------- the word: One, folded, is its o. The n and the e are drawn with the ring's own radii ---------- */
+/* ---------- the word: One, folded, is its o. The n and the e are drawn with the ring's own radii and stand on the floor, like its wheels ---------- */
 const RG = { cz: 462, R: 309, r: 213 }, EP = RG.R - RG.r, ESP = 104, LN = 540
 const lettres = new T.Group(); lettres.position.x = X0; monde.add(lettres)
 const matL = new T.MeshStandardMaterial({ color: '#f3f2ef', roughness: .5, clippingPlanes: [new T.Plane(new V3(0, 0, 1), 0)], clipShadows: true })      // cut at the floor: a letter comes up through it
@@ -191,13 +184,13 @@ const LET = (() => {
   return [[n, LN], [e, 2 * R]].map(([s, l]) => { const m = new T.Mesh(extr(s), matL); m.castShadow = m.receiveShadow = true; m.userData.l = l; lettres.add(m); return m })
 })()
 let MOT
-{ const bas = RG.cz - RG.R; let x = RG.R; for (const m of LET) { x += ESP; m.position.set(x, 0, bas); m.userData.z = bas; x += m.userData.l } const d = BALLE.x + 34 - X0, c = (x - RG.R) / 2; MOT = { c: [c, 0, 400], w: 2 * Math.max((x + RG.R) / 2, (d - c) * 1.03), h: 800 } }
+{ let x = RG.R; for (const m of LET) { x += ESP; m.position.x = x; x += m.userData.l } const d = BALLE.x + 34 - X0, c = (x - RG.R) / 2; MOT = { c: [c, 0, 400], w: 2 * Math.max((x + RG.R) / 2, (d - c) * 1.03), h: 800 } }
 
 // the opening's fall, in real time: from above the frame onto the shoulder of a letter, then over to the floor beside Nano, where it rolls to a stop. 0 is the hit on the letter
 const POSEE = new Q4().setFromEuler(new T.Euler(.35, .3, 0)), CHUTE = { l: [], de: 0, fin: 1, z0: 0, vz: 0, dx: 1, dy: 0 }, G_CHUTE = 7000, axeB = new V3()
 function prepareChute(haut) {
   const m = LET[1].position, R = RG.R, f = 14 * rad, pas = 1 / 240
-  const x0 = X0 + m.x + R + (R + 34) * Math.sin(f), y0 = -52, z0 = m.z + 2 * RG.R - R + (R + 34) * Math.cos(f), dx = BALLE.x - x0, dy = BALLE.y - y0, D = Math.hypot(dx, dy)
+  const x0 = X0 + m.x + R + (R + 34) * Math.sin(f), y0 = -52, z0 = R + (R + 34) * Math.cos(f), dx = BALLE.x - x0, dy = BALLE.y - y0, D = Math.hypot(dx, dy)
   const h = Math.max(780, haut - z0), V = Math.sqrt(2 * G_CHUTE * h)
   const distV = v => { let d = 0, z = z0, vz = V * .5, sol = false; for (let n = 0; n < 2400 && v > 0; n++) { d += v * pas; if (sol) v -= 640 * pas; else { vz -= G_CHUTE * pas; z += vz * pas; if (z < 34) { z = 34; vz *= -.5; v *= .86; if (vz < 240) sol = true } } } return d }
   const joue = v => { const l = []; let d = 0, z = z0, vz = V * .5, a = 0, sol = false; for (let n = 0; n < 2400 && v > 0; n++) { l.push([d, z, a]); d += v * pas; a += v * pas / 34 * (sol ? 1 : .45); if (sol) v -= 640 * pas; else { vz -= G_CHUTE * pas; z += vz * pas; if (z < 34) { z = 34; vz *= -.5; v *= .86; if (vz < 240) sol = true } } } return l }
@@ -277,49 +270,33 @@ const brutF = await pFilm, tF = new DataView(brutF.buffer, brutF.byteOffset).get
     const p = lit(Int16Array, h.nv * 4), n = lit(Int8Array, h.nv * 4), c = lit(Uint8Array, h.nv * 4), ix = lit(Uint16Array, h.ni); q += -q & 3
     const xyz = new Float32Array(h.nv * 3), col = new Float32Array(h.nv * 3), lum = new Uint8Array(h.nv * 2); for (let i = 0; i < h.nv; i++) { for (let k = 0; k < 3; k++) { xyz[i * 3 + k] = p[i * 4 + k] * h.e; col[i * 3 + k] = lin[c[i * 4 + k]] } lum[i * 2] = 255; lum[i * 2 + 1] = c[i * 4 + 3] }
     const A = { position: new T.BufferAttribute(xyz, 3), normal: new T.BufferAttribute(n, 4, true), color: new T.BufferAttribute(col, 3), lum: new T.BufferAttribute(lum, 2, true) }, I = new T.BufferAttribute(ix, 1)
-    FILM[h.n] = h.p.map(([x, y, z, d, i0, nb]) => { const G = new T.BufferGeometry(); for (const k in A) G.setAttribute(k, A[k]); G.setIndex(I); G.setDrawRange(i0, nb); return { G, piv: [x, y, z], d: d / 1000 } }); await souffle()
+    FILM[h.n] = h.p.map(([x, y, z, d, i0, nb]) => { const G = new T.BufferGeometry(); for (const k in A) G.setAttribute(k, A[k]); G.setIndex(I); G.setDrawRange(i0, nb); return { G, piv: [x, y, z] } }); await souffle()
   }
 }
-// the sets: each piece grows from its own foot as it comes, and shrinks back as it goes
+// the rooms, whole from their first picture to their last. Their 0 is where One is halfway through the shot; in the kitchen, where it stops
+const plan = t => { let i = -1; while (i < 4 && t >= COUPES[i + 1]) i++; return i }      // -1: the word, nothing around
 const matD = mat({ vertexColors: true, roughness: .5, side: T.DoubleSide }), PRES = SCENES.map((nom, i) => {
-  const g = new T.Group(), a = ARRIVE[i], b = ARRIVE[i + 1] ?? 99; g.position.x = i === 0 ? X1 : i === 4 ? 0 : P.x((a + b) / 2); monde.add(g)
-  const l = FILM[nom].map(({ G, piv, d }) => { const m = new T.Mesh(G, matD); m.position.set(...piv); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.d = d; g.add(m); return m }); return { g, a, b, l }
+  const g = new T.Group(); g.position.x = [0, P.x(11.2), P.x(12.3), P.x(13.5), P.x(FIN)][i]; monde.add(g)
+  const l = FILM[nom].map(({ G, piv }) => { const m = new T.Mesh(G, matD); m.position.set(...piv); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; g.add(m); return m }); return { g, l }
 })
-const surgit = u => { const v = u - 1; return 1 + 2.4 * v * v * v + 1.4 * v * v }
-function decors(t) {
-  for (const { g, a, b, l } of PRES) {
-    g.visible = t > a && t < b + .5; if (!g.visible) continue
-    for (const m of l) { const u = clamp((t - a - m.userData.d) / .62, 0, 1), v = clamp((t - b) / .3, 0, 1), s = u <= 0 ? 0 : surgit(u) * (1 - v * v * (3 - 2 * v)); m.visible = s > .002; if (m.visible) m.scale.setScalar(s) }
-  }
-}
-// the thing in the hand. To become the next one it goes back to a ball, then swells into its new shape: each corner slides to the ball along its own radius
-const CHOSES = FORMES.map(nom => {
-  const u = { uM: { value: 1 }, uT: { value: 0 } }, m = mat({ vertexColors: true, roughness: nom === 'serviette' ? .95 : .42, side: T.DoubleSide }), base = m.onBeforeCompile
-  m.onBeforeCompile = s => { base(s); Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uM, uT;').replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb = mix(vec3(1., .102, .007), vColor.rgb, smoothstep(.35, .9, uM));')
-    .replace('#include <beginnormal_vertex>', 'vec3 dirB = normalize(position + vec3(1e-4)); vec3 objectNormal = normalize(mix(dirB, normal, clamp(uM, 0., 1.)));').replace('#include <begin_vertex>', 'vec3 transformed = mix(dirB * 34., position, uM); { float a = uT * (1. - uM) + uT * .004 * transformed.z * (1. - uM), c = cos(a), s = sin(a); transformed.xy = mat2(c, s, -s, c) * transformed.xy; }') }
-  m.customProgramCacheKey = () => 'chose'
-  const o = new T.Mesh(FILM[nom][0].G, m); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.matrixAutoUpdate = false; o.visible = false; o.userData.u = u; monde.add(o); return o
-})
-const balle = CHOSES[0]
-
+// the thing in the hand
+const CHOSES = FORMES.map(nom => { const o = new T.Mesh(FILM[nom][0].G, mat({ vertexColors: true, roughness: nom === 'serviette' ? .95 : .42, side: T.DoubleSide })); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.matrixAutoUpdate = false; o.visible = false; monde.add(o); return o })
 
 /* ---------- one frame ---------- */
 const m1 = new M4(), p1 = new V3(), q1 = new Q4(), v1 = new V3(), base = new M4(), roues = [1, 1, -1, -1], ROUES_K = ['tour_avant_gauche', 'tour_arriere_gauche', 'tour_avant_droite', 'tour_arriere_droite']
-const LOCG = new V3(-166.7, 0, 18.9), qCur = {}, MAINS = neuves(), UN = new V3(1, 1, 1)
+const LOCG = new V3(-166.7, 0, 18.9), qCur = {}, MAINS = neuves()
 const mainA = t => { const o = {}; for (const k of JOINTS) o[k] = P[k](t); return new M4().makeTranslation(P.x(t), 0, 0).multiply(pose(o, MAINS)[nomL.paume]) }, grip = t => LOCG.clone().applyMatrix4(mainA(t))
-// how each thing sits in the hand: straight up in the room at the second given here, turned by an angle around the vertical
-const REL = [[PRISE + .1, 0], [11.6, 0], [12.4, 0], [17.3, 0], [20, 35]].map(([t, a], i) => { const g = i ? grip(t) : new V3(BALLE.x, BALLE.y, 34), M = i ? new M4().makeRotationZ(a * rad) : new M4().makeRotationFromQuaternion(POSEE); return mainA(t).invert().multiply(M.setPosition(g)) })
-const POSEE_M = mainA(POSE + .08).multiply(REL[4])
+// how each thing sits in the hand: straight up in the room halfway through its shot, turned the way the hand points, plus an angle, and held so many mm from its middle
+const REL = [[PRISE + .1, 0], [11.2, 0], [12.3, 0, 88], [13.5, 0, 14], [POSE, 35]].map(([t, a, d = 0], i) => { const H = mainA(t), e = H.elements, M = i ? new M4().makeRotationZ(Math.atan2(-e[1], -e[0]) + a * rad) : new M4().makeRotationFromQuaternion(POSEE); return H.clone().invert().multiply(M.setPosition(i ? grip(t) : new V3(BALLE.x, BALLE.y, 34))).multiply(new M4().makeTranslation(d, 0, 0)) })
+const POSEE_M = mainA(POSE).multiply(REL[4])
 function objets(t) {
-  const main = LI[nomL.paume].BL
-  for (let i = 0; i < 5; i++) {
-    const o = CHOSES[i], a = i ? MUES[i - 1] : -9, b = MUES[i] ?? 99; o.visible = t >= a && t < b && (i > 0 || t > DEBUT_BALLE()); if (!o.visible) continue
-    const e = clamp((t - a) / .62, 0, 1), s = clamp((b - t) / .34, 0, 1), u = o.userData.u; u.uM.value = Math.min(i ? e >= 1 ? 1 : surgit(e) : 1, s * s * (3 - 2 * s)); u.uT.value = e < 1 ? -5 * (1 - e) : 3 * (1 - s)
-    if (i === 0 && t < PRISE + .1) { chute(t - 2.5, o); o.updateMatrix() } else if (i === 4 && t > POSE + .08) o.matrix.copy(POSEE_M); else o.matrix.copy(main).multiply(REL[i])
+  const n = plan(t), main = LI[nomL.paume].BL; PRES.forEach(({ g }, i) => { g.visible = i === n })
+  CHOSES.forEach((o, i) => {
+    o.visible = i === Math.max(0, n) && t > 2.5 + CHUTE.de; if (!o.visible) return
+    if (i === 0 && t < PRISE + .1) { chute(t - 2.5, o); o.updateMatrix() } else if (i === 4 && t > POSE) o.matrix.copy(POSEE_M); else o.matrix.copy(main).multiply(REL[i])
     o.matrixWorldNeedsUpdate = true
-  }
+  })
 }
-const DEBUT_BALLE = () => 2.5 + CHUTE.de
 function figure(t) {
   const x = P.x(t); for (const j of JOINTS) qCur[j] = P[j](t)
   for (let i = 0; i < 4; i++) qCur[ROUES_K[i]] = roues[i] * (x - X0) / 48 / rad
@@ -327,15 +304,15 @@ function figure(t) {
   for (let i = 0; i < LI.length; i++) LI[i].BL.copy(base).multiply(LI[i].W)
   for (let i = 0; i < C.length; i++) { const b = C[i]; m1.copy(LI[b.l].BL).multiply(b.loc); b.lot.setMatrixAt(b.id, m1); b.M4.copy(m1) }
   lettres.visible = t < DEPART + 1.6
-  if (lettres.visible) for (let i = 0; i < 2; i++) { const m = LET[i], monte = 1 - (1 - clamp((t - 1.05 - .16 * i) / 1.55, 0, 1)) ** 4, part = adouci(clamp((t - DEPART + .1 - .14 * i) / .8, 0, 1)), s = t - 2.5, b = i === 1 && s > 0 ? 22 * Math.exp(-5.5 * s) * Math.sin(s * 21) : 0; m.visible = monte > 0 && part < 1; m.position.z = m.userData.z - b - (1 - monte + part) * 1.12 * (m.userData.z + 2 * RG.R) }
-  objets(t); decors(t)
+  if (lettres.visible) for (let i = 0; i < 2; i++) { const m = LET[i], monte = 1 - (1 - clamp((t - 1.05 - .16 * i) / 1.55, 0, 1)) ** 4, part = adouci(clamp((t - DEPART + .1 - .14 * i) / .8, 0, 1)), s = t - 2.5, b = i === 1 && s > 0 ? 22 * Math.exp(-5.5 * s) * Math.sin(s * 21) : 0; m.visible = monte > 0 && part < 1; m.scale.z = 1 - b / 618; m.position.z = -(1 - monte + part) * 1.12 * 2 * RG.R }
+  objets(t)
 }
 
 /* ---------- camera and light ---------- */
 let W = 1, H = 1, Hv = 1, portrait = false, RAIL = [], orbite = { a: 0, e: 0, va: 0 }, lumX = 1e9
 const vCam = new Float64Array(9)
 function rail() {
-  const K = CAM.map(k => { k = { ...k, ...(k.c === 'mot' ? MOT : {}), ...(portrait && k.m || {}) }; const z = portrait ? k.p : k.a; return [...k.c, k.az, k.el, Math.log(Math.max(k.w / (z[2] - z[0]) / W, k.h / (z[3] - z[1]) / Hv)), (z[0] + z[2]) / 2, (z[1] + z[3]) / 2 * Hv / H, k.f || 20] })
+  const K = CAM.map(k => { k = { ...k, ...(k.c === 'mot' ? MOT : {}), ...(portrait && k.m || {}) }; const z = (portrait ? k.p : k.a).map(v => v ?? 1 - 190 / Hv); return [...k.c, k.az, k.el, Math.log(Math.max(k.w / (z[2] - z[0]) / W, k.h / (z[3] - z[1]) / Hv)), (z[0] + z[2]) / 2, (z[1] + z[3]) / 2 * Hv / H, k.f || 20] })
   RAIL = K[0].map((_, n) => courbe(CAM.map(k => k.t), K.map(k => k[n])))
 }
 function cadre(t) {
@@ -354,10 +331,11 @@ cle.intensity = 1.75; contre.intensity = .67; ciel.intensity = .72; ciel.groundC
 Object.assign(cle.shadow.camera, { left: -1900, right: 1900, top: 1800, bottom: -1800, near: 200, far: 8800 }); cle.shadow.camera.updateProjectionMatrix()
 
 /* ---------- words ---------- */
-const TXT = $$('.film [data-de]').map(el => ({ el, a: +el.dataset.de, b: +(el.dataset.a ?? 99), o: -1 })), racine = document.documentElement
+// the name of a room (data-plan) comes and goes with it, at once. The other words fade
+const TXT = $$('.film [data-de], .film [data-plan]').map(el => { const n = el.dataset.plan; return { el, sec: !!n, net: !!n && !el.dataset.a, a: +(n ? COUPES[n] : el.dataset.de), b: +(el.dataset.a ?? COUPES[+n + 1] ?? 99), o: -1 } }), racine = document.documentElement
 function habille(t) {
   for (const s of TXT) {
-    const e = sm(s.a, s.a + .5, t), v = 1 - sm(s.b, s.b + .3, t), o = Math.round(e * v * 1000) / 1000; if (o === s.o) continue
+    const e = s.sec ? +(t >= s.a) : sm(s.a, s.a + .5, t), v = s.net ? +(t < s.b) : 1 - sm(s.b, s.b + .3, t), o = Math.round(e * v * 1000) / 1000; if (o === s.o) continue
     s.o = o; s.el.style.opacity = o; s.el.style.visibility = o ? 'visible' : 'hidden'; s.el.style.transform = `translate3d(0,${((1 - e) * 34 - (1 - v) * 22).toFixed(1)}px,0)`
   }
   const m = t > 1.7; if (m !== habille.m) racine.classList.toggle('menu', habille.m = m); const f = t >= FIN - .9; if (f !== habille.f) racine.classList.toggle('fini', habille.f = f)
@@ -377,6 +355,7 @@ function taille(force) {
 function image(tout) {
   figure(t); cadre(t)
   if (petit) { const mm = Math.exp(vCam[5]) / finesse, n = mm > (niveau ? 1 : 1.15) ? 1 : 0; if (n !== niveau) niveler(niveau = n) }      // under one pixel of difference
+  const n = plan(t); if (n !== image.n) { image.n = n; tout = true }      // no shadow of the room before is left after a cut
   const g = sm(DEPART, DEPART + 2, t), o = adouci(clamp((t - .05) / .95, 0, 1)); contact.voir(P.x(t) + lerp(MOT.c[0], 260, g), 260 * g, .62 * o, .2 * o, sombre, true, true, tout)
   rendu.shadowMap.needsUpdate = true; rendu.render(scene, cam); habille(t)
 }
@@ -403,9 +382,10 @@ addEventListener('scroll', couvre, { passive: true }); addEventListener('resize'
 
 /* ---------- opening: the loader's picture gives way to the same One in 3D. The whole film is drawn once ahead, behind it, so that nothing stutters ---------- */
 const attente = $('#attente'); history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); chargement.va(.86); await rendu.compileAsync(scene, cam)
-for (const [i, x] of [3, 9, 12, 14.6, 17.4, 21].entries()) { t = x; image(true); chargement.va(.88 + .02 * i); await souffle(true) }
+for (const [i, x] of [3, 9, 11.2, 12.3, 13.5, 16].entries()) { t = x; image(true); chargement.va(.88 + .02 * i); await souffle(true) }
 t = doux ? FIN : 0; image(true); chargement.va(1); await chargement.fini
 pret = true; racine.classList.add('pret'); va(0); setTimeout(() => attente.remove(), 1200)
 for (const a of $$('[data-va]')) a.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: doux ? 'auto' : 'smooth' }); va(+a.dataset.va) })
 $('#suite').addEventListener('click', () => scrollTo({ top: scn.offsetHeight, behavior: doux ? 'auto' : 'smooth' }))
+for (const a of $$('a[href="#precommande"]')) a.addEventListener('click', e => { e.preventDefault(); $('#precommande').showModal() })
 window.ONE = { get t() { return t }, FIN, va(x) { t = x; joue = false; sale = false; image(true) }, joue: va, C, LI, nomL, P, cam, orbite, bras, grip, CHOSES, PRES }

@@ -1,10 +1,10 @@
-"""The opening film: the thing One carries, which turns into another one five times, and the few white shapes that come and stand around it.
+"""The opening film: the five things One carries, and the white rooms that stand around it, one at a time.
 
     python decors.py out/            # film.bin
     python decors.py out/ --vue      # and a picture of each
 
 Needs Python 3.13 with `bpy` (Blender 5.3 as a module) and numpy. In mm: x where One is heading, y away from the visitor, z up. In each set, 0 is where One is
-halfway through it (in the kitchen: where it stops). One rolls along y = 0 and its arm works on the visitor's side: nothing stands between y = -900 and 300.
+halfway through its shot (in the kitchen: where it stops). One rolls along y = 0 and its arm works on the visitor's side: nothing stands between y = -900 and 300.
 """
 import gzip, json, math, os, random, struct, sys
 import bpy, bmesh, numpy as np
@@ -176,25 +176,16 @@ def serviette(l=218, R=37, tours=3.1, e=8.6, n=96):
     me = mesh(bm); o = add(me, OR, 0, smooth=True)
     peint(me, lambda c, nn: CR if 60 < abs(c.x) < 74 else OR)
     k = o.modifiers.new('s', 'SOLIDIFY'); k.thickness = e * .94 / 1e3; k.offset = 0; k = o.modifiers.new('b', 'BEVEL'); k.width = .0026; k.segments = 2; k.limit_method = 'ANGLE'; k.angle_limit = math.radians(60); return [o]
-def livre(w=148, h=206, e=36):
-    """a book held by the top of its spine: it hangs, its spine towards One"""
-    z1, x0 = 46, -46
-    L = [box(x0 + 4, x0 + w - 5, -e / 2 + 3, e / 2 - 3, z1 - h + 4, z1 - 4, CR, 0), box(x0, x0 + w, -e / 2, -e / 2 + 3.4, z1 - h, z1, OR, 0, r=1.2), box(x0, x0 + w, e / 2 - 3.4, e / 2, z1 - h, z1, OR, 0, r=1.2)]
-    bm = bmesh.new(); A = [[bm.verts.new(((x0 + 3 - 7 * math.cos(a)) / 1e3, (e / 2 - .2) * math.sin(a) / 1e3, z / 1e3)) for a in np.linspace(-math.pi / 2, math.pi / 2, 13)] for z in (z1 - h, z1)]
-    for i in range(12): bm.faces.new((A[0][i], A[0][i + 1], A[1][i + 1], A[1][i]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); o = add(mesh(bm), OR, 0, smooth=True); k = o.modifiers.new('s', 'SOLIDIFY'); k.thickness = .0026; k.offset = -1; L.append(o)
-    # on the cover, the ring of One, and its title
-    for s in (-1, 1):
-        y = s * (e / 2 + .25); cx, cz = x0 + w / 2 + 4, z1 - h * .6
-        bm = bmesh.new(); N = 48; B = [[bm.verts.new(((cx + q * math.cos(2 * math.pi * i / N)) / 1e3, y / 1e3, (cz + q * math.sin(2 * math.pi * i / N)) / 1e3)) for i in range(N)] for q in (40, 27)]
-        for i in range(N): f = (B[0][i], B[0][(i + 1) % N], B[1][(i + 1) % N], B[1][i]); bm.faces.new(f if s < 0 else f[::-1])
-        L.append(add(mesh(bm), CR, 0)); L.append(box(cx - 40, cx + 14, min(y, y - s * .4), max(y, y - s * .4), z1 - 36, z1 - 28, CR, 0))
-    return L
+def arrosoir():
+    """a small watering can, held by its handle: its spout points away from One"""
+    x = 92; o = lathe(x, 0, [(0, -66), (46, -66), (50, -61), (45, 34), (43, 37), (41, 34), (45.5, -54), (0, -57)], OR, 0, n=56); peint(o.data, lambda c, nn: CR if math.hypot(c.x - x, c.y) < 44.8 and c.z > -58 else OR)
+    L = [o, tube([(128, 0, -48), (172, 0, -40), (196, 0, 18), (232, 0, 62)], 9, OR, 0, n=16), tube([(51, 0, 18), (38, 0, 76), (-14, 0, 62), (-6, 0, -10), (0, 0, -52), (52, 0, -46)], 8, OR, 0, n=16)]
+    pomme = lathe(0, 0, [(0, 0), (9, 0), (25, 24), (25, 29), (22, 31), (0, 33)], CR, 0, n=36); pomme.data.transform(Matrix.Translation((.229, 0, .058)) @ Matrix.Rotation(math.radians(52), 4, 'Y')); return [*L, pomme]
 def tasse(R=36, H=92, z0=-46, ext=OR, inn=CR):
     p = [(0, 0), (R - 6, 0), (R - 2, 1.4), (R, 6), (R, H - 3), (R - .7, H - .8), (R - 2, H), (R - 3.3, H - .8), (R - 4, H - 3), (R - 4, 13), (R - 7, 7), (R - 13, 5), (0, 5)]
     o = lathe(0, 0, p, ext, 0, n=56, z=z0); peint(o.data, lambda c, nn: inn if math.hypot(c.x, c.y) < R - 1.9 and c.z > z0 + 4 else ext)
     a = tube([(math.cos(math.radians(t)) * 25 + R - 3, 0, z0 + H * .52 + 27 * math.sin(math.radians(t))) for t in range(-84, 85, 12)], 5.6, ext, 0, n=16); a.data.transform(Matrix.Rotation(math.radians(-38), 4, 'Z')); return [o, a]
-FORMES = dict(balle=balle, chaussure=chaussure, serviette=serviette, livre=livre, tasse=tasse)
+FORMES = dict(balle=balle, chaussure=chaussure, serviette=serviette, arrosoir=arrosoir, tasse=tasse)
 def reprend(f, x, y, z, a, col, clair, **k):      # the same thing again, as part of a set, in white
     n0 = len(OBJ); f(**k); groupe(n0, pose(x, y, z, a))
     for r in OBJ[n0:]:
@@ -275,28 +266,58 @@ def linge():
     n0 = len(OBJ); lathe(0, 0, [(0, 404), (212, 404), (222, 412), (222, 424), (212, 432), (0, 432)], W1, n=56); [tube([(165 * math.cos(a), 165 * math.sin(a), 0), (140 * math.cos(a), 140 * math.sin(a), 200), (118 * math.cos(a), 118 * math.sin(a), 408)], 13, W1, n=10) for a in (.6, 2.2, 3.7, 5.3)]; groupe(n0, pose(1800, 700), (1800, 700, 0), .16)
     for i, (y, z, c) in enumerate([(-78, 37, W2), (0, 37, W), (78, 37, W3), (-39, 101, W1)]): n0 = len(OBJ); reprend(serviette, 1800, 700 + y, 432 + z, 0, c, W, l=300, n=36); groupe(n0, None, (1800, 700, 432), .32 + .06 * i)
 
-def livres():
-    # the bookcase
-    x0, x1, h, n = -620, 1100, 2060, 3; w = (x1 - x0) / n; n0 = len(OBJ); Z = [70, 480, 880, 1270, 1650, h]
-    for i in range(n + 1): x = x0 + i * w; box(x - 14, x + 14, 800, 1120, 0, h, W, r=4)
-    for z in Z:
-        for i in range(n): box(x0 + i * w + 14.5, x0 + (i + 1) * w - 14.5, 806, 1106, z - 26, z, W, drop='xXY')
-    box(x0, x1, 1106, 1118, 60, h - 20, W2); groupe(n0, None, ((x0 + x1) / 2, 960, 0), .1)
-    for i in range(n):
-        for j in range(5):
-            x, z = x0 + i * w + 20, Z[j]; H = Z[j + 1] - Z[j] - 40; fin = x0 + (i + 1) * w - 20; vide = (i, j) in [(0, 1), (2, 2), (1, 0), (2, 4)]; n1 = len(OBJ); lim = fin - (rnd.uniform(30, 150) if not vide else 300)
-            while x < lim: e, hh = rnd.uniform(22, 50), H * rnd.uniform(.66, .92); box(x, x + e, 822 + rnd.uniform(0, 14), 1010, z, z + hh, rnd.choice([W, W1, W2, W3, W, W1]), r=2, seg=1, drop='z'); x += e + 1.5
-            groupe(n1, None, (x0 + (i + .5) * w, 960, z), .24 + .03 * (i * 2 + j))
-            if vide:
-                q = fin - 150; n1 = len(OBJ)
-                if (i, j) == (0, 1): lathe(q, 950, [(0, 0)] + rond([(48, 0), (78, 70), (52, 150), (26, 190), (32, 214)]) + [(24, 210), (0, 170)], W1, z=z, n=36)
-                elif (i, j) == (2, 2): tourne(tore(92, 26, W2), q, 930, z + 118, 90, 'X')
-                else: [box(q - 90 + 6 * k, q + 90 - 8 * k, 860, 1000, z + 34 * k, z + 34 * k + 32, [W1, W3, W][k], r=2) for k in range(3)]; ell(q, 930, z + 146, 44, 44, 44, W)
-                groupe(n1, None, (q, 950, z), .5)
-    # a lamp, an armchair
-    n0 = len(OBJ); lathe(0, 0, [(0, 0), (165, 0), (165, 14), (13, 22), (10, 26), (10, 1500), (0, 1500)], W2, n=40); lathe(0, 0, [(238, 1290), (240, 1292), (176, 1590), (173, 1590), (236, 1292), (238, 1290)], W, n=56); groupe(n0, pose(1420, 940), (1420, 940, 0), .2)
-    n0 = len(OBJ); box(-370, 370, -330, 360, 130, 300, W1, r=46, seg=4); box(-370, 370, 190, 400, 240, 850, W1, r=80, seg=5); [box(s * 300 - 85, s * 300 + 85, -330, 350, 240, 570, W1, r=72, seg=5) for s in (-1, 1)]; pillow(0, -60, 375, 480, 560, 190, W, p=.22); pillow(30, 130, 560, 400, 160, 380, W2, rx=-14, p=.36); [lathe(x, y, [(0, 0), (15, 0), (23, 134)], W3, n=14) for x in (-290, 290) for y in (-250, 300)]
-    groupe(n0, pose(2060, 780, 0, -28), (2060, 780, 0), .3)
+def feuille(bm, M, L, W, pli=.22, chute=.35, n=7, bout=.8):
+    """one leaf along +x, folded along its middle and bending down"""
+    A = []
+    for i in range(n + 1):
+        u = i / n; l = W / 2 * max(.03, math.sin(math.pi * min(1, u ** bout * .97 + .03))) ** .8; a = chute * 1.6 * u
+        x, z = L * u * (1 - .22 * chute * u * u), -L * chute * u * u * .8
+        A.append([bm.verts.new(M @ Vector(((x - math.sin(a) * -pli * abs(s) * l) / 1e3, s * l / 1e3, (z + pli * abs(s) * l * math.cos(a)) / 1e3))) for s in (-1, 0, 1)])
+    for p, q in zip(A, A[1:]):
+        for k in (0, 1): bm.faces.new((p[k], q[k], q[k + 1], p[k + 1]))
+def pot(r, h, col):      # and its soil
+    lathe(0, 0, [(0, 0), (r * .74, 0), (r * .78, 6), (r, h - 6), (r - 3, h), (r - 12, h), (r - 15, h - 26)], col, n=48); lathe(0, 0, [(0, h - 24), (r - 14, h - 24)], W4, n=36)
+def tige(x, y, z, a, e): return Matrix.Translation((x / 1e3, y / 1e3, z / 1e3)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(-math.radians(e), 4, 'Y')      # out of (x, y, z), turned by a, e degrees above the horizontal
+def tabouret(h): lathe(0, 0, [(0, h - 28), (168, h - 28), (178, h - 20), (178, h - 8), (168, h), (0, h)], W1, n=52); [tube([(140 * math.cos(a), 140 * math.sin(a), 0), (118 * math.cos(a), 118 * math.sin(a), h / 2), (96 * math.cos(a), 96 * math.sin(a), h - 24)], 12, W1, n=10) for a in (.6, 2.2, 3.7, 5.3)]
+def plantes():
+    # upright blades
+    def langues(r, h, n, L, W_):
+        pot(r, h, W1)
+        for c in (W, W2):
+            bm = bmesh.new()
+            for i in range(n):
+                if (i % 2 == 0) == (c == W): a = i * 2.4; q = r * .5 * (i / n) ** .5; feuille(bm, tige(q * math.cos(a), q * math.sin(a), h - 30, a, 88 - 16 * (i / n)) @ Matrix.Rotation(i * 1.1, 4, 'X'), L * (1 - .45 * i / n) * rnd.uniform(.9, 1.05), W_, pli=.3, chute=.07, n=8, bout=.62)
+            add(mesh(bm), c, smooth=True)
+    n0 = len(OBJ); langues(150, 250, 11, 760, 82); groupe(n0, pose(-400, 800), (-400, 800, 0))
+    # a rubber tree
+    n0 = len(OBJ); pot(190, 330, W2); T_ = [(0, 0, 300), (24, 10, 620), (-14, -6, 980), (12, 8, 1390)]; tube(T_, 13, W3, n=12)
+    for c in (W, W1, W2):
+        bm = bmesh.new()
+        for i in range(30):
+            if i % 3 != (W, W1, W2).index(c): continue
+            u = i / 29; a = i * 2.4; feuille(bm, tige(6 * math.sin(5 * u), 0, 560 + 830 * u, a, 48 + 26 * u ** 2) @ Matrix.Rotation(rnd.uniform(-.35, .35), 4, "X"), lerp(300, 190, u) * rnd.uniform(.92, 1.06), lerp(158, 100, u), chute=.95)
+        add(mesh(bm), c, smooth=True)
+    groupe(n0, pose(470, 850), (470, 850, 0))
+    # a cactus on its stool
+    n0 = len(OBJ); tabouret(430); groupe(n0, pose(930, 560), (930, 560, 0)); n0 = len(OBJ); pot(104, 130, W3); ep = [(0, 90)] + [(62 * math.cos(b), z + 62 * math.sin(b)) for z, b0, b1 in [(170, -50, 0), (380, 0, 90)] for b in [math.radians(lerp(b0, b1, i / 8)) for i in range(9)]]; lathe(0, 0, ep, W, n=20)
+    for s, z, h in [(-1, 220, 120), (1, 280, 100)]: tube([(40 * s, 0, z), (100 * s, 0, z), (128 * s, 0, z + 8), (128 * s, 0, z + 60), (128 * s, 0, z + h)], 32, W, n=16); ell(128 * s, 0, z + h, 32, 32, 32, W, 18)
+    groupe(n0, pose(930, 560, 430, 12), (930, 560, 430))
+    # a palm
+    n0 = len(OBJ); pot(230, 360, W); F = 13
+    for c in (W, W1, W2):
+        bm = bmesh.new()
+        for i in range(F):
+            if i % 3 != (W, W1, W2).index(c): continue
+            a = i * 2.4 + .4; e = 84 - 46 * (i / F) ** .8; L = lerp(1500, 1050, i / F); P = []
+            for k in range(25): u = k / 24; b = math.radians(e) - 1.55 * u ** 1.7 * (.55 + .45 * i / F); P.append((P[-1][0] + L / 24 * math.cos(b), P[-1][1] + L / 24 * math.sin(b), b) if P else (18, 340, b))
+            tube([(q * math.cos(a), q * math.sin(a), z) for q, z, _ in P[::4]], 6, W3, n=6)
+            for k in range(8, 25):
+                q, z, b = P[k]; u = (k - 8) / 16; l = 330 * math.sin(math.pi * (.18 + .74 * u)) ** .8
+                for s in (-1, 1): feuille(bm, tige(q * math.cos(a), q * math.sin(a), z, a, math.degrees(b)) @ Matrix.Rotation(s * lerp(1.05, .5, u), 4, 'Z'), l, 34, pli=.35, chute=.5, n=4, bout=.6)
+        add(mesh(bm), c, smooth=True)
+    groupe(n0, pose(1760, 960), (1760, 960, 0))
+    n0 = len(OBJ); langues(92, 150, 8, 330, 54); groupe(n0, pose(1290, 470), (1290, 470, 0))
+    n0 = len(OBJ); pot(120, 150, W2); ell(0, 0, 190, 112, 112, 96, W, 26); groupe(n0, pose(2200, 560), (2200, 560, 0))
 
 def vaisselle():
     # the island and its sink, in front of One
@@ -318,7 +339,7 @@ def vaisselle():
     n0 = len(OBJ); lathe(0, 0, [(0, 0), (60, 0), (70, 10), (130, 70), (150, 96), (144, 100), (122, 74), (62, 18), (0, 14)], W1, n=52); [ell(62 * math.cos(a), 62 * math.sin(a), 74, 42, 42, 40, W, 22) for a in (.3, 1.9, 3.4, 4.9)]; ell(0, 0, 122, 42, 42, 40, W, 22); groupe(n0, pose(1200, 480, H), (1200, 480, H), .36)
 
 # ---------- one mesh for each: position, normal, colour and its own shade, pivot and delay ----------
-SCENES = dict(jouets=jouets, entree=entree, linge=linge, livres=livres, vaisselle=vaisselle)
+SCENES = dict(jouets=jouets, entree=entree, linge=linge, plantes=plantes, vaisselle=vaisselle)
 S.render.engine = 'CYCLES'; S.cycles.use_denoising = False; w = bpy.data.worlds.new('w'); S.world = w; S.render.bake.target = 'VERTEX_COLORS'
 srgb = lambda c: np.where(c <= .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055)
 head, blob, TOUS = [], b'', []

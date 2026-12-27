@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>One</title>
 <meta name="description" content="One, le premier robot grand public made in France. Il ramasse, il range, il débarrasse.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='42' fill='none' stroke='%231d1d1f' stroke-width='20'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-450 -330 900 900'%3E%3Cg fill='%231d1d1f'%3E%3Ccircle r='256' fill='none' stroke='%231d1d1f' stroke-width='106'/%3E%3Cpath d='M123 280H185V384H291Q309 384 309 402V487A56 56 0 0 1 198 470H-198A56 56 0 0 1 -309 487V402Q-309 384 -291 384H123Z'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="one.css">
 <link rel="preload" href="attente.webp" as="image" fetchpriority="high">
 <link rel="modulepreload" href="vendor/three.js">
@@ -16,7 +16,8 @@
 <body>
 
 <nav aria-label="Menu"><div>
-  <a class="nom" href="./">One</a>
+  <!-- the word of the film, in mm: One, down to a ring on its base, is the o; the n and the e have the ring's own radii (LET in one.js) and stand on the floor, like its wheels -->
+  <a class="nom" href="./" aria-label="One"><svg viewBox="-312 -312 1990 858" aria-hidden="true"><path fill-rule="evenodd" d="M0 -309A309 309 0 1 0 0 309A309 309 0 1 0 0 -309ZM0 -213A213 213 0 1 1 0 213A213 213 0 1 1 0 -213Z"/><path d="M123 280H185V384H291Q309 384 309 402V487A56 56 0 0 1 198 470H-198A56 56 0 0 1 -309 487V402Q-309 384 -291 384H123Z"/><g transform="translate(0 234)"><path d="M413 309V-309H509V-241A270 270 0 0 1 953 -39V309H857V-39A174 174 0 0 0 509 -39V309Z"/><path fill-rule="evenodd" d="M1366 -309A309 309 0 1 0 1602.7 198.6L1529.2 136.9A213 213 0 0 1 1157.4 43H1672A309 309 0 0 0 1366 -309ZM1366 -213A213 213 0 0 1 1574.6 -43H1157.4A213 213 0 0 1 1366 -213Z"/></g></svg></a>
   <a href="./" aria-current="page" data-en="Overview">Présentation</a>
   <a href="#maison" data-en="At home">À la maison</a>
   <a href="../nano/caracteristiques/" data-en="Tech Specs">Caractéristiques</a>
@@ -47,27 +48,28 @@
 </script>
 
 <main>
-  <!-- data-de, data-a: when a text comes in and goes, in seconds of the film (one.js) -->
+  <!-- data-de, data-a: when a text comes in and goes, in seconds of the film. data-plan: the room it belongs to, it is cut with it (COUPES in one.js) -->
   <header class="film">
     <h1>One</h1>
     <p class="signe" data-de="2.4" data-a="4.9"><span data-en="The first consumer robot made&nbsp;in&nbsp;France">Le premier robot grand public made&nbsp;in&nbsp;France</span>&nbsp;<svg class="drapeau" viewBox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"/><path fill="#000091" d="M0 0h10v20H0z"/><path fill="#e1000f" d="M20 0h10v20H20z"/></svg></p>
-    <p class="mot" data-de="6.4" data-a="10.35" data-en="Toys.">Les jouets.</p>
-    <p class="mot" data-de="10.9" data-a="13.05" data-en="Shoes.">Les chaussures.</p>
-    <p class="mot" data-de="13.6" data-a="15.75" data-en="Laundry.">Le linge.</p>
-    <p class="mot" data-de="16.3" data-a="18.45" data-en="Books.">Les livres.</p>
-    <p class="mot" data-de="19" data-a="22.4" data-en="Dishes.">La vaisselle.</p>
-    <div class="mot fin" data-de="22.9"><h2 data-en="One gesture.<br>The whole house.">Un seul geste.<br>Toute la maison.</h2><p class="liens"><a href="#" data-va="0"><span data-en="Watch again">Revoir</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 10a6.2 6.2 0 1 1-2-4.55M14.6 2.4v3.4h-3.4"/></svg></a><a href="../nano/caracteristiques/"><span data-en="Tech specs">Caractéristiques</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4.5 13.5 10 8 15.5"/></svg></a></p></div>
+    <p class="mot" data-plan="0" data-en="Toys.">Les jouets.</p>
+    <p class="mot" data-plan="1" data-en="Shoes.">Les chaussures.</p>
+    <p class="mot" data-plan="2" data-en="Laundry.">Le linge.</p>
+    <p class="mot" data-plan="3" data-en="Plants.">Les plantes.</p>
+    <p class="mot" data-plan="4" data-a="17.3" data-en="Dishes.">La vaisselle.</p>
+    <div class="mot fin" data-de="17.8"><h2 data-en="One gesture.<br>The whole house.">Un seul geste.<br>Toute la maison.</h2><p class="liens"><a href="#" data-va="0"><span data-en="Watch again">Revoir</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 10a6.2 6.2 0 1 1-2-4.55M14.6 2.4v3.4h-3.4"/></svg></a><a href="../nano/caracteristiques/"><span data-en="Tech specs">Caractéristiques</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4.5 13.5 10 8 15.5"/></svg></a></p></div>
+    <div class="achat" data-de="2.7"><a class="plein" href="#precommande" data-en="Pre-order">Précommander</a><p data-en="Estimated delivery in 2028">Livraison estimée en 2028</p></div>
     <button id="suite" type="button" aria-label="Suite" data-en-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
   </header>
 
   <section id="maison">
     <h2 data-en="You come home.<br>It’s already tidy.">Vous rentrez.<br>C’est déjà rangé.</h2>
     <ul>
-      <li><a href="#" data-va="5.4"><b data-en="Toys">Les jouets</b><span data-en="It picks them up off the floor, one by one.">Il les ramasse par terre, un par un.</span><img src="images/jouets.webp" alt="" loading="lazy"></a></li>
-      <li><a href="#" data-va="18.5"><b data-en="Dishes">La vaisselle</b><span data-en="The mug goes from the living room to the sink.">Le mug passe du salon à l’évier.</span><img src="images/vaisselle.webp" alt="" loading="lazy"></a></li>
-      <li><a href="#" data-va="10.4"><b data-en="Shoes">Les chaussures</b><span data-en="Back in pairs, under the bench.">Par paires, sous le banc.</span><img src="images/entree.webp" alt="" loading="lazy"></a></li>
-      <li><a href="#" data-va="13.1"><b data-en="Laundry">Le linge</b><span data-en="The towel goes back on its pile.">La serviette retourne sur la pile.</span><img src="images/linge.webp" alt="" loading="lazy"></a></li>
-      <li><a href="#" data-va="15.8"><b data-en="Books">Les livres</b><span data-en="Up to 500 g, back on the shelf.">Jusqu’à 500 g, jusque sur l’étagère.</span><img src="images/livres.webp" alt="" loading="lazy"></a></li>
+      <li><a href="#" data-va="7.7"><b data-en="Toys">Les jouets</b><span data-en="It picks them up off the floor, one by one.">Il les ramasse par terre, un par un.</span><img src="images/jouets.webp" alt="" loading="lazy"></a></li>
+      <li><a href="#" data-va="14.05"><b data-en="Dishes">La vaisselle</b><span data-en="The mug goes from the living room to the sink.">Le mug passe du salon à l’évier.</span><img src="images/vaisselle.webp" alt="" loading="lazy"></a></li>
+      <li><a href="#" data-va="10.6"><b data-en="Shoes">Les chaussures</b><span data-en="Back in pairs, under the bench.">Par paires, sous le banc.</span><img src="images/entree.webp" alt="" loading="lazy"></a></li>
+      <li><a href="#" data-va="11.75"><b data-en="Laundry">Le linge</b><span data-en="The towel goes back on its pile.">La serviette retourne sur la pile.</span><img src="images/linge.webp" alt="" loading="lazy"></a></li>
+      <li><a href="#" data-va="12.9"><b data-en="Plants">Les plantes</b><span data-en="A small watering can, up to 500 g.">Un petit arrosoir, jusqu’à 500 g.</span><img src="images/plantes.webp" alt="" loading="lazy"></a></li>
     </ul>
     <dl>
       <div><dd data-en="8 hours">8 heures</dd><dt data-en="of battery life">d’autonomie</dt></div>
@@ -75,10 +77,13 @@
       <div><dd>65 × 27 cm</dd><dt data-en="on the floor">au sol</dt></div>
       <div><dd data-en="A few screws">Quelques vis</dd><dt data-en="to repair it">pour le réparer</dt></div>
     </dl>
-    <p class="agir"><a class="plein" href="../nano/caracteristiques/" data-en="See how it is made">Voir comment il est fait</a></p>
+    <div class="agir"><div class="achat"><a class="plein" href="#precommande" data-en="Pre-order">Précommander</a><p data-en="Estimated delivery in 2028">Livraison estimée en 2028</p></div><p class="liens"><a href="../nano/caracteristiques/"><span data-en="See how it is made">Voir comment il est fait</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4.5 13.5 10 8 15.5"/></svg></a></p></div>
     <footer><p data-en="The robot in the film is the real 3D model of One. Its movements come from calculation. The first unit is yet to be built and measured.">Le robot du film est la vraie 3D de One. Ses gestes viennent du calcul. Le premier exemplaire reste à construire et à mesurer.</p></footer>
   </section>
 </main>
+
+<!-- no shop yet: until the two « Précommander » links get a real address in place of #precommande, they open this -->
+<dialog id="precommande" aria-labelledby="pre-titre"><h2 id="pre-titre" data-en="Pre-orders are not open yet.">Les précommandes ne sont pas encore ouvertes.</h2><p data-en="Estimated delivery in 2028.">Livraison estimée en 2028.</p><form method="dialog"><button class="plein" data-en="Close">Fermer</button></form></dialog>
 
 <noscript><p class="secours">Cette page montre One en 3D. Il faut activer JavaScript pour la voir. / This page shows One in 3D. Please enable JavaScript.</p></noscript>
 <script>
