@@ -47,7 +47,7 @@ function bras({ r, z, f, haut = true, j6 = 0, coude = false }) {
 }
 
 /* ---------- the film, second by second ---------- */
-const OUVRE = 2.3, CHOC = OUVRE + 2.5      // the clock starts at OUVRE: the word is written while the ball falls. It hits a letter at CHOC, and One is already on its way when it reaches the floor: whoever has just arrived sees it move before they scroll
+const OUVRE = 2.1, SOL = 5.42; let CHOC = 4.6      // the clock starts at OUVRE: the word is written while the ball falls. The ball hits a letter at CHOC, set by prepareChute so that it reaches the floor at SOL on every screen, right when One sets off
 const DEPART = 5.2, PRISE = 8.9, LEVE = [9.1, 16.2], COUPES = [6.5, 10.6, 11.75, 12.9, 14.05], POSE = 16.95, FIN = 19      // COUPES: from one room to the next at once, like from one video to another. Only the first one, the toys, comes in softly
 const SCENES = ['jouets', 'entree', 'linge', 'salon', 'vaisselle'], FORMES = ['balle', 'chaussure', 'serviette', 'telecommande', 'tasse']
 const X0 = -1528, BALLE = { x: X0 + 1770, y: -570 }      // One starts at X0. The ball is the full stop after the word
@@ -224,7 +224,7 @@ function prepareChute(haut) {
   const distV = v => { let d = 0, z = z0, vz = V * .5, sol = false; for (let n = 0; n < 2400 && v > 0; n++) { d += v * pas; if (sol) v -= 640 * pas; else { vz -= G_CHUTE * pas; z += vz * pas; if (z < 34) { z = 34; vz *= -.5; v *= .86; if (vz < 240) sol = true } } } return d }
   const joue = v => { const l = []; let d = 0, z = z0, vz = V * .5, a = 0, sol = false; for (let n = 0; n < 2400 && v > 0; n++) { l.push([d, z, a]); d += v * pas; a += v * pas / 34 * (sol ? 1 : .45); if (sol) v -= 640 * pas; else { vz -= G_CHUTE * pas; z += vz * pas; if (z < 34) { z = 34; vz *= -.5; v *= .86; if (vz < 240) sol = true } } } return l }
   let a = 50, b = 6000; for (let i = 0; i < 26; i++) { const v = (a + b) / 2; if (distV(v) > D) b = v; else a = v }
-  Object.assign(CHUTE, { l: joue(a), de: -Math.sqrt(2 * h / G_CHUTE), x0, y0, z0, dx: dx / D, dy: dy / D }); CHUTE.fin = (CHUTE.l.length - 1) * pas
+  Object.assign(CHUTE, { l: joue(a), de: -Math.sqrt(2 * h / G_CHUTE), x0, y0, z0, dx: dx / D, dy: dy / D }); CHUTE.fin = (CHUTE.l.length - 1) * pas; CHOC = SOL - CHUTE.l.findIndex(p => p[1] === 34) * pas
 }
 function chute(s, o) {
   const l = CHUTE.l, n = l.length - 1, u = clamp(s * 240, 0, n), i = Math.min(Math.floor(u), n - 1), f = u - i, d = lerp(l[i][0], l[i + 1][0], f)
@@ -513,19 +513,19 @@ pret = true; racine.classList.add('pret'); va(0); const charge = installe(); cha
 for (const a of $$('[data-va]')) a.addEventListener('click', e => { e.preventDefault(); retour = scrollY > 0; s = sB = 0; scrollTo({ top: 0, behavior: doux ? 'auto' : 'smooth' }); va(+a.dataset.va) })
 for (const a of [$('#suite'), $('#plus')]) a.addEventListener('click', e => { e.preventDefault(); descend(maison.offsetTop - 80, 1900) })
 for (const a of $$('a[href="#precommande"]')) a.addEventListener('click', e => { e.preventDefault(); $('#precommande').showModal() })
-/* ---------- made in France: the picture of the badge is replaced by the one that moves, which plays once. A phone has no badge, and does not load it ---------- */
-if (!doux && $('#france').offsetWidth) {
-  const F = $('#france'), i = $('img', F); let film = null, lien = null, fin = 0
-  const agite = () => { if (!film || performance.now() < fin) return; fin = performance.now() + 6000; if (lien) URL.revokeObjectURL(lien); i.src = lien = URL.createObjectURL(film) }
-  F.addEventListener('pointerenter', agite); F.addEventListener('click', agite)
-  const pose_ = () => racine.classList.contains('menu') ? fetch('images/avatar.webp').then(r => r.blob()).then(b => { film = b; setTimeout(agite, 900) }).catch(() => {}) : setTimeout(pose_, 400); pose_()
-}
 /* ---------- at home: the gallery (galerie.js) and the grid under it. The scenes of both are in cartes.js; without them the pictures stay ---------- */
 const VIVES = 'li:has(img):not(.logos, .tel, .charge)', nom = li => /(\w+)\.webp/.exec($('img', li).getAttribute('src'))[1], survol = !doux && matchMedia('(hover: hover) and (pointer: fine)').matches, approche = (e, f, m = '60%') => new IntersectionObserver((l, o) => { if (l[0].isIntersecting) { o.disconnect(); f() } }, { rootMargin: m }).observe(e)
 const cartes = () => cartes.p ??= import('./cartes.js').then(m => {
   vives = m.default({ T, toile, rendu, scene, monde, C, LI, LOTS, nomL, P, pose, place, roule, bras, contact, sombre, eclaire, chargeur, dessine3, reveil, PRES, CHOSES, piste, D, PLI, REPOS, REL, POSEE, matD, installe: charge, reste: () => finesse / maxFinesse, brut: lireGzip, souffle, autour, amorce, lire: u => lireGzip(u).then(lirePieces), cache() { lettres.visible = borne.visible = false; if (PILE) PILE.m.visible = false; for (const p of PRES) p.g.visible = false; for (const o of CHOSES) o.visible = false } })
   for (const li of $$('#maison ' + VIVES)) vives.lie(li, nom(li), survol && !!li.closest('.grille') && nom(li) !== 'reparer'); return vives
 })
+/* ---------- made in France: the badge keeps still, and waves its flag once when « Et bien plus encore » comes in, or under the mouse. A phone has no badge, and does not load it ---------- */
+if (!doux && $('#france').offsetWidth) {
+  const F = $('#france'), i = $('img', F); let film = null, lien = null, fin = 0
+  const lit = () => film ??= fetch('images/avatar.webp').then(r => r.blob()).catch(() => film = null)
+  const agite = async () => { const b = await lit(); if (!b || performance.now() < fin) return; fin = performance.now() + 6000; if (lien) URL.revokeObjectURL(lien); i.src = lien = URL.createObjectURL(b) }
+  F.addEventListener('pointerenter', agite); F.addEventListener('click', agite); approche($('.suite'), lit, '40%'); approche($('.suite'), agite, '0px 0px -30%')
+}
 approche($('.galerie'), () => import('./galerie.js').then(m => m.default($('.galerie'), { doux, cartes, nom })).catch(() => {}))
 if (survol) for (const l of $$('.grille')) approche(l, () => cartes().then(async v => { for (const li of l.querySelectorAll(VIVES)) { await new Promise(r => (window.requestIdleCallback || setTimeout)(r)); nom(li) === 'reparer' ? await v.suit(li, 'reparer') : await v.chauffe(nom(li)) } }).catch(() => {}))
 { const l = $('.eclair').closest('li'); new IntersectionObserver(o => l.classList.toggle('hors', !o.at(-1).isIntersecting)).observe(l) }      // the glow of the battery rests when it is out of sight
