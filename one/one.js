@@ -390,7 +390,9 @@ function rail() {
   RG_CAM = vers(portrait ? CAM_GARE : CAM.at(-1)); vise(camS, K.at(-1), 0, 0, 0); racine.style.setProperty('--roues', Math.round(bout(-250, -125)[1]) + 'px')
   vise(camS, K[0], X0, 0, 0); { const [x, y] = bout(X0 + RG.R + ESP, -56, RG.cz + RG.R); racine.style.setProperty('--tete', Math.round(y) + 'px'); racine.style.setProperty('--n', x.toFixed(1) + 'px') }      // the top left corner of the big « n »: the name of the company stands on it
   GARE = 900; if (portrait) RG_CAM[0] += GARE; vise(camS, RG_CAM, 0, 0, 0); RG_CAM[6] += .5 - bout(GARE, 0)[0] / W; vise(camS, RG_CAM, 0, 0, 0);      // One rolls straight ahead and the camera goes along: the charger ends in the middle of the page, over the button
-  Y_GARE = (portrait ? .7 : .74) * (bout(GARE, 0)[1] - 52); let fin = achat.offsetTop + achat.offsetHeight; for (let i = 0; i < 24; i++) fin = Math.max(fin, bout(GARE + RJ * Math.cos(i * Math.PI / 12), RJ * Math.sin(i * Math.PI / 12))[1] - 24); racine.style.setProperty('--leve', Math.max(0, Math.round(Hv - fin)) + 'px')
+  const jante = () => { let y = 0; for (let i = 0; i < 24; i++) y = Math.max(y, bout(GARE + RJ * Math.cos(i * Math.PI / 12), RJ * Math.sin(i * Math.PI / 12))[1]); return y }, trop = jante() + 26 - achat.offsetTop      // the lowest point of the ring of light
+  if (!portrait && trop > 0) { RG_CAM[7] -= trop / H; vise(camS, RG_CAM, 0, 0, 0) }      // on a low screen it would touch the button
+  Y_GARE = (portrait ? .7 : .74) * (bout(GARE, 0)[1] - 52); const fin = Math.max(achat.offsetTop + achat.offsetHeight, jante() - 24); racine.style.setProperty('--leve', Math.max(0, Math.round(Hv - fin)) + 'px')
   RAIL = K[0].map((_, n) => courbe(CAM.map(k => k.t), K.map(k => k[n])))
 }
 const camS = cam.clone()
