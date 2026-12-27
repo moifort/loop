@@ -45,8 +45,8 @@ h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: i
 .film [data-de], .film [data-plan] { opacity: 0; visibility: hidden; will-change: transform, opacity }
 .signe { position: absolute; left: 20px; right: 20px; bottom: calc(var(--bouton, var(--pied)) + 102px); text-align: center; font-size: clamp(17px, 1.5vw, 24px); letter-spacing: -.015em; color: var(--doux) }
 .drapeau { width: 1.2em; height: .8em; margin-left: .25em; vertical-align: -.06em; border-radius: 2px; box-shadow: 0 0 0 1px #0f101317 }
-/* the company, small, over the word (--tete: one.js) */
-.marque { position: absolute; left: var(--n, 50%); bottom: calc(100% - var(--tete, 20vh) + clamp(14px, 2.4vh, 26px)); line-height: 0 } .marque svg { height: clamp(15px, 1.35vw, 22px); width: auto; fill: var(--doux) }
+/* the company, under the « n » of the word and as wide as it (--n, --ln, --lino: one.js) */
+.marque { position: absolute; left: var(--n, 50%); top: var(--lino, 60vh); width: var(--ln, 200px); line-height: 0 } .marque svg { width: 100%; height: auto; fill: #b4b4b9 }
 .mot { position: absolute; left: max(var(--marge), 50% - var(--contenu) / 2); top: 45%; margin-top: -.62em; font-weight: 600; font-size: clamp(34px, 3.2vw, 52px); line-height: 1.06; letter-spacing: -.035em; white-space: nowrap }
 /* the last words of the film stand on the floor line, level with the bottom of One's wheels (--roues: one.js) */
 .fin { top: auto; bottom: calc(100% - var(--roues, 66vh)); margin: 0 0 -5px; font-size: clamp(36px, 3.2vw, 54px) } h2 { font: inherit }
