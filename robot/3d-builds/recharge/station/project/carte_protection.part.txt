@@ -2,21 +2,24 @@ partdown 3
 part "Carte de protection, 68 × 28 mm, à faire" {
   material "FR4 and components" (density: 1500 kg/m3)
   bought
-  designation "1 carte de protection : coupe au-dessus de 12,6 V, mesure le courant. À dessiner, schéma à faire relire"
+  designation "1 carte de protection : coupe au-dessus de 12,6 V, mesure le courant. À dessiner, schéma à faire relire. Borne à leviers WAGO 2604-1104, 4 pôles au pas de 5 mm"
   color "#7048a8"
   // Coupe la charge sans l’ordinateur ni le logiciel, au-dessus de 12,6 V ou quand le thermostat s’ouvre. Mesure le courant pour l’accostage
-  // Ses bornes servent aussi de raccord avec la ligne de charge : quatre bornes, deux fils rouges, deux noirs
+  // La ligne de charge de Nano se branche sans outil, dans une borne à quatre leviers. De l’arrière vers l’avant : batterie +, batterie −, prise +, prise −
+  // Le pied du S est 5 cm au-dessus : aucun tournevis droit n’entre. Les autres bornes se vissent sur la table, avant de poser la carte
   // rough: place réservée. Rien n’est encore dessiné ni choisi
 
   sketch carte_plan on xy(92 mm) { carte = rect(68 mm, 28 mm, center: [67 mm, -23 mm], corner: 2 mm) }
   carte = extrude(carte_plan, 1.6 mm)
   sketch bornes_plan on xy(93.5 mm) {
-    ligne = rect(20 mm, 9 mm, center: [90 mm, -32.4 mm])
-    recepteur = rect(10 mm, 9 mm, center: [95 mm, -13.6 mm])
+    recepteur = rect(10 mm, 7.5 mm, center: [95 mm, -13 mm])
     thermostat = rect(9 mm, 10 mm, center: [37.6 mm, -23 mm])
   }
   bornes = extrude(bornes_plan, 10 mm)
   color bornes "#e8b21e"
+  sketch leviers_plan on xy(93.5 mm) { ligne = rect(22.2 mm, 19.2 mm, center: [90 mm, -27.4 mm]) }
+  leviers = extrude(leviers_plan, 17.1 mm)
+  color leviers "#e8762c"
   sketch prise_plan on xy(93.5 mm) { prise = rect(12 mm, 6 mm, center: [54 mm, -33.9 mm]) }
   prise = extrude(prise_plan, 6 mm)
   color prise "#f1f3f5"

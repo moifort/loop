@@ -245,7 +245,7 @@
   },
   {
    "title": "Clipser les deux cartes",
-   "note": "Chacune se glisse sous ses deux crochets, puis se clipse.\nLe circuit récepteur côté gauche de Nano, la carte de protection côté droit.",
+   "note": "Avant, sur la table : relier les deux cartes entre elles et régler la sortie du circuit. Une fois en place, le S passe à 5 cm au-dessus : aucun tournevis droit n’atteint plus leurs bornes à vis.\nLes poser ensemble. Chacune se glisse sous ses deux crochets, puis se clipse.\nLe circuit récepteur côté gauche de Nano, la carte de protection côté droit.",
    "moves": [
     {
      "add": "circuit_recepteur",
@@ -304,7 +304,7 @@
   },
   {
    "title": "Brancher le récepteur",
-   "note": "Régler la sortie sur 12,3 V et 2 A. La mesurer sur une charge d’essai avant de brancher la batterie.\nCouper les deux fils de la ligne de charge, le rouge C3f et le noir C3i, et monter leurs quatre bouts à la carte de protection.\nJamais le chargeur filaire et la station ensemble : à deux, 6 A pour un fusible de 5 A.",
+   "note": "Avant de couper : batterie débranchée, sortie déjà réglée et mesurée à 12,3 V et 2 A sur une charge d’essai.\nVisser les deux fils de la bobine sur le circuit récepteur.\nCouper le rouge C3f et le noir C3i sous la carte, dénuder leurs quatre bouts sur 10 mm. Borne à leviers, de l’arrière vers l’avant : rouge vers la batterie, noir vers la batterie, rouge vers la prise, noir vers la prise. Lever, enfoncer, rabattre, tirer pour vérifier.\nMultimètre avant de rebrancher la batterie : le plus sur le rouge, le moins sur le noir, aucun court-circuit.\nJamais le chargeur filaire et la station ensemble : à deux, 6 A pour un fusible de 5 A.",
    "moves": [
     {
      "add": "cables_recepteur",

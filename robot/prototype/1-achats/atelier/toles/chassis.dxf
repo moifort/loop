@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461400.982048611
+2461402.450138889
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461400.982048611
+2461402.450138889
   9
 $TDUUPDATE
  40
@@ -549,7 +549,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-B3
+BD
   9
 $SURFTAB1
  70
@@ -933,7 +933,7 @@ $FINGERPRINTGUID
   9
 $VERSIONGUID
   2
-{05B70B4E-5D03-42DC-9552-BFE2EA22E7D4}
+{DC1713B5-A760-487A-817F-A4E399DCE1EC}
   9
 $EXTNAMES
 290
@@ -6261,13 +6261,297 @@ AcDbText
  40
 4.0
   1
-chassis - alu 5754-H111 - ep. 4 mm - qte 1 - VU DE DESSUS, fraisures sur la face cachee - 8 taraudages M4, 8 fraisures
+chassis - alu 5754-H111 - ep. 4 mm - qte 1 - VU DE DESSUS, fraisures sur la face cachee - 8 taraudages M4, 4 taraudages M3, 8 fraisures
  11
 -290.0
  21
 140.0
  31
 0.0
+100
+AcDbText
+  0
+LWPOLYLINE
+  5
+B3
+330
+17
+100
+AcDbEntity
+  8
+DECOUPE
+100
+AcDbPolyline
+ 90
+14
+ 70
+1
+ 10
+-123.0
+ 20
+-67.0
+ 10
+3.0
+ 20
+-67.0
+ 42
+0.4142135623730951
+ 10
+7.0
+ 20
+-63.0
+ 10
+7.0
+ 20
+-6.0
+ 10
+16.6
+ 20
+-6.0
+ 42
+0.4142135623730951
+ 10
+22.5
+ 20
+-0.1
+ 10
+22.5
+ 20
+0.1
+ 42
+0.4142135623730951
+ 10
+16.6
+ 20
+6.0
+ 10
+7.0
+ 20
+6.0
+ 10
+7.0
+ 20
+63.0
+ 42
+0.4142135623730951
+ 10
+3.0
+ 20
+67.0
+ 10
+-123.0
+ 20
+67.0
+ 42
+0.4142135623730951
+ 10
+-127.0
+ 20
+63.0
+ 10
+-127.0
+ 20
+-63.0
+ 42
+0.4142135623730951
+  0
+CIRCLE
+  5
+B4
+330
+17
+100
+AcDbEntity
+  8
+DECOUPE
+100
+AcDbCircle
+ 10
+-133.0
+ 20
+73.0
+ 30
+0.0
+ 40
+1.25
+  0
+TEXT
+  5
+B5
+330
+17
+100
+AcDbEntity
+  8
+PERCAGE
+100
+AcDbText
+ 10
+-130.75
+ 20
+73.0
+ 30
+0.0
+ 40
+2.5
+  1
+M3
+100
+AcDbText
+  0
+CIRCLE
+  5
+B6
+330
+17
+100
+AcDbEntity
+  8
+DECOUPE
+100
+AcDbCircle
+ 10
+-133.0
+ 20
+-73.0
+ 30
+0.0
+ 40
+1.25
+  0
+TEXT
+  5
+B7
+330
+17
+100
+AcDbEntity
+  8
+PERCAGE
+100
+AcDbText
+ 10
+-130.75
+ 20
+-73.0
+ 30
+0.0
+ 40
+2.5
+  1
+M3
+100
+AcDbText
+  0
+CIRCLE
+  5
+B8
+330
+17
+100
+AcDbEntity
+  8
+DECOUPE
+100
+AcDbCircle
+ 10
+13.0
+ 20
+73.0
+ 30
+0.0
+ 40
+1.25
+  0
+TEXT
+  5
+B9
+330
+17
+100
+AcDbEntity
+  8
+PERCAGE
+100
+AcDbText
+ 10
+15.25
+ 20
+73.0
+ 30
+0.0
+ 40
+2.5
+  1
+M3
+100
+AcDbText
+  0
+CIRCLE
+  5
+BA
+330
+17
+100
+AcDbEntity
+  8
+DECOUPE
+100
+AcDbCircle
+ 10
+13.0
+ 20
+-73.0
+ 30
+0.0
+ 40
+1.25
+  0
+TEXT
+  5
+BB
+330
+17
+100
+AcDbEntity
+  8
+PERCAGE
+100
+AcDbText
+ 10
+15.25
+ 20
+-73.0
+ 30
+0.0
+ 40
+2.5
+  1
+M3
+100
+AcDbText
+  0
+TEXT
+  5
+BC
+330
+17
+100
+AcDbEntity
+  8
+TEXTE
+100
+AcDbText
+ 10
+-105.0
+ 20
+0.0
+ 30
+0.0
+ 40
+4.0
+  1
+fenetre 134 x 134 : joindre la chute
 100
 AcDbText
   0
@@ -8085,7 +8369,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-25T22:34:09.302569+00:00
+1.4.5 @ 2026-12-27T09:48:12.273063+00:00
   0
 ENDSEC
   0

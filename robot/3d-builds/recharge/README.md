@@ -1,12 +1,12 @@
 # Recharge autonome par induction
 
 Conception du 25 décembre 2026, validée par Thibaut. Redessinée le 26 décembre : station plate, un seul boîtier.
-**Reprise le 27 décembre sur le Nano du prototype** : nouveau socle, batterie Li-ion 12 V, charge à 12,3 V et 2 A. Rien n’est acheté ni mesuré.
+**Reprise le 27 décembre sur le Nano du prototype** : nouveau socle, batterie Li-ion 12 V, charge à 12,3 V et 2 A. **Le récepteur encastré est maintenant dans [« Nano S, prototype »](https://claude.ai/artifact/TPBjjSfCYwcXLvkpPKcGog)**, avec tous ses fils. Rien n’est acheté ni mesuré.
 
 > **Verdict : la station va avec le nouveau socle, pas l’ancien récepteur.**
 > - La plaque, le câble et le boîtier ne changent pas.
 > - L’ancienne place du circuit récepteur est prise par les fusibles, le gros relais et la résistance de frein. Le circuit passe **au-dessus de la barre d’acier**, tenu par la sangle qui y est déjà.
-> - **Sept trous à ajouter dans Nano**, dont six dans les tôles, à mettre au plan de découpe **avant de commander**.
+> - **La fenêtre, sa fente et les huit trous sont dans le robot dessiné**, et dans les tôles à commander (`lot-a-toles.zip`).
 > - Chaleur : batterie à 22 °C une nuit normale, 37 °C en canicule, 43,7 °C dans le pire cas, pour 45 au plus.
 > - À 2 A, une batterie vide demande **13 h**, moteurs coupés. 30 h si tout reste allumé.
 > - La nuit ne s’ouvre qu’après les cinq conditions de [DECISIONS.md](../../prototype/7-preuves/DECISIONS.md). **Ne rien acheter pour la station avant la réponse de Rebelcell.**
@@ -15,8 +15,8 @@ Conception du 25 décembre 2026, validée par Thibaut. Redessinée le 26 décemb
 
 | Question | Avis |
 |---|---|
-| **Percer les tôles dès la première commande ?** Un trou de 16 mm dans chacune des trois tôles d’acier, à X 16,5, Y 0. Un trou de 12,5 mm dans le fond du berceau | Oui. Au laser, ils ne coûtent presque rien. Après montage, il faut vider le socle et percer 17 mm d’acier. `lot-a-toles.zip` n’est pas encore modifié |
-| **Commander le plancher avec la fenêtre ?** Une fenêtre de 134 mm, une fente de 12 mm pour les fils, quatre M3 taraudées à X −133 et 13, Y ±73, et la chute de la fenêtre. Voir [Bobine encastrée](#bobine-encastrée) | Oui. Le même plancher sert aux deux versions : si l’essai 13 échoue, la chute rebouche la fenêtre et le bac de 6,5 mm, élargi à 164 mm, se visse dans les mêmes trous |
+| **Percer les tôles dès la première commande ?** Un trou de 16 mm dans chacune des trois tôles d’acier, à X 16,5, Y 0. Un trou de 12,5 mm dans le fond du berceau | Oui. Au laser, ils ne coûtent presque rien. Après montage, il faut vider le socle et percer 17 mm d’acier. **Fait dans `lot-a-toles.zip`**, à confirmer à la commande |
+| **Commander le plancher avec la fenêtre ?** Une fenêtre de 134 mm, une fente de 12 mm pour les fils, quatre M3 taraudées à X −133 et 13, Y ±73, et la chute de la fenêtre. Voir [Bobine encastrée](#bobine-encastrée) | Oui. Le même plancher sert aux deux versions : si l’essai 13 échoue, la chute rebouche la fenêtre et le bac de 6,5 mm, élargi à 164 mm, se visse dans les mêmes trous. **Fait dans `lot-a-toles.zip`** |
 | **Couper les moteurs seul, la nuit ?** Aujourd’hui, seul le bouton d’arrêt ouvre le gros relais. La condition 4 ne peut pas être tenue sans quelqu’un | Un second petit relais Pololu 2480, le même que celui des roues, 8 €. Son contact fermé au repos se met en série avec la bobine du gros relais : si le Pi tombe en panne, le bras reste tenu. À relire avec le schéma |
 | **Rester à 2 A ?** | Oui. À 3 A, la nuit suffit, 8 h, mais le pire cas ne passe plus : batterie à 47 °C, air du boîtier à 62 °C côté cartes, pour 55 au plus |
 
@@ -85,9 +85,9 @@ Une plaque de 9 mm, cachée sous Nano. Un câble plat. Un seul boîtier, avec le
 | Passage des fils | Trou de 16 mm à X 16,5, entre la batterie et la barre, avec un tube en silicone. Les fils montent droit à leur borne |
 | Support | Posé sur la barre d’acier, X 28 à 107. La sangle de la barre passe par-dessus. **Aucune vis, aucun taraudage dans l’acier** |
 | Circuit récepteur | À plat sur ce support, X 15 à 105, Y 14 à 104, à 92 mm du sol. Carrée, la carte se pose dans les quatre sens |
-| Carte de protection, à faire | Sur le même support, côté droit, 68 × 28 mm réservés |
+| Carte de protection, à faire | Sur le même support, côté droit, 68 × 28 mm réservés. Une borne à quatre leviers, [WAGO 2604-1104](https://www.wago.com/gb/pcb-terminal-blocks-and-pluggable-connectors/pcb-terminal-block/p/2604-1104), reçoit la ligne de charge |
 | Thermostat | Collé sur le flanc de la batterie, face au circuit : le point le plus chaud. L’adhésif aluminium qui le tient couvre tout ce flanc, 12 cm × 50 mm, à 95 mm des cosses |
-| Sortie | Sur la ligne de charge existante. Le fil rouge C3f et le noir C3i sont coupés sous la carte, leurs quatre bouts y montent. Le fusible F3 de 5 A les protège |
+| Sortie | Sur la ligne de charge existante. Le fil rouge C3f et le noir C3i sont coupés sous la carte. De l’arrière vers l’avant : rouge et noir vers la batterie, rouge et noir vers la prise. Le fusible F3 de 5 A les protège |
 
 **Compatibilité avec le socle du 26 décembre**
 
@@ -96,7 +96,9 @@ Une plaque de 9 mm, cachée sous Nano. Un câble plat. Un seul boîtier, avec le
 | Contacts, Nano posé, puis en train d’arriver | aucun |
 | Plaque et roues | 67 mm entre les deux |
 | Plaque et bac | 12,5 mm libres |
-| Récepteur et S replié | 52 mm |
+| Récepteur et S replié | 49 mm |
+| Tournevis | **Aucun tournevis droit n’atteint la carte de protection** : le pied du S passe à 5 cm au-dessus. D’où les leviers, et les fils entre les deux cartes vissés sur la table, avant de les poser |
+| Fil rouge de charge | 51,3 cm de trajet au lieu de 44,6 : coupé à 60 cm dès le premier montage |
 | Récepteur et batterie | 7,5 mm. La batterie sort sans démonter le récepteur, une fois le thermostat débranché |
 | Sortie des deux cartes et du support | 44 mm vers le haut puis par la gauche, même S replié |
 | Pi, relais, fusibles, convertisseur | rien ne bouge |
@@ -275,7 +277,7 @@ Une deuxième plaque identique dans une autre pièce couvre une prise coupée ou
 ## Reste à régler
 
 - **Le métal de Nano peut couper la charge.** Le calcul passe avec de la ferrite, mais la détection d’objet du TE03 peut prendre le plancher pour un objet oublié. Le fabricant doit la régler avec le plancher en place. Sinon, contacts à ressort. Voir [les essais](essais.md).
-- Trancher les trois questions du haut, puis mettre le récepteur dans « Nano S ».
+- Poser le récepteur sur le robot fini : [les étapes](../../prototype/3-cablage/RECHARGE.md). Coucher Nano sur le flanc pour visser la bobine n’a pas été vérifié sur la 3D.
 - Dessiner les schémas de la carte de coupure de la station et de la carte de protection de Nano, puis les faire relire par quelqu’un de qualifié.
 - Voir le repère gris sur gris depuis la caméra, le soir et de jour. Sinon, contraste plus fort ou encre infrarouge.
 - Précision d’arrêt réelle de Nano, inconnue. Elle doit rester sous ±15 mm avec la recherche du courant.

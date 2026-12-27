@@ -1,5 +1,5 @@
 const benchHealth = {
- "date": "2026-12-26",
+ "date": "2026-12-27",
  "exigences": [
   {
    "id": "arret",
@@ -9,10 +9,10 @@ const benchHealth = {
    "unite": "mm",
    "cle": "marge_arret",
    "preuve": "Calculé",
-   "valeur": 24.5,
-   "date": "2026-12-26",
-   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, socle=3.029, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Gaine et trois faisceaux",
+   "valeur": 25.1,
+   "date": "2026-12-27",
+   "source": "banc : batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.566, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, electronique=1.059, socle=3.247, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Récepteur sans fil encastré",
    "tenu": true,
    "pire": false
   },
@@ -24,10 +24,10 @@ const benchHealth = {
    "unite": "mm",
    "cle": "marge_freinage",
    "preuve": "Calculé",
-   "valeur": 11.6,
-   "date": "2026-12-26",
-   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, socle=3.029, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Gaine et trois faisceaux",
+   "valeur": 12.3,
+   "date": "2026-12-27",
+   "source": "banc : batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.566, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, electronique=1.059, socle=3.247, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Récepteur sans fil encastré",
    "tenu": true,
    "pire": false
   },
@@ -40,9 +40,9 @@ const benchHealth = {
    "cle": "j1",
    "preuve": "Calculé",
    "valeur": 79.0,
-   "date": "2026-12-26",
-   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, socle=3.029, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Gaine et trois faisceaux",
+   "date": "2026-12-27",
+   "source": "banc : batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.566, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, electronique=1.059, socle=3.247, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Récepteur sans fil encastré",
    "tenu": true,
    "pire": false
   },
@@ -55,9 +55,9 @@ const benchHealth = {
    "cle": "j2",
    "preuve": "Calculé",
    "valeur": 31.0,
-   "date": "2026-12-26",
-   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, socle=3.029, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Gaine et trois faisceaux",
+   "date": "2026-12-27",
+   "source": "banc : batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.566, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, electronique=1.059, socle=3.247, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Récepteur sans fil encastré",
    "tenu": true,
    "pire": false
   },
@@ -70,9 +70,9 @@ const benchHealth = {
    "cle": "j3",
    "preuve": "Calculé",
    "valeur": 38.0,
-   "date": "2026-12-26",
-   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, socle=3.029, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Gaine et trois faisceaux",
+   "date": "2026-12-27",
+   "source": "banc : batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.566, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, electronique=1.059, socle=3.247, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Récepteur sans fil encastré",
    "tenu": true,
    "pire": false
   },
@@ -85,9 +85,9 @@ const benchHealth = {
    "cle": "j4",
    "preuve": "Calculé",
    "valeur": 68.0,
-   "date": "2026-12-26",
-   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, socle=3.029, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Gaine et trois faisceaux",
+   "date": "2026-12-27",
+   "source": "banc : batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.566, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, electronique=1.059, socle=3.247, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Récepteur sans fil encastré",
    "tenu": true,
    "pire": false
   },
@@ -100,9 +100,9 @@ const benchHealth = {
    "cle": "j5",
    "preuve": "Calculé",
    "valeur": 67.0,
-   "date": "2026-12-26",
-   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, socle=3.029, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Gaine et trois faisceaux",
+   "date": "2026-12-27",
+   "source": "banc : batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.566, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, electronique=1.059, socle=3.247, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Récepteur sans fil encastré",
    "tenu": true,
    "pire": false
   },
@@ -114,10 +114,10 @@ const benchHealth = {
    "unite": "kg",
    "cle": "charge_max",
    "preuve": "Calculé",
-   "valeur": 0.76,
-   "date": "2026-12-26",
-   "source": "banc : batterie=3.640, electronique=1.029, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.593, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, socle=3.029, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Gaine et trois faisceaux",
+   "valeur": 0.78,
+   "date": "2026-12-27",
+   "source": "banc : batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.566, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, electronique=1.059, socle=3.247, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Récepteur sans fil encastré",
    "tenu": true,
    "pire": false
   },
@@ -315,43 +315,6 @@ const benchHealth = {
    "estime": 0.53
   },
   {
-   "id": "masse_s",
-   "nom": "Masse de S2 et S3 équipées",
-   "reglages": [
-    "s2",
-    "s3"
-   ],
-   "ecart": 20,
-   "unite": "kg",
-   "exigences": [
-    "j1",
-    "arret",
-    "freinage"
-   ],
-   "comment": "Balance de cuisine, inserts et câbles posés. S3 attend son nouveau dessin.",
-   "attend": "pièces imprimées",
-   "etape": 3,
-   "effets": [
-    {
-     "id": "j1",
-     "ecart": 2,
-     "unite": "%"
-    },
-    {
-     "id": "arret",
-     "ecart": 1.0,
-     "unite": "mm"
-    },
-    {
-     "id": "freinage",
-     "ecart": 1.4,
-     "unite": "mm"
-    }
-   ],
-   "score": 2.1,
-   "estime": 1.087
-  },
-  {
    "id": "masse_bras",
    "nom": "Masse du bras et de l’avant-bras",
    "reglages": [
@@ -415,6 +378,43 @@ const benchHealth = {
    "estime": 1.44
   },
   {
+   "id": "masse_s",
+   "nom": "Masse de S2 et S3 équipées",
+   "reglages": [
+    "s2",
+    "s3"
+   ],
+   "ecart": 20,
+   "unite": "kg",
+   "exigences": [
+    "j1",
+    "arret",
+    "freinage"
+   ],
+   "comment": "Balance de cuisine, inserts et câbles posés. S3 attend son nouveau dessin.",
+   "attend": "pièces imprimées",
+   "etape": 3,
+   "effets": [
+    {
+     "id": "j1",
+     "ecart": 2,
+     "unite": "%"
+    },
+    {
+     "id": "arret",
+     "ecart": 1.0,
+     "unite": "mm"
+    },
+    {
+     "id": "freinage",
+     "ecart": 1.4,
+     "unite": "mm"
+    }
+   ],
+   "score": 1.8,
+   "estime": 1.087
+  },
+  {
    "id": "boucles",
    "nom": "Tenue des fils à J1",
    "exigences": [],
@@ -451,7 +451,7 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 2,
+   "score": 2.0,
    "estime": 204
   },
   {
@@ -483,7 +483,7 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 1.87,
+   "score": 1.76,
    "estime": 5.4
   }
  ],
@@ -641,6 +641,34 @@ const benchHealth = {
    "j4": 68.0,
    "j5": 67.0,
    "charge_max": 0.76
+  },
+  {
+   "date": "2026-12-27",
+   "version": "Fenêtre de recharge, sans récepteur",
+   "source": "banc : batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.566, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, electronique=1.032, socle=2.833, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "masse": 26.22,
+   "marge_arret": 23.9,
+   "marge_freinage": 10.9,
+   "j1": 79.0,
+   "j2": 31.0,
+   "j3": 38.0,
+   "j4": 68.0,
+   "j5": 67.0,
+   "charge_max": 0.74
+  },
+  {
+   "date": "2026-12-27",
+   "version": "Récepteur sans fil encastré",
+   "source": "banc : batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.566, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, electronique=1.059, socle=3.247, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "masse": 26.66,
+   "marge_arret": 25.1,
+   "marge_freinage": 12.3,
+   "j1": 79.0,
+   "j2": 31.0,
+   "j3": 38.0,
+   "j4": 68.0,
+   "j5": 67.0,
+   "charge_max": 0.78
   }
  ]
 };

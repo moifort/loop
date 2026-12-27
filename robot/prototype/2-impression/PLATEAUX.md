@@ -1,6 +1,6 @@
 # Imprimer Nano
 
-**Un témoin à lire, un dossier à ouvrir, 23 plateaux à lancer dans l’ordre du tableau.** 186 h de machine, 5,3 kg de plastique, supports compris. Sans arrêt, il faut 8 jours ; avec un plateau la nuit et un le jour, compte deux semaines. **Certains plateaux attendent un essai ou un achat** : la colonne « Pas avant » le dit.
+**Un témoin à lire, un dossier à ouvrir, 25 plateaux à lancer dans l’ordre du tableau.** 189 h de machine, 5,4 kg de plastique, supports compris. Sans arrêt, il faut 8 jours ; avec un plateau la nuit et un le jour, compte deux semaines. **Certains plateaux attendent un essai ou un achat** : la colonne « Pas avant » le dit.
 
 Matière : **PETG Basic**, 7 bobines de 1 kg, et une bobine de TPU 95A HF pour les gants. Machine : Bambu Lab X2D, buse de 0,4, plateau PEI texturé.
 
@@ -42,7 +42,7 @@ Double-clique sur le fichier. Si Bambu Studio parle de préréglages personnalis
 | `07-avant-bras` | 4 | 1 | témoin lu, dossier choisi (E1) | Avant-bras (coude), avant-bras (poignet) | 7 h 40 | 177 g | **Reviens voir après une heure** : la pièce repose sur ses supports. Emboîte les deux moitiés, à la main, jusqu’à l’épaulement. |
 | `08-bras` | 5 | 1 | témoin lu, dossier choisi (E1) | Bras (coude) | 5 h 25 | 132 g | **Reviens voir après une heure** : la pièce repose sur ses supports. |
 | `08b-bras` | 6 | 1 | témoin lu, dossier choisi (E1) | Bras (épaule) | 7 h 10 | 163 g | **Reviens voir après une heure** : la pièce repose sur ses supports. Emboîte ensuite les deux moitiés. |
-| `04-berceau` | 7 | 2 | E1, E2 et E4 réussis | Berceau de la batterie | 5 h 25 | 166 g |  |
+| `04-berceau` | 7 | 2 | E1, E2 et E4 réussis | Berceau de la batterie | 5 h 25 | 165 g |  |
 | `05-cassette-avant` | 8 | 2 | E1, E2 et E4 réussis | Cassette avant | 10 h 50 | 306 g |  |
 | `06-cassette-arriere` | 9 | 2 | E1, E2 et E4 réussis | Cassette arrière | 11 h 15 | 319 g |  |
 | `09-s1-2` | 10 | 3 | éprouvette neuve à 20 kg au moins, colle bonne (E1) | S1-2 | 11 h 25 | 302 g | Regarde la tranche du tenon : pleine, 4 mm environ, sans lamelles. Sinon, n’imprime pas les autres sections. |
@@ -58,7 +58,9 @@ Double-clique sur le fichier. Si Bambu Studio parle de préréglages personnalis
 | `03-petites-pieces` | 20 | 6 | queue du hub pliée (E1 bis, essai 2) | Support du haut du S | 2 h 20 | 51 g |  |
 | `03d-platine` | 21 | 6 | relais et porte-fusibles mesurés, rail tenu à 6 kg (E1 bis, essai 3) | Platine | 5 h 30 | 150 g |  |
 | `03p-moyeux-paliers` | 22 | 7 | bloc réducteur bon (E5 et E6) | Mât J1, mât J2, pivot J3, 4 blocs de roue, cale de butée J1 | 10 h 50 | 352 g | Le pivot entre dans le petit roulement, à la main. |
-| `02-gants` | 23 | TPU | bobine de TPU reçue | Gant mobile, gant fixe | 0 h 50 | 12 g | Les gants doivent serrer. |
+| `17-recharge-peau` | 23 | 7 | bobine encastrée retenue (essai 13 de la station) | Peau de la bobine de recharge | 1 h 15 | 55 g | Face lisse vers le sol. Elle ferme la fenêtre du plancher, quatre M3 × 6 fraisées. |
+| `18-recharge-support` | 24 | 7 | module de charge reçu et mesuré (station) | Support des cartes de recharge | 1 h 10 | 33 g | Les deux cartes se clipsent sans forcer. |
+| `02-gants` | 25 | TPU | bobine de TPU reçue | Gant mobile, gant fixe | 0 h 50 | 12 g | Les gants doivent serrer. |
 
 ![Tous les plateaux](planche.png)
 

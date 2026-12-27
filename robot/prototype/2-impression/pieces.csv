@@ -39,7 +39,7 @@ palier_roue@palier_avant_droite,03p-moyeux-paliers,40.0,35.0,23.0,0.00 1.00 0.00
 palier_roue@palier_arriere_gauche,03p-moyeux-paliers,40.0,35.0,23.0,0.00 -1.00 0.00,869,565,arbre,0,6,60,projet
 palier_roue@palier_arriere_droite,03p-moyeux-paliers,40.0,35.0,23.0,0.00 1.00 0.00,869,565,arbre,0,6,60,projet
 cale_butee_j1,03p-moyeux-paliers,11.4,10.8,6.8,1.00 0.00 0.00,76,0,non,4,99,100,projet
-berceau_batterie,04-berceau,200.0,241.5,68.5,0.00 0.00 1.00,31274,1229,arbre,0,4,25,projet
+berceau_batterie,04-berceau,200.0,241.5,68.5,0.00 0.00 1.00,31151,1229,arbre,0,4,25,projet
 cassette_avant,05-cassette-avant,244.3,204.9,68.0,0.00 0.00 1.00,9241,14757,droit,0,6,50,projet
 cassette_arriere,06-cassette-arriere,244.3,204.9,93.6,0.00 0.00 1.00,9241,14790,droit,0,6,50,projet
 avant_bras,07-avant-bras,228.6,85.1,84.9,0.00 -1.00 1.00,77,1839,arbre,8,3,8,projet
@@ -56,3 +56,5 @@ couvercle_j2,13-s2-2,32.0,112.0,107.9,0.00 0.00 -1.00,708,1085,arbre,5,8,25,proj
 s2_1,14-s2-1,179.9,112.0,241.0,-1.00 0.00 0.00,4821,5378,arbre,0,4,12,projet
 s3_1,15-s3-1,180.0,112.0,241.0,0.00 0.00 1.00,5468,6798,arbre,0,3,8,projet
 s3_2,16-s3-2,141.9,243.7,112.0,0.00 -1.00 0.00,9119,20079,arbre,0,4,12,projet
+bac_recepteur,17-recharge-peau,172.0,160.0,3.0,0.00 0.00 1.00,24514,0,non,0,4,100,projet
+support_recepteur,18-recharge-support,150.5,94.8,15.2,0.00 0.00 1.00,10710,39,non,0,4,30,projet

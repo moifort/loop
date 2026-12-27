@@ -106,7 +106,7 @@ def controle(K, encastre=False):
     px = [CAMERA[1] * 12 / np.hypot(CAMERA[0], d) * CAMERA[0] / np.hypot(CAMERA[0], d) for d in (400, 1000)]; dit(px[1] >= 3, f"repère : une case fait {px[0]:.1f} pixels à 0,4 m et {px[1]:.1f} à 1 m, 3 visés, image de 1280 pixels")
     def sort(pieces, contre, chemin):
         return sorted({(n, *c, m) for n in pieces for c in chemin for s in [K[n].translate([0, *c])] for b in [np.array(s.bounding_box())] for m in contre if pres(b, B[m]) and (s ^ K[m]).volume() > .05})
-    T = sort(("support_recepteur", "circuit_recepteur", "carte_protection"), [n for n in base if n != "sangles"], [(0, h) for h in range(2, 45, 6)] + [(y, 44) for y in range(0, 171, 10)]); dit(not T, f"support et cartes sortent, S replié : 44 mm vers le haut, puis par la gauche, sangle de la barre ouverte {T or ''}")
+    T = sort(("support_recepteur", "circuit_recepteur", "carte_protection"), [n for n in base if n not in ("sangles", "faisceau_charge")], [(0, h) for h in range(2, 45, 6)] + [(y, 44) for y in range(0, 171, 10)]); dit(not T, f"support et cartes sortent, S replié : 44 mm vers le haut, puis par la gauche, sangle de la barre ouverte et fils de charge débranchés {T or ''}")
     T = sort(("batterie",), [n for n in RECEPTEUR if n != "thermostat"], [(0, h) for h in range(2, 100, 6)]); dit(not T, f"la batterie sort sans toucher au récepteur, thermostat débranché {T or ''}")
     g = min(k.bounding_box()[2] for n, k in base.items() if n in ("s3_2", "s1_4", "bras", "moteur_j3")) - max(B[n][5] for n in RECEPTEUR); dit(g >= 30, f"{g:.0f} mm entre le récepteur et le S replié, 30 visés")
     g = B["circuit_recepteur"][0] - B["batterie"][3]; dit(g >= 7, f"{g:.1f} mm entre le circuit et la batterie, 7 visés")

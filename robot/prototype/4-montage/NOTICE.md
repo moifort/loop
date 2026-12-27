@@ -285,6 +285,7 @@ Imprimer [`img/vis-grandeur-nature.pdf`](img/vis-grandeur-nature.pdf) à 100 %. 
 - [ ] Poser la plaque sur la table, fraisures vers le haut.
 - [ ] Graisser le filet des huit vis, jamais le cône.
 - [ ] Les enfiler, un ruban sur chaque tête.
+- [ ] La fenêtre carrée, sa fente et les quatre petits trous M3 attendent la recharge sans fil, plus tard : rien à y mettre. Passer la lime sur leurs bords. Garder la chute de la fenêtre.
 
 **L’erreur possible** : à l’étape 1.2, plaque retournée avec les fraisures dessus.
 **Ce qui la montre** : Les têtes dépassent de 3 mm : la plaque ne tient pas à plat sur ses cales.
@@ -297,7 +298,7 @@ Imprimer [`img/vis-grandeur-nature.pdf`](img/vis-grandeur-nature.pdf) à 100 %. 
 - [ ] Retourner la plaque, les têtes sur les cales, les huit filets vers le haut.
 
 **L’erreur possible** : avant et arrière inversés.
-**Ce qui la montre** : Le trou de vis isolé est à gauche, près du bord avant.
+**Ce qui la montre** : La fente de la fenêtre pointe vers l’avant. Le trou de vis isolé est à gauche, près du bord avant.
 
 ### 1.3 Poser la tôle de 5 mm, puis la première de 6
 
@@ -307,6 +308,7 @@ Imprimer [`img/vis-grandeur-nature.pdf`](img/vis-grandeur-nature.pdf) à 100 %. 
 - [ ] Enfiler la tôle de 5 mm sur les huit vis (2,9 kg).
 - [ ] Enfiler une tôle de 6 mm (3,9 kg).
 - [ ] Tenir par les bords : aucun doigt dessous.
+- [ ] Le trou de 16 mm des tôles tombe au-dessus de la fente de la plaque.
 
 **L’erreur possible** : tôle retournée.
 **Ce qui la montre** : Les huit trous ne tombent en face que dans un sens.
@@ -317,6 +319,7 @@ Imprimer [`img/vis-grandeur-nature.pdf`](img/vis-grandeur-nature.pdf) à 100 %. 
 
 - [ ] Coucher les deux sangles, brins vers le haut.
 - [ ] Descendre la seconde tôle de 6 mm par-dessus (3,9 kg). Le lest est complet : 10,7 kg. La barre du sachet 6, 2,1 kg, se compte à part.
+- [ ] Regarder dans le trou de 16 mm, au milieu de la largeur : on voit la table à travers les trois tôles et la fente. Les fils de la recharge sans fil y passeront.
 
 **L’erreur possible** : sangles oubliées.
 **Ce qui la montre** : Deux entailles vides se voient sur les bords. Elles s’enfilent encore après, avec un fil de fer.

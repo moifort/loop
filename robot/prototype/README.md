@@ -16,7 +16,7 @@
 |---|---|
 | [1-achats](1-achats/ACHATS.md) | Quoi commander, chez qui, dans quel ordre. Plans et messages prêts pour les ateliers |
 | [2-impression](2-impression/PLATEAUX.md) | Les plateaux prêts à ouvrir dans Bambu Studio, dans l'ordre |
-| [3-cablage](3-cablage/MISE-EN-ROUTE.md) | Le schéma, chaque câble, chaque contrôle avant d'allumer |
+| [3-cablage](3-cablage/MISE-EN-ROUTE.md) | Le schéma, chaque câble, chaque contrôle avant d'allumer. [La recharge sans fil](3-cablage/RECHARGE.md), à ajouter plus tard |
 | [4-montage](4-montage/NOTICE.md) | La notice : sachets, étapes, vis, outils |
 | [5-logiciel](5-logiciel/GUIDE.md) | Le programme de Nano et son mode d'emploi |
 | [6-essais](6-essais/PLAN.md) | Les essais, leurs seuils, les remèdes si ça ne marche pas |
@@ -28,10 +28,11 @@
 |---|---|
 | Prix | 7 218 € en quatre commandes : 1 084, 2 576, 2 239 et 1 319 € (60 % lu chez le vendeur, 40 % estimé, aucun devis) |
 | Forme | inchangée : 65 × 27 cm, S de 770 mm replié et 1 288 mm déplié, bras de 72 cm |
-| Poids | 26,4 kg à vide, dont 12,7 de lest et de plaques d’acier |
-| Équilibre | 24 mm de marge à l’arrêt (20 demandés), 11 mm au freinage (10 demandés) |
+| Poids | 26,2 kg à vide, dont 12,7 de lest et de plaques d’acier |
+| Équilibre | 23 mm de marge à l’arrêt (20 demandés), 10 mm au freinage (10 demandés) |
+| Avec la recharge sans fil | 26,7 kg, 25 mm à l’arrêt et 12 mm au freinage |
 | Moteur le plus chargé | J1, 79 % de son couple nominal (80 au plus) |
-| Impression | 23 plateaux et une pièce témoin, 186 h de machine, 5,3 kg de PETG, 7 bobines |
+| Impression | 25 plateaux et une pièce témoin, 189 h de machine, 5,4 kg de PETG, 7 bobines. Deux plateaux sont pour la recharge sans fil |
 | Montage | 72 étapes en 12 sachets, 150 vis. Environ 58 h de présence, montage et essais compris (estimé) |
 
 | Replié | Les fils du bras | Le socle |
@@ -54,7 +55,7 @@ Ce qui fait monter le chiffre, ce sont les essais, pas un calcul de plus. Le pre
 ## À toi de trancher
 
 1. **Les deux ateliers et la batterie.** Les messages sont prêts, à toi de les envoyer. Aucun devis n’est reçu : les prix d’atelier sont estimés.
-2. **La recharge : tranché le 26 décembre, Nano se recharge seul la nuit.** La batterie prévue reste, à condition que Rebelcell l’accepte par écrit : la question est dans le message à envoyer. La station par induction est redessinée pour 12,3 V et 2 A : elle demande des trous dans les tôles, à décider avant de les commander ([fiche](../3d-builds/recharge/README.md)). **Tant que les cinq conditions de [DECISIONS.md](7-preuves/DECISIONS.md) ne sont pas remplies, on charge à la prise, de jour, avec quelqu’un à la maison.**
+2. **La recharge : tranché le 26 décembre, Nano se recharge seul la nuit.** La batterie prévue reste, à condition que Rebelcell l’accepte par écrit : la question est dans le message à envoyer. Le récepteur sans fil est maintenant dans le robot dessiné, avec ses fils ([comment l’ajouter](3-cablage/RECHARGE.md), [fiche de la station](../3d-builds/recharge/README.md)). Les tôles à commander ont déjà sa fenêtre et ses trous. Le reste ne s’achète pas avant la réponse de Rebelcell. **Tant que les cinq conditions de [DECISIONS.md](7-preuves/DECISIONS.md) ne sont pas remplies, on charge à la prise, de jour, avec quelqu’un à la maison.**
 3. **Le bras qui descend courant coupé.** Il est freiné, pas retenu. Un frein mécanique à J1 et J2 le retiendrait, au prix de pièces et de poids en hauteur. Pas étudié en détail. Je conseille d’essayer sans.
 4. **Un cinquième ST-3200 d’avance**, 325 € l’un, environ 400 avec les taxes (estimé). Utile seulement si E3 passe : sans lui, un moteur mort arrête tout pendant deux à quatre semaines.
 

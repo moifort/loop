@@ -39,6 +39,10 @@ Un stock change dans la journée : relire chaque page avant de payer.
 | RS Particuliers | deux relais Durakool, port compris | 23 €, prix lu dans un résultat de recherche |
 | openELAB | un STS3215 et une carte. N'expédie rien avant le 7 janvier | 40 € |
 
+## La recharge sans fil · hors total, pas maintenant
+
+Les lignes RX1 à RX6 d'`achats.csv`. **Ne rien commander avant l'accord écrit de Rebelcell, puis les essais 1 et 13 de la station.** Le module TE03 et la carte de protection n'ont pas encore de prix. Le reste coûte 27 € (estimé). Seules les tôles s'en occupent dès la vague 1 : leur fenêtre et leurs trous sont déjà dans `lot-a-toles.zip`. La suite est dans `../3-cablage/RECHARGE.md`.
+
 ## À avoir chez soi
 
 **Si tout manque : environ 195 € pour la vague 0, puis 80 € pour la vague 2** (estimé, sauf les trois prix marqués « lu »). Ce n'est pas compté dans le total. Il faut aussi une imprimante 3D et un ordinateur.

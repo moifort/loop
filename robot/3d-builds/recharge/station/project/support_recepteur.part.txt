@@ -27,14 +27,14 @@ part "Support du circuit récepteur, sur la barre" {
 
   // La carte de protection : même principe, à droite
   sketch petit_crochet_plan on yz(33 mm) { petit_crochet = polygon([[-39.3 mm, 84 mm], [-33 mm, 84 mm], [-33 mm, 92 mm], [-37.2 mm, 92 mm], [-37.2 mm, 93.9 mm], [-35.4 mm, 95.6 mm], [-35.4 mm, 96.2 mm], [-39.3 mm, 96.2 mm]]) }
-  petit_crochet = extrude(petit_crochet_plan, 6 mm)
-  autre_petit_crochet = repeat(petit_crochet, count: 2, by: [40.8 mm, 0, 0])
+  petit_crochet = extrude(petit_crochet_plan, 5 mm)
+  autre_petit_crochet = repeat(petit_crochet, count: 2, by: [40.5 mm, 0, 0])
   sketch petit_clip_plan on yz(33 mm) {
     petit_clip = polygon([[-6.9 mm, 84 mm], [-8.7 mm, 84 mm], [-8.3 mm, 86.5 mm], [-8.3 mm, 91 mm], [-8.7 mm, 93.9 mm], [-10 mm, 93.9 mm], [-10 mm, 94.5 mm], [-8.2 mm, 97.2 mm], [-6.9 mm, 97.2 mm]])
     petit_appui = rect(4 mm, 8 mm, center: [-14 mm, 88 mm])
   }
-  petit_clip = extrude(petit_clip_plan, 6 mm)
-  autre_petit_clip = repeat(petit_clip, count: 2, by: [40.8 mm, 0, 0])
+  petit_clip = extrude(petit_clip_plan, 5 mm)
+  autre_petit_clip = repeat(petit_clip, count: 2, by: [40.5 mm, 0, 0])
   sketch petites_butees_plan on xy(84 mm) { petites_butees = repeat(rect(2.1 mm, 8 mm), at: [[31.75 mm, -33 mm], [102.25 mm, -14 mm]]) }
   petites_butees = extrude(petites_butees_plan, 12 mm)
 

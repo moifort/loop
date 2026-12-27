@@ -19,9 +19,9 @@ Un « bloc » est le réducteur d'une grosse articulation : il multiplie la forc
 
 | Pièce | Fichier | Qté | Matière | Ép. | Opérations | Cote qui compte |
 |---|---|---|---|---|---|---|
-| Châssis | `atelier/toles/chassis.dxf` | 1 | alu 5754 | 4 mm | 8 taraudages M4 (trous Ø 3,3) ; fraisures 90° Ø 12,6 **dessous** aux Ø 6,6. **Le dessin est vu de dessus : les fraisures sont sur la face cachée** | entraxes ± 0,3 ; 592 × 260 |
+| Châssis | `atelier/toles/chassis.dxf` | 1 | alu 5754 | 4 mm | 8 taraudages M4 (trous Ø 3,3) ; **4 taraudages M3 (trous Ø 2,5)** ; fenêtre de 134 × 134 et sa fente, **chute à joindre** ; fraisures 90° Ø 12,6 **dessous** aux Ø 6,6. **Le dessin est vu de dessus : les fraisures sont sur la face cachée** | entraxes ± 0,3 ; 592 × 260 |
 | Équerre du pied | `atelier/toles/equerre_pied_gauche.step`, `equerre_pied_droite.step` ; à plat : `equerre_pied.dxf` | 1 + 1 | alu 5754 | 4 mm | 1 pli à 90°, rayon intérieur 4. **Une gauche, une droite** | hauteur du trou d'axe ± 0,5 |
-| Lest | `atelier/toles/lest_6mm.dxf`, `lest_5mm.dxf` | 2 + 1 | acier DD11 | 6 et 5 mm | aucune | masse |
+| Lest | `atelier/toles/lest_6mm.dxf`, `lest_5mm.dxf` | 2 + 1 | acier DD11 | 6 et 5 mm | aucune | trou Ø 16 au même endroit dans les trois |
 | Barre de lest | rectangle 150 × 60, à saisir en ligne | 6 | acier DD11 | 5 mm | aucune | 2,12 kg les six |
 | Plaquette de roue (4), bride de frein (1) | `atelier/toles/plaquette_roue.dxf` | 5 | inox 304 | 1,5 mm | aucune | entraxe 32 ± 0,2 |
 | Tôle de moyeu, J1 et J2 | `atelier/toles/tole_moyeu.dxf` | 3 : deux servent, une de rechange | inox 304 | 2 mm | aucune | – |
@@ -38,7 +38,7 @@ Le prix se lit en ligne, sans message. Aucun achat à cette étape : noter le to
 
 | Fichier à déposer | Matière | Ép. | Qté | Taraudages | Fraisures | Plis |
 |---|---|---|---|---|---|---|
-| `chassis.dxf` | alu 5754 | 4 mm | 1 | 8 × M4, dans les trous Ø 3,3 | 8 × 90°, Ø 12,6, sur les trous Ø 6,6, **face de dessous** : le dessin est vu de dessus | aucun |
+| `chassis.dxf` | alu 5754 | 4 mm | 1 | 8 × M4, dans les trous Ø 3,3, **et 4 × M3, dans les trous Ø 2,5** | 8 × 90°, Ø 12,6, sur les trous Ø 6,6, **face de dessous** : le dessin est vu de dessus | aucun |
 | `equerre_pied_gauche.step` | alu 5754 | 4 mm | 1 | aucun | aucune | un, 90°, rayon intérieur 4 |
 | `equerre_pied_droite.step` | alu 5754 | 4 mm | 1 | aucun | aucune | un, 90°, rayon intérieur 4 |
 | `embase_j3.dxf` | inox 304 | 2 mm | 1 | 3 × M3, dans les trous Ø 2,5 | 4 × 90°, Ø 6,4, sur les trous Ø 3,3, une seule face, au choix | aucun |
@@ -50,6 +50,7 @@ Le prix se lit en ligne, sans message. Aucun achat à cette étape : noter le to
 | rectangle 150 × 60, sans fichier | acier DD11 | 5 mm | 6 | aucun | aucune | aucun |
 
 - Ne garder que la couche DECOUPE, sinon le laser grave les notes.
+- **La fenêtre du châssis et le trou de 16 mm du lest servent à la recharge sans fil.** Les découper maintenant ne coûte presque rien ; plus tard, il faudrait vider le socle et percer 17 mm d’acier. Écrire en commentaire : « joindre la chute de la fenêtre 134 × 134 ». Si le site ne le fait pas, commander un carré de 133,5 × 133,5 en alu 5754 de 4 mm : il rebouche la fenêtre si la bobine n’y va pas.
 - Si le site refuse les STEP des équerres : déposer `equerre_pied.dxf` deux fois, avec un pli vers le haut et l'autre vers le bas.
 - Si le site ne demande pas la face des fraisures, l'écrire en commentaire. À l'envers, le châssis est perdu : ses trous ne sont pas symétriques.
 
@@ -84,7 +85,7 @@ Tout le reste : ISO 2768-mK.
 | Atelier | Lot | Ce que sa page dit accepter (lue le 26/12/2026) |
 |---|---|---|
 | **[LaserBoost](https://www.laserboost.com/fr/)**, Espagne, prix immédiat en ligne | A entier | Dès 1 pièce, sans minimum. Alu [5754, inox 304, acier DC01/DD11](https://www.laserboost.com/fr/materiaux/), de 0,5 à 15 mm. Pliage : rayon intérieur égal à l'épaisseur, comme nos équerres. [Taraudage](https://www.laserboost.com/fr/guide-de-conception-pour-les-composants-filetes-et-lames/) M4 dans 4 mm et M3 dans 2 mm. Devis valable un mois. Délai et port vers la France : **pas trouvés** |
-| **[John Steel](https://www.john-steel.com/)**, France | A, sans les taraudages | Particuliers, DXF. [8 jours ouvrés, 15 avec pli](https://www.john-steel.com/fr/content/44-livraison), port 5 à 7 €. Taraudage et fraisure : pas trouvés. Les 8 M4 se font alors à la main |
+| **[John Steel](https://www.john-steel.com/)**, France | A, sans les taraudages | Particuliers, DXF. [8 jours ouvrés, 15 avec pli](https://www.john-steel.com/fr/content/44-livraison), port 5 à 7 €. Taraudage et fraisure : pas trouvés. Les 8 M4 et les 4 M3 se font alors à la main |
 | **[lusinage.fr](https://lusinage.fr/devis)**, Le Havre | B entier | [STEP et PDF](https://lusinage.fr/devis), particuliers, fraisage, tournage **et électroérosion**. [6082 et 7075](https://lusinage.fr/services/usinage/aluminium), dès une pièce. Prix et délai sur devis. Tolérances du fil et 42CrMo4 : non dits, à demander |
 | [Protolabs Network](https://www.hubs.com/fr/usinage-cnc/france/) (ancien Hubs) | B sans les pièces au fil | Prix immédiat, port compris, « à partir de 5 jours ouvrables ». Ajustements H7 avec un plan coté |
 
@@ -98,7 +99,7 @@ LaserBoost donne son prix en ligne : il n'a pas besoin de ce message, le tableau
 >
 > Je souhaite un devis pour un lot de tôles découpées au laser, livraison en France, à un particulier. Tous les fichiers sont dans lot-a-toles.zip.
 >
-> - Alu 5754, 4 mm : 1 châssis (8 taraudages M4, 8 fraisures 90° Ø 12,6). **Son DXF est vu de dessus, les fraisures sont sur la face cachée**, voir le STEP du châssis dans l'archive ; 2 équerres avec un pli à 90°, rayon intérieur 4 mm, **une gauche et une droite**, voir les STEP. Après pliage, hauteur des deux trous Ø 6,4 : ± 0,5 mm par rapport au STEP.
+> - Alu 5754, 4 mm : 1 châssis (8 taraudages M4 dans les trous Ø 3,3, 4 taraudages M3 dans les trous Ø 2,5, 8 fraisures 90° Ø 12,6). **Merci de joindre la chute de sa fenêtre de 134 × 134 mm.** **Son DXF est vu de dessus, les fraisures sont sur la face cachée**, voir le STEP du châssis dans l'archive ; 2 équerres avec un pli à 90°, rayon intérieur 4 mm, **une gauche et une droite**, voir les STEP. Après pliage, hauteur des deux trous Ø 6,4 : ± 0,5 mm par rapport au STEP.
 > - Inox 304 : 5 plaquettes en 1,5 mm ; 3 tôles en 2 mm ; 1 disque en 2 mm avec 3 taraudages M3 et 4 fraisures Ø 6,4 ; 3 anneaux en 1 mm, Ø 45,4 / Ø 48,4.
 > - Acier doux DD11 ou S235 : 2 plaques en 6 mm ; 1 en 5 mm ; 6 rectangles 150 × 60 en 5 mm.
 >

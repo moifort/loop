@@ -15,7 +15,7 @@ C3;jaune;AWG 18;52;W2.2;borne W2, trou 2;S1.1;interrupteur, cosse 1
 C3;jaune;AWG 18;28;S1.2;interrupteur, cosse 2;W3.1;borne W3, trou 1
 C3;rouge;2,5 mm²;10;W1.4;borne W1, trou 4;F3.1;porte-fusible F3, fil du bas
 C3;rouge;2,5 mm²;16;F3.2;porte-fusible F3, fil du haut;W5.1;borne W5, trou 1
-C3;rouge;1,5 mm²;50;W5.2;borne W5, trou 2;W7.1;borne W7, trou 1
+C3;rouge;1,5 mm²;60;W5.2;borne W5, trou 2;W7.1;borne W7, trou 1
 C3;rouge;AWG 14;13;W7.2;borne W7, trou 2;JC.+;prise de charge, plus
 C3;noir;AWG 14;10;JC.-;prise de charge, moins;W8.1;borne W8, trou 1
 C3;noir;1,5 mm²;60;W8.2;borne W8, trou 2;BN.6;barre 0 V, vis 6
