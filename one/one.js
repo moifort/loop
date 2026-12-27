@@ -491,7 +491,7 @@ for (const a of $$('a[href="#precommande"]')) a.addEventListener('click', e => {
 /* ---------- at home: the gallery (galerie.js) and the grid under it. The scenes of both are in cartes.js; without them the pictures stay ---------- */
 const nom = li => /(\w+)\.webp/.exec($('img', li).getAttribute('src'))[1], survol = !doux && matchMedia('(hover: hover) and (pointer: fine)').matches, approche = (e, f) => new IntersectionObserver((l, o) => { if (l[0].isIntersecting) { o.disconnect(); f() } }, { rootMargin: '60%' }).observe(e)
 const cartes = () => cartes.p ??= import('./cartes.js').then(m => {
-  vives = m.default({ T, toile, rendu, scene, monde, C, LI, LOTS, nomL, P, pose, place, roule, bras, contact, sombre, eclaire, chargeur, repli, dessine3, reveil, PRES, CHOSES, D, PLI, REPOS, REL, POSEE, matD, installe: charge, lire: u => lireGzip(u).then(lirePieces), cache() { lettres.visible = borne.visible = false; if (PILE) PILE.m.visible = false; for (const p of PRES) p.g.visible = false; for (const o of CHOSES) o.visible = false } })
+  vives = m.default({ T, toile, rendu, scene, monde, C, LI, LOTS, nomL, P, pose, place, roule, bras, contact, sombre, eclaire, chargeur, dessine3, reveil, PRES, CHOSES, piste, D, PLI, REPOS, REL, POSEE, matD, installe: charge, lire: u => lireGzip(u).then(lirePieces), cache() { lettres.visible = borne.visible = false; if (PILE) PILE.m.visible = false; for (const p of PRES) p.g.visible = false; for (const o of CHOSES) o.visible = false } })
   for (const li of $$('#maison li')) vives.lie(li, nom(li), survol && !!li.closest('.grille')); return vives
 })
 approche($('.galerie'), () => import('./galerie.js').then(m => m.default($('.galerie'), { doux, cartes, nom })).catch(() => {}))
