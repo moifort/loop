@@ -33,8 +33,8 @@ export default function galerie(G, { doux, cartes, nom }) {
   function arrive(n) { i = n; tour++; lu = fini = attend = false; for (const d of D) d.classList.remove('court'); N.forEach((a, k) => { if (k !== n) V?.ferme(a) }); suit(); etat(); if (marche()) debut() }
   async function debut() {
     const k = ++tour, n = i; lu = true
-    try { V ??= await cartes(); await V.lance(N[n], () => k === tour) } catch { /* the picture stays */ }
-    if (k !== tour) return; D[n].classList.add('court'); V?.pause(!marche()); if (N[n + 1]) V?.monte(N[n + 1]).catch(() => {})
+    let s; try { V ??= await cartes(); s = await V.lance(N[n], () => k === tour) } catch { /* the picture stays */ }
+    if (k !== tour) return; D[n].style.setProperty('--s', (s || 3) + 1.8 + 's'); D[n].classList.add('court'); V?.pause(!marche()); if (N[n + 1]) V?.monte(N[n + 1]).catch(() => {})
   }
   function suite() { attend = false; if (i < fin) va(i + 1); else { fini = true; etat() } }
   points.addEventListener('animationend', () => { if (anim) return; if (Math.abs(ou() - i) > .02) attend = true; else suite() })

@@ -36,12 +36,12 @@ const courbe = (T, V) => {
 const piste = (...k) => courbe(k.map(a => a[0]), k.map(a => a[1]))
 
 /* ---------- the arm: from where the hand must be to the angles of the joints ---------- */
-// r: distance of the grip from J2's axis, z: its height, f: how far the hand points down (degrees), haut: S unfolded or folded. Checked against the CAD's own links (NANO.verifie)
+// r: distance of the grip from J2's axis, z: its height, f: how far the hand points down (degrees), haut: S unfolded or folded, coude: the elbow on the other side. Checked against the CAD's own links (NANO.verifie)
 const L1 = 380, L2 = 340, L3 = 166.7, EPAULE = 261, DECAL = 18.9
-function bras({ r, z, f, haut = true, j6 = 0 }) {
+function bras({ r, z, f, haut = true, j6 = 0, coude = false }) {
   const sg = haut ? -1 : 1, a3 = (haut ? f : -f) * rad, d = Math.abs(j6) < 45 ? DECAL : 0
   const X = r - EPAULE - L3 * Math.cos(a3) + d * Math.sin(a3) * (haut ? 1 : 1), Y = sg * (z - (haut ? 1245 : 201)) - L3 * Math.sin(a3) - d * Math.cos(a3)
-  const c = clamp((X * X + Y * Y - L1 * L1 - L2 * L2) / (2 * L1 * L2), -1, 1), a4 = -Math.acos(c), a1 = Math.atan2(Y, X) - Math.atan2(L2 * Math.sin(a4), L1 + L2 * Math.cos(a4))
+  const c = clamp((X * X + Y * Y - L1 * L1 - L2 * L2) / (2 * L1 * L2), -1, 1), a4 = (coude ? 1 : -1) * Math.acos(c), a1 = Math.atan2(Y, X) - Math.atan2(L2 * Math.sin(a4), L1 + L2 * Math.cos(a4))
   return { j3: a1 / rad, j4: a4 / rad, j5: (a3 - a1 - a4) / rad }
 }
 
@@ -333,8 +333,8 @@ function objets(t) {
   })
 }
 const roule = (q, x, de = X0) => { for (let i = 0; i < 4; i++) q[ROUES_K[i]] = roues[i] * (x - de) / 48 / rad }      // the wheels, turned by the way made
-function place(q, x) {      // every body of the robot, for these angles, One being at x
-  pose(q); base.makeTranslation(x, 0, 0)
+function place(q, x, y = 0, cap = 0) {      // every body of the robot, for these angles, One being at x, y and looking towards cap (degrees)
+  pose(q); base.makeRotationZ(cap * rad).setPosition(x, y, 0)
   for (let i = 0; i < LI.length; i++) LI[i].BL.copy(base).multiply(LI[i].W)
   for (let i = 0; i < C.length; i++) { const b = C[i]; m1.copy(LI[b.l].BL).multiply(b.loc); b.lot.setMatrixAt(b.id, m1); b.M4.copy(m1) }
 }
