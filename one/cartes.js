@@ -5,11 +5,11 @@ import chaussette from './tissu.js'
 const rad = Math.PI / 180, TAU = 2 * Math.PI, S = (u, k = 1) => Math.sin(TAU * k * u), O = (u, k = 1) => (1 - Math.cos(TAU * k * u)) / 2      // O: there and back, 0 at both ends
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u) }, adouci = u => u * u * u * (u * (u * 6 - 15) + 10), mel = (a, b, u) => a + (b - a) * u, fr = x => x - Math.floor(x)
 const par = (a, b, c) => u => b + (c - a) / 2 * u + ((a + c) / 2 - b) * u * u      // from a to c, through b on the picture. b keeps to the middle half, or it would turn back
-const P = [700, 760], G = [1424, 760], F = [2136, 1140], T2 = [1424, 1800], OR = '#ff5a14'      // P, G: a small card, a wide one, T2: a tall one. F: a card of the gallery, with its words on the left
+const P = [700, 760], G = [1424, 760], F = [2136, 1140], T2 = [1424, 1800], L4 = [2136, 970], OR = '#ff5a14'      // P, G: a small card, a wide one, T2: a tall one, L4: one as wide as the page. F: a card of the gallery, with its words on the left
 const autour = (r, a, z, [x, y] = [-261, 0]) => [x + r * Math.cos(a * rad), y + r * Math.sin(a * rad), z]      // on an arc around the axis of J2, a in degrees
 
 /* geste: main, where the hand is, or what is wiped, along dir. envers: upside down. f, how far the hand points down (degrees), j1, how far the S is tilted, 180 when One is folded, coude: the elbow up. j7, how open the fingers are. objet: where the thing is, when the hand does not have it. outil: what it holds, along the hand or along dir, rolled by a. tampon: a magnet holds it on the flat of the gripper, and it wipes at this point of the palm, large mm around.
-   base: where One is on the floor, x, y, and where it looks (degrees), 0 0 0 if it is not said. vue: what the camera looks at, from where, and the height of the picture in mm. plus: what else is there, and how it moves. tours: how many turns its wheels make on the spot, each way. plie: One stays folded.
+   base: where One is on the floor, x, y, and where it looks (degrees), 0 0 0 if it is not said. vue: what the camera looks at, from where, and the height of the picture in mm. plus: what else is there, and how it moves. plie: One stays folded.
    s: how long the scene takes, in seconds, 3 if it is not said. lin: the scene has its own pace. de: where it starts. vue.dx: how far to the right of the middle, in widths of the picture */
 export const CARTES = {
   jouets: { s: 3, lin: true, decor: 'jouets', outil: '@0', plie: true, geste: range, vue: { c: [115, -150, 292], az: -80, el: 24, h: 1190, dx: 0.07 }, t: F },
@@ -27,11 +27,9 @@ export const CARTES = {
   dimensions: { fixe: { vue: { c: [1050, 0, 900], az: -90, el: 3, h: 2180 } }, q: deplie, outil: '@0', taille: u => 1 - sm(.12, .3, O(u, .5)), vue: { c: [-700, 0, 900], az: -90, el: 3, h: 2180 }, t: G },
   autonomie: { plie: true, charge: true, vue: { c: [58, 0, 330], az: -72, el: 19, h: 1600 }, t: P },
   bras: { outil: '@4', debout: 35, geste: u => ({ main: [700 - 120 * u * u, 0, 1190 + 170 * u], f: 8 - 14 * u, j7: 67 }), vue: { c: [430, 0, 1190], az: -76, el: 8, h: 960 }, t: P },
-  roues: { plie: true, tours: 1, vue: { c: [252, -150, 58], az: -58, el: 12, h: 300 }, t: P },
-  moteurs: { tours: 1, geste: u => ({ main: [605 + 125 * u, 150 * u, HAUT(u)], f: 24 - 16 * u, j7: 30 + 30 * O(u) }), filtre: /^(moteur_|servo_|mecanisme_)/, teinte: () => true, vue: { c: [120, 0, 690], az: -76, el: 8, h: 1600 }, t: P },
   vision: { geste: u => ({ main: autour(901, 15 * S(u, .25), 1230), f: 16, j7: 30 }), plus: voit, vue: { c: [640, 300, 760], az: -66, el: 15, h: 2050 }, t: G },
   ia: { geste: u => ({ main: [640 + 105 * u, 130 * u, HAUT(u)], f: 18 - 14 * u, j7: 30 }), filtre: /^(calculateur|cable|faisceau_|carte|hub_usb|camera_)/, teinte: b => b.f === 'calculateur' || b.mat === 3, onde: true, lueur: 'calculateur', vue: { c: [60, 0, 660], az: -74, el: 9, h: 1560 }, t: G },
-  reparer: { pieces: true, vue: { c: [20, 0, 0], az: -90, el: 60, h: 1500 }, t: G },
+  reparer: { pieces: true, t: L4 },
 }
 const HAUT = par(1050, 1330, 1240), JAUGE = par(0, .72, 1), IMPULSION = par(-.25, .4, 1.25), RONDE = u => mel(-330, 70, sm(-1, .35, u))      // the height of a hand that shows itself, how full the battery, how far the impulse has come, how far One is on its rounds
 // the way of the cloth: rows of length L, e apart, each back from the one before, with a half turn between them. The same speed all along
@@ -185,10 +183,10 @@ export default function cartes(K) {
     const l = C.map((b, i) => { const p = PL.p[i], a = b.fil ? SF.clone().multiply(A[b.l]).multiply(b.loc) : m4().makeTranslation(p[0], p[1], b.e[2] / 2 + .5).multiply(m4().makeRotationZ(p[2] ? Math.PI / 2 : 0)).multiply(m4().copy(b.R).transpose()).multiply(m4().makeTranslation(-b.c.x, -b.c.y, -b.c.z)), z = B[b.l].clone().multiply(b.loc), h = b.c.clone().applyMatrix4(z).z; return { b, a: sort(a), z: sort(z), h } })
     const H = Math.max(...l.map(x => x.h)); l.forEach((x, i) => { x.d = .5 * clamp(x.h / H) * .8 + .1 * ((i * .618) % 1) }); return l      // from the base up
   }
-  function assemble(c, u) {      // whole, in pieces on the picture, then whole again
-    const v = clamp(1.12 * Math.abs(u)), q = new T.Quaternion(), p = new V3()
-    for (const { b, a, z, d } of c.vol) { const e = adouci(clamp((v - d) / .5)); p.lerpVectors(a.p, z.p, e); p.z += 260 * Math.sin(Math.PI * e) * (1 - .5 * e); q.slerpQuaternions(a.q, z.q, e); m1.compose(p, q, un); b.lot.setMatrixAt(b.id, m1); b.M4.copy(m1) }
-    const e = adouci(v); return { metal: mel(.2, .92, e), vue: { c: [20, 0, mel(0, 330, e)], az: mel(-90, -78, e), el: mel(60, 24, e), h: mel(1500, 1240, e) } }
+  function demonte(c, u) {      // whole on the picture, then taken apart from the top down, until every piece lies on the floor
+    const v = 1 - clamp(1.12 * u), q = new T.Quaternion(), p = new V3()
+    for (const { b, a, z, d } of c.vol) { const e = adouci(clamp((v - d) / .5)); p.lerpVectors(a.p, z.p, e); p.z += 110 * Math.sin(Math.PI * e) * (1 - .5 * e); q.slerpQuaternions(a.q, z.q, e); m1.compose(p, q, un); b.lot.setMatrixAt(b.id, m1); b.M4.copy(m1) }
+    const e = adouci(v); return { metal: mel(.2, .92, e), vue: { c: [20, 0, mel(0, 350, e)], az: mel(-90, -78, e), el: mel(60, 24, e), h: mel(1340, 1180, e) } }
   }
 
   /* ---------- one picture of a card ---------- */
@@ -207,9 +205,9 @@ export default function cartes(K) {
       if (c.fixe.im?.width !== L || c.fixe.im.height !== H) { c.o.visible = false; place(PLI, 0); tout(); tire(c.fixe.vue); c.fixe.im = feuille(L, H); colle(c.fixe.im.getContext('2d'), L, H); c.o.visible = true }
       x.drawImage(c.fixe.im, 0, 0)
     }
-    if (c.pieces) { const e = assemble(c, u); metal.metalness = e.metal; vue = e.vue }
+    if (c.pieces) { const e = demonte(c, u); metal.metalness = e.metal; vue = e.vue }
     else {
-      const e = etat(c, u), q = { ...e.q }; b0 = e.b; const [fait, cote] = depuis([0, 0, b0[2]], b0); K.roule(q, fait + (c.tours || 0) * TAU * 48 * u, 0, cote); place(q, ...b0)
+      const e = etat(c, u), q = { ...e.q }; b0 = e.b; const [fait, cote] = depuis([0, 0, b0[2]], b0); K.roule(q, fait, 0, cote); place(q, ...b0)
       if (c.o) { tenu(c, c.taille ? u : e.g, LI[nomL.paume].BL, c.o.matrix); c.o.visible = !c.taille || c.taille(u) > .01; c.o.matrixWorldNeedsUpdate = true }
       if (c.charge) K.chargeur(0, true, 1, JAUGE(u), 1, fr(1.25 * u + .1))
     }
@@ -245,7 +243,7 @@ export default function cartes(K) {
   api.pause = a => { if (arret !== a) { arret = a; K.reveil() } }
   api.ferme = nom => { const c = CARTES[nom]; if (c.montre || actif === c) finit(c) }
   api.lie = (li, nom, survol) => {
-    const c = CARTES[nom]; c.photo = li.querySelector('img'); c.i = c.photo.parentNode; let dedans = false; if (!survol) return
+    const c = CARTES[nom]; c.photo = li.querySelector('img'); c.i = c.photo.closest('i'); let dedans = false; if (!survol) return
     li.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') { dedans = true; if (actif) finit(actif); api.lance(nom, () => dedans) } })
     li.addEventListener('pointerleave', () => { dedans = false; api.ferme(nom) })
   }

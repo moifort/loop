@@ -21,6 +21,7 @@
   - `cartes/`: the rooms and the tools, one file each, made by `python source/film/decors.py cartes --cartes` (`--seul=vitre,lingette` for some of them) from `source/cartes/decors.py`. Fetched when the section comes near.
 - `images/`: the pictures of the cards, that is where each scene starts: `node source/cartes/images.mjs images` (add `vitres,garde` for some of them, then `.4` for another moment). To be made again when a scene changes: the picture gives way to the live scene without a jump. On a narrow screen the words go above, and `--x` in `index.html` says which part of the picture is kept.
   - The measures on « Compact, mais grand » are drawn in `index.html` (`.cotes`), in the units of the picture (1424 × 760).
+  - `reparer`: One whole, then taken apart. Without a mouse the card shows the end instead, `pieces.webp`: the same command with `reparer 1` in another folder, brought down to 1424 px wide.
 - « Précommander » opens a panel, there is no shop yet. Put the real address in place of `#precommande` in `index.html`.
 - « One en chiffres » takes the table of Nano's technical page. The figures come from the 3D and the calculations: change them there when the robot changes (the weight: last line of `robot/banc/historique.csv`).
 - `inter.woff2`: Inter (SIL Open Font License), for the devices that do not have San Francisco.
