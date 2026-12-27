@@ -425,7 +425,7 @@ function habille(t) {
 
 /* ---------- loop: it draws only when something moves ---------- */
 const film = $('.film'), scn = $('.plateau')
-let t = 0, joue = false, sale = true, avant = 0, rafId = 0, pret = false, couvert = false, lent = .012, nLents = 0, vives = null, maxFinesse = Math.min(devicePixelRatio, 2), finesse = maxFinesse, ANNEAU, lastW = 0
+let t = 0, joue = false, sale = true, avant = 0, rafId = 0, pret = false, couvert = false, lent = .012, nLents = 0, vives = null, simu = null, maxFinesse = Math.min(devicePixelRatio, 2), finesse = maxFinesse, ANNEAU, lastW = 0
 function reveil() { if (!pret || rafId || document.hidden) return; avant = performance.now(); rafId = requestAnimationFrame(boucle) }
 function taille(force) {
   // Hv: the height really in sight, where the words stand. On a phone the picture goes on behind the browser's bar, but nothing must be framed there
@@ -452,13 +452,14 @@ function boucle(ici) {
   const court = joue && !couvert && (!s || t < DEPART - .2)      // the film waits while the page is scrolled, but the word is written to the end
   if (court) { t = Math.min(FIN, t + dt); if (t >= FIN) joue = false; sale = true }
   if (!o.tient && (Math.abs(o.a) + Math.abs(o.e) > .02 || Math.abs(o.va) > .02)) { const f = Math.exp(-3.2 * dt); o.a = o.a * f + o.va * dt * 60; o.e *= f; o.va *= f; sale = true }
+  if (simu?.joue) { simu.avance(dt); sale = true; if (couvert) rendu.clear() }
   if (vives?.joue) { vives.avance(dt); sale = true; if (couvert) rendu.clear() }      // drawn on the film's own canvas: if the film is in sight, it is drawn again over it; if only its last strip is, the card is wiped off
   if (sale && couvert) { sale = false; habille(t) }      // the film is out of sight, but the cards still have to appear after a jump down the page
   if (sale) {
     sale = false; image()
-    if (brut > .003 && brut < .08 && !vives?.joue) { lent += (brut - lent) * .06; if (lent > .024 && finesse > 1.25) { if (++nLents > 24) { finesse = Math.max(1.25, finesse - .25); nLents = 0; lent = .014; rendu.setPixelRatio(finesse); rendu.setSize(W, H, false); sale = true } } else nLents = 0 }
+    if (brut > .003 && brut < .08 && !vives?.joue && !simu?.joue) { lent += (brut - lent) * .06; if (lent > .024 && finesse > 1.25) { if (++nLents > 24) { finesse = Math.max(1.25, finesse - .25); nLents = 0; lent = .014; rendu.setPixelRatio(finesse); rendu.setSize(W, H, false); sale = true } } else nLents = 0 }
   }
-  if ((sale || vives?.joue || court || s !== sB || o.tient || Math.abs(o.a) + Math.abs(o.e) + Math.abs(o.va) > .02) && !document.hidden) rafId = requestAnimationFrame(boucle)
+  if ((sale || vives?.joue || simu?.joue || court || s !== sB || o.tient || Math.abs(o.a) + Math.abs(o.e) + Math.abs(o.va) > .02) && !document.hidden) rafId = requestAnimationFrame(boucle)
 }
 function va(x) { t = x; joue = !doux; sale = true; if (doux) t = FIN; reveil() }
 
@@ -496,4 +497,7 @@ const cartes = () => cartes.p ??= import('./cartes.js').then(m => {
 })
 approche($('.galerie'), () => import('./galerie.js').then(m => m.default($('.galerie'), { doux, cartes, nom })).catch(() => {}))
 if (survol) approche($('.grille'), () => cartes().then(async v => { for (const li of $$('.grille li')) { await new Promise(r => (window.requestIdleCallback || setTimeout)(r)); await v.monte(nom(li)) } }).catch(() => {}))
-window.ONE = { get t() { return t }, FIN, get s() { return s }, vaS(x) { s = sB = x; sale = false; image(true) }, borne, lettres, q: qCur, va(x) { t = x; joue = false; sale = false; image(true) }, joue: va, C, LI, nomL, P, cam, orbite, bras, grip, CHOSES, PRES, cartes, rendu }
+/* ---------- the crowd (simulation.js) ---------- */
+const simule = () => simule.p ??= import('./simulation.js').then(m => m.default({ T, toile, rendu, scene, monde, C, place, contact, sombre, eclaire, piste, CHOSES, reveil, lire: lireGzip, doux, cache() { lettres.visible = borne.visible = false; if (PILE) PILE.m.visible = false; for (const p of PRES) p.g.visible = false; for (const o of CHOSES) o.visible = false } }, $('#simulation'))).then(v => { simu = v; reveil(); return v })
+approche($('#simulation'), () => simule().catch(() => {}))
+window.ONE = { get t() { return t }, FIN, get s() { return s }, vaS(x) { s = sB = x; sale = false; image(true) }, borne, lettres, q: qCur, va(x) { t = x; joue = false; sale = false; image(true) }, joue: va, C, LI, nomL, P, cam, orbite, bras, grip, CHOSES, PRES, cartes, simule, rendu }
