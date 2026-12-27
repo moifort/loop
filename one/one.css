@@ -148,7 +148,7 @@ dd { font: 500 clamp(20px, 1.9vw, 30px)/1.2 -apple-system, BlinkMacSystemFont, '
 .secours { position: fixed; inset: auto 20px 20px; text-align: center }
 
 @media (max-aspect-ratio: 9/10) {
-  .mot, .fin { left: 24px; right: 24px; top: auto; bottom: calc(var(--pied) + 112px); margin: 0; font-size: clamp(38px, 10.9vw, 96px); white-space: normal } .fin { font-size: clamp(30px, 9.2vw, 84px); white-space: nowrap } .liens { margin-top: 16px }
+  .mot, .fin { left: 24px; right: 24px; top: auto; bottom: calc(var(--pied) + 112px); margin: 0; font-size: clamp(38px, 10.9vw, 96px); white-space: normal } .fin { font-size: clamp(30px, 9.2vw, 84px); white-space: nowrap } .fin br { display: none } .liens { margin-top: 16px }
   .signe { font-size: 16px; left: 8px; right: 8px }
 }
 @media (max-width: 1200px) {
