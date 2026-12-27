@@ -18,10 +18,15 @@ nav a { font-size: 13px; letter-spacing: -.01em; color: #000000b8; white-space: 
 .menu nav a { opacity: 1; transform: none; transition-delay: 0s, calc(.35s + .07s * var(--i, 0)), calc(.35s + .07s * var(--i, 0)) }
 nav a:nth-child(2) { --i: 1 } nav a:nth-child(3) { --i: 2 } nav a:nth-child(4) { --i: 3 } nav a:nth-child(5) { --i: 4 } nav a:nth-child(6) { --i: 5 } nav a:hover, nav a[aria-current] { color: #000 }
 nav a:not(.nom) { position: relative; flex: none; padding: 8px 0 } nav a:not(.nom)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 2px; border-radius: 2px; background: var(--orange); transform: scaleX(0); transition: transform .45s cubic-bezier(.2, .8, .2, 1) } nav a[aria-current]::after { transform: none }
-.onglets { position: relative; display: flex; min-width: 0; gap: inherit; overflow: auto hidden; scrollbar-width: none } .onglets::-webkit-scrollbar { display: none } nav .nom { flex: none; margin-right: auto; line-height: 0 } nav .nom svg { height: 38px; width: auto; fill: var(--encre) }
-/* the name: « one ». Under the mouse One, its O, goes to the last letter of « lino »: in front of it « ne » is wiped off, behind it « lin » is there. The edges of the two words are cut a little before and after it, and go as it does */
-nav .nom { position: relative } nav .nom svg { display: block; transition: transform .85s cubic-bezier(.5, 0, .16, 1), clip-path .85s cubic-bezier(.5, 0, .16, 1) } nav .nom svg + svg { position: absolute; left: 0; top: 0 } .ne { clip-path: inset(0 -1% 0 34%) } .lin { clip-path: inset(0 102% 0 -1%) }
-@media (hover: hover) { .nom:hover .o { transform: translateX(55.91%) } .nom:hover .ne { clip-path: inset(0 -1% 0 101%) } .nom:hover .lin { clip-path: inset(0 46% 0 -1%) } }
+.onglets { position: relative; display: flex; min-width: 0; gap: inherit; overflow: auto hidden; scrollbar-width: none } .onglets::-webkit-scrollbar { display: none } nav .nom { flex: none; margin-right: auto; line-height: 0 } nav .nom svg { width: auto; fill: var(--encre) }
+/* the name: « one ». Under the mouse One, its o, goes to the last letter of « lino » (--x: 0 to 1, --u: one unit of the drawing). In front of it « ne » is wiped off, behind it « lin » comes out, both cut round One, wheels included, two pixels from it: a mask goes along with it.
+   « ne » comes towards it a little, so that its e ends up right behind One. A mask is 4000 units wide, One in the middle */
+@property --x { syntax: '<number>'; inherits: true; initial-value: 0 }
+nav .nom { --n: 38px; --u: calc(var(--n) / 1014); position: relative; transition: color .2s, opacity .6s, transform .6s cubic-bezier(.2, .8, .2, 1), --x .9s cubic-bezier(.5, 0, .2, 1) } nav .nom svg { display: block; height: var(--n) } nav .nom svg + svg { position: absolute; left: 0; top: 0 }
+.ne, .lin { -webkit-mask: var(--m) no-repeat calc((var(--x) * 1116 - 1685) * var(--u)) 0 / calc(4000 * var(--u)) 100%; mask: var(--m) no-repeat calc((var(--x) * 1116 - 1685) * var(--u)) 0 / calc(4000 * var(--u)) 100% }
+.ne { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2000 -505 4000 1014'%3E%3Cpath d='M0-505H2000V509H365V320Q365 291 336 291H220A365 365 0 0 0 0-365z'/%3E%3C/svg%3E") } .ne g { transform: translateX(calc((309 - 250 * var(--x)) * 1px)) }
+.lin { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2000 -505 4000 1014'%3E%3Cpath d='M-2000-505H-200V-340H-133A365 365 0 0 0-220 291H-336Q-365 291-365 320V509H-2000z'/%3E%3C/svg%3E"); opacity: calc(8 * var(--x)) } .o { transform: translateX(calc(1116 * var(--x) * var(--u))) }
+@media (hover: hover) { nav .nom:hover { --x: 1 } }
 
 #scene { position: absolute; inset: 0 } .fond { position: absolute; inset: 0; height: 100vh; height: 100lvh; background: radial-gradient(120% 90% at 50% 34%, #fff 30%, #f1f2f4 78%, #e6e8eb) }
 #nano { position: absolute; inset: 0; width: 100%; height: 100vh; height: 100lvh; opacity: 0 }
@@ -164,5 +169,5 @@ dd { font: 500 clamp(20px, 1.9vw, 30px)/1.2 -apple-system, BlinkMacSystemFont, '
 /* no badge on a phone: it would sit on the cards */
 @media (max-width: 734px), (hover: none) and (max-height: 500px) { #france { display: none } }
 /* a phone has no room for all of them: they slide under the edge, and the one where the page is stays in sight */
-@media (max-width: 734px) { nav > div { gap: 20px } .onglets { padding: 0 var(--marge) 0 26px; margin-right: calc(-1 * var(--marge)); -webkit-mask-image: linear-gradient(90deg, transparent, #000 26px calc(100% - 26px), transparent); mask-image: linear-gradient(90deg, transparent, #000 26px calc(100% - 26px), transparent) } nav .nom svg { height: 32px } }
+@media (max-width: 734px) { nav > div { gap: 20px } .onglets { padding: 0 var(--marge) 0 26px; margin-right: calc(-1 * var(--marge)); -webkit-mask-image: linear-gradient(90deg, transparent, #000 26px calc(100% - 26px), transparent); mask-image: linear-gradient(90deg, transparent, #000 26px calc(100% - 26px), transparent) } nav .nom { --n: 32px } }
 @media (prefers-reduced-motion: reduce) { *, ::after { transition: none !important; animation: none !important } .lecture { display: none } .points [aria-current] i::after { transform: none } html { scroll-behavior: auto } }
