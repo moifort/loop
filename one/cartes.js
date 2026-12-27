@@ -7,17 +7,21 @@ const par = (a, b, c) => u => b + (c - a) / 2 * u + ((a + c) / 2 - b) * u * u   
 const P = [700, 760], G = [1424, 760], F = [2136, 1140], T2 = [1424, 1800], OR = '#ff5a14'      // P, G: a small card, a wide one, T2: a tall one. F: a card of the gallery, with its words on the left
 const autour = (r, a, z, [x, y] = [-261, 0]) => [x + r * Math.cos(a * rad), y + r * Math.sin(a * rad), z]      // on an arc around the axis of J2, a in degrees
 
-/* geste: main, where the hand is, or what the round cloth touches, along dir. envers: upside down. f, how far the hand points down (degrees), j1, how far the S is tilted, 180 when One is folded, coude: the elbow up. j7, how open the fingers are. objet: where the thing is, when the hand does not have it. outil: what it holds, along the hand or along dir, rolled by a. tampon: it is the round cloth, held by its magnet.
+/* geste: main, where the hand is, or what is wiped, along dir. envers: upside down. f, how far the hand points down (degrees), j1, how far the S is tilted, 180 when One is folded, coude: the elbow up. j7, how open the fingers are. objet: where the thing is, when the hand does not have it. outil: what it holds, along the hand or along dir, rolled by a. tampon: a magnet holds it on the flat of the gripper, and it wipes at this point of the palm, large mm around.
    base: where One is on the floor, x, y, and where it looks (degrees), 0 0 0 if it is not said. vue: what the camera looks at, from where, and the height of the picture in mm. plus: what else is there, and how it moves. tours: how many turns its wheels make on the spot, each way. plie: One stays folded.
    s: how long the scene takes, in seconds, 3 if it is not said. lin: the scene has its own pace. de: where it starts. vue.dx: how far to the right of the middle, in widths of the picture */
 export const CARTES = {
   jouets: { s: 3, lin: true, decor: 'jouets', outil: '@0', plie: true, geste: range, vue: { c: [115, -150, 292], az: -80, el: 24, h: 1190, dx: 0.07 }, t: F },
+  poussiere: { s: 4.5, lin: true, decor: 'bibliotheque', outil: 'plumeau', tampon: [-315, 0, 70], base: [600 + 261 * Math.cos(55 * rad), -466 + 261 * Math.sin(55 * rad), 55], geste: u => ({ main: autour(981, mel(110, 71.5, adouci(u)), 1236, [600, -466]), dir: [0, 0, -1], f: 0, j6: 0, j7: 0 }), large: 60, plus: miettes, vue: { c: [610, 0, 830], az: -40, el: 10, h: 2020, dx: 0.07 }, t: F },
   lave_vaisselle: { s: 6, lin: true, decor: 'lave_vaisselle', outil: '@4', envers: true, base: [315 + 261 * Math.cos(60 * rad), -154 + 261 * Math.sin(60 * rad), 60], geste: charge, vue: { c: [40, 330, 590], az: -66, el: 38, h: 1870, dx: 0.13 }, t: F },
   linge: { s: 5.5, lin: true, decor: 'buanderie', outil: 'linge', base: [0, 0, 180], geste: vide, vue: { c: [70, 420, 415], az: -66, el: 24, h: 1440, dx: 0.13 }, t: F },
-  tables: { s: 5, lin: true, decor: 'table', outil: 'lingette', tampon: true, geste: u => { const [r, a] = TABLE(adouci(u)); return { main: autour(r, a, 741), dir: [0, 0, -1], f: 62, j7: 20 } }, plus: miettes, vue: { c: [450, 0, 790], az: -76, el: 20, h: 1660, dx: 0.13 }, t: F },
+  tables: { s: 5, lin: true, decor: 'table', outil: 'lingette', tampon: [-100, 0, 63], base: [100, 0, 0], geste: u => { const [r, a] = TABLE(adouci(u)); return { main: autour(r, a, 741), dir: [0, 0, -1], f: 0, j6: 0, j7: 0 } }, large: 34, plus: miettes, vue: { c: [450, 0, 790], az: -76, el: 20, h: 1660, dx: 0.13 }, t: F },
   garde: { de: -1, s: 5, decor: 'garde', base: u => [RONDE(u), 0, 0], geste: guette, plus: alerte, vue: { c: [185, 0, 1020], az: -76, el: 5, h: 2290 }, t: T2 },
   machines: { de: -1, decor: 'lancer', geste: u => ({ main: [613 - 90 * sm(.25, u < 0 ? 1 : .9, Math.abs(u)), 28, 779 + 16 * sm(.25, 1, Math.abs(u))], f: 0, j7: 0 }), plus: bouton, vue: { c: [430, 0, 640], az: -128, el: 14, h: 1700 }, t: G },
-  vitres: { s: 6, lin: true, decor: 'vitre', outil: 'lingette', tampon: true, base: [400, -122, 40], geste: u => { const [x, z] = VITRE(mel(DEJA, 1, adouci(u))); return { main: [x, 537, z], dir: [0, 1, 0], f: -6, j7: 20 } }, plus: voile, vue: { c: [390, 250, 1300], az: -52, el: 6, h: 1440 }, t: G },
+  vitres: { s: 6, lin: true, decor: 'vitre', outil: 'lingette', tampon: [-100, 0, 63], base: [400, -32, 40], geste: u => { const [x, z] = VITRE(mel(DEJA, 1, adouci(u))); return { main: [x, 537, z], dir: [0, 1, 0], f: -90, j6: 0, j7: 0 } }, plus: voile, vue: { c: [390, 250, 1300], az: -52, el: 6, h: 1440 }, t: G },
+  canape: { s: 6.5, lin: true, decor: 'canape', outil: '@0', base: u => [GLISSE(u) - 261, 261, 90], geste: dessous, vue: { c: [-40, 150, 360], az: -108, el: 9, h: 1360 }, t: G },
+  placards: { s: 4, lin: true, decor: 'placard', geste: pousse, plus: ({ parts }) => u => { parts[100][0].rotation.z = (PORTE(u) + 50) * rad }, vue: { c: [515, 100, 1000], az: -74, el: 7, h: 2340 }, t: T2 },
+  chaussures: { s: 6.5, lin: true, decor: 'tapis', outil: '@1', debout: -90, base: u => [ROULE(u) + 261, 0, 0], geste: pose_, vue: { c: [190, -150, 330], az: -80, el: 14, h: 1240 }, t: G },
   dimensions: { fixe: { vue: { c: [1050, 0, 900], az: -90, el: 3, h: 2180 } }, q: deplie, outil: '@0', taille: u => 1 - sm(.12, .3, O(u, .5)), vue: { c: [-700, 0, 900], az: -90, el: 3, h: 2180 }, t: G },
   autonomie: { plie: true, charge: true, vue: { c: [58, 0, 330], az: -72, el: 19, h: 1600 }, t: P },
   bras: { outil: '@4', debout: 35, geste: u => ({ main: [700 - 120 * u * u, 0, 1190 + 170 * u], f: 8 - 14 * u, j7: 67 }), vue: { c: [430, 0, 1190], az: -76, el: 8, h: 960 }, t: P },
@@ -49,6 +53,16 @@ function vide(u) {
   const e = etape(u), v = e(.44, .66), a = 90 + 50 * v, r = 815 - 290 * e(.28, .46) + 105 * v, z = 339 + 37 * e(.17, .28) - 176 * e(.66, .84), X = [261, 0]
   return { main: autour(r, a, z + 45 * (1 - e(0, .09)) + 190 * e(.9, 1), X), f: 87, j1: 180, j6: 90, j7: 46 - 40 * e(.1, .17) + 40 * e(.84, .9), dir: [0, 0, -1], a: a - 90, objet: u < .17 ? autour(815, 90, 339, X) : u > .84 ? autour(630, 140, 200, X) : null }
 }
+// under the sofa, as in the simulator too (Canapé, approche latérale): One folded, along the sofa, J2 at a right angle, the arm flat, 12 cm under the seat. The base slides sideways by 60 cm, the hand takes the ball, and back
+const GLISSE = u => { const e = etape(u); return -600 * (1 - e(0, .38) + e(.5, .86)) }
+function dessous(u) { const e = etape(u), v = e(.84, 1), x = GLISSE(u) + 843; return { main: [x, 0, 34 + 190 * v], f: 15.8 - 22 * v, j1: 180, j6: -90, coude: true, j7: 84 - 21 * e(.39, .48), objet: u < .48 ? [843, 0, 34] : null } }
+// the shoes, as in the simulator again (Chaussures): One folded, its arm to the side, the hand upright, 444 mm from the axis of J2. Up by 16 cm, 80 cm of road, down on the mat
+const ROULE = u => -500 + 800 * etape(u)(.3, .72)
+function pose_(u) { const e = etape(u), x = ROULE(u), z = 60 + 164 * e(.17, .3) - 162.5 * e(.72, .84); return { main: [x, -444, z + 130 * (1 - e(0, .1)) + 164 * e(.9, 1)], f: 87, j1: 180, j6: 90, j7: 84 - 21 * e(.1, .17) + 21 * e(.84, .9), objet: u < .17 ? [-500, -444, 60] : u > .84 ? [300, -444, 61.5] : null } }
+// the cupboard door, in degrees: open, then pushed shut. ECART: how far the hand keeps from it, so that the finger always touches it and no more
+const PORTE = u => -50 * (1 - etape(u)(.04, .84)), L_ECART = [[-50, 4], [-45, 2.2], [-40, .5], [-35, -1], [-30, -2.3], [-25, -1.2], [-20, 1.5], [-15, 4.1], [-10, 6.8], [-5, 9.5], [0, 12.1]]
+const ECART = a => { const i = Math.max(1, L_ECART.findIndex(k => k[0] >= a)), [p, q] = [L_ECART[i - 1], L_ECART[i]]; return mel(p[1], q[1], clamp((a - p[0]) / (q[0] - p[0]))) }
+function pousse(u) { const p = PORTE(u), a = (p - 2.97) * rad, e = ECART(p) + 90 * etape(u)(.86, 1); return { main: [430 + 367 * Math.cos(a) + e * Math.sin(p * rad), 260 + 367 * Math.sin(a) - e * Math.cos(p * rad), 1240], f: 0, j7: 0 } }
 // on its rounds: the hand looks to one side, to the other, then up at the alarm
 const BIP = [680, 0, 1927]
 function guette(u) { const v = sm(-.35, .45, u), a = 26 * Math.sin(3.6 * (u + 1)) * (1 - v), m = autour(mel(690, 610, v), a, mel(1180, 1330, v)), x = m[0] + RONDE(u); return { main: [x, m[1], m[2]], f: mel(2, -Math.atan2(BIP[2] - m[2], BIP[0] - x) / rad, v), j7: 34 } }
@@ -65,10 +79,10 @@ function voile({ T, g, c }) {
     x.beginPath(); for (let i = 0; i <= 120; i++) { const [a, b] = VITRE(fin * i / 120); x.lineTo((a - X[0]) * k, (Z[1] - b) * k) } for (const [l, o] of [[158, .35], [150, .6], [140, 1]]) { x.lineWidth = l * k; x.globalAlpha = o; x.stroke() } x.globalAlpha = 1; tex.needsUpdate = true
   }
 }
-// each small heap goes when the cloth covers it
-function miettes({ parts }) {
-  const l = Array.from({ length: 14 }, (_, i) => { const m = parts[100 * (i + 1)], p = m[0].position; let u = 0; while (u < 1) { const [r, a] = TABLE(u), q = autour(r, a, 0); if (Math.hypot(q[0] - p.x, q[1] - p.y) < 34) break; u += .002 } return { m, u } })
-  return u => { const v = adouci(u); for (const { m, u: a } of l) for (const o of m) o.visible = v < a }
+// each small heap goes when what wipes covers it, that is when it comes within large mm
+function miettes({ parts, c }) {
+  const l = Object.keys(parts).filter(k => +k).map(k => { const m = parts[k], p = m[0].position; let u = 0; while (u < 1) { const [x, y] = c.geste(u).main; if (Math.hypot(x - p.x, y - p.y) < c.large) break; u += .002 } return { m, u } })
+  return u => { for (const { m, u: a } of l) for (const o of m) o.visible = u < a }
 }
 const cercle = (T, g, e, op, couleur = OR) => { const m = new T.Mesh(new T.RingGeometry(1 - e, 1, 160), new T.MeshBasicMaterial({ color: couleur, transparent: true, opacity: op, depthWrite: false, side: T.DoubleSide, toneMapped: false })); m.layers.set(1); m.renderOrder = 4; g.add(m); return m }
 function bouton({ T, g }) {      // the button answers when it is pressed
@@ -108,7 +122,7 @@ function deplie(u, { repli, droit }) { const w = O(u, .5), r = repli(), a = clam
 export default function cartes(K) {
   const { T, toile, rendu, scene, monde, C, LI, LOTS, nomL, pose, place, bras, contact, PRES, CHOSES, D, PLI, REPOS, REL, POSEE } = K, V3 = T.Vector3, M4 = T.Matrix4
   const cam = new T.PerspectiveCamera(24, 1, 100, 60000); cam.up.set(0, 0, 1); cam.layers.enable(1)
-  const J = ['j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7'], LOCG = new V3(-166.7, 0, 18.9), BOULE = new V3(-214, 0, -.5), MUG = new V3(-194.7, 0, 24.6), EP = 30, FIXE = new M4().makeTranslation(BOULE.x, BOULE.y, BOULE.z).multiply(new M4().makeRotationZ(Math.PI)), TMP = LI.map(() => new M4()), metal = LOTS[2].material, coul = new T.Color(), v1 = new V3(), v2 = new V3(), m1 = new M4(), m2 = new M4(), un = new V3(1, 1, 1)
+  const J = ['j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7'], LOCG = new V3(-166.7, 0, 18.9), MUG = new V3(-194.7, 0, 24.6), PLAT = new M4().makeTranslation(-100, 0, 36).multiply(new M4().makeRotationZ(Math.PI)), TMP = LI.map(() => new M4()), metal = LOTS[2].material, coul = new T.Color(), v1 = new V3(), v2 = new V3(), m1 = new M4(), m2 = new M4(), un = new V3(1, 1, 1)
   const lus = {}, lit = n => lus[n] ??= K.lire(`cartes/${n}.bin`).then(p => p[n])
   const repli = () => repli.r ??= K.repli(14.4), droit = angles({ main: [520, 0, 1800], f: -8, j7: 63 }), chemin = { droit, repli: () => ({ q: b => { const r = repli(); return Object.fromEntries(J.map((j, i) => [j, r.f[i](r.L * b)])) } }) }
 
@@ -118,14 +132,21 @@ export default function cartes(K) {
     for (let i = 0; i < 12; i++) { const h = but.z - 723, x = but.x + 261, y = but.y * c + h * s, z = 723 - but.y * s + h * c, r = Math.hypot(x, y); q = { j1, j2: -Math.atan2(y, x) / rad, j6, j7, ...bras({ r, z, f: Math.atan2(dy * s - dz * c, (dx * x + (dy * c + dz * s) * y) / r) / rad, haut: true, j6, coude }) }; pose(q, TMP); but.add(v1.set(...main)).sub(pt.copy(bout).applyMatrix4(TMP[nomL.paume])) }
     return q
   }
+  // what the magnet holds lies flat on what it wipes: the wrist turns (j6) until the flat of the gripper looks along dir
+  function aPlat(c, g, b) {
+    const bout = c.bout ??= new V3(...c.tampon), d = new V3(...depuis([0, 0, b[2]], g.dir)), main = depuis(b, g.main), x = new V3(), y = new V3(), z = new V3(); let { j6 } = g, q
+    for (let i = 0; i < 4; i++) { q = angles({ ...g, main, bout, j6 }); pose(q, TMP)[nomL.paume].extractBasis(x, y, z); const e = Math.atan2(d.dot(y), d.dot(z)) / rad; if (Math.abs(e) < .01) break; j6 -= e }
+    return q
+  }
   const auSol = ({ main: [x, y, z], j7 }) => { const r = Math.sqrt((x + 261) ** 2 + y * y - 18.9 ** 2); return { j1: 180, j2: (Math.atan2(y, x + 261) - Math.atan2(18.9, r)) / rad, ...bras({ r, z, f: 75, haut: false, j6: 90 }), j6: 90, j7 } }      // One folded, the hand down to the floor on the visitor's side, as in the film
   const socle = (c, u) => typeof c.base === 'function' ? c.base(u) : c.base || [0, 0, 0], depuis = ([a, b, cap], [x, y, z]) => { const c = Math.cos(cap * rad), s = Math.sin(cap * rad); return [(x - a) * c + (y - b) * s, (y - b) * c - (x - a) * s, z] }      // a point of the room, seen from One
   function etat(c, u) {      // q: the angles, b: the base, g: the gesture
     const g = c.geste?.(u), b = socle(c, u); if (!g) return { g, b, q: c.q ? c.q(u, chemin) : c.plie ? PLI : REPOS }; if (g.sol) return { g, b, q: auSol(g) }
-    return { g, b, q: angles(c.tampon ? { ...g, main: depuis(b, g.main.map((k, i) => k - EP * g.dir[i])), bout: BOULE } : { ...g, main: depuis(b, g.main) }) }
+    return { g, b, q: c.tampon ? aPlat(c, g, b) : angles({ ...g, main: depuis(b, g.main) }) }
   }
   function tenu(c, g, main, M) {      // where the thing in the hand is, from the palm
-    const pt = v1.copy(c.tampon ? BOULE : c.envers ? MUG : LOCG).applyMatrix4(main), e = main.elements; if (g.objet) pt.set(...g.objet)
+    if (c.tampon) return M.copy(main).multiply(PLAT)
+    const pt = v1.copy(c.envers ? MUG : LOCG).applyMatrix4(main), e = main.elements; if (g.objet) pt.set(...g.objet)
     if (c.outil[0] === '@') { const k = c.taille ? c.taille(g) : 1; M.makeRotationZ(((c.debout || 0) + (g.tour || 0)) * rad); if (g.sol) M.multiply(m2.makeRotationFromQuaternion(POSEE)); if (c.envers) M.multiply(m2.makeRotationX(Math.PI)); return M.scale(new V3(k, k, k)).setPosition(pt) }
     const X = g.dir ? new V3(...g.dir) : new V3(-e[0], -e[1], -e[2]).normalize(), Y = new V3(0, 0, 1).cross(X); if (Y.length() < .3) Y.set(0, 1, 0).addScaledVector(X, -X.y); Y.normalize()
     return M.makeBasis(X, Y, new V3().crossVectors(X, Y)).multiply(m2.makeRotationX((g.a || 0) * rad)).setPosition(pt)
@@ -134,12 +155,11 @@ export default function cartes(K) {
   /* ---------- a card: its room, its tool, what moves ---------- */
   async function monte(nom) {
     const c = CARTES[nom]; if (c.pret) return c
-    const [salle, outil, aimant] = await Promise.all([c.decor && lit(c.decor), c.outil && c.outil[0] !== '@' && lit(c.outil), c.tampon && lit('aimant')]); if (c.charge) await K.installe
+    const [salle, outil] = await Promise.all([c.decor && lit(c.decor), c.outil && c.outil[0] !== '@' && lit(c.outil)]); if (c.charge) await K.installe
     if (c.pret) return c
     const g = c.g = new T.Group(), parts = {}, piece = (l, dans) => { for (const { G, piv, d } of l) { const m = new T.Mesh(G, d === 9000 ? new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, toneMapped: false }) : K.matD); m.position.set(...piv); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; dans.add(m); (parts[d] ??= []).push(m) } }
     g.visible = false; monde.add(g); if (salle) piece(salle, g)
     if (c.outil) { const o = c.o = new T.Group(); o.matrixAutoUpdate = false; g.add(o); if (outil) piece(outil, o); else { const k = CHOSES[+c.outil[1]], m = new T.Mesh(k.geometry, k.material); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; o.add(m) } }
-    if (aimant) { const a = c.aimant = new T.Group(); a.matrixAutoUpdate = false; g.add(a); piece(aimant, a) }
     c.bouge = c.plus?.({ T, g, c, parts, PRES })
     if (c.filtre) {      // the pieces that matter, alone: a list of what to draw for each material
       c.teints = C.filter(b => c.filtre.test(b.f) && c.teinte(b)); for (const L of LOTS) L.niv[nom] = [L.niv[0][0], new Int32Array(L.niv[0][1])]
@@ -179,8 +199,8 @@ export default function cartes(K) {
     }
     if (c.pieces) { const e = assemble(c, u); metal.metalness = e.metal; vue = e.vue }
     else {
-      const e = etat(c, u), q = { ...e.q }; b0 = e.b; K.roule(q, b0[0] + (c.tours || 0) * TAU * 48 * u, 0); place(q, ...b0)
-      if (c.o) { tenu(c, c.taille ? u : e.g, LI[nomL.paume].BL, c.o.matrix); c.o.visible = !c.taille || c.taille(u) > .01; c.o.matrixWorldNeedsUpdate = true; if (c.aimant) { c.aimant.matrix.copy(LI[nomL.paume].BL).multiply(FIXE); c.aimant.matrixWorldNeedsUpdate = true } }
+      const e = etat(c, u), q = { ...e.q }; b0 = e.b; const [fait, cote] = depuis([0, 0, b0[2]], b0); K.roule(q, fait + (c.tours || 0) * TAU * 48 * u, 0, cote); place(q, ...b0)
+      if (c.o) { tenu(c, c.taille ? u : e.g, LI[nomL.paume].BL, c.o.matrix); c.o.visible = !c.taille || c.taille(u) > .01; c.o.matrixWorldNeedsUpdate = true }
       if (c.charge) K.chargeur(0, true, 1, JAUGE(u), 1, fr(1.25 * u + .1))
     }
     const front = IMPULSION(u)      // onde: an impulse goes from the computer, 0, to the hand, 1

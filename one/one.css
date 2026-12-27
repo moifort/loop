@@ -85,7 +85,7 @@ li i { position: relative; display: block } li img, li canvas, .cotes { position
 .grille { margin-top: clamp(22px, 3.4vh, 38px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 18px); --p: clamp(20px, 1.8vw, 30px) } .grille li { display: flex; flex-direction: column; padding-top: var(--p) } .l2 { grid-column: span 2 }
 .grille b { padding: 0 var(--p); font-weight: 600; font-size: clamp(23px, 2vw, 34px); line-height: 1.08; letter-spacing: -.032em } .grille span { padding: 0 var(--p); margin-top: 7px; color: var(--doux); font-size: clamp(15px, 1.12vw, 18px); line-height: 1.36; text-wrap: pretty }
 .grille i { flex: 1 1 auto; margin-top: 12px; aspect-ratio: 700 / 760 } .l2 i { aspect-ratio: 1424 / 760 } .grille .fondu img, .grille .fondu canvas { -webkit-mask-image: linear-gradient(transparent, #000 15%); mask-image: linear-gradient(transparent, #000 15%) }
-/* the bento: a tall one, and two wide ones beside it */
+/* the bento: a tall one, and two wide ones beside it, then the other way round */
 .bento { grid-template-columns: repeat(2, minmax(0, 1fr)) } .bento .haut { grid-row: span 2 } .bento i { aspect-ratio: 1424 / 760 } .bento .haut i { aspect-ratio: auto; min-height: 0 }
 .cotes { overflow: visible } .cotes path { fill: none; stroke: #ff5a14; stroke-width: 3 } .cotes text { font: 600 38px -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, sans-serif; letter-spacing: -.02em; fill: var(--encre) }
 @supports (animation-timeline: view()) { .grille li, .bande { animation: vient linear both; animation-timeline: view(); animation-range: entry 0% entry 45% } @keyframes vient { from { opacity: 0; transform: translateY(44px) } } }

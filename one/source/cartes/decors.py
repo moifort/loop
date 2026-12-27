@@ -1,17 +1,25 @@
 """The rooms and the tools of the cards, one file each. Run by film/decors.py, whose helpers it uses: python film/decors.py ../cartes --cartes [--seul=vitre,lingette]
 
 In mm, One stands at 0 and looks towards +x; its base ends at x = 325, y = -135 to 135. Its shoulder is above 0, 1245 mm high once unfolded, and its hand reaches 880 mm from there.
-The tools: +x goes out of the hand.
+The tools: +x goes out of the hand, except those of the magnet.
 """
 def plaque(o, x, y, z, axe='X', a=90): return tourne(o, x, y, z, a, axe)
 
 # ---------- the tools ----------
-# the round cloth is held by a magnet in the palm, and the fingers close on its stem. 0 is the ball between the two: the cloth always lies flat
-def aimant():      # goes with the hand
-    box(-92, -80, -23, 23, -10, 10, CR, r=5, seg=3); tourne(lathe(0, 0, [(0, -84), (9.5, -84), (9.5, -20), (8, -8), (0, -8)], CR, n=28), 0, 0, 0, 90, 'Y'); ell(0, 0, 0, 13, 13, 13, W3, 24)
-def lingette(R=76):      # its flat side at x = 30
-    tourne(lathe(0, 0, [(0, -5), (17, -5), (20, 0), (24, 7), (58, 11), (R - 10, 13), (R - 10, 18), (0, 18)], CR, n=72), 0, 0, 0, 90, 'Y'); tourne(lathe(0, 0, [(0, 15), (R - 9, 15), (R - 3, 17), (R, 22), (R - 2, 27), (R - 7, 30), (0, 30)], OR, n=72), 0, 0, 0, 90, 'Y')
-    for i in range(52): a = 2 * math.pi * i / 52; ell(22 + 2 * math.sin(5 * i), (R - 1.5) * math.cos(a), (R - 1.5) * math.sin(a), 7, 4.6, 4.6, OR, 10)
+# held by a magnet on the flat of the gripper, the lid of its motor: 0 is the middle of that flat, +x goes to the fingertips, +z out of it, to what is wiped
+def aimant(): box(-26, 26, -17, 17, 0, 6, CR, r=5, seg=3)
+def lingette(R=76):      # it wipes at z = 27
+    aimant(); lathe(0, 0, [(0, 6), (R - 16, 6), (R - 10, 8), (R - 10, 14), (0, 14)], CR, n=72); lathe(0, 0, [(0, 12), (R - 9, 12), (R - 3, 14), (R, 19), (R - 2, 24), (R - 7, 27), (0, 27)], OR, n=72)
+    for i in range(52): a = 2 * math.pi * i / 52; ell((R - 1.5) * math.cos(a), (R - 1.5) * math.sin(a), 19 + 2 * math.sin(5 * i), 4.6, 4.6, 7, OR, 10)
+def plumeau():      # a long one, that goes 19 cm further than the fingers. It wipes at z = 34, from x = 100 to 300
+    aimant(); box(-22, 296, -12, 12, 6, 13, CR, r=3); rd = random.Random(7)
+    for c, k in ((OR, 0), ('#ff7a3d', 1), ('#ee4a08', 2)):
+        bm = bmesh.new()
+        for i in range(k, 520, 3):
+            h = i / 519; a = i * 2.39996; L = (33 if h < .93 else 30) * rd.uniform(.86, 1.1); e = lerp(84, 58, h ** 4) + rd.uniform(-10, 10)
+            feuille(bm, Matrix.Translation((lerp(92, 292, h) / 1e3, 0, .012)) @ Matrix.Rotation(a, 4, 'X') @ Matrix.Rotation(-math.radians(e), 4, 'Y'), L, 15, pli=.5, chute=.25, n=4, bout=.8)
+        for v in bm.verts: v.co.z = min(v.co.z, .034 - rd.uniform(0, .0015)); v.co.z = max(v.co.z, -.004)
+        add(mesh(bm), c, smooth=True)
 def linge_(R=122):      # a square towel fresh out of the drum, picked up by its middle, its corners hanging. +x is down
     n, m = 168, 30; bm = bmesh.new(); V = []
     for i in range(m + 1):
@@ -146,5 +154,56 @@ def lancer():      # one machine, facing One: it comes to press its button
     n0 = len(OBJ); lathe(0, 0, [(0, 0), (150, 0), (190, 300), (196, 306), (182, 306), (144, 10), (0, 10)], W1, n=56); [pillow(60 * math.cos(2 * i), 60 * math.sin(2 * i), 270 + 22 * i, 230, 200, 100, (W, W2, W)[i], rz=50 * i, p=.3, n=12) for i in range(3)]; groupe(n0, pose(860, 580)); n0 = len(OBJ); lathe(0, 0, [(0, 0), (52, 0), (56, 6), (56, 170), (30, 200), (30, 236), (0, 236)], W1, n=40); groupe(n0, pose(860, 150, H)); n0 = len(OBJ); [box(-150, 150, -110, 110, 36 * k, 36 * k + 33, (W, W1, W2)[k % 3], r=15, seg=4) for k in range(3)]; groupe(n0, pose(900, -110, H, 80))
 def garde():
     disque(330, 18, W, n=96, z=1980); n0 = len(OBJ); lathe(0, 0, [(0, 0), (30, 0), (34, 6), (62, 10), (70, 22), (70, 44), (62, 50), (0, 50)], W1, n=64); lathe(0, 0, [(40, 8), (42, 5), (44, 8)], W3, n=48); lathe(0, 0, [(0, -3), (8, -3), (10, 1), (0, 1)], OR, n=24); groupe(n0, pose(0, 0, 1930)); groupe(0, pose(680, 0))
-FORMES = dict(aimant=aimant, lingette=lingette, linge=linge_)
-SCENES = dict(jouets=jouets, lave_vaisselle=lave_vaisselle, buanderie=buanderie, table=table, garde=garde, lancer=lancer, vitre=vitre)
+def placard():      # its left door is open: a part of its own, around its hinge
+    x0, x1, y0, y1, H, e = 430, 1310, 260, 660, 2060, 22; m = (x0 + x1) / 2
+    for a, b, c, d, z0, z1 in [(x0, x0 + e, y0, y1, 0, H), (x1 - e, x1, y0, y1, 0, H), (x0, x1, y1 - e, y1, 0, H), (x0, x1, y0, y1, H - e, H), (x0, x1, y0, y1, 60, 60 + e), (m - 11, m + 11, y0 + 4, y1, 60, H)]: box(a, b, c, d, z0, z1, W1, r=2)
+    def poignee(x): box(x - 6, x + 6, -46, -34, 980, 1180, W3, r=5); [box(x - 5, x + 5, -38, -20, z, z + 12, W3) for z in (1000, 1148)]
+    box(x0 + 10, x1 - 10, y0 + 30, y1, 0, 60, W3); n0 = len(OBJ); box(2, x1 - m - 2, -22, -1, 66, H - 4, W, r=4); poignee(38); groupe(n0, pose(m, y0))
+    n0 = len(OBJ); box(2, m - x0 - 2, -22, -1, 66, H - 4, W, r=4); poignee(m - x0 - 38); groupe(n0, pose(x0, y0, 0, -50), (x0, y0, 0), .1)
+    [box(x0 + e, m - 10, y0 + 16, y1 - e, z - 18, z, W, r=2) for z in (420, 780, 1140, 1500, 1800)]
+    def pile(x, z, k, r=100):
+        for i in range(k): lathe(x, 440, [(0, 10 * i), (.55 * r, 10 * i), (.95 * r, 10 * i + 15), (r, 10 * i + 18), (.95 * r, 10 * i + 20), (0, 10 * i + 8)], (W, W2)[i % 2], n=48, z=z)
+    pile(740, 1500, 7); pile(740, 1140, 4, 104); [reprend(tasse, x, y, 1186, a, c, W) for x, y, a, c in ((560, 400, 30, W2), (590, 520, 0, W1))]; [lathe(x, y, [(0, 0), (34, 0), (38, 130), (33, 130), (30, 8), (0, 8)], c, n=36, z=1500) for x, y, c in ((520, 380, W2), (600, 380, W), (520, 480, W), (600, 480, W2))]
+    n0 = len(OBJ); lathe(0, 0, [(0, 0), (60, 0), (70, 10), (120, 80), (130, 100), (122, 100), (62, 18), (0, 14)], W, n=52); lathe(0, 0, [(0, 30), (60, 30), (70, 40), (116, 110), (126, 128), (118, 128), (0, 50)], W2, n=52); groupe(n0, pose(720, 430, 780)); lathe(540, 430, [(0, 0), (54, 0), (58, 5), (58, 170), (50, 178), (0, 178)], W1, n=40, z=780); [box(500 + 58 * i, 552 + 58 * i, 330, 560, 420, 660 - 26 * (i % 3), (W, W2, W1)[i % 3], r=4) for i in range(6)]; pile(720, 1800, 3, 110)
+def canape():      # as in the simulator of the bench (robot/nano-s.html, Canapé, approche latérale): 12 cm under it, its front 323 mm from the axis of J2, which ends at (0, 0). Seen from its end
+    n0 = len(OBJ); x0, x1, y0, y1 = 323, 1123, -330, 1390      # its front is at x0, its near end at y0
+    [lathe(x, y, [(0, 0), (15, 0), (22, 122), (0, 122)], W3, n=24) for x in (x0 + 62, x1 - 62) for y in (y0 + 62, y1 - 62)]
+    box(x0 + 12, x1 - 8, y0 + 14, y1 - 14, 120, 300, W1, r=26, seg=4); box(x1 - 210, x1, y0 + 30, y1 - 30, 128, 800, W, r=70, seg=5)
+    for a, b in ((y0, y0 + 190), (y1 - 190, y1)): box(x0, x1 - 6, a, b, 120, 590, W, r=74, seg=5)
+    k = (y1 - y0 - 380) / 2
+    for i in (0, 1): y = y0 + 190 + k * (i + .5); pillow(x0 + 300, y, 350, k - 4, 640, 210, W, rz=90, p=.16, n=20); pillow(x1 - 250, y, 610, k - 8, 430, 230, W, rx=76, rz=-90, p=.24, n=20)
+    for y, a, b, c in ((y0 + 330, -80, -16, W2), (y1 - 330, -98, -14, W3)): n1 = len(OBJ); coussin(c, W); groupe(n1, pose(x1 - 350, y, 440, a) @ Matrix.Rotation(math.radians(b), 4, 'X'))
+def tapis():      # the front door, and the mat: three pairs, and one of them waits for its other shoe. That one goes to (300, -444)
+    n0 = len(OBJ); L, h = 900, 2060
+    for a, b, c, d in [(-L / 2 - 80, -L / 2, 0, h + 80), (L / 2, L / 2 + 80, 0, h + 80), (-L / 2, L / 2, h, h + 80)]: box(a, b, -60, 60, c, d, W, r=8)
+    box(-L / 2 + 4, L / 2 - 4, -24, 24, 8, h - 4, W, r=5)
+    for a, b, c, d in [(-370, -30, 170, 760), (30, 370, 170, 760), (-370, -30, 850, 1250), (30, 370, 850, 1250)]: box(a, b, -36, -18, c, d, W, r=9, seg=3)
+    tourne(tore(205, 17, W), 0, -24, 1620, 90, 'X'); tourne(disque(200, 6, W3), 0, -22, 1620, 90, 'X'); box(-90, 90, -46, -36, 1030, 1078, W3, r=4); ell(-392, -78, 1000, 34, 30, 34, W2); tourne(lathe(0, 0, [(12, 0), (12, 60)], W2, n=16), -392, -20, 1000, 90, 'X')
+    groupe(n0, pose(980, 700, 0, -4)); box(200, 1000, -620, -330, 0, 1.5, W2)
+    n0 = len(OBJ); chaussure(0); groupe(n0, pose(300 + 104, -444, 61.5, -90))
+    for x, c in ((585, W), (845, W3)): [reprend(chaussure, x + 49 * s, -440, 61.5, -90 + 3 * s, c, W1, fin=0) for s in (-1, 1)]
+def bibliotheque():      # its front is at y = 400. One dusts the books of the fourth shelf, 1236 mm high, from the axis of J2 at (600, -466), 128 mm under the next one
+    x0, x1, y0, y1, H, e = 150, 1050, 400, 690, 2010, 24; Z = [90, 394, 698, 1002, 1390, 1700]; rd = random.Random(9)
+    for a, b, c, d, p, q in [(x0, x0 + e, y0, y1, 0, H), (x1 - e, x1, y0, y1, 0, H), (x0, x1, y1 - 12, y1, 0, H), (x0, x1, y0, y1, H - e, H), (x0 + e, x1 - e, y0 + 16, y1, 0, Z[0] - e)]: box(a, b, c, d, p, q, W, r=2)
+    [box(x0 + e, x1 - e, y0 + 4, y1 - 12, z - e, z, W, r=2) for z in Z]
+    def livres(x, fin, z, h0, h1, pen=0):      # a row of them, the last one leaning
+        while True:
+            w = rd.uniform(22, 46)
+            if x + w > fin: break
+            n0 = len(OBJ); h, p = rd.uniform(h0, h1), rd.uniform(150, 190); c = rd.choice((W, W, W1, W2, W2, W3)); box(0, w, 0, p, 0, h, c, r=2.5); dos = rd.random()
+            if dos < .6: box(3, w - 3, -.8, 1, h * .74, h * .82, (W3, W)[c in (W2, W3)])
+            groupe(n0, pose(x, y0 + 26, z)); x += w + 1.2
+        if pen: n0 = len(OBJ); box(0, 28, 0, 170, 0, h1 - 6, W1, r=2.5); groupe(n0, pose(x + 2, y0 + 26, z) @ Matrix.Rotation(math.radians(-12), 4, 'Y')); x += 90
+        return x
+    livres(x0 + e + 2, x1 - e - 2, 1002, 226, 234)
+    livres(x0 + e + 2, 560, 1390, 190, 262, 1); lathe(790, 540, rond([(0, 0), (56, 0), (84, 70), (66, 150), (30, 190), (40, 214)]), W1, n=48, z=1390); lathe(930, 560, rond([(0, 0), (46, 0), (58, 40), (50, 92), (34, 130), (40, 150)]), W2, n=44, z=1390)
+    [box(200 + 300 * i, 470 + 300 * i, y0 + 24, y1 - 30, 1700, 1900, (W1, W, W2)[i % 3], r=16, seg=4) for i in range(2)]; livres(830, x1 - e - 2, 1700, 200, 250)
+    livres(x0 + e + 2, 760, 698, 190, 256, 1); n0 = len(OBJ); [box(-105, 105, -80, 80, 34 * k, 34 * k + 32, (W2, W, W1)[k], r=3) for k in range(3)]; groupe(n0, pose(935, 530, 698, 4))
+    lathe(290, 530, [(0, 0), (60, 0), (74, 60), (70, 62), (56, 8), (0, 8)], W2, n=44, z=394); livres(420, x1 - e - 2, 394, 190, 256)
+    [box(190 + 285 * i, 455 + 285 * i, y0 + 20, y1 - 30, 90, 330, (W2, W1, W)[i], r=16, seg=4) for i in range(3)]
+    for k in range(17):      # the dust on them, in small heaps: each goes away under the duster
+        n0 = len(OBJ); a = math.radians(90 + lerp(19, -17, (k + .5) / 17) + rd.uniform(-.5, .5)); r = 981 + rd.uniform(-66, 30); x, y = 600 + r * math.cos(a), -466 + r * math.sin(a)
+        for _ in range(34): b, q = rd.uniform(0, 6.283), rd.uniform(0, 1) ** .6; ell(x + 23 * q * math.cos(b), y + 74 * q * math.sin(b), 1235, rd.uniform(1.6, 5), rd.uniform(1.6, 5), rd.uniform(2, 3.4), rd.choice((W4, '#a3a19d', '#b9b7b3')), 6)
+        groupe(n0, None, (round(x), round(y), 1236), .1 * (k + 1))
+FORMES = dict(lingette=lingette, plumeau=plumeau, linge=linge_)
+SCENES = dict(jouets=jouets, lave_vaisselle=lave_vaisselle, buanderie=buanderie, table=table, garde=garde, lancer=lancer, vitre=vitre, placard=placard, canape=canape, tapis=tapis, bibliotheque=bibliotheque)

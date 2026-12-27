@@ -332,7 +332,7 @@ function objets(t) {
     o.matrixWorldNeedsUpdate = true
   })
 }
-const roule = (q, x, de = X0) => { for (let i = 0; i < 4; i++) q[ROUES_K[i]] = roues[i] * (x - de) / 48 / rad }      // the wheels, turned by the way made
+const roule = (q, x, de = X0, y = 0) => { for (let i = 0; i < 4; i++) q[ROUES_K[i]] = roues[i] * (x - de + (i % 3 ? y : -y)) / 48 / rad }      // the wheels, turned by the way made. y: the way made to the left, two of them turn the other way
 function place(q, x, y = 0, cap = 0) {      // every body of the robot, for these angles, One being at x, y and looking towards cap (degrees)
   pose(q); base.makeRotationZ(cap * rad).setPosition(x, y, 0)
   for (let i = 0; i < LI.length; i++) LI[i].BL.copy(base).multiply(LI[i].W)
