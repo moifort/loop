@@ -45,8 +45,8 @@ h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: i
 .film [data-de], .film [data-plan] { opacity: 0; visibility: hidden; will-change: transform, opacity }
 .signe { position: absolute; left: 20px; right: 20px; bottom: calc(var(--bouton, var(--pied)) + 102px); text-align: center; font-size: clamp(17px, 1.5vw, 24px); letter-spacing: -.015em; color: var(--doux) }
 .drapeau { width: 1.2em; height: .8em; margin-left: .25em; vertical-align: -.06em; border-radius: 2px; box-shadow: 0 0 0 1px #0f101317 }
-/* the company, under the « n » of the word and as wide as it (--n, --ln, --lino: one.js) */
-.marque { position: absolute; left: var(--n, 50%); top: var(--lino, 60vh); width: var(--ln, 200px); line-height: 0 } .marque svg { width: 100%; height: auto; fill: #b4b4b9 }
+/* the company, under the first leg of the « n » and as wide as it (--n, --ln, --lino: one.js) */
+.marque { position: absolute; left: var(--n, 50%); top: var(--lino, 60vh); width: var(--ln, 200px); line-height: 0 } .marque svg { width: 100%; height: auto; fill: var(--doux) }
 .mot { position: absolute; left: max(var(--marge), 50% - var(--contenu) / 2); top: 45%; margin-top: -.62em; font-weight: 600; font-size: clamp(34px, 3.2vw, 52px); line-height: 1.06; letter-spacing: -.035em; white-space: nowrap }
 /* the last words of the film stand on the floor line, level with the bottom of One's wheels (--roues: one.js) */
 .fin { top: auto; bottom: calc(100% - var(--roues, 66vh)); margin: 0 0 -5px; font-size: clamp(36px, 3.2vw, 54px) } h2 { font: inherit }
@@ -125,6 +125,10 @@ li i { position: relative; display: block } li img, li canvas, .cotes { position
 } @keyframes va { from { offset-distance: 0% } } @keyframes onde { from { opacity: .8 } to { opacity: 0; transform: scale(4.5) } } @keyframes allume { from { opacity: 0 } to { opacity: 1 } } @keyframes eteint { to { opacity: 0 } } @keyframes coche { from { opacity: 0; transform: scale(.3) } to { opacity: 1; transform: none } } @keyframes scan { 0% { opacity: 0 } 12%, 85% { opacity: 1 } 100% { opacity: 0; transform: translateY(225px) } }
 /* what One sees: the only dark card, its points are made of light. The brackets and the lines to the sensors are measures like the others, in white. The seventh is the mug */
 .nuit { background: radial-gradient(90% 80% at 50% 56%, #303136, #1b1c1f 55%, #101113); color: #fff } .nuit span { color: #a1a1a6 } .nuit .cotes { overflow: hidden } .nuit .cotes path { stroke: #fff; stroke-width: 2; stroke-linecap: round } .nuit .cotes g:nth-child(7) path { stroke: #ff5a14 }
+/* the network: One in the middle, the three key words on the right, lit one after the other while the scene plays */
+.cles { display: grid; gap: 16px; padding: 18px var(--p) var(--p) } .cles strong { display: block; font-weight: 600; font-size: clamp(19px, 1.75vw, 23px); line-height: 1.12; letter-spacing: -.03em } .cles small { display: block; margin-top: 4px; font-size: clamp(14px, 1.1vw, 15.5px); line-height: 1.36; color: #a1a1a6; text-wrap: pretty }
+@media (min-width: 735px) { .nuit.reseau { --mots: 30%; --d: 0% } .nuit.reseau i { -webkit-mask-image: none; mask-image: none } .cles { position: absolute; z-index: 1; right: 0; bottom: 0; width: 29%; gap: clamp(16px, 2.2vw, 26px); padding: 0 var(--p) calc(1.2 * var(--p)) 0 } }
+.vit + .cles p { animation: cle 1.1s both cubic-bezier(.2, .8, .2, 1) } .vit + .cles p:nth-child(1) { animation-delay: 2.1s } .vit + .cles p:nth-child(2) { animation-delay: 3.7s } .vit + .cles p:nth-child(3) { animation-delay: 5.3s } @keyframes cle { from { opacity: 0; transform: translateY(12px) } }
 @supports (animation-timeline: view()) { .grille li, .bande { animation: vient linear both; animation-timeline: view(); animation-range: entry 0% entry 45% } @keyframes vient { from { opacity: 0; transform: translateY(44px) } } }
 /* the crowd: a tall stretch of page, whose screen stays in sight while the camera goes back */
 #maison > #simulation { max-width: none; margin: 0 calc(-1 * var(--marge)); height: 420vh } .ecran { position: sticky; top: 0; height: 100vh; overflow: hidden; --c: 0 } .ecran::before { content: ''; position: absolute; inset: 0; background: linear-gradient(#fff 34%, #f3f4f6 88%, #fff); opacity: calc(1 - var(--c)) } @supports (height: 100svh) { .ecran { height: 100svh } }

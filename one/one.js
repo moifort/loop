@@ -388,14 +388,9 @@ function rail() {
   const bout = (x, y, z = 0) => { const p = new V3(x, y, z).project(camS); return [(1 + p.x) / 2 * W, (1 - p.y) / 2 * H] }      // where a point of the floor is in the picture
   vise(camS, K.at(-1), 0, 0, 0); if (!portrait) racine.style.setProperty('--bouton', Math.round(Math.max(62, Hv - achat.offsetHeight - Math.min(bas, bout(...COIN)[1] + 26) - 75)) + 'px')      // under the picture, with room left for the arrow
   RG_CAM = vers(portrait ? CAM_GARE : CAM.at(-1)); vise(camS, K.at(-1), 0, 0, 0); racine.style.setProperty('--roues', Math.round(bout(-250, -125)[1]) + 'px')
-  { // the name of the company, under the « n » and exactly as wide, between the floor and the words. The big word goes up to leave it room; on a low screen, where it cannot, it gets smaller
-    const g = X0 + RG.R + ESP, signe = $('.film .signe').offsetTop, air = clamp(.05 * Hv, 16, 50); let x, l, h, sol
-    for (let i = 0; i < 40; i++) {
-      vise(camS, K[0], X0, 0, 0); x = bout(g, -44, BAS)[0]; l = bout(g + LN, -44, BAS)[0] - x; h = l * 811 / 1734; sol = bout(0, -200)[1]
-      const trop = sol + h + 2 * air - signe, place = bout(g, -44, RG.cz + RG.R)[1] - 78; if (trop < 1) break
-      for (const k of [K[0], K[1]]) if (place > 1) k[7] -= Math.min(trop, place) / H; else k[5] += .03
-    }
-    for (const [n, v] of [['--n', x], ['--ln', l], ['--lino', sol + Math.min(air, (signe - sol - h) / 2)]]) racine.style.setProperty(n, v.toFixed(1) + 'px')
+  { // the name of the company, right under the first leg of the « n » and exactly as wide
+    vise(camS, K[0], X0, 0, 0); const g = X0 + RG.R + ESP, [x, y] = bout(g, -44, BAS), l = bout(g + EP, -44, BAS)[0] - x
+    for (const [n, v] of [['--n', x], ['--ln', l], ['--lino', y + .24 * l]]) racine.style.setProperty(n, v.toFixed(1) + 'px')
   }
   GARE = 900; if (portrait) RG_CAM[0] += GARE; vise(camS, RG_CAM, 0, 0, 0); RG_CAM[6] += .5 - bout(GARE, 0)[0] / W; vise(camS, RG_CAM, 0, 0, 0);      // One rolls straight ahead and the camera goes along: the charger ends in the middle of the page, over the button
   const jante = () => { let y = 0; for (let i = 0; i < 24; i++) y = Math.max(y, bout(GARE + RJ * Math.cos(i * Math.PI / 12), RJ * Math.sin(i * Math.PI / 12))[1]); return y }, trop = jante() + 26 - achat.offsetTop      // the lowest point of the ring of light
