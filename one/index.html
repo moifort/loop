@@ -23,8 +23,6 @@
   <a href="../nano/caracteristiques/" data-en="Tech Specs">Caractéristiques</a>
 </div></nav>
 
-<div id="scene" aria-hidden="true"><canvas id="nano"></canvas></div>
-
 <div id="attente" role="status" aria-label="Chargement"><div class="anneau">
   <svg class="piste" viewBox="-320 -320 640 640"><path d="M0 261 A261 261 0 0 0 0 -261 A261 261 0 0 0 0 261" pathLength="1"/></svg>
   <img src="attente.webp" alt="" width="1000" height="1164">
@@ -49,7 +47,9 @@
 
 <main>
   <!-- data-de, data-a: when a text comes in and goes, in seconds of the film. data-plan: the room it belongs to, it is cut with it (COUPES in one.js), only the first one fades in -->
-  <header class="film">
+  <!-- the page scrolls past the film in two times: One first goes to its charger, tied to the scroll (`s` in one.js), then the rest of the page comes up -->
+  <header class="film"><div class="plateau">
+    <div id="scene" aria-hidden="true"><i class="fond"></i><canvas id="nano"></canvas></div>
     <h1>One</h1>
     <p class="signe" data-de="2.4" data-a="4.9"><span data-en="The first consumer robot made&nbsp;in&nbsp;France">Le premier robot grand public made&nbsp;in&nbsp;France</span>&nbsp;<svg class="drapeau" viewBox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"/><path fill="#000091" d="M0 0h10v20H0z"/><path fill="#e1000f" d="M20 0h10v20H20z"/></svg></p>
     <p class="mot" data-plan="0" data-en="Toys.">Les jouets.</p>
@@ -58,9 +58,10 @@
     <p class="mot" data-plan="3" data-en="The remote.">La télécommande.</p>
     <p class="mot" data-plan="4" data-a="17.3" data-en="Dishes.">La vaisselle.</p>
     <div class="mot fin" data-de="17.8"><h2 data-en="One gesture.<br>The whole house.">Un seul geste.<br>Toute la maison.</h2><p class="liens"><a href="#" data-va="0"><span data-en="Watch again">Revoir</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 10a6.2 6.2 0 1 1-2-4.55M14.6 2.4v3.4h-3.4"/></svg></a><a href="../nano/caracteristiques/"><span data-en="Tech specs">Caractéristiques</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4.5 13.5 10 8 15.5"/></svg></a></p></div>
+    <p class="mot" id="recharge" data-en="Then it charges<br>on its own.">Puis il se recharge<br>tout seul.</p>
     <div class="achat" data-de="2.7"><a class="plein" href="#precommande" data-en="Pre-order">Précommander</a><p data-en="Estimated delivery in 2028">Livraison estimée en 2028</p></div>
     <button id="suite" type="button" aria-label="Suite" data-en-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
-  </header>
+  </div></header>
 
   <section id="maison">
     <h2 data-en="You come home.<br>It’s already tidy.">Vous rentrez.<br>C’est déjà rangé.</h2>

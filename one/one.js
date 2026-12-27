@@ -89,6 +89,19 @@ const CAM = [
   { t: FIN, c: [70, -60, 700], az: -72, el: 17, w: 1900, h: 1500, a: MI, p: PH, f: 24, m: { w: 1500 } },
 ]
 
+/* ---------- the scroll: s goes from 0 to 1 while the film stays in place. The room goes down through the floor, One folds itself up again and rolls onto its charger ---------- */
+let s = 0, sB = 0      // sB: where the page is, s: what is shown, a little behind
+const GARE = 1500, part = (a, b) => adouci(clamp((s - a) / (b - a), 0, 1)), ici = t => P.x(t) + GARE * part(.22, .86)      // the charger lies GARE mm ahead of where One is
+const CAM_GARE = { c: [70, -40, 420], az: -76, el: 15, w: 1760, h: 1160, a: MI, p: PH, f: 24, m: { w: 1480 } }
+// folding: the film's own path, backwards, from wherever the arm is. Two short cuts: it does not go back down into the sink, nor down to the floor
+let REPLI = null
+function repli(t) {
+  if (REPLI?.t === t) return REPLI
+  const l = [t], q = u => JOINTS.map(j => P[j](u)), bas = t > 9.6 ? 7.8 : t; for (let u = 14.4; u > 9.5; u -= .4) if (u < t - .2) l.push(u); if (bas < t) l.push(7.8); for (let u = 7.7; u > 5.65; u -= .1) if (u < bas - .05) l.push(u)
+  const K = l.map(q), U = [0]; for (let i = 1; i < K.length; i++) U[i] = U[i - 1] + Math.max(.5, ...K[i].map((v, n) => Math.abs(v - K[i - 1][n]) * (n === 6 ? .3 : 1)))
+  return REPLI = { t, L: U.at(-1), f: K.length > 1 ? JOINTS.map((_, n) => courbe(U, K.map(k => k[n]))) : JOINTS.map((_, n) => () => K[0][n]) }
+}
+
 let bouchee = performance.now()
 const _mc = new MessageChannel(), _mq = []
 _mc.port1.onmessage = () => { const f = _mq.shift(); if (f) f() }
@@ -287,11 +300,13 @@ const matD = mat({ vertexColors: true, roughness: .5, side: T.DoubleSide, clippi
   const g = new T.Group(); g.position.x = [0, P.x(11.2), P.x(12.3), P.x(13.5), P.x(FIN)][i]; monde.add(g)
   const l = FILM[nom].map(({ G, piv }) => { const m = new T.Mesh(G, matD); m.position.set(...piv); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; g.add(m); return m }); return { g, l }
 })
-const MONTENT = PRES[0].l.map(m => { const { start: s, count: n } = m.geometry.drawRange, p = m.geometry.attributes.position, ix = m.geometry.index; let h = 0; for (let i = s; i < s + n; i++) h = Math.max(h, p.getZ(ix.getX(i))); return { m, x: m.position.x, z: m.position.z, haut: m.position.z + h } })
+const sommet = m => { const { start: a, count: n } = m.geometry.drawRange, p = m.geometry.attributes.position, ix = m.geometry.index; let h = 0; for (let i = a; i < a + n; i++) h = Math.max(h, p.getZ(ix.getX(i))); return m.position.z + h }
+for (const p of PRES) p.h = 1.05 * Math.max(...p.l.map(sommet))
+const MONTENT = PRES[0].l.map(m => ({ m, x: m.position.x, z: m.position.z, haut: sommet(m) }))
 for (const a of MONTENT) a.h = 1.06 * Math.max(...MONTENT.filter(b => Math.abs(a.x - b.x) < 180).map(b => b.haut))      // things on top of each other come up together
 function montent(t) { for (const { m, x, z, h } of MONTENT) { const u = clamp((t - COUPES[0] - .35 * x / 1000) / 1.7, 0, 1); m.visible = u > 0; m.position.z = z - h * (1 - adouci(1 - (1 - u) ** 2)) } }
 // the thing in the hand
-const CHOSES = FORMES.map(nom => { const o = new T.Mesh(FILM[nom][0].G, mat({ vertexColors: true, roughness: nom === 'serviette' ? .95 : .42, side: T.DoubleSide })); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.matrixAutoUpdate = false; o.visible = false; monde.add(o); return o })
+const CHOSES = FORMES.map(nom => { const o = new T.Mesh(FILM[nom][0].G, mat({ vertexColors: true, roughness: nom === 'serviette' ? .95 : .42, side: T.DoubleSide, clippingPlanes: matD.clippingPlanes, clipShadows: true })); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.matrixAutoUpdate = false; o.visible = false; monde.add(o); return o })
 
 /* ---------- one frame ---------- */
 const m1 = new M4(), p1 = new V3(), q1 = new Q4(), v1 = new V3(), base = new M4(), roues = [1, 1, -1, -1], ROUES_K = ['tour_avant_gauche', 'tour_arriere_gauche', 'tour_avant_droite', 'tour_arriere_droite']
@@ -301,37 +316,68 @@ const mainA = t => { const o = {}; for (const k of JOINTS) o[k] = P[k](t); retur
 const REL = [[PRISE + .1, 0], [11.2, 0], [12.3, 0, 88], [13.5, 0], [POSE, 35]].map(([t, a, d = 0], i) => { const H = mainA(t), e = H.elements, M = i ? new M4().makeRotationZ(Math.atan2(-e[1], -e[0]) + a * rad) : new M4().makeRotationFromQuaternion(POSEE); return H.clone().invert().multiply(M.setPosition(i ? grip(t) : new V3(BALLE.x, BALLE.y, 34))).multiply(new M4().makeTranslation(d, 0, 0)) })
 const POSEE_M = mainA(POSE).multiply(REL[4])
 function objets(t) {
-  const n = plan(t), main = LI[nomL.paume].BL; PRES.forEach(({ g }, i) => { g.visible = i === n }); if (!n) montent(t)
+  const n = plan(t), main = LI[nomL.paume].BL, d = part(0, .24), libre = 1 - part(0, .1); PRES.forEach(({ g, h }, i) => { g.visible = i === n && d < 1; g.position.z = -h * d }); if (!n) montent(t)
   CHOSES.forEach((o, i) => {
-    o.visible = i === Math.max(0, n) && t > 2.5 + CHUTE.de; if (!o.visible) return
-    if (i === 0 && t < PRISE + .1) { chute(t - 2.5, o); o.updateMatrix() } else if (i === 4 && t > POSE) o.matrix.copy(POSEE_M); else o.matrix.copy(main).multiply(REL[i])
+    const seul = i === 0 && t < PRISE + .1 || i === 4 && t > POSE      // on the floor or in the sink: it goes down too. In the hand: it fades to nothing
+    o.visible = i === Math.max(0, n) && t > 2.5 + CHUTE.de && (seul ? d < 1 : libre > .01); if (!o.visible) return
+    if (i === 0 && seul) { chute(t - 2.5, o); o.position.z -= 80 * d; o.updateMatrix() } else if (seul) { o.matrix.copy(POSEE_M); o.matrix.elements[14] -= PRES[4].h * d } else { o.matrix.copy(main).multiply(REL[i]); if (libre < 1) o.matrix.multiply(m1.makeScale(libre, libre, libre)) }
     o.matrixWorldNeedsUpdate = true
   })
 }
 function figure(t) {
-  const x = P.x(t); for (const j of JOINTS) qCur[j] = P[j](t)
+  const x = ici(t), r = s > 0 && repli(t), u = r && r.L * part(.02, .72); JOINTS.forEach((j, n) => { qCur[j] = r ? r.f[n](u) : P[j](t) })
   for (let i = 0; i < 4; i++) qCur[ROUES_K[i]] = roues[i] * (x - X0) / 48 / rad
   pose(qCur); base.makeTranslation(x, 0, 0)
   for (let i = 0; i < LI.length; i++) LI[i].BL.copy(base).multiply(LI[i].W)
   for (let i = 0; i < C.length; i++) { const b = C[i]; m1.copy(LI[b.l].BL).multiply(b.loc); b.lot.setMatrixAt(b.id, m1); b.M4.copy(m1) }
   lettres.visible = t < DEPART + 1.6
-  if (lettres.visible) for (let i = 0; i < 2; i++) { const m = LET[i], monte = 1 - (1 - clamp((t - 1.05 - .16 * i) / 1.55, 0, 1)) ** 4, part = adouci(clamp((t - DEPART + .1 - .14 * i) / .8, 0, 1)), s = t - 2.5, b = i === 1 && s > 0 ? 22 * Math.exp(-5.5 * s) * Math.sin(s * 21) : 0; m.visible = monte > 0 && part < 1; m.position.z = BAS - b - (1 - monte + part) * 1.12 * (BAS + 2 * RG.R) }
-  objets(t)
+  if (lettres.visible) for (let i = 0; i < 2; i++) { const m = LET[i], monte = 1 - (1 - clamp((t - 1.05 - .16 * i) / 1.55, 0, 1)) ** 4, sort = Math.max(adouci(clamp((t - DEPART + .1 - .14 * i) / .8, 0, 1)), part(.05 * i, .19 + .05 * i)), c = t - 2.5, b = i === 1 && c > 0 ? 22 * Math.exp(-5.5 * c) * Math.sin(c * 21) : 0; m.visible = monte > 0 && sort < 1; m.position.z = BAS - b - (1 - monte + sort) * 1.12 * (BAS + 2 * RG.R) }
+  objets(t); gare(t)
+}
+
+/* ---------- the charger, made from its CAD (nano/source/station.py): its plate, its wire and its box. One rolls over the plate; the ring on the floor fills up, the battery too ---------- */
+const VERT = '#1fcf74', RJ = 640, borne = new T.Group(), ONDES = [], JAUGE = []; borne.visible = false; monde.add(borne)
+let phase = 0, PILE = null
+async function installe() {
+  const o = await (await fetch('station.bin')).arrayBuffer(), n = new Uint32Array(o, 0, 1)[0], z = 4 + n, sm3 = c => new T.MeshStandardMaterial({ color: c, roughness: .55, clippingPlanes: matD.clippingPlanes }), pose = m => { m.castShadow = m.receiveShadow = true; borne.add(m); return m }
+  for (const p of JSON.parse(new TextDecoder().decode(new Uint8Array(o, 4, n)))) {
+    if (p.n === 'cable_plaque' || p.n === 'bobine_emettrice') continue
+    const v = new Uint16Array(o, z + p.v, p.nv * 4), xyz = new Float32Array(p.nv * 3); for (let i = 0; i < p.nv; i++) for (let c = 0; c < 3; c++) xyz[i * 3 + c] = p.o[c] + v[i * 4 + c] / 65535 * p.s
+    const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(xyz, 3)); G.setAttribute('normal', new T.BufferAttribute(new Int8Array(o, z + p.k, p.nv * 4), 4, true)); G.setIndex(new T.BufferAttribute(new Uint16Array(o, z + p.i, p.ni), 1))
+    const m = pose(new T.Mesh(G, sm3(p.c))); if (/^(boitier|pieds)/.test(p.n)) { m.rotation.z = Math.PI; m.position.set(28, 110, 0) }
+  }
+  pose(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[8, 0, 5], [60, 0, 3.4], [330, 0, 3.4], [395, 0, 12]].map(p => new V3(...p))), 32, 3.2, 8), sm3('#c4c8ce')))
+  const plat = (g, c, r) => { const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: c, toneMapped: false, transparent: true, depthWrite: false, side: T.DoubleSide })); m.renderOrder = r; m.layers.set(1); borne.add(m); return m }, cercle = (l, c) => { const m = plat(new T.RingGeometry(RJ - l, RJ + l, 180, 1, Math.PI * .75, -2 * Math.PI), c, 5); m.position.z = 5; return m }
+  borne.piste = cercle(7, '#cdd3db'); for (const [l, a] of [[9, 1], [20, .2], [38, .1]]) { const m = cercle(l, VERT); m.userData.o = a; JAUGE.push(m) }
+  for (let i = 0; i < 4; i++) { const m = plat(new T.RingGeometry(.94, 1, 80), VERT, 4); m.position.set(-60, 0, 4); ONDES.push(m) }
+  const b = C.find(b => b.f === 'batterie'), S = b.lot.geometry, { indexStart, indexCount } = b.lot.getGeometryRangeAt(b.lot.getGeometryIdAt(b.id)), G = new T.BufferGeometry(); for (const k of ['position', 'normal', 'lum']) G.setAttribute(k, S.attributes[k]); G.setIndex(S.index); G.setDrawRange(indexStart, indexCount)
+  const u = { uOn: { value: 0 }, uCh: { value: 0 }, uBat: { value: 0 }, uZ0: { value: b.geo.o[2] }, uH: { value: b.geo.e[2] } }, m = new T.Mesh(G, new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2,
+    vertexShader: 'uniform float uZ0, uH; attribute vec2 lum; varying vec3 vO; varying float vL, vH; void main() { vL = lum.y; vO = normal; vH = clamp((position.z - uZ0) / uH, 0., 1.); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: 'uniform float uOn, uCh, uBat; varying vec3 vO; varying float vL, vH; void main() { float lim = uCh * 1.12, fill = 1. - smoothstep(lim - .12, lim, vH); vec3 o = abs(normalize(vO)); float f = (o.z > .7 ? 1. : o.y > .7 ? .86 : .7) * mix(.68, 1., vL); float a = uOn * fill * (.84 + .14 * uBat); if (a <= .004) discard; gl_FragColor = vec4(mix(vec3(.14, .84, .47), vec3(.42, 1., .68), .3 + .5 * uBat) * f, a); }' }))
+  m.matrixAutoUpdate = m.frustumCulled = m.visible = false; m.layers.set(1); m.renderOrder = 3; monde.add(m); PILE = { b, u, m }
+}
+function gare(t) {
+  borne.visible = PILE && s > .1; if (!PILE) return
+  const on = part(.84, .92), ch = part(.84, 1), n = part(.1, .3); PILE.m.visible = on > 0; if (!borne.visible) return
+  borne.position.set(P.x(t) + GARE, 0, -60 * (1 - n)); borne.piste.material.opacity = .8 * part(.3, .6); borne.piste.visible = n >= 1
+  for (const m of JAUGE) { m.visible = ch > 0; m.material.opacity = m.userData.o; m.geometry.setDrawRange(0, 6 * Math.round(180 * ch)) }
+  ONDES.forEach((m, i) => { if (m.visible = on > 0) { const u = (phase + i / 4) % 1; m.scale.setScalar(90 + 500 * u); m.material.opacity = on * .75 * (1 - u) ** 1.5 * Math.min(1, u * 8) } })
+  const u = PILE.u; u.uOn.value = on; u.uCh.value = ch; u.uBat.value = .5 + .5 * Math.sin(phase * 2 * Math.PI); PILE.m.matrix.copy(PILE.b.M4); PILE.m.matrixWorldNeedsUpdate = true
 }
 
 /* ---------- camera and light ---------- */
-let W = 1, H = 1, Hv = 1, portrait = false, RAIL = [], orbite = { a: 0, e: 0, va: 0 }, lumX = 1e9
+let W = 1, H = 1, Hv = 1, portrait = false, RAIL = [], orbite = { a: 0, e: 0, va: 0 }, lumX = 1e9, RG_CAM = []
 const vCam = new Float64Array(9)
 function rail() {
-  const K = CAM.map(k => { k = { ...k, ...(k.c === 'mot' ? MOT : {}), ...(portrait && k.m || {}) }; const z = (portrait ? k.p : k.a).map(v => v ?? 1 - 190 / Hv); return [...k.c, k.az, k.el, Math.log(Math.max(k.w / (z[2] - z[0]) / W, k.h / (z[3] - z[1]) / Hv)), (z[0] + z[2]) / 2, (z[1] + z[3]) / 2 * Hv / H, k.f || 20] })
+  const vers = k => { k = { ...k, ...(k.c === 'mot' ? MOT : {}), ...(portrait && k.m || {}) }; const z = (portrait ? k.p : k.a).map(v => v ?? 1 - 190 / Hv); return [...k.c, k.az, k.el, Math.log(Math.max(k.w / (z[2] - z[0]) / W, k.h / (z[3] - z[1]) / Hv)), (z[0] + z[2]) / 2, (z[1] + z[3]) / 2 * Hv / H, k.f || 20] }, K = CAM.map(vers); RG_CAM = vers(CAM_GARE)
   RAIL = K[0].map((_, n) => courbe(CAM.map(k => k.t), K.map(k => k[n])))
 }
 function cadre(t) {
-  for (let i = 0; i < 9; i++) vCam[i] = RAIL[i](t)
+  const g0 = part(.02, .8); for (let i = 0; i < 9; i++) vCam[i] = lerp(RAIL[i](t), RG_CAM[i], g0)
   if (window.ONE && ONE.vueFixe) { const v = ONE.vueFixe; vCam.set([...v.c, v.az, v.el, Math.log(v.h / H), .5, .5, 24]) }      // for source/film/images.mjs
   const ic = adouci(clamp((t - .45) / 2.05, 0, 1))      // the first picture is the loader's: One alone, in the middle
   if (ic < 1) { const de = [0, 0, RG.cz, -90, 0, Math.log(2 * RG.R / ANNEAU.d), ANNEAU.x / W, ANNEAU.y / H, 2 * Math.atan(RG.R / ANNEAU.d * H / 4125) / rad]; for (let i = 0; i < 9; i++) vCam[i] = lerp(de[i], vCam[i], ic) }
-  const x = P.x(t), cx = x + vCam[0], cy = vCam[1], cz = vCam[2], dist = Math.exp(vCam[5]) * H / 2 / Math.tan(vCam[8] * rad / 2), A = (vCam[3] + orbite.a) * rad, E = clamp(vCam[4] + orbite.e, .5, 60) * rad
+  const x = ici(t), cx = x + vCam[0], cy = vCam[1], cz = vCam[2], dist = Math.exp(vCam[5]) * H / 2 / Math.tan(vCam[8] * rad / 2), A = (vCam[3] + orbite.a) * rad, E = clamp(vCam[4] + orbite.e, .5, 60) * rad
   cam.fov = vCam[8]; cam.aspect = W / H; cam.setViewOffset(W, H, W / 2 - vCam[6] * W, H / 2 - vCam[7] * H, W, H); cam.near = Math.max(60, dist - 4500); cam.far = dist + 9000
   cam.position.set(cx + Math.cos(A) * Math.cos(E) * dist, cy + Math.sin(A) * Math.cos(E) * dist, cz + Math.sin(E) * dist); cam.lookAt(cx, cy, cz); cam.updateMatrixWorld(); cam.updateProjectionMatrix()
   // the light goes along with One, by whole steps of the shadow's grid: it does not shimmer
@@ -343,21 +389,24 @@ Object.assign(cle.shadow.camera, { left: -1900, right: 1900, top: 1800, bottom: 
 
 /* ---------- words ---------- */
 // the name of a room (data-plan) comes and goes with it, at once. The other words fade, and so does the first name when it comes in
-const TXT = $$('.film [data-de], .film [data-plan]').map(el => { const n = el.dataset.plan; return { el, sec: +n > 0, net: !!n && !el.dataset.a, d: n ? .9 : .5, a: +(n ? COUPES[n] + (+n ? 0 : .4) : el.dataset.de), b: +(el.dataset.a ?? COUPES[+n + 1] ?? 99), o: -1 } }), racine = document.documentElement
+const TXT = $$('.film [data-de], .film [data-plan]').map(el => { const n = el.dataset.plan; return { el, sec: +n > 0, net: !!n && !el.dataset.a, d: n ? .9 : .5, fixe: el.classList.contains('achat'), a: +(n ? COUPES[n] + (+n ? 0 : .4) : el.dataset.de), b: +(el.dataset.a ?? COUPES[+n + 1] ?? 99), o: -1 } }), racine = document.documentElement, fond = $('.fond')
+TXT.push({ el: $('#recharge'), gare: true, o: -1 })      // the scroll's own words
 function habille(t) {
-  for (const s of TXT) {
-    const e = s.sec ? +(t >= s.a) : sm(s.a, s.a + s.d, t), v = s.net ? +(t < s.b) : 1 - sm(s.b, s.b + .3, t), o = Math.round(e * v * 1000) / 1000; if (o === s.o) continue
-    s.o = o; s.el.style.opacity = o; s.el.style.visibility = o ? 'visible' : 'hidden'; s.el.style.transform = `translate3d(0,${((1 - e) * 34 - (1 - v) * 22).toFixed(1)}px,0)`
+  for (const x of TXT) {
+    const e = x.gare ? sm(.6, .78, s) : x.sec ? +(t >= x.a) : sm(x.a, x.a + x.d, t), v = x.gare ? 1 : (x.net ? +(t < x.b) : 1 - sm(x.b, x.b + .3, t)) * (x.fixe ? 1 : 1 - sm(.01, .12, s)), o = Math.round(e * v * 1000) / 1000; if (o === x.o) continue
+    x.o = o; x.el.style.opacity = o; x.el.style.visibility = o ? 'visible' : 'hidden'; x.el.style.transform = `translate3d(0,${((1 - e) * 34 - (1 - v) * 22).toFixed(1)}px,0)`
   }
+  fond.style.opacity = 1 - sm(.5, 1, s)
   const m = t > 1.7; if (m !== habille.m) racine.classList.toggle('menu', habille.m = m); const f = t >= FIN - .9; if (f !== habille.f) racine.classList.toggle('fini', habille.f = f)
 }
 
 /* ---------- loop: it draws only when something moves ---------- */
+const scn = $('.plateau')
 let t = 0, joue = false, sale = true, avant = 0, rafId = 0, pret = false, couvert = false, lent = .012, nLents = 0, maxFinesse = Math.min(devicePixelRatio, 2), finesse = maxFinesse, ANNEAU, lastW = 0
 function reveil() { if (!pret || rafId || document.hidden) return; avant = performance.now(); rafId = requestAnimationFrame(boucle) }
 function taille(force) {
   // Hv: the height really in sight, where the words stand. On a phone the picture goes on behind the browser's bar, but nothing must be framed there
-  const nw = innerWidth, nh = toile.clientHeight || innerHeight, hv = Math.min(nh, $('.film').clientHeight || nh); if (!force && petit && nw === lastW && Math.abs(nh - H) < 160 && Math.abs(hv - Hv) < 24) return
+  const nw = innerWidth, nh = toile.clientHeight || innerHeight, hv = Math.min(nh, scn.clientHeight || nh); if (!force && petit && nw === lastW && Math.abs(nh - H) < 160 && Math.abs(hv - Hv) < 24) return
   lastW = nw; W = nw; H = nh; Hv = hv; portrait = W / H < .9; maxFinesse = Math.min(devicePixelRatio, 2); finesse = Math.min(finesse, maxFinesse); rendu.setPixelRatio(finesse); rendu.setSize(W, H, false)
   prepareChute(MOT.c[2] + 60 + (portrait ? .5 : .52) * H * Math.max(MOT.w / (portrait ? .86 : .8) / W, MOT.h / .7 / Hv)); rail()
   const a = $('#attente .anneau')?.getBoundingClientRect(); if (a && a.width) ANNEAU = { x: a.x + a.width / 2, y: a.y + a.height / 2, d: a.width * 2 * RG.R / 640 }; else { const d = Math.min(H * .44, W * .58); ANNEAU = { x: W / 2, y: H / 2 - d * .12, d: d * 2 * RG.R / 640 } }
@@ -367,43 +416,47 @@ function image(tout) {
   figure(t); cadre(t)
   if (petit) { const mm = Math.exp(vCam[5]) / finesse, n = mm > (niveau ? 1 : 1.15) ? 1 : 0; if (n !== niveau) niveler(niveau = n) }      // under one pixel of difference
   const n = plan(t); if (n !== image.n) { image.n = n; tout = true }      // no shadow of the room before is left after a cut
-  const g = sm(DEPART, DEPART + 2, t), o = adouci(clamp((t - .05) / .95, 0, 1)); contact.voir(P.x(t) + lerp(MOT.c[0], 260, g), 260 * g, .62 * o, .2 * o, sombre, true, true, tout)
+  const g = sm(DEPART, DEPART + 2, t), o = adouci(clamp((t - .05) / .95, 0, 1)); contact.voir(ici(t) + lerp(MOT.c[0], 260, g), 260 * g, .62 * o, .2 * o, sombre, true, true, tout)
   rendu.shadowMap.needsUpdate = true; rendu.render(scene, cam); habille(t)
 }
 function boucle(ici) {
   const brut = Math.max(0, (ici - avant) / 1000), dt = Math.min(.05, brut), o = orbite; avant = ici; rafId = 0
-  if (joue && !couvert) { t = Math.min(FIN, t + dt); if (t >= FIN) joue = false; sale = true }
+  if (s !== sB) { s = doux || couvert || Math.abs(sB - s) < .0005 ? sB : s + (sB - s) * (1 - Math.exp(-7 * dt)); sale = true }
+  if (s > .84 && PILE && !doux && !couvert) { phase = (phase + dt * .55) % 1; sale = true }
+  const court = joue && !couvert && (!s || t < DEPART - .2)      // the film waits while the page is scrolled, but the word is written to the end
+  if (court) { t = Math.min(FIN, t + dt); if (t >= FIN) joue = false; sale = true }
   if (!o.tient && (Math.abs(o.a) + Math.abs(o.e) > .02 || Math.abs(o.va) > .02)) { const f = Math.exp(-3.2 * dt); o.a = o.a * f + o.va * dt * 60; o.e *= f; o.va *= f; sale = true }
   if (sale && !couvert) {
     sale = false; image()
     if (brut > .003 && brut < .08) { lent += (brut - lent) * .06; if (lent > .024 && finesse > 1.25) { if (++nLents > 24) { finesse = Math.max(1.25, finesse - .25); nLents = 0; lent = .014; rendu.setPixelRatio(finesse); rendu.setSize(W, H, false); sale = true } } else nLents = 0 }
   }
-  if ((sale || (joue && !couvert) || o.tient || Math.abs(o.a) + Math.abs(o.e) + Math.abs(o.va) > .02) && !document.hidden) rafId = requestAnimationFrame(boucle)
+  if ((sale || court || s !== sB || o.tient || Math.abs(o.a) + Math.abs(o.e) + Math.abs(o.va) > .02) && !document.hidden) rafId = requestAnimationFrame(boucle)
 }
 function va(x) { t = x; joue = !doux; sale = true; if (doux) t = FIN; reveil() }
 
 /* ---------- hand: turn around a little ---------- */
 let px = 0, py = 0
-const scn = $('.film')
 scn.addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; orbite.tient = true; orbite.va = 0; px = e.clientX; py = e.clientY; racine.classList.add('tient'); reveil() })
 addEventListener('pointermove', e => { if (!orbite.tient) return; const dx = e.clientX - px, dy = e.clientY - py, lim = 40, k = .2 * (dx * orbite.a < 0 ? 1 - Math.min(1, Math.abs(orbite.a) / lim) ** 2 : 1); px = e.clientX; py = e.clientY; orbite.a = clamp(orbite.a - dx * k, -lim, lim); if (e.pointerType === 'mouse') orbite.e = clamp(orbite.e + dy * .1, -6, 18); sale = true; reveil() })
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (orbite.tient) { orbite.tient = false; racine.classList.remove('tient'); reveil() } })
-// scrolling down: the picture and its words go up together, slower than the page, and fade into the white. Out of sight, the film waits
-const decor = $('#scene')
+const film = $('.film')
 function couvre() {
-  const h = scn.offsetHeight, y = Math.max(0, scrollY), o = 1 - sm(.03, .5, y / h), c = o <= 0
-  if (o !== couvre.o) { couvre.o = o; decor.style.opacity = scn.style.opacity = o; toile.style.transform = scn.style.transform = doux || !y ? '' : `translate3d(0,${(-.3 * Math.min(y, h * .5)).toFixed(1)}px,0)` }
-  if (c !== couvert) { couvert = scn.inert = c; decor.style.visibility = c ? 'hidden' : ''; if (!c) sale = true; reveil() }
-  racine.classList.toggle('bas', y > 40)
+  const y = Math.max(0, scrollY), h = film.offsetHeight, course = h - scn.offsetHeight, c = y > h - 60; sB = clamp(y / course, 0, 1)
+  if (c !== couvert) { couvert = c; if (!c) sale = true }
+  reveil(); racine.classList.toggle('bas', y > course + 40)
 }
+// the arrow: One goes to its charger at its own pace, whatever the browser's smooth scroll does. Any gesture takes over
+let glisse = 0
+function descend(y1, ms) { const y0 = scrollY, t0 = performance.now(), n = ++glisse; if (doux) return scrollTo(0, y1); requestAnimationFrame(function k(x) { if (n !== glisse) return; const u = clamp((x - t0) / ms, 0, 1); scrollTo(0, lerp(y0, y1, u < .5 ? 2 * u * u : 1 - 2 * (1 - u) ** 2)); if (u < 1) requestAnimationFrame(k) }) }
+for (const n of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(n, () => glisse++, { passive: true })
 addEventListener('scroll', couvre, { passive: true }); addEventListener('resize', () => taille(false)); document.addEventListener('visibilitychange', () => { racine.classList.toggle('cache', document.hidden); if (!document.hidden) reveil() })
 
 /* ---------- opening: the loader's picture gives way to the same One in 3D. The whole film is drawn once ahead, behind it, so that nothing stutters ---------- */
 const attente = $('#attente'); history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); chargement.va(.86); await rendu.compileAsync(scene, cam)
 for (const [i, x] of [3, 9, 11.2, 12.3, 13.5, 16].entries()) { t = x; image(true); chargement.va(.88 + .02 * i); await souffle(true) }
 t = doux ? FIN : 0; image(true); chargement.va(1); await chargement.fini
-pret = true; racine.classList.add('pret'); va(0); setTimeout(() => attente.remove(), 1200)
+pret = true; racine.classList.add('pret'); va(0); installe().then(() => rendu.compileAsync(scene, cam)).then(() => { sale = true; reveil() }).catch(() => {}); setTimeout(() => attente.remove(), 1200)
 for (const a of $$('[data-va]')) a.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: doux ? 'auto' : 'smooth' }); va(+a.dataset.va) })
-$('#suite').addEventListener('click', () => scrollTo({ top: $('#maison').offsetTop, behavior: doux ? 'auto' : 'smooth' }))
+$('#suite').addEventListener('click', () => { const fin = film.offsetHeight - scn.offsetHeight; if (scrollY < fin - 4) descend(fin, 3600 * (1 - scrollY / fin) + 400); else descend($('#maison').offsetTop, 900) })
 for (const a of $$('a[href="#precommande"]')) a.addEventListener('click', e => { e.preventDefault(); $('#precommande').showModal() })
-window.ONE = { get t() { return t }, FIN, va(x) { t = x; joue = false; sale = false; image(true) }, joue: va, C, LI, nomL, P, cam, orbite, bras, grip, CHOSES, PRES }
+window.ONE = { get t() { return t }, FIN, get s() { return s }, vaS(x) { s = sB = x; sale = false; image(true) }, borne, q: qCur, va(x) { t = x; joue = false; sale = false; image(true) }, joue: va, C, LI, nomL, P, cam, orbite, bras, grip, CHOSES, PRES }
