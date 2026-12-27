@@ -55,17 +55,16 @@ const jalon = (t, q) => { for (const j in q) CLES[j].push([t, q[j]]) }
 // One rolls at one even speed from the word to the sink: it does not stop for the ball, 60 mm further than 0 when the hand closes
 const pente = u => u <= 0 ? 0 : u < 1 ? u ** 3 * (1 - u / 2) : u - .5, allant = t => .9 * pente((t - 5.3) / .9) - 1.5 * pente((t - 14.6) / 1.5), VIT = (60 - X0) / allant(PRISE + .1)      // pente: the way made since a speed began to grow from 0 to 1. VIT: mm/s
 P.x = t => X0 + VIT * allant(t)
-// unfolding, as on the technical page: a path checked on the CAD, contact by contact. The first third of it takes the arm out of the ring
-const DEPLIE = { j2: piste([0, 0], [.27, -90]), j3: piste([.084, 111.7], [.324, 80]), j4: piste([.084, -130], [.324, -118]), j5: piste([.084, -100], [.324, -52]), j6: piste([.084, -90], [.324, 0]), j7: piste([.084, 0], [.324, 26]) }
-jalon(0, PLI); jalon(5.7, PLI); for (let i = 1; i <= 14; i++) { const u = i / 14 * .324, q = {}; for (const j in DEPLIE) q[j] = DEPLIE[j](u); jalon(lerp(5.7, 7.3, i / 14), q) }
 // the two ends of the gesture: the hand at a height above the floor, One folded, and above the basin, One unfolded
 const AU_SOL = z => ({ j2: -50, j6: 90, ...bras({ r: 760, z, f: 75, haut: false, j6: 90 }) }), DESSUS = z => ({ j2: 0, j6: -90, ...bras({ r: 958, z, f: 55, j6: -90 }) })
 // the ball is taken on the way: over it, the hand goes back along One as fast as One goes forward, so it stands still above the floor from 8.65 to 9.1
 const SUIT = t => {
   const D = t < 9 ? -.35 * (.5 - (t - 8.3) / .35 + pente((t - 8.3) / .35)) : .4 * pente((t - 9.1) / .4), x = BALLE.x + (t < 9 && t > 8.65 ? 0 : VIT * D) - P.x(t) + 261, r = Math.sqrt(x * x + BALLE.y ** 2 - DECAL ** 2)      // J2's axis is 261 mm behind the middle of One
-  return { ...bras({ r, z: 34 + 170 * (1 - clamp((t - 8.3) / .55, 0, 1)) ** 2 + 60 * adouci(clamp((t - 9.05) / .5, 0, 1)), f: 75, haut: false, j6: 90 }), j2: (Math.atan2(BALLE.y, x) - Math.atan2(DECAL, r)) / rad, j6: 90 }
+  return { ...bras({ r, z: 34 + 210 * (1 - adouci(clamp((t - 7.4) / 1.45, 0, 1))) + 60 * adouci(clamp((t - 9.05) / .5, 0, 1)), f: 75, haut: false, j6: 90 }), j2: (Math.atan2(BALLE.y, x) - Math.atan2(DECAL, r)) / rad, j6: 90 }
 }
-for (let i = 0; i < 16; i++) jalon(lerp(8.3, LEVE[0], i / 16), SUIT(lerp(8.3, LEVE[0], i / 16)))
+// from the ring to the ball by the shortest way: J2 leads the arm out of the ring on the ball's side, and the other joints go straight to where they take it. Checked on the CAD, contact by contact
+jalon(0, PLI); for (let i = 0; i <= 32; i++) { const t = lerp(5.3, 8.5, i / 32), S = SUIT(t), q = {}; for (const j of ['j2', 'j3', 'j4', 'j5', 'j6']) q[j] = lerp(PLI[j], S[j], adouci(clamp((t - (j === 'j2' ? 5.3 : 5.95)) / (j === 'j2' ? 2.2 : 2.5), 0, 1))); jalon(t, q) }
+for (let t = 8.54; t < LEVE[0] - .01; t += .04) jalon(t, SUIT(t))
 { // in between, one single rise: the S opens while the arm goes up, every joint at once. This path was searched for: the thing stays upright,
   // the hand never comes back down, the wrist stays under 100 degrees and One keeps 40 mm before it would tip over. Then straight down into the basin, begun before the rise is quite over
   const A = AU_SOL(34), B = DESSUS(1080), [t0, t1] = LEVE, d = t1 - t0, m = .9
@@ -76,7 +75,7 @@ for (let i = 0; i < 16; i++) jalon(lerp(8.3, LEVE[0], i / 16), SUIT(lerp(8.3, LE
   for (let i = 0; i <= 96; i++) { const t = lerp(t0, POSE, i / 96), u = allure(t), D = DESSUS(1080 - 228 * adouci(clamp((t - 14.95) / (POSE - 14.95), 0, 1))), q = { j1: 180 * (1 - u) }, S = SUIT(t), w = 1 - adouci(clamp((t - t0) / 1.4, 0, 1)); for (const j in F) q[j] = F[j](u) + D[j] - B[j] + w * (S[j] - A[j]); jalon(t, q) }
   for (let i = 0; i <= 14; i++) jalon(lerp(POSE + .4, POSE + 1.6, i / 14), DESSUS(lerp(852, 1130, adouci(i / 14))))
 }
-for (const [s, v] of [[8.4, 84], [8.85, 84], [9.05, 63], [COUPES[3] - .002, 63], [COUPES[3], 19], [COUPES[4] - .002, 19], [COUPES[4], 67], [POSE + .05, 67], [POSE + .35, 88], [POSE + 1.6, 60]]) CLES.j7.push([s, v])
+for (const [s, v] of [[5.3, 0], [8.2, 84], [8.85, 84], [9.05, 63], [COUPES[3] - .002, 63], [COUPES[3], 19], [COUPES[4] - .002, 19], [COUPES[4], 67], [POSE + .05, 67], [POSE + .35, 88], [POSE + 1.6, 60]]) CLES.j7.push([s, v])
 for (const j of JOINTS) { const l = CLES[j].sort((a, b) => a[0] - b[0]).filter((k, i, L) => !i || k[0] - L[i - 1][0] > 1e-4); P[j] = courbe(l.map(k => k[0]), l.map(k => k[1])) }
 
 /* ---------- the camera: what to look at (x from One's own place), from where, how much must fit, and in which part of the screen (landscape, then upright; null: down to the button, or down to the words when they are under the picture) ---------- */
@@ -103,7 +102,7 @@ const CAM_GARE = { c: [70, -40, 420], az: -76, el: 17, w: 1480, h: 1160, p: [.02
 let REPLI = null
 function repli(t) {
   if (REPLI?.t === t) return REPLI
-  const l = [t], q = u => JOINTS.map(j => P[j](u)), bas = t > 9.6 ? 7.8 : t; for (let u = 11.2; u > 9.5; u -= .4) if (u < t - .2) l.push(u); if (bas < t) l.push(7.8); for (let u = 7.7; u > 5.65; u -= .1) if (u < bas - .05) l.push(u)
+  const l = [t], q = u => JOINTS.map(j => P[j](u)), bas = t > 9.6 ? 7.8 : t; for (let u = 11.2; u > 9.5; u -= .4) if (u < t - .2) l.push(u); if (bas < t) l.push(7.8); for (let u = 7.7; u > 5.35; u -= .1) if (u < bas - .05) l.push(u)
   const K = l.map(q), U = [0]; for (let i = 1; i < K.length; i++) U[i] = U[i - 1] + Math.max(.5, ...K[i].map((v, n) => Math.abs(v - K[i - 1][n]) * (n === 6 ? .3 : 1)))
   return REPLI = { t, L: U.at(-1), f: K.length > 1 ? JOINTS.map((_, n) => courbe(U, K.map(k => k[n]))) : JOINTS.map((_, n) => () => K[0][n]) }
 }
@@ -508,8 +507,8 @@ pret = true; racine.classList.add('pret'); va(0); const charge = installe(); cha
 for (const a of $$('[data-va]')) a.addEventListener('click', e => { e.preventDefault(); retour = scrollY > 0; s = sB = 0; scrollTo({ top: 0, behavior: doux ? 'auto' : 'smooth' }); va(+a.dataset.va) })
 for (const a of [$('#suite'), $('#plus')]) a.addEventListener('click', e => { e.preventDefault(); descend(maison.offsetTop - 80, 1900) })
 for (const a of $$('a[href="#precommande"]')) a.addEventListener('click', e => { e.preventDefault(); $('#precommande').showModal() })
-/* ---------- made in France: the picture of the badge is replaced by the one that moves, which plays once ---------- */
-if (!doux) {
+/* ---------- made in France: the picture of the badge is replaced by the one that moves, which plays once. A phone has no badge, and does not load it ---------- */
+if (!doux && $('#france').offsetWidth) {
   const F = $('#france'), i = $('img', F); let film = null, lien = null, fin = 0
   const agite = () => { if (!film || performance.now() < fin) return; fin = performance.now() + 6000; if (lien) URL.revokeObjectURL(lien); i.src = lien = URL.createObjectURL(film) }
   F.addEventListener('pointerenter', agite); F.addEventListener('click', agite)
