@@ -1,0 +1,10 @@
+partdown 3
+part "Nano · deux sangles de 30 mm" {
+  material "Nylon" (density: 537 kg/m3)
+  bought
+  designation ""
+  color "#c53030"
+  // Repère seulement, repris de « Nano S » du 26 décembre. Celle de la barre passe par-dessus la semelle du support, 2,5 mm plus haut
+  corps = import("nano_sangles.stl")
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

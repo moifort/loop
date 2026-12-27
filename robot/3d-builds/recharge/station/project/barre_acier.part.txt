@@ -1,0 +1,10 @@
+partdown 3
+part "Nano · barre d’acier du lest" {
+  material "DD11 steel" (density: 7850 kg/m3)
+  bought
+  designation ""
+  color "#8a9099"
+  // Repère seulement, repris de « Nano S » du 26 décembre : six plaques, 2,12 kg. Le support du récepteur se pose dessus
+  corps = import("barre_acier.stl")
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

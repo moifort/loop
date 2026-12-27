@@ -1,43 +1,47 @@
 partdown 3
-part "Support du circuit récepteur" {
+part "Support du circuit récepteur, sur la barre" {
   material "PETG"
   made by print(walls: 4, infill: 30)
   color "#9ec5e8"
 
-  // Dans l’ancienne baie du convertisseur. Le pied passe dans la fenêtre du berceau et se pose sur le lest, une vis M4
-  sketch pied_plan on xy(49 mm) { pied = rect(54 mm, 74 mm, center: [-149 mm, 0], corner: 5 mm) }
-  pied = extrude(pied_plan, 6 mm)
-  sketch plateau_plan on xy(54.5 mm) { plateau = rect(94.6 mm, 94.6 mm, center: [-159.5 mm, 7 mm], corner: 4 mm) }
-  plateau = extrude(plateau_plan, 3 mm)
+  // Se pose sur la barre d’acier. La sangle qui tient déjà la barre passe par-dessus, entre les crochets : aucune vis, aucune pièce de Nano modifiée
+  sketch semelle_plan on xy(82 mm) {
+    semelle = rect(79 mm, 150.5 mm, center: [68 mm, 35.75 mm], corner: 4 mm)
+    langue = rect(30 mm, 16 mm, center: [27.7 mm, 56 mm], corner: 2 mm)
+  }
+  semelle = extrude(semelle_plan, 2.5 mm)
 
-  // Deux crochets fixes à droite, deux clips souples à gauche. Le circuit se pose incliné, puis se clipse
-  sketch crochet_plan on yz(-196 mm) { crochet = polygon([[-40.3 mm, 57 mm], [-34 mm, 57 mm], [-34 mm, 67 mm], [-38.2 mm, 67 mm], [-38.2 mm, 68.9 mm], [-36.4 mm, 70.6 mm], [-36.4 mm, 71.2 mm], [-40.3 mm, 71.2 mm]]) }
+  // Le circuit récepteur : deux crochets fixes à gauche de Nano, deux clips souples au milieu. Il se pose incliné, puis se clipse
+  sketch crochet_plan on yz(31 mm) { crochet = polygon([[106.3 mm, 84 mm], [100 mm, 84 mm], [100 mm, 92 mm], [104.2 mm, 92 mm], [104.2 mm, 93.9 mm], [102.4 mm, 95.6 mm], [102.4 mm, 96.2 mm], [106.3 mm, 96.2 mm]]) }
   crochet = extrude(crochet_plan, 10 mm)
-  autre_crochet = repeat(crochet, count: 2, by: [50 mm, 0, 0])
-  sketch clip_plan on yz(-196 mm) {
-    clip = polygon([[54.3 mm, 57 mm], [52.3 mm, 57 mm], [52.7 mm, 60 mm], [52.7 mm, 66 mm], [52.3 mm, 68.9 mm], [51 mm, 68.9 mm], [51 mm, 69.5 mm], [53 mm, 72.2 mm], [54.3 mm, 72.2 mm]])
-    appui = rect(4 mm, 10 mm, center: [47 mm, 62 mm])
+  autre_crochet = repeat(crochet, count: 2, by: [45 mm, 0, 0])
+  sketch clip_plan on yz(31 mm) {
+    clip = polygon([[11.9 mm, 84 mm], [13.7 mm, 84 mm], [13.3 mm, 86.5 mm], [13.3 mm, 91 mm], [13.7 mm, 93.9 mm], [15 mm, 93.9 mm], [15 mm, 94.5 mm], [13.2 mm, 97.2 mm], [11.9 mm, 97.2 mm]])
+    appui = rect(4 mm, 8 mm, center: [19 mm, 88 mm])
   }
   clip = extrude(clip_plan, 10 mm)
-  autre_clip = repeat(clip, count: 2, by: [36 mm, 0, 0])
-  // Butées avant et arrière
-  sketch butees_plan on xy(57 mm) { butees = repeat(rect(2.1 mm, 12 mm), at: [[-205.75 mm, -26 mm], [-205.75 mm, 36 mm], [-113.25 mm, -10 mm], [-113.25 mm, 36 mm]]) }
+  autre_clip = repeat(clip, count: 2, by: [45 mm, 0, 0])
+  // Butées du circuit
+  sketch butees_plan on xy(84 mm) { butees = repeat(rect(2.1 mm, 12 mm), at: [[13.75 mm, 56 mm], [106.25 mm, 56 mm]]) }
   butees = extrude(butees_plan, 12 mm)
 
-  // Montée des fils de la bobine
-  sketch montee_plan on xy(57.5 mm) { montee = slot(from: [-130 mm, 0], to: [-130 mm, 62 mm], width: 9 mm) }
-  montee = cut(montee_plan, depth: 3 mm)
-  sketch puits_plan on xy(57.5 mm) { puits = slot(from: [-130 mm, 0], to: [-130 mm, 40 mm], width: 13 mm) }
-  puits = cut(puits_plan, depth: 9 mm)
-  // Vis M4 dans le lest, tête noyée
-  vis = hole(plateau.top, at: [[-150 mm, 0]], d: 4.4 mm, counterbore_d: 8 mm, counterbore_depth: 4.4 mm)
-  // Dégagement du câble de la cassette arrière, quand le support sort par le haut
-  sketch degagement_plan on xy(57.5 mm) { degagement = rect(3 mm, 24 mm, center: [-206 mm, 2 mm], corner: 1 mm) }
-  degagement = cut(degagement_plan, depth: 3.5 mm)
+  // La carte de protection : même principe, à droite
+  sketch petit_crochet_plan on yz(33 mm) { petit_crochet = polygon([[-39.3 mm, 84 mm], [-33 mm, 84 mm], [-33 mm, 92 mm], [-37.2 mm, 92 mm], [-37.2 mm, 93.9 mm], [-35.4 mm, 95.6 mm], [-35.4 mm, 96.2 mm], [-39.3 mm, 96.2 mm]]) }
+  petit_crochet = extrude(petit_crochet_plan, 6 mm)
+  autre_petit_crochet = repeat(petit_crochet, count: 2, by: [40.8 mm, 0, 0])
+  sketch petit_clip_plan on yz(33 mm) {
+    petit_clip = polygon([[-6.9 mm, 84 mm], [-8.7 mm, 84 mm], [-8.3 mm, 86.5 mm], [-8.3 mm, 91 mm], [-8.7 mm, 93.9 mm], [-10 mm, 93.9 mm], [-10 mm, 94.5 mm], [-8.2 mm, 97.2 mm], [-6.9 mm, 97.2 mm]])
+    petit_appui = rect(4 mm, 8 mm, center: [-14 mm, 88 mm])
+  }
+  petit_clip = extrude(petit_clip_plan, 6 mm)
+  autre_petit_clip = repeat(petit_clip, count: 2, by: [40.8 mm, 0, 0])
+  sketch petites_butees_plan on xy(84 mm) { petites_butees = repeat(rect(2.1 mm, 8 mm), at: [[31.75 mm, -33 mm], [102.25 mm, -14 mm]]) }
+  petites_butees = extrude(petites_butees_plan, 12 mm)
+
   // Air sous le circuit
-  sketch air_plan on xy(57.5 mm) { air = repeat(slot(from: [0, -22 mm], to: [0, 34 mm], width: 9 mm), at: [[-192 mm, 0], [-180.6 mm, 0]]) }
+  sketch air_plan on xy(84.5 mm) { air = repeat(slot(from: [0, 30 mm], to: [0, 92 mm], width: 7 mm), at: [[36 mm, 0], [80 mm, 0], [92 mm, 0]]) }
   air = cut(air_plan, depth: 3 mm)
 
-  frame print_bed = place(origin: [-150 mm, 0, 49 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame print_bed = place(origin: [68 mm, 36 mm, 82 mm], z: [0, 0, -1], x: [1, 0, 0])
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

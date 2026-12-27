@@ -1,14 +1,11 @@
-partdown 2
-part "Batterie 12 V" {
-  material "ABS"
+partdown 3
+part "Nano · batterie Li-ion 12 V, 30 Ah" {
+  material "Li-ion" (density: 1610 kg/m3)
   bought
   designation ""
-  color "#c98a3d"
-  // masse de la nomenclature
-  mass 2000 g
-
-  // Forme reprise du plan 3D de Nano S, dans son repère
-  corps = import("batterie.step")
-
+  color "#2b6cb0"
+  // Rebelcell 12V30 AV, 151 × 65 × 95 mm, couchée. Charge entre 0 et 45 °C, d’après sa notice
+  mass 1500 g
+  corps = import("batterie.stl")
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

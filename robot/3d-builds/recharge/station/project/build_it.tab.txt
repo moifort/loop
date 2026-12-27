@@ -24,7 +24,7 @@
   "Ciseaux",
   "Fer à souder",
   "Multimètre",
-  "Foret 16 mm, forets et tarauds M3 et M4"
+  "Foret 16 mm, foret et taraud M3"
  ],
  "flexible": [
   "cable_plaque",
@@ -37,9 +37,11 @@
   "vis_recepteur",
   "alimentation",
   "passe_fil",
+  "thermostat",
+  "berceau",
+  "barre_acier",
+  "nano_sangles",
   "batterie",
-  "nano_mur",
-  "nano_carte_mere",
   "nano_cassette",
   "nano_roues",
   "nano_base",
@@ -168,8 +170,8 @@
    "moves": []
   },
   {
-   "title": "Percer le plancher et le lest",
-   "note": "Un trou de 16 mm traverse les deux. Quatre M3 dans le plancher, une M4 dans le lest.\nÀ commander avec la découpe laser.",
+   "title": "Percer le plancher, le lest et le berceau",
+   "note": "Un trou de 16 mm traverse l’aluminium et les trois tôles d’acier. 12,5 mm dans le fond du berceau. Quatre M3 taraudées dans le plancher.\nÀ ajouter au plan de découpe avant de commander.",
    "moves": [
     {
      "on": "plancher",
@@ -184,10 +186,15 @@
   },
   {
    "title": "Glisser le passe-fil",
-   "note": "Il protège les fils du bord des tôles.",
+   "note": "Il protège les fils du bord des tôles. Le fond du berceau le retient.",
    "moves": [
     {
      "add": "passe_fil",
+     "on": "plancher",
+     "from": "+z"
+    },
+    {
+     "add": "berceau",
      "on": "plancher",
      "from": "+z"
     }
@@ -195,7 +202,7 @@
   },
   {
    "title": "Poser la bobine de Nano",
-   "note": "La ferrite contre le plancher, le cuivre vers le sol.\nFaire monter les deux fils par le trou, puis visser le bac.",
+   "note": "La ferrite contre le plancher, le cuivre vers le sol.\nFaire monter les deux fils par le trou, entre la batterie et la barre, puis visser le bac. Quatre M3 × 10.",
    "moves": [
     {
      "add": "bobine_receptrice",
@@ -206,32 +213,48 @@
      "add": "bac_recepteur",
      "on": "plancher",
      "from": "-z"
+    },
+    {
+     "add": "vis_recepteur",
+     "on": "plancher",
+     "from": "-z",
+     "by": "screw"
     }
    ]
   },
   {
-   "title": "Visser le support",
-   "note": "Une vis M4 × 12 dans le lest.",
+   "title": "Poser le support sur la barre",
+   "note": "Ouvrir la sangle de la barre, poser le support, refermer la sangle par-dessus.\nAucune vis.",
    "moves": [
+    {
+     "add": "barre_acier",
+     "on": "plancher",
+     "from": "+z"
+    },
     {
      "add": "support_recepteur",
      "on": "plancher",
      "from": "+z"
     },
     {
-     "add": "vis_recepteur",
+     "add": "nano_sangles",
      "on": "plancher",
-     "from": "+z",
-     "by": "screw"
+     "from": "+z"
     }
    ]
   },
   {
-   "title": "Clipser le circuit",
-   "note": "Le glisser sous les deux crochets, puis appuyer côté clips.",
+   "title": "Clipser les deux cartes",
+   "note": "Chacune se glisse sous ses deux crochets, puis se clipse.\nLe circuit récepteur côté gauche de Nano, la carte de protection côté droit.",
    "moves": [
     {
      "add": "circuit_recepteur",
+     "on": "plancher",
+     "from": "+z",
+     "by": "press"
+    },
+    {
+     "add": "carte_protection",
      "on": "plancher",
      "from": "+z",
      "by": "press"
@@ -240,7 +263,7 @@
   },
   {
    "title": "Remettre la base de Nano",
-   "note": "Batterie débranchée jusqu’au réglage de la sortie.",
+   "note": "Batterie débranchée jusqu’au réglage de la sortie.\nColler le thermostat à plat sur le flanc de la batterie, sous l’adhésif aluminium.",
    "moves": [
     {
      "add": "nano_cassette",
@@ -253,12 +276,7 @@
      "from": "+z"
     },
     {
-     "add": "nano_mur",
-     "on": "plancher",
-     "from": "+z"
-    },
-    {
-     "add": "nano_carte_mere",
+     "add": "thermostat",
      "on": "plancher",
      "from": "+z"
     },
@@ -286,7 +304,7 @@
   },
   {
    "title": "Brancher le récepteur",
-   "note": "Lire la tension de charge sur l’étiquette de la batterie. La sortie doit être réglée dessus : 12,6 V pour une Li-ion 12 V, jamais 29,2 V.\nLa mesurer sur une charge d’essai avant de brancher la batterie.\nLe trajet de ce fil est à redessiner avec la nouvelle base de Nano.",
+   "note": "Régler la sortie sur 12,3 V et 2 A. La mesurer sur une charge d’essai avant de brancher la batterie.\nCouper les deux fils de la ligne de charge, le rouge C3f et le noir C3i, et monter leurs quatre bouts à la carte de protection.\nJamais le chargeur filaire et la station ensemble : à deux, 6 A pour un fusible de 5 A.",
    "moves": [
     {
      "add": "cables_recepteur",

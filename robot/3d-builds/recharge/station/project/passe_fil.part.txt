@@ -4,9 +4,9 @@ part "Passe-fil, tube silicone" {
   bought
   designation "2 cm de tube silicone 16 × 12 mm"
   color "#d9480f"
-  // Tube 15,6 / 11,6 coupé à 21 mm. Il protège les fils des bords du plancher et du lest
+  // Tube 15,6 / 11,6 coupé à 21 mm. Il protège les fils des bords de l’aluminium et de l’acier. Le fond du berceau le retient
 
-  sketch plan on xy(28 mm) { anneau = circle(d: 15.6 mm, center: [-130 mm, 0]) - circle(d: 11.6 mm, center: [-130 mm, 0]) }
+  sketch plan on xy(28 mm) { anneau = circle(d: 15.6 mm, center: [16.5 mm, 0]) - circle(d: 11.6 mm, center: [16.5 mm, 0]) }
   tube = extrude(plan, 20.8 mm)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

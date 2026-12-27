@@ -1,0 +1,11 @@
+partdown 3
+part "Nano · berceau, avec le trou du récepteur" {
+  material "PETG"
+  made by print(walls: 4, infill: 25)
+  color "#f0b429"
+  // Pièce de « Nano S » du 26 décembre. Nouveau : un trou de 12,5 mm dans son fond, entre la batterie et la barre
+  corps = import("berceau.stl")
+  sketch passage_plan on xy(52 mm) { passage = circle(d: 12.5 mm, center: [16.5 mm, 0]) }
+  passage = cut(passage_plan, depth: 3.5 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

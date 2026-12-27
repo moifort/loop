@@ -1,6 +1,6 @@
 """3D heat model of Nano parked on its charging pad. Finite volumes on a graded grid, steady or transient.
 
-Axes: mm, front +X, left +Y, floor at Z 0. Boxes follow the charging station (3d-builds/recharge/station) and the new base layout of 25 December 2026.
+Axes: mm, front +X, left +Y, floor at Z 0. Boxes follow the charging station (3d-builds/recharge/station) and the prototype base of 26 December 2026.
 Open air is at room temperature and exchanges through a film; the thin air layers under the robot only conduct and radiate.
 """
 import numpy as np, scipy.sparse as sp, pyamg
@@ -9,9 +9,10 @@ import numpy as np, scipy.sparse as sp, pyamg
 MAT = {
     "beton": (1.4, 1.4, 2.0e6, 8.), "parquet": (.15, .15, 1.0e6, 8.), "plastique": (.25, .25, 1.6e6, 8.),
     "bobine": (3., 1., 2.8e6, 8.), "plancher": (170., 170., 2.43e6, 3.5), "lest": (50., 50., 3.7e6, 4.),
-    "joint": (.5, .5, 1e6, 4.), "batterie": (5., 1., 2.0e6, 8.), "mousse": (.035, .035, 5e4, 4.),
+    "joint": (.5, .5, 1e6, 4.), "batterie": (1., 1., 1.6e6, 8.), "barre": (50., 10., 3.7e6, 8.),
+    "fond": (.09, .09, 5e5, 4.), "sous_carte": (.026, .064, 1.2e3, 5.), "interstice": (.064, .064, 1.2e3, 5.),
     "carte": (8., 8., 1.5e6, 9.), "boitier": (20., 20., 2.0e6, 8.), "petg": (.2, .2, 1.5e6, 8.),
-    "mur": (170., 170., 2.43e6, 8.), "piece": (60., 60., 3.6e6, 8.), "lame": (.026, .04, 1.2e3, 5.), "entrefer": (.026, .087, 1.2e3, 5.),
+    "piece": (60., 60., 3.6e6, 8.), "lame": (.026, .04, 1.2e3, 5.), "entrefer": (.026, .087, 1.2e3, 5.),
 }
 
 
@@ -30,13 +31,15 @@ DX = 60                                   # the coil centre is the origin: it si
 def boites(piece=None):
     """(name, material, x0, x1, y0, y1, z0, z1), painted in order. Nano's boxes are written in its own axes, then moved by DX"""
     N = [("lame", "lame", -325, 325, -135, 135, 0, 28)]
+    # berceau floor: 3 mm of PETG, 70 % windows under the battery and the bar. Thin air under the receiver board and beside the battery: conduction and radiation only
     R = [("plancher", "plancher", -296, 296, -80, 80, 28, 32), ("plancher", "plancher", -190, 190, -130, 130, 28, 32),
          ("joint", "joint", -188, 188, -123, 119, 32, 33), ("lest", "lest", -188, 188, -123, 119, 33, 49),
-         ("mousse", "mousse", -110, 110, -70, 70, 49, 51), ("batterie", "batterie", -110, 110, -70, 70, 51, 127),
-         ("mur", "mur", -182, 112, -84.6, -81.6, 49, 126), ("carte_mere", "carte", -112, 94, -100, -96, 64, 125),
-         ("calculateur", "boitier", 26, 111, -114, -100, 70, 126),
-         ("petites_cartes", "carte", -262, -212, -64, -38, 69, 72), ("petites_cartes", "carte", 212, 262, -66, -40, 69, 72),
-         ("support", "petg", -176, -122, -37, 37, 49, 57), ("support", "petg", -207, -112, -40, 54, 54, 57), ("recepteur", "carte", -204, -114, -38, 52, 67, 83)]
+         ("platine", "petg", -190, -91, -123, 119, 49, 52), ("fond", "petg", -91, 109, -123, -44, 49, 52), ("fond", "fond", -91, 109, -44, 119, 49, 52),
+         ("batterie", "batterie", -87.5, 7.5, -39.5, 111.5, 52, 117), ("barre", "barre", 28, 88, -39, 111, 52, 82),
+         ("support", "petg", 28.5, 107.5, -39.5, 111, 82, 84.5), ("sous_carte", "sous_carte", 15, 105, 14, 104, 84.5, 92), ("interstice", "interstice", 7.5, 15, 14, 104, 92, 108),
+         ("recepteur", "carte", 15, 105, 14, 104, 92, 108), ("protection", "carte", 33, 101, -37, -9, 92, 95),
+         ("calculateur", "boitier", 28, 118, -113, -94, 61, 117.5), ("convertisseur", "boitier", -77, -14, -120, -104, 54, 81),
+         ("cartes_servo", "carte", -70, -28, -101, -68, 57, 67.6), ("relais", "boitier", -183.5, -155, -104.5, -48.5, 68, 96)]
     m = lambda L: [(n, k, a + DX, b + DX, *r) for n, k, a, b, *r in L]
     B = [("sol", "beton", -500, 500, -350, 350, -80, -14), ("sol", "parquet", -500, 500, -350, 350, -14, 0), *m(N), ("entrefer", "entrefer", -75, 75, -75, 75, 9, 21.5),
          ("plaque", "plastique", -75, 75, -75, 75, 0, 9), ("bobine_sol", "bobine", -60, 60, -60, 60, 1.5, 7),
@@ -50,7 +53,7 @@ class Nano:
     def __init__(s, watts, ambiante=20., piece=None, housse=False, film=1., fin=1., sol="parquet"):
         B = boites(piece); s.Ta = ambiante; s.watts = watts
         lim = lambda i: [v for b in B for v in b[2 + 2 * i:4 + 2 * i]]
-        fx = [(-80, 80, 7.5 * fin)] + ([(piece[0] - 1.5 * piece[1], piece[0] + 1.5 * piece[1], 2.)] if piece else [])
+        fx = [(-80, 170, 7.5 * fin)] + ([(piece[0] - 1.5 * piece[1], piece[0] + 1.5 * piece[1], 2.)] if piece else [])
         x = axe(lim(0) + [-325 + DX, 325 + DX], fx, 25 * fin); y = axe(lim(1) + [-135, 135], [(-80, 80, 7.5 * fin)] + ([(-1.5 * piece[1], 1.5 * piece[1], 2.)] if piece else []), 20 * fin)
         z = axe(lim(2) + [200], [(-14, 0, 5 * fin), (0, 33, 3 * fin), (33, 145, 9 * fin)], 30 * fin); s.x, s.y, s.z = x, y, z
         dx, dy, dz = (np.diff(v) * 1e-3 for v in (x, y, z)); X, Y, Z = np.meshgrid(*[(v[1:] + v[:-1]) / 2 for v in (x, y, z)], indexing="ij")
@@ -106,6 +109,10 @@ class Nano:
         z = (s.z[1:] + s.z[:-1]) / 2; haut = s.id[:, :, np.searchsorted(s.z, 9.) - 1][s.nom[:, :, np.searchsorted(s.z, 9.) - 1] == s.noms.index("plaque")]
         r["dessus_plaque"] = (s.Ta + float(T[haut].max()), s.Ta + float(T[haut].mean())); return r
 
+    def point(s, x, y, z):
+        """temperature at one point of Nano, in its own axes"""
+        return s.Ta + float(s.T[s.id[tuple(np.searchsorted(g, v) - 1 for g, v in ((s.x, x + DX), (s.y, y), (s.z, z)))]])
+
     def coupe(s, y=0.):
         j = np.searchsorted(s.y, y) - 1; g = np.full((s.n[0], s.n[2]), np.nan); i = s.id[:, j]; g[i >= 0] = s.T[i[i >= 0]] + s.Ta; return s.x, s.z, g
 
@@ -115,6 +122,6 @@ class Nano:
 
 if __name__ == "__main__":
     import time
-    W = dict(bobine_sol=.06, bobine=.06, plancher=.18, recepteur=2.4, batterie=.15)
+    W = dict(bobine_sol=.06, bobine=.06, plancher=.18, recepteur=2.8, batterie=.3)
     for f in (1.5, 1., .7):
-        t = time.time(); m = Nano(W, fin=f).permanent(); r = m.lire(); print(f, m.N, "bilan %.1e" % m.bilan, {k: [round(x, 2) for x in v] for k, v in r.items() if k not in ("sol", "lame", "entrefer", "joint", "mousse")}, round(time.time() - t, 1), "s")
+        t = time.time(); m = Nano(W, fin=f).permanent(); r = m.lire(); print(f, m.N, "bilan %.1e" % m.bilan, {k: [round(x, 2) for x in v] for k, v in r.items() if k not in ("sol", "lame", "entrefer", "joint", "fond", "sous_carte", "interstice")}, round(time.time() - t, 1), "s")

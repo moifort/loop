@@ -325,8 +325,8 @@ const benchChecks = {
    "question": "La recharge sans contact tient-elle ses cibles de chaleur et de durée ?",
    "command": "uv run --no-project 3d-builds/recharge/source/etude.py",
    "state": "ok",
-   "seconds": 91,
-   "date": "2026-12-26"
+   "seconds": 48,
+   "date": "2026-12-27"
   },
   {
    "id": "station",
@@ -335,8 +335,8 @@ const benchChecks = {
    "question": "La station et son récepteur entrent-ils dans Nano sans rien toucher ?",
    "command": "uv run --no-project 3d-builds/recharge/source/place.py",
    "state": "ok",
-   "seconds": 6,
-   "date": "2026-12-26"
+   "seconds": 2,
+   "date": "2026-12-27"
   },
   {
    "id": "socle_chaud",

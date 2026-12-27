@@ -1,0 +1,28 @@
+partdown 3
+part "Carte de protection, 68 × 28 mm, à faire" {
+  material "FR4 and components" (density: 1500 kg/m3)
+  bought
+  designation "1 carte de protection : coupe au-dessus de 12,6 V, mesure le courant. À dessiner, schéma à faire relire"
+  color "#7048a8"
+  // Coupe la charge sans l’ordinateur ni le logiciel, au-dessus de 12,6 V ou quand le thermostat s’ouvre. Mesure le courant pour l’accostage
+  // Ses bornes servent aussi de raccord avec la ligne de charge : quatre bornes, deux fils rouges, deux noirs
+  // rough: place réservée. Rien n’est encore dessiné ni choisi
+
+  sketch carte_plan on xy(92 mm) { carte = rect(68 mm, 28 mm, center: [67 mm, -23 mm], corner: 2 mm) }
+  carte = extrude(carte_plan, 1.6 mm)
+  sketch bornes_plan on xy(93.5 mm) {
+    ligne = rect(20 mm, 9 mm, center: [90 mm, -32.4 mm])
+    recepteur = rect(10 mm, 9 mm, center: [95 mm, -13.6 mm])
+    thermostat = rect(9 mm, 10 mm, center: [37.6 mm, -23 mm])
+  }
+  bornes = extrude(bornes_plan, 10 mm)
+  color bornes "#e8b21e"
+  sketch prise_plan on xy(93.5 mm) { prise = rect(12 mm, 6 mm, center: [54 mm, -33.9 mm]) }
+  prise = extrude(prise_plan, 6 mm)
+  color prise "#f1f3f5"
+  sketch puces_plan on xy(93.5 mm) { puces = repeat(rect(5 mm, 6 mm), at: [[52 mm, -20 mm], [62 mm, -20 mm], [72 mm, -20 mm]]) }
+  puces = extrude(puces_plan, 1.8 mm)
+  color puces "#24272c"
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

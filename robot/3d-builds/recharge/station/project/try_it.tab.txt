@@ -2,7 +2,7 @@
  "title": "Try it",
  "about": "Nano se gare, se recharge, repart. Le trajet est piloté, l’arrivée réelle reste à mesurer",
  "show": "world",
- "format": "4.156",
+ "format": "4.160",
  "physics": 8,
  "result": "illustrated",
  "place": {
@@ -21,9 +21,12 @@
    "vis_recepteur",
    "plancher",
    "lest",
+   "carte_protection",
+   "thermostat",
+   "berceau",
+   "barre_acier",
+   "nano_sangles",
    "batterie",
-   "nano_mur",
-   "nano_carte_mere",
    "nano_cassette",
    "nano_roues",
    "nano_base",
@@ -44,12 +47,15 @@
    "plancher": [],
    "lest": [],
    "batterie": [],
-   "nano_mur": [],
-   "nano_carte_mere": [],
    "nano_cassette": [],
    "nano_roues": [],
    "nano_cables": [],
-   "nano_corps": []
+   "nano_corps": [],
+   "carte_protection": [],
+   "thermostat": [],
+   "berceau": [],
+   "barre_acier": [],
+   "nano_sangles": []
   }
  },
  "joints": {
