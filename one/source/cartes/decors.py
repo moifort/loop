@@ -59,6 +59,43 @@ def linge_():      # a towel hanging from the fingers, along +x
     o = add(mesh(bm), OR, smooth=True); peint(o.data, lambda c, nn: CR if 376 < c.x < 398 or 408 < c.x < 416 else OR); k = o.modifiers.new('s', 'SOLIDIFY'); k.thickness = .005; k = o.modifiers.new('b', 'BEVEL'); k.width = .002; k.segments = 2; k.limit_method = 'ANGLE'; k.angle_limit = math.radians(60)
 
 # ---------- the rooms ----------
+# small things only, lying about, and the basket they go into. Here 0 is where One is when the ball has just left the floor, at (11, -570): it rolls along y = 0, from x = -512 to 709
+def panier(x, y, r0=148, r1=176, h=172, n=9):      # coiled rope, two handles
+    n0 = len(OBJ); e = h / n; p = [(0, 0), (r0 - 8, 0)]
+    for i in range(n): r = lerp(r0, r1, (i / (n - 1)) ** .8); p += [(r - 7 + 9 * math.sin(math.radians(a)), e * i + e / 2 - e / 2 * math.cos(math.radians(a))) for a in (30, 70, 110, 150)]
+    lathe(0, 0, p + [(r1 - 10, h + 1), (r1 - 18, h - 6), (r0 - 16, 14), (0, 12)], W1, n=60)
+    for s in (-1, 1): tube([(s * (r1 - 2), -46, h - 30), (s * (r1 + 4), -44, h + 6), (s * (r1 + 5), -24, h + 34), (s * (r1 + 5), 24, h + 34), (s * (r1 + 4), 44, h + 6), (s * (r1 - 2), 46, h - 30)], 7, W3, n=12)
+    def cube(a, b, c, s, col, rz, rx, ry): n1 = len(OBJ); box(-s / 2, s / 2, -s / 2, s / 2, -s / 2, s / 2, col, r=6, seg=3); groupe(n1, pose(a, b, c, rz) @ Matrix.Rotation(math.radians(rx), 4, 'X') @ Matrix.Rotation(math.radians(ry), 4, 'Y'))
+    pillow(0, 0, 84, 262, 262, 96, W2, p=.3)      # what is under them, out of sight
+    cube(-84, 34, 134, 62, W, 20, 24, 12); cube(72, 74, 130, 62, W2, -34, -18, 20); cube(8, -98, 124, 56, W, 50, 30, -8); reprend(balle, 92, -36, 138, 0, W, W2); reprend(balle, -70, -66, 130, 40, W3, W1); n1 = len(OBJ); tore(34, 11, W, 30, 10); groupe(n1, pose(-6, 96, 142, 0) @ Matrix.Rotation(math.radians(38), 4, 'X'))
+    groupe(n0, pose(x, y, 0, 14))
+def jouets():
+    panier(1090, -522); rd = random.Random(5)
+    n0 = len(OBJ); ell(0, 0, 118, 88, 78, 112, W); ell(0, -10, 285, 82, 74, 76, W); ell(0, -76, 268, 36, 26, 28, W1, 18); ell(0, -99, 278, 12, 9, 9, W4, 12)      # a bear, as in the film, but a small one
+    for s in (-1, 1): ell(62 * s, 0, 350, 32, 20, 32, W, 16); ell(62 * s, -14, 350, 19, 10, 19, W2, 16); ell(30 * s, -74, 304, 8, 6, 9, W4, 8); ell(82 * s, -56, 38, 42, 80, 40, W, 16); ell(82 * s, -132, 40, 27, 8, 27, W2, 16); ell(100 * s, -22, 165, 34, 38, 66, W, 16)
+    groupe(n0, pose(560, 470, 0, 10, .62))
+    n0 = len(OBJ); disque(62, 12, W2); lathe(0, 0, [(0, 12), (9, 12), (9, 150), (0, 150)], W1, n=20); ell(0, 0, 158, 19, 19, 19, W, 16)      # rings on a stick
+    for i, c in enumerate((W, W3, W, W2)): n1 = len(OBJ); tore(44 - 6 * i, 15.5 - 1.2 * i, c, 32, 10); groupe(n1, pose(0, 0, 28 + 29 * i))
+    groupe(n0, pose(-150, 430))
+    n0 = len(OBJ); ell(0, 0, 37, 54, 38, 37, W); ell(-50, 0, 58, 17, 15, 12, W, 16); ell(33, 0, 88, 27, 26, 26, W); ell(62, 0, 84, 14, 13, 6, W3, 16)      # a duck
+    for s in (-1, 1): ell(46, 19 * s, 96, 4, 4, 4, W4, 8); ell(-8, 34 * s, 42, 28, 9, 17, W1, 16)
+    groupe(n0, pose(-420, -520, 0, -24))
+    n0 = len(OBJ); box(-78, 78, -35, 35, 16, 50, W, r=12, seg=4); box(-46, 34, -30, 30, 44, 80, W1, r=13, seg=4)      # a car
+    for u in (-46, 46):
+        for v in (-34, 34): tourne(lathe(0, 0, [(0, -7), (17, -7), (20, -4), (20, 4), (17, 7), (0, 7)], W3, n=28), u, v, 20, 90, 'X')
+    groupe(n0, pose(1330, 300, 0, -28))
+    for x, y, z, a, s, c in ((900, 560, 0, 18, 66, W), (984, 590, 0, -12, 66, W2), (938, 574, 66, 40, 66, W1), (-230, -640, 0, 28, 58, W)): n0 = len(OBJ); box(-s / 2, s / 2, -s / 2, s / 2, 0, s, c, r=6, seg=3); groupe(n0, pose(x, y, z, a))
+    n0 = len(OBJ); tube([(0, 150, 0), (0, 90, 0), (0, 40, 0), (6, 6, 0), (44, 0, 0), (92, -4, 0)], 34, W, n=16); ell(92, -4, 0, 40, 34, 34, W2, 18); ell(8, 10, 0, 36, 36, 34, W2, 18); tube([(0, 176, 0), (0, 132, 0)], 38, W2, n=16); groupe(n0, pose(360, -610, 14, -58) @ Matrix.Diagonal((1, 1, .4, 1)))      # a sock
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=3, radius=.041)      # a sheet of paper, crumpled
+    for v in bm.verts: v.co *= rd.uniform(.8, 1.08)
+    add(mesh(bm), W); groupe(len(OBJ) - 1, pose(620, -360, 36))
+    for x, y, a, c in ((690, -640, 24, W3), (750, -616, -16, W2)): n0 = len(OBJ); tourne(lathe(0, 0, [(0, -64), (6, -64), (6, 48), (1.6, 66), (0, 66)], c, n=6), 0, 0, 6, 90, 'Y'); groupe(n0, pose(x, y, 0, a))      # pencils
+    n0 = len(OBJ); box(-150, 150, -104, 104, 0, 5, W2, r=2)      # a book, left open
+    for s in (-1, 1):
+        q = [(s * 146 * i / 14, 6 + 21 * math.sin(math.pi * min(1, .06 + i / 14 * .94)) ** .55 * (1 - .35 * i / 14)) for i in range(15)]; bm = bmesh.new(); V = [[bm.verts.new((a / 1e3, y / 1e3, z / 1e3)) for a, z in q + [(s * 146, 5), (0, 5)]] for y in (-99, 99)]
+        for i in range(17): bm.faces.new((V[0][i], V[0][(i + 1) % 17], V[1][(i + 1) % 17], V[1][i]))
+        [bm.faces.new(v) for v in V]; bmesh.ops.recalc_face_normals(bm, faces=bm.faces); add(mesh(bm), W, smooth=True).modifiers.new('e', 'EDGE_SPLIT').split_angle = math.radians(40)
+    groupe(n0, pose(190, 520, 0, -18))
 def wc():
     n0 = len(OBJ)
     anneaux([oeuf(*r) for r in [(116, 128, 236, 0), (122, 134, 240, 8), (120, 136, 236, 60), (118, 146, 230, 150), (140, 190, 228, 250), (174, 238, 228, 338), (186, 252, 230, 380), (186, 252, 230, 394), (180, 246, 224, 401), (146, 204, 152, 401), (139, 196, 146, 394), (134, 188, 142, 366), (122, 166, 132, 300), (92, 118, 108, 236), (56, 70, 70, 204), (30, 40, 40, 198)]], W)
@@ -183,4 +220,4 @@ def etagere():
 def garde():
     n0 = len(OBJ); lathe(0, 0, [(0, 0), (30, 0), (34, 6), (62, 10), (70, 22), (70, 44), (62, 50), (0, 50)], W, n=64); [lathe(0, 0, [(40, 8), (42, 5), (44, 8)], W3, n=48)]; lathe(26, -40, [(0, 4), (5, 4), (5, 9), (0, 9)], OR, n=16); groupe(n0, pose(930, 0, 1900))
 FORMES = dict(brosse=brosse, raclette=raclette, chiffon=chiffon, eponge=eponge, plumeau=plumeau_, assiette=assiette, serviette=linge_)
-SCENES = dict(wc=wc, vitre=vitre, miroir=miroir, table=table, evier=evier, lave_vaisselle=lave_vaisselle, machines=machines, lancer=lancer, placard=placard, etagere=etagere, garde=garde)
+SCENES = dict(jouets=jouets, wc=wc, vitre=vitre, miroir=miroir, table=table, evier=evier, lave_vaisselle=lave_vaisselle, machines=machines, lancer=lancer, placard=placard, etagere=etagere, garde=garde)

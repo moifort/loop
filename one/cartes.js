@@ -8,10 +8,10 @@ const P = [700, 760], G = [1424, 760], OR = '#ff5a14'      // P, G: a small card
 const autour = (r, a, z) => [-261 + r * Math.cos(a * rad), r * Math.sin(a * rad), z]      // on an arc around the axis of J2, a in degrees
 
 /* geste: main, where the hand is, f, how far it points down (degrees), j7, how open the fingers are. outil: what it holds, along the hand or along dir, its flat side towards face, rolled by a.
-   vue: what the camera looks at, from where, and the height of the picture in mm. plus: what else is there, and how it moves. va: how far One has rolled, tours: how many turns its wheels make on the spot, each way. film: taken from the film, t0 seconds in, dt before and after */
+   vue: what the camera looks at, from where, and the height of the picture in mm. plus: what else is there, and how it moves. va: how far One has rolled, tours: how many turns its wheels make on the spot, each way. film: taken from the film, t0 seconds in, va: which second it is */
 export const CARTES = {
-  jouets: { film: { salle: 0, objet: 0, t0: 9.35, dt: 1.05 }, vue: { c: [420, -40, 560], az: -80, el: 9, h: 1400 }, t: G },
-  chaussures: { film: { salle: 1, objet: 1, t0: 11.3, dt: .8 }, vue: { c: [420, 200, 760], az: -80, el: 7, h: 1900 }, t: G },
+  jouets: { decor: 'jouets', film: { objet: 0, t0: 9.35, va: range }, vue: { c: [235, -60, 372], az: -82, el: 12, h: 1310 }, t: G },
+  chaussures: { film: { salle: 1, objet: 1, t0: 11.3, va: u => ({ t: 11.3 + .8 * u }) }, vue: { c: [420, 200, 760], az: -80, el: 7, h: 1900 }, t: G },
   toilettes: { decor: 'wc', outil: 'brosse', geste: u => ({ main: [560 - 44 * O(u), 6 + 32 * S(u), 655 + 10 * O(u, .5)], f: 62, j7: 20 }), vue: { c: [290, 0, 690], az: -70, el: 14, h: 1560 }, t: P },
   vitres: { decor: 'vitre', outil: 'raclette', face: [0, 1, 0], geste: u => ({ main: [330, 398, LAME(u)], f: -22, j7: 20 }), plus: essuie, vue: { c: [190, 200, 1330], az: -98, el: 4, h: 1500 }, t: P },
   miroirs: { decor: 'miroir', outil: 'chiffon', dir: [0, 1, 0], geste: u => ({ main: [420 + 108 * Math.cos(3.7296 - 4 * u), 485, 1560 + 108 * Math.sin(3.7296 - 4 * u)], f: 0, j7: 10 }), vue: { c: [190, 200, 1240], az: -104, el: 6, h: 1640 }, t: P, miroir: { y: 519, x: 420, z: 1560, r: 429 } },
@@ -36,6 +36,13 @@ const TIERS = par(0, .32, 1), HAUT = par(1050, 1330, 1240), LAME = par(1690, 154
 // the cupboard door, in degrees: open, then pushed shut. ECART: how far the hand keeps from it, so that the finger always touches it and no more
 const PORTE = u => -50 + 38 * TIERS(u), L_ECART = [[-50, 4.1], [-45.4, 2.4], [-40.5, .7], [-34.7, -1.1], [-28.5, -2.7], [-22.6, .1], [-17.5, 2.7], [-13.8, 4.6], [-12, 5.5]]
 const ECART = u => { const a = PORTE(u), i = Math.max(1, L_ECART.findIndex(k => k[0] >= a)), [p, q] = [L_ECART[i - 1], L_ECART[i]]; return mel(p[1], q[1], clamp((a - p[0]) / (q[0] - p[0]))) }
+
+// the ball, taken on the way and dropped into the basket. One rolls and lifts it as in the film, from 8.3 to 10.8, slowing down to a stop; then the fingers open (ouvre), the ball falls (tombe) and the hand goes up a little (main)
+const LACHE = 10.8, PANIER = [1090, -522, 167], CHEMIN = par(0, .27, 1)
+function range(u) {
+  const w = CHEMIN(u), a = clamp(w / .74), b = clamp((w - .74) / .26), t = 8.3 + (LACHE - 8.3) * (a < .6 ? 1.25 * a : 1 - 1.5625 * (1 - a) ** 2)
+  return { t, main: t + .4 * adouci(clamp((b - .4) / .6)), ouvre: sm(0, .3, b), tombe: clamp((b - .16) / .44) }
+}
 
 /* ---------- what moves around One ---------- */
 // the pane, wiped from the blade up
@@ -139,9 +146,12 @@ export default function cartes(K) {
     }
     if (c.pieces) { const e = assemble(c, u); metal.metalness = e.metal; vue = e.vue }
     else if (c.film) {
-      const t = c.film.t0 + c.film.dt * u, q = {}, R = PRES[c.film.salle], o = CHOSES[c.film.objet]; for (const j of J) q[j] = K.P[j](t); K.roule(q, K.P.x(t)); place(q, K.P.x(t))
-      if (!c.film.salle) K.montent(99); R.g.visible = o.visible = true; R.g.position.z = 0; vue = { ...vue, c: [vue.c[0] + x0, vue.c[1], vue.c[2]] }
-      if (!c.film.objet && t < PRISE + .1) o.matrix.makeRotationFromQuaternion(POSEE).setPosition(BALLE.x, BALLE.y, 34); else o.matrix.copy(LI[nomL.paume].BL).multiply(REL[c.film.objet]); o.matrixWorldNeedsUpdate = true
+      const { t, main = t, ouvre = 0, tombe = 0 } = c.film.va(u), q = {}, R = PRES[c.film.salle]?.g || c.g, o = CHOSES[c.film.objet], x = K.P.x(t); for (const j of J) q[j] = K.P[j](main); q.j7 = mel(q.j7, 84, ouvre); K.roule(q, x); place(q, x)
+      R.visible = o.visible = true; R.position.z = 0; if (R === c.g) R.position.x = x0; vue = { ...vue, c: [vue.c[0] + x0, vue.c[1], vue.c[2]] }
+      if (!c.film.objet && t < PRISE + .1) o.matrix.makeRotationFromQuaternion(POSEE).setPosition(BALLE.x, BALLE.y, 34); else if (tombe) {      // from where the hand let it go
+        const p = {}, e = o.matrix.elements; for (const j of J) p[j] = K.P[j](t); o.matrix.makeTranslation(x, 0, 0).multiply(pose(p, TMP)[nomL.paume]).multiply(REL[c.film.objet]); const l = Math.min(1, tombe / .7) ** 2, h = tombe > .7 ? .07 * Math.sin(Math.PI * (tombe - .7) / .3) : 0
+        e[12] = mel(e[12], x0 + PANIER[0], l); e[13] = mel(e[13], PANIER[1], l); e[14] = mel(e[14], PANIER[2], l - h)
+      } else o.matrix.copy(LI[nomL.paume].BL).multiply(REL[c.film.objet]); o.matrixWorldNeedsUpdate = true
     } else {
       const e = etat(c, u), q = { ...e.q }, a = la = c.va ? c.va(u) : 0; K.roule(q, a + (c.tours || 0) * TAU * 48 * u, 0); place(q, a)
       if (c.o) { tenu(c, c.taille ? u : e.g, LI[nomL.paume].BL, c.o.matrix); c.o.visible = !c.taille || c.taille(u) > .01; c.o.matrixWorldNeedsUpdate = true }
