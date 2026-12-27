@@ -89,10 +89,12 @@ const CAM = [
   { t: FIN, c: [70, -60, 700], az: -72, el: 17, w: 1900, h: 1500, a: MI, p: PH, f: 24, m: { w: 1500 } },
 ]
 
-/* ---------- the scroll: s goes from 0 to 1 while the film stays in place. The room goes down through the floor, One folds itself up again and rolls onto its charger ---------- */
-let s = 0, sB = 0      // sB: where the page is, s: what is shown, a little behind
-const GARE = 1500, part = (a, b) => adouci(clamp((s - a) / (b - a), 0, 1)), ici = t => P.x(t) + GARE * part(.22, .86)      // the charger lies GARE mm ahead of where One is
-const CAM_GARE = { c: [70, -40, 420], az: -76, el: 15, w: 1760, h: 1160, a: MI, p: PH, f: 24, m: { w: 1480 } }
+/* ---------- the scroll: the charger lies further down the page. The page goes up, and One goes down it: it folds itself up again and rolls sideways onto its charger.
+   One stays at the same place in the scene, with the camera. It is the floor that goes by: the room goes away with the page (loin), the charger comes with it (pres), point for point in the picture ---------- */
+let s = 0, sB = 0      // sB: where the page is, from 0 to 1 when One is on its charger. s: what One does, a little behind
+const part = (a, b, x = s) => adouci(clamp((x - a) / (b - a), 0, 1))
+const CAM_GARE = { c: [70, -40, 420], az: -78, el: 21, w: 1760, h: 1160, a: [.24, .14, .84, .84], p: PH, f: 24, m: { w: 1480 } }
+const loin = [0, 0], pres = [0, 0]; let arrivee, long = 0, cote = 0      // x, y on the floor from One (suit). arrivee: where One's place on the floor ends up in the picture, long: what it rolls to get there, cote: what it has rolled
 // folding: the film's own path, backwards, from wherever the arm is. Two short cuts: it does not go back down into the sink, nor down to the floor
 let REPLI = null
 function repli(t) {
@@ -301,7 +303,7 @@ const matD = mat({ vertexColors: true, roughness: .5, side: T.DoubleSide, clippi
   const l = FILM[nom].map(({ G, piv }) => { const m = new T.Mesh(G, matD); m.position.set(...piv); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; g.add(m); return m }); return { g, l }
 })
 const sommet = m => { const { start: a, count: n } = m.geometry.drawRange, p = m.geometry.attributes.position, ix = m.geometry.index; let h = 0; for (let i = a; i < a + n; i++) h = Math.max(h, p.getZ(ix.getX(i))); return m.position.z + h }
-for (const p of PRES) p.h = 1.05 * Math.max(...p.l.map(sommet))
+for (const p of PRES) { p.x = p.g.position.x; p.h = 1.05 * Math.max(...p.l.map(sommet)) }
 const MONTENT = PRES[0].l.map(m => ({ m, x: m.position.x, z: m.position.z, haut: sommet(m) }))
 for (const a of MONTENT) a.h = 1.06 * Math.max(...MONTENT.filter(b => Math.abs(a.x - b.x) < 180).map(b => b.haut))      // things on top of each other come up together
 function montent(t) { for (const { m, x, z, h } of MONTENT) { const u = clamp((t - COUPES[0] - .35 * x / 1000) / 1.7, 0, 1); m.visible = u > 0; m.position.z = z - h * (1 - adouci(1 - (1 - u) ** 2)) } }
@@ -316,21 +318,21 @@ const mainA = t => { const o = {}; for (const k of JOINTS) o[k] = P[k](t); retur
 const REL = [[PRISE + .1, 0], [11.2, 0], [12.3, 0, 88], [13.5, 0], [POSE, 35]].map(([t, a, d = 0], i) => { const H = mainA(t), e = H.elements, M = i ? new M4().makeRotationZ(Math.atan2(-e[1], -e[0]) + a * rad) : new M4().makeRotationFromQuaternion(POSEE); return H.clone().invert().multiply(M.setPosition(i ? grip(t) : new V3(BALLE.x, BALLE.y, 34))).multiply(new M4().makeTranslation(d, 0, 0)) })
 const POSEE_M = mainA(POSE).multiply(REL[4])
 function objets(t) {
-  const n = plan(t), main = LI[nomL.paume].BL, d = part(0, .24), libre = 1 - part(0, .1); PRES.forEach(({ g, h }, i) => { g.visible = i === n && d < 1; g.position.z = -h * d }); if (!n) montent(t)
+  const n = plan(t), main = LI[nomL.paume].BL, d = part(.04, .42), libre = 1 - part(0, .1), [rx, ry] = loin; PRES.forEach(({ g, h, x }, i) => { g.visible = i === n && d < 1; g.position.set(x + rx, ry, -h * d) }); if (!n) montent(t)
   CHOSES.forEach((o, i) => {
     const seul = i === 0 && t < PRISE + .1 || i === 4 && t > POSE      // on the floor or in the sink: it goes down too. In the hand: it fades to nothing
     o.visible = i === Math.max(0, n) && t > 2.5 + CHUTE.de && (seul ? d < 1 : libre > .01); if (!o.visible) return
-    if (i === 0 && seul) { chute(t - 2.5, o); o.position.z -= 80 * d; o.updateMatrix() } else if (seul) { o.matrix.copy(POSEE_M); o.matrix.elements[14] -= PRES[4].h * d } else { o.matrix.copy(main).multiply(REL[i]); if (libre < 1) o.matrix.multiply(m1.makeScale(libre, libre, libre)) }
+    if (i === 0 && seul) { chute(t - 2.5, o); o.position.x += rx; o.position.y += ry; o.position.z -= 80 * d; o.updateMatrix() } else if (seul) { o.matrix.copy(POSEE_M); const e = o.matrix.elements; e[12] += rx; e[13] += ry; e[14] -= PRES[4].h * d } else { o.matrix.copy(main).multiply(REL[i]); if (libre < 1) o.matrix.multiply(m1.makeScale(libre, libre, libre)) }
     o.matrixWorldNeedsUpdate = true
   })
 }
 function figure(t) {
-  const x = ici(t), r = s > 0 && repli(t), u = r && r.L * part(.02, .72); JOINTS.forEach((j, n) => { qCur[j] = r ? r.f[n](u) : P[j](t) })
-  for (let i = 0; i < 4; i++) qCur[ROUES_K[i]] = roues[i] * (x - X0) / 48 / rad
+  const x = P.x(t), r = s > 0 && repli(t), u = r && r.L * part(.02, .72); JOINTS.forEach((j, n) => { qCur[j] = r ? r.f[n](u) : P[j](t) })
+  for (let i = 0; i < 4; i++) qCur[ROUES_K[i]] = (roues[i] * (x - X0) + [1, -1, 1, -1][i] * cote) / 48 / rad      // sideways, the wheels of one side turn against each other
   pose(qCur); base.makeTranslation(x, 0, 0)
   for (let i = 0; i < LI.length; i++) LI[i].BL.copy(base).multiply(LI[i].W)
   for (let i = 0; i < C.length; i++) { const b = C[i]; m1.copy(LI[b.l].BL).multiply(b.loc); b.lot.setMatrixAt(b.id, m1); b.M4.copy(m1) }
-  lettres.visible = t < DEPART + 1.6
+  lettres.visible = t < DEPART + 1.6; lettres.position.set(X0 + loin[0], loin[1], 0)
   if (lettres.visible) for (let i = 0; i < 2; i++) { const m = LET[i], monte = 1 - (1 - clamp((t - 1.05 - .16 * i) / 1.55, 0, 1)) ** 4, sort = Math.max(adouci(clamp((t - DEPART + .1 - .14 * i) / .8, 0, 1)), part(.05 * i, .19 + .05 * i)), c = t - 2.5, b = i === 1 && c > 0 ? 22 * Math.exp(-5.5 * c) * Math.sin(c * 21) : 0; m.visible = monte > 0 && sort < 1; m.position.z = BAS - b - (1 - monte + sort) * 1.12 * (BAS + 2 * RG.R) }
   objets(t); gare(t)
 }
@@ -346,9 +348,9 @@ async function installe() {
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(xyz, 3)); G.setAttribute('normal', new T.BufferAttribute(new Int8Array(o, z + p.k, p.nv * 4), 4, true)); G.setIndex(new T.BufferAttribute(new Uint16Array(o, z + p.i, p.ni), 1))
     const m = pose(new T.Mesh(G, sm3(p.c))); if (/^(boitier|pieds)/.test(p.n)) { m.rotation.z = Math.PI; m.position.set(28, 110, 0) }
   }
-  pose(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[8, 0, 5], [60, 0, 3.4], [330, 0, 3.4], [395, 0, 12]].map(p => new V3(...p))), 32, 3.2, 8), sm3('#c4c8ce')))
+  pose(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[8, 0, 5], [60, 0, 3.4], [330, 0, 3.4], [395, 0, 12]].map(p => new V3(...p))), 32, 3.2, 8), sm3('#c4c8ce'))).scale.z = .5
   const plat = (g, c, r) => { const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: c, toneMapped: false, transparent: true, depthWrite: false, side: T.DoubleSide })); m.renderOrder = r; m.layers.set(1); borne.add(m); return m }, cercle = (l, c) => { const m = plat(new T.RingGeometry(RJ - l, RJ + l, 180, 1, Math.PI * .75, -2 * Math.PI), c, 5); m.position.z = 5; return m }
-  borne.piste = cercle(7, '#cdd3db'); for (const [l, a] of [[9, 1], [20, .2], [38, .1]]) { const m = cercle(l, VERT); m.userData.o = a; JAUGE.push(m) }
+  cercle(7, '#cdd3db').material.opacity = .8; for (const [l, a] of [[9, 1], [20, .2], [38, .1]]) { const m = cercle(l, VERT); m.userData.o = a; JAUGE.push(m) }
   for (let i = 0; i < 4; i++) { const m = plat(new T.RingGeometry(.94, 1, 80), VERT, 4); m.position.set(-60, 0, 4); ONDES.push(m) }
   const b = C.find(b => b.f === 'batterie'), S = b.lot.geometry, { indexStart, indexCount } = b.lot.getGeometryRangeAt(b.lot.getGeometryIdAt(b.id)), G = new T.BufferGeometry(); for (const k of ['position', 'normal', 'lum']) G.setAttribute(k, S.attributes[k]); G.setIndex(S.index); G.setDrawRange(indexStart, indexCount)
   const u = { uOn: { value: 0 }, uCh: { value: 0 }, uBat: { value: 0 }, uZ0: { value: b.geo.o[2] }, uH: { value: b.geo.e[2] } }, m = new T.Mesh(G, new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2,
@@ -357,9 +359,9 @@ async function installe() {
   m.matrixAutoUpdate = m.frustumCulled = m.visible = false; m.layers.set(1); m.renderOrder = 3; monde.add(m); PILE = { b, u, m }
 }
 function gare(t) {
-  borne.visible = PILE && s > .1; if (!PILE) return
-  const on = part(.84, .92), ch = part(.84, 1), n = part(.1, .3); PILE.m.visible = on > 0; if (!borne.visible) return
-  borne.position.set(P.x(t) + GARE, 0, -60 * (1 - n)); borne.piste.material.opacity = .8 * part(.3, .6); borne.piste.visible = n >= 1
+  borne.visible = PILE && sB > 0; if (!PILE) return
+  const on = part(.84, .92), ch = part(.84, 1); PILE.m.visible = on > 0; if (!borne.visible) return
+  borne.position.set(P.x(t) + pres[0], pres[1], 0)
   for (const m of JAUGE) { m.visible = ch > 0; m.material.opacity = m.userData.o; m.geometry.setDrawRange(0, 6 * Math.round(180 * ch)) }
   ONDES.forEach((m, i) => { if (m.visible = on > 0) { const u = (phase + i / 4) % 1; m.scale.setScalar(90 + 500 * u); m.material.opacity = on * .75 * (1 - u) ** 1.5 * Math.min(1, u * 8) } })
   const u = PILE.u; u.uOn.value = on; u.uCh.value = ch; u.uBat.value = .5 + .5 * Math.sin(phase * 2 * Math.PI); PILE.m.matrix.copy(PILE.b.M4); PILE.m.matrixWorldNeedsUpdate = true
@@ -370,16 +372,29 @@ let W = 1, H = 1, Hv = 1, portrait = false, RAIL = [], orbite = { a: 0, e: 0, va
 const vCam = new Float64Array(9)
 function rail() {
   const vers = k => { k = { ...k, ...(k.c === 'mot' ? MOT : {}), ...(portrait && k.m || {}) }; const z = (portrait ? k.p : k.a).map(v => v ?? 1 - 190 / Hv); return [...k.c, k.az, k.el, Math.log(Math.max(k.w / (z[2] - z[0]) / W, k.h / (z[3] - z[1]) / Hv)), (z[0] + z[2]) / 2, (z[1] + z[3]) / 2 * Hv / H, k.f || 20] }, K = CAM.map(vers); RG_CAM = vers(CAM_GARE)
+  vise(camS, RG_CAM, 0, 0, 0); arrivee = new V3().project(camS); const a = auSol(arrivee, film.offsetHeight - scn.offsetHeight); long = Math.hypot(...a)
   RAIL = K[0].map((_, n) => courbe(CAM.map(k => k.t), K.map(k => k[n])))
 }
+const camS = cam.clone(), auSol = (o, dy) => {      // the place on the floor seen dy pixels under a point of the picture; not further than 2.6 times where One is, and no further than One when the camera is near the floor (the word)
+  const c = camS.position, v = new V3(o.x, o.y - 2 * dy / H, 0).unproject(camS).sub(c).normalize(), l = (1 + 1.6 * sm(4, 12, vCam[4])) * c.length(), k = v.z < -1e-4 ? Math.min(l, -c.z / v.z) : l; return [c.x + v.x * k, c.y + v.y * k]
+}
+function suit(film0) {      // film0: the film's own camera, before the scroll moves it
+  if (!sB) { loin[0] = loin[1] = cote = 0; return }
+  const c = film.offsetHeight - scn.offsetHeight, y = sB * c; vise(camS, film0, 0, 0, 0); const o = new V3().project(camS)
+  vise(camS, vCam, 0, 0, 0);[loin[0], loin[1]] = auSol(o, -y); loin[0] = Math.max(loin[0], .3 * loin[1]);      // clear of One, on its right
+  [pres[0], pres[1]] = auSol(arrivee, c - y); cote = long - Math.min(long, Math.hypot(...pres))
+}
+function vise(k, v, x, da, de) {      // points a camera at a place, a side and a height (v: see CAM), One being at x
+  const cx = x + v[0], dist = Math.exp(v[5]) * H / 2 / Math.tan(v[8] * rad / 2), A = (v[3] + da) * rad, E = clamp(v[4] + de, .5, 60) * rad
+  k.fov = v[8]; k.aspect = W / H; k.setViewOffset(W, H, W / 2 - v[6] * W, H / 2 - v[7] * H, W, H); k.near = Math.max(60, dist - 4500); k.far = dist + 9000
+  k.position.set(cx + Math.cos(A) * Math.cos(E) * dist, v[1] + Math.sin(A) * Math.cos(E) * dist, v[2] + Math.sin(E) * dist); k.lookAt(cx, v[1], v[2]); k.updateMatrixWorld(); k.updateProjectionMatrix()
+}
 function cadre(t) {
-  const g0 = part(.02, .8); for (let i = 0; i < 9; i++) vCam[i] = lerp(RAIL[i](t), RG_CAM[i], g0)
+  const g0 = part(0, .6), film0 = RAIL.map(f => f(t)); for (let i = 0; i < 9; i++) vCam[i] = lerp(film0[i], RG_CAM[i], g0)
   if (window.ONE && ONE.vueFixe) { const v = ONE.vueFixe; vCam.set([...v.c, v.az, v.el, Math.log(v.h / H), .5, .5, 24]) }      // for source/film/images.mjs
   const ic = adouci(clamp((t - .45) / 2.05, 0, 1))      // the first picture is the loader's: One alone, in the middle
   if (ic < 1) { const de = [0, 0, RG.cz, -90, 0, Math.log(2 * RG.R / ANNEAU.d), ANNEAU.x / W, ANNEAU.y / H, 2 * Math.atan(RG.R / ANNEAU.d * H / 4125) / rad]; for (let i = 0; i < 9; i++) vCam[i] = lerp(de[i], vCam[i], ic) }
-  const x = ici(t), cx = x + vCam[0], cy = vCam[1], cz = vCam[2], dist = Math.exp(vCam[5]) * H / 2 / Math.tan(vCam[8] * rad / 2), A = (vCam[3] + orbite.a) * rad, E = clamp(vCam[4] + orbite.e, .5, 60) * rad
-  cam.fov = vCam[8]; cam.aspect = W / H; cam.setViewOffset(W, H, W / 2 - vCam[6] * W, H / 2 - vCam[7] * H, W, H); cam.near = Math.max(60, dist - 4500); cam.far = dist + 9000
-  cam.position.set(cx + Math.cos(A) * Math.cos(E) * dist, cy + Math.sin(A) * Math.cos(E) * dist, cz + Math.sin(E) * dist); cam.lookAt(cx, cy, cz); cam.updateMatrixWorld(); cam.updateProjectionMatrix()
+  suit(film0); const x = P.x(t); vise(cam, vCam, x, orbite.a, orbite.e)
   // the light goes along with One, by whole steps of the shadow's grid: it does not shimmer
   const g = sm(DEPART, DEPART + 2, t), pas = 3700 / cle.shadow.mapSize.x * 8, lx = Math.round((x + lerp(MOT.c[0], 330, g)) / pas) * pas
   if (lx !== lumX) { lumX = lx; const a = -120 * rad, e = 48.6 * rad; cle.target.position.set(lx, 200 * g, 500); cle.position.set(Math.cos(a) * Math.cos(e), Math.sin(a) * Math.cos(e), Math.sin(e)).multiplyScalar(4915).add(cle.target.position); cle.target.updateMatrixWorld(); contre.target.position.set(lx, 0, 700); contre.position.set(lx + 2600, 2600, 1700); contre.target.updateMatrixWorld() }
@@ -389,19 +404,19 @@ Object.assign(cle.shadow.camera, { left: -1900, right: 1900, top: 1800, bottom: 
 
 /* ---------- words ---------- */
 // the name of a room (data-plan) comes and goes with it, at once. The other words fade, and so does the first name when it comes in
-const TXT = $$('.film [data-de], .film [data-plan]').map(el => { const n = el.dataset.plan; return { el, sec: +n > 0, net: !!n && !el.dataset.a, d: n ? .9 : .5, fixe: el.classList.contains('achat'), a: +(n ? COUPES[n] + (+n ? 0 : .4) : el.dataset.de), b: +(el.dataset.a ?? COUPES[+n + 1] ?? 99), o: -1 } }), racine = document.documentElement, fond = $('.fond')
+const TXT = $$('.film [data-de], .film [data-plan]').map(el => { const n = el.dataset.plan; return { el, sec: +n > 0, net: !!n && !el.dataset.a, d: n ? .9 : .5, cote: el.classList.contains('mot'), a: +(n ? COUPES[n] + (+n ? 0 : .4) : el.dataset.de), b: +(el.dataset.a ?? COUPES[+n + 1] ?? 99), o: -1 } }), racine = document.documentElement, fond = $('.fond')
 TXT.push({ el: $('#recharge'), gare: true, o: -1 })      // the scroll's own words
 function habille(t) {
   for (const x of TXT) {
-    const e = x.gare ? sm(.6, .78, s) : x.sec ? +(t >= x.a) : sm(x.a, x.a + x.d, t), v = x.gare ? 1 : (x.net ? +(t < x.b) : 1 - sm(x.b, x.b + .3, t)) * (x.fixe ? 1 : 1 - sm(.01, .12, s)), o = Math.round(e * v * 1000) / 1000; if (o === x.o) continue
-    x.o = o; x.el.style.opacity = o; x.el.style.visibility = o ? 'visible' : 'hidden'; x.el.style.transform = `translate3d(0,${((1 - e) * 34 - (1 - v) * 22).toFixed(1)}px,0)`
+    const e = x.gare ? sm(.25, .6, sB) : x.sec ? +(t >= x.a) : sm(x.a, x.a + x.d, t), v = x.gare ? 1 : (x.net ? +(t < x.b) : 1 - sm(x.b, x.b + .3, t)) * (portrait ? 1 - sm(0, .14, sB) : x.cote ? 1 - sm(.2, .62, sB) : 1 - sm(.02, .15, sB)), o = Math.round(e * v * 1000) / 1000; if (o === x.o) continue
+    x.o = o; x.el.style.opacity = o; x.el.style.visibility = o ? 'visible' : 'hidden'; x.el.style.transform = x.gare || sB ? 'none' : `translate3d(0,${((1 - e) * 34 - (1 - v) * 22).toFixed(1)}px,0)`
   }
   fond.style.opacity = 1 - sm(.5, 1, s)
   const m = t > 1.7; if (m !== habille.m) racine.classList.toggle('menu', habille.m = m); const f = t >= FIN - .9; if (f !== habille.f) racine.classList.toggle('fini', habille.f = f)
 }
 
 /* ---------- loop: it draws only when something moves ---------- */
-const scn = $('.plateau')
+const film = $('.film'), scn = $('.plateau')
 let t = 0, joue = false, sale = true, avant = 0, rafId = 0, pret = false, couvert = false, lent = .012, nLents = 0, maxFinesse = Math.min(devicePixelRatio, 2), finesse = maxFinesse, ANNEAU, lastW = 0
 function reveil() { if (!pret || rafId || document.hidden) return; avant = performance.now(); rafId = requestAnimationFrame(boucle) }
 function taille(force) {
@@ -413,15 +428,15 @@ function taille(force) {
   contact.sale(); sale = true; reveil()
 }
 function image(tout) {
-  figure(t); cadre(t)
+  cadre(t); figure(t)
   if (petit) { const mm = Math.exp(vCam[5]) / finesse, n = mm > (niveau ? 1 : 1.15) ? 1 : 0; if (n !== niveau) niveler(niveau = n) }      // under one pixel of difference
   const n = plan(t); if (n !== image.n) { image.n = n; tout = true }      // no shadow of the room before is left after a cut
-  const g = sm(DEPART, DEPART + 2, t), o = adouci(clamp((t - .05) / .95, 0, 1)); contact.voir(ici(t) + lerp(MOT.c[0], 260, g), 260 * g, .62 * o, .2 * o, sombre, true, true, tout)
+  const g = sm(DEPART, DEPART + 2, t), o = adouci(clamp((t - .05) / .95, 0, 1)); contact.voir(P.x(t) + lerp(MOT.c[0], 260, g), 260 * g, .62 * o, .2 * o, sombre, true, true, tout)
   rendu.shadowMap.needsUpdate = true; rendu.render(scene, cam); habille(t)
 }
 function boucle(ici) {
   const brut = Math.max(0, (ici - avant) / 1000), dt = Math.min(.05, brut), o = orbite; avant = ici; rafId = 0
-  if (s !== sB) { s = doux || couvert || Math.abs(sB - s) < .0005 ? sB : s + (sB - s) * (1 - Math.exp(-7 * dt)); sale = true }
+  if (s !== sB) { s = doux || couvert || Math.abs(sB - s) < .0005 ? sB : s + clamp((sB - s) * (1 - Math.exp(-9 * dt)), -dt / 1.3, dt / 1.3); sale = true }      // One takes 1.3 s at least, even if the page is thrown
   if (s > .84 && PILE && !doux && !couvert) { phase = (phase + dt * .55) % 1; sale = true }
   const court = joue && !couvert && (!s || t < DEPART - .2)      // the film waits while the page is scrolled, but the word is written to the end
   if (court) { t = Math.min(FIN, t + dt); if (t >= FIN) joue = false; sale = true }
@@ -436,14 +451,15 @@ function va(x) { t = x; joue = !doux; sale = true; if (doux) t = FIN; reveil() }
 
 /* ---------- hand: turn around a little ---------- */
 let px = 0, py = 0
-scn.addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; orbite.tient = true; orbite.va = 0; px = e.clientX; py = e.clientY; racine.classList.add('tient'); reveil() })
+film.addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; orbite.tient = true; orbite.va = 0; px = e.clientX; py = e.clientY; racine.classList.add('tient'); reveil() })
 addEventListener('pointermove', e => { if (!orbite.tient) return; const dx = e.clientX - px, dy = e.clientY - py, lim = 40, k = .2 * (dx * orbite.a < 0 ? 1 - Math.min(1, Math.abs(orbite.a) / lim) ** 2 : 1); px = e.clientX; py = e.clientY; orbite.a = clamp(orbite.a - dx * k, -lim, lim); if (e.pointerType === 'mouse') orbite.e = clamp(orbite.e + dy * .1, -6, 18); sale = true; reveil() })
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (orbite.tient) { orbite.tient = false; racine.classList.remove('tient'); reveil() } })
-const film = $('.film')
+const onglets = $$('nav a:not(.nom)'), maison = $('#maison')
 function couvre() {
-  const y = Math.max(0, scrollY), h = film.offsetHeight, course = h - scn.offsetHeight, c = y > h - 60; sB = clamp(y / course, 0, 1)
+  const y = Math.max(0, scrollY), h = film.offsetHeight, course = h - scn.offsetHeight, c = y > h - 60, x = clamp(y / course, 0, 1); if (x !== sB) { sB = x; sale = true }
   if (c !== couvert) { couvert = c; if (!c) sale = true }
-  reveil(); racine.classList.toggle('bas', y > course + 40)
+  reveil(); racine.classList.toggle('bas', y > 8)
+  const n = +(y > maison.offsetTop - .45 * innerHeight); if (n !== couvre.n) { couvre.n = n; onglets.forEach((a, i) => i === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')) }      // the line under the menu
 }
 // the arrow: One goes to its charger at its own pace, whatever the browser's smooth scroll does. Any gesture takes over
 let glisse = 0
@@ -457,6 +473,6 @@ for (const [i, x] of [3, 9, 11.2, 12.3, 13.5, 16].entries()) { t = x; image(true
 t = doux ? FIN : 0; image(true); chargement.va(1); await chargement.fini
 pret = true; racine.classList.add('pret'); va(0); installe().then(() => rendu.compileAsync(scene, cam)).then(() => { sale = true; reveil() }).catch(() => {}); setTimeout(() => attente.remove(), 1200)
 for (const a of $$('[data-va]')) a.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: doux ? 'auto' : 'smooth' }); va(+a.dataset.va) })
-$('#suite').addEventListener('click', () => { const fin = film.offsetHeight - scn.offsetHeight; if (scrollY < fin - 4) descend(fin, 3600 * (1 - scrollY / fin) + 400); else descend($('#maison').offsetTop, 900) })
+$('#suite').addEventListener('click', () => descend(film.offsetHeight - scn.offsetHeight, 3400))
 for (const a of $$('a[href="#precommande"]')) a.addEventListener('click', e => { e.preventDefault(); $('#precommande').showModal() })
-window.ONE = { get t() { return t }, FIN, get s() { return s }, vaS(x) { s = sB = x; sale = false; image(true) }, borne, q: qCur, va(x) { t = x; joue = false; sale = false; image(true) }, joue: va, C, LI, nomL, P, cam, orbite, bras, grip, CHOSES, PRES }
+window.ONE = { get t() { return t }, FIN, get s() { return s }, vaS(x, y = x) { s = x; sB = y; sale = false; image(true) }, borne, lettres, q: qCur, va(x) { t = x; joue = false; sale = false; image(true) }, joue: va, C, LI, nomL, P, cam, orbite, bras, grip, CHOSES, PRES }

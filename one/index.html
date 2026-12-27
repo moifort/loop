@@ -18,7 +18,7 @@
 <nav aria-label="Menu"><div>
   <!-- the word of the film, in mm: One, down to a ring on its base, is the o; the n and the e have the ring's own radii (LET in one.js) and stand level with it, its base goes below the line -->
   <a class="nom" href="./" aria-label="One"><svg viewBox="-312 -312 1990 821" aria-hidden="true"><path fill-rule="evenodd" d="M0 -309A309 309 0 1 0 0 309A309 309 0 1 0 0 -309ZM0 -213A213 213 0 1 1 0 213A213 213 0 1 1 0 -213Z"/><path d="M123 270H185V347H291Q309 347 309 365V450A56 56 0 0 1 198 433H-198A56 56 0 0 1 -309 450V365Q-309 347 -291 347H123Z"/><path d="M413 309V-309H509V-241A270 270 0 0 1 953 -39V309H857V-39A174 174 0 0 0 509 -39V309Z"/><path fill-rule="evenodd" d="M1366 -309A309 309 0 1 0 1602.7 198.6L1529.2 136.9A213 213 0 0 1 1157.4 43H1672A309 309 0 0 0 1366 -309ZM1366 -213A213 213 0 0 1 1574.6 -43H1157.4A213 213 0 0 1 1366 -213Z"/></svg></a>
-  <a href="./" aria-current="page" data-en="Overview">Présentation</a>
+  <a href="./" aria-current="true" data-en="Overview">Présentation</a>
   <a href="#maison" data-en="At home">À la maison</a>
   <a href="../nano/caracteristiques/" data-en="Tech Specs">Caractéristiques</a>
 </div></nav>
@@ -47,9 +47,10 @@
 
 <main>
   <!-- data-de, data-a: when a text comes in and goes, in seconds of the film. data-plan: the room it belongs to, it is cut with it (COUPES in one.js), only the first one fades in -->
-  <!-- the page scrolls past the film in two times: One first goes to its charger, tied to the scroll (`s` in one.js), then the rest of the page comes up -->
-  <header class="film"><div class="plateau">
+  <!-- the words scroll with the page. The picture stays (sticky) for the time One takes to go down the page to its charger, which scrolls with the page too (one.js) -->
+  <header class="film">
     <div id="scene" aria-hidden="true"><i class="fond"></i><canvas id="nano"></canvas></div>
+    <div class="plateau">
     <h1>One</h1>
     <p class="signe" data-de="2.4" data-a="4.9"><span data-en="The first consumer robot made&nbsp;in&nbsp;France">Le premier robot grand public made&nbsp;in&nbsp;France</span>&nbsp;<svg class="drapeau" viewBox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"/><path fill="#000091" d="M0 0h10v20H0z"/><path fill="#e1000f" d="M20 0h10v20H20z"/></svg></p>
     <p class="mot" data-plan="0" data-en="Toys.">Les jouets.</p>
@@ -58,10 +59,11 @@
     <p class="mot" data-plan="3" data-en="The remote.">La télécommande.</p>
     <p class="mot" data-plan="4" data-a="17.3" data-en="Dishes.">La vaisselle.</p>
     <div class="mot fin" data-de="17.8"><h2 data-en="One gesture.<br>The whole house.">Un seul geste.<br>Toute la maison.</h2><p class="liens"><a href="#" data-va="0"><span data-en="Watch again">Revoir</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 10a6.2 6.2 0 1 1-2-4.55M14.6 2.4v3.4h-3.4"/></svg></a><a href="../nano/caracteristiques/"><span data-en="Tech specs">Caractéristiques</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4.5 13.5 10 8 15.5"/></svg></a></p></div>
-    <p class="mot" id="recharge" data-en="Then it charges<br>on its own.">Puis il se recharge<br>tout seul.</p>
     <div class="achat" data-de="2.7"><a class="plein" href="#precommande" data-en="Pre-order">Précommander</a><p data-en="Estimated delivery in 2028">Livraison estimée en 2028</p></div>
     <button id="suite" type="button" aria-label="Suite" data-en-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
-  </div></header>
+    </div>
+    <p class="mot" id="recharge" data-en="Then it charges<br>on its own.">Puis il se recharge<br>tout seul.</p>
+  </header>
 
   <section id="maison">
     <h2 data-en="You come home.<br>It’s already tidy.">Vous rentrez.<br>C’est déjà rangé.</h2>
