@@ -375,7 +375,7 @@ function rail() {
   racine.style.removeProperty('--bouton'); const achat = $('.film .achat'), bas = achat.offsetTop      // the picture is framed above this
   const vers = k => { k = { ...k, ...(k.c === 'mot' ? MOT : {}), ...(portrait && k.m || {}) }; const z = (portrait ? k.p : k.a).map(v => v ?? (bas - 47) / Hv); return [...k.c, k.az, k.el, Math.log(Math.max(k.w / (z[2] - z[0]) / W, k.h / (z[3] - z[1]) / Hv)), (z[0] + z[2]) / 2, (z[1] + z[3]) / 2 * Hv / H, k.f || 20] }, K = CAM.map(vers)
   const bout = (x, y) => { const p = new V3(x, y, 0).project(camS); return [(1 + p.x) / 2 * W, (1 - p.y) / 2 * H] }      // where a point of the floor is in the picture
-  vise(camS, K.at(-1), 0, 0, 0); if (!portrait) racine.style.setProperty('--bouton', Math.round(Math.max(62, Hv - achat.offsetHeight - Math.min(bas, bout(...COIN)[1] + 26) - 35)) + 'px')      // under the picture, with room left for the arrow
+  vise(camS, K.at(-1), 0, 0, 0); if (!portrait) racine.style.setProperty('--bouton', Math.round(Math.max(62, Hv - achat.offsetHeight - Math.min(bas, bout(...COIN)[1] + 26) - 75)) + 'px')      // under the picture, with room left for the arrow
   RG_CAM = vers(portrait ? CAM_GARE : CAM.at(-1)); vise(camS, K.at(-1), 0, 0, 0); racine.style.setProperty('--roues', Math.round(bout(-250, -125)[1]) + 'px')
   GARE = 1200; if (portrait) RG_CAM[0] += GARE; else while (GARE > 500 && bout(GARE + RJ, 0)[0] > W - 30) GARE -= 20      // the whole ring stays in the picture
   vise(camS, RG_CAM, 0, 0, 0); let fin = achat.offsetTop + achat.offsetHeight; for (let i = 0; i < 24; i++) fin = Math.max(fin, bout(GARE + RJ * Math.cos(i * Math.PI / 12), RJ * Math.sin(i * Math.PI / 12))[1] - 24); racine.style.setProperty('--leve', Math.max(0, Math.round(Hv - fin)) + 'px')
@@ -470,6 +470,6 @@ for (const [i, x] of [3, 9, 11.2, 12.3, 13.5, 16].entries()) { t = x; image(true
 t = doux ? FIN : 0; image(true); chargement.va(1); await chargement.fini
 pret = true; racine.classList.add('pret'); va(0); installe().then(() => rendu.compileAsync(scene, cam)).then(() => { sale = true; reveil() }).catch(() => {}); setTimeout(() => attente.remove(), 1200)
 for (const a of $$('[data-va]')) a.addEventListener('click', e => { e.preventDefault(); retour = scrollY > 0; s = sB = 0; scrollTo({ top: 0, behavior: doux ? 'auto' : 'smooth' }); va(+a.dataset.va) })
-for (const a of [$('#suite'), $('#plus')]) a.addEventListener('click', e => { e.preventDefault(); descend(maison.offsetTop - 80, 3000) })
+for (const a of [$('#suite'), $('#plus')]) a.addEventListener('click', e => { e.preventDefault(); descend(maison.offsetTop - 80, 1900) })
 for (const a of $$('a[href="#precommande"]')) a.addEventListener('click', e => { e.preventDefault(); $('#precommande').showModal() })
 window.ONE = { get t() { return t }, FIN, get s() { return s }, vaS(x) { s = sB = x; sale = false; image(true) }, borne, lettres, q: qCur, va(x) { t = x; joue = false; sale = false; image(true) }, joue: va, C, LI, nomL, P, cam, orbite, bras, grip, CHOSES, PRES }
