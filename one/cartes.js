@@ -1,28 +1,28 @@
 // The cards. Under the mouse, each plays its own scene, live: the robot of the film, put in a room of source/cartes.
-// Everything is a pure function of u: 0 is the still picture (source/cartes/images.mjs draws it from here), 1 the end. The mouse starts the scene, which plays once. Before 0, down to -1, is what came before the picture; only the first card starts from its beginning.
+// Everything is a pure function of u: 0 is the still picture (source/cartes/images.mjs draws it from here), 1 the end. The mouse starts the scene, which plays once. Before 0, down to -1, is what came before the picture; the cards of the gallery start from there (de).
 // Robot frame, in mm: One stands at 0, x forward, y away from the visitor, z up.
 const rad = Math.PI / 180, TAU = 2 * Math.PI, S = (u, k = 1) => Math.sin(TAU * k * u), O = (u, k = 1) => (1 - Math.cos(TAU * k * u)) / 2      // O: there and back, 0 at both ends
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u) }, adouci = u => u * u * u * (u * (u * 6 - 15) + 10), mel = (a, b, u) => a + (b - a) * u, fr = x => x - Math.floor(x)
 const par = (a, b, c) => u => b + (c - a) / 2 * u + ((a + c) / 2 - b) * u * u      // from a to c, through b on the picture. b keeps to the middle half, or it would turn back
-const P = [700, 760], G = [1424, 760], OR = '#ff5a14'      // P, G: a small card, a wide one
+const P = [700, 760], G = [1424, 760], F = [2136, 1140], OR = '#ff5a14'      // P, G: a small card, a wide one. F: a card of the gallery, with its words on the left
 const autour = (r, a, z) => [-261 + r * Math.cos(a * rad), r * Math.sin(a * rad), z]      // on an arc around the axis of J2, a in degrees
 
 /* geste: main, where the hand is, f, how far it points down (degrees), j7, how open the fingers are. outil: what it holds, along the hand or along dir, its flat side towards face, rolled by a.
-   vue: what the camera looks at, from where, and the height of the picture in mm. plus: what else is there, and how it moves. va: how far One has rolled, tours: how many turns its wheels make on the spot, each way. film: taken from the film, t0 seconds in, dt more at the end. plie: One stays folded. s: how long the scene takes, in seconds */
+   vue: what the camera looks at, from where, and the height of the picture in mm. plus: what else is there, and how it moves. va: how far One has rolled, tours: how many turns its wheels make on the spot, each way. film: taken from the film, t0 seconds in, dt more at the end. plie: One stays folded. s: how long the scene takes, in seconds, 3 if it is not said. de: where it starts. vue.dx: how far to the right of the middle, in widths of the picture */
 export const CARTES = {
-  jouets: { s: 3, decor: 'jouets', outil: '@0', plie: true, geste: range, vue: { c: [115, -150, 292], az: -80, el: 24, h: 1190 }, t: G },
-  chaussures: { film: { salle: 1, objet: 1, t0: 11.3, dt: .8 }, vue: { c: [420, 200, 760], az: -80, el: 7, h: 1900 }, t: G },
-  toilettes: { decor: 'wc', outil: 'brosse', geste: u => ({ main: [560 - 44 * O(u), 6 + 32 * S(u), 655 + 10 * O(u, .5)], f: 62, j7: 20 }), vue: { c: [290, 0, 690], az: -70, el: 14, h: 1560 }, t: P },
-  vitres: { decor: 'vitre', outil: 'raclette', face: [0, 1, 0], geste: u => ({ main: [330, 398, LAME(u)], f: -22, j7: 20 }), plus: essuie, vue: { c: [190, 200, 1330], az: -98, el: 4, h: 1500 }, t: P },
-  miroirs: { decor: 'miroir', outil: 'chiffon', dir: [0, 1, 0], geste: u => ({ main: [420 + 108 * Math.cos(3.7296 - 4 * u), 485, 1560 + 108 * Math.sin(3.7296 - 4 * u)], f: 0, j7: 10 }), vue: { c: [190, 200, 1240], az: -104, el: 6, h: 1640 }, t: P, miroir: { y: 519, x: 420, z: 1560, r: 429 } },
-  tables: { decor: 'table', outil: 'chiffon', dir: [0, 0, -1], geste: u => ({ main: autour(955.3 - 14 * (BALAI(u) / 11) ** 2, -5.41 + BALAI(u), 766), f: 60, j7: 10 }), plus: miettes, vue: { c: [450, 0, 790], az: -76, el: 17, h: 1660 }, t: P },
-  evier: { decor: 'evier', outil: 'eponge', geste: u => ({ main: [690 + 40 * S(u), -30 + 70 * O(u), 890 + 5 * S(u, .5)], f: 55, j7: 46 }), vue: { c: [500, 0, 1050], az: -64, el: 24, h: 1080 }, t: P },
-  lave_vaisselle: { decor: 'lave_vaisselle', outil: 'assiette', dir: [0, 0, -1], a: 90, geste: u => { const w = TIERS(u), h = adouci(clamp(w * 1.5)); return { main: [545 + 150 * w, -230 + 200 * adouci(w), 700 + 420 * h], f: 78 - 40 * h, j7: 3 } }, vue: { c: [640, -60, 650], az: -66, el: 17, h: 1560 }, t: G },
-  linge: { decor: 'machines', outil: 'serviette', a: 90, geste: u => { const w = TIERS(u), k = -.1 * Math.sqrt(w * (1 - w)) * w ** .6; return { main: [718 + 70 * w, -192 - 48 * w, 885 + 330 * w], f: 70 - 30 * w, j7: 8, dir: [Math.sin(k), 0, -Math.cos(k)] } }, vue: { c: [780, 0, 660], az: -80, el: 12, h: 1560 }, t: G },
-  machines: { decor: 'lancer', geste: u => ({ main: [613 - 90 * sm(.25, u < 0 ? 1 : .9, Math.abs(u)), 28, 779 + 16 * sm(.25, 1, Math.abs(u))], f: 0, j7: 0 }), plus: bouton, vue: { c: [440, 0, 740], az: -128, el: 14, h: 1420 }, t: P },
-  placards: { decor: 'placard', geste: u => { const a = PORTE(u) - 2.97, e = ECART(u); return { main: [430 + 367 * Math.cos(a * rad) + e * Math.sin(PORTE(u) * rad), 260 + 367 * Math.sin(a * rad) - e * Math.cos(PORTE(u) * rad), 1240], f: 0, j7: 0 } }, plus: ({ parts }) => u => { parts[100][0].rotation.z = (PORTE(u) + 50) * rad }, vue: { c: [470, 100, 960], az: -74, el: 7, h: 1960 }, t: P },
-  plumeau: { decor: 'etagere', outil: 'plumeau', geste: u => { const w = TIERS(u); return { main: [480 + 110 * w, -20 + 34 * S(w), 1592 + 7 * S(w, 2)], f: -4 + 5 * S(w, 2), j7: 18 } }, vue: { c: [520, 0, 1300], az: -78, el: 6, h: 1500 }, t: P },
-  garde: { decor: 'garde', va: par(-300, 0, 330), geste: u => ({ main: autour(781 - 60 * O(u, .5), 34 * S(u, .5), 1420 - 90 * O(u, .5)), f: -12, j7: 26 }), plus: alerte, vue: { c: [-520, 0, 975], az: -72, el: 12, h: 2180 }, t: [2160, 840] },
+  jouets: { s: 3, decor: 'jouets', outil: '@0', plie: true, geste: range, vue: { c: [115, -150, 292], az: -80, el: 24, h: 1190, dx: 0.07 }, t: F },
+  chaussures: { de: -1, film: { salle: 1, objet: 1, t0: 11.3, dt: .8 }, vue: { c: [420, 200, 760], az: -80, el: 7, h: 1900, dx: 0.1 }, t: F },
+  toilettes: { de: -1, decor: 'wc', outil: 'brosse', geste: u => ({ main: [560 - 44 * O(u), 6 + 32 * S(u), 655 + 10 * O(u, .5)], f: 62, j7: 20 }), vue: { c: [290, 0, 690], az: -70, el: 14, h: 1560, dx: 0.13 }, t: F },
+  vitres: { de: -1, decor: 'vitre', outil: 'raclette', face: [0, 1, 0], geste: u => ({ main: [330, 398, LAME(u)], f: -22, j7: 20 }), plus: essuie, vue: { c: [190, 200, 1330], az: -98, el: 4, h: 1500, dx: 0.13 }, t: F },
+  miroirs: { de: -1, decor: 'miroir', outil: 'chiffon', dir: [0, 1, 0], geste: u => ({ main: [420 + 108 * Math.cos(3.7296 - 4 * u), 485, 1560 + 108 * Math.sin(3.7296 - 4 * u)], f: 0, j7: 10 }), vue: { c: [190, 200, 1240], az: -104, el: 6, h: 1640, dx: 0.13 }, t: F, miroir: { y: 519, x: 420, z: 1560, r: 429 } },
+  tables: { de: -1, decor: 'table', outil: 'chiffon', dir: [0, 0, -1], geste: u => ({ main: autour(955.3 - 14 * (BALAI(u) / 11) ** 2, -5.41 + BALAI(u), 766), f: 60, j7: 10 }), plus: miettes, vue: { c: [450, 0, 790], az: -76, el: 17, h: 1660, dx: 0.13 }, t: F },
+  evier: { de: -1, decor: 'evier', outil: 'eponge', geste: u => ({ main: [690 + 40 * S(u), -30 + 70 * O(u), 890 + 5 * S(u, .5)], f: 55, j7: 46 }), vue: { c: [500, 0, 1050], az: -64, el: 24, h: 1120, dx: 0.19 }, t: F },
+  lave_vaisselle: { de: -1, decor: 'lave_vaisselle', outil: 'assiette', dir: [0, 0, -1], a: 90, geste: u => { const w = TIERS(u), h = adouci(clamp(w * 1.5)); return { main: [545 + 150 * w, -230 + 200 * adouci(w), 700 + 420 * h], f: 78 - 40 * h, j7: 3 } }, vue: { c: [640, -60, 650], az: -66, el: 17, h: 1700, dx: 0.13 }, t: F },
+  linge: { de: -1, decor: 'machines', outil: 'serviette', a: 90, geste: u => { const w = TIERS(u), k = -.1 * Math.sqrt(w * (1 - w)) * w ** .6; return { main: [718 + 70 * w, -192 - 48 * w, 885 + 330 * w], f: 70 - 30 * w, j7: 8, dir: [Math.sin(k), 0, -Math.cos(k)] } }, vue: { c: [780, 0, 660], az: -80, el: 12, h: 1860, dx: 0.14 }, t: F },
+  machines: { de: -1, decor: 'lancer', geste: u => ({ main: [613 - 90 * sm(.25, u < 0 ? 1 : .9, Math.abs(u)), 28, 779 + 16 * sm(.25, 1, Math.abs(u))], f: 0, j7: 0 }), plus: bouton, vue: { c: [440, 0, 690], az: -128, el: 14, h: 1640, dx: 0.12 }, t: F },
+  placards: { de: -1, decor: 'placard', geste: u => { const a = PORTE(u) - 2.97, e = ECART(u); return { main: [430 + 367 * Math.cos(a * rad) + e * Math.sin(PORTE(u) * rad), 260 + 367 * Math.sin(a * rad) - e * Math.cos(PORTE(u) * rad), 1240], f: 0, j7: 0 } }, plus: ({ parts }) => u => { parts[100][0].rotation.z = (PORTE(u) + 50) * rad }, vue: { c: [470, 100, 960], az: -74, el: 7, h: 1960, dx: 0.13 }, t: F },
+  plumeau: { de: -1, decor: 'etagere', outil: 'plumeau', geste: u => { const w = TIERS(u); return { main: [480 + 110 * w, -20 + 34 * S(w), 1592 + 7 * S(w, 2)], f: -4 + 5 * S(w, 2), j7: 18 } }, vue: { c: [520, 0, 1300], az: -78, el: 6, h: 1500, dx: 0.13 }, t: F },
+  garde: { de: -1, decor: 'garde', va: par(-300, 0, 330), geste: u => ({ main: autour(781 - 60 * O(u, .5), 34 * S(u, .5), 1420 - 90 * O(u, .5)), f: -12, j7: 26 }), plus: alerte, vue: { c: [-520, 0, 975], az: -72, el: 12, h: 2180, dx: 0.02 }, t: F },
   dimensions: { fixe: { vue: { c: [1050, 0, 900], az: -90, el: 3, h: 2180 } }, q: deplie, outil: '@0', taille: u => 1 - sm(.12, .3, O(u, .5)), vue: { c: [-700, 0, 900], az: -90, el: 3, h: 2180 }, t: G },
   autonomie: { plie: true, charge: true, vue: { c: [58, 0, 330], az: -72, el: 19, h: 1600 }, t: P },
   bras: { outil: '@4', debout: 35, geste: u => ({ main: [700 - 120 * u * u, 0, 1190 + 170 * u], f: 8 - 14 * u, j7: 67 }), vue: { c: [430, 0, 1190], az: -76, el: 8, h: 960 }, t: P },
@@ -130,16 +130,16 @@ export default function cartes(K) {
   }
 
   /* ---------- one picture of a card ---------- */
-  let l = 0, h = 0
-  function vise(v) {
+  let l = 0, h = 0, cadre = null      // cadre: the whole picture, in px, and where the part to draw is in it
+  function vise(v, envers) {
     const d = v.h / 2 / Math.tan(12 * rad), A = v.az * rad, E = v.el * rad
-    cam.aspect = l / h; cam.near = Math.max(60, d - 4500); cam.far = d + 9000; cam.position.set(v.c[0] + Math.cos(A) * Math.cos(E) * d, v.c[1] + Math.sin(A) * Math.cos(E) * d, v.c[2] + Math.sin(E) * d); cam.lookAt(...v.c); cam.updateMatrixWorld(); cam.updateProjectionMatrix()
+    const [L, H, x, y] = cadre, o = x - (v.dx || 0) * L; cam.near = Math.max(60, d - 4500); cam.far = d + 9000; cam.position.set(v.c[0] + Math.cos(A) * Math.cos(E) * d, v.c[1] + Math.sin(A) * Math.cos(E) * d, v.c[2] + Math.sin(E) * d); cam.lookAt(...v.c); cam.updateMatrixWorld(); cam.setViewOffset(L, H, envers ? L - l - o : o, y, l, h)
   }
   const colle = (x, L, H) => x.drawImage(toile, 0, toile.height - h, l, h, 0, 0, L, H), feuille = (L, H) => Object.assign(document.createElement('canvas'), { width: L, height: H })
-  function dessine(c, u, x, L, H, fin = 1) {
-    const k = Math.min(fin, toile.width / L, toile.height / H), pr = rendu.getPixelRatio(), x0 = c.film ? K.P.x(c.film.t0) : 0; l = Math.round(L * k); h = Math.round(H * k); let vue = c.vue, la = 0
+  function dessine(c, u, x, L, H, fin = 1, part = [L, H, 0, 0]) {
+    const k = Math.min(fin, toile.width / L, toile.height / H), pr = rendu.getPixelRatio(), x0 = c.film ? K.P.x(c.film.t0) : 0; l = Math.round(L * k); h = Math.round(H * k); cadre = part.map(a => a * k); let vue = c.vue, la = 0
     K.cache(); c.g.visible = true; K.eclaire(x0, 1)
-    const tire = v => { vise(v); rendu.render(scene, cam) }, tout = () => { contact.voir(x0 + 260, 0, .62, .2, K.sombre, true, true, true); rendu.setViewport(0, 0, l / pr, h / pr); rendu.setScissor(0, 0, l / pr, h / pr); rendu.setScissorTest(true); rendu.shadowMap.needsUpdate = true }
+    const tire = (v, envers) => { vise(v, envers); rendu.render(scene, cam) }, tout = () => { contact.voir(x0 + 260, 0, .62, .2, K.sombre, true, true, true); rendu.setViewport(0, 0, l / pr, h / pr); rendu.setScissor(0, 0, l / pr, h / pr); rendu.setScissorTest(true); rendu.shadowMap.needsUpdate = true }
     x.clearRect(0, 0, L, H); x.imageSmoothingQuality = 'high'
     if (c.fixe) {      // the one that does not move, drawn once
       if (c.fixe.im?.width !== L || c.fixe.im.height !== H) { c.o.visible = false; place(PLI, 0); tout(); tire(c.fixe.vue); c.fixe.im = feuille(L, H); colle(c.fixe.im.getContext('2d'), L, H); c.o.visible = true }
@@ -156,12 +156,12 @@ export default function cartes(K) {
       if (c.charge) K.chargeur(0, true, 1, JAUGE(u), 1, fr(1.25 * u + .1))
     }
     const front = IMPULSION(u)      // onde: an impulse goes from the computer, 0, to the hand, 1
-    c.bouge?.(u, h, la)
+    c.bouge?.(u, cadre[1], la)
     if (c.filtre) for (const b of c.teints) { const f = c.onde ? Math.exp(-(((b.loin - front) / .1) ** 2)) : 0; b.lot.setColorAt(b.id, coul.set(OR).multiplyScalar((b.mat === 3 ? 1.5 : 2.4) * (1 + f))) }
     tout()
     if (c.miroir) {
       const m = c.miroir; vise(vue); x.beginPath(); for (let i = 0; i < 180; i++) { v1.set(m.x + m.r * Math.cos(i * Math.PI / 90), m.y, m.z + m.r * Math.sin(i * Math.PI / 90)).project(cam); x.lineTo((v1.x + 1) / 2 * L, (1 - v1.y) / 2 * H) } x.closePath()
-      tire({ ...vue, c: [vue.c[0], 2 * m.y - vue.c[1], vue.c[2]], az: -vue.az }); x.save(); x.clip(); const g = x.createLinearGradient(0, 0, L, H); g.addColorStop(0, '#eef1f4'); g.addColorStop(1, '#dde2e7'); x.fillStyle = g; x.fillRect(0, 0, L, H); x.globalAlpha = .92; x.translate(L, 0); x.scale(-1, 1); colle(x, L, H); x.restore()
+      tire({ ...vue, c: [vue.c[0], 2 * m.y - vue.c[1], vue.c[2]], az: -vue.az }, true); x.save(); x.clip(); const g = x.createLinearGradient(0, 0, L, H); g.addColorStop(0, '#eef1f4'); g.addColorStop(1, '#dde2e7'); x.fillStyle = g; x.fillRect(0, 0, L, H); x.globalAlpha = .92; x.translate(L, 0); x.scale(-1, 1); colle(x, L, H); x.restore()
       trou.position.set(m.x, m.y, m.z); trou.scale.setScalar(m.r); trou.visible = true
     }
     tire(vue)
@@ -176,25 +176,30 @@ export default function cartes(K) {
   }
   for (const n in CARTES) CARTES[n].nom = n
 
-  /* ---------- under the mouse, a card plays its scene, once: from the picture to the end, where it stays. When the mouse leaves, the picture comes back ---------- */
-  let actif = null
-  const api = { get joue() { return !!actif && !actif.calme }, CARTES, monte, dessine, feuille, angles, etat, tenu, pose, TMP }
-  function mesure(c) { const i = c.i, e = Math.max(i.clientWidth / c.t[0], i.clientHeight / c.t[1]) * Math.min(2, devicePixelRatio); c.L = Math.round(c.t[0] * e); c.H = Math.round(c.t[1] * e); if (c.im.width !== c.L || c.im.height !== c.H) { c.im.width = c.L; c.im.height = c.H } }
-  function finit(c) { for (const e of [c.im, c.photo]) e.style.transition = 'opacity .35s'; c.i.classList.remove('vit'); c.montre = false; if (actif === c) actif = null }
-  api.lie = (li, nom) => {
-    const c = CARTES[nom]; c.photo = li.querySelector('img'); c.i = c.photo.parentNode; let dedans = false
-    li.addEventListener('pointerenter', async e => {
-      if (e.pointerType === 'touch') return; dedans = true; await monte(nom); if (!dedans) return
-      if (!c.im) { c.im = document.createElement('canvas'); c.x = c.im.getContext('2d'); c.photo.after(c.im) }
-      if (actif) finit(actif)
-      c.temps = 0; c.calme = false; mesure(c); actif = c; K.reveil()
-    })
-    li.addEventListener('pointerleave', () => { dedans = false; if (actif === c) finit(c) })
+  /* ---------- a card plays its scene once and stays at its end: under the mouse (lie, survol), or when the gallery says so (lance). ferme: its picture comes back ---------- */
+  let actif = null, arret = false
+  const api = { get joue() { return !!actif && !actif.calme && !arret }, CARTES, monte, dessine, feuille, angles, etat, tenu, pose, TMP }
+  function mesure(c) {      // the card shows its picture as object-fit: cover does, and only that part is drawn
+    const W = c.i.clientWidth, H = c.i.clientHeight, e = Math.max(W / c.t[0], H / c.t[1]), d = Math.min(2, devicePixelRatio, 2400 / W), [px, py] = getComputedStyle(c.photo).objectPosition.split(' ').map(a => parseFloat(a) / 100)
+    c.L = Math.round(W * d); c.H = Math.round(H * d); c.part = [c.t[0] * e * d, c.t[1] * e * d, px * (c.t[0] * e - W) * d, py * (c.t[1] * e - H) * d]; if (c.im.width !== c.L || c.im.height !== c.H) { c.im.width = c.L; c.im.height = c.H }
   }
-  api.taille = () => { if (actif) { mesure(actif); actif.calme = false; K.reveil() } }
+  function finit(c) { for (const e of [c.im, c.photo]) e.style.transition = 'opacity .35s'; c.i.classList.remove('vit'); c.montre = false; if (actif === c) actif = null; setTimeout(() => { if (!c.montre && actif !== c) c.im.width = c.im.height = 0 }, 500) }      // and its memory
+  api.lance = async (nom, voulu = () => true) => {
+    const c = await monte(nom); if (!voulu()) return
+    if (!c.im) { c.im = document.createElement('canvas'); c.x = c.im.getContext('2d'); c.photo.after(c.im) }
+    c.temps = 0; c.calme = arret = false; mesure(c); actif = c; K.reveil()
+  }
+  api.pause = a => { if (arret !== a) { arret = a; K.reveil() } }
+  api.ferme = nom => { const c = CARTES[nom]; if (c.montre || actif === c) finit(c) }
+  api.lie = (li, nom, survol) => {
+    const c = CARTES[nom]; c.photo = li.querySelector('img'); c.i = c.photo.parentNode; let dedans = false; if (!survol) return
+    li.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') { dedans = true; if (actif) finit(actif); api.lance(nom, () => dedans) } })
+    li.addEventListener('pointerleave', () => { dedans = false; api.ferme(nom) })
+  }
+  api.taille = () => { for (const n in CARTES) if (CARTES[n].montre) { const c = CARTES[n]; mesure(c); dessine(c, c.u, c.x, c.L, c.H, 1, c.part) } K.reveil() }
   api.avance = dt => {
-    const c = actif; c.u = c.s ? c.temps : sm(0, 1, c.temps); dessine(c, c.u, c.x, c.L, c.H); if (c.temps >= 1) c.calme = true
-    c.temps = Math.min(1, c.temps + dt / (c.s || 2))
+    const c = actif, de = c.de || 0; c.u = de + (1 - de) * (c.geste === range ? c.temps : sm(0, 1, c.temps)); dessine(c, c.u, c.x, c.L, c.H, 1, c.part); if (c.temps >= 1) c.calme = true
+    c.temps = Math.min(1, c.temps + dt / (c.s || 3))
     if (!c.montre) { c.montre = true; for (const e of [c.im, c.photo]) e.style.transition = ''; c.i.classList.add('vit') }
   }
   return api

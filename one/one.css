@@ -61,15 +61,32 @@ dialog h2 { font-weight: 600; font-size: 28px; line-height: 1.14; letter-spacing
 #maison { position: relative; margin-top: calc(var(--ecart) - var(--leve, var(--ecart))); padding: 0 var(--marge) 28px; scroll-margin-top: calc(.5 * var(--ecart)) }
 #maison > * { max-width: 1440px; margin-left: auto; margin-right: auto }
 #maison > h2 { font-weight: 600; font-size: clamp(44px, 5.6vw, 104px); line-height: 1.05; letter-spacing: -.035em }
+@media (min-width: 861px) { #maison > h2 br { display: none } }
 #technique { padding-top: calc(1.5 * var(--ecart)) }
 /* the cards: the film's own studio, the thing One works on in orange */
-ul { list-style: none; padding: 0; margin-top: clamp(22px, 3.4vh, 38px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 18px); --p: clamp(20px, 1.8vw, 30px) }
-li { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 28px; background: radial-gradient(120% 90% at 50% 40%, #fbfbfc 20%, #f3f4f6 72%, #eceef1); padding-top: var(--p) } .l2 { grid-column: span 2 } .l4 { grid-column: 1 / -1 }
-li b { padding: 0 var(--p); font-weight: 600; font-size: clamp(23px, 2vw, 34px); line-height: 1.08; letter-spacing: -.032em } li span { padding: 0 var(--p); margin-top: 7px; color: var(--doux); font-size: clamp(15px, 1.12vw, 18px); line-height: 1.36; text-wrap: pretty }
-li i { position: relative; display: block; flex: 1 1 auto; margin-top: 12px; aspect-ratio: 700 / 760 } .l2 i { aspect-ratio: 1424 / 760 } li img, li canvas, .cotes { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover } .fondu img, .fondu canvas { -webkit-mask-image: linear-gradient(transparent, #000 15%); mask-image: linear-gradient(transparent, #000 15%) } li canvas, .vit img { opacity: 0 } .vit canvas { opacity: 1 }
-.l4 { aspect-ratio: 2160 / 840; justify-content: center; padding: 0 } .l4 b, .l4 span { position: relative; z-index: 1; width: 40% } .l4 b { font-size: clamp(34px, 3.9vw, 68px) } .l4 span { margin-top: 14px; font-size: clamp(17px, 1.4vw, 22px) } .l4 b, .l4 span { padding-left: calc(1.6 * var(--p)) } .l4 i { position: absolute; inset: 0; margin: 0; aspect-ratio: auto } .l4 img, .l4 canvas { object-position: 50% 0 }
+ul { list-style: none; padding: 0 } li { position: relative; overflow: hidden; border-radius: 28px; background: radial-gradient(120% 90% at 50% 40%, #fbfbfc 20%, #f3f4f6 72%, #eceef1) }
+li i { position: relative; display: block } li img, li canvas, .cotes { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover } li canvas, .vit img { opacity: 0 } .vit canvas { opacity: 1 }
+
+/* the gallery: one card in the middle, the edges of its neighbours, the words in the empty corner of the picture */
+#maison > .galerie { --h: max(480px, min(clamp(600px, 47.2vw, 760px), 100svh - var(--barre) - 116px)); max-width: none; margin: clamp(22px, 3.4vh, 38px) calc(-1 * var(--marge)) 0 }
+.bande { container-type: inline-size; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none } .bande::-webkit-scrollbar { display: none }
+.bande ul { --carte: min(100cqw - 2 * var(--marge), 1440px); display: flex; gap: clamp(10px, 1.4vw, 20px); width: max-content; padding: 0 calc((100cqw - var(--carte)) / 2) }
+.bande li { flex: none; width: var(--carte); height: var(--h); scroll-snap-align: center; scroll-snap-stop: always } .bande li i { position: absolute; inset: 0 }
+/* --e: how far the card is from the middle, in cards (galerie.js). Its words come from further, and only when it is there */
+.bande p { position: absolute; z-index: 1; left: 44px; top: 44px; width: min(360px, 30%); font: 600 28px/1.143 -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Helvetica Neue', Arial, sans-serif; letter-spacing: -.018em; color: var(--doux); text-wrap: pretty; transform: translateX(calc(114px * var(--e, 0))); opacity: calc(1 - 3.2 * max(var(--e, 0), -1 * var(--e, 0))) } .bande b { font: inherit; color: var(--encre) }
+/* the bar: it stays at the bottom of the screen as long as the cards go below it */
+.commande { position: sticky; z-index: 2; bottom: max(24px, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 14px; width: max-content; margin: 24px auto 0; opacity: 0; transform: scale(.9); transition: opacity .35s, transform .5s cubic-bezier(.2, .8, .2, 1); pointer-events: none } .la .commande { opacity: 1; transform: none; pointer-events: auto }
+.points, .lecture { height: 56px; border: 0; border-radius: 32px; background: rgb(232 232 237 / .72); -webkit-backdrop-filter: saturate(180%) blur(12px); backdrop-filter: saturate(180%) blur(12px) } .points { display: flex; padding: 0 16px; --o: 8px }
+.points button { height: 56px; padding: 0 var(--o); border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent } .points i { display: block; position: relative; overflow: hidden; width: 8px; height: 8px; border-radius: 4px; background: #0000006b; transition: width .4s cubic-bezier(.33, 0, .67, 1), background .2s } .points button:hover i { background: #000000a8 } .points [aria-current] i, .points [aria-current]:hover i { width: 48px; background: #0000006b }
+.points i::after { content: ''; position: absolute; inset: 0; border-radius: 4px; background: var(--encre); transform: translateX(-101%) } .points .court i::after { animation: remplit 5s linear forwards } .points button:not([aria-current]) i::after { opacity: 0 } .arret .points i::after, .cache .points i::after { animation-play-state: paused } @keyframes remplit { to { transform: none } }
+.lecture { width: 56px; padding: 0; color: var(--encre); cursor: pointer; -webkit-tap-highlight-color: transparent } .lecture svg { display: block; width: 24px; height: 24px; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round } .lecture .l { fill: currentColor; stroke-width: 1.4 } .lecture .r { stroke-width: 1.8 } .lecture path { display: none } [data-mode=pause] .p, [data-mode=lire] .l, [data-mode=revoir] .r { display: block }
+
+/* the grid: four columns */
+.grille { margin-top: clamp(22px, 3.4vh, 38px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 18px); --p: clamp(20px, 1.8vw, 30px) } .grille li { display: flex; flex-direction: column; padding-top: var(--p) } .l2 { grid-column: span 2 }
+.grille b { padding: 0 var(--p); font-weight: 600; font-size: clamp(23px, 2vw, 34px); line-height: 1.08; letter-spacing: -.032em } .grille span { padding: 0 var(--p); margin-top: 7px; color: var(--doux); font-size: clamp(15px, 1.12vw, 18px); line-height: 1.36; text-wrap: pretty }
+.grille i { flex: 1 1 auto; margin-top: 12px; aspect-ratio: 700 / 760 } .l2 i { aspect-ratio: 1424 / 760 } .grille .fondu img, .grille .fondu canvas { -webkit-mask-image: linear-gradient(transparent, #000 15%); mask-image: linear-gradient(transparent, #000 15%) }
 .cotes { overflow: visible } .cotes path { fill: none; stroke: #ff5a14; stroke-width: 3 } .cotes text { font: 600 38px -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, sans-serif; letter-spacing: -.02em; fill: var(--encre) }
-@supports (animation-timeline: view()) { li { animation: vient linear both; animation-timeline: view(); animation-range: entry 0% entry 45% } @keyframes vient { from { opacity: 0; transform: translateY(44px) } } }
+@supports (animation-timeline: view()) { .grille li, .bande { animation: vient linear both; animation-timeline: view(); animation-range: entry 0% entry 45% } @keyframes vient { from { opacity: 0; transform: translateY(44px) } } }
 .agir { margin-top: calc(.8 * var(--ecart)); display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px 40px } .agir .liens { margin-top: 13px }
 footer { margin-top: calc(.8 * var(--ecart)); padding-top: 16px; border-top: 1px solid #d2d2d7 } footer p { color: var(--doux); font-size: 12px; line-height: 1.5; letter-spacing: -.01em; max-width: 60em }
 :focus-visible { outline: 3px solid var(--bleu); outline-offset: 4px; border-radius: 6px }
@@ -79,10 +96,17 @@ footer { margin-top: calc(.8 * var(--ecart)); padding-top: 16px; border-top: 1px
   .mot, .fin { left: 24px; right: 24px; top: auto; bottom: calc(var(--pied) + 112px); margin: 0; font-size: clamp(38px, 10.9vw, 96px); white-space: normal } .fin { font-size: clamp(38px, 10.6vw, 84px) } .liens { margin-top: 16px }
   .signe { font-size: 16px; left: 8px; right: 8px }
 }
-@media (max-width: 1100px) { ul { --p: 18px } li b { font-size: 21px } li span { font-size: 14.5px } .l2 b { font-size: 24px } }
-@media (max-width: 860px) {
-  ul { grid-template-columns: repeat(2, minmax(0, 1fr)) } .l4 { aspect-ratio: auto; justify-content: flex-start; padding-top: var(--p) } .l4 b, .l4 span { width: auto; padding-left: var(--p) } .l4 i { position: relative; margin-top: 12px; aspect-ratio: 3 / 2 } .l4 img, .l4 canvas { object-position: 66% 50% }
+@media (max-width: 1200px) {
+  /* no room beside One: the words go above the picture, which keeps its part around --x */
+  #maison > .galerie { --h: max(480px, min(628px, 100svh - var(--barre) - 116px)) } .bande p { left: 32px; top: 32px; width: min(560px, 100% - 64px); font-size: 24px; line-height: 1.17 } .bande li i { top: 112px } .bande img, .bande canvas { object-position: var(--x, 74%) 50% }
+  .bande .fondu img, .bande .fondu canvas { -webkit-mask-image: linear-gradient(transparent, #000 15%); mask-image: linear-gradient(transparent, #000 15%) }
 }
-@media (max-width: 520px) { ul { --p: 16px } li { border-radius: 22px } li b { font-size: 20px } li span { font-size: 14px } .l2 b, .l4 b { font-size: 26px } .l2 span, .l4 span { font-size: 16px } .cotes text { font-size: 50px } .cotes path { stroke-width: 5 } }
+@media (max-width: 1100px) { .grille { --p: 18px } .grille b { font-size: 21px } .grille span { font-size: 14.5px } .l2 b { font-size: 24px } }
+@media (max-width: 860px) { .grille { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (max-width: 734px) {
+  #maison > .galerie { --h: max(460px, min(560px, 100svh - var(--barre) - 104px)) } .bande li { border-radius: 22px } .bande p { left: 22px; top: 24px; width: calc(100% - 44px); font-size: 21px; line-height: 1.19 } .bande li i { top: 124px }
+  .commande { gap: 10px; margin-top: 18px } .points, .lecture, .points button { height: 48px } .lecture { width: 48px } .points { padding: 0 12px; --o: 4px } .points i { width: 6px; height: 6px } .points [aria-current] i, .points [aria-current]:hover i { width: 30px }
+}
+@media (max-width: 520px) { .grille { --p: 16px } .grille li { border-radius: 22px } .grille b { font-size: 20px } .grille span { font-size: 14px } .l2 b { font-size: 26px } .l2 span { font-size: 16px } .cotes text { font-size: 50px } .cotes path { stroke-width: 5 } }
 @media (max-width: 520px) { nav .nom + a { display: none } }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } html { scroll-behavior: auto } }
+@media (prefers-reduced-motion: reduce) { *, ::after { transition: none !important; animation: none !important } .lecture { display: none } .points [aria-current] i::after { transform: none } html { scroll-behavior: auto } }

@@ -452,7 +452,7 @@ function boucle(ici) {
   const court = joue && !couvert && (!s || t < DEPART - .2)      // the film waits while the page is scrolled, but the word is written to the end
   if (court) { t = Math.min(FIN, t + dt); if (t >= FIN) joue = false; sale = true }
   if (!o.tient && (Math.abs(o.a) + Math.abs(o.e) > .02 || Math.abs(o.va) > .02)) { const f = Math.exp(-3.2 * dt); o.a = o.a * f + o.va * dt * 60; o.e *= f; o.va *= f; sale = true }
-  if (vives?.joue) { vives.avance(dt); sale = true }      // drawn on the film's own canvas: if the film is in sight, it is drawn again over it
+  if (vives?.joue) { vives.avance(dt); sale = true; if (couvert) rendu.clear() }      // drawn on the film's own canvas: if the film is in sight, it is drawn again over it; if only its last strip is, the card is wiped off
   if (sale && couvert) { sale = false; habille(t) }      // the film is out of sight, but the cards still have to appear after a jump down the page
   if (sale) {
     sale = false; image()
@@ -488,10 +488,12 @@ pret = true; racine.classList.add('pret'); va(0); const charge = installe(); cha
 for (const a of $$('[data-va]')) a.addEventListener('click', e => { e.preventDefault(); retour = scrollY > 0; s = sB = 0; scrollTo({ top: 0, behavior: doux ? 'auto' : 'smooth' }); va(+a.dataset.va) })
 for (const a of [$('#suite'), $('#plus')]) a.addEventListener('click', e => { e.preventDefault(); descend(maison.offsetTop - 80, 1900) })
 for (const a of $$('a[href="#precommande"]')) a.addEventListener('click', e => { e.preventDefault(); $('#precommande').showModal() })
-/* ---------- the cards at home (cartes.js) ---------- */
-const cartes = () => cartes.p ??= import('./cartes.js').then(m => vives = m.default({ T, toile, rendu, scene, monde, C, LI, LOTS, nomL, P, pose, place, roule, bras, contact, sombre, eclaire, chargeur, repli, dessine3, reveil, PRES, CHOSES, D, PLI, REPOS, REL, POSEE, matD, installe: charge, lire: u => lireGzip(u).then(lirePieces), cache() { lettres.visible = borne.visible = false; if (PILE) PILE.m.visible = false; for (const p of PRES) p.g.visible = false; for (const o of CHOSES) o.visible = false } }))
-if (!doux && matchMedia('(hover: hover) and (pointer: fine)').matches) new IntersectionObserver((l, o) => {
-  if (!l[0].isIntersecting) return; o.disconnect()
-  cartes().then(async v => { const L = $$('#maison li').map(li => [li, /(\w+)\.webp/.exec($('img', li).getAttribute('src'))[1]]); for (const [li, n] of L) v.lie(li, n); for (const [, n] of L) { await new Promise(r => (window.requestIdleCallback || setTimeout)(r)); await v.monte(n) } }).catch(() => {})      // the stills stay
-}, { rootMargin: '60%' }).observe(maison)
+/* ---------- at home: the gallery (galerie.js) and the grid under it. The scenes of both are in cartes.js; without them the pictures stay ---------- */
+const nom = li => /(\w+)\.webp/.exec($('img', li).getAttribute('src'))[1], survol = !doux && matchMedia('(hover: hover) and (pointer: fine)').matches, approche = (e, f) => new IntersectionObserver((l, o) => { if (l[0].isIntersecting) { o.disconnect(); f() } }, { rootMargin: '60%' }).observe(e)
+const cartes = () => cartes.p ??= import('./cartes.js').then(m => {
+  vives = m.default({ T, toile, rendu, scene, monde, C, LI, LOTS, nomL, P, pose, place, roule, bras, contact, sombre, eclaire, chargeur, repli, dessine3, reveil, PRES, CHOSES, D, PLI, REPOS, REL, POSEE, matD, installe: charge, lire: u => lireGzip(u).then(lirePieces), cache() { lettres.visible = borne.visible = false; if (PILE) PILE.m.visible = false; for (const p of PRES) p.g.visible = false; for (const o of CHOSES) o.visible = false } })
+  for (const li of $$('#maison li')) vives.lie(li, nom(li), survol && !!li.closest('.grille')); return vives
+})
+approche($('.galerie'), () => import('./galerie.js').then(m => m.default($('.galerie'), { doux, cartes, nom })).catch(() => {}))
+if (survol) approche($('.grille'), () => cartes().then(async v => { for (const li of $$('.grille li')) { await new Promise(r => (window.requestIdleCallback || setTimeout)(r)); await v.monte(nom(li)) } }).catch(() => {}))
 window.ONE = { get t() { return t }, FIN, get s() { return s }, vaS(x) { s = sB = x; sale = false; image(true) }, borne, lettres, q: qCur, va(x) { t = x; joue = false; sale = false; image(true) }, joue: va, C, LI, nomL, P, cam, orbite, bras, grip, CHOSES, PRES, cartes, rendu }
