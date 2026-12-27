@@ -408,7 +408,7 @@ function habille(t) {
     const e = x.sec ? +(t >= x.a) : sm(x.a, x.a + x.d, t), v = (x.net ? +(t < x.b) : 1 - sm(x.b, x.b + .3, t)) * (x.reste && !(portrait && x.fin) ? 1 : 1 - sm(0, .16, s)), o = Math.round(e * v * 1000) / 1000; if (o === x.o) continue
     x.o = o; x.el.style.opacity = o; x.el.style.visibility = o ? 'visible' : 'hidden'; x.el.style.transform = `translate3d(0,${((1 - e) * 34 - (1 - v) * 22).toFixed(1)}px,0)`
   }
-  fond.style.opacity = 1 - sm(0, .22, s); const m0 = sm(0, .14, s); if (m0 !== habille.m0) $('#maison').style.opacity = habille.m0 = m0
+  fond.style.opacity = 1 - sm(0, .22, s); const m0 = sm(0, .14, s); if (m0 !== habille.m0) { const m = $('#maison').style; m.opacity = habille.m0 = m0; m.pointerEvents = m0 ? '' : 'none' }      // out of sight at the top of the page, where it lies over the arrow
   const m = t > 1.7; if (m !== habille.m) racine.classList.toggle('menu', habille.m = m); const f = t >= FIN - .9; if (f !== habille.f) racine.classList.toggle('fini', habille.f = f)
 }
 
