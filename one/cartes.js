@@ -1,7 +1,7 @@
 // The cards. Under the mouse, each plays its own scene, live: the robot of the film, put in a room of source/cartes.
 // Everything is a pure function of u: 0 is the still picture (source/cartes/images.mjs draws it from here), 1 the end. The mouse starts the scene, which plays once. Before 0, down to -1, is what came before the picture; the cards of the gallery start from there (de).
 // Robot frame, in mm: One stands at 0, x forward, y away from the visitor, z up.
-import chaussette from './tissu.js'
+import { chaussette, torchon } from './tissu.js'
 import { DUREE, regle, prepare, articule, tour, camera, voit, reperes } from './vision.js'
 const rad = Math.PI / 180, TAU = 2 * Math.PI
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u) }, adouci = u => u * u * u * (u * (u * 6 - 15) + 10), mel = (a, b, u) => a + (b - a) * u, fr = x => x - Math.floor(x)
@@ -17,7 +17,7 @@ export const CARTES = {
   jouets: { s: 3, lin: true, decor: 'jouets', outil: '@0', plie: true, geste: range, vue: { c: [115, -150, 292], az: -80, el: 24, h: 1190, dx: 0.07 }, t: F },
   poussiere: { s: 4.5, lin: true, decor: 'bibliotheque', outil: 'plumeau', tampon: [-315, 0, 70], base: [600 + 261 * Math.cos(55 * rad), -466 + 261 * Math.sin(55 * rad), 55], geste: u => ({ main: autour(981, mel(110, 71.5, adouci(u)), 1236, [600, -466]), dir: [0, 0, -1], f: 0, j6: 0, j7: 0 }), large: 60, plus: miettes, vue: { c: [610, 0, 830], az: -40, el: 10, h: 2020, dx: 0.07 }, t: F },
   lave_vaisselle: { s: 6, lin: true, decor: 'lave_vaisselle', outil: '@4', envers: true, base: [315 + 261 * Math.cos(60 * rad), -154 + 261 * Math.sin(60 * rad), 60], geste: charge, vue: { c: [40, 330, 590], az: -66, el: 38, h: 1870, dx: 0.13 }, t: F },
-  linge: { s: 5.5, lin: true, decor: 'buanderie', outil: 'linge', base: [0, 0, 180], geste: vide, vue: { c: [70, 420, 415], az: -66, el: 24, h: 1440, dx: 0.13 }, t: F },
+  linge: { s: 5.5, lin: true, decor: 'buanderie', foule: 'linge', base: [0, 0, 180], geste: vide, pris: [.1, .17], lache: .868, plus: torchon, vue: { c: [70, 420, 415], az: -66, el: 24, h: 1440, dx: 0.13 }, t: F },
   tables: { s: 5, lin: true, decor: 'table', outil: 'lingette', tampon: [-100, 0, 63], base: [100, 0, 0], geste: u => { const [r, a] = TABLE(adouci(u)); return { main: autour(r, a, 741), dir: [0, 0, -1], f: 0, j6: 0, j7: 0 } }, large: 34, plus: miettes, vue: { c: [450, 0, 790], az: -76, el: 20, h: 1660, dx: 0.13 }, t: F },
   garde: { de: -1, s: 5, decor: 'garde', base: u => [RONDE(u), 0, 0], geste: guette, plus: alerte, vue: { c: [185, 0, 1020], az: -76, el: 5, h: 2290 }, t: T2 },
   machines: { de: -1, decor: 'lancer', geste: u => ({ main: [613 - 90 * sm(.25, u < 0 ? 1 : .9, Math.abs(u)), 28, 779 + 16 * sm(.25, 1, Math.abs(u))], f: 0, j7: 0 }), plus: bouton, vue: { c: [430, 0, 640], az: -128, el: 14, h: 1700 }, t: G },
@@ -54,8 +54,8 @@ function charge(u) {
 }
 // the washing: One folded along the machine, the hand upright in the drum. Up, out, J2 turns by 50 degrees, down into the basket
 function vide(u) {
-  const e = etape(u), v = e(.44, .66), a = 90 + 50 * v, r = 815 - 290 * e(.28, .46) + 105 * v, z = 339 + 37 * e(.17, .28) - 176 * e(.66, .84), X = [261, 0]
-  return { main: autour(r, a, z + 45 * (1 - e(0, .09)) + 190 * e(.9, 1), X), f: 87, j1: 180, j6: 90, j7: 46 - 40 * e(.1, .17) + 40 * e(.84, .9), dir: [0, 0, -1], a: a - 90, objet: u < .17 ? autour(815, 90, 339, X) : u > .84 ? autour(630, 140, 200, X) : null }
+  const e = etape(u), v = e(.44, .66), a = 90 + 50 * v, r = 815 - 290 * e(.28, .46) + 105 * v, z = 339 + 37 * e(.17, .28) - 126 * e(.66, .84), X = [261, 0]
+  return { main: autour(r, a, z + 45 * (1 - e(0, .09)) + 140 * e(.9, 1), X), f: 87, j1: 180, j6: 90, j7: 46 - 40 * e(.1, .17) + 40 * e(.84, .9), dir: [0, 0, -1], a: a - 90, objet: u < .17 ? autour(815, 90, 339, X) : u > .84 ? autour(630, 140, 250 - 50 * e(.84, .9), X) : null }
 }
 // under the sofa, as in the simulator too (Canapé, approche latérale): One folded, along the sofa, J2 at a right angle, the arm flat, 12 cm under the seat. The base slides sideways by 60 cm, the hand takes the ball, and back
 const GLISSE = u => { const e = etape(u); return -600 * (1 - e(0, .38) + e(.5, .86)) }

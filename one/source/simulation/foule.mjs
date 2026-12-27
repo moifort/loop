@@ -37,6 +37,7 @@ const brut = await g.evaluate(async (noms, F) => {
   })
   const PLI = V.pose({ j1: 180, j2: 0, j3: 111.7, j4: -130, j5: -100, j6: -90, j7: 0 }, LI.map(l => l.W.clone())), pli = VUS.map(v => [...PLI[nomL[v]].elements]), M = LI[0].W.clone(), B = M.clone(), gestes = {}
   for (const n of noms) {
+    const { foule } = V.CARTES[n]; if (foule) Object.assign(V.CARTES[n], { outil: foule, plus: null })      // real cloth in the card, a towel that keeps its shape here
     const c = await V.monte(n), T = [], de = c.de || 0, mobiles = c.g.children.filter(m => m !== c.o), avant = mobiles.map(m => m.rotation.z), Q = []
     c.bouge?.(.37, 1000, [0, 0, 0], LI[nomL.paume].BL); const porte = n === 'placards' ? mobiles.findIndex((m, i) => m.rotation.z !== avant[i]) : -1
     for (let k = 0; k < F; k++) {
