@@ -1,4 +1,4 @@
-"""usage: rendu.py <porcelaine|lisse|givre|nid|faisceau|brin|degrade|noyer> <duo|gros|...> <out.png> [samples] [scale] [shape.npz] [name:#hex,name:#hex:metal...] [x0,y0,x1,y1]
+"""usage: rendu.py <porcelaine|lisse|givre|nid|faisceau|brin|degrade|noyer> <duo|gros|...> <out.png> [samples] [scale] [shape.npz] [name:#hex,name:#slot[/#plates[/#body]][/#wall]][:m][:e][:n]...] [x0,y0,x1,y1]
 with a list of accents, the slots and the cables take each colour in turn and <out.png> holds a {}"""
 import sys, scene as s
 from scene import *
@@ -37,6 +37,8 @@ def matiere(mt,link):
     if mt=='ombre':return mat('ombre','#8b8e95',.8)
     if mt=='fond':return mat('fond','#dcdcda',.9)
     if mt in('fente','filet'):return mat('fente','#ff6420',.4)
+    if mt=='dessous':return mat('dessous','#232529',.8)
+    if mt=='mur':return mat('mur','#f3f2ef',.6)
     if mt=='tole':return mat('tole','#f4f3f0',.36)
     if skin=='givre' and mt in('base','peau','pied'):
         k='givre';neuf=k not in MT or MT[k].name not in bpy.data.materials;m=mat(k,'#ffffff',.42,Transmission_Weight=.18,IOR=1.35,Coat_Weight=.25,Coat_Roughness=.35)
@@ -51,13 +53,15 @@ def matiere(mt,link):
     return m
 W0=pose(REPOS)
 JUPE='jupe' in ''.join(sys.argv[6:7])
-GARDE=('lidar','arret_urgence')+(() if skin=='givre' or JUPE else ('roue','essieu_roue'))
+SOCLE=str(C['socle']) if 'socle' in C.files else '';ROUES=SOCLE=='roues'
+GARDE=('lidar','arret_urgence')+(() if skin=='givre' or JUPE or ROUES else ('roue','essieu_roue'))
 MAIN=('poignet','paume','doigt')
 def cache(b):
     l=L[b['l']]['n'];f=b['f']
     if skin=='faisceau':return b['mat']!=3 or f=='cables_main'
     if f in GARDE:return False
-    if JUPE and f in('roue','essieu_roue'):return True
+    if SOCLE in('roues','bloc') and l=='chassis' and f.startswith(('faisceau','cable_','borne')):return True   # the closed base hides them
+    if (JUPE or ROUES) and f in('roue','essieu_roue'):return True
     if l in MAIN:return f.startswith(('cables','visserie','capot')) 
     if l.startswith(('cables_j3','cables_j4','cables_j5','cables_j6')) or l in('bras','avant_bras'):return True
     if skin in('porcelaine','lisse','givre','degrade','noyer'):return True
@@ -117,9 +121,27 @@ o,c,f,w,h=cam;camera(o,c,f,int(w*ech),int(h*ech));s.S.cycles.transparent_max_bou
 def accent(h,metal=False):
     """slots, cables and their plugs: nothing else carries the accent"""
     for k in('fente','r3#ff5a14','r0#ff5a1f'):
+        if k not in MT:continue
         p=noeud(MT[k],'BSDF_PRINCIPLED');p.inputs['Base Color'].default_value=lin(h);p.inputs['Metallic'].default_value=1. if metal else 0.;p.inputs['Roughness'].default_value=.3 if metal else .4
 if len(sys.argv)>7:
     if len(sys.argv)>8:   # only one part of the picture, x0 y0 x1 y1 from 0 to 1, y down
         a,b,d,e=map(float,sys.argv[8].split(','));r=s.S.render;r.use_border=r.use_crop_to_border=True;r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=a,d,1-e,1-b
-    for x in sys.argv[7].split(','):k,h,*m=x.split(':');accent(h,bool(m));rend(out.format(k),n,(246,246,247))
+    for x in sys.argv[7].split(','):
+        k,h,*m=x.split(':');h,*pc=h.split('/');accent(h,'m' in m)
+        for c,ks in zip(pc+pc[1:2]*(len(pc)==2),(('tole',),['peau','r0#c6cad0']+[k for k in MT if k.endswith('#f3f2ef')],('mur',))):   # then the plates, the body, and the wall behind the plates
+            for q in ks:
+                if c and q in MT:noeud(MT[q],'BSDF_PRINCIPLED').inputs['Base Color'].default_value=lin(c)
+        for q in('fente','mur'):                                                # e: lit from inside
+            if q in MT:i=noeud(MT[q],'BSDF_PRINCIPLED').inputs;i['Emission Color'].default_value=i['Base Color'].default_value;i['Emission Strength'].default_value=2.2 if 'e' in m else 0.
+        if 'e' in m and 'dessous' in MT:                                          # and a glow on the floor, under the base
+            i=noeud(MT['dessous'],'BSDF_PRINCIPLED').inputs;i['Base Color'].default_value=i['Emission Color'].default_value=lin(pc[2] if len(pc)>2 else h);i['Emission Strength'].default_value=3.
+        if 'n' in m and not s.S.get('nuit'):                                    # n: dark room, floor that mirrors
+            s.S['nuit']=1;s.S.render.film_transparent=False;o=bpy.data.objects['sol'];o.is_shadow_catcher=False;i=noeud(MT['sol'],'BSDF_PRINCIPLED').inputs;i['Base Color'].default_value=lin('#07080b');i['Roughness'].default_value=.3
+            for x in s.S.world.node_tree.nodes:
+                if x.type=='BACKGROUND':x.inputs[0].default_value=lin('#0d0e14');x.inputs[1].default_value=.22
+            for l in bpy.data.lights:l.energy*=.8
+            for pos,en in(((-3.2,2.6,1.6),420),((3.4,2.2,1.9),420)):               # two coloured lights from behind draw the edges
+                l=bpy.data.lights.new('neon','AREA');l.energy=en;l.size=1.2;o=bpy.data.objects.new('neon',l);s.S.collection.objects.link(o);o.location=pos;o.rotation_euler=(Vector((0,0,.7))-Vector(pos)).to_track_quat('-Z','Y').to_euler()
+        for l,c in zip([l for l in bpy.data.lights if l.name.startswith('neon')],(h,pc[2] if len(pc)>2 else h)):l.color=lin(c)[:3]
+        rend(out.format(k),n,(246,246,247))
 else:rend(out,n,(246,246,247))

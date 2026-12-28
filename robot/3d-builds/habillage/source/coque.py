@@ -1,4 +1,4 @@
-"""Skins of One, drawn over the real robot in its rest pose. usage: coque.py <corner radius> <honeycomb 0|1> <out.npz> [boite|galet|nacelle|jupe]
+"""Skins of One, drawn over the real robot in its rest pose. usage: coque.py <corner radius> <honeycomb 0|1> <out.npz> [boite|galet|nacelle|jupe|roues|bloc]
 Only for the eye: nothing holds, nothing is checked."""
 import sys,numpy as np,manifold3d as m3,trimesh
 from shapely.geometry import Polygon,box,Point,MultiPolygon
@@ -146,7 +146,45 @@ def pied_doux(z0,z1,ev=46.):
     S=[np.c_[superellipse(48+ev*max(0,1-(z-z0)/70)**2.6,HY-9+ev*.75*max(0,1-(z-z0)/70)**2.6,4.5,64)+[152,0],np.full(64,z)] for z in Z]
     for a,b in zip(S,S[1:]):k=k+hull(np.vstack([a,b]))
     return k
-if SOCLE=='jupe':                                                                          # a square base: straight sides down to 7 mm from the floor, no wheel in sight
+def coins(x,y,X,Y,r):
+    """signed distance to a rectangle with round corners"""
+    a,b=np.abs(x)-X+r,np.abs(y)-Y+r;return np.minimum(np.maximum(a,b),0)+np.hypot(np.maximum(a,0),np.maximum(b,0))-r
+def dessus(d,z,r):
+    """the same outline pulled up to z=0, its top edge rounded"""
+    a,b=d+r,z+r;return np.minimum(np.maximum(a,b),0)+np.hypot(np.maximum(a,0),np.maximum(b,0))-r
+def fond2(a,b,k):h=np.clip(.5+.5*(b-a)/k,0,1);return b+(a-b)*h-k*h*(1-h)                      # two volumes that melt into each other
+def bosse(x,y,z,cx,R,z1,r=5.):return dessus(np.hypot(x-cx,y)-R,z-z1,r)
+def volume(f,lo,hi,pas):
+    from skimage.measure import marching_cubes
+    ax=[np.arange(a,b+pas,pas) for a,b in zip(lo,hi)];v,t,_,_=marching_cubes(f(*np.meshgrid(*ax,indexing='ij')).astype(np.float32),0.);k=m3.Manifold(m3.Mesh((v*pas+np.array(lo)).astype(np.float32),t[:,::-1].astype(np.uint32)));assert k.status()==m3.Error.NoError,k.status();return k if k.volume()>0 else M(v*pas+np.array(lo),t)
+def roue(x,s):
+    """painted wheel, flush with the side: rim, ten spokes, hub"""
+    c=(x,48.);yo=s*135.5;k=cyl(c,47,*sorted((yo,s*90)),1.5)-cyl(c,40.5,*sorted((yo+s,yo-s*8)),.01)+cyl(c,15,*sorted((yo-s*.5,yo-s*9)),1.2)
+    for i in range(10):
+        a=np.radians(36*i+8);q=rect(4.3,3.7,1.2,4);k=k+hull(np.vstack([np.c_[c[0]+t*np.cos(a)-q[:,0]*np.sin(a),q[:,1]+yo-s*4.6,c[1]+t*np.sin(a)+q[:,0]*np.cos(a)] for t in(13,41)]))
+    return k
+if SOCLE=='roues':                                                                         # base of proposal 4: a soft body, wheels showing in their arches
+    H1=121.;arches=m3.Manifold()
+    for x in(-250,250):
+        for y in((-150,-86),(86,150)):arches=arches+cyl((x,48.),51.5,*y,.01)
+    def corps(x,y,z):
+        d=dessus(coins(x,y,327,135,66),z-H1,40.)
+        for w in(-250,250):d=fond2(d,dessus(np.hypot(x-w,z-48)-60,np.abs(y)-136,9.),16.)
+        d=fond2(d,bosse(x,y,z,-260,41,H1+3),14.);d=fond2(d,bosse(x,y,z,258,35,H1+3),14.)
+        return np.maximum(fond2(d,dessus(coins(x-152,y,48,HY-9,14),z-232,2.),46.),55.-z)
+    k=volume(corps,(-340,-150,50),(340,150,240),2.)-tube(462,-76,-30,HR+.1,HY+.1,RC,0,0)
+    man('chassis','base',k-arches-trous(-260,31)-trous(258,27))
+    bas=hull(np.vstack([np.c_[rect(327-a,135-b,66-a,16),np.full(64,z)] for z,a,b in((53.6,1.,1.),(40,3.,1.5),(28,14.,3.),(26,17.,5.))]))
+    man('chassis','base',bas-arches);man('chassis','dessous',(boite(-300,300,-90,90,30,70)+boite(-190,190,-126,126,40,70)))
+    for x in(-250,250):
+        for y in(1,-1):man('chassis','base',roue(x,y))
+elif SOCLE=='bloc':                                                                        # base of proposal 8: one rounded block with a lid, wheels hidden
+    H1=125.;X,Y=326.,135.;pl=lambda d,z0,z1,rb,rt,r=54.:hull(np.vstack([np.c_[rect(X-d-e,Y-d-e,r-d-e*.7,20),np.full(80,z)] for z,e in[(z0+rb*(1-np.cos(u)),rb*(1-np.sin(u))) for u in np.linspace(0,np.pi/2,10)]+[(z1-rt*(1-np.sin(u)),rt*(1-np.cos(u))) for u in np.linspace(0,np.pi/2,10)]]))
+    man('chassis','base',pl(0,18.,H1-7,11.,4.5)-pl(8,90,200,.1,.1)-pl(5,-10,60,.1,.1))
+    man('chassis','base',pl(5.2,H1-20,H1,.1,7.)-trous(-260,31)-trous(258,27));man('chassis','dessous',pl(14,22,60,.1,.1))
+    for x,ra in((-260,38),(258,33)):man('chassis','base',(m3.Manifold.cylinder(H1+2-100,ra,ra-.8,96)-m3.Manifold.cylinder(90,ra-5.5,ra-5.5,96)).translate([x,0,100]))
+    man('chassis','pied',hull(np.vstack([np.c_[rect(48-e,HY-9-e,5,8)+[152,0],np.full(32,z)] for z,e in((H1-2,0),(232,0))]))-tube(462,-76,-30,HR+.6,HY+.6,RC,0,0))
+elif SOCLE=='jupe':                                                                          # a square base: straight sides down to 7 mm from the floor, no wheel in sight
     RP=16;X,Y=328.,136.;H1=132.;pl=lambda d,z0,z1,rt:hull(np.vstack([np.c_[rect(X-d-s_,Y-d-s_,RP-d-s_*.6,16),np.full(64,z)] for z,s_ in[(z0,2.),(z0+2,0.)]+[(z1-rt*(1-np.sin(u)),rt*(1-np.cos(u))) for u in np.linspace(0,np.pi/2,12)]]))
     man('chassis','base',pl(0,7.,H1,6.)-pl(3.,-20.,H1-3,4.)-trous(-260,31)-trous(258,27))
     man('chassis','pied',pied_doux(H1-2,232,16.)-tube(462,-76,-30,HR+.1,HY+.1,RC,0,0))
@@ -184,5 +222,5 @@ if not NID:
     for i,(l,m,v,f) in enumerate(P):
         if m not in('peau','base','pied'):continue
         w,g_=trimesh.remesh.subdivide_to_size(v,f,6.,max_iter=14);t=trimesh.Trimesh(w,g_,process=False);t.merge_vertices(digits_vertex=3);P[i]=(l,m,np.asarray(t.vertices,np.float32),np.asarray(t.faces,np.int32));GL[f'g{i}']=lueur(P[i][2],l,m).astype(np.float32)
-np.savez_compressed(OUT,n=len(P),**GL,**{f'{k}{i}':x for i,(l,m,v,f) in enumerate(P) for k,x in(('l',l),('m',m),('v',v),('f',f))})
+np.savez_compressed(OUT,n=len(P),socle=SOCLE,**GL,**{f'{k}{i}':x for i,(l,m,v,f) in enumerate(P) for k,x in(('l',l),('m',m),('v',v),('f',f))})
 print(len(P),'parts',sum(len(p[3]) for p in P),'triangles')

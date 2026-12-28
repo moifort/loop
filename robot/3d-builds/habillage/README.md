@@ -109,14 +109,31 @@ Les numéros 35, 38 et 39 de la page (anciens 4, 7 et 8) gardent leur forme d'or
 
 ## Septième tour : la tôle fine, douze accents
 
-Thibaut part de la tôle fine du troisième tour, dessinée en 3D sur le vrai robot, avec son socle à elle. Seuls les fentes en J1 et J2, les câbles et leurs bornes prennent la couleur. L'arrêt d'urgence reste rouge.
+Thibaut part de la tôle fine du troisième tour, dessinée en 3D sur le vrai robot, d'abord avec son socle à elle, puis (huitième tour) avec les socles des modèles 1 à 47. Seuls les fentes en J1 et J2, les câbles et leurs bornes prennent la couleur. L'arrêt d'urgence reste rouge.
 
 ![Douze accents](planche-10.jpg)
 ![De près](planche-11.jpg)
 
-Sur la page, les accents portent des lettres, de A à L, pour ne pas changer les numéros 1 à 47. Le 43 est l'ancienne version, redessinée par le modèle d'images. Fichiers : `page/tole-<couleur>.webp` (robot entier) et `page/tole-<couleur>-s.webp` (de près).
+Sur la page, les accents portent des lettres, de A à L, pour ne pas changer les numéros 1 à 47. Le 43 est l'ancienne version, redessinée par le modèle d'images. Fichiers : `page/tole-<couleur>-4.webp` (roues visibles) et `-8.webp` (roues cachées), avec `-s` pour la carte. `planche-11.jpg` montre les accents de près.
 
 Couleurs : orange `#ff6420`, safran `#ffb800`, laiton `#e6bd6a` métal, sauge `#95bd8a`, sapin `#1d7350`, lagon `#12b5ae`, ciel `#74bdf8`, outremer `#1c48ff`, lilas `#ac94f0`, rose `#ff8ea6`, terracotta `#c9603f`, noir `#1d1d1f`. Au fond des fentes, elles sortent un peu plus sombres.
+
+## Huitième tour : motifs de Turing, cyberpunk, enseignes
+
+L'équipe valide les plaques tenues par des aimants. Elle propose des motifs de Turing, des ocres et des pastels. Même robot que la tôle fine : seuls le dessin des plaques et les couleurs changent. Les plaques sont 2,4 mm devant le corps, sa couleur se voit donc dans les trous.
+
+Les modèles A à X et 48 à 53 prennent les deux socles des modèles 1 à 47, au choix en haut de la page. Ils sont redessinés en 3D : `roues` (celui de la proposition 4, roues visibles) et `bloc` (celui de la 8, roues cachées).
+
+![Motifs de Turing](planche-12.jpg)
+![Cyberpunk et enseignes](planche-13.jpg)
+
+- **M à X, Turing** : le motif pousse sur la forme exacte de chaque plaque (réaction-diffusion, modèle de Barrio, 1999, fait pour les peaux de poisson). Trois dessins : mêlé, labyrinthe, points. Chaque plaque reste d'un seul tenant.
+- **48 à 50, cyberpunk** : corps noir, circuits découpés, lumière derrière les plaques et sous le socle, pièce sombre.
+- **51 à 53, enseignes** : Decathlon (couloirs de piste), Carrefour (flèches dans les deux sens), Ikea (panneau à fentes). Aucun logo, aucun accord avec ces marques.
+
+Couleurs : ocre rouge `#a4442a`, terre de Sienne `#b96b32`, jaune de Naples `#efcf86`, rose poudré `#e8b3a8`, vert d'eau `#aed2bd`, bleu pâle `#a9c6df`, lilas `#c8b9e2`, corps `#f1ede4`. Le rendu assombrit d'environ 12 % : les pastels lui sont donnés plus clairs (jaune de Naples `#ffe49b`, rose `#ffcbbe`, vert d'eau `#c4ecd5`, bleu `#bfdffb`, lilas `#e2d1ff`).
+
+Images seulement : ni fixations, ni jeux, ni masses.
 
 ## Refaire une image
 
@@ -129,6 +146,8 @@ Couleurs : orange `#ff6420`, safran `#ffb800`, laiton `#e6bd6a` métal, sauge `#
 - `coque.py 8 1 nid.npz` dessine la forme en 3D (rayon des arêtes, tôle ou non), `rendu.py nid duo sortie.png` la rend dans Blender. `dump.mjs` leur sort le robot de `one/robot.bin`, avec une copie de `one/vendor/three.js` nommée `three.mjs` à côté.
 - `coque.py 18 0 galet.npz galet` : la forme au socle doux. `rendu.py lisse duo forme.png 48 1 galet.npz` la rend en blanc, `rendu.py brin duo brin.png 8 1 galet.npz` rend le faisceau seul, `compo.py` les superpose en flou, `net.py` en trait net.
 - `rendu.py nid duo 'tole-{}.png' 20 1.5 nid.npz 'orange:#ff6420,laiton:#e6bd6a:m'` : la tôle fine avec chaque accent, `:m` pour un métal. Ajouter `.333,.1015,.7292,.4977` pour ne rendre que le gros plan. Environ dix secondes par image, sans modèle d'images ni crédit.
+- `coque.py 8 1 nid-roues.npz roues` ou `bloc` : la tôle fine sur l'un des deux socles, à passer ensuite à `rendu.py`.
+- `turing.py melange tu.npz bloc` (ou `roues`) découpe les plaques : `points`, `labyrinthe`, `rayures`, `melange`, `pistes`, `chevrons`, `oblongs` ou `circuit`. Puis `rendu.py lisse duo 't-{}.png' 20 1.5 tu.npz 'ocre:#a4442a/#a4442a/#f1ede4'` : fentes / plaques / corps, et une quatrième couleur pour la paroi derrière les plaques. `:e` l'éclaire, `:n` met le robot dans le noir.
 - `skin6.py givre-brin sortie.png brin.jpg` : une matière du quatrième tour.
 - `coque.py 18 0 jupe.npz jupe` : la forme au socle carré. `skin7.py mono-sauge sortie.png forme-3.jpg` : une couleur du cinquième tour. Si le nom de sortie contient `jupe`, la consigne parle du socle carré, sinon du galet.
 - `flou.py forme-3.jpg brin.png sortie.png` : le faisceau très flou, puis `skin7.py givre-flou`.
