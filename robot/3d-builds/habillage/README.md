@@ -42,7 +42,7 @@ Demandes de Thibaut : pas forcément d'orange, des couleurs et des matières pou
 
 Le socle carré est dessiné en 3D : 656 × 272 mm, coins à 16 mm, arêtes à 6 mm, jupe à 7 mm du sol. L'arrêt d'urgence reste rouge partout, c'est la règle de sécurité.
 
-Retour de Thibaut : dans le givre, le faisceau doit être très flou, pas marqué comme un trait. Les numéros 17 et 46 de la page suivent cette règle (la planche 5 montre l'ancien 17). Le 47 est un tricot en lin.
+Retour de Thibaut : le givre doit garder le rendu exact de la proposition 4 (`givre.jpg`), câble flou et pièces devinées. Les numéros 17 et 46 de la page partent de cette image, seuls le socle et les bagues changent. Le trait net (planche 5) et la lueur seule (`givre-flou.jpg`) sont écartés. Le 47 est un tricot en lin.
 
 ## Refaire une image
 
@@ -57,3 +57,4 @@ Retour de Thibaut : dans le givre, le faisceau doit être très flou, pas marqu�
 - `skin6.py givre-brin sortie.png brin.jpg` : une matière du quatrième tour.
 - `coque.py 18 0 jupe.npz jupe` : la forme au socle carré. `skin7.py mono-sauge sortie.png forme-3.jpg` : une couleur du cinquième tour. Si le nom de sortie contient `jupe`, la consigne parle du socle carré, sinon du galet.
 - `flou.py forme-3.jpg brin.png sortie.png` : le faisceau très flou, puis `skin7.py givre-flou`.
+- `skin7.py givre-4-jupe sortie-jupe.png ../givre.jpg forme-3.jpg` : le rendu de la 4 sur le socle carré ; `givre-4` avec `forme-2.jpg` pour le galet.
