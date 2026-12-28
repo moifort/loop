@@ -69,8 +69,8 @@ export default async function ({ T, toile, rendu, scene, monde, C, place, contac
   await rendu.compileAsync(foule, cam, scene).catch(() => {}); foule.updateMatrixWorld(true)
   for (const o of foule.children) await amorce(() => { const m = monde.visible; monde.visible = false; foule.visible = true; for (const a of foule.children) a.visible = a === o; o.geometry.instanceCount = 1; rendu.setScissor(0, 0, 1, 1); rendu.setScissorTest(true); rendu.render(scene, cam); rendu.setScissorTest(false); foule.visible = false; monde.visible = m })
   const ecran = boite.querySelector('canvas'), x2 = ecran.getContext('2d'), dits = [...boite.querySelectorAll('.dit')]
-  const nb = [1, 2].map(i => dits[i].querySelector('b')), lang = document.documentElement.lang === 'en' ? 'en-US' : 'fr-FR', chiffres = new Intl.NumberFormat(lang), ecrit = { format: n => chiffres.format(n).replace(/\u202f/g, '\u00a0') }; if (doux) [1e7, 1e5].forEach((n, i) => nb[i].textContent = ecrit.format(n))
-  let carte = -1, tete = .26, sous = [.26, .26], temps = 0, duree = [0, 0], p = -1, but = 0, L = 0, H = 0, W = 0, Hc = 0, vus = 0
+  const nb = dits.map(e => [...e.querySelectorAll('b')]), lang = document.documentElement.lang === 'en' ? 'en-US' : 'fr-FR', chiffres = new Intl.NumberFormat(lang), ecrit = { format: n => chiffres.format(n).replace(/\u202f/g, '\u00a0') }; if (doux) nb[2][0].textContent = ecrit.format(1e5)
+  let carte = -1, tete = .26, sous = [.26, .26], temps = 0, duree = [0, 0, 0], p = -1, but = 0, L = 0, H = 0, W = 0, Hc = 0, vus = 0
   function mesure() { W = ecran.clientWidth; Hc = ecran.clientHeight; const fin = e => e.offsetTop + e.offsetHeight; tete = (fin(dits[0]) + 22) / Hc; sous = [1, 2].map(i => (fin(dits[i]) + 22) / Hc); boite.style.setProperty('--ch', fin(dits[2]) + 26 + 'px'); boite.style.setProperty('--cx', dits[2].offsetLeft + 'px'); const d = Math.min(2, devicePixelRatio, toile.width / W, toile.height / Hc); L = Math.round(W * d); H = Math.round(Hc * d); if (ecran.width !== L || ecran.height !== H) { ecran.width = L; ecran.height = H } }
   const met = (o, x, y, g, z, a, b, c) => { const n = o.n * 3, m = o.n++ * 4, A = o.geometry.attributes.aOu.array, B = o.geometry.attributes.aGe.array; A[m] = x; A[m + 1] = y; A[m + 2] = g; A[m + 3] = z; B[n] = a; B[n + 1] = b; B[n + 2] = c }
 
@@ -109,9 +109,9 @@ export default async function ({ T, toile, rendu, scene, monde, C, place, contac
   /* ---------- in the page ---------- */
   const ou = () => { const r = boite.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight)) }
   function parle() { dits.forEach((e, i) => { const [a, b] = [[-1, .13], [.27, .58], [.68, 2]][i], o = clamp((p - a) / .06) * clamp((b - p) / .06); if (e.o !== o) { e.o = o; e.style.opacity = o; e.style.visibility = o ? 'visible' : 'hidden'; e.style.transform = `translate3d(0,${((p < (a + b) / 2 ? 1 : -1) * (1 - o) * 26).toFixed(1)}px,0)` } }) }
-  // the simulations go by from the moment the crowd is there, then the rooms, which slow down before 100 000
-  const COMPTE = [t => 2.37e6 * (t < 1.4 ? t * t / 2.8 : t - .7), t => 99999 * (1 - Math.exp(-t / 7))]
-  function compteur(dt) { if (!doux) COMPTE.forEach((f, i) => { if (!dits[i + 1].o) duree[i] = 0; else nb[i].textContent = ecrit.format(Math.round(f(duree[i] += dt))) }) }
+  // the training of One as a whole: the gestures, in millions, and the years go up together from the moment the crowd is there, and stop at their figures. Then the rooms, which slow down before 100 000
+  const MONTE = 2.8, monte = t => 1 - (1 - clamp(t / MONTE)) ** 3, COMPTE = [[], [t => 250 * monte(t), t => 80 * monte(t)], [t => 99999 * (1 - Math.exp(-t / 7))]]
+  function compteur(dt) { if (!doux) COMPTE.forEach((l, i) => { if (!l.length) return; duree[i] = dits[i].o ? duree[i] + dt : 0; l.forEach((f, k) => { const n = ecrit.format(Math.round(f(duree[i]))), e = nb[i][k]; if (e.textContent !== n) e.textContent = n }) }) }
   const loin = () => document.documentElement.classList.toggle('loin', api.joue && p > .25 && p < .65)      // the menu goes away while the crowd is at its widest
   function borde() { const c = adouci(clamp((p - .8) / .17)); if (c !== carte) ecran.parentElement.style.setProperty('--c', (carte = c).toFixed(4)) }      // at the end the picture is a card like those of the next section
   let neuf = true, large = 0; const relit = () => { neuf = false; large = toile.width; mesure() }; new ResizeObserver(() => { relit(); reveil() }).observe(ecran); document.fonts?.ready.then(() => { neuf = true })      // the sizes are read again only when they change, and before the crowd is in sight
