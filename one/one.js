@@ -15,8 +15,9 @@ const pJson = fetch('robot.json').then(r => { if (!r.ok) throw Error('robot.json
 const pBin = lireGzip('robot.bin', (c, tot) => chargement.va(.06 + .62 * Math.min(1, c / (tot || octets))))
 const pFilm = lireGzip('film.bin'), pMeshopt = T.MeshoptDecoder.ready
 
+let ouvre = null      // what « Voir plus » also starts, on a touch screen
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], EN = !!window.__EN
-$('.voir button').addEventListener('click', e => { $('#reste').classList.add('la'); e.currentTarget.setAttribute('aria-expanded', 'true'); $('.voir').hidden = true })      // the rest of the scenarios, once and for all
+$('.voir button').addEventListener('click', e => { $('#reste').classList.add('la'); e.currentTarget.setAttribute('aria-expanded', 'true'); $('.voir').hidden = true; ouvre?.() })      // the rest of the scenarios, once and for all
 const { clamp, lerp, smoothstep } = T.MathUtils, V3 = T.Vector3, M4 = T.Matrix4, Q4 = T.Quaternion, rad = Math.PI / 180
 const doux = matchMedia('(prefers-reduced-motion: reduce)').matches, petit = matchMedia('(pointer: coarse)').matches
 const sm = (a, b, t) => smoothstep(t, a, b), adouci = u => u * u * u * (u * (u * 6 - 15) + 10)
@@ -533,10 +534,28 @@ if (!doux && $('#france').offsetWidth) {
   const agite = async () => { const b = await lit(); if (!b || performance.now() < fin) return; fin = performance.now() + 6000; if (lien) URL.revokeObjectURL(lien); i.src = lien = URL.createObjectURL(b) }
   F.addEventListener('pointerenter', agite); F.addEventListener('click', agite); approche($('.suite'), lit, '40%'); approche($('.suite'), agite, '0px 0px -30%')
 }
-approche($('.galerie'), () => import('./galerie.js').then(m => m.default($('.galerie'), { doux, cartes, nom })).catch(() => {}))
+const tour = !doux && !survol && await import('./relais.js').then(m => m.default()).catch(() => null)      // a touch screen: the cards play one after the other, as the page goes by
+approche($('.galerie'), () => import('./galerie.js').then(m => m.default($('.galerie'), { doux, cartes, nom, tour })).then(c => tour?.ajoute(c)).catch(() => {}))
+if (tour) {
+  let file = Promise.resolve()
+  const tient = li => {      // what a card needs is made ready when it comes near, one card at a time
+    const n = nom(li); if (n === 'reparer') return approche(li, () => cartes().then(v => v.suit(li, n, true)).then(c => tour.ajoute({ e: li, boucle: true, oublie() {}, ...c })).catch(() => {}), '120%')
+    let veut = 0; const c = { e: li, joue() { const k = ++veut; cartes().then(v => k === veut && v.prend(n, () => k === veut)).catch(() => {}) }, arrete() { veut++; vives?.fige(n) }, oublie() { vives?.ferme(n) } }
+    tour.ajoute(c); approche(li, () => cartes().then(v => { (v.fins ??= {})[n] = c; v.fini = n => v.fins[n]?.bout(); file = file.then(() => v.chauffe(n)).catch(() => {}) }).catch(() => {}), '120%')
+  }
+  for (const li of $$('.grille ' + VIVES)) if (!li.closest('.reste')) tient(li)
+  ouvre = () => { for (const li of $$('.reste ' + VIVES)) tient(li) }
+}
+{ // the phones check One and follow it to the end of its task: under the mouse, or in their turn. A touch screen first shows one single picture (index.html)
+  const li = $('.tel'), va = o => li.classList.toggle('joue', o); let id = 0
+  if (survol) { li.addEventListener('pointerenter', () => va(true)); li.addEventListener('pointerleave', () => va(false)) }
+  if (tour) {
+    const c = { e: li, async joue() { const k = ++id; if (!li.matches('.direct')) { const i = $('img', li), p = new Image(); p.src = i.getAttribute('src'); await p.decode().catch(() => {}); li.classList.add('direct'); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); $('source', li)?.remove() } if (k !== id) return; va(true); setTimeout(() => k === id && c.bout(), 8600) }, arrete() { id++; va(false) }, oublie() {} }; tour.ajoute(c)
+  }
+}
 if (survol) for (const l of $$('.grille')) approche(l, () => cartes().then(async v => { for (const li of l.querySelectorAll(VIVES)) { await new Promise(r => (window.requestIdleCallback || setTimeout)(r)); nom(li) === 'reparer' ? await v.suit(li, 'reparer') : await v.chauffe(nom(li)) } }).catch(() => {}))
 { const l = $('.eclair').closest('li'); new IntersectionObserver(o => l.classList.toggle('hors', !o.at(-1).isIntersecting)).observe(l) }      // the glow of the battery rests when it is out of sight
-if (!doux) approche($('.charge'), () => import('./autonomie.js').then(m => m.default($('.charge'))).catch(() => {}))      // the battery fills up and the hours count, again and again; without it the picture stays, full
+if (!doux) approche($('.charge'), () => import('./autonomie.js').then(m => m.default($('.charge'), tour)).then(c => tour?.ajoute(c)).catch(() => {}))      // the battery fills up and the hours count, again and again; without it the picture stays, full
 /* ---------- the crowd (simulation.js) ---------- */
 const simule = () => simule.p ??= import('./simulation.js').then(m => m.default({ T, toile, rendu, scene, monde, C, place, contact, sombre, eclaire, piste, CHOSES, reveil, amorce, souffle, autour, lire: lireGzip, doux, cache() { lettres.visible = borne.visible = false; if (PILE) PILE.m.visible = false; for (const p of PRES) p.g.visible = false; for (const o of CHOSES) o.visible = false } }, $('#simulation'))).then(v => { simu = v; reveil(); return v })
 approche($('#simulation'), () => simule().catch(() => {}), '220%')      // well ahead: it is the heaviest

@@ -122,11 +122,11 @@ li i { position: relative; display: block } li img, li canvas, .cotes { position
 .duo { grid-auto-rows: auto } .bento.duo .haut { grid-row: auto } .bento.duo .haut i { --i: 470px; --r: 1.006; flex: 1 0 min(var(--i), var(--r) * 100cqw) } .logos { background: none; overflow: visible } .logos img { object-fit: contain }
 .tel img { object-fit: contain; object-position: 50% 100% } .tel svg { position: absolute; inset: 0; width: 100%; height: 100%; font-style: normal; fill: #1d1d1f } .tel text { letter-spacing: -.015em } .tel .jauge { stroke-dasharray: 1; stroke-dashoffset: .625; transition: stroke-dashoffset .5s } .tel .trace { stroke-dasharray: 1 1.1; stroke-dashoffset: 0.549; transition: stroke-dashoffset .5s } .tel .apres { opacity: 0 } .tel .avant, .tel .apres, .tel .jouets * { transition: opacity .3s }
 .tel .ok, .tel .onde { transform-box: fill-box; transform-origin: 50% 50% } .tel .scan, .tel .onde { opacity: 0 } .tel .point { offset-path: path('M18 221H69Q77 221 77 213V132Q77 124 85 124H160'); offset-rotate: 0deg; offset-distance: 45.1%; transition: offset-distance .5s }
-@media (hover: none), (pointer: coarse) { .tel svg { display: none } }
-/* under the mouse, the phone on the left checks One from top to bottom, the one on the right follows it to the end of its task, at the speed of the real one */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .tel:hover .jauge { stroke-dashoffset: 0; transition: stroke-dashoffset 3.6s 2.6s linear } .tel:hover .avant, .tel:hover .jouets * { opacity: 0 } .tel:hover .apres { opacity: 1 } .tel:hover .avant, .tel:hover .apres { transition-delay: 6.3s } .tel:hover .jouets * { transition-delay: var(--t) } .tel:hover .point { offset-distance: 100%; transition: offset-distance 6.2s linear } .tel:hover .trace { stroke-dashoffset: 0; transition: stroke-dashoffset 6.2s linear } .tel:hover .onde { animation: onde 1.1s 6.2s 2 ease-out }
-  .tel:hover .scan { animation: scan 2.1s cubic-bezier(.4, 0, .5, 1) } .tel:hover .ok { animation: eteint .2s forwards, coche .5s var(--t) cubic-bezier(.2, .9, .3, 1.5) forwards } .tel:hover .bilan { animation: eteint .2s forwards, allume .5s 2.3s forwards }
+@media (hover: none), (pointer: coarse) { .tel:not(.direct) svg { display: none } }
+/* under the mouse, or in their turn on a touch screen (.joue, one.js), the phone on the left checks One from top to bottom, the one on the right follows it to the end of its task, at the speed of the real one */
+@media (prefers-reduced-motion: no-preference) {
+  .tel.joue .jauge { stroke-dashoffset: 0; transition: stroke-dashoffset 3.6s 2.6s linear } .tel.joue .avant, .tel.joue .jouets * { opacity: 0 } .tel.joue .apres { opacity: 1 } .tel.joue .avant, .tel.joue .apres { transition-delay: 6.3s } .tel.joue .jouets * { transition-delay: var(--t) } .tel.joue .point { offset-distance: 100%; transition: offset-distance 6.2s linear } .tel.joue .trace { stroke-dashoffset: 0; transition: stroke-dashoffset 6.2s linear } .tel.joue .onde { animation: onde 1.1s 6.2s 2 ease-out }
+  .tel.joue .scan { animation: scan 2.1s cubic-bezier(.4, 0, .5, 1) } .tel.joue .ok { animation: eteint .2s forwards, coche .5s var(--t) cubic-bezier(.2, .9, .3, 1.5) forwards } .tel.joue .bilan { animation: eteint .2s forwards, allume .5s 2.3s forwards }
 } @keyframes onde { from { opacity: .8 } to { opacity: 0; transform: scale(4.5) } } @keyframes allume { from { opacity: 0 } to { opacity: 1 } } @keyframes eteint { to { opacity: 0 } } @keyframes coche { from { opacity: 0; transform: scale(.3) } to { opacity: 1; transform: none } } @keyframes scan { 0% { opacity: 0 } 12%, 85% { opacity: 1 } 100% { opacity: 0; transform: translateY(225px) } }
 /* what One sees: the only dark card, its points are made of light. The brackets and the lines to the sensors are measures like the others, in white. The seventh is the mug */
 .nuit { background: radial-gradient(90% 80% at 50% 56%, #303136, #1b1c1f 55%, #101113); color: #fff } .nuit span { color: #a1a1a6 } .nuit .cotes { overflow: hidden } .nuit .cotes path { stroke: #fff; stroke-width: 2; stroke-linecap: round } .nuit .cotes g:nth-child(7) path { stroke: #ff5a14 }
@@ -149,7 +149,7 @@ dd { font: 500 clamp(20px, 1.9vw, 30px)/1.2 -apple-system, BlinkMacSystemFont, '
 .secours { position: fixed; inset: auto 20px 20px; text-align: center }
 
 @media (max-aspect-ratio: 9/10) {
-  .mot, .fin { left: 24px; right: 24px; top: auto; bottom: calc(var(--pied) + 112px); margin: 0; font-size: clamp(38px, 10.9vw, 96px); white-space: normal } .fin { font-size: clamp(30px, 9.2vw, 84px); white-space: nowrap } .fin br { display: none } .liens { margin-top: 16px }
+  .mot, .fin { left: 24px; right: 24px; top: auto; bottom: calc(var(--pied) + 112px); margin: 0; font-size: clamp(38px, 10.9vw, 96px); white-space: normal } .fin { font-size: clamp(26px, 8.4vw, 84px); white-space: nowrap } .fin br { display: none } .liens { margin-top: 16px }
   .signe { font-size: 16px; left: 8px; right: 8px }
 }
 @media (max-width: 1200px) {
@@ -160,15 +160,32 @@ dd { font: 500 clamp(20px, 1.9vw, 30px)/1.2 -apple-system, BlinkMacSystemFont, '
 @media (max-width: 1100px) { .nuit .cotes path { stroke-width: 3 } .grille { --p: 18px } .grille b { font-size: 21px } .grille span { font-size: 14.5px } .l2 b { font-size: 24px } }
 @media (max-width: 860px) { .grille:not(.bento) { grid-template-columns: repeat(4, minmax(0, 1fr)); --i: 330px } .l4, .nuit, .reseau { --l: 4 } .cles strong { font-size: 19px } .grille i[style] :is(img, canvas) { object-position: var(--x) 50% } }
 @media (max-width: 734px) {
-  #maison > h2, .dit h2 { font-size: clamp(20px, 6.6vw, 44px); white-space: nowrap }      /* one line each */
+  #maison > h2 { font-size: clamp(20px, 7vw, 46px); white-space: nowrap } .dit h2 { font-size: clamp(20px, 6.6vw, 44px); white-space: nowrap }      /* one line each */
+  .grille li, .bande { animation-range: entry 0px entry 110px }      /* the title is there as soon as the card comes in */
   dl { grid-template-columns: minmax(0, 1fr) }
   .bento, .grille:not(.bento) { --i: 400px } .bento { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto } .bento .haut { grid-row: auto } .bento .haut i { flex: 1 0 calc(1.264 * 100cqw) } .bento.duo .haut i { --i: 734px }
   :root { --h: max(460px, min(560px, 100svh - var(--barre) - 104px)) } .bande li { border-radius: 22px } .bande p { left: 22px; top: 24px; width: calc(100% - 44px); font-size: 21px; line-height: 1.19 } .bande li i { top: 124px }
   .commande { gap: 10px; margin-top: 18px } .points, .lecture, .points button { height: 48px } .lecture { width: 48px } .points { padding: 0 12px; --o: 4px } .points i { width: 6px; height: 6px } .points [aria-current] i, .points [aria-current]:hover i { width: 30px }
 }
-@media (max-width: 520px) { .grille { --p: 16px } .grille li { border-radius: 22px } .grille b { font-size: 20px } .grille span { font-size: 14px } .l2 b, .bento b { font-size: 22px } .l2 span, .bento span { font-size: 16px } .cotes text { font-size: 54px } .cotes path { stroke-width: 5 } }
+/* a phone: one card per row, whole on the screen. Each has its own shape (--forme) and its own picture, as large as the card (images/tel, tel in cartes.js). What is tall has its words beside it (--col), on the left, or on the right (.droite), in turn; what is wide has them above. Everything grows with the card */
+.mini { display: none }
+@media (max-width: 520px) {
+  .grille { --p: 18px; gap: 12px } .grille li { grid-column: 1 / -1; border-radius: 22px } .grille b { font-size: 22px; line-height: 1.12 } .grille span { font-size: 15px }
+  .grille li[style*="--forme"] { aspect-ratio: var(--forme) } .grille li[style*="--forme"] > :is(b, span) { position: relative; z-index: 1; width: var(--col, 100%); padding-right: 0; font-size: clamp(18px, 6.23cqw, 30px) } .grille li[style*="--forme"] > span { padding-right: calc(.5 * var(--p)); margin-top: 6px; font-size: clamp(13px, 4.1cqw, 20px); line-height: 1.33 }
+  .grille li[style*="--forme"] > i { position: absolute; inset: 0; margin: 0 } .droite > :is(b, span) { margin-left: auto; padding-left: 0 !important }
+  .grille li[style*="--forme"]:not(.nuit) :is(img, canvas) { -webkit-mask-image: none; mask-image: none } .grille .charge > i { right: 36% !important }
+  .mini { display: block } .cotes:has(+ .mini) { display: none } .cotes text { font-size: 45px } .cotes path, .nuit .cotes path { stroke-width: 5 } .grille li[style*="--forme"] > i :is(img, canvas) { object-position: 50% 50% }
+  .grille .reseau > b { padding-right: 18% !important }
+  .cles { left: 52%; padding-bottom: 26px; gap: 14px } .cles strong { font-size: clamp(17px, 5.6cqw, 27px) }
+  /* the gallery: its title on its own line, like the others */
+  .bande b { display: block; font-weight: 600; font-size: 24px; line-height: 1.12; letter-spacing: -.028em } .bande p { top: 22px; font-size: 16px; font-weight: 400; line-height: 1.35; letter-spacing: -.02em } .bande span { display: block; margin-top: 5px } .bande li i { top: 108px }
+  .bande li :is(img, canvas) { object-position: 50% 50% } .bande .fondu :is(img, canvas) { -webkit-mask-image: linear-gradient(transparent, #000 12%); mask-image: linear-gradient(transparent, #000 12%) }
+}
+@media (max-width: 350px) { .grille li[style*="--forme"] > span { font-size: 12px; line-height: 1.28 } }
 /* no badge on a phone: it would sit on the cards */
 @media (max-width: 734px), (hover: none) and (max-height: 500px) { #france { display: none } }
 /* a phone has no room for all of them: they slide under the edge, and the one where the page is stays in sight */
 @media (max-width: 734px) { nav > div { gap: 20px } .onglets { padding: 0 var(--marge) 0 26px; margin-right: calc(-1 * var(--marge)); -webkit-mask-image: linear-gradient(90deg, transparent, #000 26px calc(100% - 26px), transparent); mask-image: linear-gradient(90deg, transparent, #000 26px calc(100% - 26px), transparent) } nav .nom { --n: 32px } }
+/* the menu whole, nothing cut: the name leads to the top of the page */
+@media (max-width: 560px) { .onglets a:first-child { display: none } } @media (min-width: 358px) and (max-width: 560px) { nav > div { gap: 12px } nav a { font-size: clamp(11.5px, 3.2vw, 13.5px) } .onglets { gap: clamp(8px, 2.9vw + .1px, 20px); margin-right: 0; padding: 0; -webkit-mask-image: none; mask-image: none } }
 @media (prefers-reduced-motion: reduce) { *, ::after { transition: none !important; animation: none !important } .lecture { display: none } .points [aria-current] i::after { transform: none } html { scroll-behavior: auto } }

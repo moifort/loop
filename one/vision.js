@@ -107,7 +107,7 @@ export function voit({ T, g, C, LI, nomL, pose, plan }) {
     if (b > 0) { oeilMain.position.copy(ou(prise)); oeilMain.quaternion.setFromUnitVectors(Y, v.set(-1, 0, 0).transformDirection(prise.M4)); oeilMain.scale.setScalar(b); oeilMain.material.opacity = b }
     const m = P.mug(t); mug.visible = m > 0; t > PRISE ? mug.matrix.copy(main).multiply(REL) : mug.matrix.copy(POSE); mug.matrixWorldNeedsUpdate = true; matiere.clippingPlanes[0].constant = mug.matrix.elements[14] - 8 + (MUG.h + 24) * m
     const s = clamp((u * DUREE - 7.35) / (DUREE - 7.35)), angle = -.6 - TAU * (1 - s) ** 2.2
-    for (const k of fils) { const o = sm(k.de, k.de + .06, t); k.m.visible = o > 0; if (!o) continue; const [X, Yp] = coude(plan.vu(ou(k.b)), k); plan.pose(k.m, X + Math.sign(k.dx) * (14 + TAILLE / 2), Yp, ou(k.b), TAILLE); k.tourne(angle, o) }
+    for (const k of fils) { const o = sm(k.de, k.de + .06, t); k.m.visible = o > 0; if (!o) continue; const [X, Yp] = coude(plan.vu(ou(k.b)), k); plan.pose(k.m, X + Math.sign(k.dx) * (14 + TAILLE * plan.grand / 2), Yp, ou(k.b), TAILLE * plan.grand); k.tourne(angle, o) }
   }
 }
 // where the line from a sensor ends, beside its wire frame

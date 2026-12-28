@@ -1,7 +1,7 @@
 // The gallery at home: one card at a time, and each plays its scene (cartes.js) when it comes to the middle. The bar under it says where we are, how long is left, and stops it.
 // As soon as the gesture is over the next one comes, and after the last the first again, as long as half of it is in sight. With reduced motion nothing moves alone: the pictures, the dots and the finger remain
 const DUREE = 900, REPOS = .3, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), doucement = u => u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2
-export default function galerie(G, { doux, cartes, nom }) {
+export default function galerie(G, { doux, cartes, nom, tour: relais }) {      // relais: on a touch screen it waits for its turn (relais.js)
   const bande = G.querySelector('.bande'), L = [...G.querySelectorAll('li')], N = L.map(nom), points = G.querySelector('.points'), bouton = G.querySelector('.lecture'), fin = L.length - 1, en = window.__EN
   let V = null, i = 0, montre = -1, joue = !doux, vu = false, lu = false, attend = false, tour = 0, anim = 0, repos = 0      // i: the card that plays. lu: it has started. attend: its gesture is over, but a finger holds the cards
   const D = L.map((li, n) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', li.querySelector('b').textContent.replace(/\.$/, '')); b.append(document.createElement('i')); b.addEventListener('click', () => { joue = !doux; va(n) }); points.append(b); return b })
@@ -39,11 +39,9 @@ export default function galerie(G, { doux, cartes, nom }) {
   function suite() { attend = false; va(i < fin ? i + 1 : 0) }
   function bout(k) { if (k !== tour || anim) return; if (V?.joue || !marche()) return setTimeout(bout, 60, k); if (Math.abs(ou() - i) > .02) attend = true; else suite() }      // the dot is full: never before the gesture is over, on a slow machine it comes after
   points.addEventListener('animationend', () => bout(tour))
-  function reprend() { etat(); if (!marche()) V?.pause(true); else if (lu) V?.pause(false); else debut() }
+  function reprend() { etat(); if (!marche()) V?.pause(true); else if (lu) V?.pause(false, N[i]); else debut() }
   bouton.addEventListener('click', () => { joue = !joue; reprend() })
-  new IntersectionObserver(l => {
-    const r = l.at(-1).intersectionRatio, v = r >= .5; if (!r && lu) { lu = false; tour++; D[i].classList.remove('court'); V?.ferme(N[i]) }      // out of sight: this card will start again
-    if (v !== vu) { vu = v; reprend() }
-  }, { threshold: [0, .5] }).observe(bande)
-  suit(); etat()
+  const oublie = () => { if (lu) { lu = false; tour++; D[i].classList.remove('court'); V?.ferme(N[i]) } }, voit = v => { if (v !== vu) { vu = v; reprend() } }      // oublie: out of sight, this card will start again
+  if (!relais) new IntersectionObserver(l => { const r = l.at(-1).intersectionRatio; if (!r) oublie(); voit(r >= .5) }, { threshold: [0, .5] }).observe(bande)
+  suit(); etat(); return { e: bande, boucle: true, joue: () => voit(true), arrete: () => voit(false), oublie }
 }

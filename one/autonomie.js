@@ -3,14 +3,15 @@
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u) }, rad = Math.PI / 180
 const L = 1000, H = 760, VUE = { c: [0, 0, 330], az: -72, el: 19, h: 1600 }, PILE = [453.3, 454.7, 65.3, 46], RJ = 640, VERT = '#1fcf74'      // VUE: `autonomie` in cartes.js. PILE: where the battery is on the picture. RJ, VERT: the ring of the film (one.js)
 const PLEIN = 4.6, TENU = 6.6, VIDE = 7.5      // full, how long it stays so, empty again (seconds)
+const PRET = PLEIN + .3      // on a touch screen a card that waits is full: it says 8 hours, and its battery runs down first when its turn comes
 const sol = (() => {      // a point of the floor on the picture
   const A = VUE.az * rad, E = VUE.el * rad, d = VUE.h / 2 / Math.tan(12 * rad), F = H / 2 / Math.tan(12 * rad), v = [Math.cos(A) * Math.cos(E), Math.sin(A) * Math.cos(E), Math.sin(E)], r = [-Math.sin(A), Math.cos(A)], h = [-Math.cos(A) * Math.sin(E), -Math.sin(A) * Math.sin(E), Math.cos(E)]
   return (x, y) => { const z = 5 - VUE.c[2], k = F / (d - x * v[0] - y * v[1] - z * v[2]); return [L / 2 + k * (x * r[0] + y * r[1]), H / 2 - k * (x * h[0] + y * h[1] + z * h[2])] }
 })()
 const image = async src => { const i = new Image(); i.src = src; await i.decode(); return i }
 
-export default async function autonomie(li) {
-  const [nu, pile] = await Promise.all(['images/autonomie-nu.webp', 'images/autonomie-pile.webp'].map(image)), i = li.querySelector('i'), heures = li.querySelector('em'), toile = document.createElement('canvas'), x = toile.getContext('2d'); let k = 0, t = 0, avant = 0, id = 0, dite = -1
+export default async function autonomie(li, relais) {      // relais: on a touch screen it waits for its turn (relais.js)
+  const [nu, pile] = await Promise.all(['images/autonomie-nu.webp', 'images/autonomie-pile.webp'].map(image)), i = li.querySelector('i'), heures = li.querySelector('em'), toile = document.createElement('canvas'), x = toile.getContext('2d'); let k = 0, t = relais ? PRET : 0, avant = 0, id = 0, dite = -1, monte = !relais
   const mot = heures.nextSibling, plusieurs = mot.data, seule = plusieurs.replace(/s(?=\.)/, '')      // 0 heure, 1 heure, 2 heures; 0 hours, 1 hour
   function bande(cx, a, b, part, o, couleur = VERT) {      // a part of a flat ring on the floor, from its back and clockwise, a and b its two edges
     const n = Math.max(2, Math.ceil(120 * part)); x.globalAlpha = o; x.fillStyle = couleur; x.beginPath()
@@ -29,7 +30,8 @@ export default async function autonomie(li) {
     x.globalAlpha = 1; const n = Math.round(heures.dataset.n * j); if (n !== dite) { heures.textContent = dite = n; mot.data = n === 1 || !n && !window.__EN ? seule : plusieurs }
   }
   function mesure() { k = Math.min(1.5, Math.max(i.clientWidth / L, i.clientHeight / H) * devicePixelRatio); toile.width = Math.round(L * k); toile.height = Math.round(H * k); dessine() }
-  const boucle = T => { t = (t + Math.min(.05, (T - avant) / 1000)) % (VIDE + .3); avant = T; dessine(); id = requestAnimationFrame(boucle) }, arrete = () => { cancelAnimationFrame(id); id = 0 }
+  const boucle = T => { t += Math.min(.05, (T - avant) / 1000); if (t >= VIDE + .3) { t = 0; monte = true } else if (t >= TENU && monte) { monte = false; carte.bout?.() } avant = T; dessine(); id = requestAnimationFrame(boucle) }, arrete = () => { cancelAnimationFrame(id); id = 0 }, joue = () => { if (!id) { if (relais && t === PRET) t = TENU; avant = performance.now(); id = requestAnimationFrame(boucle) } }, oublie = () => { arrete(); monte = !relais; t = relais ? PRET : 0; dessine() }, carte = { e: li, boucle: true, joue, arrete, oublie }
   mesure(); i.querySelector('img').after(toile); i.classList.add('vit'); new ResizeObserver(mesure).observe(i)
-  new IntersectionObserver(l => { const r = l.at(-1).intersectionRatio; if (r >= .5 && !id) { avant = performance.now(); id = requestAnimationFrame(boucle) } else if (!r) { arrete(); t = 0; dessine() } }, { threshold: [0, .5] }).observe(li)      // it starts from empty when the card comes in
+  if (!relais) new IntersectionObserver(l => { const r = l.at(-1).intersectionRatio; if (r >= .5) joue(); else if (!r) oublie() }, { threshold: [0, .5] }).observe(li)      // it starts from empty when the card comes in
+  return carte
 }

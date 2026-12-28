@@ -13,27 +13,28 @@ const autour = (r, a, z, [x, y] = [-261, 0]) => [x + r * Math.cos(a * rad), y + 
 /* geste: main, where the hand is, or what is wiped, along dir. envers: upside down. bascule: how far it has tipped over. f, how far the hand points down (degrees), j1, how far the S is tilted, 180 when One is folded, coude: the elbow up. j7, how open the fingers are. objet: where the thing is, when the hand does not have it. outil: what it holds, along the hand or along dir, rolled by a. tampon: a magnet holds it on the flat of the gripper, and it wipes at this point of the palm, large mm around.
    base: where One is on the floor, x, y, and where it looks (degrees), 0 0 0 if it is not said. vue: what the camera looks at, from where, and the height of the picture in mm. plus: what else is there, and how it moves. plie: One stays folded. vire: One turns on itself, its wheels too. cotes: the measures drawn over the picture (tailles), in the .cotes of the page. image: the still picture is this moment, not the start
    film: its cloth was worked out ahead (cartes/<name>.tissu.bin); 0: it is worked out here, never on the page. camera: in place of vue, when it moves. prepare: what must be worked out before the first picture. cotes also gets note, to write anything over the picture, and plan, to know where a point is on it. passes: the scene draws One itself, in its own way
-   s: how long the scene takes, in seconds, 3 if it is not said. lin: the scene has its own pace. de: where it starts. suit: One comes from far: the shadows and the light go along with it, this share of the way. vue.dx: how far to the right of the middle, in widths of the picture. seule: it starts by itself when it comes to the middle of the screen (arrive) */
+   s: how long the scene takes, in seconds, 3 if it is not said. lin: the scene has its own pace. de: where it starts. suit: One comes from far: the shadows and the light go along with it, this share of the way. vue.dx: how far to the right of the middle, in widths of the picture. seule: it starts by itself when it comes to the middle of the screen (arrive)
+   tel: the same scene on a phone: t, the whole card, three units to a pixel, words included, and its own view, which leaves their corner free (forme). loin: how far away One starts there. plat: how much of the floor the pieces take. vue.dy: how far down, in heights of the picture */
 export const CARTES = {
-  jouets: { s: 3, lin: true, decor: 'jouets', outil: '@0', plie: true, geste: range, vue: { c: [115, -150, 292], az: -80, el: 24, h: 1190, dx: 0.07 }, t: F },
-  poussiere: { s: 4.5, lin: true, decor: 'bibliotheque', outil: 'plumeau', tampon: [-315, 0, 70], base: [600 + 261 * Math.cos(55 * rad), -466 + 261 * Math.sin(55 * rad), 55], geste: u => ({ main: autour(981, mel(110, 71.5, adouci(u)), 1236, [600, -466]), dir: [0, 0, -1], f: 0, j6: 0, j7: 0 }), large: 60, plus: miettes, vue: { c: [610, 0, 830], az: -40, el: 10, h: 2020, dx: 0.07 }, t: F },
-  lave_vaisselle: { s: 6, lin: true, decor: 'lave_vaisselle', outil: '@4', envers: true, base: [315 + 261 * Math.cos(60 * rad), -154 + 261 * Math.sin(60 * rad), 60], geste: charge, vue: { c: [40, 330, 590], az: -66, el: 38, h: 1870, dx: 0.13 }, t: F },
-  linge: { s: 5.5, lin: true, decor: 'buanderie', foule: 'linge', base: [0, 0, 180], geste: vide, pris: [.1, .17], lache: .868, plus: torchon, film: 1, vue: { c: [70, 420, 415], az: -66, el: 24, h: 1440, dx: 0.13 }, t: F },
-  tables: { s: 5, lin: true, decor: 'table', outil: 'lingette', tampon: [-100, 0, 63], base: [100, 0, 0], geste: u => { const [r, a] = TABLE(adouci(u)); return { main: autour(r, a, 741), dir: [0, 0, -1], f: 0, j6: 0, j7: 0 } }, large: 34, plus: miettes, vue: { c: [450, 0, 790], az: -76, el: 20, h: 1660, dx: 0.13 }, t: F },
-  garde: { de: -1, s: 5, decor: 'garde', base: u => [RONDE(u), 0, 0], geste: guette, plus: alerte, vue: { c: [185, 0, 1020], az: -76, el: 5, h: 2290 }, t: T2 },
-  machines: { de: -1, decor: 'lancer', geste: u => ({ main: [613 - 90 * sm(.25, u < 0 ? 1 : .9, Math.abs(u)), 28, 779 + 16 * sm(.25, 1, Math.abs(u))], f: 0, j7: 0 }), plus: bouton, vue: { c: [430, 0, 640], az: -128, el: 14, h: 1700 }, t: G },
-  vitres: { s: 6, lin: true, decor: 'vitre', outil: 'lingette', tampon: [-100, 0, 63], base: [400, -32, 40], geste: u => { const [x, z] = VITRE(mel(DEJA, 1, adouci(u))); return { main: [x, 537, z], dir: [0, 1, 0], f: -90, j6: 0, j7: 0 } }, plus: voile, vue: { c: [350, 250, 915], az: -52, el: 6, h: 2020 }, t: G },
-  canape: { s: 6.5, lin: true, decor: 'canape', outil: '@0', base: u => [GLISSE(u) - 261, 261, 90], geste: dessous, vue: { c: [-40, 150, 360], az: -108, el: 9, h: 1360 }, t: G },
-  placards: { s: 4, lin: true, decor: 'placard', geste: pousse, plus: ({ parts }) => u => { parts[100][0].rotation.z = (PORTE(u) + 50) * rad }, vue: { c: [515, 100, 1000], az: -74, el: 7, h: 2340 }, t: T2 },
-  sale: { s: 8.4, lin: true, decor: 'sale', suit: .5, base: u => [ROULE_S(u), 0, 0], geste: ramasse, pris: [.1, .155], lache: .85, bac: [690, 15], plus: chaussette, film: 1, vue: { c: [200, -60, 650], az: -76, el: 14, h: 1960 }, t: G },
+  jouets: { s: 3, lin: true, decor: 'jouets', outil: '@0', plie: true, geste: range, vue: { c: [115, -150, 292], az: -80, el: 24, h: 1190, dx: 0.07 }, t: F, tel: { t: [954, 1308], vue: { c: [170, -150, 292], az: -80, el: 24, h: 1280 } } },
+  poussiere: { s: 4.5, lin: true, decor: 'bibliotheque', outil: 'plumeau', tampon: [-315, 0, 70], base: [600 + 261 * Math.cos(55 * rad), -466 + 261 * Math.sin(55 * rad), 55], geste: u => ({ main: autour(981, mel(110, 71.5, adouci(u)), 1236, [600, -466]), dir: [0, 0, -1], f: 0, j6: 0, j7: 0 }), large: 60, plus: miettes, vue: { c: [610, 0, 830], az: -40, el: 10, h: 2020, dx: 0.07 }, t: F, tel: { t: [954, 1308], vue: { c: [610, 0, 900], az: -40, el: 10, h: 2160, dx: -.1 } } },
+  lave_vaisselle: { s: 6, lin: true, decor: 'lave_vaisselle', outil: '@4', envers: true, base: [315 + 261 * Math.cos(60 * rad), -154 + 261 * Math.sin(60 * rad), 60], geste: charge, vue: { c: [40, 330, 590], az: -66, el: 38, h: 1870, dx: 0.13 }, t: F, tel: { t: [954, 1308], vue: { c: [40, 330, 590], az: -66, el: 38, h: 1870 } } },
+  linge: { s: 5.5, lin: true, decor: 'buanderie', foule: 'linge', base: [0, 0, 180], geste: vide, pris: [.1, .17], lache: .868, plus: torchon, film: 1, vue: { c: [70, 420, 415], az: -66, el: 24, h: 1440, dx: 0.13 }, t: F, tel: { t: [954, 1308], vue: { c: [70, 420, 440], az: -66, el: 24, h: 1580, dx: .07 } } },
+  tables: { s: 5, lin: true, decor: 'table', outil: 'lingette', tampon: [-100, 0, 63], base: [100, 0, 0], geste: u => { const [r, a] = TABLE(adouci(u)); return { main: autour(r, a, 741), dir: [0, 0, -1], f: 0, j6: 0, j7: 0 } }, large: 34, plus: miettes, vue: { c: [450, 0, 790], az: -76, el: 20, h: 1660, dx: 0.13 }, t: F, tel: { t: [954, 1308], vue: { c: [450, 0, 790], az: -76, el: 20, h: 1730, dx: .08 } } },
+  garde: { de: -1, s: 5, decor: 'garde', base: u => [RONDE(u), 0, 0], geste: guette, plus: alerte, vue: { c: [185, 0, 1020], az: -76, el: 5, h: 2290 }, t: T2, tel: { t: [1059, 1440], vue: { c: [185, 0, 1040], az: -76, el: 5, h: 2400, dx: .02 } } },
+  machines: { de: -1, decor: 'lancer', geste: u => ({ main: [613 - 90 * sm(.25, u < 0 ? 1 : .9, Math.abs(u)), 28, 779 + 16 * sm(.25, 1, Math.abs(u))], f: 0, j7: 0 }), plus: bouton, vue: { c: [430, 0, 640], az: -128, el: 14, h: 1700 }, t: G, tel: { t: [1059, 1200], vue: { c: [430, 0, 765], az: -128, el: 14, h: 1920 } } },
+  vitres: { s: 6, lin: true, decor: 'vitre', outil: 'lingette', tampon: [-100, 0, 63], base: [400, -32, 40], geste: u => { const [x, z] = VITRE(mel(DEJA, 1, adouci(u))); return { main: [x, 537, z], dir: [0, 1, 0], f: -90, j6: 0, j7: 0 } }, plus: voile, vue: { c: [350, 250, 915], az: -52, el: 6, h: 2020 }, t: G, tel: { t: [1059, 1440], vue: { c: [350, 250, 1130], az: -52, el: 6, h: 2620, dx: -.215 } } },
+  canape: { s: 6.5, lin: true, decor: 'canape', outil: '@0', base: u => [GLISSE(u) - 261, 261, 90], geste: dessous, vue: { c: [-40, 150, 360], az: -108, el: 9, h: 1360 }, t: G, tel: { t: [1059, 1050], vue: { c: [-40, 150, 580], az: -108, el: 9, h: 1900, dx: .06 } } },
+  placards: { s: 4, lin: true, decor: 'placard', geste: pousse, plus: ({ parts }) => u => { parts[100][0].rotation.z = (PORTE(u) + 50) * rad }, vue: { c: [515, 100, 1000], az: -74, el: 7, h: 2340 }, t: T2, tel: { t: [1059, 1440], vue: { c: [515, 100, 1060], az: -74, el: 7, h: 2420 } } },
+  sale: { s: 8.4, lin: true, decor: 'sale', suit: .5, base: u => [ROULE_S(u), 0, 0], geste: ramasse, pris: [.1, .155], lache: .85, bac: [690, 15], plus: chaussette, film: 1, vue: { c: [200, -60, 650], az: -76, el: 14, h: 1960 }, t: G, tel: { t: [1059, 1290], camera: u => { const e = roulant(u, .17, .56); return { c: [mel(-1380, 180, e), -60, mel(480, 1090, e)], az: -76, el: 14, h: mel(1620, 2500, e) } } } },
   chaussures: { s: 6.5, lin: true, decor: 'tapis', outil: '@1', debout: -90, base: u => [ROULE(u) + 261, 0, 0], geste: pose_, vue: { c: [190, -150, 330], az: -80, el: 14, h: 1240 }, t: G },
-  dimensions: { s: 5.8, lin: true, q: deplie, vire: true, base: u => [0, 0, CAP_T(u)], cotes: tailles, camera: u => { const e = sm(-.1, .84, apres(u)); return { c: [0, 0, mel(322, 590, e)], az: -90, el: 9, h: mel(1215, 1830, e) } }, t: G },
-  hauteur: { s: 6.4, lin: true, image: 1, suit: .5, base: u => [ROULE_H(u), 0, 0], q: (u, { nano }) => nano(u), outil: '@0', plus: colonne, cotes: hauteurs, vue: { c: [75, 0, 900], az: -78, el: 9, h: 2300 }, t: G },
-  portee: { s: 6, lin: true, image: .34, decor: 'portee', outil: '@4', debout: 35, base: [0, 261, 90], geste: loin, cotes: distance, vue: { c: [455, 60, 675], az: -118, el: 15, h: 1660 }, t: G },
-  bras: { s: LEVEE, lin: true, seul: /^(bras|avant_bras|poignet|paume|doigt|cables_j[456])/, image: .74, outil: '@4', debout: 35, geste: souleve, cotes: poids, vue: { c: [340, 0, 1140], az: -80, el: 6, h: 900 }, t: P },
-  vision: { s: DUREE, lin: true, image: 1, seule: true, prepare, q: articule, base: u => [0, 0, tour(u)], camera, plus: voit, cotes: reperes, t: G },
-  reseau: { s: R.DUREE, lin: true, image: 1, prepare: R.prepare, geste: R.geste, camera: R.camera, passes: R.reseau, t: [1300, 760] },
-  reparer: { pieces: true, t: L4 },
+  dimensions: { s: 5.8, lin: true, q: deplie, vire: true, base: u => [0, 0, CAP_T(u)], cotes: tailles, camera: u => { const e = sm(-.1, .84, apres(u)); return { c: [0, 0, mel(322, 590, e)], az: -90, el: 9, h: mel(1215, 1830, e) } }, t: G, tel: { t: [1059, 1260], camera: u => { const e = sm(-.1, .84, apres(u)); return { c: [0, 0, mel(450, 710, e)], az: -90, el: 9, h: mel(1560, 1930, e), dx: mel(.16, .06, e) } } } },
+  hauteur: { s: 6.4, lin: true, image: 1, suit: .5, base: u => [ROULE_H(u), 0, 0], q: (u, { nano }) => nano(u), outil: '@0', plus: colonne, cotes: hauteurs, vue: { c: [75, 0, 900], az: -78, el: 9, h: 2300 }, t: G, tel: { t: [1059, 1380], loin: -350, camera: u => { const e = roulant(u * 8, 3, 6.1); return { c: [mel(-390, 92, e), 0, mel(660, 1010, e)], az: -78, el: 9, h: mel(1760, 2300, e) } } } },
+  portee: { s: 6, lin: true, image: .34, decor: 'portee', outil: '@4', debout: 35, base: [0, 261, 90], geste: loin, cotes: distance, vue: { c: [455, 60, 675], az: -118, el: 15, h: 1660 }, t: G, tel: { t: [1059, 1290], vue: { c: [455, 60, 860], az: -118, el: 15, h: 2040 } } },
+  bras: { s: LEVEE, lin: true, seul: /^(bras|avant_bras|poignet|paume|doigt|cables_j[456])/, image: .74, outil: '@4', debout: 35, geste: souleve, cotes: poids, vue: { c: [340, 0, 1140], az: -80, el: 6, h: 900 }, t: P, tel: { t: [1059, 990], vue: { c: [262, 0, 1175], az: -80, el: 6, h: 950 } } },
+  vision: { s: DUREE, lin: true, image: 1, seule: true, prepare, q: articule, base: u => [0, 0, tour(u)], camera, plus: voit, cotes: reperes, t: G, tel: { t: [1059, 1380], camera: u => { const v = camera(u); return { ...v, h: 1.3 * v.h, dx: .03, dy: .115 } } } },
+  reseau: { s: R.DUREE, lin: true, image: 1, prepare: R.prepare, geste: R.geste, camera: R.camera, passes: R.reseau, t: [1300, 760], tel: { t: [1059, 1440], camera: u => ({ ...R.camera(u), h: 1760, dx: -.14, dy: .06 }) } },
+  reparer: { pieces: true, t: L4, tel: { t: [1059, 1080], plat: 2800 } },
   autonomie: { plie: true, charge: true, vue: { c: [0, 0, 330], az: -72, el: 19, h: 1600 }, t: P },      // drawn on the page by autonomie.js, over the pictures made from here
   france: { s: 6, lin: true, geste: salue, plus: drapeau, film: 0, vue: { c: [-60, 0, 1490], az: -46, el: 9, h: 1700 }, t: [460, 400] },      // not a card: the avatar of the page, at the bottom right (source/cartes/avatar.mjs)
   app: { plie: true, vue: { c: [0, 0, 292], az: -62, el: 12, h: 1167 }, t: [1240, 1040] },      // not a card either: the picture on the iPhone
@@ -135,7 +136,7 @@ const NANO = {
   j5: [[.883, -100], [2.218, -46.79], [2.277, -41], [2.351, -35.22], [2.444, -29.52], [2.547, -24.89], [2.647, -21.84], [2.75, -21.12], [2.811, -21.84], [2.854, -24.89], [2.892, -29.52], [2.925, -35.22], [3.23, 24.94], [3.417, 93.25], [3.549, 105.23], [3.618, 93.39], [3.673, 87.93], [3.74, 89.5], [3.97, 89.5]],
   j6: [[.883, -90], [2.036, 0], [3.096, 0], [3.495, 90], [4.03, 90]], j7: [[1.441, 0], [2.185, 84], [2.544, 84], [2.767, 62], [3.75, 62], [3.8, 80], [4.03, 80]],
   socle: [[3.252, 0], [3.549, 1]], t: [[0, .4], [1, 1.2], [2, 1.95], [2.9, 2.75], [3.4, 2.91], [4.7, 2.99], [6, 3.3], [7.2, 3.74], [7.45, 3.8], [8, 3.95]]
-}, SOL = [-261, -613.7, 34], HAUT_180 = [480, -18.9], pistes = {}, nano = (j, u) => pistes[j](j === 't' ? u * 8 : pistes.t(u * 8)), LOIN_ = -1500, LOIN_H = -1390      // One starts this far, folded, under the words of the card (sale, hauteur)
+}, SOL = [-261, -613.7, 34], HAUT_180 = [480, -18.9], pistes = {}, nano = (j, u) => pistes[j](j === 't' ? u * 8 : pistes.t(u * 8)), LOIN_ = -1500; let LOIN_H = -1390      // One starts this far, folded, under the words of the card (sale, hauteur: loin)
 const roulant = (u, a, b, m = .3) => { const x = clamp((u - a) / (b - a)), k = 1 / (1 - m); return x < m ? k * x * x / m / 2 : x > 1 - m ? 1 - k * (1 - x) ** 2 / m / 2 : k * (x - m / 2) }, ROULE_H = u => LOIN_H * (1 - roulant(u * 8, 3, 6.1))      // a road: it sets off gently, keeps one speed, slows down gently
 function colonne({ T, g, c, matiere }) {
   const m = new T.Mesh(new T.BoxGeometry(150, 150, 1800).translate(0, 0, -900), new T.MeshStandardMaterial({ color: '#f3f2ef', roughness: .5, clippingPlanes: matiere.clippingPlanes, clipShadows: true })); m.castShadow = m.receiveShadow = true; g.add(m)
@@ -228,7 +229,7 @@ export default function cartes(K) {
   function demonte(c, u) {      // whole on the picture, then taken apart from the top down, until every piece lies on the floor
     const v = 1 - clamp(1.12 * u), q = new T.Quaternion(), p = new V3()
     for (const { b, a, z, d } of c.vol) { const e = adouci(clamp((v - d) / .5)); p.lerpVectors(a.p, z.p, e); p.z += 110 * Math.sin(Math.PI * e) * (1 - .5 * e); q.slerpQuaternions(a.q, z.q, e); m1.compose(p, q, un); b.lot.setMatrixAt(b.id, m1); b.M4.copy(m1) }
-    const e = adouci(v); return { metal: mel(.2, .92, e), vue: { c: [20, 0, mel(0, 350, e)], az: mel(-90, -78, e), el: mel(60, 24, e), h: mel(1340, 1180, e) } }
+    const e = adouci(v); return { metal: mel(.2, .92, e), vue: { c: [20, 0, mel(0, 350, e)], az: mel(-90, -78, e), el: mel(60, 24, e), h: mel(c.plat, 1180, e), dy: c.plat > 1340 ? .09 : 0 } }
   }
 
   /* ---------- one picture of a card ---------- */
@@ -236,11 +237,12 @@ export default function cartes(K) {
   let l = 0, h = 0, cadre = null      // cadre: the whole picture, in px, and where the part to draw is in it
   function vise(v) {
     const d = v.h / 2 / Math.tan(12 * rad), A = v.az * rad, E = v.el * rad
-    const [L, H, x, y] = cadre, o = x - (v.dx || 0) * L; cam.near = Math.max(60, d - 4500); cam.far = d + 9000; cam.position.set(v.c[0] + Math.cos(A) * Math.cos(E) * d, v.c[1] + Math.sin(A) * Math.cos(E) * d, v.c[2] + Math.sin(E) * d); cam.lookAt(...v.c); cam.updateMatrixWorld(); cam.setViewOffset(L, H, o, y, l, h)
+    const [L, H, x, y0] = cadre, o = x - (v.dx || 0) * L, y = y0 - (v.dy || 0) * H; cam.near = Math.max(60, d - 4500); cam.far = d + 9000; cam.position.set(v.c[0] + Math.cos(A) * Math.cos(E) * d, v.c[1] + Math.sin(A) * Math.cos(E) * d, v.c[2] + Math.sin(E) * d); cam.lookAt(...v.c); cam.updateMatrixWorld(); cam.setViewOffset(L, H, o, y, l, h)
   }
   const colle = (x, L, H) => x.drawImage(toile, 0, toile.height - h, l, h, 0, 0, L, H), feuille = (L, H) => Object.assign(document.createElement('canvas'), { width: L, height: H })
   // the plan of the picture, in units of c.t. vu: where a point of the room is on it. pose: puts a thing at x, y, as far as d, facing the visitor, taille wide
   const plan = c => ({
+    get grand() { return c.t[0] < 1200 ? 1.4 : 1 },      // on a phone what is drawn on the picture is larger
     vu: p => { v1.set(...p).project(cam); return [((v1.x + 1) / 2 * l + cadre[2]) / cadre[0] * c.t[0], ((1 - v1.y) / 2 * h + cadre[3]) / cadre[1] * c.t[1]] },
     pose(o, x, y, d, taille) { const k = d.clone().sub(cam.position).dot(cam.getWorldDirection(v2)); v1.copy(d).project(cam); o.position.set((x / c.t[0] * cadre[0] - cadre[2]) / l * 2 - 1, 1 - (y / c.t[1] * cadre[1] - cadre[3]) / h * 2, v1.z).unproject(cam); o.quaternion.copy(cam.quaternion); o.scale.setScalar(taille * 2 * k * Math.tan(12 * rad) / c.t[1]) }
   })
@@ -272,15 +274,18 @@ export default function cartes(K) {
     c.g.visible = false; metal.metalness = .92; rendu.setScissorTest(false); rendu.setViewport(0, 0, toile.width / pr, toile.height / pr)
   }
   for (const n in CARTES) CARTES[n].nom = n
+  // on a phone a card has its own shape and its own view (tel in CARTES), and its own measures (.mini)
+  const etroit = matchMedia('(max-width: 520px)')
+  function forme(c, tel = etroit.matches) { c.large ??= { t: c.t, vue: c.vue, camera: c.camera, loin: -1390, plat: 1340 }; Object.assign(c, c.large, tel && c.tel); if (c.nom === 'hauteur') { LOIN_H = c.loin; c.prise = c.fin = null } c.svg = c.svgs?.[+(tel && !!c.svgs[1])]; return c }
 
   /* ---------- a card plays its scene once and stays at its end: under the mouse (lie, survol), when it comes to the middle of the screen (seule, arrive), or when the gallery says so (lance). ferme: its picture comes back ---------- */
   let actif = null, arret = false
-  const api = { get joue() { return !!actif && !actif.calme && !arret || enRoute() }, CARTES, monte, dessine, feuille, angles, etat, tenu, pose, TMP }
+  const api = { forme, get joue() { return !!actif && !actif.calme && !arret || enRoute() }, CARTES, monte, dessine, feuille, angles, etat, tenu, pose, TMP }
   function mesure(c) {      // the card shows its picture as object-fit: cover does, and only that part is drawn
-    const W = c.i.clientWidth, H = c.i.clientHeight, e = Math.max(W / c.t[0], H / c.t[1]), d = Math.min(2, devicePixelRatio, 2400 / W), [px, py] = getComputedStyle(c.photo).objectPosition.split(' ').map(a => parseFloat(a) / 100)
+    forme(c); const W = c.i.clientWidth, H = c.i.clientHeight, e = Math.max(W / c.t[0], H / c.t[1]), d = Math.min(2, devicePixelRatio, 2400 / W), [px, py] = getComputedStyle(c.photo).objectPosition.split(' ').map(a => parseFloat(a) / 100)
     c.L = Math.round(W * d); c.H = Math.round(H * d); c.part = [c.t[0] * e * d, c.t[1] * e * d, px * (c.t[0] * e - W) * d, py * (c.t[1] * e - H) * d]; if (c.im.width !== c.L || c.im.height !== c.H) { c.im.width = c.L; c.im.height = c.H }
   }
-  function finit(c) { if (c.svg) c.svg.innerHTML = c.svg0; for (const e of [c.im, c.photo]) e.style.transition = 'opacity .35s'; c.i.classList.remove('vit'); c.montre = false; if (actif === c) actif = null; setTimeout(() => { if (!c.montre && actif !== c) c.im.width = c.im.height = 0 }, 500) }      // and its memory
+  function finit(c) { for (const s of c.svgs) s.innerHTML = s.tel; for (const e of [c.im, c.photo]) e.style.transition = 'opacity .35s'; c.i.classList.remove('vit'); c.montre = false; if (actif === c) actif = null; setTimeout(() => { if (!c.montre && actif !== c) c.im.width = c.im.height = 0 }, 500) }      // and its memory
   api.lance = async (nom, voulu = () => true) => {      // gives how long it takes
     const c = await monte(nom); if (!voulu()) return
     if (!c.im) { c.im = document.createElement('canvas'); c.x = c.im.getContext('2d'); c.photo.after(c.im) }
@@ -293,10 +298,13 @@ export default function cartes(K) {
     await Promise.all(pret).catch(() => {})
     const x = feuille(16, 16).getContext('2d'); for (const u of [.1, .3, .5, .7, .85, 1]) await K.amorce(() => { if (actif === c || c.montre) return; const { svg } = c; c.svg = null; sec = u > .1; dessine(c, u, x, 16, 16); sec = false; c.svg = svg })      // the shadows once: they cost more than the rest, and another card may be playing
   })
-  api.pause = a => { if (arret !== a) { arret = a; K.reveil() } }
+  api.pause = (a, nom) => { const c = CARTES[nom]; if (!a && c?.montre) actif = c; if (arret !== a) { arret = a; K.reveil() } }      // nom: the card that goes on, another one may have played since
+  // on a touch screen (relais.js): a card starts, or goes on from where it stopped
+  api.prend = (nom, voulu) => { const c = CARTES[nom]; if (!c.montre || c.temps >= 1) return api.lance(nom, voulu); actif = c; arret = false; K.reveil() }
+  api.fige = nom => { if (actif === CARTES[nom]) actif = null }
   api.ferme = nom => { const c = CARTES[nom]; if (c.montre || actif === c) finit(c) }
   api.lie = (li, nom, survol) => {
-    const c = CARTES[nom]; c.photo = li.querySelector('img'); c.i = c.photo.closest('i'); c.svg = c.i.querySelector('.cotes'); c.svg0 = c.svg?.innerHTML; let dedans = false; if (!survol) return
+    const c = CARTES[nom]; c.photo = li.querySelector('img'); c.i = c.photo.closest('i'); c.svgs = [...c.i.querySelectorAll('.cotes')]; for (const s of c.svgs) s.tel = s.innerHTML; forme(c); let dedans = false; if (!survol) return
     if (c.seule) arrive(li, c)
     li.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') { if (c.seule && (performance.now() - defile < 250 || actif === c && !c.calme)) return; dedans = true; if (actif) finit(actif); api.lance(nom, () => dedans) } })
     li.addEventListener('pointerleave', () => { dedans = false; if (!c.seule) api.ferme(nom) }); if (!c.seule && li.matches(':hover')) { dedans = true; api.lance(nom, () => dedans) }      // the mouse was there before the scenes
@@ -310,17 +318,18 @@ export default function cartes(K) {
   }
   // the last card goes with the page, down and up: u is how far the page has come, reached with a little delay
   let suivi = null
-  api.suit = async (li, nom) => {
-    const c = await monte(nom); c.x = (c.im = document.createElement('canvas')).getContext('2d'); c.photo.after(c.im); c.u = 0; suivi = c; let vue = false
-    const lit = () => { if (!vue) return; const r = li.getBoundingClientRect(), H = innerHeight, reste = document.documentElement.scrollHeight - H - scrollY, fin = Math.max((H - r.height) / 2 - .06 * H, r.top - reste + 20), debut = Math.max(H - .8 * r.height, fin + 260); c.but = clamp((debut - r.top) / (debut - fin)); if (!c.montre) c.u = c.but; K.reveil() }
+  api.suit = async (li, nom, tour) => {      // tour: on a touch screen it waits for its turn (relais.js), and comes apart while it is whole in sight
+    const c = await monte(nom); c.x = (c.im = document.createElement('canvas')).getContext('2d'); c.photo.after(c.im); c.u = c.but = 0; suivi = c; let vue = false, libre = !tour
+    const lit = () => { if (!vue || !libre) return; const r = li.getBoundingClientRect(), H = innerHeight, reste = document.documentElement.scrollHeight - H - scrollY, fin = Math.max(tour ? 66 : (H - r.height) / 2 - .06 * H, r.top - reste + 20), debut = Math.max(H - (tour ? 1 : .8) * r.height, fin + (tour ? 200 : 260)); c.but = clamp((debut - r.top) / (debut - fin)); if (!c.montre) c.u = c.but; K.reveil() }
     new IntersectionObserver(l => { vue = l.at(-1).isIntersecting; if (vue) { mesure(c); lit() } else { c.i.classList.remove('vit'); c.montre = false; c.but = c.u; c.im.width = c.im.height = 0 } }, { rootMargin: '10%' }).observe(li); addEventListener('scroll', lit, { passive: true })
+    return { joue() { libre = true; lit() }, arrete() { libre = false; c.but = c.u } }
   }
   const enRoute = () => !!suivi?.im.width && (!suivi.montre || suivi.u !== suivi.but)
   api.taille = () => { for (const n in CARTES) if (CARTES[n].montre) { const c = CARTES[n]; mesure(c); dessine(c, c.u, c.x, c.L, c.H, 1, c.part) } K.reveil() }
   api.avance = dt => {
     if (enRoute()) { const c = suivi; c.u += (c.but - c.u) * (1 - Math.exp(-11 * dt)); if (Math.abs(c.but - c.u) < .0008) c.u = c.but; enChemin = c.montre && c.u !== c.but; dessine(c, c.u, c.x, c.L, c.H, 1, c.part); enChemin = false; if (!c.montre) { c.montre = true; c.i.classList.add('vit') } }
     if (!actif || actif.calme || arret) return
-    const c = actif, de = c.de || 0; c.u = de + (1 - de) * (c.lin ? c.temps : sm(0, 1, c.temps)); enChemin = c.montre && c.temps < 1; dessine(c, c.u, c.x, c.L, c.H, 1, c.part); enChemin = false; if (c.temps >= 1) c.calme = true
+    const c = actif, de = c.de || 0; c.u = de + (1 - de) * (c.lin ? c.temps : sm(0, 1, c.temps)); enChemin = c.montre && c.temps < 1; dessine(c, c.u, c.x, c.L, c.H, 1, c.part); enChemin = false; if (c.temps >= 1) { c.calme = true; api.fini?.(c.nom) }
     c.temps = Math.min(1, c.temps + dt / (c.s || 3))
     if (!c.montre) { c.montre = true; for (const e of [c.im, c.photo]) e.style.transition = c.image ? 'opacity .35s' : ''; c.i.classList.add('vit') }
   }

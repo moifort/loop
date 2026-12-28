@@ -1,6 +1,6 @@
 """Writes the two phones in one/index.html and their styles in one/one.css: glass panels over the screen, a plan as the app of a robot vacuum shows it, in greys: five rooms, the base, a no-go zone.
 What never moves, glass and blurs, goes into a picture, images/telephones.webp, drawn by Chrome: as SVG it stopped the page for a third of a second when it came into view. Only the words and what moves stay SVG (vit).
-Nothing moves there without a mouse: a phone gets the whole of it as one picture, telephones-fr.webp or telephones-en.webp, and no SVG.
+A touch screen first gets the whole of it as one still picture, telephones-fr.webp or telephones-en.webp. The SVG only comes (class direct) when the card plays, in its turn (relais.js).
 Needs Chrome and cwebp."""
 import re, subprocess, tempfile
 from pathlib import Path
@@ -174,11 +174,11 @@ s = s.replace(m[0], li); open(P, 'w', encoding='utf8').write(s)
 
 css = f'''.tel img {{ object-fit: contain; object-position: 50% 100% }} .tel svg {{ position: absolute; inset: 0; width: 100%; height: 100%; font-style: normal; fill: #1d1d1f }} .tel text {{ letter-spacing: -.015em }} .tel .jauge {{ stroke-dasharray: 1; stroke-dashoffset: .625; transition: stroke-dashoffset .5s }} .tel .trace {{ stroke-dasharray: 1 1.1; stroke-dashoffset: {1 - FAIT:.3f}; transition: stroke-dashoffset .5s }} .tel .apres {{ opacity: 0 }} .tel .avant, .tel .apres, .tel .jouets * {{ transition: opacity .3s }}
 .tel .ok, .tel .onde {{ transform-box: fill-box; transform-origin: 50% 50% }} .tel .scan, .tel .onde {{ opacity: 0 }} .tel .point {{ offset-path: path('{TRAJET}'); offset-rotate: 0deg; offset-distance: {100 * FAIT:.1f}%; transition: offset-distance .5s }}
-@media (hover: none), (pointer: coarse) {{ .tel svg {{ display: none }} }}
-/* under the mouse, the phone on the left checks One from top to bottom, the one on the right follows it to the end of its task, at the speed of the real one */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {{
-  .tel:hover .jauge {{ stroke-dashoffset: 0; transition: stroke-dashoffset {DUREE - 2.6:.1f}s 2.6s linear }} .tel:hover .avant, .tel:hover .jouets * {{ opacity: 0 }} .tel:hover .apres {{ opacity: 1 }} .tel:hover .avant, .tel:hover .apres {{ transition-delay: {DUREE + .1:.1f}s }} .tel:hover .jouets * {{ transition-delay: var(--t) }} .tel:hover .point {{ offset-distance: 100%; transition: offset-distance {DUREE:.1f}s linear }} .tel:hover .trace {{ stroke-dashoffset: 0; transition: stroke-dashoffset {DUREE:.1f}s linear }} .tel:hover .onde {{ animation: onde 1.1s {DUREE:.1f}s 2 ease-out }}
-  .tel:hover .scan {{ animation: scan 2.1s cubic-bezier(.4, 0, .5, 1) }} .tel:hover .ok {{ animation: eteint .2s forwards, coche .5s var(--t) cubic-bezier(.2, .9, .3, 1.5) forwards }} .tel:hover .bilan {{ animation: eteint .2s forwards, allume .5s 2.3s forwards }}
+@media (hover: none), (pointer: coarse) {{ .tel:not(.direct) svg {{ display: none }} }}
+/* under the mouse, or in their turn on a touch screen (.joue, one.js), the phone on the left checks One from top to bottom, the one on the right follows it to the end of its task, at the speed of the real one */
+@media (prefers-reduced-motion: no-preference) {{
+  .tel.joue .jauge {{ stroke-dashoffset: 0; transition: stroke-dashoffset {DUREE - 2.6:.1f}s 2.6s linear }} .tel.joue .avant, .tel.joue .jouets * {{ opacity: 0 }} .tel.joue .apres {{ opacity: 1 }} .tel.joue .avant, .tel.joue .apres {{ transition-delay: {DUREE + .1:.1f}s }} .tel.joue .jouets * {{ transition-delay: var(--t) }} .tel.joue .point {{ offset-distance: 100%; transition: offset-distance {DUREE:.1f}s linear }} .tel.joue .trace {{ stroke-dashoffset: 0; transition: stroke-dashoffset {DUREE:.1f}s linear }} .tel.joue .onde {{ animation: onde 1.1s {DUREE:.1f}s 2 ease-out }}
+  .tel.joue .scan {{ animation: scan 2.1s cubic-bezier(.4, 0, .5, 1) }} .tel.joue .ok {{ animation: eteint .2s forwards, coche .5s var(--t) cubic-bezier(.2, .9, .3, 1.5) forwards }} .tel.joue .bilan {{ animation: eteint .2s forwards, allume .5s 2.3s forwards }}
 }} @keyframes onde {{ from {{ opacity: .8 }} to {{ opacity: 0; transform: scale(4.5) }} }} @keyframes allume {{ from {{ opacity: 0 }} to {{ opacity: 1 }} }} @keyframes eteint {{ to {{ opacity: 0 }} }} @keyframes coche {{ from {{ opacity: 0; transform: scale(.3) }} to {{ opacity: 1; transform: none }} }} @keyframes scan {{ 0% {{ opacity: 0 }} 12%, 85% {{ opacity: 1 }} 100% {{ opacity: 0; transform: translateY(225px) }} }}
 '''
 for lang in ('fr', 'en'):
