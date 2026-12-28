@@ -202,7 +202,7 @@ const contact = (() => {
         rendu.setRenderTarget(null); rendu.shadowMap.autoUpdate = sh; niveler(niveau)
         if (LOTS[3]) LOTS[3].visible = w3
       }
-      nappe.visible = f1; douce.visible = f2
+      nappe.visible = f1; douce.visible = f2; return tout      // true: these shadows start again from nothing
     }
   }
 })()
@@ -573,6 +573,6 @@ if (survol) for (const l of $$('.grille')) approche(l, () => cartes().then(async
 { const l = $('.eclair').closest('li'); new IntersectionObserver(o => l.classList.toggle('hors', !o.at(-1).isIntersecting)).observe(l) }      // the glow of the battery rests when it is out of sight
 if (!doux) approche($('.charge'), () => import('./autonomie.js').then(m => m.default($('.charge'), tour)).then(c => tour?.ajoute(c)).catch(() => {}))      // the battery fills up and the hours count, again and again; without it the picture stays, full
 /* ---------- the crowd (simulation.js) ---------- */
-const simule = () => simule.p ??= import('./simulation.js').then(m => m.default({ T, toile, rendu, scene, monde, C, place, contact, sombre, eclaire, piste, CHOSES, reveil, amorce, souffle, autour, lire: lireGzip, doux, cache() { lettres.visible = borne.visible = false; if (PILE) PILE.m.visible = false; for (const p of PRES) p.g.visible = false; for (const o of CHOSES) o.visible = false } }, $('#simulation'))).then(v => { simu = v; reveil(); return v })
+const simule = () => simule.p ??= import('./simulation.js').then(m => m.default({ petit, niveau3: n => { const a = niveau; niveler(niveau = n); return a }, T, toile, rendu, scene, monde, C, place, contact, sombre, eclaire, piste, CHOSES, reveil, amorce, souffle, autour, lire: lireGzip, doux, cache() { lettres.visible = borne.visible = false; if (PILE) PILE.m.visible = false; for (const p of PRES) p.g.visible = false; for (const o of CHOSES) o.visible = false } }, $('#simulation'))).then(v => { simu = v; reveil(); return v })
 approche($('#simulation'), () => simule().catch(() => {}), '220%')      // well ahead: it is the heaviest
 window.ONE = { get t() { return t }, FIN, get s() { return s }, vaS(x) { s = sB = x; sale = false; image(true) }, borne, lettres, q: qCur, va(x) { t = x; joue = false; sale = false; image(true) }, veille(nom, x) { t = FIN; joue = false; repos.montre(nom, x); image.t = -1; image(true); if (x === undefined) return repos }, get repos() { return repos }, joue: va, C, LI, nomL, P, cam, orbite, bras, grip, CHOSES, PRES, cartes, simule, rendu }

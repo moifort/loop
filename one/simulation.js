@@ -3,9 +3,10 @@
 // World frame, in mm: the first robot stands at 0, x to its front, y away from the visitor, z up.
 const rad = Math.PI / 180, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mel = (a, b, u) => a + (b - a) * u, adouci = u => u * u * u * (u * (u * 6 - 15) + 10)
 const PAS = [2100, 3900]      // from one robot to the next, alone, then each in its room
-const HAUT_ROBOT = 1300, FINS = [300, 85], HEROS = 230      // px on the screen: above which height the heavier copies are drawn, and the film's own robot
+const HAUT_ROBOT = 1300, HEROS = 230, AVANCE = .25      // AVANCE: the camera sets off this many screens before the section fills the screen; px on the screen: above which height the heavier copies are drawn, and the film's own robot
 
-export default async function ({ T, toile, rendu, scene, monde, C, place, contact, sombre, eclaire, cache, piste, CHOSES, reveil, amorce, souffle, autour, lire, doux }, boite) {
+export default async function ({ petit, niveau3, T, toile, rendu, scene, monde, C, place, contact, sombre, eclaire, cache, piste, CHOSES, reveil, amorce, souffle, autour, lire, doux }, boite) {
+  const FINS = petit ? [420, 110] : [300, 85]      // px on the screen: above which height the heavier copies are drawn. Pixels are small on a phone
   const brut = await lire('simulation.bin'), n0 = new DataView(brut.buffer, brut.byteOffset).getUint32(0, true), D = JSON.parse(new TextDecoder().decode(brut.subarray(4, 4 + n0))); let q = 4 + n0
   const lit = (Type, n) => { const a = new Type(brut.buffer.slice(brut.byteOffset + q, brut.byteOffset + (q += n * Type.BYTES_PER_ELEMENT))); return a }, { F, TEX, pieces: PIECES } = D, G = PIECES.length, M4 = T.Matrix4, V3 = T.Vector3
 
@@ -51,15 +52,15 @@ export default async function ({ T, toile, rendu, scene, monde, C, place, contac
   const SOLS = { uSol: { value: PIECES.map(p => new T.Vector4(...p.sol)) } }
   const sols = plat(2, `attribute vec4 aOu; attribute vec3 aGe; uniform vec4 uSol[${G}]; varying vec2 vUv; varying float vA, vG; ${VOILE} void main() { vec4 s = uSol[int(aGe.x)]; vUv = uv; vA = aOu.z; vG = aGe.x; vec4 p = modelViewMatrix * vec4(aOu.xy + mix(s.xz, s.yw, uv), 0., 1.); vLoin = -p.z; gl_Position = projectionMatrix * p; }`,
     `uniform sampler2D uOmbres; varying vec2 vUv; varying float vA, vG; ${VOILE} void main() { vec2 u = vec2(vUv.x, (vG + clamp(vUv.y, .006, .994)) / ${G.toFixed(1)}); float o = texture2D(uOmbres, u).r; gl_FragColor = vec4(mix(vec3(.93, .936, .946), vec3(.42, .45, .52), o * .72), smoothstep(0., .5, vA) * (1. - ${voile})); }`, { ...SOLS, uOmbres: { value: OMBRES } })
-  const ombres = plat(3, `${COMMUN} varying vec2 vP; varying float vA; ${VOILE} void main() { vec4 a, b, c; membre(0, a, b, c); vA = aOu.w * aOu.w; vP = position.xy * vec2(1300., 940.); vec4 m = vec4(vP + vec2(-10., 0.), 0., 1.), p = modelViewMatrix * vec4(aOu.xy + vec2(dot(a, m), dot(b, m)), 1., 1.); vLoin = -p.z; gl_Position = projectionMatrix * p; }`,
+  const ombres = plat(3, `${COMMUN} varying vec2 vP; varying float vA; ${VOILE} void main() { vec4 a, b, c; membre(0, a, b, c); vA = smoothstep(.45, 1., aOu.w); vP = position.xy * vec2(1300., 940.); vec4 m = vec4(vP + vec2(-10., 0.), 0., 1.), p = modelViewMatrix * vec4(aOu.xy + vec2(dot(a, m), dot(b, m)), 1., 1.); vLoin = -p.z; gl_Position = projectionMatrix * p; }`,
     `varying vec2 vP; varying float vA; ${VOILE} float b(float r, float f) { vec2 d = abs(vP) - vec2(300., 120.) + r; return 1. - smoothstep(-f, f, length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r); } void main() { gl_FragColor = vec4(.05, .08, .17, vA * (.42 * b(40., 60.) + .16 * b(120., 330.)) * (1. - ${voile})); }`)
   for (const o of [carres, sols, ombres]) { o.material.side = T.DoubleSide; o.material.forceSinglePass = true }
 
   /* ---------- the way of the camera, from 0 to 1 ---------- */
   const ln = Math.log, RAIL = {      // h: the height of the picture in mm, c: what it looks at, dx: how far to the right of the middle
-    h: piste([0, ln(1480)], [.08, ln(1560)], [.3, ln(10500)], [.48, ln(42000)], [.58, ln(45000)], [.84, ln(31000)], [1, ln(14500)]), az: piste([0, -80], [.08, -79], [.55, -60], [1, -50]), el: piste([0, 13], [.08, 13.5], [.32, 25], [.55, 31], [.86, 38], [1, 36]),
+    h: piste([0, ln(1480)], [.07, ln(1620)], [.14, ln(2500)], [.32, ln(10500)], [.49, ln(42000)], [.59, ln(45000)], [.84, ln(31000)], [1, ln(14500)]), az: piste([0, -80], [.12, -79], [.55, -60], [1, -50]), el: piste([0, 13], [.07, 14], [.33, 25], [.55, 31], [.86, 38], [1, 36]),
     x: piste([0, 90], [.1, 90], [.4, 0], [1, 0]), z: piste([0, 400], [.1, 400], [.5, 0], [1, 0]), dx: piste([0, .1], [.1, .1], [.3, 0], [1, 0]), dy: piste([0, .04], [.4, .04], [.62, .05], [.86, .12], [1, .13]),
-    pas: piste([.55, 0], [.82, 1]), pieces: piste([.61, 0], [.9, 1]), leve: piste([.07, 0], [.2, 5], [.31, 12], [.46, 60]) }      // leve: how far around the first one the others have come up
+    pas: piste([.55, 0], [.82, 1]), pieces: piste([.61, 0], [.9, 1]), leve: piste([.12, 0], [.22, 5], [.32, 12], [.47, 60]) }      // leve: how far around the first one the others have come up
   const cam = new T.PerspectiveCamera(24, 1, 100, 1e6), v = new V3(), coin = new V3(), toit = new M4(), m1 = new M4(); cam.up.set(0, 0, 1); cam.layers.enable(1)
   const hasard = (i, j, k) => { const x = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return x - Math.floor(x) }
   const cellules = new Map(), cellule = (i, j) => { const k = i * 4096 + j; let c = cellules.get(k); if (!c) { const g = i || j ? (((i * 3 + j * 4 + Math.floor(hasard(i, j, 1) * 3)) % G) + G) % G : 0; cellules.set(k, c = { g, o: i || j ? hasard(i, j, 2) : 0, s: (2 * PIECES[g].s + 1) * (i || j ? .9 + .25 * hasard(i, j, 3) : 1), r: hasard(i, j, 4) }) } return c }
@@ -70,15 +71,15 @@ export default async function ({ T, toile, rendu, scene, monde, C, place, contac
   for (const o of foule.children) await amorce(() => { const m = monde.visible; monde.visible = false; foule.visible = true; for (const a of foule.children) a.visible = a === o; o.geometry.instanceCount = 1; rendu.setScissor(0, 0, 1, 1); rendu.setScissorTest(true); rendu.render(scene, cam); rendu.setScissorTest(false); foule.visible = false; monde.visible = m })
   const ecran = boite.querySelector('canvas'), x2 = ecran.getContext('2d'), dits = [...boite.querySelectorAll('.dit')]
   const nb = dits.map(e => [...e.querySelectorAll('b')]), lang = document.documentElement.lang === 'en' ? 'en-US' : 'fr-FR', chiffres = new Intl.NumberFormat(lang), ecrit = { format: n => chiffres.format(n).replace(/\u202f/g, '\u00a0') }; if (doux) nb[2][0].textContent = ecrit.format(1e5)
-  let carte = -1, tete = .26, sous = [.26, .26], temps = 0, duree = [0, 0, 0], p = -1, but = 0, L = 0, H = 0, W = 0, Hc = 0, vus = 0
-  function mesure() { W = ecran.clientWidth; Hc = ecran.clientHeight; const fin = e => e.offsetTop + e.offsetHeight; tete = (fin(dits[0]) + 22) / Hc; sous = [1, 2].map(i => (fin(dits[i]) + 22) / Hc); boite.style.setProperty('--ch', fin(dits[2]) + 26 + 'px'); boite.style.setProperty('--cx', dits[2].offsetLeft + 'px'); const d = Math.min(2, devicePixelRatio, toile.width / W, toile.height / Hc); L = Math.round(W * d); H = Math.round(Hc * d); if (ecran.width !== L || ecran.height !== H) { ecran.width = L; ecran.height = H } }
+  let carte = -1, tete = .26, sous = [.26, .26], temps = 0, duree = [0, 0, 0], p = -1, but = 0, L = 0, H = 0, W = 0, Hc = 0, vus = 0, tour = 0, dens = 2, lent = .014, nLents = 0, plein = 0
+  function mesure() { W = ecran.clientWidth; Hc = ecran.clientHeight; const fin = e => e.offsetTop + e.offsetHeight; tete = (fin(dits[0]) + 22) / Hc; sous = [1, 2].map(i => (fin(dits[i]) + 22) / Hc); boite.style.setProperty('--ch', fin(dits[2]) + 26 + 'px'); boite.style.setProperty('--cx', dits[2].offsetLeft + 'px'); const d = Math.min(dens, devicePixelRatio, toile.width / W, toile.height / Hc); L = Math.round(W * d); H = Math.round(Hc * d); if (ecran.width !== L || ecran.height !== H) { ecran.width = L; ecran.height = H } }
   const met = (o, x, y, g, z, a, b, c) => { const n = o.n * 3, m = o.n++ * 4, A = o.geometry.attributes.aOu.array, B = o.geometry.attributes.aGe.array; A[m] = x; A[m + 1] = y; A[m + 2] = g; A[m + 3] = z; B[n] = a; B[n + 1] = b; B[n + 2] = c }
 
   function dessine(p, x = x2, l = L, h = H) {
-    const asp = l / h, debout = clamp((1 - asp) / .5), hv = Math.exp(RAIL.h(p)) * mel(1, mel(1.75, 1.35, clamp(p / .5)), debout), az = RAIL.az(p) * rad, el = RAIL.el(p) * rad, d = hv / 2 / Math.tan(12 * rad), k = RAIL.pas(p), pas = mel(...PAS, k), cr = RAIL.pieces(p), pr = rendu.getPixelRatio(), moi = PIECES[0]
+    const asp = l / h, debout = clamp((1 - asp) / .5), hv = Math.exp(RAIL.h(p)) * mel(1, mel(1.75, 1.35, clamp(p / .5)), debout), az = (RAIL.az(p) - 4 * debout * (1 - clamp(p / .3))) * rad, el = RAIL.el(p) * rad, d = hv / 2 / Math.tan(12 * rad), k = RAIL.pas(p), pas = mel(...PAS, k), cr = RAIL.pieces(p), pr = rendu.getPixelRatio(), moi = PIECES[0]
     const centre = r => [mel(r.mil[0], (r.sol[0] + r.sol[1]) / 2, k), mel(r.mil[1], (r.sol[2] + r.sol[3]) / 2, k)], centres = PIECES.map(centre)
     cam.aspect = asp; cam.near = Math.max(100, d * .3); cam.far = d * 4; const cx = RAIL.x(p) - centres[0][0] * 1, cz = RAIL.z(p)
-    cam.position.set(cx + Math.cos(az) * Math.cos(el) * d, Math.sin(az) * Math.cos(el) * d - 60 * (1 - clamp(p / .4)), cz + Math.sin(el) * d); cam.lookAt(cx, -60 * (1 - clamp(p / .4)), cz); const dy = mel(tete - .5 + 385 / hv, RAIL.dy(p) + .04 * debout, adouci(clamp((p - .06) / .3)))      // at first, One's head is right under the words
+    cam.position.set(cx + Math.cos(az) * Math.cos(el) * d, Math.sin(az) * Math.cos(el) * d - 60 * (1 - clamp(p / .4)), cz + Math.sin(el) * d); cam.lookAt(cx, -60 * (1 - clamp(p / .4)), cz); const dy = mel(tete - .5 + 385 / hv, RAIL.dy(p) + .04 * debout, adouci(clamp((p - .08) / .28)))      // at first, One's head is right under the words
     cam.setViewOffset(l, h, -RAIL.dx(p) * (1 - debout) * l, -dy * h, l, h); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); toit.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)
     const r = Math.min(1, d / 40000); const loin = a => d * Math.sin(el) / Math.sin(el - a * rad) * Math.cos(a * rad); uni.uVoile.value.set(loin(2), loin(mel(9, Math.min(10.5, Math.atan((.5 + dy - mel(...sous, clamp((p - .54) / .12))) * 2 * Math.tan(12 * rad)) / rad), r)))      // white from under the words up
     // the cells in sight: those between the four corners of the picture, on the floor
@@ -87,9 +88,9 @@ export default async function ({ T, toile, rendu, scene, monde, C, place, contac
     for (let j = Math.floor(I[2]) - 1; j <= I[3] + 1; j++) for (let i = Math.floor(I[0]) - 1; i <= I[1] + 1; i++) {
       const X = i * pas, Y = j * pas, w = e[3] * X + e[7] * Y + e[15], a = (e[0] * X + e[4] * Y + e[12]) / w, b = (e[1] * X + e[5] * Y + e[13]) / w, m = marge * px / HAUT_ROBOT / w * 2; if (w < 100 || Math.abs(a) > 1 + m / l || b > 1 + m / h || b < -1 - (m + 2 * px / w) / h || w > uni.uVoile.value.y) continue
       const c = cellule(i, j), g = cr && adouci(clamp((cr * 1.5 - .42 * Math.min(1, Math.hypot(i, j) / 11) - .08 * c.r) / 1)), [ox, oy] = centres[c.g], n = PIECES[c.g].n, x = X - ox, y = Y - oy, soi = heros && !i && !j; if (vus >= MAX) break
-      const z = i || j ? adouci(clamp((RAIL.leve(p) - .72 * Math.hypot(i, j) + .5 * (1 - c.r)) / 1.3)) : 1; if (z <= 0) continue
+      const z = !i && j === -1 ? adouci(clamp((p + .008) / .12)) : i || j ? adouci(clamp((RAIL.leve(p) - .72 * Math.hypot(i, j) + .5 * (1 - c.r)) / 1.3)) : 1; if (z <= 0) continue
       vus++; if (g < 1) met(carres, x, y, g, z, X, Y, 0)
-      const fin = px / w > FINS[0] ? 0 : px / w > FINS[1] ? 1 : 2, objet = lots[(fin < 2 ? 'objet_' : 'loin_') + n]
+      const fin = px / w > FINS[0] ? 0 : px / w > (p > .85 ? 85 : FINS[1]) ? 1 : 2, objet = lots[(fin < 2 ? 'objet_' : 'loin_') + n]
       if (!soi) { met(ombres, x, y, g, z, c.g, c.o, c.s); met(lots['robot' + fin].o, x, y, g, z, c.g, c.o, c.s); if (objet) met(objet.o, x, y, g, z, c.g, c.o, c.s) }
       if (g > .002) { met(sols, x, y, g, 1, c.g, 0, 1); met(lots['salle_' + n].o, x, y, g, 1, c.g, c.o, c.s) }
     }
@@ -100,24 +101,32 @@ export default async function ({ T, toile, rendu, scene, monde, C, place, contac
     if (heros) {
       const f = allure(temps / cellule(0, 0).s) * (F - 1), a = Math.min(F - 2, Math.floor(f)), w = f - a, A = moi.q[a], B = moi.q[a + 1], Q = {}; ['j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7'].forEach((j, i) => { Q[j] = mel(A[i], B[i], w) })
       place(Q, -centres[0][0], -centres[0][1], 0); const o = CHOSES[0], t = (k, i) => mel(tab[(k * 10 + 8) * 12 + i], tab[((k + 1) * 10 + 8) * 12 + i], w); o.visible = true; o.matrix.set(...Array.from({ length: 12 }, (_, i) => t(a, i)), 0, 0, 0, 1); o.matrix.elements[12] -= centres[0][0]; o.matrix.elements[13] -= centres[0][1]; o.matrixWorldNeedsUpdate = true
-      contact.voir(-centres[0][0], -centres[0][1], .62, .2, sombre, true, true, !api.joue, 'foule'); rendu.shadowMap.needsUpdate = true
+      // the shadows cost three drawings of the robot: one on the floor and its own at each picture, or on a phone a single one of the three, in turn
+      const trois = petit && api.joue, neuves = contact.voir(-centres[0][0], -centres[0][1], .62, .2, sombre, !trois || !(tour = (tour + 1) % 3), true, !api.joue, 'foule'); rendu.shadowMap.needsUpdate = !trois || neuves || tour === 2
     } else contact.cache()
-    foule.visible = true; rendu.setViewport(0, 0, l / pr, h / pr); rendu.setScissor(0, 0, l / pr, h / pr); rendu.setScissorTest(true); rendu.render(scene, cam); foule.visible = false; monde.visible = true; CHOSES[0].visible = false
+    const avant = petit && heros && hv > h ? niveau3(1) : -1      // under one pixel of difference, as in the film
+    foule.visible = true; rendu.setViewport(0, 0, l / pr, h / pr); rendu.setScissor(0, 0, l / pr, h / pr); rendu.setScissorTest(true); rendu.render(scene, cam); if (avant >= 0) niveau3(avant); foule.visible = false; monde.visible = true; CHOSES[0].visible = false
     x.clearRect(0, 0, l, h); x.drawImage(toile, 0, toile.height - h, l, h, 0, 0, l, h); rendu.setScissorTest(false); rendu.setViewport(0, 0, toile.width / pr, toile.height / pr)
   }
 
   /* ---------- in the page ---------- */
-  const ou = () => { const r = boite.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight)) }
-  function parle() { dits.forEach((e, i) => { const [a, b] = [[-1, .13], [.27, .58], [.68, 2]][i], o = clamp((p - a) / .06) * clamp((b - p) / .06); if (e.o !== o) { e.o = o; e.style.opacity = o; e.style.visibility = o ? 'visible' : 'hidden'; e.style.transform = `translate3d(0,${((p < (a + b) / 2 ? 1 : -1) * (1 - o) * 26).toFixed(1)}px,0)` } }) }
+  const ou = () => { const r = boite.getBoundingClientRect(), a = AVANCE * innerHeight; return clamp((a - r.top) / Math.max(1, r.height - innerHeight + a)) }
+  function parle() { dits.forEach((e, i) => { const [a, b] = [[-1, .17], [.28, .585], [.68, 2]][i], o = clamp((p - a) / .06) * clamp((b - p) / .06); if (e.o !== o) { e.o = o; e.style.opacity = o; e.style.visibility = o ? 'visible' : 'hidden'; e.style.transform = `translate3d(0,${((p < (a + b) / 2 ? 1 : -1) * (1 - o) * 26).toFixed(1)}px,0)` } }) }
   // the training of One as a whole: the gestures, in millions, and the years go up together from the moment the crowd is there, and stop at their figures. Then the rooms, which slow down before 100 000
   const MONTE = 2.8, monte = t => 1 - (1 - clamp(t / MONTE)) ** 3, COMPTE = [[], [t => 250 * monte(t), t => 80 * monte(t)], [t => 99999 * (1 - Math.exp(-t / 7))]]
   function compteur(dt) { if (!doux) COMPTE.forEach((l, i) => { if (!l.length) return; duree[i] = dits[i].o ? duree[i] + dt : 0; l.forEach((f, k) => { const n = ecrit.format(Math.round(f(duree[i]))), e = nb[i][k]; if (e.textContent !== n) e.textContent = n }) }) }
-  const loin = () => document.documentElement.classList.toggle('loin', api.joue && p > .25 && p < .65)      // the menu goes away while the crowd is at its widest
-  function borde() { const c = adouci(clamp((p - .8) / .17)); if (c !== carte) ecran.parentElement.style.setProperty('--c', (carte = c).toFixed(4)) }      // at the end the picture is a card like those of the next section
+  const loin = () => { const c = document.documentElement.classList; c.toggle('loin', api.joue && p > .25 && p < .65); c.toggle('foule', api.joue) }      // the menu goes away while the crowd is at its widest
+  function borde() { const c = adouci(clamp((p - .8) / .17)); if (c !== carte) { ecran.parentElement.style.setProperty('--c', (carte = c).toFixed(4)); ecran.parentElement.classList.toggle('carte', c > 0) } }      // at the end the picture is a card like those of the next section
   let neuf = true, large = 0; const relit = () => { neuf = false; large = toile.width; mesure() }; new ResizeObserver(() => { relit(); reveil() }).observe(ecran); document.fonts?.ready.then(() => { neuf = true })      // the sizes are read again only when they change, and before the crowd is in sight
   ecrit.format(1); { const y = document.createElement('canvas').getContext('2d'); for (const q of [.45, 1]) await amorce(() => dessine(q, y, 16, 9)) }      // the first number and the first crowds take longer: ahead too
-  const api = { joue: false, dessine, get vus() { return vus }, set temps(t) { temps = t }, lots, cam,
-    avance(dt) { but = ou(); p = p < 0 || doux ? but : p + (but - p) * (1 - Math.exp(-9 * dt)); if (Math.abs(p - but) < 1e-4) p = but; if (!doux) temps += dt; if (neuf || toile.width !== large) relit(); parle(); compteur(dt); borde(); loin(); dessine(p); boite.classList.add('vit'); if (doux) api.joue = false } }
+  // a machine that cannot keep up gets fewer pixels, step by step, and with them lighter copies. If the fewest change nothing, the rhythm is the browser's own: they come back. The same as ajuste in one.js, which rests while the film is out of sight
+  function allege(dt) {
+    lent += (dt - lent) * .08; if (plein < 0 || lent < .021) { nLents = 0; return } if (++nLents < 14) return
+    if (dens > 1.25) { plein ||= lent; dens = Math.max(1.25, dens - .375) } else if (lent > .93 * plein) { plein = -1; dens = 2 } else return
+    nLents = 0; lent = .014; neuf = true
+  }
+  const api = { joue: false, get dens() { return dens },  dessine, get vus() { return vus }, set temps(t) { temps = t }, lots, cam,
+    avance(dt) { allege(dt); but = ou(); p = p < 0 || doux ? but : p + (but - p) * (1 - Math.exp(-9 * dt)); if (Math.abs(p - but) < 1e-4) p = but; if (!doux) temps += dt; if (neuf || toile.width !== large) relit(); parle(); compteur(dt); borde(); loin(); dessine(p); boite.classList.add('vit'); if (doux) api.joue = false } }
   new IntersectionObserver(l => { api.joue = l.at(-1).isIntersecting; if (api.joue) reveil(); else loin() }).observe(boite); if (doux) addEventListener('scroll', () => { const r = boite.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) { api.joue = true; reveil() } }, { passive: true })
   return api
 }
