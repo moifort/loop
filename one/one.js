@@ -351,12 +351,22 @@ function place(q, x, y = 0, cap = 0) {      // every body of the robot, for thes
 }
 function figure(t) {
   const x = ici(t), droit = P.j1(t) < 130, r = s > 0 && !droit && repli(t), u = r && r.L * part(0, .62); JOINTS.forEach((j, n) => { qCur[j] = r ? r.f[n](u) : s > 0 ? lerp(P[j](t), PLI[j], part(0, n ? .42 : .66)) : P[j](t) })
-  roule(qCur, x)
-  place(qCur, x)
+  const v = t === FIN ? repos?.applique(qCur) : null, X = x + (v ? v.x : 0)
+  roule(qCur, X)
+  place(qCur, X, 0, v ? v.cap : 0)
   lettres.visible = t < DEPART + 1.6
   if (lettres.visible) for (let i = 0; i < 2; i++) { const m = LET[i], monte = 1 - (1 - clamp((t - OUVRE - 1.05 - .16 * i) / 1.55, 0, 1)) ** 4, sort = Math.max(adouci(clamp((t - DEPART + .1 - .14 * i) / .8, 0, 1)), part(.05 * i, .19 + .05 * i)), c = t - CHOC, b = i === 1 && c > 0 ? 22 * Math.exp(-5.5 * c) * Math.sin(c * 21) : 0; m.visible = monte > 0 && sort < 1; m.position.z = BAS - b - (1 - monte + sort) * 1.12 * (BAS + 2 * RG.R) }
-  objets(t); gare(t)
+  objets(t); gare(t); if (v?.balle) rejoue(v, x)
 }
+/* ---------- at the end of the film, while nobody scrolls (veille.js) ---------- */
+let repos = null, minuteur = 0
+const ATTENTE = [3500, 6000, 14000]      // before the first scene, between two, and once all have been seen (ms)
+function rejoue({ balle: b, p }, x) {      // the ball of the opening, in the hand or in the air
+  const o = CHOSES[0]; o.visible = p > .02; if (b === 1) o.matrix.copy(LI[nomL.paume].BL).multiply(REL[0]); else o.matrix.makeTranslation(x + b[0], b[1], b[2]); if (p < 1) o.matrix.multiply(m1.makeScale(p, p, p)); o.matrixWorldNeedsUpdate = true
+}
+const chezLui = () => t === FIN && !joue && !s && !sB && !couvert && !doux      // the film is over, the page has not moved
+function attend(ms) { clearTimeout(minuteur); minuteur = setTimeout(() => { minuteur = 0; if (!chezLui()) return; if (!repos || document.hidden || orbite.tient || vives?.joue || $('#precommande').open) return attend(ATTENTE[1]); repos.lance(); reveil() }, ms) }
+if (!doux) import('./veille.js').then(m => { const R = Object.fromEntries(JOINTS.map(j => [j, P[j](FIN)])); repos = m.default({ R, piste, bras, prise: q => LOCG.clone().applyMatrix4(pose(q, MAINS)[nomL.paume]).toArray() }) }).catch(() => {})
 
 /* ---------- the charger, made from its CAD (nano/source/station.py): its plate, its wire and its box. One rolls over the plate; the ring on the floor fills up, the battery too ---------- */
 const VERT = '#1fcf74', RJ = 640, borne = new T.Group(), ONDES = [], JAUGE = []; borne.visible = false; monde.add(borne)
@@ -484,21 +494,23 @@ function boucle(ici) {
   if (amorces.length && !((vives?.joue || simu?.joue || court) && (tic = !tic))) { amorces.shift()(); sale = true; if (couvert) rendu.clear() }      // what a section will need, given to the graphics card one piece per picture, before it is in sight. One picture out of two if something plays
   if (simu?.joue) { simu.avance(dt); sale = true; if (couvert) rendu.clear() }
   if (vives?.joue) { vives.avance(dt); sale = true; if (couvert) rendu.clear() }      // drawn on the film's own canvas: if the film is in sight, it is drawn again over it; if only its last strip is, the card is wiped off
+  if (repos?.la) { repos.avance(dt, chezLui()); image.t = -1; sale = true }
   if (sale && couvert) { sale = false; habille(t) }      // the film is out of sight, but the cards still have to appear after a jump down the page
   if (sale) {
     sale = false; image()
     if (brut > .003 && brut < .08) ajuste(brut)
   }
-  if ((sale || amorces.length || vives?.joue || simu?.joue || court || s !== sB || o.tient || Math.abs(o.a) + Math.abs(o.e) + Math.abs(o.va) > .02) && !document.hidden) rafId = requestAnimationFrame(boucle)
+  if ((sale || amorces.length || vives?.joue || simu?.joue || court || repos?.la || s !== sB || o.tient || Math.abs(o.a) + Math.abs(o.e) + Math.abs(o.va) > .02) && !document.hidden) rafId = requestAnimationFrame(boucle)
+  if (chezLui()) { if (!minuteur && !repos?.la) attend(ATTENTE[repos?.tour ? 2 : repos?.vu ? 1 : 0]) } else if (minuteur) minuteur = clearTimeout(minuteur) || 0
 }
 const amorce = f => new Promise(r => { amorces.push(() => { f(); r() }); reveil() })
-function va(x) { t = Math.max(OUVRE, x); joue = !doux; sale = true; if (doux) t = FIN; reveil() }
+function va(x) { repos?.arrete(); t = Math.max(OUVRE, x); joue = !doux; sale = true; if (doux) t = FIN; reveil() }
 
 /* ---------- hand: turn around a little ---------- */
-let px = 0, py = 0
-film.addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; orbite.tient = true; orbite.va = 0; px = e.clientX; py = e.clientY; racine.classList.add('tient'); reveil() })
-addEventListener('pointermove', e => { if (!orbite.tient) return; const dx = e.clientX - px, dy = e.clientY - py, lim = 40, k = .2 * (dx * orbite.a < 0 ? 1 - Math.min(1, Math.abs(orbite.a) / lim) ** 2 : 1); px = e.clientX; py = e.clientY; orbite.a = clamp(orbite.a - dx * k, -lim, lim); if (e.pointerType === 'mouse') orbite.e = clamp(orbite.e + dy * .1, -6, 18); sale = true; reveil() })
-for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (orbite.tient) { orbite.tient = false; racine.classList.remove('tient'); reveil() } })
+let px = 0, py = 0, touche = 0
+film.addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; orbite.tient = true; orbite.va = 0; px = e.clientX; py = e.clientY; touche = performance.now(); racine.classList.add('tient'); reveil() })
+addEventListener('pointermove', e => { if (!orbite.tient) return; const dx = e.clientX - px, dy = e.clientY - py, lim = 40, k = .2 * (dx * orbite.a < 0 ? 1 - Math.min(1, Math.abs(orbite.a) / lim) ** 2 : 1); px = e.clientX; py = e.clientY; orbite.a = clamp(orbite.a - dx * k, -lim, lim); if (e.pointerType === 'mouse') orbite.e = clamp(orbite.e + dy * .1, -6, 18); if (Math.abs(dx) + Math.abs(dy) > 3) touche = 0; sale = true; reveil() })
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (orbite.tient) { orbite.tient = false; racine.classList.remove('tient'); if (n === 'pointerup' && performance.now() - touche < 350 && chezLui() && repos && !repos.la) repos.lance(); reveil() } })      // a tap: the next scene, at once
 const onglets = $$('.onglets a'), parties = onglets.map(a => a.hash && $(a.hash)), maison = $('#maison'); let retour = false      // on the way back up to watch the film again
 function couvre() {
   const y = Math.max(0, scrollY), h = film.offsetHeight, c = y > h - 60, u = Math.max(0, (y - DEBUT * h) / (Y_GARE - DEBUT * h)), but = retour || !u ? 0 : doux || u >= 1 ? 1 : ARRIVE * u; if (y < .02 * h) retour = false; if (but !== sB) { sB = but; sale = true }
@@ -559,4 +571,4 @@ if (!doux) approche($('.charge'), () => import('./autonomie.js').then(m => m.def
 /* ---------- the crowd (simulation.js) ---------- */
 const simule = () => simule.p ??= import('./simulation.js').then(m => m.default({ T, toile, rendu, scene, monde, C, place, contact, sombre, eclaire, piste, CHOSES, reveil, amorce, souffle, autour, lire: lireGzip, doux, cache() { lettres.visible = borne.visible = false; if (PILE) PILE.m.visible = false; for (const p of PRES) p.g.visible = false; for (const o of CHOSES) o.visible = false } }, $('#simulation'))).then(v => { simu = v; reveil(); return v })
 approche($('#simulation'), () => simule().catch(() => {}), '220%')      // well ahead: it is the heaviest
-window.ONE = { get t() { return t }, FIN, get s() { return s }, vaS(x) { s = sB = x; sale = false; image(true) }, borne, lettres, q: qCur, va(x) { t = x; joue = false; sale = false; image(true) }, joue: va, C, LI, nomL, P, cam, orbite, bras, grip, CHOSES, PRES, cartes, simule, rendu }
+window.ONE = { get t() { return t }, FIN, get s() { return s }, vaS(x) { s = sB = x; sale = false; image(true) }, borne, lettres, q: qCur, va(x) { t = x; joue = false; sale = false; image(true) }, veille(nom, x) { t = FIN; joue = false; repos.montre(nom, x); image.t = -1; image(true); if (x === undefined) return repos }, get repos() { return repos }, joue: va, C, LI, nomL, P, cam, orbite, bras, grip, CHOSES, PRES, cartes, simule, rendu }
