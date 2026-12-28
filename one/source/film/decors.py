@@ -324,10 +324,13 @@ def salon():
     groupe(n0, pose(2330, 1560))
 
 def vaisselle():
-    # the island and its sink, in front of One
+    # the island and its sink, in front of One. The door on its side opens (veille.js): it stands apart, its hinges on the right, and the cupboard behind it is hollow
     n0 = len(OBJ); x0, x1, y0, y1, H, e = 352, 1400, -420, 700, 900, 40; ev = (512, 880, -205, 205); FD = 806
-    box(x0 + 30, x1 - 30, y0 + 30, y1 - 30, 0, 70, W2, drop='zZ'); box(x0 + 12, x1 - 12, y0 + 12, y1 - 12, 70, H - e, W1, r=5, drop='Zz'); u = (x1 - x0 - 40) / 3
-    for k in range(3): a = x0 + 18 + k * (u + 2); box(a, a + u - 2, y0 - 4, y0 + 14, 78, H - e - 10, W, r=5); m = a + u / 2; tube([(m - 60, y0 - 4, 790), (m - 58, y0 - 26, 790), (m + 58, y0 - 26, 790), (m + 60, y0 - 4, 790)], 6, W3, n=10)
+    box(x0 + 30, x1 - 30, y0 + 30, y1 - 30, 0, 70, W2, drop='zZ'); u = (x1 - x0 - 40) / 3; g = x0 + 18 + u - 2      # g: the hinges
+    box(x0 + 12, x0 + 28, y0 + 12, y1 - 12, 70, H - e, W1, r=5, drop='Zz'); box(ev[1] + 6, x1 - 12, y0 + 12, y1 - 12, 70, H - e, W1, r=5, drop='Zz'); box(g - 8, ev[1] + 8, y0 + 12, y0 + 30, 70, H - e, W1, drop='Zz'); box(x0 + 26, ev[1] + 8, y1 - 30, y1 - 12, 70, H - e, W1, drop='Zz')
+    for a, b, c, d, f, h in [(g - 16, g - 6, y0 + 13, 70, 70, 800), (x0 + 26, g - 6, 60, 70, 70, 800), (x0 + 26, g - 6, y0 + 14, 60, 70, 90), (x0 + 26, g - 6, y0 + 14, 60, 780, 800), (x0 + 26, g - 6, y0 + 13, y0 + 30, 780, H - e)]: box(a, b, c, d, f, h, W1)      # under the basin
+    def porte(k): a = x0 + 18 + k * (u + 2); box(a, a + u - 2, y0 - 4, y0 + 14, 78, H - e - 10, W, r=5); m = a + u / 2; tube([(m - 60, y0 - 4, 790), (m - 58, y0 - 38, 790), (m + 58, y0 - 38, 790), (m + 60, y0 - 4, 790)], 6, W3, n=10)
+    porte(1); porte(2)
     for a, b, c, d, f in [(x0, ev[0], y0 - 10, y1, 'zX'), (ev[1], x1, y0 - 10, y1, 'zx'), (ev[0], ev[1], y0 - 10, ev[2], 'zxX'), (ev[0], ev[1], ev[3], y1, 'zxX')]: box(a, b, c, d, H - e, H, W, drop=f)
     bm = bmesh.new(); r = 29      # the basin, rounded
     def bord(d, z): return [bm.verts.new((x / 1e3, y / 1e3, z / 1e3)) for cx, cy, a0 in [(ev[1] - r, ev[3] - r, 0), (ev[0] + r, ev[3] - r, 90), (ev[0] + r, ev[2] + r, 180), (ev[1] - r, ev[2] + r, 270)] for x, y in [(cx + (r - d) * math.cos(math.radians(a0 + 18 * i)), cy + (r - d) * math.sin(math.radians(a0 + 18 * i))) for i in range(6)]]
@@ -337,6 +340,7 @@ def vaisselle():
     bm.faces.new(V[-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     if sum(f.normal.z * f.calc_area() for f in bm.faces) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
     add(mesh(bm), W1, smooth=True).modifiers.new('e', 'EDGE_SPLIT').split_angle = math.radians(50); lathe(800, 110, [(0, 3), (24, 3), (28, 0)], W3, z=FD, n=28); groupe(n0, None, (840, 140, 0), 0)
+    n0 = len(OBJ); porte(0); groupe(n0, None, (g, y0 - 4, 0), .5)
     n0 = len(OBJ); tube([(0, 0, 0), (0, 0, 220), (0, 0, 340), (-30, -18, 410), (-100, -54, 430), (-170, -92, 400), (-188, -102, 340), (-190, -103, 300)], 14, W3, n=16); lathe(0, 0, [(0, 0), (30, 0), (30, 10), (15, 18)], W3, n=28); tube([(0, 0, 60), (30, 12, 66), (72, 30, 82)], 7, W3, n=10); groupe(n0, pose(985, 262, H), (985, 262, H), .22)
     # bread, a bowl of fruit, cups
     n0 = len(OBJ); box(-200, 200, -120, 120, 0, 20, W2, r=8, seg=3); ell(-30, 0, 66, 130, 72, 56, W); [box(66 + 26 * k, 78 + 26 * k, -50, 50, 20, 100 - 4 * k, W1, r=5) for k in range(3)]; groupe(n0, pose(1110, -260, H, 16), (1110, -260, H), .3)

@@ -319,6 +319,9 @@ const matD = mat({ vertexColors: true, roughness: .5, side: T.DoubleSide, clippi
   const l = FILM[nom].map(({ G, piv }) => { const m = new T.Mesh(G, matD); m.position.set(...piv); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; g.add(m); return m }); return { g, l }
 })
 const sommet = m => { const { start: a, count: n } = m.geometry.drawRange, p = m.geometry.attributes.position, ix = m.geometry.index; let h = 0; for (let i = a; i < a + n; i++) h = Math.max(h, p.getZ(ix.getX(i))); return m.position.z + h }
+const PORTE = PRES[4].l[FILM.vaisselle.findIndex(p => p.d === 500)]      // the door under the sink, for veille.js
+const SECRET = new T.Mesh(new T.BoxGeometry(306, 459, 688), new T.ShaderMaterial({ uniforms: { uOn: { value: 0 } }, side: T.BackSide, transparent: true, depthWrite: false, toneMapped: false,      // whatever is in there, it shines
+  vertexShader: 'varying vec3 vP; varying float vZ; void main() { vP = position; vZ = (modelMatrix * vec4(position, 1.)).z; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform float uOn; varying vec3 vP; varying float vZ; void main() { if (vZ < 1.) discard; float d = length((vP - vec3(-14., 170., -300.)) / vec3(1., 1., 1.5)); float u = exp(-d * d / 60000.); gl_FragColor = vec4(mix(vec3(.96, .42, .12), vec3(1., .86, .5), u), uOn * (.62 + .33 * u)); }' })); SECRET.position.set(534, -171, 435); SECRET.visible = false; PRES[4].g.add(SECRET)
 for (const p of PRES) p.h = 1.05 * Math.max(...p.l.map(sommet))
 const COIN = [1e9, 1e9]; for (const m of PRES[4].l) { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; if (m.position.z + b.min.z < 40) { COIN[0] = Math.min(COIN[0], m.position.x + b.min.x); COIN[1] = Math.min(COIN[1], m.position.y + b.min.y) } }      // the kitchen's nearest corner on the floor, the lowest thing next to the button
 const MONTENT = PRES[0].l.map(m => ({ m, x: m.position.x, z: m.position.z, haut: sommet(m) }))
@@ -352,8 +355,8 @@ function place(q, x, y = 0, cap = 0) {      // every body of the robot, for thes
 function figure(t) {
   const x = ici(t), droit = P.j1(t) < 130, r = s > 0 && !droit && repli(t), u = r && r.L * part(0, .62); JOINTS.forEach((j, n) => { qCur[j] = r ? r.f[n](u) : s > 0 ? lerp(P[j](t), PLI[j], part(0, n ? .42 : .66)) : P[j](t) })
   const v = t === FIN ? repos?.applique(qCur) : null, X = x + (v ? v.x : 0)
-  roule(qCur, X)
-  place(qCur, X, 0, v ? v.cap : 0)
+  roule(qCur, X, X0, v ? v.y : 0)
+  place(qCur, X, v ? v.y : 0, v ? v.cap : 0); PORTE.rotation.z = v ? v.porte * rad : 0; SECRET.visible = PORTE.rotation.z > .01; SECRET.material.uniforms.uOn.value = sm(0, .7, PORTE.rotation.z)
   lettres.visible = t < DEPART + 1.6
   if (lettres.visible) for (let i = 0; i < 2; i++) { const m = LET[i], monte = 1 - (1 - clamp((t - OUVRE - 1.05 - .16 * i) / 1.55, 0, 1)) ** 4, sort = Math.max(adouci(clamp((t - DEPART + .1 - .14 * i) / .8, 0, 1)), part(.05 * i, .19 + .05 * i)), c = t - CHOC, b = i === 1 && c > 0 ? 22 * Math.exp(-5.5 * c) * Math.sin(c * 21) : 0; m.visible = monte > 0 && sort < 1; m.position.z = BAS - b - (1 - monte + sort) * 1.12 * (BAS + 2 * RG.R) }
   objets(t); gare(t); if (v?.balle) rejoue(v, x)
@@ -361,12 +364,12 @@ function figure(t) {
 /* ---------- at the end of the film, while nobody scrolls (veille.js) ---------- */
 let repos = null, minuteur = 0
 const ATTENTE = [3500, 6000, 14000]      // before the first scene, between two, and once all have been seen (ms)
-function rejoue({ balle: b, p }, x) {      // the ball of the opening, in the hand or in the air
-  const o = CHOSES[0]; o.visible = p > .02; if (b === 1) o.matrix.copy(LI[nomL.paume].BL).multiply(REL[0]); else o.matrix.makeTranslation(x + b[0], b[1], b[2]); if (p < 1) o.matrix.multiply(m1.makeScale(p, p, p)); o.matrixWorldNeedsUpdate = true
+function rejoue({ balle: b, p }, x) {      // the ball of the opening, in the hand, in the air or in the cupboard, which goes down through the floor with the kitchen
+  const o = CHOSES[0]; o.visible = p > .02; if (b === 1) o.matrix.copy(LI[nomL.paume].BL).multiply(REL[0]); else o.matrix.makeTranslation(x + b[0], b[1], b[2] + (b[3] ? PRES[4].g.position.z : 0)); if (p < 1) o.matrix.multiply(m1.makeScale(p, p, p)); o.matrixWorldNeedsUpdate = true
 }
 const chezLui = () => t === FIN && !joue && !s && !sB && !couvert && !doux      // the film is over, the page has not moved
 function attend(ms) { clearTimeout(minuteur); minuteur = setTimeout(() => { minuteur = 0; if (!chezLui()) return; if (!repos || document.hidden || orbite.tient || vives?.joue || $('#precommande').open) return attend(ATTENTE[1]); repos.lance(); reveil() }, ms) }
-if (!doux) import('./veille.js').then(m => { const R = Object.fromEntries(JOINTS.map(j => [j, P[j](FIN)])); repos = m.default({ R, piste, bras, prise: q => LOCG.clone().applyMatrix4(pose(q, MAINS)[nomL.paume]).toArray() }) }).catch(() => {})
+if (!doux) import('./veille.js').then(m => { const R = Object.fromEntries(JOINTS.map(j => [j, P[j](FIN)])); repos = m.default({ R, piste, bras, plafond: (x, y) => { let z = 1300; while (z < 7000 && p1.set(P.x(FIN) + x, y, z).project(cam).y < 1) z += 20; return z }, prise: q => LOCG.clone().applyMatrix4(pose(q, MAINS)[nomL.paume]).toArray() }) }).catch(() => {})
 
 /* ---------- the charger, made from its CAD (nano/source/station.py): its plate, its wire and its box. One rolls over the plate; the ring on the floor fills up, the battery too ---------- */
 const VERT = '#1fcf74', RJ = 640, borne = new T.Group(), ONDES = [], JAUGE = []; borne.visible = false; monde.add(borne)
@@ -433,6 +436,7 @@ function cadre(t) {
     vise(camS, vCam, x, 0, 0); const d = (1 + vBalle.set(BALLE.x + 34, BALLE.y, 34).project(camS).x) / 2 - .94
     vCam[6] -= (d + Math.hypot(d, .03)) / 2 * sm(DEPART, DEPART + .8, t) * (1 - sm(8, PRISE, t)) * (1 - g0)
   }
+  if (t === FIN && repos?.la) vCam[1] += .4 * repos.pas      // or its wheels would roll over the title, upright
   vise(cam, vCam, x, orbite.a, orbite.e)
   eclaire(x, sm(DEPART, DEPART + 2, t))
 }
