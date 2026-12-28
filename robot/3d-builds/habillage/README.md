@@ -38,9 +38,11 @@ Le nouveau socle est dessiné en 3D : un galet de 684 × 302 mm, dessus bombé, 
 
 Demandes de Thibaut : pas forcément d'orange, des couleurs et des matières pour la maison de tout le monde, un noir mat, des versions d'une seule couleur ; un socle aux bords moins ronds, avec une jupe basse qui cache les roues ; le robot seul, sans décor.
 
-![Trente habillages sur le socle carré](planche-7.jpg)
+![Trente et un habillages sur le socle carré](planche-7.jpg)
 
 Le socle carré est dessiné en 3D : 656 × 272 mm, coins à 16 mm, arêtes à 6 mm, jupe à 7 mm du sol. L'arrêt d'urgence reste rouge partout, c'est la règle de sécurité.
+
+Retour de Thibaut : dans le givre, le faisceau doit être très flou, pas marqué comme un trait. Les numéros 17 et 46 de la page suivent cette règle (la planche 5 montre l'ancien 17). Le 47 est un tricot en lin.
 
 ## Refaire une image
 
@@ -54,3 +56,4 @@ Le socle carré est dessiné en 3D : 656 × 272 mm, coins à 16 mm, arêtes à 6
 - `coque.py 18 0 galet.npz galet` : la forme au socle doux. `rendu.py lisse duo forme.png 48 1 galet.npz` la rend en blanc, `rendu.py brin duo brin.png 8 1 galet.npz` rend le faisceau seul, `compo.py` les superpose en flou, `net.py` en trait net.
 - `skin6.py givre-brin sortie.png brin.jpg` : une matière du quatrième tour.
 - `coque.py 18 0 jupe.npz jupe` : la forme au socle carré. `skin7.py mono-sauge sortie.png forme-3.jpg` : une couleur du cinquième tour. Si le nom de sortie contient `jupe`, la consigne parle du socle carré, sinon du galet.
+- `flou.py forme-3.jpg brin.png sortie.png` : le faisceau très flou, puis `skin7.py givre-flou`.
