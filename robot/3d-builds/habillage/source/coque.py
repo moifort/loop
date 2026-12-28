@@ -1,9 +1,9 @@
-"""Skins of One, drawn over the real robot in its rest pose. usage: coque.py <corner radius> <honeycomb 0|1> <out.npz>
+"""Skins of One, drawn over the real robot in its rest pose. usage: coque.py <corner radius> <honeycomb 0|1> <out.npz> [boite|galet|nacelle]
 Only for the eye: nothing holds, nothing is checked."""
 import sys,numpy as np,manifold3d as m3,trimesh
 from shapely.geometry import Polygon,box,Point,MultiPolygon
 from shapely import affinity
-RC,NID,OUT=float(sys.argv[1]),int(sys.argv[2]),sys.argv[3]
+RC,NID,OUT=float(sys.argv[1]),int(sys.argv[2]),sys.argv[3];SOCLE=sys.argv[4] if len(sys.argv)>4 else 'boite'
 R0,HR,HY=261.,50.5,58.5;G=4.5                    # radius of the S, half sections, half gap at J1 and J2
 P=[]
 def pose(link,mat,v,f):P.append((link,mat,np.asarray(v,np.float32),np.asarray(f,np.int32)))
@@ -26,7 +26,7 @@ def arc(c,q,a):
 def tube(c,a0,a1,hr=HR,hy=HY,r=RC,b0=1.2,b1=1.2):
     """solid length of tube, edges broken at both ends"""
     d=np.degrees(1/R0);A=[];S=[]
-    for t in(0,30,60,90):A.append(a0+b0*(1-np.sin(np.radians(t)))*0+b0*(1-np.cos(np.radians(t)))*0+b0*np.sin(np.radians(t))*d);S.append(b0*(1-np.sin(np.radians(t))) if b0 else 0)
+    for t in np.linspace(0,90,4 if b0<3 else 14):A.append(a0+b0*(1-np.cos(np.radians(t)))*d);S.append(b0*(1-np.sin(np.radians(t))) if b0 else 0)
     m=np.arange(a0+b0*d+1,a1-b1*d-.5,1.5);A+=list(m);S+=[0]*len(m)
     for t in(90,60,30,0):A.append(a1-b1*np.sin(np.radians(t))*d);S.append(b1*(1-np.sin(np.radians(t))) if b1 else 0)
     k=np.argsort(np.array(A),kind='stable');A=np.array(A)[k];S=np.array(S)[k];ok=np.r_[True,np.diff(A)>1e-6];A,S=A[ok],S[ok]
@@ -79,9 +79,9 @@ def pose_tole(link,pol,f,ep=1.3,fin=6.,mat='tole'):
         i=np.arange(len(c))+d;j=np.roll(i,-1);F+=[np.c_[i,i+n,j],np.c_[j,i+n,j+n]];d+=len(c)
     pose(link,mat,V,np.vstack(F))
 BORD=2.2
-def segment(link,c,a0,a1):
+def segment(link,c,a0,a1,b0=1.2):
     """tube between two angles: solid, or solid edges with four sheets"""
-    if not NID:man(link,'peau',tube(c,a0,a1));return
+    if not NID:man(link,'peau',tube(c,a0,a1,b0=b0));return
     d=np.degrees(1/R0);e=5*d;man(link,'peau',tube(c,a0,a0+e,b1=.3));man(link,'peau',tube(c,a1-e,a1,b0=.3));m=RC+2.
     for sr in(1,-1):
         for sy in(1,-1):
@@ -95,7 +95,7 @@ def segment(link,c,a0,a1):
         pose_tole(link,po,lambda x,y,z,r=r,sr=sr:np.c_[(r-sr*z)*np.cos(x/r),y,c+(r-sr*z)*np.sin(x/r)])
 g=np.degrees(G/R0)
 AE=103.                                                                                    # where the shoulder begins
-segment('chassis',462,-76,90-g);segment('s2_1',984,-180+0,-90-g) if 0 else segment('s2_1',984,-180+g,-90-g);segment('s3_1',984,AE+.35,180-g)
+segment('chassis',462,-76,90-g,1.2 if SOCLE=='boite' else 18.);segment('s2_1',984,-180+0,-90-g) if 0 else segment('s2_1',984,-180+g,-90-g);segment('s3_1',984,AE+.35,180-g)
 # ---- the two gaps: a core in the colour, 9 mm between the ends
 man('chassis','fente',tube(462,90-g-1.5,90+g+1.5,HR-3.2,HY-3.2,max(RC-3,2),0,0));man('s2_1','fente',tube(984,180-g-1.5,180+g+1.5,HR-3.2,HY-3.2,max(RC-3,2),0,0))
 # ---- shoulder: one plain cylinder across the end of the S, its middle turns with the arm
@@ -129,7 +129,28 @@ def plaque(z0,z1,rb,rt):
     return hull(np.vstack(p))
 trous=cylz=lambda x,r:m3.Manifold.cylinder(120,r,r,96).translate([x,0,60])
 prisme=lambda e,z0,z1:hull(np.vstack([np.c_[rect(X-e,Y-e,max(RP-e,1),14),np.full(56,z)] for z in(z0,z1)]));creux=prisme(3,-10,Z1-3)
-if NID:
+def superellipse(a,b,n,k=120):
+    t=np.linspace(0,2*np.pi,k,endpoint=False);c,s_=np.cos(t),np.sin(t);return np.c_[a*np.sign(c)*np.abs(c)**(2/n),b*np.sign(s_)*np.abs(s_)**(2/n)]
+DOUX={'galet':dict(x=342.,y=151.,n=5.,z0=40.,zm=82.,z1=130.,bas=24.,haut=70.,e=2.2),                 # a pebble: domed top, belly tucked in
+      'nacelle':dict(x=340.,y=150.,n=5.,z0=56.,zm=84.,z1=128.,bas=16.,haut=64.,e=2.2)}                  # thinner and higher, the wheels show under it
+def doux(q,off=0.):
+    """soft body: a squircle whose inset follows a superellipse above and below its widest line"""
+    p=[]
+    for u in np.linspace(0,1,15):p.append(np.c_[superellipse(q['x']-off-q['bas']*(1-(1-u**2)**.5),q['y']-off-q['bas']*(1-(1-u**2)**.5),q['n']),np.full(120,q['zm']-(q['zm']-q['z0']-off)*u)])
+    for u in np.linspace(0,1,25):
+        i=q['haut']*(1-(1-u**q['e'])**(1/q['e']));p.append(np.c_[superellipse(q['x']-off-i,q['y']-off-i,q['n']),np.full(120,q['zm']+(q['z1']-off-q['zm'])*u)])
+    return hull(np.vstack(p))
+def pied_doux(z0,z1,ev=46.):
+    """foot that flows into the body: sections widen as they go down"""
+    Z=np.linspace(z0,z1,22);k=m3.Manifold()
+    S=[np.c_[superellipse(48+ev*max(0,1-(z-z0)/70)**2.6,HY-9+ev*.75*max(0,1-(z-z0)/70)**2.6,4.5,64)+[152,0],np.full(64,z)] for z in Z]
+    for a,b in zip(S,S[1:]):k=k+hull(np.vstack([a,b]))
+    return k
+if SOCLE!='boite':
+    q=DOUX[SOCLE];zp=q['z1']-7
+    man('chassis','base',doux(q)-doux(q,3.)-trous(-260,31)-trous(258,27)-boite(-400,400,-200,200,-10,q['z0']+.5))
+    man('chassis','pied',pied_doux(zp,232)-tube(462,-76,-30,HR+.1,HY+.1,RC,0,0)-doux(q,.2))
+elif NID:
     zb,zt=Z0+7,Z1-9
     man('chassis','peau',plaque(zt,Z1,.4,rt)-trous(-260,31)-trous(258,27)-prisme(2.2,0,Z1-3));man('chassis','peau',plaque(Z0,zb,1.5,.4)-prisme(2.2,0,300))
     q=rect(X-.7,Y-.7,RP,24);q=np.vstack([q,q[:1]]);sl=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))];per=sl[-1];pas=per/round(per/PAS)
@@ -139,9 +160,9 @@ if NID:
         i=lambda k:np.interp(x,sl,q[:,k]);j=lambda k:np.interp(x,sl,nq[:,k]);return np.c_[i(0)-z*j(0),i(1)-z*j(1),y]
     pose_tole('chassis',po,tour);man('chassis','fond',prisme(12,Z0+1,Z1-4)-prisme(13.5,0,Z1-6))
 else:man('chassis','base',plaque(Z0,Z1,5,rt)-trous(-260,31)-trous(258,27)-creux)
-man('chassis','pied',hull(np.vstack([np.c_[rect(48,HY-9,min(RC,12),8)+[152,0],np.full(32,z)] for z in(Z1-2,232)]))-tube(462,-76,-30,HR+.1,HY+.1,RC,0,0))
+if SOCLE=='boite':man('chassis','pied',hull(np.vstack([np.c_[rect(48,HY-9,min(RC,12),8)+[152,0],np.full(32,z)] for z in(Z1-2,232)]))-tube(462,-76,-30,HR+.1,HY+.1,RC,0,0))
 if not NID:                                                                                 # the orange line along the inside of the curve
-    for link,c,a0,a1 in(('chassis',462,-75.2,90-g-.4),('s2_1',984,-180+g+.4,-90-g-.4),('s3_1',984,AE+.8,180-g-.4)):
+    for link,c,a0,a1 in(('chassis',462,-75.2 if SOCLE=='boite' else -70.,90-g-.4),('s2_1',984,-180+g+.4,-90-g-.4),('s3_1',984,AE+.8,180-g-.4)):
         for sy in(1,-1):
             u=np.radians(np.linspace(33,47,6));q=np.c_[-(HR-RC+(RC+.35)*np.sin(u)),sy*(HY-RC+(RC+.35)*np.cos(u))];V,F=bande(c,a0,a1,q,.8);pose(link,'filet',V,F)
 # ---- frosted skin: how much of the orange reaches each point, from the line of cables out to the edges
