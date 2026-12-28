@@ -1,6 +1,6 @@
 # Habillages de One
 
-Toutes les propositions sont dans `index.html` : grille, choix du socle, cœur pour garder et comparer. Les images de la page sont dans `page/` (`-c` socle carré, `-g` socle galet, `-s` petite).
+Toutes les propositions sont dans `index.html` : grille, choix du socle, cœur pour garder et comparer. Les images de la page sont dans `page/` (`-4` socle de la proposition 4, roues visibles ; `-8` socle de la proposition 8, roues cachées ; `-s` petite).
 
 Des peaux pour voir le robot fini, 28 décembre 2026. Ce sont des images, pas des pièces : aucune fixation, aucun jeu, aucune masse n'est étudié. Rien n'est choisi, Givre plaît beaucoup à Thibaut.
 
@@ -44,6 +44,17 @@ Le socle carré est dessiné en 3D : 656 × 272 mm, coins à 16 mm, arêtes à 6
 
 Retour de Thibaut : le givre doit garder le rendu exact de la proposition 4 (`givre.jpg`), câble flou et pièces devinées. Les numéros 17 et 46 de la page partent de cette image, seuls le socle et les bagues changent. Le trait net (planche 5) et la lueur seule (`givre-flou.jpg`) sont écartés. Le 47 est un tricot en lin.
 
+## Sixième tour
+
+Demande de Thibaut : pour tous les habillages, le socle de la 4 et celui de la 8, à la place du carré et du galet ; le corps garde sa forme actuelle (tube à faces plates, fentes en J1 et J2, cylindre en J3).
+
+![Quarante-quatre habillages, roues visibles](planche-8.jpg)
+![Quarante-quatre habillages, roues cachées](planche-9.jpg)
+
+Les numéros 4, 7 et 8 gardent leur forme d'origine, ils servent de repère. Les deux formes blanches de départ sont `source/socle-4.jpg` et `source/socle-8.jpg`. Ces deux socles sont dessinés par le modèle d'images, pas en 3D : leurs cotes ne sont pas connues. Les images du carré et du galet sont dans l'historique git.
+
+À reprendre : Givre diffus (11) sur roues cachées, dont le socle est resté blanc ; Graphite (6) sur roues cachées, dont la pince est en partie blanche ; Porcelaine (1), plus froide sur roues visibles que sur roues cachées.
+
 ## Refaire une image
 
 `source/base.jpg` est le rendu du robot actuel, replié et déplié.
@@ -58,3 +69,4 @@ Retour de Thibaut : le givre doit garder le rendu exact de la proposition 4 (`gi
 - `coque.py 18 0 jupe.npz jupe` : la forme au socle carré. `skin7.py mono-sauge sortie.png forme-3.jpg` : une couleur du cinquième tour. Si le nom de sortie contient `jupe`, la consigne parle du socle carré, sinon du galet.
 - `flou.py forme-3.jpg brin.png sortie.png` : le faisceau très flou, puis `skin7.py givre-flou`.
 - `skin7.py givre-4-jupe sortie-jupe.png ../givre.jpg forme-3.jpg` : le rendu de la 4 sur le socle carré ; `givre-4` avec `forme-2.jpg` pour le galet.
+- `skin8.py 2 noyer verre@4` : deux essais de Noyer sur les deux socles et de Verre sur le socle 4, à partir de `socle-4.jpg` et `socle-8.jpg` ; la matière vient de l'image actuelle de la page. `socle.py` a mis les socles de la 4 et de la 8 sous le corps actuel (`img.py` : l'appel au modèle).

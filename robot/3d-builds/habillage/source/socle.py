@@ -1,0 +1,9 @@
+"""The body of today (flat-sided tube, slots, shoulder cylinder) on the bases of proposals 4 and 8.
+tube-rond-4.jpg and tube-rond-8.jpg are proposals 4 and 8 repainted in white, with slots instead of collars and balls"""
+from concurrent.futures import ThreadPoolExecutor
+from img import edite
+D="The first picture is the picture to edit: a white home robot, folded into a ring on the left and unfolded into an S on the right. Change ONLY its base, the box on the floor. Keep the whole body strictly unchanged: the S tube with its rectangular section, flat sides and softly rounded edges, the same width, the two thin orange slots on each robot, the large shoulder cylinder, the arm, the elbow and wrist discs, the gripper with dark tips, the same poses, sizes, camera, framing and light. "
+B={'4':"The new base is exactly the base of the second picture: a low slender body with soft rounded shoulders at both ends, four grey spoked wheels fully visible in round wheel arches, a dark grey sill between the wheels, and a foot that flows softly from the base into the tube. ",
+'8':"The new base is exactly the base of the second picture: a low slender rounded rectangular body with softly rounded corners and edges, floating just above the floor over a thin dark shadow gap, no wheel visible, with a narrow plain foot under the tube. "}
+E="Same length and same height as in the second picture, standing at the same place on the floor, both robots with the same base. The black LiDAR puck stands on the rear end and the red emergency stop button on the front end. The base has the same smooth matte warm white as the body. Do not copy the round tube of the second picture. Plain very light grey-white background, soft floor shadow, photorealistic product photography, no text, no logo."
+with ThreadPoolExecutor(8) as e:list(e.map(lambda a:edite(*a),[(D+B[f]+E,f'socle-{f}-{i}.png','forme-3.jpg',f'tube-rond-{f}.jpg') for f in'48' for i in(1,2,3,4)]))
