@@ -83,10 +83,10 @@ function pousse(u) { const p = PORTE(u), a = (p - 2.97) * rad, e = ECART(p) + 90
 const BIP = [680, 0, 1927]
 function guette(u) { const v = sm(-.35, .45, u), a = 26 * Math.sin(3.6 * (u + 1)) * (1 - v), m = autour(mel(690, 610, v), a, mel(1180, 1330, v)), x = m[0] + RONDE(u); return { main: [x, m[1], m[2]], f: mel(2, -Math.atan2(BIP[2] - m[2], BIP[0] - x) / rad, v), j7: 34 } }
 // made in France: One waves the flag as a person does, from the top left to the top right and back, three times. J2 carries the hand from side to side, J1 and the arm go along, the hand draws a flat eight. J5 and J6 lean the stick to the side the hand is on, a little later:
-// 38 degrees to the right, then 38 to the left. They were solved for that, and are written here as waves [cos, sin] of the same turn. The fingers do not move: they hold the stick. It starts and ends a little to the left, where the wind spreads the whole flag
+// 38 degrees to the right, then 38 to the left. They were solved for that, and are written here as waves [cos, sin] of the same turn. The fingers do not move: they hold the stick. It starts and ends to the right, where the wind spreads the whole flag and where it hides less of the page
 const HAMPE = { j5: [75.6, [6, 1.3], [-2.5, -6.5]], j6: [-90.5, [34.1, 10.9], [-1.1, -.2]] }
 function salue(u) {
-  const f = 2.1 + TAU * 3 * roulant(u, 0, .96, .14), k = .93 + .07 * Math.sin(Math.PI * u) ** 2, on = (n, retard) => Math.cos(n * f - retard), q = { j1: -3 * on(1, 0), j2: 40 - 22 * k * on(1, 0), j3: 5 + 5 * on(2, .5), j4: -80 + 8 * on(2, .9), j7: 10 }
+  const f = 5.6 + TAU * 3 * roulant(u, 0, .96, .14), k = .93 + .07 * Math.sin(Math.PI * u) ** 2, on = (n, retard) => Math.cos(n * f - retard), q = { j1: -3 * on(1, 0), j2: 40 - 22 * k * on(1, 0), j3: 5 + 5 * on(2, .5), j4: -80 + 8 * on(2, .9), j7: 10 }
   for (const j in HAMPE) { const [m, ...l] = HAMPE[j]; q[j] = m + k * l.reduce((s, [a, b], n) => s + a * Math.cos((n + 1) * f) + b * Math.sin((n + 1) * f), 0) } return { q }
 }
 
