@@ -146,8 +146,8 @@ const contact = (() => {
   const N1 = petit ? 256 : 352, N2 = petit ? 160 : 224, R = 4600, RO = 6000, o = { type: T.HalfFloatType }
   const b = new T.WebGLRenderTarget(N1, N1, o), c = new T.OrthographicCamera(-R / 2, R / 2, R / 2, -R / 2, 0, 700)
   const b2 = new T.WebGLRenderTarget(N2, N2, o), c2 = new T.OrthographicCamera(-RO / 2, RO / 2, RO / 2, -RO / 2, 0, 1700)
-  // the film has its shadows, the cards and the crowd have theirs: when a card plays beside the film at rest, those of the film are still good. m, map: how the light saw them
-  const JEUX = [0, 1].map(() => ({ a: new T.WebGLRenderTarget(N1, N1, o), a2: new T.WebGLRenderTarget(N2, N2, o), x1: 1e9, y1: 1e9, x2: 1e9, y2: 1e9, ok1: false, ok2: false, carte: null, m: new M4() }))
+  // the film has its shadows, the cards have theirs and so has the crowd: when a card plays beside the film at rest, those of the film are still good. m, map: how the light saw them
+  const JEUX = [0, 1, 2].map(() => ({ a: new T.WebGLRenderTarget(N1, N1, o), a2: new T.WebGLRenderTarget(N2, N2, o), x1: 1e9, y1: 1e9, x2: 1e9, y2: 1e9, ok1: false, ok2: false, carte: null, m: new M4() }))
   const prof = new T.MeshDepthMaterial({ side: T.DoubleSide }); prof.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace(/gl_FragColor = vec4\( vec3\( 1\.0 - fragCoordZ \), opacity \);/, 'gl_FragColor = vec4(vec3(0.), pow(1. - fragCoordZ, 5.));') }; prof.depthTest = prof.depthWrite = false; prof.transparent = prof.forceSinglePass = true      // forceSinglePass: both faces at once. Without it three.js draws what is see-through and two-sided twice, and sets its material up again each time
   // 9-tap hardware-bilinear Gaussian + smooth border feather so the shadow plane never shows a hard clipped edge
   const flou = new T.ShaderMaterial({
@@ -184,7 +184,7 @@ const contact = (() => {
     sale() { for (const j of JEUX) j.ok1 = j.ok2 = false },
     cache() { nappe.visible = douce.visible = false },
     voir(x, y, force, portee, teinte, poseSale, ferme, tout, qui = 'film') {      // tout: both shadows now. qui: who is drawn, the film, a card or the crowd: the shadows of another one are no use
-      const j = JEUX[+(qui !== 'film')], om = cle.shadow; if (j.carte !== qui) { j.carte = qui; tout = true }
+      const j = JEUX[qui === 'film' ? 0 : qui === 'foule' ? 2 : 1], om = cle.shadow; if (j.carte !== qui) { j.carte = qui; tout = true }
       if (j !== J) { J.map = om.map; J.m.copy(om.matrix); J = j; om.map = J.map || null; om.matrix.copy(J.m); nappe.material.map = J.a.texture; douce.material.map = J.a2.texture; nappe.position.set(J.x1, J.y1, 1); douce.position.set(J.x2, J.y2, .5) }
       if (poseSale) J.ok1 = J.ok2 = false
       const f1 = force > .01, f2 = portee > .01
