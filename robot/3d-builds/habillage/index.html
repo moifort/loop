@@ -23,7 +23,7 @@ nav svg { display: block; height: 30px; width: auto; fill: var(--encre) } nav .n
 .onglets a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 2px; border-radius: 2px; background: var(--orange); transform: scaleX(0); transition: transform .45s var(--ease) } .onglets [aria-current]::after { transform: none }
 /* the two bases: the choice holds for the whole page */
 .socle { flex: none; display: flex; padding: 3px; border-radius: 99px; background: rgb(232 232 237 / .8) } .socle button { padding: 5px 13px 6px; border-radius: 99px; font-size: 13px; line-height: 1.3; letter-spacing: -.01em; color: #000000b8; transition: background .25s, box-shadow .25s }
-.socle i { display: none; font-style: normal }
+.socle i { display: none; font-style: normal } .socle { transition: opacity .25s } .socle[inert] { opacity: 0 }
 .socle [aria-pressed=true] { background: #fff; color: #000; box-shadow: 0 1px 4px #00000024 }
 
 section { padding: clamp(46px, 7vh, 84px) var(--cote) 0 }
@@ -50,7 +50,7 @@ dialog { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-heigh
 @media (max-width: 640px) {
   nav { gap: 16px } nav .nom { display: none } .onglets { flex: 1; padding-right: 24px; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent) }
   .grille { --n: 1 } .g4 { --n: 2 } .grille li { border-radius: 22px } .g4 li { border-radius: 16px } .g4 .coeur { width: 30px; height: 30px } .g4 .mots b { font-size: 13px }
-  .socle span { display: none } .socle i { display: inline }
+  .socle span { display: none } .socle i { display: inline } .socle[inert] { display: none }
   #vue .bas { gap: 12px } #vue .bas p { width: auto; flex: 1 } #vue .bas b { font-size: 18px } #vue .bas span { font-size: 13px }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important } }
@@ -58,18 +58,19 @@ dialog { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-heigh
 </head>
 <body>
 <nav aria-label="Menu">
-  <a class="nom" href="#mono" aria-label="One"><svg viewBox="-6 -505 2040 1014" aria-hidden="true"><g transform="translate(309)"><path d="M413 309V-309H509V-241A270 270 0 0 1 953 -39V309H857V-39A174 174 0 0 0 509 -39V309Z"/><path d="M1366 -309A309 309 0 1 0 1602.7 198.6L1529.2 136.9A213 213 0 0 1 1157.4 43H1672A309 309 0 0 0 1366 -309ZM1366 -213A213 213 0 0 1 1574.6 -43H1157.4A213 213 0 0 1 1366 -213Z"/><path d="M0 -309A309 309 0 1 1 0 309A309 309 0 1 1 0 -309ZM0 -213A213 213 0 1 0 0 213A213 213 0 1 0 0 -213Z"/><path d="M123 205H185V365H291Q309 365 309 383V460A56 56 0 0 1 197 461H-197A56 56 0 0 1 -309 460V383Q-309 365 -291 365H123Z"/></g></svg></a>
-  <span class="onglets"><a href="#mono" aria-current="true">Une couleur</a><a href="#matieres">Matières</a><a href="#faisceau">Faisceau</a><a href="#essais">Premiers essais</a></span>
+  <a class="nom" href="#tole" aria-label="One"><svg viewBox="-6 -505 2040 1014" aria-hidden="true"><g transform="translate(309)"><path d="M413 309V-309H509V-241A270 270 0 0 1 953 -39V309H857V-39A174 174 0 0 0 509 -39V309Z"/><path d="M1366 -309A309 309 0 1 0 1602.7 198.6L1529.2 136.9A213 213 0 0 1 1157.4 43H1672A309 309 0 0 0 1366 -309ZM1366 -213A213 213 0 0 1 1574.6 -43H1157.4A213 213 0 0 1 1366 -213Z"/><path d="M0 -309A309 309 0 1 1 0 309A309 309 0 1 1 0 -309ZM0 -213A213 213 0 1 0 0 213A213 213 0 1 0 0 -213Z"/><path d="M123 205H185V365H291Q309 365 309 383V460A56 56 0 0 1 197 461H-197A56 56 0 0 1 -309 460V383Q-309 365 -291 365H123Z"/></g></svg></a>
+  <span class="onglets"><a href="#tole" aria-current="true">Tôle fine</a><a href="#mono">Une couleur</a><a href="#matieres">Matières</a><a href="#faisceau">Faisceau</a><a href="#essais">Premiers essais</a></span>
   <div class="socle" role="group" aria-label="Socle"><button data-socle="4" aria-label="Roues visibles"><span>Roues visibles</span><i>Visibles</i></button><button data-socle="8" aria-label="Roues cachées"><span>Roues cachées</span><i>Cachées</i></button></div>
 </nav>
 
 <main>
-  <section id="mono"><h1>Une seule couleur.</h1><p class="sous">Du socle à la main, tout est peint pareil. Seul l’arrêt d’urgence reste rouge.</p><ul class="grille"></ul></section>
+  <section id="tole"><h1>La tôle fine.</h1><p class="sous">On part de celle-ci. Douze accents, sur les fentes et les câbles. Touchez une carte pour voir le robot entier.</p><ul class="grille"></ul></section>
+  <section id="mono"><h2>Une seule couleur.</h2><p class="sous">Du socle à la main, tout est peint pareil. Seul l’arrêt d’urgence reste rouge.</p><ul class="grille"></ul></section>
   <section id="matieres"><h2>Les matières.</h2><p class="sous">Du bois, du tissu, de la céramique, du métal.</p><ul class="grille"></ul></section>
   <section id="faisceau"><h2>Le faisceau.</h2><p class="sous">Un seul câble, du socle au poignet. Il se devine à travers le givre, il se voit à travers le verre.</p><ul class="grille"></ul></section>
   <section id="essais"><h2>Premiers essais.</h2><p class="sous">Les trois premiers tours. Les numéros 35, 38 et 39 gardent leur forme d’origine.</p><ul class="grille g4"></ul></section>
 </main>
-<footer><p>Ce sont des images, pas des pièces. Le corps vient du vrai robot en 3D, le socle et la matière sont faits par un modèle d’images. Aucune fixation, aucun jeu, aucune masse n’est étudié.</p></footer>
+<footer><p>Ce sont des images, pas des pièces. La tôle fine est dessinée en 3D sur le vrai robot, socle compris. Pour les autres, le socle et la matière sont faits par un modèle d’images. Aucune fixation, aucun jeu, aucune masse n’est étudié.</p></footer>
 
 <button id="gardes" hidden></button>
 <dialog id="vue" aria-label="Habillage en grand"><button class="croix" data-ferme aria-label="Fermer"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button><div class="grand"><img alt=""></div>
@@ -77,20 +78,22 @@ dialog { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-heigh
 <dialog id="comparer" aria-label="Mes choix"><button class="croix" data-ferme aria-label="Fermer"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button><div><h2>Mes choix.</h2><ul class="grille g2"></ul></div></dialog>
 
 <script>
-// file, name, line. The number is the place on the page. Files are in page/: -4 wheels visible, -8 wheels hidden, -s small. FIXES keep their own shape
+// file, name, line. The number is the place on the page, the accents take letters. Files are in page/: -4 wheels visible, -8 wheels hidden, -s small. FIXES keep their own shape
 const LOTS = {
+  // the small picture is a close-up, the big one the whole robot
+  tole: [['tole-orange', 'Orange', 'La couleur de départ.'], ['tole-safran', 'Safran', 'Jaune chaud.'], ['tole-laiton', 'Laiton', 'Métal doré.'], ['tole-sauge', 'Sauge', 'Vert doux.'], ['tole-sapin', 'Sapin', 'Vert profond.'], ['tole-lagon', 'Lagon', 'Bleu-vert.'], ['tole-ciel', 'Ciel', 'Bleu clair.'], ['tole-outremer', 'Outremer', 'Bleu vif.'], ['tole-lilas', 'Lilas', 'Violet clair.'], ['tole-rose', 'Rose', 'Rose franc.'], ['tole-terracotta', 'Terracotta', 'Terre cuite.'], ['tole-noir', 'Noir', 'Sans couleur.']],
   mono: [['noir', 'Noir mat', 'Aucun reflet.'], ['craie', 'Craie', 'Un blanc chaud.'], ['sable', 'Sable', 'Beige clair.'], ['pierre', 'Pierre', 'Gris chaud.'], ['sauge', 'Sauge', 'Vert doux.'], ['brume', 'Brume', 'Bleu très pâle.'], ['nuit', 'Nuit', 'Bleu profond.'], ['terracotta', 'Terracotta', 'Terre cuite.'], ['prune', 'Prune', 'Rouge sombre.']],
   matieres: [['noir-noyer', 'Noir et noyer', 'Corps noir mat, bras en bois.'], ['noyer', 'Noyer', 'Bois cintré, socle noir.'], ['bois', 'Frêne', 'Bois clair, socle blanc.'], ['tricot-lin', 'Tricot lin', 'Mailles de lin naturel.'], ['bouclette', 'Bouclette', 'Le tissu d’un fauteuil.'], ['gres', 'Grès', 'Céramique mouchetée.'], ['chaux', 'Chaux', 'L’enduit d’un mur.'], ['sapin', 'Sapin et laiton', 'Vert mat, fentes dorées.'], ['bleu', 'Bleu orage', 'Laque mate, fentes grises.'], ['alu', 'Champagne', 'Aluminium sablé.'], ['beurre', 'Beurre', 'Jaune très pâle.'], ['corde', 'Corde', 'Coton enroulé.'], ['cannele', 'Cannelé', 'Porcelaine striée.'], ['lanterne', 'Lanterne', 'Papier plissé, éclairé.'], ['clementine', 'Clémentine', 'Plastique translucide.'], ['degrade', 'Dégradé', 'Blanc en bas, orange en haut.']],
   faisceau: [['givre-brin', 'Givre', 'Câble et pièces devinés.'], ['givre-sauge', 'Givre sauge', 'Le même, en vert.'], ['verre', 'Verre', 'Coque transparente.'], ['fume', 'Fumé', 'Coque sombre, câble orange.'], ['noir-givre', 'Fumé chaud', 'Coque noire, fil de lumière.'], ['ligne', 'Ligne', 'Porcelaine, un seul trait.']],
   essais: [['porcelaine', 'Porcelaine'], ['duo', 'Duo'], ['veine', 'Veine'], ['givre', 'Givre'], ['maille', 'Maille'], ['graphite', 'Graphite'], ['porcelaine-rotules', 'Porcelaine à rotules'], ['givre-rotules', 'Givre à rotules'], ['nid-abeille', 'Nid d’abeille'], ['usm', 'USM'], ['givre-2', 'Givre diffus'], ['usm-2', 'Tôle fine'], ['maille-sable', 'Maille sable'], ['maille-sauge', 'Maille sauge'], ['maille-brume', 'Maille brume'], ['maille-argile', 'Maille argile']]
 }
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)]
-const par = {}, FIXES = ['givre', 'porcelaine-rotules', 'givre-rotules']
+const par = {}, FIXES = ['givre', 'porcelaine-rotules', 'givre-rotules', ...LOTS.tole.map(t => t[0])]
 let numero = 0
-for (const k in LOTS) LOTS[k] = LOTS[k].map(([f, nom, mot = '']) => par[f] = { n: ++numero, f, nom, mot, fixe: FIXES.includes(f) })
+for (const k in LOTS) LOTS[k] = LOTS[k].map(([f, nom, mot = ''], i) => par[f] = { n: k === 'tole' ? 'ABCDEFGHIJKL'[i] : ++numero, f, nom, mot, fixe: FIXES.includes(f) })
 const lu = (k, d) => { try { return JSON.parse(localStorage.getItem('habillage.' + k)) ?? d } catch { return d } }
 const ecrit = (k, v) => { try { localStorage.setItem('habillage.' + k, JSON.stringify(v)) } catch {} }
-let socle = lu('socle', '4') === '8' ? '8' : '4', gardes = lu('gardes', []).filter(f => par[f]), liste = LOTS.mono, rang = 0
+let socle = lu('socle', '4') === '8' ? '8' : '4', gardes = lu('gardes', []).filter(f => par[f]), liste = LOTS.tole, rang = 0
 const src = (f, petit) => 'page/' + f + (par[f].fixe ? '' : '-' + socle) + (petit ? '-s' : '') + '.webp'
 const COEUR = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 15.5C4.500 12.300 2 9.800 2 6.800 2 4.700 3.600 3.200 5.500 3.200c1.400 0 2.700.8 3.500 2.100.8-1.300 2.100-2.100 3.500-2.100 1.900 0 3.500 1.500 3.500 3.600 0 3-2.500 5.500-7 8.700z"/></svg>'
 const carte = (t, lot) => `<li><img src="${src(t.f, 1)}" data-f="${t.f}" alt="One, habillage ${t.nom}" loading="lazy"><p class="mots"><b>${t.n}. ${t.nom}</b><span>${t.mot}</span></p><button class="voir" data-voir="${t.f}" data-lot="${lot}" aria-label="Voir ${t.nom} en grand"></button><button class="coeur" data-garde="${t.f}" aria-label="Garder ${t.nom}">${COEUR}</button></li>`
@@ -130,6 +133,7 @@ const liens = $$('.onglets a')
 function vu() {
   let k = 0; liens.forEach((a, i) => { if ($(a.hash).getBoundingClientRect().top < innerHeight * .4) k = i })
   if (innerHeight + scrollY > document.documentElement.scrollHeight - 4) k = liens.length - 1
+  $('.socle').inert = !k   // the sheet metal has its own base
   liens.forEach((a, i) => i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))
 }
 addEventListener('scroll', vu, { passive: true }); vu(); etat()

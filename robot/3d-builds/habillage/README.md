@@ -2,7 +2,7 @@
 
 Toutes les propositions sont dans `index.html` : grille, choix du socle, cœur pour garder et comparer. Les images de la page sont dans `page/` (`-4` socle de la proposition 4, roues visibles ; `-8` socle de la proposition 8, roues cachées ; `-s` petite).
 
-Des peaux pour voir le robot fini, 28 décembre 2026. Ce sont des images, pas des pièces : aucune fixation, aucun jeu, aucune masse n'est étudié. Rien n'est choisi, Givre plaît beaucoup à Thibaut.
+Des peaux pour voir le robot fini, 28 décembre 2026. Ce sont des images, pas des pièces : aucune fixation, aucun jeu, aucune masse n'est étudié. **On part de la tôle fine** (`usm-2.jpg`, 28 décembre au soir) : c'est elle qui ouvre la page, avec douze accents.
 
 **Numéros.** Depuis le 28 décembre au soir, la page numérote les habillages de 1 à 47 dans l'ordre des vignettes. Les tours racontés plus bas et les planches 1 à 7 gardent les anciens numéros :
 
@@ -107,6 +107,17 @@ Les numéros 35, 38 et 39 de la page (anciens 4, 7 et 8) gardent leur forme d'or
 
 À reprendre (numéros de la page) : Givre diffus (42) sur roues cachées, dont le socle est resté blanc ; Graphite (37) sur roues cachées, dont la pince est en partie blanche ; Porcelaine (32), plus froide sur roues visibles que sur roues cachées.
 
+## Septième tour : la tôle fine, douze accents
+
+Thibaut part de la tôle fine du troisième tour, dessinée en 3D sur le vrai robot, avec son socle à elle. Seuls les fentes en J1 et J2, les câbles et leurs bornes prennent la couleur. L'arrêt d'urgence reste rouge.
+
+![Douze accents](planche-10.jpg)
+![De près](planche-11.jpg)
+
+Sur la page, les accents portent des lettres, de A à L, pour ne pas changer les numéros 1 à 47. Le 43 est l'ancienne version, redessinée par le modèle d'images. Fichiers : `page/tole-<couleur>.webp` (robot entier) et `page/tole-<couleur>-s.webp` (de près).
+
+Couleurs : orange `#ff6420`, safran `#ffb800`, laiton `#e6bd6a` métal, sauge `#95bd8a`, sapin `#1d7350`, lagon `#12b5ae`, ciel `#74bdf8`, outremer `#1c48ff`, lilas `#ac94f0`, rose `#ff8ea6`, terracotta `#c9603f`, noir `#1d1d1f`. Au fond des fentes, elles sortent un peu plus sombres.
+
 ## Refaire une image
 
 `source/base.jpg` est le rendu du robot actuel, replié et déplié.
@@ -117,6 +128,7 @@ Les numéros 35, 38 et 39 de la page (anciens 4, 7 et 8) gardent leur forme d'or
 - `skin5.py maille-sauge sortie.png forme.jpg` : une maille ; `skin5.py givre-forme sortie.png forme.jpg ../givre.jpg` : la matière de la proposition 4 sur la nouvelle forme.
 - `coque.py 8 1 nid.npz` dessine la forme en 3D (rayon des arêtes, tôle ou non), `rendu.py nid duo sortie.png` la rend dans Blender. `dump.mjs` leur sort le robot de `one/robot.bin`, avec une copie de `one/vendor/three.js` nommée `three.mjs` à côté.
 - `coque.py 18 0 galet.npz galet` : la forme au socle doux. `rendu.py lisse duo forme.png 48 1 galet.npz` la rend en blanc, `rendu.py brin duo brin.png 8 1 galet.npz` rend le faisceau seul, `compo.py` les superpose en flou, `net.py` en trait net.
+- `rendu.py nid duo 'tole-{}.png' 20 1.5 nid.npz 'orange:#ff6420,laiton:#e6bd6a:m'` : la tôle fine avec chaque accent, `:m` pour un métal. Ajouter `.333,.1015,.7292,.4977` pour ne rendre que le gros plan. Environ dix secondes par image, sans modèle d'images ni crédit.
 - `skin6.py givre-brin sortie.png brin.jpg` : une matière du quatrième tour.
 - `coque.py 18 0 jupe.npz jupe` : la forme au socle carré. `skin7.py mono-sauge sortie.png forme-3.jpg` : une couleur du cinquième tour. Si le nom de sortie contient `jupe`, la consigne parle du socle carré, sinon du galet.
 - `flou.py forme-3.jpg brin.png sortie.png` : le faisceau très flou, puis `skin7.py givre-flou`.

@@ -1,4 +1,5 @@
-"""usage: rendu.py <porcelaine|lisse|givre|nid|faisceau|brin|degrade|noyer> <duo|gros|...> <out.png> [samples] [scale] [shape.npz]"""
+"""usage: rendu.py <porcelaine|lisse|givre|nid|faisceau|brin|degrade|noyer> <duo|gros|...> <out.png> [samples] [scale] [shape.npz] [name:#hex,name:#hex:metal...] [x0,y0,x1,y1]
+with a list of accents, the slots and the cables take each colour in turn and <out.png> holds a {}"""
 import sys, scene as s
 from scene import *
 skin,vue,out=sys.argv[1:4];n=int(sys.argv[4]) if len(sys.argv)>4 else 24;ech=float(sys.argv[5]) if len(sys.argv)>5 else 1
@@ -112,4 +113,13 @@ studio()
 for x in s.S.world.node_tree.nodes:
     if x.type=='BACKGROUND':x.inputs[1].default_value=.36
 for l in bpy.data.lights:l.energy*=.86
-o,c,f,w,h=cam;camera(o,c,f,int(w*ech),int(h*ech));s.S.cycles.transparent_max_bounces=32;s.S.cycles.transmission_bounces=16;s.S.cycles.max_bounces=16;rend(out,n,(246,246,247))
+o,c,f,w,h=cam;camera(o,c,f,int(w*ech),int(h*ech));s.S.cycles.transparent_max_bounces=32;s.S.cycles.transmission_bounces=16;s.S.cycles.max_bounces=16
+def accent(h,metal=False):
+    """slots, cables and their plugs: nothing else carries the accent"""
+    for k in('fente','r3#ff5a14','r0#ff5a1f'):
+        p=noeud(MT[k],'BSDF_PRINCIPLED');p.inputs['Base Color'].default_value=lin(h);p.inputs['Metallic'].default_value=1. if metal else 0.;p.inputs['Roughness'].default_value=.3 if metal else .4
+if len(sys.argv)>7:
+    if len(sys.argv)>8:   # only one part of the picture, x0 y0 x1 y1 from 0 to 1, y down
+        a,b,d,e=map(float,sys.argv[8].split(','));r=s.S.render;r.use_border=r.use_crop_to_border=True;r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=a,d,1-e,1-b
+    for x in sys.argv[7].split(','):k,h,*m=x.split(':');accent(h,bool(m));rend(out.format(k),n,(246,246,247))
+else:rend(out,n,(246,246,247))
