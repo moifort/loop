@@ -1,5 +1,7 @@
 # Habillages de One
 
+Toutes les propositions sont dans `index.html` : grille, choix du socle, cœur pour garder et comparer. Les images de la page sont dans `page/` (`-c` socle carré, `-g` socle galet, `-s` petite).
+
 Des peaux pour voir le robot fini, 28 décembre 2026. Ce sont des images, pas des pièces : aucune fixation, aucun jeu, aucune masse n'est étudié. Rien n'est choisi, Givre plaît beaucoup à Thibaut.
 
 ## Premier tour
@@ -32,6 +34,14 @@ Demandes de Thibaut : un socle aux formes plus douces, pour l'alléger ; dans le
 
 Le nouveau socle est dessiné en 3D : un galet de 684 × 302 mm, dessus bombé, ventre relevé à 40 mm du sol, roues visibles dessous, pied évasé. Le faisceau est un brin unique de 17 mm qui suit en gros le chemin des vrais câbles ; les vrais ont des boucles aux articulations et des fils volants, trop brouillons vus à travers le givre. Les dix images partent de cette forme (`source/forme-2.jpg`, `source/brin.jpg`), la matière est faite par le modèle d'images.
 
+## Cinquième tour
+
+Demandes de Thibaut : pas forcément d'orange, des couleurs et des matières pour la maison de tout le monde, un noir mat, des versions d'une seule couleur ; un socle aux bords moins ronds, avec une jupe basse qui cache les roues ; le robot seul, sans décor.
+
+![Trente habillages sur le socle carré](planche-7.jpg)
+
+Le socle carré est dessiné en 3D : 656 × 272 mm, coins à 16 mm, arêtes à 6 mm, jupe à 7 mm du sol. L'arrêt d'urgence reste rouge partout, c'est la règle de sécurité.
+
 ## Refaire une image
 
 `source/base.jpg` est le rendu du robot actuel, replié et déplié.
@@ -43,3 +53,4 @@ Le nouveau socle est dessiné en 3D : un galet de 684 × 302 mm, dessus bombé, 
 - `coque.py 8 1 nid.npz` dessine la forme en 3D (rayon des arêtes, tôle ou non), `rendu.py nid duo sortie.png` la rend dans Blender. `dump.mjs` leur sort le robot de `one/robot.bin`, avec une copie de `one/vendor/three.js` nommée `three.mjs` à côté.
 - `coque.py 18 0 galet.npz galet` : la forme au socle doux. `rendu.py lisse duo forme.png 48 1 galet.npz` la rend en blanc, `rendu.py brin duo brin.png 8 1 galet.npz` rend le faisceau seul, `compo.py` les superpose en flou, `net.py` en trait net.
 - `skin6.py givre-brin sortie.png brin.jpg` : une matière du quatrième tour.
+- `coque.py 18 0 jupe.npz jupe` : la forme au socle carré. `skin7.py mono-sauge sortie.png forme-3.jpg` : une couleur du cinquième tour. Si le nom de sortie contient `jupe`, la consigne parle du socle carré, sinon du galet.

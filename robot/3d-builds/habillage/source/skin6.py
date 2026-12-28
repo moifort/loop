@@ -1,6 +1,6 @@
 """Fifth round: soft base, one orange strand, new materials. usage: skin6.py <name> <out.png> <picture.png> [reference.png]"""
 import sys,base64,json,time,subprocess
-k,out,src=sys.argv[1:4]
+k,out,src=sys.argv[1:4];JUPE='jupe' in out                       # the output name says which base: *jupe* is the square one
 GARDE="Keep strictly the same camera, framing, two poses, positions, sizes and silhouette of both robots, the low pebble-shaped base with its domed top and rounded belly floating on four small dark wheels, the foot that flows softly from the base into the tube, the two-finger gripper with dark rubber tips, the black LiDAR puck at the rear, the pure red emergency stop button at the front, the plain very light grey-white studio background and the soft floor shadow. The tube has exactly two rotating joints, each a plain straight gap about 9 mm wide: on the folded ring at the very top and at the far left; on the unfolded S in the middle of the S and at the far left of the upper curve. Both views show the same product with the same skin. Photorealistic, crisp, minimalist premium industrial design, product photography. No text, no logo, no extra objects, no human. "
 BASE="The attached picture is a home robot in smooth matte white, shown folded into a ring on the left and unfolded into an S on the right. "
 F="The gaps have a flat band of vivid matte orange #ff5a1f at their bottom. "
@@ -23,7 +23,12 @@ V={
 }
 cle=[l.split('=',1)[1].strip().strip('"\'') for l in open('/Users/thibaut/Code/.openai.env') if 'OPENAI_API_KEY=' in l][0]
 im=[x for s in sys.argv[3:] for x in('-F',f'image[]=@{s}')]
-t=time.time();r=subprocess.run(['curl','-s','--max-time','500','-K','-','https://api.openai.com/v1/images/edits','-F','model=gpt-image-2.6-flare','-F','size=1536x1024','-F','quality=high',*im,'--form-string','prompt='+V[k]+GARDE],input=f'header = "Authorization: Bearer {cle}"\n'.encode(),capture_output=True)
+def socle(p):
+    """the same words for the square base"""
+    if not JUPE:return p
+    for a,b in(("the low pebble-shaped base with its domed top and rounded belly floating on four small dark wheels","the low rectangular box base with a flat top, crisp edges, tight corners and straight vertical sides that come down almost to the floor like a skirt and hide the wheels completely (no wheel is visible)"),("the low pebble-shaped base with its domed top and rounded belly floating on four small wheels","the low rectangular box base with a flat top, crisp edges, tight corners and straight vertical sides that come down almost to the floor like a skirt and hide the wheels completely (no wheel is visible)"),("soft pebble base","crisp box base"),("pebble base","box base"),("the LiDAR puck, the wheels, and","the LiDAR puck, and"),("no motors, no wheels seen through","no motors")):p=p.replace(a,b)
+    return p
+t=time.time();r=subprocess.run(['curl','-s','--max-time','500','-K','-','https://api.openai.com/v1/images/edits','-F','model=gpt-image-2.6-flare','-F','size=1536x1024','-F','quality=high',*im,'--form-string','prompt='+socle(V[k]+GARDE)],input=f'header = "Authorization: Bearer {cle}"\n'.encode(),capture_output=True)
 j=json.loads(r.stdout or b'{}')
 if 'data' not in j:print(k,r.returncode,json.dumps(j)[:600]);sys.exit(1)
 open(out,'wb').write(base64.b64decode(j['data'][0]['b64_json']));print(k,'ok',round(time.time()-t),'s')

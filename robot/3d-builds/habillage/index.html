@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>One. Les habillages</title>
+<style>
+/* the look of the One site: same type, same greys, same cards (one/one.css) */
+@font-face { font-family: Inter; src: url(../../../one/inter.woff2) format('woff2'); font-weight: 100 900; font-display: swap }
+:root { --encre: #1d1d1f; --doux: #6e6e73; --bleu: #0071e3; --orange: #d64200; --marge: clamp(20px, 5vw, 110px); --barre: 52px; --contenu: 1260px; --cote: max(var(--marge), 50vw - var(--contenu) / 2); --ease: cubic-bezier(.2, .8, .2, 1); color-scheme: light }
+* { box-sizing: border-box; margin: 0; min-width: 0 }
+html { background: #fff; scroll-behavior: smooth; scroll-padding-top: var(--barre); -webkit-text-size-adjust: 100% }
+body { font: 400 17px/1.47 -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Helvetica Neue', Arial, sans-serif; letter-spacing: -.022em; color: var(--encre); -webkit-font-smoothing: antialiased; overflow-x: clip }
+button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent }
+a { color: inherit; text-decoration: none } ul { list-style: none; padding: 0 } img { display: block; width: 100%; height: 100%; object-fit: cover }
+:focus-visible { outline: 3px solid var(--bleu); outline-offset: 3px; border-radius: 8px }
+
+nav { position: sticky; z-index: 5; top: 0; height: var(--barre); padding: 0 var(--cote); display: flex; align-items: center; gap: clamp(14px, 2.2vw, 30px); background: rgb(251 251 253 / .8); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid #00000014 }
+nav svg { display: block; height: 30px; width: auto; fill: var(--encre) } nav .nom { flex: none; margin-right: auto }
+.onglets { display: flex; gap: inherit; overflow: auto hidden; scrollbar-width: none } .onglets::-webkit-scrollbar { display: none }
+.onglets a { flex: none; position: relative; padding: 8px 0; font-size: 13px; letter-spacing: -.01em; color: #000000b8 } .onglets a:hover, .onglets [aria-current] { color: #000 }
+.onglets a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 2px; border-radius: 2px; background: var(--orange); transform: scaleX(0); transition: transform .45s var(--ease) } .onglets [aria-current]::after { transform: none }
+/* the two bases: the choice holds for the whole page */
+.socle { flex: none; display: flex; padding: 3px; border-radius: 99px; background: rgb(232 232 237 / .8) } .socle button { padding: 5px 13px 6px; border-radius: 99px; font-size: 13px; line-height: 1.3; letter-spacing: -.01em; color: #000000b8; transition: background .25s, box-shadow .25s }
+.socle [aria-pressed=true] { background: #fff; color: #000; box-shadow: 0 1px 4px #00000024 }
+
+section { padding: clamp(46px, 7vh, 84px) var(--cote) 0 }
+h1, h2 { font: 600 clamp(32px, 3.6vw, 52px)/1.08 -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Helvetica Neue', Arial, sans-serif; letter-spacing: -.03em; text-wrap: balance }
+.sous { margin-top: 10px; color: var(--doux); font-size: clamp(17px, 1.4vw, 21px); letter-spacing: -.018em; max-width: 34em }
+.grille { margin-top: 26px; display: grid; gap: clamp(12px, 1.3vw, 18px); grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)) } .g2 { --n: 2 } .g4 { --n: 4 }
+.grille li { position: relative; aspect-ratio: 3 / 2; border-radius: 28px; overflow: hidden; background: #f4f4f5; container-type: inline-size } .g4 li { border-radius: 22px }
+.grille img { transition: transform .8s var(--ease) } @media (hover: hover) { .grille li:hover img { transform: scale(1.025) } }
+.voir { position: absolute; inset: 0; width: 100%; cursor: zoom-in } .voir:focus-visible { outline-offset: -5px; border-radius: 28px }
+/* the words sit in the empty corner of the picture, above the folded robot */
+.mots { position: absolute; left: clamp(14px, 5.2cqw, 28px); top: clamp(12px, 4.8cqw, 26px); width: 46%; pointer-events: none } .mots b { display: block; font-weight: 600; font-size: clamp(15px, 5cqw, 26px); line-height: 1.14; letter-spacing: -.024em } .mots span { display: block; margin-top: 4px; font-size: clamp(12px, 3.4cqw, 16px); line-height: 1.3; letter-spacing: -.012em; color: var(--doux) }
+.coeur { position: absolute; z-index: 1; right: clamp(8px, 2.6cqw, 16px); bottom: clamp(8px, 2.6cqw, 16px); width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / .86); transition: transform .3s var(--ease) } .coeur svg { width: 18px; height: 18px; fill: none; stroke: #6e6e73; stroke-width: 1.8; stroke-linejoin: round; transition: fill .2s, stroke .2s } .coeur:hover { transform: scale(1.08) } .coeur[aria-pressed=true] svg { fill: var(--orange); stroke: var(--orange) }
+footer { padding: clamp(46px, 7vh, 80px) var(--cote) 130px; color: var(--doux); font-size: 13px; line-height: 1.5; letter-spacing: -.008em } footer p { max-width: 62em; padding-top: 20px; border-top: 1px solid #00000014 }
+
+/* what has been kept, and the big view */
+#gardes { position: fixed; z-index: 6; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); translate: -50% 0; padding: 13px 24px 14px; border-radius: 99px; background: var(--encre); color: #fff; font-weight: 500; font-size: 15px; white-space: nowrap; box-shadow: 0 10px 34px #0000003d; transition: transform .5s var(--ease), opacity .3s } #gardes[hidden] { display: block; opacity: 0; transform: translateY(80px); pointer-events: none; visibility: hidden }
+dialog { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: #f4f4f5; color: var(--encre); overflow: auto } dialog::backdrop { background: #f4f4f5 }
+.croix, .fleche { width: 44px; height: 44px; border-radius: 50%; background: rgb(226 226 231 / .9); display: grid; place-items: center } .croix { position: fixed; z-index: 3; right: 20px; top: 18px } .fleche { flex: none } .croix svg, .fleche svg { width: 18px; height: 18px; fill: none; stroke: var(--encre); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+#vue .grand { position: absolute; inset: 0 0 118px } #vue .grand img { object-fit: contain }
+#vue .bas { position: absolute; left: 0; right: 0; bottom: 0; height: 118px; padding: 0 20px max(14px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: center; gap: 22px } #vue .bas p { width: min(420px, 50vw); text-align: center; line-height: 1.35 } #vue .bas b { display: block; font-size: 21px; font-weight: 600; letter-spacing: -.022em } #vue .bas span { color: var(--doux); font-size: 15px }
+#vue .coeur { position: static; flex: none; width: 44px; height: 44px; background: #fff }
+#comparer { background: #fff } #comparer > div { padding: 34px var(--cote) 60px }
+@media (max-width: 1000px) { .grille { --n: 2 } .g4 { --n: 3 } }
+@media (max-width: 640px) {
+  nav { gap: 16px } nav .nom { display: none } .onglets { flex: 1; padding-right: 24px; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent) }
+  .grille { --n: 1 } .g4 { --n: 2 } .grille li { border-radius: 22px } .g4 li { border-radius: 16px } .g4 .coeur { width: 30px; height: 30px } .g4 .mots b { font-size: 13px }
+  #vue .bas { gap: 12px } #vue .bas p { width: auto; flex: 1 } #vue .bas b { font-size: 18px } #vue .bas span { font-size: 13px }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important } }
+</style>
+</head>
+<body>
+<nav aria-label="Menu">
+  <a class="nom" href="#mono" aria-label="One"><svg viewBox="-6 -505 2040 1014" aria-hidden="true"><g transform="translate(309)"><path d="M413 309V-309H509V-241A270 270 0 0 1 953 -39V309H857V-39A174 174 0 0 0 509 -39V309Z"/><path d="M1366 -309A309 309 0 1 0 1602.7 198.6L1529.2 136.9A213 213 0 0 1 1157.4 43H1672A309 309 0 0 0 1366 -309ZM1366 -213A213 213 0 0 1 1574.6 -43H1157.4A213 213 0 0 1 1366 -213Z"/><path d="M0 -309A309 309 0 1 1 0 309A309 309 0 1 1 0 -309ZM0 -213A213 213 0 1 0 0 213A213 213 0 1 0 0 -213Z"/><path d="M123 205H185V365H291Q309 365 309 383V460A56 56 0 0 1 197 461H-197A56 56 0 0 1 -309 460V383Q-309 365 -291 365H123Z"/></g></svg></a>
+  <span class="onglets"><a href="#mono" aria-current="true">Une couleur</a><a href="#matieres">Matières</a><a href="#faisceau">Faisceau</a><a href="#essais">Premiers essais</a></span>
+  <div class="socle" role="group" aria-label="Socle"><button data-socle="c">Carré</button><button data-socle="g">Galet</button></div>
+</nav>
+
+<main>
+  <section id="mono"><h1>Une seule couleur.</h1><p class="sous">Du socle à la main, tout est peint pareil. Seul l’arrêt d’urgence reste rouge.</p><ul class="grille"></ul></section>
+  <section id="matieres"><h2>Les matières.</h2><p class="sous">Du bois, du tissu, de la céramique, du métal.</p><ul class="grille"></ul></section>
+  <section id="faisceau"><h2>Le faisceau.</h2><p class="sous">La coque est vide. On ne voit qu’un seul câble, du socle au poignet.</p><ul class="grille"></ul></section>
+  <section id="essais"><h2>Premiers essais.</h2><p class="sous">Les trois premiers tours, avec leur socle d’origine.</p><ul class="grille g4"></ul></section>
+</main>
+<footer><p>Ce sont des images, pas des pièces. La forme vient du vrai robot en 3D, la matière est faite par un modèle d’images. Aucune fixation, aucun jeu, aucune masse n’est étudié.</p></footer>
+
+<button id="gardes" hidden></button>
+<dialog id="vue" aria-label="Habillage en grand"><button class="croix" data-ferme aria-label="Fermer"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button><div class="grand"><img alt=""></div>
+  <div class="bas"><button class="fleche" data-pas="-1" aria-label="Précédent"><svg viewBox="0 0 18 18"><path d="M11.5 3l-6 6 6 6"/></svg></button><p><b></b><span></span></p><button class="coeur"></button><button class="fleche" data-pas="1" aria-label="Suivant"><svg viewBox="0 0 18 18"><path d="M6.5 3l6 6-6 6"/></svg></button></div></dialog>
+<dialog id="comparer" aria-label="Mes choix"><button class="croix" data-ferme aria-label="Fermer"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button><div><h2>Mes choix.</h2><ul class="grille g2"></ul></div></dialog>
+
+<script>
+// number, file, name, line. Files are in page/: -c square base, -g pebble base, -s small. The first sixteen have only one base
+const LOTS = {
+  mono: [[27, 'noir', 'Noir mat', 'Aucun reflet.'], [28, 'craie', 'Craie', 'Un blanc chaud.'], [29, 'sable', 'Sable', 'Beige clair.'], [30, 'pierre', 'Pierre', 'Gris chaud.'], [31, 'sauge', 'Sauge', 'Vert doux.'], [32, 'brume', 'Brume', 'Bleu très pâle.'], [33, 'nuit', 'Nuit', 'Bleu profond.'], [34, 'terracotta', 'Terracotta', 'Terre cuite.'], [35, 'prune', 'Prune', 'Rouge sombre.']],
+  matieres: [[36, 'noir-noyer', 'Noir et noyer', 'Corps noir mat, bras en bois.'], [37, 'noyer', 'Noyer', 'Bois cintré, socle noir.'], [24, 'bois', 'Frêne', 'Bois clair, socle blanc.'], [40, 'bouclette', 'Bouclette', 'Le tissu d’un fauteuil.'], [41, 'gres', 'Grès', 'Céramique mouchetée.'], [43, 'chaux', 'Chaux', 'L’enduit d’un mur.'], [38, 'sapin', 'Sapin et laiton', 'Vert mat, fentes dorées.'], [39, 'bleu', 'Bleu orage', 'Laque mate, fentes grises.'], [42, 'alu', 'Champagne', 'Aluminium sablé.'], [44, 'beurre', 'Beurre', 'Jaune très pâle.'], [25, 'corde', 'Corde', 'Coton enroulé.'], [26, 'cannele', 'Cannelé', 'Porcelaine striée.'], [22, 'lanterne', 'Lanterne', 'Papier plissé, éclairé.'], [23, 'clementine', 'Clémentine', 'Plastique translucide.'], [21, 'degrade', 'Dégradé', 'Blanc en bas, orange en haut.']],
+  faisceau: [[17, 'givre-brin', 'Givre', 'Coque laiteuse, câble orange.'], [46, 'givre-sauge', 'Givre sauge', 'Coque laiteuse, câble vert.'], [19, 'verre', 'Verre', 'Coque transparente.'], [18, 'fume', 'Fumé', 'Coque sombre, câble orange.'], [45, 'noir-givre', 'Fumé chaud', 'Coque noire, fil de lumière.'], [20, 'ligne', 'Ligne', 'Porcelaine, un seul trait.']],
+  essais: [[1, 'porcelaine', 'Porcelaine'], [2, 'duo', 'Duo'], [3, 'veine', 'Veine'], [4, 'givre', 'Givre'], [5, 'maille', 'Maille'], [6, 'graphite', 'Graphite'], [7, 'porcelaine-rotules', 'Porcelaine à rotules'], [8, 'givre-rotules', 'Givre à rotules'], [9, 'nid-abeille', 'Nid d’abeille'], [10, 'usm', 'USM'], [11, 'givre-2', 'Givre diffus'], [12, 'usm-2', 'Tôle fine'], [13, 'maille-sable', 'Maille sable'], [14, 'maille-sauge', 'Maille sauge'], [15, 'maille-brume', 'Maille brume'], [16, 'maille-argile', 'Maille argile']]
+}
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)]
+const par = {}
+for (const k in LOTS) LOTS[k] = LOTS[k].map(([n, f, nom, mot = '']) => par[f] = { n, f, nom, mot, fixe: n < 17 })
+const lu = (k, d) => { try { return JSON.parse(localStorage.getItem('habillage.' + k)) ?? d } catch { return d } }
+const ecrit = (k, v) => { try { localStorage.setItem('habillage.' + k, JSON.stringify(v)) } catch {} }
+let socle = lu('socle', 'c'), gardes = lu('gardes', []).filter(f => par[f]), liste = LOTS.mono, rang = 0
+const src = (f, petit) => 'page/' + f + (par[f].fixe ? '' : '-' + socle) + (petit ? '-s' : '') + '.webp'
+const COEUR = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 15.5C4.500 12.300 2 9.800 2 6.800 2 4.700 3.600 3.200 5.500 3.200c1.400 0 2.700.8 3.500 2.100.8-1.300 2.100-2.100 3.500-2.100 1.900 0 3.500 1.500 3.500 3.600 0 3-2.500 5.500-7 8.700z"/></svg>'
+const carte = (t, lot) => `<li><img src="${src(t.f, 1)}" data-f="${t.f}" alt="One, habillage ${t.nom}" loading="lazy"><p class="mots"><b>${t.n}. ${t.nom}</b><span>${t.mot}</span></p><button class="voir" data-voir="${t.f}" data-lot="${lot}" aria-label="Voir ${t.nom} en grand"></button><button class="coeur" data-garde="${t.f}" aria-label="Garder ${t.nom}">${COEUR}</button></li>`
+
+for (const k in LOTS) $(`#${k} ul`).innerHTML = LOTS[k].map(t => carte(t, k)).join('')
+
+function etat() {
+  $$('.socle button').forEach(b => b.setAttribute('aria-pressed', b.dataset.socle === socle))
+  $$('[data-garde]').forEach(b => b.setAttribute('aria-pressed', gardes.includes(b.dataset.garde)))
+  const n = gardes.length; $('#gardes').hidden = !n; if (n) $('#gardes').textContent = n > 1 ? `Comparer mes ${n} choix` : 'Voir mon choix'
+}
+function change(s) { socle = s; ecrit('socle', s); $$('img[data-f]').forEach(i => { i.src = src(i.dataset.f, 1) }); etat() }
+function ouvre(i) {
+  rang = (i + liste.length) % liste.length
+  const t = liste[rang], v = $('#vue'), im = $('.grand img', v), c = $('.coeur', v)
+  im.src = src(t.f); im.alt = `One, habillage ${t.nom}`; $('.bas b', v).textContent = `${t.n}. ${t.nom}`; $('.bas span', v).textContent = t.mot
+  c.dataset.garde = t.f; c.innerHTML = COEUR; c.setAttribute('aria-label', `Garder ${t.nom}`); etat(); if (!v.open) v.showModal()
+  for (const d of [1, -1]) new Image().src = src(liste[(rang + d + liste.length) % liste.length].f)
+}
+function compare() { $('#comparer ul').innerHTML = gardes.map(f => carte(par[f], 'gardes')).join(''); etat() }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'), d = b?.dataset ?? {}
+  if (d.garde) {
+    gardes = gardes.includes(d.garde) ? gardes.filter(f => f !== d.garde) : [...gardes, d.garde]; ecrit('gardes', gardes); etat()
+    if ($('#comparer').open && !$('#vue').open) { compare(); if (!gardes.length) $('#comparer').close() }
+  } else if (d.voir) { liste = d.lot === 'gardes' ? gardes.map(f => par[f]) : LOTS[d.lot]; ouvre(liste.findIndex(t => t.f === d.voir)) }
+  else if (d.socle) change(d.socle)
+  else if (d.pas) ouvre(rang + +d.pas)
+  else if ('ferme' in d) b.closest('dialog').close()
+  else if (b?.id === 'gardes') { compare(); $('#comparer').showModal() }
+})
+addEventListener('keydown', e => { const p = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (p && $('#vue').open) { e.preventDefault(); ouvre(rang + p) } })
+$('#vue').addEventListener('close', () => { if ($('#comparer').open) compare() })
+// the orange line follows the scroll
+const liens = $$('.onglets a')
+function vu() {
+  let k = 0; liens.forEach((a, i) => { if ($(a.hash).getBoundingClientRect().top < innerHeight * .4) k = i })
+  if (innerHeight + scrollY > document.documentElement.scrollHeight - 4) k = liens.length - 1
+  liens.forEach((a, i) => i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))
+}
+addEventListener('scroll', vu, { passive: true }); vu(); etat()
+</script>
+</body>
+</html>

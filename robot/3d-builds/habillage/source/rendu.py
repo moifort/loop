@@ -1,4 +1,4 @@
-"""usage: rendu.py <porcelaine|lisse|givre|nid|faisceau|brin|degrade> <duo|gros|...> <out.png> [samples] [scale] [shape.npz]"""
+"""usage: rendu.py <porcelaine|lisse|givre|nid|faisceau|brin|degrade|noyer> <duo|gros|...> <out.png> [samples] [scale] [shape.npz]"""
 import sys, scene as s
 from scene import *
 skin,vue,out=sys.argv[1:4];n=int(sys.argv[4]) if len(sys.argv)>4 else 24;ech=float(sys.argv[5]) if len(sys.argv)>5 else 1
@@ -22,6 +22,7 @@ def chemin(v,link,mt):
     if link=='avant_bras':return (L0+.38+np.hypot(x-190,z-915.9)/1000)/2.2
     return np.ones(len(v))
 def matiere(mt,link):
+    if skin=='noyer':return mat('bois','#7a4a2c',.5) if mt=='peau' and link in('bras','avant_bras') else mat('noir','#1d1d1f',.6)
     if skin=='degrade' and mt=='fente':return mat('blanc','#f6f4f0',.5)
     if skin=='degrade':
         k='degrade';neuf=k not in MT or MT[k].name not in bpy.data.materials;m=mat(k,'#ffffff',.4)
@@ -48,15 +49,17 @@ def matiere(mt,link):
     if neuf:biseau(m)
     return m
 W0=pose(REPOS)
-GARDE=('lidar','arret_urgence')+(() if skin=='givre' else ('roue','essieu_roue'))
+JUPE='jupe' in ''.join(sys.argv[6:7])
+GARDE=('lidar','arret_urgence')+(() if skin=='givre' or JUPE else ('roue','essieu_roue'))
 MAIN=('poignet','paume','doigt')
 def cache(b):
     l=L[b['l']]['n'];f=b['f']
     if skin=='faisceau':return b['mat']!=3 or f=='cables_main'
     if f in GARDE:return False
+    if JUPE and f in('roue','essieu_roue'):return True
     if l in MAIN:return f.startswith(('cables','visserie','capot')) 
     if l.startswith(('cables_j3','cables_j4','cables_j5','cables_j6')) or l in('bras','avant_bras'):return True
-    if skin in('porcelaine','lisse','givre','degrade'):return True
+    if skin in('porcelaine','lisse','givre','degrade','noyer'):return True
     if f in('tiroir_gemini','camera_scene','equerre_pied','axes_pied','faisceau_usb','faisceau_s','prise_charge','support_avant_gauche','vis_s1','vis_s2','vis_s3') or f=='s1_4' and skin=='givre':return True
     if skin=='givre':return f.startswith(('s1_','s2_','s3_','couvercle','capot','moyeu','vis','support','cassette','palier','platine','berceau','chassis','plots','embase','tiroir'))
     return skin=='nid' and l=='chassis' and not f.startswith(('s1_','cable','borne','moteur','mecanisme','moyeu','couvercle'))
@@ -64,6 +67,7 @@ def teinte(b):
     if b['mat']==3:return '#ff5a14'
     if skin=='degrade' and L[b['l']]['n'] in MAIN and b['mat']!=1 and b['c'] in('#f3f2ef','#c4c8ce','#c6cad0'):return '#ff5a1f'
     if skin=='degrade' and b['c']=='#f3f2ef' and L[b['l']]['n'] in MAIN:return '#ff5a1f'
+    if skin=='noyer' and L[b['l']]['n'] in MAIN:return '#1d1d1f'
     if b['f']=='servo_main':return '#ff5a1f' if skin=='degrade' else '#f3f2ef'
 def tuyau(p,r=8.5,n=16):
     """round tube along a smooth line of points"""
@@ -90,7 +94,7 @@ def pieces(q,M=np.eye(4)):
         for l,p in brins():v,f=tuyau(p);k=NL[l];objet('brin',v,f,mat('brin','#ff5a1f',.5),W[k]@np.linalg.inv(W0[k]))
     else:robot(q,cache,teinte)
     for i in range(int(C['n']) if skin not in('faisceau','brin') else 0):
-        if str(C[f'm{i}']) in (('filet',) if skin in('givre','lisse','degrade') else ('ruban','coeur','ombre')):continue
+        if str(C[f'm{i}']) in (('filet',) if skin in('givre','lisse','degrade','noyer') else ('ruban','coeur','ombre')):continue
         l=str(C[f'l{i}']);k=NL[l];mt=str(C[f'm{i}']);o=objet(f'{mt}{i}',C[f'v{i}'],C[f'f{i}'],matiere(mt,l),W[k]@np.linalg.inv(W0[k]))
         if skin=='givre' and f'g{i}' in C.files:o.data.attributes.new('lueur','FLOAT','POINT').data.foreach_set('value',C[f'g{i}'])
         if skin=='degrade':o.data.attributes.new('u','FLOAT','POINT').data.foreach_set('value',chemin(C[f'v{i}'],l,mt).astype(np.float32))

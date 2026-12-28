@@ -1,4 +1,4 @@
-"""Skins of One, drawn over the real robot in its rest pose. usage: coque.py <corner radius> <honeycomb 0|1> <out.npz> [boite|galet|nacelle]
+"""Skins of One, drawn over the real robot in its rest pose. usage: coque.py <corner radius> <honeycomb 0|1> <out.npz> [boite|galet|nacelle|jupe]
 Only for the eye: nothing holds, nothing is checked."""
 import sys,numpy as np,manifold3d as m3,trimesh
 from shapely.geometry import Polygon,box,Point,MultiPolygon
@@ -146,7 +146,11 @@ def pied_doux(z0,z1,ev=46.):
     S=[np.c_[superellipse(48+ev*max(0,1-(z-z0)/70)**2.6,HY-9+ev*.75*max(0,1-(z-z0)/70)**2.6,4.5,64)+[152,0],np.full(64,z)] for z in Z]
     for a,b in zip(S,S[1:]):k=k+hull(np.vstack([a,b]))
     return k
-if SOCLE!='boite':
+if SOCLE=='jupe':                                                                          # a square base: straight sides down to 7 mm from the floor, no wheel in sight
+    RP=16;X,Y=328.,136.;H1=132.;pl=lambda d,z0,z1,rt:hull(np.vstack([np.c_[rect(X-d-s_,Y-d-s_,RP-d-s_*.6,16),np.full(64,z)] for z,s_ in[(z0,2.),(z0+2,0.)]+[(z1-rt*(1-np.sin(u)),rt*(1-np.cos(u))) for u in np.linspace(0,np.pi/2,12)]]))
+    man('chassis','base',pl(0,7.,H1,6.)-pl(3.,-20.,H1-3,4.)-trous(-260,31)-trous(258,27))
+    man('chassis','pied',pied_doux(H1-2,232,16.)-tube(462,-76,-30,HR+.1,HY+.1,RC,0,0))
+elif SOCLE!='boite':
     q=DOUX[SOCLE];zp=q['z1']-7
     man('chassis','base',doux(q)-doux(q,3.)-trous(-260,31)-trous(258,27)-boite(-400,400,-200,200,-10,q['z0']+.5))
     man('chassis','pied',pied_doux(zp,232)-tube(462,-76,-30,HR+.1,HY+.1,RC,0,0)-doux(q,.2))
