@@ -38,19 +38,27 @@ export default function veille({ R, piste, bras, prise, plafond }) {      // R: 
     j6: [[1.15, 0], [1.4, 0], [1.75, 27], [2.15, 27], [2.6, -27], [3.05, -27], [3.7, 0], [5.4, 0]], j7: [[1.1, 74], [4.05, 74], [4.17, 4], [4.31, 74], [4.45, 74], [4.57, 4], [4.71, 74], [6.2, 74]] })
   const regard = { s: 7.4, q: voit }
 
-  /* the ball of the opening is back: it falls from above, One catches it, throws it up and catches it again, twice, then sends it out of the picture, over the top */
-  const T1 = 1.35, VOLS = [[1.95, 2.8], [3.4, 4.35]], ENVOI = 5, S3 = 7.4      // the first catch, the two throws (from, to), the last one
+  /* the ball of the opening is back: it falls from above, One catches it, throws it up and catches it again, twice, then throws it too high: it goes out over the picture and never comes back. One closes its hand on nothing, does not understand, looks for it in the air, on the floor, asks the visitor, and goes back to work */
+  const T1 = 1.35, VOLS = [[1.95, 2.8], [3.4, 4.35]], ENVOI = 5, VIDE = 6.1, S3 = 12.7      // the first catch, the two throws (from, to), the last one, and when it should be back
   const haut = (() => {      // how high the hand is: it gives way under the ball, dips, then pushes
-    const k = [[0, 1255], [T1 - .12, 1270], [T1 + .22, 1185]]; for (const [a, b] of VOLS) k.push([a - .22, 1170], [a, 1262], [a + .2, 1296], [b - .1, 1275], [b + .22, 1180]); k.push([ENVOI - .26, 1148], [ENVOI, 1270], [ENVOI + .22, 1330], [ENVOI + 1.1, 1318], [S3, 1300]); return piste(...k)
+    const k = [[0, 1255], [T1 - .12, 1270], [T1 + .22, 1185]]; for (const [a, b] of VOLS) k.push([a - .22, 1170], [a, 1262], [a + .2, 1296], [b - .1, 1275], [b + .22, 1180]); k.push([ENVOI - .26, 1148], [ENVOI, 1270], [ENVOI + .22, 1330], [VIDE, 1318]); return piste(...k)
   })()
-  const tend = t => { const a = sm(0, 1.05, t) * (1 - sm(6.1, S3, t)), z = haut(t), I = { ...bras({ r: 690, z, f: -86 }), j2: 26, j6: 0 }, q = { ...R }; for (const j in I) q[j] = lerp(R[j], I[j], a); q.j1 = 6 * a; return q }
-  const doigts = piste([0, R.j7], [.8, 88], [T1 - .02, 88], [T1 + .12, 63], ...VOLS.flatMap(([a, b]) => [[a - .08, 63], [a + .05, 88], [b - .02, 88], [b + .12, 63]]), [ENVOI - .06, 63], [ENVOI + .06, 88], [6.2, 88], [S3, R.j7])
+  const tend = t => { const a = sm(0, 1.05, t), z = haut(t), I = { ...bras({ r: 690, z, f: -86 }), j2: 26, j6: 0 }, q = { ...R }; for (const j in I) q[j] = lerp(R[j], I[j], a); q.j1 = 6 * a; return q }
+  const doigts = piste([0, R.j7], [.8, 88], [T1 - .02, 88], [T1 + .12, 63], ...VOLS.flatMap(([a, b]) => [[a - .08, 63], [a + .05, 88], [b - .02, 88], [b + .12, 63]]), [ENVOI - .06, 63], [ENVOI + .06, 88])
+  const doute = (() => {
+    const air = (z, f, k) => ({ ...R, ...bras({ r: 690, z, f }), j1: 6, j2: 26, j6: 0, j7: 88, ...k }), sol = (j2, k) => ({ ...R, ...bras({ r: 800, z: 830, f: 62 }), j1: 0, j2, j6: 0, j7: 74, ...k }), toi = k => ({ ...R, j2: 50, j3: 30, j4: -92, j5: 74, j6: 0, j7: 74, ...k })
+    const K = [[VIDE, air(1318, -86)], [VIDE + .28, air(1205, -86, { j7: 4 })], [6.75, air(1200, -86, { j7: 4 })], [7.05, air(1240, -86)], [7.25, air(1240, -86)],      // nothing in there
+      [7.65, air(1345, -78, { j6: -38, j2: 46 })], [7.95, air(1345, -78, { j6: -38, j2: 46 })], [8.4, air(1345, -94, { j6: 38, j2: 8 })], [8.7, air(1345, -94, { j6: 38, j2: 8 })],      // nor up there
+      [9.35, sol(56)], [9.55, sol(56, { j6: -14 })], [9.95, sol(78, { j6: 14 })], [10.15, sol(78, { j6: 14 })],      // nor on the floor
+      [10.65, toi()], [10.85, toi({ j6: 28 })], [11.2, toi({ j6: 28 })], [11.45, toi({ j3: 20, j4: -88, j5: 78, j6: -20, j7: 88 })], [11.75, toi({ j3: 20, j4: -88, j5: 78, j6: -20, j7: 88 })], [S3, R]]      // do you know? It shrugs
+    const f = Object.keys(R).map(j => [j, piste(...K.map(([t, q]) => [t, q[j]]))]); return t => { const q = { ...R }; for (const [j, c] of f) q[j] = c(t); return q }
+  })()
   let vols = null
   const prepare = () => { const p = t => prise(jongle.q(t)), v = (a, b) => ({ a, b, A: p(a), B: p(b) }); 
     const B = p(T1), A = p(ENVOI), h = plafond(B[0], B[1]) + 60, H = plafond(A[0], A[1]) + 60 - A[2], V = Math.sqrt(2 * G * (H + 300)), y = (Math.sqrt(900 ** 2 + 2 * G * Math.max(0, h - B[2])) - 900) / G      // it comes from above the picture and goes out over it, on every screen
     return vols = [{ a: Math.max(0, T1 - y), b: T1, chute: true, B }, ...VOLS.map(l => v(...l)), { a: ENVOI, b: ENVOI + (V - Math.sqrt(V * V - 2 * G * H)) / G, A, part: V }] }
   const jongle = {
-    s: S3, q: t => { const q = tend(t); q.j7 = doigts(t); return q },
+    s: S3, q: t => { if (t > VIDE) return doute(t); const q = tend(t); q.j7 = doigts(t); return q },
     balle(t) {      // null: not there. 1: in the hand. Otherwise where it is, in One's frame
       const L = vols || prepare(); if (t < L[0].a || t >= L.at(-1).b) return null; for (const v of L) if (t >= v.a && t < v.b) {
         const x = t - v.a, d = v.b - v.a; if (v.chute) { const y = v.b - t; return [v.B[0], v.B[1], v.B[2] + 900 * y + G / 2 * y * y] }
