@@ -4,6 +4,58 @@ Toutes les propositions sont dans `index.html` : grille, choix du socle, cœur p
 
 Des peaux pour voir le robot fini, 28 décembre 2026. Ce sont des images, pas des pièces : aucune fixation, aucun jeu, aucune masse n'est étudié. Rien n'est choisi, Givre plaît beaucoup à Thibaut.
 
+**Numéros.** Depuis le 28 décembre au soir, la page numérote les habillages de 1 à 47 dans l'ordre des vignettes. Les tours racontés plus bas et les planches 1 à 7 gardent les anciens numéros :
+
+| Page | Ancien | Habillage |
+|---|---|---|
+| 1 | 27 | Noir mat |
+| 2 | 28 | Craie |
+| 3 | 29 | Sable |
+| 4 | 30 | Pierre |
+| 5 | 31 | Sauge |
+| 6 | 32 | Brume |
+| 7 | 33 | Nuit |
+| 8 | 34 | Terracotta |
+| 9 | 35 | Prune |
+| 10 | 36 | Noir et noyer |
+| 11 | 37 | Noyer |
+| 12 | 24 | Frêne |
+| 13 | 47 | Tricot lin |
+| 14 | 40 | Bouclette |
+| 15 | 41 | Grès |
+| 16 | 43 | Chaux |
+| 17 | 38 | Sapin et laiton |
+| 18 | 39 | Bleu orage |
+| 19 | 42 | Champagne |
+| 20 | 44 | Beurre |
+| 21 | 25 | Corde |
+| 22 | 26 | Cannelé |
+| 23 | 22 | Lanterne |
+| 24 | 23 | Clémentine |
+| 25 | 21 | Dégradé |
+| 26 | 17 | Givre |
+| 27 | 46 | Givre sauge |
+| 28 | 19 | Verre |
+| 29 | 18 | Fumé |
+| 30 | 45 | Fumé chaud |
+| 31 | 20 | Ligne |
+| 32 | 1 | Porcelaine |
+| 33 | 2 | Duo |
+| 34 | 3 | Veine |
+| 35 | 4 | Givre |
+| 36 | 5 | Maille |
+| 37 | 6 | Graphite |
+| 38 | 7 | Porcelaine à rotules |
+| 39 | 8 | Givre à rotules |
+| 40 | 9 | Nid d’abeille |
+| 41 | 10 | USM |
+| 42 | 11 | Givre diffus |
+| 43 | 12 | Tôle fine |
+| 44 | 13 | Maille sable |
+| 45 | 14 | Maille sauge |
+| 46 | 15 | Maille brume |
+| 47 | 16 | Maille argile |
+
 ## Premier tour
 
 ![Planche](planche.jpg)
@@ -51,9 +103,9 @@ Demande de Thibaut : pour tous les habillages, le socle de la 4 et celui de la 8
 ![Quarante-quatre habillages, roues visibles](planche-8.jpg)
 ![Quarante-quatre habillages, roues cachées](planche-9.jpg)
 
-Les numéros 4, 7 et 8 gardent leur forme d'origine, ils servent de repère. Les deux formes blanches de départ sont `source/socle-4.jpg` et `source/socle-8.jpg`. Ces deux socles sont dessinés par le modèle d'images, pas en 3D : leurs cotes ne sont pas connues. Les images du carré et du galet sont dans l'historique git.
+Les numéros 35, 38 et 39 de la page (anciens 4, 7 et 8) gardent leur forme d'origine, ils servent de repère. Les deux formes blanches de départ sont `source/socle-4.jpg` et `source/socle-8.jpg`. Ces deux socles sont dessinés par le modèle d'images, pas en 3D : leurs cotes ne sont pas connues. Les images du carré et du galet sont dans l'historique git.
 
-À reprendre : Givre diffus (11) sur roues cachées, dont le socle est resté blanc ; Graphite (6) sur roues cachées, dont la pince est en partie blanche ; Porcelaine (1), plus froide sur roues visibles que sur roues cachées.
+À reprendre (numéros de la page) : Givre diffus (42) sur roues cachées, dont le socle est resté blanc ; Graphite (37) sur roues cachées, dont la pince est en partie blanche ; Porcelaine (32), plus froide sur roues visibles que sur roues cachées.
 
 ## Refaire une image
 

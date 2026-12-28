@@ -60,14 +60,14 @@ dialog { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-heigh
 <nav aria-label="Menu">
   <a class="nom" href="#mono" aria-label="One"><svg viewBox="-6 -505 2040 1014" aria-hidden="true"><g transform="translate(309)"><path d="M413 309V-309H509V-241A270 270 0 0 1 953 -39V309H857V-39A174 174 0 0 0 509 -39V309Z"/><path d="M1366 -309A309 309 0 1 0 1602.7 198.6L1529.2 136.9A213 213 0 0 1 1157.4 43H1672A309 309 0 0 0 1366 -309ZM1366 -213A213 213 0 0 1 1574.6 -43H1157.4A213 213 0 0 1 1366 -213Z"/><path d="M0 -309A309 309 0 1 1 0 309A309 309 0 1 1 0 -309ZM0 -213A213 213 0 1 0 0 213A213 213 0 1 0 0 -213Z"/><path d="M123 205H185V365H291Q309 365 309 383V460A56 56 0 0 1 197 461H-197A56 56 0 0 1 -309 460V383Q-309 365 -291 365H123Z"/></g></svg></a>
   <span class="onglets"><a href="#mono" aria-current="true">Une couleur</a><a href="#matieres">Matières</a><a href="#faisceau">Faisceau</a><a href="#essais">Premiers essais</a></span>
-  <div class="socle" role="group" aria-label="Socle"><button data-socle="4" aria-label="Socle de la 4, roues visibles"><span>Roues visibles</span><i>Socle 4</i></button><button data-socle="8" aria-label="Socle de la 8, roues cachées"><span>Roues cachées</span><i>Socle 8</i></button></div>
+  <div class="socle" role="group" aria-label="Socle"><button data-socle="4" aria-label="Roues visibles"><span>Roues visibles</span><i>Visibles</i></button><button data-socle="8" aria-label="Roues cachées"><span>Roues cachées</span><i>Cachées</i></button></div>
 </nav>
 
 <main>
   <section id="mono"><h1>Une seule couleur.</h1><p class="sous">Du socle à la main, tout est peint pareil. Seul l’arrêt d’urgence reste rouge.</p><ul class="grille"></ul></section>
   <section id="matieres"><h2>Les matières.</h2><p class="sous">Du bois, du tissu, de la céramique, du métal.</p><ul class="grille"></ul></section>
   <section id="faisceau"><h2>Le faisceau.</h2><p class="sous">Un seul câble, du socle au poignet. Il se devine à travers le givre, il se voit à travers le verre.</p><ul class="grille"></ul></section>
-  <section id="essais"><h2>Premiers essais.</h2><p class="sous">Les trois premiers tours. Les numéros 4, 7 et 8 gardent leur forme d’origine.</p><ul class="grille g4"></ul></section>
+  <section id="essais"><h2>Premiers essais.</h2><p class="sous">Les trois premiers tours. Les numéros 35, 38 et 39 gardent leur forme d’origine.</p><ul class="grille g4"></ul></section>
 </main>
 <footer><p>Ce sont des images, pas des pièces. Le corps vient du vrai robot en 3D, le socle et la matière sont faits par un modèle d’images. Aucune fixation, aucun jeu, aucune masse n’est étudié.</p></footer>
 
@@ -77,16 +77,17 @@ dialog { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-heigh
 <dialog id="comparer" aria-label="Mes choix"><button class="croix" data-ferme aria-label="Fermer"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button><div><h2>Mes choix.</h2><ul class="grille g2"></ul></div></dialog>
 
 <script>
-// number, file, name, line. Files are in page/: -4 base of proposal 4, -8 base of proposal 8, -s small. Proposals 4, 7 and 8 keep their own shape
+// file, name, line. The number is the place on the page. Files are in page/: -4 wheels visible, -8 wheels hidden, -s small. FIXES keep their own shape
 const LOTS = {
-  mono: [[27, 'noir', 'Noir mat', 'Aucun reflet.'], [28, 'craie', 'Craie', 'Un blanc chaud.'], [29, 'sable', 'Sable', 'Beige clair.'], [30, 'pierre', 'Pierre', 'Gris chaud.'], [31, 'sauge', 'Sauge', 'Vert doux.'], [32, 'brume', 'Brume', 'Bleu très pâle.'], [33, 'nuit', 'Nuit', 'Bleu profond.'], [34, 'terracotta', 'Terracotta', 'Terre cuite.'], [35, 'prune', 'Prune', 'Rouge sombre.']],
-  matieres: [[36, 'noir-noyer', 'Noir et noyer', 'Corps noir mat, bras en bois.'], [37, 'noyer', 'Noyer', 'Bois cintré, socle noir.'], [24, 'bois', 'Frêne', 'Bois clair, socle blanc.'], [47, 'tricot-lin', 'Tricot lin', 'Mailles de lin naturel.'], [40, 'bouclette', 'Bouclette', 'Le tissu d’un fauteuil.'], [41, 'gres', 'Grès', 'Céramique mouchetée.'], [43, 'chaux', 'Chaux', 'L’enduit d’un mur.'], [38, 'sapin', 'Sapin et laiton', 'Vert mat, fentes dorées.'], [39, 'bleu', 'Bleu orage', 'Laque mate, fentes grises.'], [42, 'alu', 'Champagne', 'Aluminium sablé.'], [44, 'beurre', 'Beurre', 'Jaune très pâle.'], [25, 'corde', 'Corde', 'Coton enroulé.'], [26, 'cannele', 'Cannelé', 'Porcelaine striée.'], [22, 'lanterne', 'Lanterne', 'Papier plissé, éclairé.'], [23, 'clementine', 'Clémentine', 'Plastique translucide.'], [21, 'degrade', 'Dégradé', 'Blanc en bas, orange en haut.']],
-  faisceau: [[17, 'givre-brin', 'Givre', 'Câble et pièces devinés.'], [46, 'givre-sauge', 'Givre sauge', 'Le même, en vert.'], [19, 'verre', 'Verre', 'Coque transparente.'], [18, 'fume', 'Fumé', 'Coque sombre, câble orange.'], [45, 'noir-givre', 'Fumé chaud', 'Coque noire, fil de lumière.'], [20, 'ligne', 'Ligne', 'Porcelaine, un seul trait.']],
-  essais: [[1, 'porcelaine', 'Porcelaine'], [2, 'duo', 'Duo'], [3, 'veine', 'Veine'], [4, 'givre', 'Givre'], [5, 'maille', 'Maille'], [6, 'graphite', 'Graphite'], [7, 'porcelaine-rotules', 'Porcelaine à rotules'], [8, 'givre-rotules', 'Givre à rotules'], [9, 'nid-abeille', 'Nid d’abeille'], [10, 'usm', 'USM'], [11, 'givre-2', 'Givre diffus'], [12, 'usm-2', 'Tôle fine'], [13, 'maille-sable', 'Maille sable'], [14, 'maille-sauge', 'Maille sauge'], [15, 'maille-brume', 'Maille brume'], [16, 'maille-argile', 'Maille argile']]
+  mono: [['noir', 'Noir mat', 'Aucun reflet.'], ['craie', 'Craie', 'Un blanc chaud.'], ['sable', 'Sable', 'Beige clair.'], ['pierre', 'Pierre', 'Gris chaud.'], ['sauge', 'Sauge', 'Vert doux.'], ['brume', 'Brume', 'Bleu très pâle.'], ['nuit', 'Nuit', 'Bleu profond.'], ['terracotta', 'Terracotta', 'Terre cuite.'], ['prune', 'Prune', 'Rouge sombre.']],
+  matieres: [['noir-noyer', 'Noir et noyer', 'Corps noir mat, bras en bois.'], ['noyer', 'Noyer', 'Bois cintré, socle noir.'], ['bois', 'Frêne', 'Bois clair, socle blanc.'], ['tricot-lin', 'Tricot lin', 'Mailles de lin naturel.'], ['bouclette', 'Bouclette', 'Le tissu d’un fauteuil.'], ['gres', 'Grès', 'Céramique mouchetée.'], ['chaux', 'Chaux', 'L’enduit d’un mur.'], ['sapin', 'Sapin et laiton', 'Vert mat, fentes dorées.'], ['bleu', 'Bleu orage', 'Laque mate, fentes grises.'], ['alu', 'Champagne', 'Aluminium sablé.'], ['beurre', 'Beurre', 'Jaune très pâle.'], ['corde', 'Corde', 'Coton enroulé.'], ['cannele', 'Cannelé', 'Porcelaine striée.'], ['lanterne', 'Lanterne', 'Papier plissé, éclairé.'], ['clementine', 'Clémentine', 'Plastique translucide.'], ['degrade', 'Dégradé', 'Blanc en bas, orange en haut.']],
+  faisceau: [['givre-brin', 'Givre', 'Câble et pièces devinés.'], ['givre-sauge', 'Givre sauge', 'Le même, en vert.'], ['verre', 'Verre', 'Coque transparente.'], ['fume', 'Fumé', 'Coque sombre, câble orange.'], ['noir-givre', 'Fumé chaud', 'Coque noire, fil de lumière.'], ['ligne', 'Ligne', 'Porcelaine, un seul trait.']],
+  essais: [['porcelaine', 'Porcelaine'], ['duo', 'Duo'], ['veine', 'Veine'], ['givre', 'Givre'], ['maille', 'Maille'], ['graphite', 'Graphite'], ['porcelaine-rotules', 'Porcelaine à rotules'], ['givre-rotules', 'Givre à rotules'], ['nid-abeille', 'Nid d’abeille'], ['usm', 'USM'], ['givre-2', 'Givre diffus'], ['usm-2', 'Tôle fine'], ['maille-sable', 'Maille sable'], ['maille-sauge', 'Maille sauge'], ['maille-brume', 'Maille brume'], ['maille-argile', 'Maille argile']]
 }
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)]
-const par = {}
-for (const k in LOTS) LOTS[k] = LOTS[k].map(([n, f, nom, mot = '']) => par[f] = { n, f, nom, mot, fixe: [4, 7, 8].includes(n) })
+const par = {}, FIXES = ['givre', 'porcelaine-rotules', 'givre-rotules']
+let numero = 0
+for (const k in LOTS) LOTS[k] = LOTS[k].map(([f, nom, mot = '']) => par[f] = { n: ++numero, f, nom, mot, fixe: FIXES.includes(f) })
 const lu = (k, d) => { try { return JSON.parse(localStorage.getItem('habillage.' + k)) ?? d } catch { return d } }
 const ecrit = (k, v) => { try { localStorage.setItem('habillage.' + k, JSON.stringify(v)) } catch {} }
 let socle = lu('socle', '4') === '8' ? '8' : '4', gardes = lu('gardes', []).filter(f => par[f]), liste = LOTS.mono, rang = 0
