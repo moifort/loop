@@ -1,7 +1,8 @@
 # Loop — Quartier Libre mockups and deck
 
 Static HTML, no build step. Everything pushed to `main` is published by GitHub Pages at
-https://moifort.github.io/loop/.
+https://heylino.ai/ (`CNAME`, DNS zone at OVH). The root opens the landing page `one/`; the old
+https://moifort.github.io/loop/ addresses redirect to the same path on heylino.ai.
 
 - `presentation.html` — the client deck (Quartier Libre). Self-contained: CSS, slides and animations in one file.
 - `building-overview.html`, `fleet.html` — live mockups, the deck embeds the building overview.
