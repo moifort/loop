@@ -1,5 +1,4 @@
-// The engine of the presentation: what one.js does to load and draw the robot, kept apart from the film, and with two robots instead of one.
-// The first half of every batch is the one who does things (C, place), the second half the one who presents (C2, placeP). They share the same geometry, so the second one only costs its matrices.
+// The engine of the presentation: what one.js does to load and draw the robot, kept apart from the film.
 // Robot frame, in mm: x forward, y left, z up. The files are those of the home page, one folder up.
 import * as T from '../vendor/three.js'
 
@@ -79,7 +78,7 @@ const mat = (o, ao = 1) => { const m = new T.MeshStandardMaterial(o); m.onBefore
 const MATS_PLEIN = [mat({ roughness: .46 }), mat({ roughness: .38 }), mat({ roughness: .42, metalness: .92 }), mat({ roughness: .5 }, .7)]
 /* ---------- soft contact shadow on the floor, seen from below (cached when static) ---------- */
 export const sombre = new T.Color()
-const LOT = 5; export const LOTS = []; let niveau = 0      // which index list is drawn: 0 all (the presenter, further away, from the lighter list), 1 from afar, 2 shadows
+const LOT = 5; export const LOTS = []; let niveau = 0      // which index list is drawn: 0 all, 1 from afar, 2 shadows
 const NIV_OMBRE = 2; export const dessine3 = (L, n) => { L._multiDrawStarts = L.niv[n][0]; L._multiDrawCounts = L.niv[n][1] }; export const niveler = n => { niveau = n; for (const L of LOTS) dessine3(L, n) }
 export const niveau3 = n => { const a = niveau; niveler(n); return a }
 export const contact = (() => {
@@ -169,7 +168,6 @@ export const REPOS = { j1: 0, j2: 0, j3: 60, j4: -120, j5: 0, j6: 0, j7: 26 }, n
 
 /* ---------- bodies: one batch per material, one matrix per body ---------- */
 export const C = D.corps.map(b => { const g = D.geo[b.g], loc = m43(b.M), mir = loc.determinant() < 0; if (mir) loc.multiply(new M4().makeScale(1, -1, 1)); const c = new V3(...g.c); if (mir) c.y *= -1; return { ...b, c0: b.c, mat: b.c === '#ff5a1f' ? 3 : b.mat, geo: g, mir, loc, c, R: m43([...[0, 1, 2].map(k => [0, 3, 6].map(r => g.R[r + k] * (mir && r === 3 ? -1 : 1) * (mir && k === 1 ? -1 : 1))).flat(), 0, 0, 0]), e: g.e, off: new V3(), fil: b.f.startsWith('cables_'), M4: new M4() } })
-let C2
 { // geometry (pre-populated bounds skip Three.js per-vertex scans; unrolled dequantization)
   const uv = new Uint16Array(vb.buffer), i8 = new Int8Array(vb.buffer), idxAll = iBytes === 2 ? new Uint16Array(ib.buffer) : new Uint32Array(ib.buffer)
   let a = 0, i = 0, l1 = 0, l2 = 0; for (const g of D.geo) { g.v0 = a; g.i0 = i; g.l0 = [l1, l2]; a += g.nv; i += g.ni; l1 += g.li[0]; l2 += g.li[1] }
@@ -179,7 +177,7 @@ let C2
   const Box3 = _pg.boundingBox.constructor, Sphere = _pg.boundingSphere.constructor; _pg.dispose()
   const aoMul = 255 / qA, nMul = 127 / qN, grandSphere = new Sphere(new V3(), 1e5), tmpBox = new Box3(), tmpSph = new Sphere()
   let faits = 0; for (const [m, B] of MB.entries()) {
-    const L = B.lot = new T.BatchedMesh(B.n * 2, B.nv, B.ni, MATS_PLEIN[m]); L.castShadow = L.receiveShadow = true; L.frustumCulled = false; L.sortObjects = false; L.perObjectFrustumCulled = false; L.boundingSphere = grandSphere; monde.add(L); LOTS[m] = L
+    const L = B.lot = new T.BatchedMesh(B.n, B.nv, B.ni, MATS_PLEIN[m]); L.castShadow = L.receiveShadow = true; L.frustumCulled = false; L.sortObjects = false; L.perObjectFrustumCulled = false; L.boundingSphere = grandSphere; monde.add(L); LOTS[m] = L
     for (const [k, b] of B.l) {
       await souffle(); chargement.va(.74 + .18 * faits++ / cles.size)
       const g = b.geo, nv = g.nv, sy = b.mir ? -1 : 1, kP = g.s / qP, ox = g.o[0], oy = g.o[1], oz = g.o[2]
@@ -201,17 +199,14 @@ let C2
     }
   }
   const col = new T.Color(); for (const b of C) { b.lot = LOTS[b.mat]; b.id = b.lot.addInstance(cles.get(b.g + (b.mir ? 'm' : '') + '/' + b.mat)); b.lot.setColorAt(b.id, col.set(b.c0)) }
-  C2 = C.map(b => { const id = b.lot.addInstance(b.lot.getGeometryIdAt(b.id)); b.lot.setColorAt(id, col.set(b.c0)); return { l: b.l, lot: b.lot, loc: b.loc, id, geo: b.geo } })      // the presenter
   vb = ib = null; nib.length = 0
   for (const L of LOTS) {      // what multiDraw draws, for each of the three lists
     L._updateDrawParameters(cam, L.geometry, L.material); const n = L._instanceInfo.length
-    L.moitie = n / 2; L.niv = [[L._multiDrawStarts, L._multiDrawCounts], [new Int32Array(n), new Int32Array(n)], [new Int32Array(n), new Int32Array(n)]]
+    L.niv = [[L._multiDrawStarts, L._multiDrawCounts], [new Int32Array(n), new Int32Array(n)], [new Int32Array(n), new Int32Array(n)]]
   }
-  for (const b of [...C, ...C2]) { const { indexStart: i0 } = b.lot.getGeometryRangeAt(b.lot.getGeometryIdAt(b.id)), o = b.lot._multiDrawBytesPerElement, [, n1, n2] = b.lot.niv, g = b.geo; n1[0][b.id] = (i0 + g.ni) * o; n1[1][b.id] = g.li[0]; n2[0][b.id] = (i0 + g.ni + g.li[0]) * o; n2[1][b.id] = g.li[1] }
-  for (const b of C2) for (const k of [0, 1]) b.lot.niv[0][k][b.id] = b.lot.niv[1][k][b.id]
+  for (const b of C) { const { indexStart: i0 } = b.lot.getGeometryRangeAt(b.lot.getGeometryIdAt(b.id)), o = b.lot._multiDrawBytesPerElement, [, n1, n2] = b.lot.niv, g = b.geo; n1[0][b.id] = (i0 + g.ni) * o; n1[1][b.id] = g.li[0]; n2[0][b.id] = (i0 + g.ni + g.li[0]) * o; n2[1][b.id] = g.li[1] }
   const vuLampe = new T.MeshDepthMaterial(); for (const L of LOTS) { L.layers.enable(LOT); L.customDepthMaterial = vuLampe; L.onBeforeShadow = () => dessine3(L, NIV_OMBRE); L.onAfterShadow = () => dessine3(L, niveau) }
 }
-export const presente = la => { for (const L of LOTS) L._multiDrawCount = la ? 2 * L.moitie : L.moitie }      // with the presenter, or without it
 
 /* ---------- the things and the sets (source/film) ---------- */
 // where a thing stands among the others when they are sorted: said here, or three.js goes through all its points at the first picture
@@ -240,8 +235,6 @@ export function place(q, x, y = 0, cap = 0) {      // every body of the robot, f
   for (let i = 0; i < LI.length; i++) LI[i].BL.copy(base).multiply(LI[i].W)
   for (let i = 0; i < C.length; i++) { const b = C[i]; m1.copy(LI[b.l].BL).multiply(b.loc); b.lot.setMatrixAt(b.id, m1); b.M4.copy(m1) }
 }
-const LP = LI.map(() => new M4()), baseP = new M4()
-export function placeP(q, x, y = 0, cap = 0) { pose(q, LP); baseP.makeRotationZ(cap * rad).setPosition(x, y, 0); for (const b of C2) { m1.copy(baseP).multiply(LP[b.l]).multiply(b.loc); b.lot.setMatrixAt(b.id, m1) } }
 
 /* ---------- the charger, made from its CAD (nano/source/station.py): its plate, its wire and its box. One rolls over the plate; the ring on the floor fills up, the battery too ---------- */
 const VERT = '#1fcf74', RJ = 640, borne = new T.Group(), ONDES = [], JAUGE = []; borne.visible = false; monde.add(borne)

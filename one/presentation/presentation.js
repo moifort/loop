@@ -1,14 +1,14 @@
-// One presents itself, by the scroll. Two robots: the O of « LINO » presents (P_), the second one comes in after it and does things (D_).
+// One presents itself, by the scroll. One robot: the O of « LINO » leaves the word, does everything the page tells, and comes back to it.
 // Everything is a pure function of S, how far the page has come, in units of UNITE screens: scrolling back plays it backwards. Only the opening, the crowd and the waves of the charger follow the time.
 // The gestures, the rooms and the measures are those of the cards of the home page (../cartes.js), the crowd is ../simulation.js: a change there shows here too.
 import * as K from './moteur.js'
 import cartes, { CARTES } from '../cartes.js'
 import { camera as camVision } from '../vision.js'
-const { T, $, $$, clamp, lerp, V3, M4, rad, doux, petit, sm, adouci, piste, bras, PLI, JOINTS, C, LI, LOTS, nomL, LOCG, CHOSES, pose, place, placeP, presente, contact, eclaire, rendu, scene, monde, cam, toile, sombre, souffle } = K
+const { T, $, $$, clamp, lerp, V3, M4, rad, doux, petit, sm, adouci, piste, bras, PLI, JOINTS, C, LI, LOTS, nomL, LOCG, CHOSES, pose, place, contact, eclaire, rendu, scene, monde, cam, toile, sombre, souffle } = K
 const EN = !!window.__EN, racine = document.documentElement, OR = '#ff5a14', part = (a, b, x) => adouci(clamp((x - a) / (b - a), 0, 1)), deg = Math.PI / 180
 
 /* ---------- the acts, in their order: [name, the way that leads to it, how long it is] ---------- */
-const UNITE = .62, A = {}, ORDRE = [['mot', 0, .3], ['salut', 1, 1.7], ['compact', .8, 2], ['haut', .9, 2.8], ['loin', .9, 1.5], ['dessous', .9, 1.6], ['partout', .8, 1.9],
+const UNITE = .62, A = {}, ORDRE = [['mot', 0, .3], ['compact', 1.1, 2], ['haut', .9, 2.8], ['loin', .9, 1.5], ['dessous', .9, 1.6], ['partout', .8, 1.9],
   ['jouets', .9, 1.4], ['tables', .8, 1.4], ['lave_vaisselle', .8, 1.5], ['linge', .9, 1.5], ['essais', .9, 1.9], ['foule', .3, 4.4], ['vision', .15, 3.4], ['reseau', .7, 1.9], ['pieces', .9, 1.9], ['charge', .3, 1.7], ['fin', 1.1, .9]]
 { let s = 0; for (const [n, d, l] of ORDRE) { A[n] = { n, a: s += d, b: s += l } } }
 const FIN = A.fin.b, dans = (n, S) => clamp((S - A[n].a) / (A[n].b - A[n].a), 0, 1), USAGES = ['jouets', 'tables', 'lave_vaisselle', 'linge']
@@ -32,7 +32,7 @@ const V = cartes(commun), SCENES = {}      // the rooms, once they are there
 const MUET = { clearRect() {}, drawImage() {} }      // cartes.js and simulation.js copy what they draw onto a card: here the picture is already where it must be
 V.forme(CARTES.hauteur, false)
 
-/* ---------- the states of a robot: the angles, where it is, where it looks ---------- */
+/* ---------- the states of the robot: the angles, where it is, where it looks ---------- */
 const etat = (nom, u) => { const e = V.etat(CARTES[nom], u); return { q: e.q, b: e.b, g: e.g } }
 // from one state to the next. When the S has to turn over it goes through the folded pose, the arm first, or it would come down through the base (../source/README.md). Folded, J2 leads the arm out of the ring, and comes back last
 function mele(E, F, v) {
@@ -44,12 +44,12 @@ function mele(E, F, v) {
   }
   const c = part(0, 1, v), [a, b] = [E.b, F.b], d = ((b[2] - a[2]) % 360 + 540) % 360 - 180; return { q, b: [lerp(a[0], b[0], c), lerp(a[1], b[1], c), a[2] + d * c] }
 }
-// a robot goes through its states: [from, to, what it is then]. In between it is on its way
+// it goes through its states: [from, to, what it is then]. In between it is on its way
 const suite = l => S => { let i = 0; while (i < l.length - 1 && S >= l[i + 1][0]) i++; const [a, b, f] = l[i]; if (S <= b || i === l.length - 1) return f(clamp((S - a) / (b - a || 1), 0, 1)); const [c, , g] = l[i + 1]; return mele(f(1), g(0), (S - b) / (c - b)) }
 const fixe = (q, b) => () => ({ q, b })
 
 /* ---------- the camera: what it looks at, from where, the height of the picture in mm, and how far to the right and down of the middle, in shares of the picture. l: a wide window, p: an upright one, where w is how many mm must fit in the width ---------- */
-const MILIEU = (GAUCHE + 325) / 2, v1 = new V3(), camS = cam.clone(); let W = 1, H = 1, portrait = false, loin1 = 3000, loin2 = 3000
+const MILIEU = (GAUCHE + 325) / 2, v1 = new V3(); let W = 1, H = 1, portrait = false, loin1 = 3000
 function cadres() {
   const f = W / H, F = Math.min(f, .55), axes = $('#axes'), large = Math.max(1, 1.5 / f), v = (l, p) => { const o = portrait ? { ...l, dx: 0, dy: .11, ...p, h: Math.max((p?.w || 1500) / F, p?.h || 0) } : { dx: .17, dy: .03, ...l, h: l.h * large }; return { dx: 0, dy: 0, ...o } }
   CARTES.hauteur.large.loin = portrait ? -480 : -900; V.forme(CARTES.hauteur, false)
@@ -57,7 +57,7 @@ function cadres() {
   const mot = { c: [MILIEU, 0, 386], az: -90, el: 3, h: Math.max(2650 / (portrait ? .86 : .62) / f, 2400), dx: 0, dy: portrait ? -.03 : -.02 }
   const R = [depart.x, depart.y], de = ([x, y, z]) => [x + R[0], y + R[1], z]
   vues = {
-    mot, salut0: v({ c: [-450, 0, 760], az: -86, el: 6, h: 2650, dx: .17, dy: .11 }, { c: [-520, 0, 700], w: 2350, dx: .2, dy: .12 }), salut: v({ c: [-450, 0, 760], az: -86, el: 6, h: 2650, dx: 0, dy: .11 }, { c: [-520, 0, 700], w: 2350, dy: .12 }),
+    mot,
     compact: v({ c: [0, 0, 600], az: -90, el: 9, h: 2150 }, { c: [0, 0, 640], w: 1700, dx: .03 }),
     haut0: v({ c: [-200, -100, 640], az: -82, el: 12, h: 2150 }, { c: [-250, -100, 640], w: 1650 }), haut1: v({ c: [120, 0, 900], az: -76, el: 9, h: 2500, }, { c: [120, 0, 900], w: 1550, dx: -.05, dy: .07 }),
     loin: v({ c: [455, 60, 640], az: -118, el: 15, h: 2250, dy: -.01 }, { c: [455, 60, 640], w: 1950, dx: -.03 }), dessous: v({ c: [-40, 150, 470], az: -108, el: 9, h: 2250, dx: .13 }, { c: [-40, 150, 430], w: 1800 }),
@@ -70,10 +70,11 @@ function cadres() {
     charge: v({ c: [780, 0, 330], az: -74, el: 19, h: 2150 }, { c: [860, 0, 330], w: 1900, dx: .12 }),
   }
   if (!portrait) for (const n of ['haut0', 'haut1', 'loin', 'dessous']) vues[n].dy += Math.min(0, (axes.offsetTop - 24) / H - .907)      // a low window: up, clear of the angles written at the bottom
-  const t = [[-1, 'mot'], [A.mot.b, 'mot'], [A.salut.a - .1, 'salut0'], [lerp(A.salut.a, A.salut.b, .26), 'salut0'], [lerp(A.salut.a, A.salut.b, .52), 'salut'], [A.salut.b, 'salut'], [A.compact.a - .15, 'compact'], [A.compact.b, 'compact'], [A.haut.a - .1, 'haut0'], [lerp(A.haut.a, A.haut.b, .3), 'haut0'], [lerp(A.haut.a, A.haut.b, .72), 'haut1'], [A.haut.b, 'haut1'],
+  if (!portrait && H < 640) { vues.pieces1.dy += .05; vues.pieces1.dx += .05; vues.pieces0.dx += .05 }
+  const t = [[-1, 'mot'], [A.mot.b, 'mot'], [A.compact.a - .15, 'compact'], [A.compact.b, 'compact'], [A.haut.a - .1, 'haut0'], [lerp(A.haut.a, A.haut.b, .3), 'haut0'], [lerp(A.haut.a, A.haut.b, .72), 'haut1'], [A.haut.b, 'haut1'],
     ...['loin', 'dessous', 'partout', ...USAGES, 'essais'].flatMap(n => [[A[n].a - .15, n], [A[n].b, n]]), [A.foule.a, 'foule'], [A.vision.a, 'foule'], [A.vision.b + .24, 'foule'], [A.vision.b + .27, 'reseau0'], [lerp(A.reseau.a, A.reseau.b, .1), 'reseau0'], [lerp(A.reseau.a, A.reseau.b, .85), 'reseau1'], [A.reseau.b, 'reseau1'],
     [A.pieces.a - .1, 'pieces0'], [lerp(A.pieces.a, A.pieces.b, .08), 'pieces0'], [lerp(A.pieces.a, A.pieces.b, .5), 'pieces1'], [lerp(A.pieces.a, A.pieces.b, .72), 'pieces1'], [A.pieces.b, 'pieces0'], [A.charge.a + .5, 'charge'], [A.charge.b, 'charge'], [A.fin.a - .1, 'mot'], [FIN, 'mot']]
-  const L = v => [...v.c, v.az, v.el, Math.log(v.h), v.dx, v.dy]; RAIL = L(mot).map((_, i) => piste(...t.map(([s, n]) => [s, L(vues[n])[i]]))); loin1 = MILIEU + mot.h * f / 2 + 900; loin2 = vues.salut.c[0] + vues.salut.h * f * .72 + 900; peuple()      // loin1, loin2: out of the picture, on its right, when it shows the word and when the second robot comes in
+  const L = v => [...v.c, v.az, v.el, Math.log(v.h), v.dx, v.dy]; RAIL = L(mot).map((_, i) => piste(...t.map(([s, n]) => [s, L(vues[n])[i]]))); loin1 = MILIEU + mot.h * f / 2 + 900; peuple()      // loin1: out of the picture, on its right, when it shows the word
 }
 let RAIL = []
 const vue = S => { const [x, y, z, az, el, h, dx, dy] = RAIL.map(f => f(S)); return { c: [x, y, z], az, el, h: Math.exp(h), dx, dy } }
@@ -86,35 +87,15 @@ function debutFoule() {
   const d = clamp((1 - W / H) / .5, 0, 1), h = 1480 * lerp(1, 1.75, d), o = simu?.cam.view; return { c: [90 + depart.x, -60, 400], az: -80 - 4 * d, el: 13, h, dx: .1 * (1 - d), dy: o ? -o.offsetY / o.fullHeight : .12 }
 }
 
-/* ---------- who does what, act by act ---------- */
-let D_ = () => ({ q: PLI, b: [0, 0, 0] }), P_ = D_
-const FUTE = { j1: 0, j3: 30, j4: -92, j5: 74, j6: 0, j7: 60 }      // open, at rest
+/* ---------- what it does, act by act ---------- */
+let D_ = () => ({ q: PLI, b: [0, 0, 0] })
 function peuple() {
   const u = (n, x) => lerp(A[n].a, A[n].b, x), acte = (n, f) => [A[n].a, A[n].b, f], scene_ = n => u => etat(n, u), zero = [0, 0, 0]
-  // the one who does things
   const roule = u => { const e = (a, b) => part(a, b, u); return [700 * e(0, .24) - 700 * e(.78, 1), -560 * e(.25, .5) + 560 * e(.78, 1), 360 * e(.51, .77)] }
-  const bas = (r, z, f, k) => ({ j1: 180, j2: 0, ...bras({ r, z, f, haut: false, j6: 0 }), j6: 0, j7: 30, ...k })      // folded, the arm out, on the visitor's side
-  D_ = suite([[-9, u('salut', .26), fixe(PLI, [loin2, 0, 0])], [u('salut', .56), u('salut', .6), fixe(PLI, zero)], [u('salut', .7), u('salut', .82), fixe(bas(470, 900, -74, { j2: -58, j7: 84 }), zero)], acte('compact', scene_('dimensions')), acte('haut', scene_('hauteur')), acte('loin', scene_('portee')), acte('dessous', scene_('canape')),
+  D_ = suite([[-9, A.mot.b, fixe(PLI, zero)], acte('compact', scene_('dimensions')), acte('haut', scene_('hauteur')), acte('loin', scene_('portee')), acte('dessous', scene_('canape')),
     acte('partout', u => ({ q: PLI, b: roule(u) })), ...USAGES.map(n => acte(n, scene_(n))), acte('essais', u => { const e = etat('jouets', tente(u)); return { ...e, q: u === 1 && depart.q || e.q, b: [depart.x, depart.y, 0] } }), [A.foule.a, A.foule.b, fixe(depart.q || PLI, [depart.x, depart.y, 0])],
-    acte('vision', scene_('vision')), acte('reseau', u => etat('reseau', fil(u))), acte('pieces', fixe(PLI, zero)), acte('charge', u => ({ q: PLI, b: [900 * part(0, .42, u), 0, 0] })), [A.fin.a - .2, FIN + 9, fixe(PLI, [loin1 + 600, 0, 0])]])
-  // the one who presents: at the left of the picture, folded, its arm out. It turns its hand to the words when they come, then to the other one
-  const coin = (n, fx, fy, tourne = -28, pres = 250) => {      // the point of the floor seen there in the picture, no further than 2.4 m from what is looked at, no nearer than pres
-    const v = vues[n]; vise(v, camS); v1.set(fx * 2 - 1, 1 - fy * 2, .5).unproject(camS).sub(camS.position).normalize(); const d = -camS.position.z / Math.min(-.02, v1.z), a = v.az * rad; let x = camS.position.x + v1.x * d - v.c[0], y = camS.position.y + v1.y * d - v.c[1]
-    const prof = clamp(-x * Math.cos(a) - y * Math.sin(a), -pres, 2400), l = (fx - .5 - v.dx) * v.h * W / H * (1 + prof / (v.h / 2 / Math.tan(12 * rad))); return [v.c[0] - Math.sin(a) * l - Math.cos(a) * prof, v.c[1] + Math.cos(a) * l - Math.sin(a) * prof, v.az + 90 + tourne]
-  }
-  const MOTS = bas(480, 760, -66, { j2: -58, j7: 84 }), LUI = bas(830, 640, -14, { j2: -34, j7: 80 }), ECOUTE = bas(520, 520, 4, { j2: -56, j7: 40 })
-  const fx = portrait ? .17 : .16, fy = portrait ? .64 : .9, l = [[-9, A.mot.b, fixe(PLI, zero)]], bonjour = portrait ? coin('salut', .29, .86) : coin('salut', .3, .88)
-  l.push([A.salut.a - .15, u('salut', .36), u => { const w = 2 * Math.PI * 2.2 * u, e = sm(0, .12, u) * (1 - sm(.86, 1, u)); return { q: { ...FUTE, j1: 7, j2: 16, j3: 40, j4: -116 + 9 * e * Math.sin(w), j5: -6 + 27 * e * Math.sin(w - .7), j7: 88 }, b: [bonjour[0], bonjour[1], bonjour[2] - 25] } }], [u('salut', .55), u('salut', .95), fixe({ ...FUTE, j2: -14, j3: 34, j4: -46, j5: 10, j7: 84 }, bonjour)])
-  for (const n of ['compact', 'haut0', 'haut1', 'loin', 'dessous', 'partout', ...USAGES]) {
-    const h = n.startsWith('haut'), acte = h ? 'haut' : n, [a, b] = n === 'haut0' ? [0, .34] : n === 'haut1' ? [.6, 1] : [0, 1], c = coin(n, portrait && !LARGES.has(n) ? -.7 : fx, BAS.has(n) ? .93 : fy, -28, BAS.has(n) ? 800 : 250)      // upright, there is only room for both when the other one is folded
-    const s = x => lerp(u(acte, a), u(acte, b), x); l.push([s(0) - .15, s(.12), fixe(MOTS, c)], [s(.12) + .3, Math.max(s(1), s(.12) + .4), fixe(n === 'compact' || n === 'partout' ? ECOUTE : LUI, c)])
-  }
-  const sort = (n, d) => coin(n, d, .8)
-  l.push([A.essais.a - .1, u('essais', .55), fixe(MOTS, portrait ? coin('essais', fx, fy) : coin('essais', fx, .97, -28, 800))], [u('essais', .95), A.reseau.b + .1, fixe(PLI, sort('essais', -.5))])
-  const pc = portrait ? coin('charge', -.7, .8) : coin('pieces1', .87, .32, -150), cc = coin('charge', fx, fy); l.push([A.reseau.b + .11, A.reseau.b + .12, fixe(PLI, sort('pieces0', 1.5))], [A.pieces.a, u('pieces', .12), fixe(MOTS, pc)], [u('pieces', .3), portrait ? A.charge.a : u('pieces', .75), fixe(ECOUTE, pc)], [A.charge.a + (portrait ? .5 : .35), u('charge', .35), fixe(LUI, cc)], [u('charge', .6), A.charge.b, fixe(MOTS, cc)], [A.fin.a, FIN + 9, fixe(PLI, zero)])
-  P_ = suite(l)
+    acte('vision', scene_('vision')), acte('reseau', u => etat('reseau', fil(u))), acte('pieces', fixe(PLI, zero)), acte('charge', u => ({ q: PLI, b: [900 * part(0, .42, u), 0, 0] })), [A.fin.a, FIN + 9, fixe(PLI, zero)]])
 }
-const LARGES = new Set(['partout', 'jouets']), BAS = { has: n => !portrait && (n === 'dessous' || n === 'partout' || USAGES.includes(n)) }      // BAS: nearer and lower in the picture, under words that take more room
 const tente = u => u < .52 ? part(.04, .5, u) : 1 - part(.56, .98, u), fil = u => u < .8 ? u / .8 : 1 - part(.8, 1, u)      // the gesture is tried there and back; the glass comes, then goes
 
 /* ---------- the way One rolls, drawn on the floor ---------- */
@@ -167,10 +148,10 @@ function eclairage(S) {
 }
 
 // (200 and 204: three.js's ZeroFactor and SrcAlphaFactor, which ../vendor/three.js leaves out)
-// for what One sees the room fills the picture: it stops short of the words. z: how far they go, in px, to the right (a wide window) or down (an upright one)
+// for what One sees the room fills the picture: it stops short of the words, and of the button at the top (h). z: how far they go, in px, to the right (a wide window) or down (an upright one)
 const zone = (() => {
-  const s = new T.Scene(), k = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), u = { z: { value: new T.Vector3() } }, m = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: u, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, blending: T.CustomBlending, blendSrc: 200, blendDst: 204, vertexShader: 'varying vec2 p; void main() { p = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'varying vec2 p; uniform vec3 z; void main() { gl_FragColor = vec4(0., 0., 0., smoothstep(z.x, z.y, z.z > .5 ? 1. - p.y : p.x)); }' })); m.frustumCulled = false; s.add(m)
-  return { mesure() { const e = $('.sens'), l = [...e.querySelectorAll('h2, li')].map(x => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect() }), a = portrait ? (e.offsetTop + e.offsetHeight + 31) / H : (Math.max(...l.map(r => r.right)) + 28) / W, b = a + (portrait ? .1 : .13); u.z.value.set(a, b, +portrait); REPERES.style.maskImage = `linear-gradient(${portrait ? 180 : 90}deg, transparent ${(a * 100).toFixed(1)}%, #000 ${(b * 100).toFixed(1)}%)` },
+  const s = new T.Scene(), k = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), u = { z: { value: new T.Vector3() }, h: { value: .06 } }, m = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: u, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, blending: T.CustomBlending, blendSrc: 200, blendDst: 204, vertexShader: 'varying vec2 p; void main() { p = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'varying vec2 p; uniform vec3 z; uniform float h; void main() { gl_FragColor = vec4(0., 0., 0., (z.z > .5 ? 1. : smoothstep(h, h * 2.4, 1. - p.y)) * smoothstep(z.x, z.y, z.z > .5 ? 1. - p.y : p.x)); }' })); m.frustumCulled = false; s.add(m)
+  return { mesure() { const e = $('.sens'), l = [...e.querySelectorAll('h2, li')].map(x => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect() }), a = portrait ? (e.offsetTop + e.offsetHeight + 31) / H : (Math.max(...l.map(r => r.right)) + 28) / W, b = a + (portrait ? .1 : .13); u.z.value.set(a, b, +portrait); u.h.value = 62 / H; REPERES.style.maskImage = `linear-gradient(${portrait ? 180 : 90}deg, transparent ${(a * 100).toFixed(1)}%, #000 ${(b * 100).toFixed(1)}%)` },
     efface() { rendu.autoClear = false; rendu.render(s, k); rendu.autoClear = true } }
 })()
 
@@ -188,35 +169,34 @@ function salle(S) {      // the rooms come up through the floor and go down agai
   }
 }
 function demonte(vol, v) { for (const { b, a, z, d } of vol) { const e = adouci(clamp((v - d) / .5, 0, 1)); vp.lerpVectors(a.p, z.p, e); vp.z += 110 * Math.sin(Math.PI * e) * (1 - .5 * e); vq.slerpQuaternions(a.q, z.q, e); m1.compose(vp, vq, un); b.lot.setMatrixAt(b.id, m1); b.M4.copy(m1) } }
+const TARD = [[1, .355, .39], [2, .735, .765]].map(([i, a, b]) => [[...$$('#foule .dit')[i].children], a, b]), retarde = u => { for (const [l, a, b] of TARD) for (const e of l) e.style.opacity = sm(a, b, u).toFixed(3) }      // the words of the crowd wait until it has gone down under them
 let vol = null, dernier = '', jeu = ''
 function image(S, dt) {
   const bouge = S !== image.S || ouvert < OUVERTURE || image.neuf; image.S = S; image.neuf = false; if (S !== image.p) { image.p = S }
   eclairage(S); plusRien()
   // the crowd draws itself, with its own camera
-  if (S >= A.foule.a && S < A.foule.b + .05 && simu) { if (!image.foule) { image.foule = true; $('#foule').classList.add('la') } presente(false); contact.etendue(1); simu.avance(dt); parle(S, PLI); return }
+  if (S >= A.foule.a && S < A.foule.b + .05 && simu) { if (!image.foule) { image.foule = true; $('#foule').classList.add('la') } contact.etendue(1); simu.avance(dt); retarde(dans('foule', S)); parle(S, PLI); return }
   if (image.foule) { image.foule = false; $('#foule').classList.remove('la'); if (S < A.foule.a) { simu.temps = 0 } }
-  const v = vue(S), E = D_(S), o = ouvert < OUVERTURE ? ouvre(S) : null, q = { ...E.q }, B = E.b
+  const v = vue(S), o = ouvert < OUVERTURE ? ouvre(S) : null, E = o?.E || D_(S), q = { ...E.q }, B = E.b
   // what One sees, and its network: the scenes of the cards, whole, with this page's camera
   const sens = S >= A.foule.b + .05 && S < A.vision.b + .24 ? 'vision' : S >= A.reseau.a && S <= A.reseau.b ? 'reseau' : ''
   if (sens && CARTES[sens].pret) {
-    const c = CARTES[sens], u = sens === 'vision' ? dans('vision', S) : fil(dans('reseau', S)); presente(false); contact.etendue(1); K.niveler(0)
+    const c = CARTES[sens], u = sens === 'vision' ? dans('vision', S) : fil(dans('reseau', S)); contact.etendue(1); K.niveler(0)
     const w = camVision(u), f = W / H; c.t = petit ? [W * 2.5, H * 2.5] : [W, H]; c.camera = () => sens === 'reseau' ? v : { ...w, h: portrait ? w.h * .92 / Math.min(.55, f) : w.h * 1.18 * Math.max(1, 1.5 / f), dx: portrait ? .09 : .15, dy: portrait ? .12 : .04 }
     c.svg = sens === 'vision' ? REPERES : null; if (sens === 'vision') REPERES.setAttribute('viewBox', `0 0 ${c.t[0]} ${c.t[1]}`); met(REPERES, sens === 'vision' ? 1 - sm(A.vision.b, A.vision.b + .14, S) : 0); eclaire(0)
     V.dessine(c, u, MUET, toile.width, toile.height, 1, [toile.width, toile.height, 0, 0]); if (sens === 'vision') zone.efface(); jeu = sens; parle(S, q); return
   }
-  met(REPERES, 0); cache(); roues(q, B); place(q, ...B)
+  met(REPERES, 0); vise(v); cache(); roues(q, B); place(q, ...B)
   const pc = S > A.pieces.a && S < A.pieces.b ? dans('pieces', S) : 0, defait = pc ? part(.04, .5, pc) * (1 - part(.72, .98, pc)) : 0; if (vol && defait > 0) demonte(vol, 1 - 1.12 * defait); LOTS[2].material.metalness = lerp(.92, .2, defait)
-  const M = o?.P || P_(S), qp = { ...M.q }, loin = S > A.essais.b - .02 && S < (portrait ? A.charge.a : A.reseau.b + .2); if (!loin) { roues(qp, M.b); placeP(qp, ...M.b) } presente(!loin)
   // the letters go down through the floor, and come back at the end
-  LETTRES.forEach(({ m, x, z }, i) => { const e = S < A.salut.a ? 1 - part(.12 + .09 * i, .62 + .09 * i, S) : part(A.fin.a - .35 + .09 * i, A.fin.a + .2 + .09 * i, S); m.visible = e > 0; m.position.set(x, 0, z - (1 - e) * 1.06 * 790 + (o ? o.saute(i) : 0)); m.rotation.y = o ? o.penche(i) : 0 })
+  LETTRES.forEach(({ m, x, z }, i) => { const e = S < A.compact.a ? 1 - part(.12 + .09 * i, .62 + .09 * i, S) : part(A.fin.a - .35 + .09 * i, A.fin.a + .2 + .09 * i, S); m.visible = e > 0; m.position.set(x, 0, z - (1 - e) * 1.06 * 790 + (o ? o.saute(i) : 0)); m.rotation.y = o ? o.penche(i) : 0 })
   salle(S)
   if (S > A.partout.a - .1 && S < A.partout.b + .5) { if (!trace.fait) trace.trace(D_roule); trace.visible = true; trace.va(dans('partout', S)); trace.material.opacity = 1 - part(A.partout.b, A.partout.b + .4, S) }
   if (S > A.essais.a && S < A.foule.a + .1) { const x = dans('essais', S); essais.va(x, sm(0, .06, x) * (1 - sm(.88, .99, x))) }
   if (S > A.charge.a - .3 && S < A.fin.a) { const x = dans('charge', S), s = 1 - part(A.charge.b + .05, A.charge.b + .4, S); K.chargeur(900, true, part(.42, .52, x) * s, part(.45, .9, x) * s, part(A.charge.a - .3, A.charge.a + .1, S) * s, onde) }
-  // two robots: their shadows are drawn around the middle of the two
-  const seul = S < lerp(A.salut.a, A.salut.b, .3) || S > A.fin.a - .3, BO = seul ? M.b : B      // seul: the second robot is out of the picture
-  vise(v); const pres = loin ? [B[0], B[1]] : [M.b[0], M.b[1]], ecartes = Math.hypot(pres[0] - BO[0], pres[1] - BO[1]), mot = S < A.salut.a || S > A.fin.a - .5, aplat = defait > 0, vaste = mot ? 1.62 : aplat ? 1.35 : clamp((ecartes + 1700) / 3500, 1, 1.62), cx = mot ? MILIEU + 300 : (pres[0] + BO[0]) / 2, cy = mot ? 0 : (pres[1] + BO[1]) / 2, loinP = ecartes > 4200
-  contact.etendue(loinP && !mot ? 1 : Math.round(vaste * 10) / 10); const X = loinP && !mot ? BO[0] + 100 : cx, Y = loinP && !mot ? BO[1] : cy; eclaire(Math.round(X), 0, mot ? 1.5 : 1.25)
+  // the shadows are drawn around the robot, wider for the word and for the parts laid out
+  const mot = S < A.compact.a - .15 || S > A.fin.a - .5, X = mot ? MILIEU + 300 : B[0], Y = mot ? 0 : B[1]
+  contact.etendue(mot ? 1.6 : defait > 0 ? 1.4 : 1); eclaire(Math.round(X), 0, mot ? 1.5 : 1.25)
   K.niveler(petit ? 1 : 0); if (sens !== jeu) { jeu = sens; dernier = '' }
   contact.reste = false; contact.voir(X, Y, .62 * (1 - .35 * defait), .2 * (1 - .6 * defait), sombre, bouge, true, !image.court, 'film'); if (contact.reste) image.neuf = true
   rendu.shadowMap.needsUpdate = bouge; rendu.setScissorTest(false); rendu.render(scene, cam); parle(S, q)
@@ -233,18 +213,57 @@ function ouvre(S) {
   const x = d < 0 ? lerp(loin1, CHOC, 1 - (1 - r) ** 1.5) : d < .6 ? lerp(CHOC, 70, 1 - (1 - d / .6) ** 2.4) : 70 * (1 - part(4.3, 5.1, t))
   if (d < 0) { q.j5 += 5 * Math.sin(9 * t); q.j2 += 5 * Math.sin(4.2 * t) } else { const c = Math.exp(-5 * d) * Math.sin(17 * d); q.j3 += 9 * c * (1 - part(1.5, 2, d)); q.j5 -= 16 * c }
   const non = sm(2.7, 2.8, t) * (1 - sm(3.05, 3.15, t)), oui = sm(3.7, 3.8, t) * (1 - sm(4.15, 4.25, t)); q.j5 += 11 * non * Math.sin((t - 2.7) * 14) + 14 * oui * Math.sin((t - 3.7) * 13)      // it nods at the N, then at the visitor
-  const E = { q, b: [x, 0, 0] }, F = P_(S), retard = [.16, .09, 0]
-  return { P: w > 0 ? w < 1 ? mele(E, F, w) : F : E, penche: i => { const k = d - retard[i]; return k <= 0 ? 0 : -[.012, .03, .15][i] * Math.exp(-2.6 * k) * Math.abs(Math.sin(7.5 * k)) * (1 - w) }, saute: i => { const k = (d - retard[i] - .02) / .3; return k <= 0 || k >= 1 ? 0 : [34, 26, 0][i] * 4 * k * (1 - k) * (1 - w) } }
+  const E = { q, b: [x, 0, 0] }, F = D_(S), retard = [.16, .09, 0]
+  return { E: w > 0 ? w < 1 ? mele(E, F, w) : F : E, penche: i => { const k = d - retard[i]; return k <= 0 ? 0 : -[.012, .03, .15][i] * Math.exp(-2.6 * k) * Math.abs(Math.sin(7.5 * k)) * (1 - w) }, saute: i => { const k = (d - retard[i] - .02) / .3; return k <= 0 || k >= 1 ? 0 : [34, 26, 0][i] * 4 * k * (1 - k) * (1 - w) } }
 }
 
 /* ---------- the page: it draws only when something moves ---------- */
 const PISTE = $('#piste'), ZONE = $('#ecran'); let S = 0, but = 0, avant = 0, raf = 0, pret = false, finesse = 1, maxF = 1, lent = .012, nLents = 0, lastW = 0, uniteP = 600, visible = true
-function lit() { const r = PISTE.getBoundingClientRect(); visible = r.bottom > 0; but = clamp(-r.top / uniteP, 0, FIN); if (Math.abs(but - S) > 5) { S = but; sale = true } reveil() }
+function lit() {
+  const y = scrollY; visible = PISTE.getBoundingClientRect().bottom > 0
+  if (pret && Math.abs(y - yMis) > 2) { main(); x = (yMis = y) / uniteP; but = clamp(x, 0, FIN); if (Math.abs(but - S) > 5) { S = but; vS = 0; sale = true } }
+  reveil()
+}
+
+/* ---------- the pilot: left alone the page goes forward by itself, down to the figures. Any scroll takes it over, REPRISE seconds without one gives it back. The arrows go from section to section, the space bar and the button hold it ---------- */
+const PRIX = $('#prix'), CHIFFRES = $('#chiffres'), BOUTON = $('#pilote'), ALLURE = .5, ALLURES = { foule: .36, vision: .42 }, REPRISE = 3.5      // units of S per second; the crowd and what One sees have more to read
+let x = 0, vx = 0, vS = 0, yMis = 0, auto = !doux, alaMain = false, libre = Infinity, jusqua = -1, course = null, reprise = 0, finis = false      // x: how far the page has come, in units of S, past FIN under the film. libre: when it may go on. jusqua: held, it still plays the section it was sent to
+const attends = s => { libre = performance.now() + s * 1000; clearTimeout(reprise); reprise = setTimeout(() => reveil(), s * 1000 + 20) }
+function main() { course = null; vx = 0; jusqua = -1; alaMain = true; if (ouvert >= OUVERTURE) attends(REPRISE) }
+const hauteurDe = e => Math.min(e.getBoundingClientRect().top + scrollY, racine.scrollHeight - innerHeight) / uniteP
+const etapes = () => [0, ...ORDRE.slice(1, -1).map(([n]) => A[n].a + (doux ? .5 * (A[n].b - A[n].a) : .15)), FIN, hauteurDe(PRIX), hauteurDe(CHIFFRES)]
+function vers(but) { course = { x0: x, v0: vx, x1: but, t: 0, d: doux ? .001 : clamp(.8 + .3 * Math.abs(but - x), 1, 2.6) }; alaMain = false; reveil() }
+const chargee = n => finis || !['compact', 'haut', 'loin', 'dessous', ...USAGES, 'essais', 'foule', 'vision', 'reseau', 'pieces'].includes(n) || !!(SCENES[n] || (n === 'foule' ? simu : n === 'pieces' ? vol : CARTES[n]?.pret))
+function avance(dt, n) {      // one step of the pilot; true when it moves the page
+  if (course) {
+    const { x0, v0, x1, d } = course, t = course.t = Math.min(1, course.t + dt / d), X = (1 + 2 * t) * (1 - t) ** 2 * x0 + t * (1 - t) ** 2 * d * v0 + t * t * (3 - 2 * t) * x1; vx = (X - x) / Math.max(dt, .001); x = X      // it leaves at the speed it had
+    if (t === 1) { course = null; vx = 0; attends(x > FIN ? 7 : x === FIN ? 2.6 : .4) }
+  } else {
+    if (!(auto && !(alaMain && x >= FIN) || x < jusqua) || n < libre) return false
+    if (x >= FIN) { const e = etapes().slice(-2).find(e => e > x + .01); if (e === undefined) return false; vers(e); return avance(dt, n) }
+    const suit = ORDRE.find(([n]) => A[n].b > x)[0]; if (x > A[suit].a - .7 && x < A[suit].a && !chargee(suit)) { vx = 0; return false }      // its room is still on its way: loading it wakes the page up
+    alaMain = false; vx += ((ALLURES[suit] || ALLURE) - vx) * (1 - Math.exp(-2.5 * dt)); x = Math.min(FIN, x + vx * dt)
+    if (x === FIN) { vx = 0; attends(2.6) } else if (!auto && x >= jusqua) { vx = 0; jusqua = -1 }
+  }
+  yMis = x * uniteP; scrollTo(0, yMis); but = S = clamp(x, 0, FIN); vS = x < FIN ? vx : 0; return true
+}
+function pause(p) { auto = !p; jusqua = -1; if (p) vx = 0; else { libre = 0; alaMain = false } BOUTON.classList.toggle('arret', p); BOUTON.setAttribute('aria-label', p ? EN ? 'Play' : 'Lecture' : 'Pause'); reveil() }
+BOUTON.hidden = doux; BOUTON.addEventListener('click', () => pause(auto))
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || !pret) return
+  if (e.key === ' ' && !doux && !e.shiftKey && !e.target.closest?.('a, button') && x <= FIN) { e.preventDefault(); if (!e.repeat) pause(auto); return }
+  const sens = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[e.key]; if (!sens) return
+  const l = etapes(), d = course ? course.x1 : x, i = sens > 0 ? l.findIndex(e => e > d + .02) : l.findLastIndex(e => e < d - (course ? .02 : .35)), bas = x > FIN + .02 && (sens > 0 ? PRIX.getBoundingClientRect().bottom > innerHeight + 4 : x > l.at(-1) + .02)      // bas: more to read in what is on the screen, the arrow scrolls as anywhere else
+  if (i < 0 || (bas && !course)) return
+  e.preventDefault(); if (e.repeat && course) return
+  vers(l[i]); if (!auto && i > 0 && i <= ORDRE.length - 2) jusqua = A[ORDRE[i][0]].b
+})
+for (const n of ['wheel', 'touchstart', 'touchmove']) addEventListener(n, e => { if (!e.target.closest?.('#pilote')) main() }, { passive: true })
 function taille(force) {
   const w = innerWidth, h = ZONE.clientHeight; if (!force && petit && w === lastW && Math.abs(h - H) < 160) return
   lastW = W = w; H = h; portrait = W / H < .9; uniteP = UNITE * H; PISTE.style.height = Math.round(FIN * uniteP + H) + 'px'; COTES.setAttribute('viewBox', `0 0 ${W} ${H}`); racine.classList.toggle('debout', portrait)
   maxF = Math.min(devicePixelRatio, 2); finesse = force ? maxF : Math.min(finesse, maxF); rendu.setPixelRatio(finesse); rendu.setSize(W, H, false);
-  cadres(); zone.mesure(); contact.sale(); trace.fait = false; image.neuf = sale = true; lit()
+  cadres(); zone.mesure(); contact.sale(); trace.fait = false; image.neuf = sale = true; if (pret && x <= FIN) scrollTo(0, yMis = x * uniteP); lit()      // the same place in the film, turned or resized
 }
 function pixels(f) { finesse = f; rendu.setPixelRatio(f); rendu.setSize(W, H, false); contact.sale(); image.neuf = sale = true }
 let plein = 0
@@ -252,15 +271,17 @@ function ajuste(dt) {      // a machine that cannot keep up gets fewer pixels, a
   lent += (dt - lent) * .06; if (plein < 0 || lent < .024) { nLents = 0; return } if (++nLents < 25) return
   if (finesse > 1.25) { plein ||= lent; pixels(Math.max(1.25, finesse - .25)) } else if (plein && lent > .93 * plein) { plein = -1; pixels(maxF) } nLents = 0; lent = .014
 }
+const RAIDEUR = 9
 function reveil() { if (!pret || raf || document.hidden) return; avant = performance.now(); raf = requestAnimationFrame(boucle) }
 function boucle(n) {
   const vrai = Math.max(0, (n - avant) / 1000), dt = Math.min(.05, vrai); avant = n; raf = 0
-  if (S !== but) { S = doux ? but : S + (but - S) * (1 - Math.exp(-7.5 * dt)); if (Math.abs(but - S) < .0006) S = but; sale = true }
-  if (ouvert < OUVERTURE) { ouvert = doux ? OUVERTURE : Math.min(OUVERTURE, ouvert + dt); racine.classList.toggle('la', ouvert > 3.4); sale = true }
+  const seule = avance(dt, n), va = seule || S !== but; if (va) sale = true
+  if (!seule && S !== but) { if (doux) S = but; else { const e = S - but, k = (vS + RAIDEUR * e) * dt, f = Math.exp(-RAIDEUR * dt); vS = (vS - RAIDEUR * k) * f; S = but + (e + k) * f; if (Math.abs(but - S) < .0006 && Math.abs(vS) < .004) { S = but; vS = 0 } } }      // a spring that never overshoots: the speed has no jump either, from one notch of the wheel to the next
+  if (ouvert < OUVERTURE) { ouvert = doux ? OUVERTURE : Math.min(OUVERTURE, ouvert + dt); racine.classList.toggle('la', ouvert > 3.4); sale = true; if (ouvert === OUVERTURE) attends(1.6) }
   const foule = S >= A.foule.a && S < A.foule.b + .05 && simu && !doux, onduls = S > A.charge.a + .8 && S < A.charge.b + .4 && !doux; if (onduls) { onde = (onde + dt * .55) % 1; sale = true } if (foule) sale = true
-  if (file.length && !(S !== but && (image.un = !image.un))) { file.shift()(); image.neuf = sale = true }      // what an act will need, given to the graphics card one piece per picture
-  if (sale && visible) { sale = false; image.court = S !== but || onduls; image(S, dt); if (image.neuf) sale = true; if (vrai > .003 && vrai < .08) foule ? simu.dens < finesse && pixels(simu.dens) : ajuste(vrai) }
-  if ((sale && visible) || S !== but || file.length || ((foule || onduls) && visible) || ouvert < OUVERTURE) { if (!document.hidden && !raf) raf = requestAnimationFrame(boucle) }
+  if (file.length && !(va && (image.un = !image.un))) { file.shift()(); image.neuf = sale = true }      // what an act will need, given to the graphics card one piece per picture
+  if (sale && visible) { sale = false; image.court = va || onduls; image(S, dt); if (image.neuf) sale = true; if (vrai > .003 && vrai < .08) foule ? simu.dens < finesse && pixels(simu.dens) : ajuste(vrai) }
+  if ((sale && visible) || seule || course || S !== but || file.length || ((foule || onduls) && visible) || ouvert < OUVERTURE) { if (!document.hidden && !raf) raf = requestAnimationFrame(boucle) }
 }
 addEventListener('scroll', lit, { passive: true }); addEventListener('resize', () => taille(false)); document.addEventListener('visibilitychange', () => { if (!document.hidden) reveil() })
 
@@ -278,7 +299,7 @@ const prets = (async () => {
   await import('../simulation.js').then(m => {
     const e = $('#foule canvas'), boite = $('#foule'); e.getContext = () => MUET; boite.getBoundingClientRect = () => { const h = e.clientHeight || H; return { height: .88 * h + 1000, top: .12 * h - 1000 * dans('foule', S), bottom: 1 } }
     return m.default({ ...commun, lire: brut, niveau3: K.niveau3, place: (q, ...b) => { depart = { x: b[0], y: b[1], q: { ...q } }; place(q, ...b) }, eclaire: x => eclaire(x), doux, petit }, boite)
-  }).then(async v => { simu = v; await amorce(() => { presente(false); contact.etendue(1); v.temps = 0; const h = toile.height; v.dessine(0, MUET, toile.width, h) }); cadres(); image.neuf = sale = true; reveil() }).catch(e => console.warn('foule', e))
-  for (const n of ['vision', 'reseau']) await V.monte(n).then(async c => { c.g.visible = false; await V.chauffe(n); c.pret = true }).catch(e => console.warn(n, e)); await V.monte('reparer').then(c => { vol = c.vol }); image.neuf = sale = true; reveil()
-})()
-window.DUO = { A, FIN, get S() { return S }, va(x) { S = but = x; ouvert = OUVERTURE; racine.classList.add('la'); image.neuf = true; image(x, 0); if (image.neuf) image(x, 0) }, prets, ouvre(t, x = 0) { ouvert = t; S = but = x; image.neuf = true; image(x, 0) }, uniteP: () => uniteP, D: x => D_(x), P: x => P_(x), vue, SCENES, simu: () => simu, rendu }
+  }).then(async v => { simu = v; await amorce(() => { contact.etendue(1); v.temps = 0; const h = toile.height; v.dessine(0, MUET, toile.width, h) }); cadres(); image.neuf = sale = true; reveil() }).catch(e => console.warn('foule', e))
+  for (const n of ['vision', 'reseau']) await V.monte(n).then(async c => { c.g.visible = false; await V.chauffe(n); c.pret = true; reveil() }).catch(e => console.warn(n, e)); await V.monte('reparer').then(c => { vol = c.vol }); image.neuf = sale = true; reveil()
+})().finally(() => { finis = true; reveil() })
+window.DUO = { A, FIN, get S() { return S }, va(x) { auto = false; course = null; S = but = x; ouvert = OUVERTURE; racine.classList.add('la'); image.neuf = true; image(x, 0); if (image.neuf) image(x, 0) }, prets, get x() { return x }, get auto() { return auto }, ouvre(t, x = 0) { auto = false; ouvert = t; S = but = x; image.neuf = true; image(x, 0) }, uniteP: () => uniteP, D: x => D_(x), vue, SCENES, simu: () => simu, rendu }
