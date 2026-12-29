@@ -13,13 +13,18 @@ const UNITE = .62, A = {}, ORDRE = [['mot', 0, .3], ['salut', 1, 1.7], ['compact
 { let s = 0; for (const [n, d, l] of ORDRE) { A[n] = { n, a: s += d, b: s += l } } }
 const FIN = A.fin.b, dans = (n, S) => clamp((S - A[n].a) / (A[n].b - A[n].a), 0, 1), USAGES = ['jouets', 'tables', 'lave_vaisselle', 'linge']
 
-/* ---------- the word: LINO, in mm. Its O is the robot. The L, the I and the N are those of the logo (its own outline, the same as in index.html), at the size where its O is the ring of the robot, and as far apart ---------- */
-const RG = { cz: 462, R: 309 }, MM = 2 * RG.R / 83.67, matL = new T.MeshStandardMaterial({ color: '#2a2a2c', roughness: .5, clippingPlanes: [new T.Plane(new V3(0, 0, 1), 0)], clipShadows: true }), GAUCHE = (9.02 - 323.54) * MM, CHOC = (237.53 - 323.54) * MM + RG.R      // where the L starts, from the middle of its O; where the robot is when its ring touches the N
+/* ---------- the word: LINO, in mm. Its O is the robot. The L, the I and the N are those of the logo (its own outline, the same as in index.html), at the size where its O is the ring of the robot, and as far apart.
+   With ?logo=clair the letters are off-white, as in the film of the home page. With ?logo=one (ROND) they are too, and the word is the one of the home page: round, the i and the n standing on the long foot of the L ---------- */
+const ROND = document.documentElement.classList.contains('rond'), EP = 96, RG = { cz: 462, R: 309 }, MM = 2 * RG.R / 83.67, matL = new T.MeshStandardMaterial({ color: document.documentElement.classList.contains('clair') ? '#f3f2ef' : '#2a2a2c', roughness: .5, clippingPlanes: [new T.Plane(new V3(0, 0, 1), 0)], clipShadows: true }), GAUCHE = ROND ? -1425 : (9.02 - 323.54) * MM, CHOC = ROND ? -88 : (237.53 - 323.54) * MM + RG.R      // where the L starts, from the middle of its O; where the robot is when its ring touches the N (ROND: when its base touches the foot of the L)
 const LETTRES = (() => {
   const L = 'M9.02 84H58.41V73.28H21.49V2.52H9.02Z', I = 'M118.82 2.52H106.35V84H118.82Z', N = 'M170.87 84H183.5V40.52C183.5 36.31 183.06 27.89 182.57 17.66C188.48 28.6 191.59 34.23 195.59 40.63L223.09 84H237.53V2.52H224.9V48.89C224.9 53.59 225.12 61.2 225.72 69.07C222.11 61.25 218.45 55.07 215.93 51.02L185.25 2.52H170.87Z'
   const forme = (d, x0) => { const s = new T.Shape(), X = x => (x - x0) * MM, Y = y => (84 - y) * MM; let x = 0, y = 0; for (const [, c, n] of d.matchAll(/([MHVLC])([^A-Z]+)/g)) { const v = n.trim().split(/[ ,]+/).map(Number); if (c === 'H') x = v[0]; else if (c === 'V') y = v[0]; else [x, y] = v.slice(-2); if (c === 'M') s.moveTo(X(x), Y(y)); else if (c === 'C') s.bezierCurveTo(X(v[0]), Y(v[1]), X(v[2]), Y(v[3]), X(x), Y(y)); else s.lineTo(X(x), Y(y)) } s.closePath(); return s }
   const geo = s => { const g = new T.ExtrudeGeometry(s, { depth: 88, bevelEnabled: true, bevelThickness: 12, bevelSize: 10, bevelOffset: -10, bevelSegments: 3, curveSegments: 16 }); g.translate(0, 0, -44); g.rotateX(Math.PI / 2); return g }
-  return [[L, 9.02], [I, 106.35], [N, 170.87]].map(([d, x0]) => { const m = new T.Mesh(geo(forme(d, x0)), matL); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; monde.add(m); return { m, x: (x0 - 323.54) * MM, z: RG.cz - RG.R + 1.09 * MM } })
+  const trait = f => { const s = new T.Shape(); f(s); return s }, boite = (x0, x1, y0, y1) => trait(s => { s.moveTo(x0, y0); s.lineTo(x1, y0); s.lineTo(x1, y1); s.lineTo(x0, y1); s.lineTo(x0, y0) })
+  const n = h => trait(s => { const l = 540, Ro = l / 2, Ri = Ro - EP, c = h - Ro; s.moveTo(0, 0); s.lineTo(EP, 0); s.lineTo(EP, c); s.absarc(Ro, c, Ri, Math.PI, 0, true); s.lineTo(l - EP, 0); s.lineTo(l, 0); s.lineTo(l, c); s.absarc(Ro, c, Ro, 0, Math.PI - Math.acos((Ro - EP) / Ro), false); s.lineTo(EP, h); s.lineTo(0, h); s.lineTo(0, 0) })
+  const l = () => trait(s => { s.moveTo(0, 0); s.lineTo(1012, 0); s.lineTo(1012, EP); s.lineTo(EP, EP); s.lineTo(EP, 770); s.lineTo(0, 770); s.lineTo(0, 0) })
+  const mot = ROND ? [[l(), -1425, 1], [[boite(0, EP, 0, 439), boite(0, EP, 511, 607)], -1189, 164], [n(607), -953, 164]] : [[L, 9.02], [I, 106.35], [N, 170.87]].map(([d, x0]) => [forme(d, x0), (x0 - 323.54) * MM, RG.cz - RG.R + 1.09 * MM])
+  return mot.map(([s, x, z]) => { const m = new T.Mesh(geo(s), matL); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; monde.add(m); return { m, x, z } })
 })()
 
 /* ---------- the scenes of the home page ---------- */
@@ -54,7 +59,7 @@ function cadres() {
   const f = W / H, F = Math.min(f, .55), axes = $('#axes'), large = Math.max(1, 1.5 / f), v = (l, p) => { const o = portrait ? { ...l, dx: 0, dy: .11, ...p, h: Math.max((p?.w || 1500) / F, p?.h || 0) } : { dx: .17, dy: .03, ...l, h: l.h * large }; return { dx: 0, dy: 0, ...o } }
   CARTES.hauteur.large.loin = portrait ? -480 : -900; V.forme(CARTES.hauteur, false)
   // the word, in the middle. The same sizes are in presentation.css, for the letters of the loader (#attente)
-  const mot = { c: [MILIEU, 0, 386], az: -90, el: 3, h: Math.max(2650 / (portrait ? .86 : .62) / f, 2400), dx: 0, dy: portrait ? -.03 : -.02 }
+  const mot = { c: [MILIEU, 0, 386], az: -90, el: 3, h: Math.max((325 - GAUCHE) / (portrait ? .86 : .62) / f, 2400), dx: 0, dy: portrait ? -.03 : -.02 }
   const R = [depart.x, depart.y], de = ([x, y, z]) => [x + R[0], y + R[1], z]
   vues = {
     mot, salut0: v({ c: [-450, 0, 760], az: -86, el: 6, h: 2650, dx: .17, dy: .11 }, { c: [-520, 0, 700], w: 2350, dx: .2, dy: .12 }), salut: v({ c: [-450, 0, 760], az: -86, el: 6, h: 2650, dx: 0, dy: .11 }, { c: [-520, 0, 700], w: 2350, dy: .12 }),
@@ -223,18 +228,18 @@ function image(S, dt) {
 }
 const D_roule = u => { const e = (a, b) => part(a, b, u); return [700 * e(0, .24) - 700 * e(.78, 1), -560 * e(.25, .5) + 560 * e(.78, 1)] }
 // the opening: L, I, N are there, the O is missing. It comes from the right, rolling, backwards and looking elsewhere: it bumps into the N, which rocks, has a look at it, then at the visitor, and folds itself up into the O
-const DEPART = .35, HEURT = 1.75, ARRIVE = (() => {
-  const g = (r, z, f, j2, k) => ({ j1: 180, ...bras({ r, z, f, haut: false }), j2, j6: 0, j7: 30, ...k }), AILLEURS = g(620, 780, -8, -44), SURSAUT = g(540, 900, 20, -56, { j7: 85 }), LUI = g(490, 640, -4, -146, { j7: 20 }), VOUS = g(560, 720, 6, -84, { j7: 60 })
+const DEPART = .35, HEURT = 1.75, RECUL = ROND ? 135 : 70, ARRIVE = (() => {
+  const g = (r, z, f, j2, k) => ({ j1: 180, ...bras({ r, z, f, haut: false }), j2, j6: 0, j7: 30, ...k }), AILLEURS = g(620, 780, -8, -44), SURSAUT = g(540, 900, 20, -56, { j7: 85 }), LUI = ROND ? g(430, 660, -4, -122, { j7: 20 }) : g(490, 640, -4, -146, { j7: 20 }), VOUS = g(560, 720, 6, -84, { j7: 60 })
   return [[-9, HEURT, AILLEURS], [HEURT + .22, HEURT + .3, SURSAUT], [2.6, 3.15, LUI], [3.65, 4.25, VOUS], [5.3, 99, PLI]].map(([a, b, q]) => [a, b, () => ({ q, b: [0, 0, 0] })])
 })()
 const arrive = suite(ARRIVE)
 function ouvre(S) {
   const t = ouvert, d = t - HEURT, w = part(.02, .55, S), r = clamp((t - DEPART) / (HEURT - DEPART), 0, 1), e = arrive(t), q = { ...e.q }
-  const x = d < 0 ? lerp(loin1, CHOC, 1 - (1 - r) ** 1.5) : d < .6 ? lerp(CHOC, 70, 1 - (1 - d / .6) ** 2.4) : 70 * (1 - part(4.3, 5.1, t))
+  const x = d < 0 ? lerp(loin1, CHOC, 1 - (1 - r) ** 1.5) : d < .6 ? lerp(CHOC, RECUL, 1 - (1 - d / .6) ** 2.4) : RECUL * (1 - part(4.3, 5.1, t))
   if (d < 0) { q.j5 += 5 * Math.sin(9 * t); q.j2 += 5 * Math.sin(4.2 * t) } else { const c = Math.exp(-5 * d) * Math.sin(17 * d); q.j3 += 9 * c * (1 - part(1.5, 2, d)); q.j5 -= 16 * c }
   const non = sm(2.7, 2.8, t) * (1 - sm(3.05, 3.15, t)), oui = sm(3.7, 3.8, t) * (1 - sm(4.15, 4.25, t)); q.j5 += 11 * non * Math.sin((t - 2.7) * 14) + 14 * oui * Math.sin((t - 3.7) * 13)      // it nods at the N, then at the visitor
-  const E = { q, b: [x, 0, 0] }, F = P_(S), retard = [.16, .09, 0]
-  return { P: w > 0 ? w < 1 ? mele(E, F, w) : F : E, penche: i => { const k = d - retard[i]; return k <= 0 ? 0 : -[.012, .03, .15][i] * Math.exp(-2.6 * k) * Math.abs(Math.sin(7.5 * k)) * (1 - w) }, saute: i => { const k = (d - retard[i] - .02) / .3; return k <= 0 || k >= 1 ? 0 : [34, 26, 0][i] * 4 * k * (1 - k) * (1 - w) } }
+  const E = { q, b: [x, 0, 0] }, F = P_(S), retard = ROND ? [0, .07, 0] : [.16, .09, 0], tourne = ROND ? [.006, .05, .13] : [.012, .03, .15], bond = ROND ? [0, 46, 30] : [34, 26, 0]
+  return { P: w > 0 ? w < 1 ? mele(E, F, w) : F : E, penche: i => { const k = d - retard[i]; return k <= 0 ? 0 : -tourne[i] * Math.exp(-2.6 * k) * Math.abs(Math.sin(7.5 * k)) * (1 - w) }, saute: i => { const k = (d - retard[i] - .02) / .3; return k <= 0 || k >= 1 ? 0 : bond[i] * 4 * k * (1 - k) * (1 - w) } }
 }
 
 /* ---------- the page: it draws only when something moves ---------- */
