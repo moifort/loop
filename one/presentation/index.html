@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lino One, la présentation</title>
+<meta name="description" content="Deux robots Lino One. Le premier présente, le second fait la démo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-430 -332 860 860'%3E%3Cg fill='%231d1d1f'%3E%3Ccircle r='256' fill='none' stroke='%231d1d1f' stroke-width='106'/%3E%3Cpath d='M123 270H185V347H291Q309 347 309 365V450A56 56 0 0 1 198 433H-198A56 56 0 0 1 -309 450V365Q-309 347 -291 347H123Z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="presentation.css">
+<link rel="preload" href="../attente.webp" as="image" fetchpriority="high">
+<link rel="modulepreload" href="../vendor/three.js">
+<link rel="preload" href="../robot.json" as="fetch" crossorigin>
+<link rel="preload" href="../robot.bin" as="fetch" crossorigin>
+</head>
+<body>
+
+<div id="attente" role="status" aria-label="Chargement"><div class="anneau">
+  <svg class="piste" viewBox="-320 -320 640 640"><path d="M0 261 A261 261 0 0 0 0 -261 A261 261 0 0 0 0 261" pathLength="1"/></svg>
+  <img src="../attente.webp" alt="" width="1000" height="1164">
+</div></div>
+<script>
+// The loader: the real robot appears all around its ring as the page loads (attente.webp, a picture of the film's first frame), then the same one takes over in 3D
+(() => {
+  const A = document.getElementById('attente'), boite = A.querySelector('.anneau'), img = A.querySelector('img'), calme = matchMedia('(prefers-reduced-motion: reduce)').matches
+  let o = 0, w = 0, but = .04, av = 0, fini, vite = false, masque = ''      // o: how much of the ring is uncovered, from the bottom up the right side
+  window.chargement = { va(x) { but = Math.max(but, x) }, fini: new Promise(r => fini = r) }
+  img.decode().then(() => { if (!vite) img.classList.add('la') }, () => {})
+  const montre = p => { const m = ((1 - p) * 408 - 48).toFixed(1) + 'deg'; if (m !== masque) { masque = m; boite.style.setProperty('--a', m); boite.style.setProperty('--b', Math.max(0, Math.min(1, (p - .8) * 6)).toFixed(3)) } }
+  requestAnimationFrame(function k(t) {
+    const dt = Math.min(.034, (t - (av || t)) / 1000); av = t
+    if (but >= 1) { vite = !calme && o < .92; if (vite) A.classList.add('vite'); else montre(1); fini(); return }
+    if (calme) o = but
+    else { const v = Math.min(.73, Math.max(0, but * .97 - o) * 3.4); w += (v - w) * (1 - Math.exp(-7 * dt)); o += w * dt }
+    montre(o); requestAnimationFrame(k)
+  })
+})()
+</script>
+
+
+<main>
+  <!-- the whole presentation holds on one screen that stays in place while the page goes by (#piste is tall, #ecran is sticky). data-acte, data-de, data-a: when the words are there, in shares of an act of presentation.js -->
+  <div id="piste"><div id="ecran">
+    <i class="fond"></i><i id="blanc"></i><i id="nuit"></i><canvas id="toile" aria-hidden="true"></canvas><i id="voile"></i>
+    <svg id="cotes" class="cotes" aria-hidden="true"><g style="opacity:0"><path/><text/></g><g style="opacity:0"><path/><text/></g><g style="opacity:0"><path/><text/></g></svg>
+    <svg id="reperes" class="cotes" aria-hidden="true" preserveAspectRatio="none"><g style="opacity:0"><path/><text/></g><g style="opacity:0"><path/><text/></g><g style="opacity:0"><path/><text/></g><g style="opacity:0"><path/><text/></g><g style="opacity:0"><path/><text/></g><g style="opacity:0"><path/><text/></g><g style="opacity:0"><path/><text/></g><g style="opacity:0"><path/><text/></g><g style="opacity:0"><path/><text/></g><g style="opacity:0"><path/><text/></g></svg>
+    <h1>Lino One</h1>
+    <p class="signe" data-acte="mot" data-de="-1" data-a=".9"><span><span data-en="The first consumer robot made&nbsp;in&nbsp;France">Le premier robot grand public made&nbsp;in&nbsp;France</span>&nbsp;<svg class="drapeau" viewBox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"/><path fill="#000091" d="M0 0h10v20H0z"/><path fill="#e1000f" d="M20 0h10v20H20z"/></svg></span><svg class="fleche" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></p>
+    <div class="bloc centre" data-acte="salut" data-de="-0.2" data-a="0.44"><h2 data-en="I do the&nbsp;talking.">Moi, je&nbsp;présente.</h2></div>
+    <div class="bloc centre" data-acte="salut" data-de="0.52" data-a="1.05"><h2 data-en="He does the&nbsp;demo.">Lui, il fait la&nbsp;démo.</h2></div>
+    <div class="bloc " data-acte="compact" data-de="-0.12" data-a="0.52"><h2 data-en="Folded, 77&nbsp;cm.">Plié, 77&nbsp;cm.</h2><p data-en="65 × 27&nbsp;cm on the floor.">65 × 27&nbsp;cm au sol.</p></div>
+    <div class="bloc " data-acte="compact" data-de="0.6" data-a="1.1"><h2 data-en="Unfolded, 1.29&nbsp;m.">Déplié, 1,29&nbsp;m.</h2><p data-en="The trunk swings up, the arm follows.">Le buste bascule, le bras suit.</p></div>
+    <div class="bloc " data-acte="haut" data-de="-0.08" data-a="0.4"><h2 data-en="Down low.">En bas.</h2><p data-en="It picks a ball up off the floor.">Il prend une balle par terre.</p></div>
+    <div class="bloc " data-acte="haut" data-de="0.5" data-a="1.08"><h2 data-en="Up high.">En haut.</h2><p data-en="It puts it down at 1.80&nbsp;m.">Il la pose à 1,80&nbsp;m.</p></div>
+    <div class="bloc " data-acte="loin" data-de="-0.12" data-a="1.12"><h2 data-en="Far.">Loin.</h2><p data-en="A mug 80&nbsp;cm from the edge of the table. It carries up to 500&nbsp;g.">Un mug à 80&nbsp;cm du bord de la table. Il porte jusqu’à 500&nbsp;g.</p></div>
+    <div class="bloc " data-acte="dessous" data-de="-0.12" data-a="1.12"><h2 data-en="Underneath.">Dessous.</h2><p data-en="A sofa 12&nbsp;cm off the floor. It slides its arm under and gets the ball back.">Un canapé à 12&nbsp;cm du sol. Il passe le bras et récupère la balle.</p></div>
+    <div class="bloc " data-acte="partout" data-de="-0.12" data-a="1.12"><h2 data-en="Every which way.">Dans tous les sens.</h2><p data-en="Four Mecanum wheels. It drives forward, slides sideways, turns on the spot.">Quatre roues Mecanum. Il avance, il glisse sur le côté, il tourne sur place.</p></div>
+    <div class="bloc " data-acte="jouets linge" data-de="-0.3" data-a="1.2"><h2 data-en="What it does by late&nbsp;2028.">Ce qu’il fait fin&nbsp;2028.</h2><ul id="usages"><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.3 3.3 6.4-7.2" pathLength="1"/></svg><span data-en="Put away toys, clothes, things">Ranger les jouets, les vêtements, les objets</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.3 3.3 6.4-7.2" pathLength="1"/></svg><span data-en="Wipe surfaces and dust">Essuyer les surfaces et la poussière</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.3 3.3 6.4-7.2" pathLength="1"/></svg><span data-en="Clear the table, handle the dishes">Débarrasser la table, gérer la vaisselle</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.3 3.3 6.4-7.2" pathLength="1"/></svg><span data-en="Load and empty the washing machine">Remplir et vider le lave-linge</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.3 3.3 6.4-7.2" pathLength="1"/></svg><span data-en="Clean the windows">Nettoyer les vitres</span></li></ul></div>
+    <div class="bloc " data-acte="essais" data-de="-0.12" data-a="0.97"><h2 data-en="It trains on its&nbsp;own.">Il s’entraîne tout&nbsp;seul.</h2><p data-en="In a simulator. It tries a gesture, scores it, and starts again.">Dans un simulateur. Il essaie un geste, le note, et recommence.</p></div>
+    <div class="bloc sens" data-acte="vision" data-de="0.03" data-a="1.06"><h2 data-en="What it sees.">Ce qu’il voit.</h2><ul><li data-en="360° LiDAR">LiDAR à 360°</li><li data-en="Depth camera">Caméra de profondeur</li><li data-en="Camera in the hand">Caméra dans la main</li></ul></div>
+    <div class="bloc " data-acte="reseau" data-de="0.02" data-a="1.08"><h2 data-en="<span data-compte=&quot;reseau 0 .6 54&quot;>0</span>&nbsp;m of wire."><span data-compte="reseau 0 .6 54">0</span>&nbsp;m de fil.</h2><p data-en="Orders leave the computer and run all the way to the fingers.">Les ordres partent du calculateur et vont jusqu’aux doigts.</p></div>
+    <div class="bloc " data-acte="pieces" data-de="-0.06" data-a="1.0"><h2 data-en="<span data-compte=&quot;pieces .04 .5 296&quot;>0</span> parts."><span data-compte="pieces .04 .5 296">0</span> pièces.</h2><p data-en="Screws included. Remove a few screws, and the part is swapped.">Vis comprises. Quelques vis à retirer, et la pièce est changée.</p></div>
+    <div class="bloc " data-acte="charge" data-de="0.3" data-a="1.1"><h2 data-en="<span data-compte=&quot;charge .45 .9 8&quot;>0</span>&nbsp;hours."><span data-compte="charge .45 .9 8">0</span>&nbsp;heures.</h2><p data-en="Then it goes back to charge on its own, with no cable.">Puis il rentre seul se recharger, sans fil.</p></div>
+    <!-- the crowd (../simulation.js): its first words are those of the act before, here they only hold their place -->
+    <div id="foule"><div class="ecran"><canvas aria-hidden="true"></canvas></div>
+      <div class="dit vide" aria-hidden="true"><h2>&nbsp;</h2><p>&nbsp;</p></div>
+      <div class="dit"><h2 data-en="About <b>250</b> million <br>simulated gestures, <br>or <b>80</b> years of training.">Environ <b>250</b> millions <br>de gestes simulés, <br>soit <b>80</b> ans d’entraînement.</h2></div>
+      <div class="dit"><h2 data-en="In thousands of <br>different rooms.<b hidden></b>">Dans des milliers <br>de pièces différentes.<b hidden></b></h2><p data-en="Kitchens, living rooms, bedrooms. Before it comes into yours.">Des cuisines, des salons, des chambres. Avant d’arriver chez vous.</p></div>
+    </div>
+    <!-- the real angles of the joints, as the gestures go -->
+    <div id="axes" data-acte="haut dessous" data-de="-.1" data-a="1.12" aria-hidden="true"><ul><li><span data-en="Trunk">Buste</span><b>0°</b><u><i></i></u></li><li><span data-en="Turret">Tourelle</span><b>0°</b><u><i></i></u></li><li><span data-en="Shoulder">Épaule</span><b>0°</b><u><i></i></u></li><li><span data-en="Elbow">Coude</span><b>0°</b><u><i></i></u></li><li><span data-en="Wrist">Poignet</span><b>0°</b><u><i></i></u></li><li><span data-en="Roll">Rotation</span><b>0°</b><u><i></i></u></li><li><span data-en="Gripper">Pince</span><b>0°</b><u><i></i></u></li></ul></div>
+  </div></div>
+
+  <section id="chiffres">
+    <!-- the same figures as on the home page: change them on both -->
+    <h2 data-en="The numbers.">Les chiffres.</h2>
+    <dl>
+      <div><dt data-en="Folded">Replié</dt><dd>65 × 27 × 77 cm</dd></div>
+      <div><dt data-en="Unfolded">Déplié</dt><dd data-en="1.29 m tall">1,29 m de haut</dd></div>
+      <div><dt data-en="Arm">Bras</dt><dd data-en="72 cm, 500 g, places up to 1.80 m high">72 cm, 500 g, pose jusqu’à 1,80 m</dd></div>
+      <div><dt data-en="Weight">Poids</dt><dd data-en="18 kg, 8 kg of it ballast">18 kg, dont 8 kg de lest</dd></div>
+      <div><dt data-en="Mechanics">Mécanique</dt><dd data-en="296 parts, screws included">296 pièces, vis comprises</dd></div>
+      <div><dt data-en="Wiring">Câblage</dt><dd data-en="54 m of wire">54 m de fil</dd></div>
+      <div><dt data-en="Battery">Batterie</dt><dd>Lithium-ion, 12 V, 30 Ah</dd></div>
+      <div><dt data-en="Battery life">Autonomie</dt><dd data-en="8 h, wireless charging">8 h, recharge par induction</dd></div>
+    </dl>
+  </section>
+</main>
+
+<noscript><p class="secours">Cette page montre One en 3D. Il faut activer JavaScript pour la voir. / This page shows One in 3D. Please enable JavaScript.</p></noscript>
+<script>
+// French if the browser prefers fr*, English otherwise (?lang=en or ?lang=fr overrides). Each text carries its English in data-en
+(() => {
+  const qs = new URLSearchParams(location.search).get('lang'), lang = qs || (navigator.languages && navigator.languages[0]) || navigator.language || ''
+  if (/^fr\b/i.test(lang)) return
+  window.__EN = true; document.documentElement.lang = 'en'; document.title = 'Lino One, the presentation'
+  document.querySelector('meta[name="description"]').content = 'Two Lino One robots. The first one presents, the second one does the demo.'
+  for (const e of document.querySelectorAll('[data-en]')) e.innerHTML = e.dataset.en
+})()
+</script>
+<script type="module" src="presentation.js"></script>
+</body>
+</html>

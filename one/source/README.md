@@ -64,3 +64,16 @@
 `window.ONE.va(12.5)` shows the film at a given second, `ONE.joue(12.5)` plays it from there.
 
 A change to the arm's path is checked twice: against the sets, and against the robot itself on the CAD. The wrist (`j5`) stays under 100 degrees.
+
+## The scroll presentation (`one/presentation/`)
+
+A second page, with no menu and no order button. The two o's of « lino one » are two robots: the first presents, the second does the demo. It ends with the figures.
+
+- It uses `one/`'s robot, rooms, `cartes.js`, `vision.js`, `reseau.js` and `simulation.js` as they are: change one of those and check both pages. `moteur.js` is the drawing part of `one.js`, taken out of it and able to draw two robots: a change of light or material in `one.js` has to be copied there.
+- Everything is a function of `S`, the scroll counted in units of 0.62 screen (`UNITE`). Only the opening, the crowd and the waves of the charger follow the clock.
+- `ORDRE` in `presentation.js` lists the acts, with the pause before each one and its length: that is where a chapter gets longer, shorter or moves. `cadres` holds the cameras (wide, tall), `peuple` what each robot does: `D_` the one of the demo, `P_` the one who presents, placed by where it stands in the picture (`coin`).
+- The words are in `index.html`: `data-acte`, then `data-de` and `data-a` (from 0 to 1 in the act) say when they are in sight, `data-en` holds the English.
+- On a phone there is no room for two in most acts: the one who presents only shows up in those of `LARGES` and in the opening, the training and the charge.
+- The five use cases are the table of late 2028. « Nettoyer les vitres » has no tick and no demo.
+- « Les chiffres » is the same table as on the home page: change both.
+- In the console, `DUO.va(12)` shows a given `S`, `DUO.A` where each act starts and ends.
