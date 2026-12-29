@@ -1,11 +1,11 @@
-// One presents itself, by the scroll. Two robots: the first O of « LINO ONE » presents (P_), the second one does things (D_).
+// One presents itself, by the scroll. Two robots: the O of « LINO » presents (P_), the second one comes in after it and does things (D_).
 // Everything is a pure function of S, how far the page has come, in units of UNITE screens: scrolling back plays it backwards. Only the opening, the crowd and the waves of the charger follow the time.
 // The gestures, the rooms and the measures are those of the cards of the home page (../cartes.js), the crowd is ../simulation.js: a change there shows here too.
 import * as K from './moteur.js'
 import cartes, { CARTES } from '../cartes.js'
 import { camera as camVision } from '../vision.js'
 const { T, $, $$, clamp, lerp, V3, M4, rad, doux, petit, sm, adouci, piste, bras, PLI, JOINTS, C, LI, LOTS, nomL, LOCG, CHOSES, pose, place, placeP, presente, contact, eclaire, rendu, scene, monde, cam, toile, sombre, souffle } = K
-const EN = !!window.__EN, racine = document.documentElement, OR = '#f0a038', part = (a, b, x) => adouci(clamp((x - a) / (b - a), 0, 1)), deg = Math.PI / 180
+const EN = !!window.__EN, racine = document.documentElement, OR = '#ff5a14', part = (a, b, x) => adouci(clamp((x - a) / (b - a), 0, 1)), deg = Math.PI / 180
 
 /* ---------- the acts, in their order: [name, the way that leads to it, how long it is] ---------- */
 const UNITE = .62, A = {}, ORDRE = [['mot', 0, .3], ['salut', 1, 1.7], ['compact', .8, 2], ['haut', .9, 2.8], ['loin', .9, 1.5], ['dessous', .9, 1.6], ['partout', .8, 1.9],
@@ -13,13 +13,13 @@ const UNITE = .62, A = {}, ORDRE = [['mot', 0, .3], ['salut', 1, 1.7], ['compact
 { let s = 0; for (const [n, d, l] of ORDRE) { A[n] = { n, a: s += d, b: s += l } } }
 const FIN = A.fin.b, dans = (n, S) => clamp((S - A[n].a) / (A[n].b - A[n].a), 0, 1), USAGES = ['jouets', 'tables', 'lave_vaisselle', 'linge']
 
-/* ---------- the word: LINO ONE, in mm. The L, the I and the N are those of the logo (its own outline, the same as in index.html), at the size where its O is the ring of the robot, and as far apart. The E, which the logo does not have, has the bars of its L ---------- */
-const RG = { cz: 462, R: 309 }, MM = 2 * RG.R / 83.67, matL = new T.MeshStandardMaterial({ color: '#2a2a2c', roughness: .5, clippingPlanes: [new T.Plane(new V3(0, 0, 1), 0)], clipShadows: true }), GAUCHE = (9.02 - 323.54) * MM, DROITE = 1890      // where the L starts, from the middle of its O, and where the E ends, from the middle of its own
+/* ---------- the word: LINO, in mm. Its O is the robot. The L, the I and the N are those of the logo (its own outline, the same as in index.html), at the size where its O is the ring of the robot, and as far apart ---------- */
+const RG = { cz: 462, R: 309 }, MM = 2 * RG.R / 83.67, matL = new T.MeshStandardMaterial({ color: '#2a2a2c', roughness: .5, clippingPlanes: [new T.Plane(new V3(0, 0, 1), 0)], clipShadows: true }), GAUCHE = (9.02 - 323.54) * MM, CHOC = (237.53 - 323.54) * MM + RG.R      // where the L starts, from the middle of its O; where the robot is when its ring touches the N
 const LETTRES = (() => {
-  const L = 'M9.02 84H58.41V73.28H21.49V2.52H9.02Z', I = 'M118.82 2.52H106.35V84H118.82Z', N = 'M170.87 84H183.5V40.52C183.5 36.31 183.06 27.89 182.57 17.66C188.48 28.6 191.59 34.23 195.59 40.63L223.09 84H237.53V2.52H224.9V48.89C224.9 53.59 225.12 61.2 225.72 69.07C222.11 61.25 218.45 55.07 215.93 51.02L185.25 2.52H170.87Z', E = 'M0 84H48.4V73.28H12.47V48.1H44.6V37.6H12.47V13.24H47.4V2.52H0Z'
+  const L = 'M9.02 84H58.41V73.28H21.49V2.52H9.02Z', I = 'M118.82 2.52H106.35V84H118.82Z', N = 'M170.87 84H183.5V40.52C183.5 36.31 183.06 27.89 182.57 17.66C188.48 28.6 191.59 34.23 195.59 40.63L223.09 84H237.53V2.52H224.9V48.89C224.9 53.59 225.12 61.2 225.72 69.07C222.11 61.25 218.45 55.07 215.93 51.02L185.25 2.52H170.87Z'
   const forme = (d, x0) => { const s = new T.Shape(), X = x => (x - x0) * MM, Y = y => (84 - y) * MM; let x = 0, y = 0; for (const [, c, n] of d.matchAll(/([MHVLC])([^A-Z]+)/g)) { const v = n.trim().split(/[ ,]+/).map(Number); if (c === 'H') x = v[0]; else if (c === 'V') y = v[0]; else [x, y] = v.slice(-2); if (c === 'M') s.moveTo(X(x), Y(y)); else if (c === 'C') s.bezierCurveTo(X(v[0]), Y(v[1]), X(v[2]), Y(v[3]), X(x), Y(y)); else s.lineTo(X(x), Y(y)) } s.closePath(); return s }
   const geo = s => { const g = new T.ExtrudeGeometry(s, { depth: 88, bevelEnabled: true, bevelThickness: 12, bevelSize: 10, bevelOffset: -10, bevelSegments: 3, curveSegments: 16 }); g.translate(0, 0, -44); g.rotateX(Math.PI / 2); return g }
-  return [[0, L, 9.02, GAUCHE], [0, I, 106.35, (106.35 - 323.54) * MM], [0, N, 170.87, (170.87 - 323.54) * MM], [1, N, 170.87, 672], [1, E, 0, DROITE - 48.4 * MM]].map(([qui, d, x0, x]) => { const m = new T.Mesh(geo(forme(d, x0)), matL); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; monde.add(m); return { m, qui, x, z: RG.cz - RG.R + 1.09 * MM } })      // qui: whose o it stands beside
+  return [[L, 9.02], [I, 106.35], [N, 170.87]].map(([d, x0]) => { const m = new T.Mesh(geo(forme(d, x0)), matL); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; monde.add(m); return { m, x: (x0 - 323.54) * MM, z: RG.cz - RG.R + 1.09 * MM } })
 })()
 
 /* ---------- the scenes of the home page ---------- */
@@ -49,16 +49,15 @@ const suite = l => S => { let i = 0; while (i < l.length - 1 && S >= l[i + 1][0]
 const fixe = (q, b) => () => ({ q, b })
 
 /* ---------- the camera: what it looks at, from where, the height of the picture in mm, and how far to the right and down of the middle, in shares of the picture. l: a wide window, p: an upright one, where w is how many mm must fit in the width ---------- */
-const MILIEU = (1400 + DROITE + GAUCHE) / 2, v1 = new V3(), camS = cam.clone(); let W = 1, H = 1, portrait = false, ecart = 1400, ligne2 = 0
+const MILIEU = (GAUCHE + 325) / 2, v1 = new V3(), camS = cam.clone(); let W = 1, H = 1, portrait = false, loin1 = 3000, loin2 = 3000
 function cadres() {
   const f = W / H, F = Math.min(f, .55), axes = $('#axes'), large = Math.max(1, 1.5 / f), v = (l, p) => { const o = portrait ? { ...l, dx: 0, dy: .11, ...p, h: Math.max((p?.w || 1500) / F, p?.h || 0) } : { dx: .17, dy: .03, ...l, h: l.h * large }; return { dx: 0, dy: 0, ...o } }
   CARTES.hauteur.large.loin = portrait ? -480 : -900; V.forme(CARTES.hauteur, false)
-  // the word on one line, or on two when the window is upright: « one » in front of « lino », seen from higher
-  ecart = portrait ? GAUCHE + RG.R : 1400; ligne2 = portrait ? -1750 : 0
-  const mot = portrait ? { c: [(GAUCHE + 325) / 2, -760, 300], az: -90, el: 30, h: Math.max(2650 / .86 / F, 2300), dx: 0, dy: 0 } : { c: [MILIEU, 0, 386], az: -90, el: 3, h: Math.max((ecart + DROITE - GAUCHE) / .86 / f, 2700), dx: 0, dy: .03 }
+  // the word, in the middle. The same sizes are in presentation.css, for the letters of the loader (#attente)
+  const mot = { c: [MILIEU, 0, 386], az: -90, el: 3, h: Math.max(2650 / (portrait ? .86 : .62) / f, 2400), dx: 0, dy: portrait ? -.03 : -.02 }
   const R = [depart.x, depart.y], de = ([x, y, z]) => [x + R[0], y + R[1], z]
   vues = {
-    mot, salut: v({ c: [-450, 0, 760], az: -86, el: 6, h: 2650, dx: 0, dy: .11 }, { c: [-520, 0, 700], w: 2350, dy: .12 }),
+    mot, salut0: v({ c: [-450, 0, 760], az: -86, el: 6, h: 2650, dx: .17, dy: .11 }, { c: [-520, 0, 700], w: 2350, dx: .2, dy: .12 }), salut: v({ c: [-450, 0, 760], az: -86, el: 6, h: 2650, dx: 0, dy: .11 }, { c: [-520, 0, 700], w: 2350, dy: .12 }),
     compact: v({ c: [0, 0, 600], az: -90, el: 9, h: 2150 }, { c: [0, 0, 640], w: 1700, dx: .03 }),
     haut0: v({ c: [-200, -100, 640], az: -82, el: 12, h: 2150 }, { c: [-250, -100, 640], w: 1650 }), haut1: v({ c: [120, 0, 900], az: -76, el: 9, h: 2500, }, { c: [120, 0, 900], w: 1550, dx: -.05, dy: .07 }),
     loin: v({ c: [455, 60, 640], az: -118, el: 15, h: 2250, dy: -.01 }, { c: [455, 60, 640], w: 1950, dx: -.03 }), dessous: v({ c: [-40, 150, 470], az: -108, el: 9, h: 2250, dx: .13 }, { c: [-40, 150, 430], w: 1800 }),
@@ -71,10 +70,10 @@ function cadres() {
     charge: v({ c: [780, 0, 330], az: -74, el: 19, h: 2150 }, { c: [860, 0, 330], w: 1900, dx: .12 }),
   }
   if (!portrait) for (const n of ['haut0', 'haut1', 'loin', 'dessous']) vues[n].dy += Math.min(0, (axes.offsetTop - 24) / H - .907)      // a low window: up, clear of the angles written at the bottom
-  const t = [[-1, 'mot'], [A.mot.b, 'mot'], [A.salut.a - .1, 'salut'], [A.salut.b, 'salut'], [A.compact.a - .15, 'compact'], [A.compact.b, 'compact'], [A.haut.a - .1, 'haut0'], [lerp(A.haut.a, A.haut.b, .3), 'haut0'], [lerp(A.haut.a, A.haut.b, .72), 'haut1'], [A.haut.b, 'haut1'],
+  const t = [[-1, 'mot'], [A.mot.b, 'mot'], [A.salut.a - .1, 'salut0'], [lerp(A.salut.a, A.salut.b, .26), 'salut0'], [lerp(A.salut.a, A.salut.b, .52), 'salut'], [A.salut.b, 'salut'], [A.compact.a - .15, 'compact'], [A.compact.b, 'compact'], [A.haut.a - .1, 'haut0'], [lerp(A.haut.a, A.haut.b, .3), 'haut0'], [lerp(A.haut.a, A.haut.b, .72), 'haut1'], [A.haut.b, 'haut1'],
     ...['loin', 'dessous', 'partout', ...USAGES, 'essais'].flatMap(n => [[A[n].a - .15, n], [A[n].b, n]]), [A.foule.a, 'foule'], [A.vision.a, 'foule'], [A.vision.b + .24, 'foule'], [A.vision.b + .27, 'reseau0'], [lerp(A.reseau.a, A.reseau.b, .1), 'reseau0'], [lerp(A.reseau.a, A.reseau.b, .85), 'reseau1'], [A.reseau.b, 'reseau1'],
     [A.pieces.a - .1, 'pieces0'], [lerp(A.pieces.a, A.pieces.b, .08), 'pieces0'], [lerp(A.pieces.a, A.pieces.b, .5), 'pieces1'], [lerp(A.pieces.a, A.pieces.b, .72), 'pieces1'], [A.pieces.b, 'pieces0'], [A.charge.a + .5, 'charge'], [A.charge.b, 'charge'], [A.fin.a - .1, 'mot'], [FIN, 'mot']]
-  const L = v => [...v.c, v.az, v.el, Math.log(v.h), v.dx, v.dy]; RAIL = L(mot).map((_, i) => piste(...t.map(([s, n]) => [s, L(vues[n])[i]]))); peuple()
+  const L = v => [...v.c, v.az, v.el, Math.log(v.h), v.dx, v.dy]; RAIL = L(mot).map((_, i) => piste(...t.map(([s, n]) => [s, L(vues[n])[i]]))); loin1 = MILIEU + mot.h * f / 2 + 900; loin2 = vues.salut.c[0] + vues.salut.h * f * .72 + 900; peuple()      // loin1, loin2: out of the picture, on its right, when it shows the word and when the second robot comes in
 }
 let RAIL = []
 const vue = S => { const [x, y, z, az, el, h, dx, dy] = RAIL.map(f => f(S)); return { c: [x, y, z], az, el, h: Math.exp(h), dx, dy } }
@@ -95,9 +94,9 @@ function peuple() {
   // the one who does things
   const roule = u => { const e = (a, b) => part(a, b, u); return [700 * e(0, .24) - 700 * e(.78, 1), -560 * e(.25, .5) + 560 * e(.78, 1), 360 * e(.51, .77)] }
   const bas = (r, z, f, k) => ({ j1: 180, j2: 0, ...bras({ r, z, f, haut: false, j6: 0 }), j6: 0, j7: 30, ...k })      // folded, the arm out, on the visitor's side
-  D_ = suite([[-9, A.mot.b, fixe(PLI, [ecart, ligne2, 0])], [A.salut.a - .1, u('salut', .55), fixe(PLI, zero)], [u('salut', .7), u('salut', .82), fixe(bas(470, 900, -74, { j2: -58, j7: 84 }), zero)], acte('compact', scene_('dimensions')), acte('haut', scene_('hauteur')), acte('loin', scene_('portee')), acte('dessous', scene_('canape')),
+  D_ = suite([[-9, u('salut', .26), fixe(PLI, [loin2, 0, 0])], [u('salut', .56), u('salut', .6), fixe(PLI, zero)], [u('salut', .7), u('salut', .82), fixe(bas(470, 900, -74, { j2: -58, j7: 84 }), zero)], acte('compact', scene_('dimensions')), acte('haut', scene_('hauteur')), acte('loin', scene_('portee')), acte('dessous', scene_('canape')),
     acte('partout', u => ({ q: PLI, b: roule(u) })), ...USAGES.map(n => acte(n, scene_(n))), acte('essais', u => { const e = etat('jouets', tente(u)); return { ...e, q: u === 1 && depart.q || e.q, b: [depart.x, depart.y, 0] } }), [A.foule.a, A.foule.b, fixe(depart.q || PLI, [depart.x, depart.y, 0])],
-    acte('vision', scene_('vision')), acte('reseau', u => etat('reseau', fil(u))), acte('pieces', fixe(PLI, zero)), acte('charge', u => ({ q: PLI, b: [900 * part(0, .42, u), 0, 0] })), [A.fin.a, FIN + 9, fixe(PLI, [ecart, ligne2, 0])]])
+    acte('vision', scene_('vision')), acte('reseau', u => etat('reseau', fil(u))), acte('pieces', fixe(PLI, zero)), acte('charge', u => ({ q: PLI, b: [900 * part(0, .42, u), 0, 0] })), [A.fin.a - .2, FIN + 9, fixe(PLI, [loin1 + 600, 0, 0])]])
   // the one who presents: at the left of the picture, folded, its arm out. It turns its hand to the words when they come, then to the other one
   const coin = (n, fx, fy, tourne = -28, pres = 250) => {      // the point of the floor seen there in the picture, no further than 2.4 m from what is looked at, no nearer than pres
     const v = vues[n]; vise(v, camS); v1.set(fx * 2 - 1, 1 - fy * 2, .5).unproject(camS).sub(camS.position).normalize(); const d = -camS.position.z / Math.min(-.02, v1.z), a = v.az * rad; let x = camS.position.x + v1.x * d - v.c[0], y = camS.position.y + v1.y * d - v.c[1]
@@ -137,7 +136,7 @@ const essais = (() => {
       for (let j = 0; j < PAS * but; j++) { p.push(...pt(j / PAS), ...pt((j + 1) / PAS)); n.push(i, j / PAS, i, (j + 1) / PAS) }
     }
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(new Float32Array(p), 3)); G.setAttribute('no', new T.BufferAttribute(new Float32Array(n), 2)); u = { n: { value: 0 }, o: { value: 1 } }
-    const m = new T.LineSegments(G, new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, toneMapped: false, vertexShader: `attribute vec2 no; uniform float n, o; varying vec4 c; void main() { float d = n - no.x, vu = step(no.y, d * .5), neuf = exp(-max(d - 2., 0.) * .35); c = vec4(mix(vec3(.5, .53, .6), vec3(.94, .6, .18), max(neuf, .8 * smoothstep(${(ESSAIS * .75).toFixed(1)}, ${ESSAIS}., no.x))), vu * o * mix(.36, .95, neuf)); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`, fragmentShader: 'varying vec4 c; void main() { if (c.a < .01) discard; gl_FragColor = c; }' })); m.frustumCulled = false; m.layers.set(1); m.renderOrder = 6; g.add(m)
+    const m = new T.LineSegments(G, new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, toneMapped: false, vertexShader: `attribute vec2 no; uniform float n, o; varying vec4 c; void main() { float d = n - no.x, vu = step(no.y, d * .5), neuf = exp(-max(d - 2., 0.) * .35); c = vec4(mix(vec3(.5, .53, .6), vec3(1., .3, .06), max(neuf, .8 * smoothstep(${(ESSAIS * .75).toFixed(1)}, ${ESSAIS}., no.x))), vu * o * mix(.36, .95, neuf)); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`, fragmentShader: 'varying vec4 c; void main() { if (c.a < .01) discard; gl_FragColor = c; }' })); m.frustumCulled = false; m.layers.set(1); m.renderOrder = 6; g.add(m)
     fin = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(ch), 160, 5.5, 8), new T.MeshBasicMaterial({ color: OR, transparent: true, toneMapped: false })); fin.frustumCulled = false; fin.layers.set(1); fin.renderOrder = 7; g.add(fin)
   }
   return { g, va(x, o) { if (!u) prepare(); g.visible = o > .005; g.position.set(depart.x, depart.y, 0); u.n.value = (ESSAIS + 3) * clamp(x / .8, 0, 1); u.o.value = o; const f = part(.72, .95, x); fin.visible = f > 0; fin.material.opacity = o; fin.geometry.setDrawRange(0, 48 * Math.round(160 * f)) } }
@@ -176,7 +175,7 @@ const zone = (() => {
 })()
 
 /* ---------- one picture ---------- */
-let t0 = 0, ouvert = 0, onde = 0; const OUVERTURE = 4.2      // seconds of the opening
+let t0 = 0, ouvert = 0, onde = 0; const OUVERTURE = 5.3      // seconds of the opening
 const CLE = { haut: 'hauteur', compact: 'dimensions', loin: 'portee', dessous: 'canape' }, m1 = new M4(), un = new V3(1, 1, 1), vq = new T.Quaternion(), vp = new V3()
 function roues(q, [x, y, cap]) { const c = Math.cos(cap * rad), s = Math.sin(cap * rad); K.roule(q, x * c + y * s, 0, y * c - x * s); for (const r of ['avant_gauche', 'arriere_gauche', 'avant_droite', 'arriere_droite']) q['tour_' + r] -= cap * 324 / 48 }
 function salle(S) {      // the rooms come up through the floor and go down again, the thing in the hand comes and goes; laid down, it goes with the room
@@ -196,7 +195,7 @@ function image(S, dt) {
   // the crowd draws itself, with its own camera
   if (S >= A.foule.a && S < A.foule.b + .05 && simu) { if (!image.foule) { image.foule = true; $('#foule').classList.add('la') } presente(false); contact.etendue(1); simu.avance(dt); parle(S, PLI); return }
   if (image.foule) { image.foule = false; $('#foule').classList.remove('la'); if (S < A.foule.a) { simu.temps = 0 } }
-  const v = vue(S), E = D_(S), o = ouvert < OUVERTURE ? ouvre(v, E) : null, q = { ...E.q }, B = E.b
+  const v = vue(S), E = D_(S), o = ouvert < OUVERTURE ? ouvre(S) : null, q = { ...E.q }, B = E.b
   // what One sees, and its network: the scenes of the cards, whole, with this page's camera
   const sens = S >= A.foule.b + .05 && S < A.vision.b + .24 ? 'vision' : S >= A.reseau.a && S <= A.reseau.b ? 'reseau' : ''
   if (sens && CARTES[sens].pret) {
@@ -209,26 +208,33 @@ function image(S, dt) {
   const pc = S > A.pieces.a && S < A.pieces.b ? dans('pieces', S) : 0, defait = pc ? part(.04, .5, pc) * (1 - part(.72, .98, pc)) : 0; if (vol && defait > 0) demonte(vol, 1 - 1.12 * defait); LOTS[2].material.metalness = lerp(.92, .2, defait)
   const M = o?.P || P_(S), qp = { ...M.q }, loin = S > A.essais.b - .02 && S < (portrait ? A.charge.a : A.reseau.b + .2); if (!loin) { roues(qp, M.b); placeP(qp, ...M.b) } presente(!loin)
   // the letters go down through the floor, and come back at the end
-  LETTRES.forEach(({ m, qui, x, z }, i) => { const e = o ? o.lettre(i) : S < A.salut.a ? 1 - part(.12 + .09 * i, .62 + .09 * i, S) : part(A.fin.a - .35 + .09 * i, A.fin.a + .2 + .09 * i, S); m.visible = e > 0; m.position.set(x + (qui ? ecart : 0), qui ? ligne2 : 0, z - (1 - e) * 1.06 * 790) })
+  LETTRES.forEach(({ m, x, z }, i) => { const e = S < A.salut.a ? 1 - part(.12 + .09 * i, .62 + .09 * i, S) : part(A.fin.a - .35 + .09 * i, A.fin.a + .2 + .09 * i, S); m.visible = e > 0; m.position.set(x, 0, z - (1 - e) * 1.06 * 790 + (o ? o.saute(i) : 0)); m.rotation.y = o ? o.penche(i) : 0 })
   salle(S)
   if (S > A.partout.a - .1 && S < A.partout.b + .5) { if (!trace.fait) trace.trace(D_roule); trace.visible = true; trace.va(dans('partout', S)); trace.material.opacity = 1 - part(A.partout.b, A.partout.b + .4, S) }
   if (S > A.essais.a && S < A.foule.a + .1) { const x = dans('essais', S); essais.va(x, sm(0, .06, x) * (1 - sm(.88, .99, x))) }
   if (S > A.charge.a - .3 && S < A.fin.a) { const x = dans('charge', S), s = 1 - part(A.charge.b + .05, A.charge.b + .4, S); K.chargeur(900, true, part(.42, .52, x) * s, part(.45, .9, x) * s, part(A.charge.a - .3, A.charge.a + .1, S) * s, onde) }
   // two robots: their shadows are drawn around the middle of the two
-  vise(v); const pres = loin ? [B[0], B[1]] : [M.b[0], M.b[1]], ecartes = Math.hypot(pres[0] - B[0], pres[1] - B[1]), mot = S < A.salut.a || S > A.fin.a - .5, aplat = defait > 0, vaste = mot ? 1.62 : aplat ? 1.35 : clamp((ecartes + 1700) / 3500, 1, 1.62), cx = mot && !portrait ? MILIEU : (pres[0] + B[0]) / 2, cy = mot && portrait ? -850 : (pres[1] + B[1]) / 2, loinP = ecartes > 4200
-  contact.etendue(loinP && !mot ? 1 : Math.round(vaste * 10) / 10); const X = loinP && !mot ? B[0] + 100 : cx, Y = loinP && !mot ? B[1] : cy; eclaire(Math.round(X), 0, mot ? 1.5 : 1.25)
+  const seul = S < lerp(A.salut.a, A.salut.b, .3) || S > A.fin.a - .3, BO = seul ? M.b : B      // seul: the second robot is out of the picture
+  vise(v); const pres = loin ? [B[0], B[1]] : [M.b[0], M.b[1]], ecartes = Math.hypot(pres[0] - BO[0], pres[1] - BO[1]), mot = S < A.salut.a || S > A.fin.a - .5, aplat = defait > 0, vaste = mot ? 1.62 : aplat ? 1.35 : clamp((ecartes + 1700) / 3500, 1, 1.62), cx = mot ? MILIEU + 300 : (pres[0] + BO[0]) / 2, cy = mot ? 0 : (pres[1] + BO[1]) / 2, loinP = ecartes > 4200
+  contact.etendue(loinP && !mot ? 1 : Math.round(vaste * 10) / 10); const X = loinP && !mot ? BO[0] + 100 : cx, Y = loinP && !mot ? BO[1] : cy; eclaire(Math.round(X), 0, mot ? 1.5 : 1.25)
   K.niveler(petit ? 1 : 0); if (sens !== jeu) { jeu = sens; dernier = '' }
   contact.reste = false; contact.voir(X, Y, .62 * (1 - .35 * defait), .2 * (1 - .6 * defait), sombre, bouge, true, !image.court, 'film'); if (contact.reste) image.neuf = true
   rendu.shadowMap.needsUpdate = bouge; rendu.setScissorTest(false); rendu.render(scene, cam); parle(S, q)
 }
 const D_roule = u => { const e = (a, b) => part(a, b, u); return [700 * e(0, .24) - 700 * e(.78, 1), -560 * e(.25, .5) + 560 * e(.78, 1)] }
-// the opening: the loader's picture gives way to the same robot in 3D, the camera goes back, the letters come up, and the second robot backs into its place, the other o
-let ANNEAU = null
-function ouvre(v, E) {
-  const t = ouvert, k = adouci(clamp((t - .35) / 2.1, 0, 1)), f = 2 * Math.atan(RG.R / ANNEAU.d * H / 4125) / rad / 2, de = { c: [0, 0, RG.cz], az: -90, el: 0, h: 2 * RG.R / ANNEAU.d * H, dx: ANNEAU.x / W - .5, dy: ANNEAU.y / H - .5 }
-  const m = (a, b) => lerp(a, b, k); v.c = v.c.map((x, i) => m(de.c[i], x)); for (const n of ['az', 'el', 'dx', 'dy']) v[n] = m(de[n], v[n]); v.h = Math.exp(m(Math.log(de.h), Math.log(v.h))); v.f = m(f, 12)
-  if (image.S <= A.mot.b) { const r = clamp((t - .9) / 2.3, 0, 1); E.b = [E.b[0] + 5200 * (1 - r) ** 3, E.b[1], 0] }
-  return { lettre: i => { const [d, l] = i < 3 ? [.8 + .14 * (2 - i), 1.4] : [2.35 + .16 * (i - 3), 1.3]; return (1 - (1 - clamp((t - d) / l, 0, 1)) ** 4) * (1 - part(.12 + .09 * i, .62 + .09 * i, image.S)) } }
+// the opening: L, I, N are there, the O is missing. It comes from the right, rolling, backwards and looking elsewhere: it bumps into the N, which rocks, has a look at it, then at the visitor, and folds itself up into the O
+const DEPART = .35, HEURT = 1.75, ARRIVE = (() => {
+  const g = (r, z, f, j2, k) => ({ j1: 180, ...bras({ r, z, f, haut: false }), j2, j6: 0, j7: 30, ...k }), AILLEURS = g(620, 780, -8, -44), SURSAUT = g(540, 900, 20, -56, { j7: 85 }), LUI = g(490, 640, -4, -146, { j7: 20 }), VOUS = g(560, 720, 6, -84, { j7: 60 })
+  return [[-9, HEURT, AILLEURS], [HEURT + .22, HEURT + .3, SURSAUT], [2.6, 3.15, LUI], [3.65, 4.25, VOUS], [5.3, 99, PLI]].map(([a, b, q]) => [a, b, () => ({ q, b: [0, 0, 0] })])
+})()
+const arrive = suite(ARRIVE)
+function ouvre(S) {
+  const t = ouvert, d = t - HEURT, w = part(.02, .55, S), r = clamp((t - DEPART) / (HEURT - DEPART), 0, 1), e = arrive(t), q = { ...e.q }
+  const x = d < 0 ? lerp(loin1, CHOC, 1 - (1 - r) ** 1.5) : d < .6 ? lerp(CHOC, 70, 1 - (1 - d / .6) ** 2.4) : 70 * (1 - part(4.3, 5.1, t))
+  if (d < 0) { q.j5 += 5 * Math.sin(9 * t); q.j2 += 5 * Math.sin(4.2 * t) } else { const c = Math.exp(-5 * d) * Math.sin(17 * d); q.j3 += 9 * c * (1 - part(1.5, 2, d)); q.j5 -= 16 * c }
+  const non = sm(2.7, 2.8, t) * (1 - sm(3.05, 3.15, t)), oui = sm(3.7, 3.8, t) * (1 - sm(4.15, 4.25, t)); q.j5 += 11 * non * Math.sin((t - 2.7) * 14) + 14 * oui * Math.sin((t - 3.7) * 13)      // it nods at the N, then at the visitor
+  const E = { q, b: [x, 0, 0] }, F = P_(S), retard = [.16, .09, 0]
+  return { P: w > 0 ? w < 1 ? mele(E, F, w) : F : E, penche: i => { const k = d - retard[i]; return k <= 0 ? 0 : -[.012, .03, .15][i] * Math.exp(-2.6 * k) * Math.abs(Math.sin(7.5 * k)) * (1 - w) }, saute: i => { const k = (d - retard[i] - .02) / .3; return k <= 0 || k >= 1 ? 0 : [34, 26, 0][i] * 4 * k * (1 - k) * (1 - w) } }
 }
 
 /* ---------- the page: it draws only when something moves ---------- */
@@ -237,7 +243,7 @@ function lit() { const r = PISTE.getBoundingClientRect(); visible = r.bottom > 0
 function taille(force) {
   const w = innerWidth, h = ZONE.clientHeight; if (!force && petit && w === lastW && Math.abs(h - H) < 160) return
   lastW = W = w; H = h; portrait = W / H < .9; uniteP = UNITE * H; PISTE.style.height = Math.round(FIN * uniteP + H) + 'px'; COTES.setAttribute('viewBox', `0 0 ${W} ${H}`); racine.classList.toggle('debout', portrait)
-  maxF = Math.min(devicePixelRatio, 2); finesse = force ? maxF : Math.min(finesse, maxF); rendu.setPixelRatio(finesse); rendu.setSize(W, H, false); const a = $('#attente .anneau')?.getBoundingClientRect(), d = a?.width || Math.min(H * .4, W * .58); ANNEAU = { x: W / 2, y: a?.width ? a.y + a.height / 2 : H / 2 - .12 * d, d: d * 2 * RG.R / 640 }
+  maxF = Math.min(devicePixelRatio, 2); finesse = force ? maxF : Math.min(finesse, maxF); rendu.setPixelRatio(finesse); rendu.setSize(W, H, false);
   cadres(); zone.mesure(); contact.sale(); trace.fait = false; image.neuf = sale = true; lit()
 }
 function pixels(f) { finesse = f; rendu.setPixelRatio(f); rendu.setSize(W, H, false); contact.sale(); image.neuf = sale = true }
@@ -250,7 +256,7 @@ function reveil() { if (!pret || raf || document.hidden) return; avant = perform
 function boucle(n) {
   const vrai = Math.max(0, (n - avant) / 1000), dt = Math.min(.05, vrai); avant = n; raf = 0
   if (S !== but) { S = doux ? but : S + (but - S) * (1 - Math.exp(-7.5 * dt)); if (Math.abs(but - S) < .0006) S = but; sale = true }
-  if (ouvert < OUVERTURE) { ouvert = doux ? OUVERTURE : Math.min(OUVERTURE, ouvert + dt); racine.classList.toggle('la', ouvert > 2.9); sale = true }
+  if (ouvert < OUVERTURE) { ouvert = doux ? OUVERTURE : Math.min(OUVERTURE, ouvert + dt); racine.classList.toggle('la', ouvert > 3.4); sale = true }
   const foule = S >= A.foule.a && S < A.foule.b + .05 && simu && !doux, onduls = S > A.charge.a + .8 && S < A.charge.b + .4 && !doux; if (onduls) { onde = (onde + dt * .55) % 1; sale = true } if (foule) sale = true
   if (file.length && !(S !== but && (image.un = !image.un))) { file.shift()(); image.neuf = sale = true }      // what an act will need, given to the graphics card one piece per picture
   if (sale && visible) { sale = false; image.court = S !== but || onduls; image(S, dt); if (image.neuf) sale = true; if (vrai > .003 && vrai < .08) foule ? simu.dens < finesse && pixels(simu.dens) : ajuste(vrai) }
@@ -259,7 +265,7 @@ function boucle(n) {
 addEventListener('scroll', lit, { passive: true }); addEventListener('resize', () => taille(false)); document.addEventListener('visibilitychange', () => { if (!document.hidden) reveil() })
 
 /* ---------- the opening, then the rooms, one after the other, in the order of the page ---------- */
-history.scrollRestoration = 'manual'; scrollTo(0, 0); await Promise.race([Promise.all(['500 40px "Inter Tight"', '500 20px Inter'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]).catch(() => {}); taille(true); document.fonts.ready.then(() => zone.mesure()); chargement.va(.92); await rendu.compileAsync(scene, cam); image(0, 0); chargement.va(1); await chargement.fini; image.neuf = true
+history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); document.fonts.ready.then(() => zone.mesure()); chargement.va(.92); await rendu.compileAsync(scene, cam); image(0, 0); chargement.va(1); await chargement.fini; image.neuf = true
 pret = true; racine.classList.add('pret'); setTimeout(() => $('#attente')?.remove(), 1200); reveil()
 const sommet = g => { let h = 100; g.traverse(m => { if (!m.isMesh || !m.geometry.index) return; const { start: a, count: n } = m.geometry.drawRange, p = m.geometry.attributes.position, ix = m.geometry.index; for (let i = a; i < a + Math.min(n, ix.count); i += 3) h = Math.max(h, m.position.z + p.getZ(ix.getX(i))) }); return h }
 async function salleDe(acte, nom = acte, plus) {
@@ -275,4 +281,4 @@ const prets = (async () => {
   }).then(async v => { simu = v; await amorce(() => { presente(false); contact.etendue(1); v.temps = 0; const h = toile.height; v.dessine(0, MUET, toile.width, h) }); cadres(); image.neuf = sale = true; reveil() }).catch(e => console.warn('foule', e))
   for (const n of ['vision', 'reseau']) await V.monte(n).then(async c => { c.g.visible = false; await V.chauffe(n); c.pret = true }).catch(e => console.warn(n, e)); await V.monte('reparer').then(c => { vol = c.vol }); image.neuf = sale = true; reveil()
 })()
-window.DUO = { A, FIN, get S() { return S }, va(x) { S = but = x; ouvert = OUVERTURE; racine.classList.add('la'); image.neuf = true; image(x, 0); if (image.neuf) image(x, 0) }, prets, uniteP: () => uniteP, D: x => D_(x), P: x => P_(x), vue, SCENES, simu: () => simu, rendu }
+window.DUO = { A, FIN, get S() { return S }, va(x) { S = but = x; ouvert = OUVERTURE; racine.classList.add('la'); image.neuf = true; image(x, 0); if (image.neuf) image(x, 0) }, prets, ouvre(t, x = 0) { ouvert = t; S = but = x; image.neuf = true; image(x, 0) }, uniteP: () => uniteP, D: x => D_(x), P: x => P_(x), vue, SCENES, simu: () => simu, rendu }
