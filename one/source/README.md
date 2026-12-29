@@ -67,13 +67,15 @@ A change to the arm's path is checked twice: against the sets, and against the r
 
 ## The scroll presentation (`one/presentation/`)
 
-A second page, with no menu and no order button. The two o's of « lino one » are two robots: the first presents, the second does the demo. It ends with the figures.
+A second page, with no menu and no order button. The two O's of « LINO ONE » are two robots: the first presents, the second does the demo. The other letters are cut out of the logo itself (`LETTRES`). It ends with the price and the figures.
 
 - It uses `one/`'s robot, rooms, `cartes.js`, `vision.js`, `reseau.js` and `simulation.js` as they are: change one of those and check both pages. `moteur.js` is the drawing part of `one.js`, taken out of it and able to draw two robots: a change of light or material in `one.js` has to be copied there.
 - Everything is a function of `S`, the scroll counted in units of 0.62 screen (`UNITE`). Only the opening, the crowd and the waves of the charger follow the clock.
 - `ORDRE` in `presentation.js` lists the acts, with the pause before each one and its length: that is where a chapter gets longer, shorter or moves. `cadres` holds the cameras (wide, tall), `peuple` what each robot does: `D_` the one of the demo, `P_` the one who presents, placed by where it stands in the picture (`coin`).
 - The words are in `index.html`: `data-acte`, then `data-de` and `data-a` (from 0 to 1 in the act) say when they are in sight, `data-en` holds the English.
 - On a phone there is no room for two in most acts: the one who presents only shows up in those of `LARGES` and in the opening, the training and the charge.
+- Its colours and letters are those of the investors' deck, no longer those of the home page. Two oranges that never mix: the bright one belongs to the things in 3D (cables, ball, mug, cloth), the golden one (`--or…` in `presentation.css`, `OR` in `presentation.js`) to the interface: answers, figures, ticks, measures, ways drawn on the floor. Inter Tight for the titles, never under 20 px, Inter for the rest, both served from here.
+- Nothing in 3D goes behind or in front of the words, 24 px around them (16 on a phone). On a wide window the words have the left column, on an upright one the top; where the room fills the picture (`vision`) it stops short of them (`zone`). After any change of words, camera or gesture: `node source/presentation/textes.mjs 1440x900 fr`, then 390x844, 768x1024 and 1920x1080, and the same in `en`. It reads the picture step by step and must say « 0 cases ».
 - The five use cases are the table of late 2028. « Nettoyer les vitres » has no tick and no demo.
 - « Les chiffres » is the same table as on the home page: change both.
 - In the console, `DUO.va(12)` shows a given `S`, `DUO.A` where each act starts and ends.

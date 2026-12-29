@@ -41,7 +41,7 @@ export const prepare = ({ T, C, LI, pose, nomL }) => pret ??= (async () => {
 })().then(n => pret = n)
 
 // the arm, held out, moves on slowly; the fingers close a little each time an order gets to them
-const battement = u => { const a = fr(phase(u) - pret.main / PAS); return vie(u) * Math.exp(-a * 5) * sm(0, .06, a) }
+const battement = u => { const a = fr(phase(u) - (pret?.main || 0) / PAS); return vie(u) * Math.exp(-a * 5) * sm(0, .06, a) }
 export const geste = u => { const e = sm(.1, 1, u); return { main: [mel(700, 745, e), mel(-150, 30, e), mel(905, 1010, e)], f: mel(16, 4, e), j7: 58 - 40 * battement(u) } }
 
 /* ---------- what is drawn: One in glass, its cables, the light in them ---------- */

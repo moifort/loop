@@ -3,10 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lino One, la présentation</title>
-<meta name="description" content="Deux robots Lino One. Le premier présente, le second fait la démo.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-430 -332 860 860'%3E%3Cg fill='%231d1d1f'%3E%3Ccircle r='256' fill='none' stroke='%231d1d1f' stroke-width='106'/%3E%3Cpath d='M123 270H185V347H291Q309 347 309 365V450A56 56 0 0 1 198 433H-198A56 56 0 0 1 -309 450V365Q-309 347 -291 347H123Z'/%3E%3C/g%3E%3C/svg%3E">
+<title>Lino One : libérez-vous du ménage.</title>
+<meta name="description" content="Lino, votre aide ménagère robotique, discrète et toujours là.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://heylino.ai/one/presentation/">
+<meta property="og:title" content="Lino One : libérez-vous du ménage.">
+<meta property="og:description" content="Lino, votre aide ménagère robotique, discrète et toujours là.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-26.3 -16.7 120 120'%3E%3Crect x='-26.3' y='-16.7' width='120' height='120' rx='26' fill='%23fff'/%3E%3Cpath fill='%23161617' d='M9.02 84H58.41V73.28H21.49V2.52H9.02Z'/%3E%3C/svg%3E"><!-- the L of the logo: the whole word cannot be read this small -->
 <link rel="stylesheet" href="presentation.css">
+<link rel="preload" href="../inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../attente.webp" as="image" fetchpriority="high">
 <link rel="modulepreload" href="../vendor/three.js">
 <link rel="preload" href="../robot.json" as="fetch" crossorigin>
@@ -44,18 +50,20 @@
     <svg id="cotes" class="cotes" aria-hidden="true"><g style="opacity:0"><path/><text/></g><g style="opacity:0"><path/><text/></g><g style="opacity:0"><path/><text/></g></svg>
     <svg id="reperes" class="cotes" aria-hidden="true" preserveAspectRatio="none"><g style="opacity:0"><path/><text/></g><g style="opacity:0"><path/><text/></g><g style="opacity:0"><path/><text/></g><g style="opacity:0"><path/><text/></g><g style="opacity:0"><path/><text/></g><g style="opacity:0"><path/><text/></g><g style="opacity:0"><path/><text/></g><g style="opacity:0"><path/><text/></g><g style="opacity:0"><path/><text/></g><g style="opacity:0"><path/><text/></g></svg>
     <h1>Lino One</h1>
-    <p class="signe" data-acte="mot" data-de="-1" data-a=".9"><span><span data-en="The first consumer robot made&nbsp;in&nbsp;France">Le premier robot grand public made&nbsp;in&nbsp;France</span>&nbsp;<svg class="drapeau" viewBox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"/><path fill="#000091" d="M0 0h10v20H0z"/><path fill="#e1000f" d="M20 0h10v20H20z"/></svg></span><svg class="fleche" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></p>
+    <a class="logo" href="../" aria-label="Lino"><svg viewBox="9.02 1.42 351.21 83.67" aria-hidden="true"><path fill="currentColor" d="M9.02 84H58.41V73.28H21.49V2.52H9.02ZM118.82 2.52H106.35V84H118.82ZM170.87 84H183.5V40.52C183.5 36.31 183.06 27.89 182.57 17.66C188.48 28.6 191.59 34.23 195.59 40.63L223.09 84H237.53V2.52H224.9V48.89C224.9 53.59 225.12 61.2 225.72 69.07C222.11 61.25 218.45 55.07 215.93 51.02L185.25 2.52H170.87ZM323.54 85.09C344.65 85.09 360.23 69.34 360.23 43.31C360.23 17.17 344.65 1.42 323.54 1.42C302.38 1.42 286.73 17.17 286.73 43.31C286.73 69.34 302.38 85.09 323.54 85.09ZM323.54 73.72C309.54 73.72 299.09 63 299.09 43.31C299.09 23.57 309.54 12.8 323.54 12.8C337.43 12.8 347.88 23.52 347.88 43.31C347.88 63 337.43 73.72 323.54 73.72Z"/></svg></a>
+    <div class="bloc centre accroche" data-acte="mot" data-de="-1" data-a=".9"><h2><span data-en="Free yourself">Libérez-vous</span> <span class="reponse" data-en="from housework.">du ménage.</span></h2></div>
+    <p class="signe" data-acte="mot" data-de="-1" data-a=".9"><span data-en="Lino, your robotic home help. Discreet, and always&nbsp;there.">Lino, votre aide ménagère robotique, discrète et toujours&nbsp;là.</span><svg class="fleche" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></p>
     <div class="bloc centre" data-acte="salut" data-de="-0.2" data-a="0.44"><h2 data-en="I do the&nbsp;talking.">Moi, je&nbsp;présente.</h2></div>
-    <div class="bloc centre" data-acte="salut" data-de="0.52" data-a="1.05"><h2 data-en="He does the&nbsp;demo.">Lui, il fait la&nbsp;démo.</h2></div>
+    <div class="bloc centre" data-acte="salut" data-de="0.52" data-a="1.05"><h2 class="reponse" data-en="He does the&nbsp;demo.">Lui, il fait la&nbsp;démo.</h2></div>
     <div class="bloc " data-acte="compact" data-de="-0.12" data-a="0.52"><h2 data-en="Folded, 77&nbsp;cm.">Plié, 77&nbsp;cm.</h2><p data-en="65 × 27&nbsp;cm on the floor.">65 × 27&nbsp;cm au sol.</p></div>
-    <div class="bloc " data-acte="compact" data-de="0.6" data-a="1.1"><h2 data-en="Unfolded, 1.29&nbsp;m.">Déplié, 1,29&nbsp;m.</h2><p data-en="The trunk swings up, the arm follows.">Le buste bascule, le bras suit.</p></div>
+    <div class="bloc " data-acte="compact" data-de="0.6" data-a="1.1"><h2 class="reponse" data-en="Unfolded, 1.29&nbsp;m.">Déplié, 1,29&nbsp;m.</h2><p data-en="The trunk swings up, the arm follows.">Le buste bascule, le bras suit.</p></div>
     <div class="bloc " data-acte="haut" data-de="-0.08" data-a="0.4"><h2 data-en="Down low.">En bas.</h2><p data-en="It picks a ball up off the floor.">Il prend une balle par terre.</p></div>
-    <div class="bloc " data-acte="haut" data-de="0.5" data-a="1.08"><h2 data-en="Up high.">En haut.</h2><p data-en="It puts it down at 1.80&nbsp;m.">Il la pose à 1,80&nbsp;m.</p></div>
+    <div class="bloc " data-acte="haut" data-de="0.5" data-a="1.08"><h2 class="reponse" data-en="Up high.">En haut.</h2><p data-en="It puts it down at 1.80&nbsp;m.">Il la pose à 1,80&nbsp;m.</p></div>
     <div class="bloc " data-acte="loin" data-de="-0.12" data-a="1.12"><h2 data-en="Far.">Loin.</h2><p data-en="A mug 80&nbsp;cm from the edge of the table. It carries up to 500&nbsp;g.">Un mug à 80&nbsp;cm du bord de la table. Il porte jusqu’à 500&nbsp;g.</p></div>
-    <div class="bloc " data-acte="dessous" data-de="-0.12" data-a="1.12"><h2 data-en="Underneath.">Dessous.</h2><p data-en="A sofa 12&nbsp;cm off the floor. It slides its arm under and gets the ball back.">Un canapé à 12&nbsp;cm du sol. Il passe le bras et récupère la balle.</p></div>
-    <div class="bloc " data-acte="partout" data-de="-0.12" data-a="1.12"><h2 data-en="Every which way.">Dans tous les sens.</h2><p data-en="Four Mecanum wheels. It drives forward, slides sideways, turns on the spot.">Quatre roues Mecanum. Il avance, il glisse sur le côté, il tourne sur place.</p></div>
-    <div class="bloc " data-acte="jouets linge" data-de="-0.3" data-a="1.2"><h2 data-en="What it does by late&nbsp;2028.">Ce qu’il fait fin&nbsp;2028.</h2><ul id="usages"><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.3 3.3 6.4-7.2" pathLength="1"/></svg><span data-en="Put away toys, clothes, things">Ranger les jouets, les vêtements, les objets</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.3 3.3 6.4-7.2" pathLength="1"/></svg><span data-en="Wipe surfaces and dust">Essuyer les surfaces et la poussière</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.3 3.3 6.4-7.2" pathLength="1"/></svg><span data-en="Clear the table, handle the dishes">Débarrasser la table, gérer la vaisselle</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.3 3.3 6.4-7.2" pathLength="1"/></svg><span data-en="Load and empty the washing machine">Remplir et vider le lave-linge</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.3 3.3 6.4-7.2" pathLength="1"/></svg><span data-en="Clean the windows">Nettoyer les vitres</span></li></ul></div>
-    <div class="bloc " data-acte="essais" data-de="-0.12" data-a="0.97"><h2 data-en="It trains on its&nbsp;own.">Il s’entraîne tout&nbsp;seul.</h2><p data-en="In a simulator. It tries a gesture, scores it, and starts again.">Dans un simulateur. Il essaie un geste, le note, et recommence.</p></div>
+    <div class="bloc " data-acte="dessous" data-de="0" data-a="1.12"><h2 data-en="Underneath.">Dessous.</h2><p data-en="A sofa 12&nbsp;cm off the floor. It slides its arm under and gets the ball back.">Un canapé à 12&nbsp;cm du sol. Il passe le bras et récupère la balle.</p></div>
+    <div class="bloc " data-acte="partout" data-de="-0.07" data-a="1.12"><h2 data-en="Every which way.">Dans tous les sens.</h2><p data-en="Four Mecanum wheels. It drives forward, slides sideways, turns on the spot.">Quatre roues Mecanum. Il avance, il glisse sur le côté, il tourne sur place.</p></div>
+    <div class="bloc " data-acte="jouets linge" data-de="-0.05" data-a="1.08"><h2 data-en="What it does by late&nbsp;2028.">Ce qu’il fait fin&nbsp;2028.</h2><ul id="usages"><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.3 3.3 6.4-7.2" pathLength="1"/></svg><span data-en="Put away toys, clothes, things">Ranger les jouets, les vêtements, les objets</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.3 3.3 6.4-7.2" pathLength="1"/></svg><span data-en="Wipe surfaces and dust">Essuyer les surfaces et la poussière</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.3 3.3 6.4-7.2" pathLength="1"/></svg><span data-en="Clear the table, handle the dishes">Débarrasser la table, gérer la vaisselle</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.3 3.3 6.4-7.2" pathLength="1"/></svg><span data-en="Load and empty the washing machine">Remplir et vider le lave-linge</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.3 3.3 6.4-7.2" pathLength="1"/></svg><span data-en="Clean the windows">Nettoyer les vitres</span></li></ul></div>
+    <div class="bloc " data-acte="essais" data-de="-0.05" data-a="0.97"><h2 data-en="It trains on its&nbsp;own.">Il s’entraîne tout&nbsp;seul.</h2><p data-en="In a simulator. It tries a gesture, scores it, and starts again.">Dans un simulateur. Il essaie un geste, le note, et recommence.</p></div>
     <div class="bloc sens" data-acte="vision" data-de="0.03" data-a="1.06"><h2 data-en="What it sees.">Ce qu’il voit.</h2><ul><li data-en="360° LiDAR">LiDAR à 360°</li><li data-en="Depth camera">Caméra de profondeur</li><li data-en="Camera in the hand">Caméra dans la main</li></ul></div>
     <div class="bloc " data-acte="reseau" data-de="0.02" data-a="1.08"><h2 data-en="<span data-compte=&quot;reseau 0 .6 54&quot;>0</span>&nbsp;m of wire."><span data-compte="reseau 0 .6 54">0</span>&nbsp;m de fil.</h2><p data-en="Orders leave the computer and run all the way to the fingers.">Les ordres partent du calculateur et vont jusqu’aux doigts.</p></div>
     <div class="bloc " data-acte="pieces" data-de="-0.06" data-a="1.0"><h2 data-en="<span data-compte=&quot;pieces .04 .5 296&quot;>0</span> parts."><span data-compte="pieces .04 .5 296">0</span> pièces.</h2><p data-en="Screws included. Remove a few screws, and the part is swapped.">Vis comprises. Quelques vis à retirer, et la pièce est changée.</p></div>
@@ -69,6 +77,20 @@
     <!-- the real angles of the joints, as the gestures go -->
     <div id="axes" data-acte="haut dessous" data-de="-.1" data-a="1.12" aria-hidden="true"><ul><li><span data-en="Trunk">Buste</span><b>0°</b><u><i></i></u></li><li><span data-en="Turret">Tourelle</span><b>0°</b><u><i></i></u></li><li><span data-en="Shoulder">Épaule</span><b>0°</b><u><i></i></u></li><li><span data-en="Elbow">Coude</span><b>0°</b><u><i></i></u></li><li><span data-en="Wrist">Poignet</span><b>0°</b><u><i></i></u></li><li><span data-en="Roll">Rotation</span><b>0°</b><u><i></i></u></li><li><span data-en="Gripper">Pince</span><b>0°</b><u><i></i></u></li></ul></div>
   </div></div>
+
+  <section id="prix">
+    <h2><span data-en="One subscription, €149&nbsp;a&nbsp;month.">Un seul abonnement, 149&nbsp;€&nbsp;par&nbsp;mois.</span> <span class="reponse" data-en="After 3&nbsp;years, One is&nbsp;yours.">Au bout de 3&nbsp;ans, One est à&nbsp;vous.</span></h2>
+    <div class="offre">
+      <p class="somme" data-en="€149<small>/month</small>">149&nbsp;€<small>/mois</small></p>
+      <ul>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.6l4.6 4.6L19 7.4"/></svg><span data-en="All included: service, updates and repairs.">Tout compris&nbsp;: service, mises à jour et réparations.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.6l4.6 4.6L19 7.4"/></svg><span data-en="Nothing upfront: one payment, every month.">Rien à avancer&nbsp;: un seul paiement, chaque mois.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.6l4.6 4.6L19 7.4"/></svg><span data-en="Cancel any time after 3&nbsp;months.">Arrêt possible après 3&nbsp;mois.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.6l4.6 4.6L19 7.4"/></svg><span data-en="First kit included: duster, cloths, mop.">Premier kit inclus&nbsp;: plumeau, lingettes, serpillière.</span></li>
+      </ul>
+    </div>
+    <p class="mention" data-en="Planned launch price, VAT included, late 2028.">Prix TTC prévu au lancement, fin 2028.</p>
+  </section>
 
   <section id="chiffres">
     <!-- the same figures as on the home page: change them on both -->
@@ -92,8 +114,8 @@
 (() => {
   const qs = new URLSearchParams(location.search).get('lang'), lang = qs || (navigator.languages && navigator.languages[0]) || navigator.language || ''
   if (/^fr\b/i.test(lang)) return
-  window.__EN = true; document.documentElement.lang = 'en'; document.title = 'Lino One, the presentation'
-  document.querySelector('meta[name="description"]').content = 'Two Lino One robots. The first one presents, the second one does the demo.'
+  window.__EN = true; document.documentElement.lang = 'en'; document.title = 'Lino One: free yourself from housework.'
+  document.querySelector('meta[name="description"]').content = 'Lino, your robotic home help. Discreet, and always there.'
   for (const e of document.querySelectorAll('[data-en]')) e.innerHTML = e.dataset.en
 })()
 </script>
