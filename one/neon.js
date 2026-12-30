@@ -15,7 +15,7 @@ arc('chassis', 462, -16, 38); arc('chassis', 462, 52, 80); arc('s2_1', 984, -100
 const auFil = (f, u) => { if (f.p) return [f.p[0] + (f.p[2] - f.p[0]) * u, f.p[1] + (f.p[3] - f.p[1]) * u]; const a = f.a0 + (f.a1 - f.a0) * u; return [f.R * Math.cos(a), f.cz + f.R * Math.sin(a)] }
 
 /* ---------- the light around, worked out at each point: a few points along the pieces, and the nearest point of the open door (uPorte: from, to, how high, how bright). The points are those of the first robot: the others (NR in all, PAS mm apart) are lit as if they were in its place, uLig times ---------- */
-const YP = 340, HP = 2680, LP = 640, DP = -330      // the door: how far behind One, how high, half its width, how far to the side (it is seen from the right: One is in the middle of it)
+const YP = 800, HP = 2880, LP = 660, DP = -740      // the door: how far behind One, how high, half its width, how far to the side (it is seen from the right: One is in the middle of it)
 const LUM = `
 uniform vec4 uPt[${NP}]; uniform vec3 uPc[${NP}]; uniform float uLig[${NR}]; uniform vec4 uPorte;
 void source(vec3 Q, vec3 c, float doux, vec3 P, vec3 N, vec3 V, float n, inout vec3 D, inout vec3 S) { vec3 L = (Q - P) / 1000.; float d2 = dot(L, L); L /= sqrt(d2) + 1e-4; vec3 e = c / (d2 + doux); float l = dot(N, L); D += e * clamp(l * .85 + .15, 0., 1.); S += e * pow(max(dot(N, normalize(L + V)), 0.), n) * step(0., l); }
