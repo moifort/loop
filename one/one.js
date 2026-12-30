@@ -461,12 +461,12 @@ function habille(t) {
 }
 
 /* ---------- ?v2: another opening, by night (neon.js). The film is at its last second meanwhile; its words follow the clock of the night, and the page stays in the night. Without it nothing here changes ---------- */
-const V2 = racine.classList.contains('v2'); let intro = null
+const V2 = racine.classList.contains('v2'), TEASER = racine.classList.contains('teaser'); let intro = null
 async function installeNuit() {
-  const m = await import('./neon.js'), peau = await m.lire()
+  const m = await import('./neon.js'), peau = await m.lire(); let lino = null; if (TEASER) { $('.plateau').insertAdjacentHTML('beforeend', m.LINO); lino = $('.plateau').lastElementChild; lino.classList.add('lino') }
   for (const x of TXT) { x.reste = false; if (x.el.matches('.achat')) x.a = 18.2 }
   $('.film .fin h2').innerHTML = EN ? 'Something new <br>is at your door.' : 'Du nouveau frappe <br>à votre porte.'
-  intro = m.default({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, pose, place, vise, niveler, niveau: () => niveau, peau, lettres: LET, RG, EP, LN, BAS, plie: PLI, chemin: () => repli(FIN), haut: { j1: 0, j2: 0, ...bras({ r: 415, z: 2040, f: -80, j6: -90 }), j6: -90, j7: 62 }, X: P.x(FIN), petit, orbite,
+  intro = m.default({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, pose, place, vise, niveler, niveau: () => niveau, peau, lettres: LET, RG, EP, LN, BAS, plie: PLI, chemin: () => repli(FIN), haut: { j1: 0, j2: 0, ...bras({ r: 415, z: 2040, f: -80, j6: -90 }), j6: -90, j7: 62 }, X: P.x(FIN), petit, orbite, lino,
     rail: () => ({ W, H, mot: RAIL.map(f => f(OUVRE)) }) })
 }
 
@@ -521,11 +521,11 @@ function boucle(ici) {
   if (chezLui()) { if (!minuteur && !repos?.la) attend(ATTENTE[repos?.tour ? 2 : repos?.vu ? 1 : 0]) } else if (minuteur) minuteur = clearTimeout(minuteur) || 0
 }
 const amorce = f => new Promise(r => { amorces.push(() => { f(); r() }); reveil() })
-function va(x) { repos?.arrete(); t = Math.max(OUVRE, x); joue = !doux; if (intro) { t = FIN; joue = false; intro.lance() } sale = true; if (doux) t = FIN; reveil() }
+function va(x) { repos?.arrete(); t = Math.max(OUVRE, x); joue = !doux; if (intro) { t = FIN; joue = false; doux ? intro.finit() : intro.lance() } sale = true; if (doux) t = FIN; reveil() }
 
 /* ---------- hand: turn around a little ---------- */
 let px = 0, py = 0, touche = 0
-film.addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; orbite.tient = true; orbite.va = 0; px = e.clientX; py = e.clientY; touche = performance.now(); racine.classList.add('tient'); reveil() })
+film.addEventListener('pointerdown', e => { if (TEASER || e.target.closest('a,button')) return; orbite.tient = true; orbite.va = 0; px = e.clientX; py = e.clientY; touche = performance.now(); racine.classList.add('tient'); reveil() })
 addEventListener('pointermove', e => { if (!orbite.tient) return; const dx = e.clientX - px, dy = e.clientY - py, lim = 40, k = .2 * (dx * orbite.a < 0 ? 1 - Math.min(1, Math.abs(orbite.a) / lim) ** 2 : 1); px = e.clientX; py = e.clientY; orbite.a = clamp(orbite.a - dx * k, -lim, lim); if (e.pointerType === 'mouse') orbite.e = clamp(orbite.e + dy * .1, -6, 18); if (Math.abs(dx) + Math.abs(dy) > 3) touche = 0; sale = true; reveil() })
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (orbite.tient) { orbite.tient = false; racine.classList.remove('tient'); if (n === 'pointerup' && performance.now() - touche < 350 && chezLui() && repos && !repos.la) repos.lance(); reveil() } })      // a tap: the next scene, at once
 const onglets = $$('.onglets a'), parties = onglets.map(a => a.hash && $(a.hash)), maison = $('#maison'); let retour = false      // on the way back up to watch the film again
@@ -548,6 +548,7 @@ for (const [i, x] of (intro ? [16, FIN] : [3, 9, 11.2, 12.3, 13.5, 16]).entries(
 if (intro) for (const n of [0, 4.5, 8, 12, 17, 0]) { intro.montre(n); image(true); await souffle(true) }
 else { t = doux ? FIN : OUVRE; image(true) } chargement.va(1); await chargement.fini
 pret = true; racine.classList.add('pret'); va(0); const charge = installe(); charge.then(() => rendu.compileAsync(scene, cam)).then(() => { image.t = -1; sale = true; reveil() }).catch(() => {}); setTimeout(() => attente.remove(), 1200)
+if (TEASER) document.addEventListener('click', () => intro && !intro.joue && va(0))      // nothing to click there: a touch once it is over plays it again
 for (const a of $$('[data-va]')) a.addEventListener('click', e => { e.preventDefault(); retour = scrollY > 0; s = sB = 0; scrollTo({ top: 0, behavior: doux ? 'auto' : 'smooth' }); va(+a.dataset.va) })
 for (const a of [$('#suite'), $('#plus')]) a.addEventListener('click', e => { e.preventDefault(); descend(maison.offsetTop - 80, 1900) })
 for (const a of $$('a[href="#precommande"]')) a.addEventListener('click', e => { e.preventDefault(); $('#precommande').showModal() })

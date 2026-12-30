@@ -50,6 +50,8 @@ nav .nom { --n: 38px; --u: calc(var(--n) / 1014); position: relative; transition
 .v2 { --bord: max(var(--marge), 50vw - var(--contenu) / 2) } .v2 .film .achat { text-align: left; width: 240px; translate: calc(var(--bord) - 50vw + 120px) calc(var(--bouton, var(--pied)) - 50vh + 103px) }
 @media (min-aspect-ratio: 9/10) { .v2 .film .fin { left: var(--bord); bottom: 50vh } }
 @media (max-aspect-ratio: 9/10) { .v2 .film .fin { left: var(--bord); font-size: clamp(30px, 9.4vw, 92px); line-height: 1.08 } .v2 .film .fin br { display: inline } .v2 .film .achat { translate: calc(var(--bord) - 50vw + 120px) 0 } }
+/* the teaser: the film alone, then the logo */
+.teaser { overflow: hidden } .teaser :is(body > :not(main, #attente, script), main > :not(.film)) { display: none !important } .teaser .film { cursor: default } .teaser .plateau > :not(.lino) { visibility: hidden !important } .lino { position: absolute; left: 50%; top: 45%; translate: -50% -50%; width: min(50vw, 320px); color: #fff }
 .v2 #maison { margin-top: 0; padding-top: calc(1.4 * var(--ecart)); background: #fff }      /* the page is a white sheet that comes up over the night */
 .v2 .anneau img { display: none } .v2 .piste { transform: scale(1.23) } .v2 .piste path { stroke: #1b1b1d; stroke-width: 9 } .v2 .anneau::after { content: ''; position: absolute; inset: -1%; border-radius: 50%; border: calc(var(--d) * .0172) solid #5b5b60; -webkit-mask-image: conic-gradient(from 180deg, #0000 var(--a), #000 calc(var(--a) + 48deg)); mask-image: conic-gradient(from 180deg, #0000 var(--a), #000 calc(var(--a) + 48deg)) } .pret .anneau::after { opacity: 0; transition: opacity .4s }
 

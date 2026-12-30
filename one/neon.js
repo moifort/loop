@@ -3,6 +3,10 @@
 // They all unfold and raise their hand, one after the other. The line goes out, from the far end to the front: the first one stays. Behind it a door opens on the light of a house, it waves, and the last words come. Drawn on the film's own canvas, with a pipeline of its own:
 // the picture in light values, its reflection on the floor, a glow, then the screen
 const ALLUME = .8, LETTRE = 3.2, TOURNE = [5, 8.6], LIGNE = 6.65, DEPLIE = [9, 12.6], ETEINT = 13.7, PORTE = [14.9, 17.3], SALUT = [16.5, 19.2], MOTS = 17.4, FIN_N = 20
+// The teaser (/teaser/, ?teaser) is the same film without a word: One stays in the middle, the door closes on it, black, then « One » strikes again under the LINO logo. NOIR: when the word comes back, VITE: how fast, SIGNE: when the logo comes
+const FERME = [18.8, 20], NOIR = 20.8, VITE = 1.5, SIGNE = [23.3, 24.3], FIN_T = 24.6
+// the logo of the investors' deck, as it is: never redrawn
+export const LINO = '<svg viewBox="9.02 1.42 351.21 83.67" aria-hidden="true"><path fill="currentColor" d="M9.02 84H58.41V73.28H21.49V2.52H9.02ZM118.82 2.52H106.35V84H118.82ZM170.87 84H183.5V40.52C183.5 36.31 183.06 27.89 182.57 17.66C188.48 28.6 191.59 34.23 195.59 40.63L223.09 84H237.53V2.52H224.9V48.89C224.9 53.59 225.12 61.2 225.72 69.07C222.11 61.25 218.45 55.07 215.93 51.02L185.25 2.52H170.87ZM323.54 85.09C344.65 85.09 360.23 69.34 360.23 43.31C360.23 17.17 344.65 1.42 323.54 1.42C302.38 1.42 286.73 17.17 286.73 43.31C286.73 69.34 302.38 85.09 323.54 85.09ZM323.54 73.72C309.54 73.72 299.09 63 299.09 43.31C299.09 23.57 309.54 12.8 323.54 12.8C337.43 12.8 347.88 23.52 347.88 43.31C347.88 63 337.43 73.72 323.54 73.72Z"/></svg>'
 const NP = 18, NR = innerWidth < 760 ? 6 : 9, PAS = 1000, ORANGE = [1, .15, .022], BLANC = [1, .74, .52]
 
 /* ---------- a tube that strikes: it blinks, [on, off, how bright] in seconds from its start, then it stays ---------- */
@@ -30,7 +34,7 @@ export async function lire() {      // the frosted skin of One (source/neon/peau
   return JSON.parse(new TextDecoder().decode(new Uint8Array(peau, 4, n))).map(p => { const v = new Int16Array(peau, o, p.nv * 4), k = new Int8Array(peau, o += p.nv * 8, p.nv * 4), i = new Uint16Array(peau, o += p.nv * 4, p.ni); o += p.ni * 2; o += -o & 3; return { ...p, v, k, i } })
 }
 
-export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, pose, place, vise, niveler, niveau, peau, lettres: LET, RG, EP, LN, BAS, plie, chemin, haut, rail, X, petit, orbite }) {
+export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, pose, place, vise, niveler, niveau, peau, lettres: LET, RG, EP, LN, BAS, plie, chemin, haut, rail, X, petit, orbite, lino }) {
   const { clamp, lerp } = T.MathUtils, V3 = T.Vector3, M4 = T.Matrix4, sm = (a, b, t) => T.MathUtils.smoothstep(t, a, b), adouci = u => { u = clamp(u, 0, 1); return u * u * u * (u * (u * 6 - 15) + 10) }, entre = ([a, b], n) => clamp((n - a) / (b - a), 0, 1)
   const nuit = new T.Scene(), vec = (n, k) => Array.from({ length: n }, () => new k()), L = { uPt: { value: vec(NP, T.Vector4) }, uPc: { value: vec(NP, V3) }, uLig: { value: new Float32Array(NR) }, uPorte: { value: new T.Vector4() } }
 
@@ -126,9 +130,9 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
   /* ---------- where it is seen from: the numbers of vise (one.js). One stays where it is on the screen and the view turns round it, then it moves back to let it stand up. In the dark, once the line is out, it slides to leave the left to the last words ---------- */
   const oeil = new Float64Array(9), miroir = new T.PerspectiveCamera(), p = new V3(); miroir.matrixAutoUpdate = miroir.matrixWorldAutoUpdate = false; miroir.layers.enable(1); const renverse = new M4().makeScale(1, 1, -1)
   function cadre(n) {
-    const { W, H, mot } = rail(), d = W / H < .9, k = Math.exp(mot[5]), e1 = adouci(entre(TOURNE, n)), e2 = adouci((n - DEPLIE[0] + .3) / 3.4), v = [0, 0, 0, -90, mot[4], mot[5] + .1 * (1 - adouci(n / 6.5)), mot[6] - mot[0] / k / W, mot[7] + mot[2] / k / H, mot[8]]      // the foot of One, where it is in the word
+    const { W, H, mot } = duMot(), d = W / H < .9, k = Math.exp(mot[5]), e1 = adouci(entre(TOURNE, n)), e2 = adouci((n - DEPLIE[0] + .3) / 3.4), v = [0, 0, 0, -90, mot[4], mot[5] + .1 * (1 - adouci(n / 6.5)), mot[6] - mot[0] / k / W, mot[7] + mot[2] / k / H, mot[8]]      // the foot of One, where it is in the word
     v[3] += 44 * e1 + 5 * adouci((n - TOURNE[1] + 1.5) / (FIN_N - TOURNE[1] + 1.5)); v[4] = lerp(v[4], lerp(6, 3.5, e2), e1); v[8] = lerp(v[8], 48, e1)
-    v[5] = lerp(v[5], Math.log(d ? Math.max(2900 / (.6 * H), k) : 2900 / (.8 * H)), e2); v[6] = lerp(lerp(v[6], d ? .3 : .27, e2), d ? .3 : .7, adouci((n - ETEINT - .6) / 3.3)); v[7] = lerp(v[7], d ? .64 : .87, e2)
+    v[5] = lerp(v[5], Math.log(d ? Math.max(2900 / (.6 * H), k) : 2900 / (.8 * H)), e2); v[6] = lerp(lerp(v[6], d ? .3 : .27, e2), lino ? .5 : d ? .3 : .7, adouci((n - ETEINT - .6) / 3.3)); v[7] = lerp(v[7], d ? .64 : .87, e2)
     for (let i = 0; i < 9; i++) oeil[i] = v[i]; vise(cam, oeil, X, orbite.a, orbite.e); cam.near = 45; cam.far = 60000; cam.updateProjectionMatrix()
   }
 
@@ -139,12 +143,12 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
     JOINTS.forEach((j, i) => { q[j] = r ? lerp(r.f[i](r.L * (1 - v)), haut[j], leve) : plie[j] }); if (n > SALUT[0]) q.j4 += 23 * sm(SALUT[0], SALUT[0] + .5, n) * (1 - sm(SALUT[1] - .8, SALUT[1], n)) * Math.sin((n - SALUT[0]) * 7.2); return q
   }
 
-  let n = 0, joue = false, fige = false
+  const FIN = lino ? FIN_T : FIN_N; let n = 0, joue = false, fige = false
   const foyer = new V3(), LW = W0.map(() => new M4()), m1 = new M4(), m2 = new M4(), k = new Float32Array(FIL.length), TARD = .13      // TARD: each does what the one in front of it did a little before
   function allume(n) {
     const ronfle = 1 + .035 * Math.sin(n * 61) + .025 * Math.sin(n * 147), socle = LI[0].BL; let un = 1
     for (let r = 0; r < NR; r++) {
-      const de = r ? LIGNE + (r - 1) * .26 : ALLUME, fin = r ? ETEINT + (NR - 1 - r) * .13 : vif, reste = n < fin ? 1 : Math.exp(-(n - fin) * 15), la = n > de && reste > .003; let som = 0
+      const de = r ? LIGNE + (r - 1) * .26 : ALLUME, fin = r ? ETEINT + (NR - 1 - r) * .13 : lino ? FERME[1] - .15 : vif, reste = n < fin ? 1 : Math.exp(-(n - fin) * 15), la = n > de && reste > .003; let som = 0
       FIL.forEach((f, i) => { k[i] = frappe(n, de + i * (r ? .06 : .19), [BASE, ARC, FATIGUE, NET][i % 4]) * ronfle * reste * .85; som += k[i] / FIL.length }); if (r) L.uLig.value[r] = la ? Math.min(1.5, som / un) : 0; else { un = Math.max(som, .01); L.uLig.value[0] = 1; POINTS.forEach((o, i) => { if (o.i !== undefined) L.uPt.value[i].w = k[o.i] * .085 * o.f }) }
       if (r && la) pose(geste(n - r * TARD), LW)
       const pied = m2.makeTranslation(0, r * PAS, 0).multiply(socle)
@@ -152,13 +156,20 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
     }
     const mot = [frappe(n, LETTRE, ARC), frappe(n, LETTRE + .3, FATIGUE)].map((v, i) => v * ronfle * (n < TOURNE[0] + 2.05 - .25 * i ? 1 : Math.exp(-(n - TOURNE[0] - 2.05 + .25 * i) * 14)) * .85); LETTRES.forEach((l, i) => { l.k.setXYZW(0, mot[i], mot[i], mot[i], k0(n) * (1 - sm(TOURNE[0] + 1.6, TOURNE[0] + 2.2, n))); l.k.needsUpdate = true; l.visible = n < TOURNE[0] + 2.3 })
     POINTS.forEach((o, i) => { const a = L.uPt.value[i], c = L.uPc.value[i]; if (o.lettre !== undefined) { a.set(o.p.x, o.p.y, o.p.z, mot[o.lettre] * .3); c.set(...BLANC) } else { p.copy(o.p).applyMatrix4(LI[o.k].BL); a.set(p.x, p.y, p.z, a.w); c.set(...ORANGE) } })
-    const ouvre = adouci(entre(PORTE, n)), x0 = X + DP - LP, x1 = x0 + 2 * LP * ouvre, feu = ouvre > 0 ? sm(PORTE[0], PORTE[0] + .25, n) : 0; porte.visible = feu > 0; porte.position.set((x0 + x1) / 2, YP, HP / 2 + 5); porte.scale.set(Math.max(1, x1 - x0), HP, 1); porte.material.uniforms.uI.value = feu; porte.material.uniforms.uL.value = x1 - x0; L.uPorte.value.set(x0, x1, HP, feu)
-    const { W, H } = rail(); sol.material.uniforms.uMot.value = 1 - sm(TOURNE[0], TOURNE[0] + 1.5, n); sol.material.uniforms.uBas.value = W / H < .9 ? sm(MOTS - 1, MOTS, n) : 0; ecran.uniforms.uRay.value = .24 * feu; foyer.set((x0 + x1) / 2, YP, HP * .62)
+    const ouvre = adouci(entre(PORTE, n)) * (lino ? 1 - adouci(entre(FERME, n)) : 1), x0 = X + DP - LP, x1 = x0 + 2 * LP * ouvre, feu = ouvre > 1e-4 ? sm(PORTE[0], PORTE[0] + .25, n) : 0; porte.visible = feu > 0; porte.position.set((x0 + x1) / 2, YP, HP / 2 + 5); porte.scale.set(Math.max(1, x1 - x0), HP, 1); porte.material.uniforms.uI.value = feu; porte.material.uniforms.uL.value = x1 - x0; L.uPorte.value.set(x0, x1, HP, feu)
+    const { W, H } = rail(); sol.material.uniforms.uMot.value = 1 - sm(TOURNE[0], TOURNE[0] + 1.5, n); sol.material.uniforms.uBas.value = W / H < .9 && !lino ? sm(MOTS - 1, MOTS, n) : 0; ecran.uniforms.uRay.value = .24 * feu; foyer.set((x0 + x1) / 2, YP, HP * .62)
   }
   const k0 = n => .85 * sm(ALLUME, ALLUME + 2, n)      // the edges of the two letters while they are still off
 
+  function duMot() {       // the shot of the word; in the teaser it steps back in a wide and low window, for the logo to hold over the word
+    const r = rail(), m = r.mot; if (lino) m[5] = Math.max(m[5], Math.log((BAS + 2 * RG.R - m[2] + 330) / (r.H * (m[7] - .06)))); return r
+  }
+  function signe(n) {      // the end of the teaser: the logo over the word, in the middle of it, and the first seconds of the film again
+    const { W, H, mot } = duMot(), k = Math.exp(mot[5]), large = .3 * 1760 / k; lino.style.opacity = sm(...SIGNE, n); lino.style.width = large + 'px'; lino.style.left = mot[6] * W + 'px'; lino.style.top = mot[7] * H + (mot[2] - BAS - 2 * RG.R) / k - large * .5 + 'px'
+    return n > NOIR ? Math.min(TOURNE[0] - .1, ALLUME + (n - NOIR) * VITE) : n
+  }
   function dessine(n) {      // the night borrows the robot from the film's scene and gives it back at once: the cards of the page draw with it as well
-    toiles()
+    toiles(); if (lino) n = signe(n)
     place(geste(n), X); for (const b of CACHES) b.lot.setMatrixAt(b.id, rien); for (const l of LOTS) nuit.add(l); cadre(n); allume(n)
     const w = A.width, h = A.height; pous.material.uniforms.uT.value = n; pous.material.uniforms.uH.value = h; ecran.uniforms.uL.value = w / h
     // what the floor shows: the same scene from under it, in the same place of the screen
@@ -175,7 +186,7 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
   return {
     get joue() { return joue }, get n() { return n }, get menu() { return n > MOTS },
     lance() { n = 0; joue = true; fige = false }, montre(x) { n = x; joue = fige = true }, image() { dessine(n) }, libere,
-    avance(dt, passe) { if (fige) return; n = passe ? FIN_N : Math.min(FIN_N, n + dt); if (n >= FIN_N) joue = false },
+    avance(dt, passe) { if (fige) return; n = passe ? FIN : Math.min(FIN, n + dt); if (n >= FIN) joue = false }, finit() { n = FIN; joue = fige = false },
     // the words of the film, by its own clock (data-de in index.html): only the last ones
     mots() { return n < MOTS ? 0 : 17.7 + (n - MOTS) * .7 },
   }

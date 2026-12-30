@@ -6,8 +6,8 @@
 <title>Lino One</title>
 <meta name="description" content="Lino One, le premier robot grand public made in France. Il ramasse, il range, il débarrasse.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-430 -332 860 860'%3E%3Cg fill='%231d1d1f'%3E%3Ccircle r='256' fill='none' stroke='%231d1d1f' stroke-width='106'/%3E%3Cpath d='M123 270H185V347H291Q309 347 309 365V450A56 56 0 0 1 198 433H-198A56 56 0 0 1 -309 450V365Q-309 347 -291 347H123Z'/%3E%3C/g%3E%3C/svg%3E">
-<!-- ?v2: the other opening, by night (neon.js). Black from the very first picture -->
-<script>if (/[?&]v2\b/i.test(location.search) && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('v2', 'nuit')</script>
+<!-- ?v2: the other opening, by night (neon.js). Black from the very first picture. ?teaser: the same without a word, for /teaser/ -->
+<script>if (/[?&]teaser\b/i.test(location.search)) document.documentElement.classList.add('v2', 'nuit', 'teaser'); else if (/[?&]v2\b/i.test(location.search) && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('v2', 'nuit')</script>
 <link rel="stylesheet" href="one.css">
 <link rel="preload" href="attente.webp" as="image" fetchpriority="high">
 <link rel="modulepreload" href="vendor/three.js">
