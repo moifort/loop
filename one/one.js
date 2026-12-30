@@ -481,7 +481,7 @@ async function installeNuit() {
   const m = await import('./neon.js'), peau = await m.lire();
   for (const x of TXT) { x.reste = false; if (x.el.matches('.achat')) x.a = 18.2 }
   $('.film .fin h2').innerHTML = EN ? 'Something new <br>is at your door.' : 'Du nouveau frappe <br>à votre porte.'
-  intro = m.default({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, pose, place, vise, niveler, niveau: () => niveau, peau, lettres: LET, RG, EP, LN, BAS, plie: PLI, chemin: () => repli(FIN), haut: { j1: 0, j2: 0, ...bras({ r: 415, z: 2040, f: -80, j6: -90 }), j6: -90, j7: 62 }, X: P.x(FIN), petit, orbite, bras, roule, compte: TEASER ? compteur() : null,
+  intro = m.default({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, pose, place, vise, niveler, niveau: () => niveau, peau, lettres: LET, RG, EP, LN, BAS, plie: PLI, haut: { j1: 0, j2: 0, ...bras({ r: 415, z: 2040, f: -80, j6: -90 }), j6: -90, j7: 62 }, X: P.x(FIN), petit, orbite, bras, roule, compte: TEASER ? compteur() : null,
     rail: () => ({ W, H, mot: RAIL.map(f => f(OUVRE)) }) })
 }
 

@@ -2,7 +2,7 @@
 // Black. « One » in the middle: the robot, its O, strikes piece after piece, blinking; then the two other letters. The view turns round the robot, which stays in its place: the letters go, and behind it a line of others comes on, one after the other.
 // They all unfold and raise their hand, one after the other. The line goes out, from the far end to the front: the first one stays. Behind it a door opens on the light of a house, it waves, and the last words come. Drawn on the film's own canvas, with a pipeline of its own:
 // the picture in light values, its reflection on the floor, a glow, then the screen
-const ALLUME = .8, LETTRE = 3.2, TOURNE = [5, 8.6], LIGNE = 6.65, DEPLIE = [9, 12.6], ETEINT = 13.7, SALUT = [16.5, 19.2], MOTS = 17.4, FIN_N = 20
+const ALLUME = .8, LETTRE = 3.2, TOURNE = [5, 8.6], LIGNE = 6.65, DEPLIE = [9, 11.8], LEVE = [10.5, 13], ETEINT = 13.7, SALUT = [16.5, 19.2], MOTS = 17.4, FIN_N = 20
 // The teaser (/teaser/, ?teaser) is the same film without a word, with another end. One lowers its arm (BAISSE) before the door opens, and dances in its light (DANSE). The door is blown out in one breath of sparks (SOUFFLE); One folds back in two plain moves, the arm (RENTRE) then the S (REPLIE), the view comes round to the front (RETOUR) and « ne » strikes again (RELUIT).
 // The words and the countdown, both under it, come with it (one.js). But the small lamp beside it, LINO, sputters and dies (RATE). One goes to its switch on the floor and presses (PRESSE): the lamp comes on, dies again. It slaps the lamp (TAPE), which stays on, and comes back as the O. It moves like a machine: one axis after the other, at an even speed, with clean stops
 const TEASER = document.documentElement.classList.contains('teaser'), BAISSE = [14.2, 15.4], DANSE = [16.1, 20.9], SOUFFLE = 21, RENTRE = [21.5, 23.3], REPLIE = [22.7, 25.7], RETOUR = [21.5, 25.4], VU = [22, 23.6], RELUIT = 25.3, RATE = 26.8, PRESSE = 29.88, TAPE = 31.85, FIN_T = 35.4
@@ -36,7 +36,7 @@ export async function lire() {      // the frosted skin of One (source/neon/peau
   return JSON.parse(new TextDecoder().decode(new Uint8Array(peau, 4, n))).map(p => { const v = new Int16Array(peau, o, p.nv * 4), k = new Int8Array(peau, o += p.nv * 8, p.nv * 4), i = new Uint16Array(peau, o += p.nv * 4, p.ni); o += p.ni * 2; o += -o & 3; return { ...p, v, k, i } })
 }
 
-export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, pose, place, vise, niveler, niveau, peau, lettres: LET, RG, EP, LN, BAS, plie, chemin, haut, rail, X, petit, orbite, bras, roule, compte }) {
+export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, pose, place, vise, niveler, niveau, peau, lettres: LET, RG, EP, LN, BAS, plie, haut, rail, X, petit, orbite, bras, roule, compte }) {
   const { clamp, lerp } = T.MathUtils, V3 = T.Vector3, M4 = T.Matrix4, sm = (a, b, t) => T.MathUtils.smoothstep(t, a, b), adouci = u => { u = clamp(u, 0, 1); return u * u * u * (u * (u * 6 - 15) + 10) }, entre = ([a, b], n) => clamp((n - a) / (b - a), 0, 1)
   const nuit = new T.Scene(), vec = (n, k) => Array.from({ length: n }, () => new k()), L = { uPt: { value: vec(NP, T.Vector4) }, uPc: { value: vec(NP, V3) }, uLig: { value: new Float32Array(NR) }, uPorte: { value: new T.Vector4() } }
 
@@ -178,7 +178,7 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
     for (let i = 0; i < 9; i++) oeil[i] = v[i]; vise(cam, oeil, X, orbite.a, orbite.e); cam.near = 45; cam.far = 60000; cam.updateProjectionMatrix()
   }
 
-  /* ---------- One: folded, then the way of the film from the ring to the sink, then its hand up to the sky ---------- */
+  /* ---------- One: folded, then the S opens with the arm still in it (DEPLIE), and the arm goes up to the sky (LEVE): each joint straight to its angle, one single move ---------- */
   const q = {}, JOINTS = Object.keys(plie)
   // with the lamp: moves [from, to, the angles at the end], still in between. main: the hand at an angle, a distance and a height from J2, pointing down by f. J2 goes out of the ring first and comes back last. trap: an even speed between two short ramps, as a machine moves
   const trap = (a, b, n, r = .16) => { const u = clamp((n - a) / (b - a), 0, 1), v = 1 / (1 - r); return u < r ? v * u * u / r / 2 : u > 1 - r ? 1 - v * (1 - u) ** 2 / r / 2 : v * (u - r / 2) }
@@ -199,8 +199,7 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
   function geste(n, un) {      // un: the first one, the only one with a part of its own in the teaser
     let en = null; if (TEASER && un && n > BAISSE[0]) { if (n > REPLIE[1]) return jeu.q(n); en = danse(n); const k = sm(...BAISSE, n); if (k < 1) for (const j of JOINTS) en[j] = lerp(haut[j], en[j], k)
       if (n > RENTRE[0]) { for (const j of JOINTS) q[j] = lerp(en[j], plie[j], sm(...(j === 'j1' ? REPLIE : RENTRE), n)); return q } n = 12.95 }      // each joint goes straight to its folded angle: the arm first, then the S closes with the arm still in it
-    const u = adouci(entre(DEPLIE, n)), leve = adouci((n - lerp(...DEPLIE, .5)) / 2.1), r = n < DEPLIE[0] ? null : chemin(), v = Math.min(1, u * 1.04)
-    JOINTS.forEach((j, i) => { q[j] = r ? lerp(r.f[i](r.L * (1 - v)), (en || haut)[j], leve) : plie[j] }); if (!TEASER && n > SALUT[0]) q.j4 += 23 * sm(SALUT[0], SALUT[0] + .5, n) * (1 - sm(SALUT[1] - .8, SALUT[1], n)) * Math.sin((n - SALUT[0]) * 7.2); return q
+    for (const j of JOINTS) q[j] = lerp(plie[j], (en || haut)[j], sm(...(j === 'j1' ? DEPLIE : LEVE), n)); if (!TEASER && n > SALUT[0]) q.j4 += 23 * sm(SALUT[0], SALUT[0] + .5, n) * (1 - sm(SALUT[1] - .8, SALUT[1], n)) * Math.sin((n - SALUT[0]) * 7.2); return q
   }
 
   const FIN = TEASER ? FIN_T : FIN_N; let n = 0, joue = false, fige = false
