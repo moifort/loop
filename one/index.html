@@ -149,7 +149,7 @@
 (() => {
   const qs = new URLSearchParams(location.search).get('lang'), lang = qs || (navigator.languages && navigator.languages[0]) || navigator.language || ''
   if (qs) for (const a of document.querySelectorAll('a[href="./"], a[href^="../nano"]')) a.href += '?lang=' + qs
-  if (document.documentElement.classList.contains('v2')) for (const a of document.querySelectorAll('nav a[href^="./"]')) a.href = location.search      // the name in the menu plays the same opening again
+  if (document.documentElement.classList.contains('v2')) document.querySelector('nav .nom').href = location.search      // the name in the menu plays the same opening again
   if (/^fr\b/i.test(lang)) return
   window.__EN = true; document.documentElement.lang = 'en'
   document.querySelector('meta[name="description"]').content = 'Lino One, the first consumer robot made in France. It picks up, puts away and clears.'

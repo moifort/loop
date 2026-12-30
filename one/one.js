@@ -216,7 +216,7 @@ const LET = (() => {
   const H = 2 * RG.R, n = new T.Shape(), Ro = LN / 2, Ri = Ro - EP, h = H - Ro
   n.moveTo(0, 0); n.lineTo(EP, 0); n.lineTo(EP, h); n.absarc(Ro, h, Ri, Math.PI, 0, true); n.lineTo(LN - EP, 0); n.lineTo(LN, 0); n.lineTo(LN, h); n.absarc(Ro, h, Ro, 0, Math.PI - Math.acos((Ro - EP) / Ro), false); n.lineTo(EP, H); n.lineTo(0, H); n.lineTo(0, 0)
   const e = new T.Shape(), R = RG.R, r = RG.r, b = 43, o = 40 * rad, a = Math.asin(b / r); e.absarc(R, R, R, -Math.asin(b / R), 2 * Math.PI - o, false); e.absarc(R, R, r, -o, -Math.PI + a, true); e.lineTo(R + Math.sqrt(R * R - b * b), R - b); const trou = new T.Path(); trou.absarc(R, R, r, a, Math.PI - a, false); trou.closePath(); e.holes.push(trou)
-  return [[n, LN], [e, 2 * R]].map(([s, l]) => { const m = new T.Mesh(extr(s), matL); m.castShadow = m.receiveShadow = true; m.userData.l = l; m.userData.s = s; lettres.add(m); return m })
+  return [[n, LN], [e, 2 * R]].map(([s, l]) => { const m = new T.Mesh(extr(s), matL); m.castShadow = m.receiveShadow = true; m.userData.l = l; lettres.add(m); return m })
 })()
 let MOT
 const BAS = RG.cz - RG.R
@@ -367,9 +367,9 @@ const ATTENTE = [3500, 6000, 14000]      // before the first scene, between two,
 function rejoue({ balle: b, p }, x) {      // the ball of the opening, in the hand, in the air or in the cupboard, which goes down through the floor with the kitchen
   const o = CHOSES[0]; o.visible = p > .02; if (b === 1) o.matrix.copy(LI[nomL.paume].BL).multiply(REL[0]); else o.matrix.makeTranslation(x + b[0], b[1], b[2] + (b[3] ? PRES[4].g.position.z : 0)); if (p < 1) o.matrix.multiply(m1.makeScale(p, p, p)); o.matrixWorldNeedsUpdate = true
 }
-const chezLui = () => t === FIN && !joue && !intro?.joue && !s && !sB && !couvert && !doux      // the film is over, the page has not moved
+const chezLui = () => t === FIN && !joue && !intro && !s && !sB && !couvert && !doux      // the film is over, the page has not moved
 function attend(ms) { clearTimeout(minuteur); minuteur = setTimeout(() => { minuteur = 0; if (!chezLui()) return; if (!repos || document.hidden || orbite.tient || vives?.joue || $('#precommande').open) return attend(ATTENTE[1]); repos.lance(); reveil() }, ms) }
-if (!doux) import('./veille.js').then(m => { const R = Object.fromEntries(JOINTS.map(j => [j, P[j](FIN)])); repos = m.default({ R, piste, bras, plafond: (x, y) => { let z = 1300; while (z < 7000 && p1.set(P.x(FIN) + x, y, z).project(cam).y < 1) z += 20; return z }, prise: q => LOCG.clone().applyMatrix4(pose(q, MAINS)[nomL.paume]).toArray() }) }).catch(() => {})
+if (!doux && !document.documentElement.classList.contains('v2')) import('./veille.js').then(m => { const R = Object.fromEntries(JOINTS.map(j => [j, P[j](FIN)])); repos = m.default({ R, piste, bras, plafond: (x, y) => { let z = 1300; while (z < 7000 && p1.set(P.x(FIN) + x, y, z).project(cam).y < 1) z += 20; return z }, prise: q => LOCG.clone().applyMatrix4(pose(q, MAINS)[nomL.paume]).toArray() }) }).catch(() => {})
 
 /* ---------- the charger, made from its CAD (nano/source/station.py): its plate, its wire and its box. One rolls over the plate; the ring on the floor fills up, the battery too ---------- */
 const VERT = '#1fcf74', RJ = 640, borne = new T.Group(), ONDES = [], JAUGE = []; borne.visible = false; monde.add(borne)
@@ -456,19 +456,17 @@ function habille(t) {
     const e = x.sec ? +(t >= x.a) : sm(x.a, x.a + x.d, t), v = (x.net ? +(t < x.b) : 1 - sm(x.b, x.b + .3, t)) * (x.reste && !(portrait && x.fin) ? 1 : 1 - sm(0, .16, s)), o = Math.round(e * v * 1000) / 1000; if (o === x.o) continue
     x.o = o; x.el.style.opacity = o; x.el.style.visibility = o ? 'visible' : 'hidden'; x.el.style.transform = `translate3d(0,${((1 - e) * 34 - (1 - v) * 22).toFixed(1)}px,0)`
   }
-  fond.style.opacity = 1 - sm(0, .22, s); const m0 = sm(0, .14, s); if (m0 !== habille.m0) { const m = $('#maison').style; m.opacity = habille.m0 = m0; m.pointerEvents = m0 ? '' : 'none' }      // out of sight at the top of the page, where it lies over the arrow
-  const m = t > OUVRE + 1.7 && !intro?.nuit || couvert; if (m !== habille.m) racine.classList.toggle('menu', habille.m = m); const f = t >= FIN - .9; if (f !== habille.f) racine.classList.toggle('fini', habille.f = f)
+  fond.style.opacity = 1 - sm(0, .22, s); const m0 = intro ? 1 : sm(0, .14, s); if (m0 !== habille.m0) { const m = $('#maison').style; m.opacity = habille.m0 = m0; m.pointerEvents = m0 ? '' : 'none' }      // out of sight at the top of the page, where it lies over the arrow
+  const m = t > OUVRE + 1.7 && !(intro && !intro.menu) || couvert; if (m !== habille.m) racine.classList.toggle('menu', habille.m = m); const f = t >= FIN - .9; if (f !== habille.f) racine.classList.toggle('fini', habille.f = f)
 }
 
-/* ---------- ?v2: another opening, by night (neon.js). The film is at its last second meanwhile; its words follow the clock of the night. Without it nothing here changes ---------- */
+/* ---------- ?v2: another opening, by night (neon.js). The film is at its last second meanwhile; its words follow the clock of the night, and the page stays in the night. Without it nothing here changes ---------- */
 const V2 = racine.classList.contains('v2'); let intro = null
 async function installeNuit() {
-  const [m, tubes] = await Promise.all([import('./neon.js'), fetch('neon.json').then(r => r.json())]), X = P.x(FIN), cuisine = PRES[4], haut = { j1: 0, j2: 0, ...bras({ r: 415, z: 2040, f: -80, j6: -90 }), j6: -90, j7: 62 }
-  const voile = document.createElement('i'); voile.className = 'aube'; $('#scene').append(voile)
-  for (const x of TXT) { if (x.el.matches('.achat')) x.a = 18; if (x.el.matches('.marque')) x.b = x.reste ? x.b : 6.3 }
-  intro = m.default({ T, rendu, toile, cam, monde, LOTS, LI, nomL, place, vise, niveler, niveau: () => niveau, tubes, formes: LET.map(m => m.userData.s), xLettres: LET.map(m => m.position.x), BAS, plie: PLI, chemin: () => repli(FIN), haut, X, petit, voile,
-    rail: () => ({ W, H, depart: depart(), mot: RAIL.map(f => f(OUVRE)), fin: intro.nuit ? RAIL.map(f => f(FIN)) : vCam }), prise: () => p1.copy(LOCG).applyMatrix4(LI[nomL.paume].BL),
-    jour(k) { const z = -cuisine.h * k; if (z < cuisine.g.position.z) { cuisine.g.position.z = z; cuisine.g.visible = k < 1; const o = CHOSES[4]; o.visible = k < 1; o.matrix.copy(POSEE_M); o.matrix.elements[14] += z; o.matrixWorldNeedsUpdate = true } } })
+  const m = await import('./neon.js'), { peau, maison } = await m.lire(), voici = document.createElement('p'); voici.className = 'voici'; voici.textContent = EN ? 'Introducing' : 'Voici'; $('.plateau').append(voici)
+  for (const x of TXT) { x.reste = false; if (x.el.matches('.achat')) x.a = 18.2; if (x.el.matches('.marque')) x.b = 6.3 }
+  intro = m.default({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, place, vise, niveler, niveau: () => niveau, peau, maison, lettres: LET, RG, EP, LN, BAS, plie: PLI, chemin: () => repli(FIN), haut: { j1: 0, j2: 0, ...bras({ r: 415, z: 2040, f: -80, j6: -90 }), j6: -90, j7: 62 }, fin: Object.fromEntries(JOINTS.map(j => [j, P[j](FIN)])), X: P.x(FIN), petit, orbite, voici,
+    rail: () => ({ W, H, mot: RAIL.map(f => f(OUVRE)) }), prise: () => p1.copy(LOCG).applyMatrix4(LI[nomL.paume].BL) })
 }
 
 /* ---------- loop: it draws only when something moves ---------- */
@@ -484,14 +482,13 @@ function taille(force) {
   image.t = -1; contact.sale(); sale = true; reveil()
 }
 function image(tout) {
-  if (intro?.nuit) { racine.classList.add('nuit'); intro.image(); image.t = -1; return habille(intro.mots()) }
+  if (intro) { intro.image(); image.t = -1; return habille(intro.mots()) }
   cadre(t); figure(t)
-  if (intro?.joue) { racine.classList.remove('nuit'); intro.matin(qCur, ici(FIN)); tout = true } else intro?.fini()
   if (petit) { const mm = Math.exp(vCam[5]) / finesse, n = mm > (niveau ? 1 : 1.15) ? 1 : 0; if (n !== niveau) niveler(niveau = n) }      // under one pixel of difference
   const n = plan(t); if (n !== image.n) { image.n = n; tout = true }      // no shadow of the room before is left after a cut
   const g = sm(DEPART, DEPART + 2, t), o = adouci(clamp((t - OUVRE - .05) / .95, 0, 1)); const bouge = tout || t !== image.t || s !== image.s; image.t = t; image.s = s
   contact.voir(ici(t) + lerp(MOT.c[0], 260, g), 260 * g, .62 * o, .2 * o, sombre, bouge, true, tout)      // nothing has moved: the shadows of the picture before are still good
-  rendu.shadowMap.needsUpdate = bouge; rendu.render(scene, cam); habille(intro?.joue ? intro.mots() : t)
+  rendu.shadowMap.needsUpdate = bouge; rendu.render(scene, cam); habille(t)
 }
 // a machine that cannot keep up gets fewer pixels, step by step. If the fewest change nothing, the rhythm is the browser's own (a phone that saves its battery stays at 30 pictures a second): all the pixels come back
 function ajuste(dt) {
@@ -508,13 +505,13 @@ function boucle(ici) {
   if (s > .84 && PILE && !doux && !couvert) { phase = (phase + dt * .55) % 1; sale = true }
   const court = joue && !couvert && (!s || t < CHOC + CHUTE.fin)      // the film waits while the page is scrolled, but not before the word is written and the ball at rest
   if (court) { t = Math.min(FIN, t + dt); if (t >= FIN) joue = false; sale = true }
-  if (intro?.joue) { intro.avance(dt, sB > 0, couvert); sale = true; if (couvert) { intro.fini(); racine.classList.remove('nuit') } }
+  if (intro?.joue) { intro.avance(dt, couvert); sale = true }
   if (!o.tient && (Math.abs(o.a) + Math.abs(o.e) > .02 || Math.abs(o.va) > .02)) { const f = Math.exp(-3.2 * dt); o.a = o.a * f + o.va * dt * 60; o.e *= f; o.va *= f; sale = true }
   if (amorces.length && !((vives?.joue || simu?.joue || court) && (tic = !tic))) { amorces.shift()(); sale = true; if (couvert) rendu.clear() }      // what a section will need, given to the graphics card one piece per picture, before it is in sight. One picture out of two if something plays
   if (simu?.joue) { simu.avance(dt); sale = true; if (couvert) rendu.clear() }
   if (vives?.joue) { vives.avance(dt); sale = true; if (couvert) rendu.clear() }      // drawn on the film's own canvas: if the film is in sight, it is drawn again over it; if only its last strip is, the card is wiped off
   if (repos?.la) { repos.avance(dt, chezLui()); image.t = -1; sale = true }
-  if (sale && couvert) { sale = false; habille(t) }      // the film is out of sight, but the cards still have to appear after a jump down the page
+  if (sale && couvert) { sale = false; habille(intro ? intro.mots() : t) }      // the film is out of sight, but the cards still have to appear after a jump down the page
   if (sale) {
     sale = false; image()
     if (brut > .003 && brut < .08) ajuste(brut)
@@ -532,8 +529,8 @@ addEventListener('pointermove', e => { if (!orbite.tient) return; const dx = e.c
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (orbite.tient) { orbite.tient = false; racine.classList.remove('tient'); if (n === 'pointerup' && performance.now() - touche < 350 && chezLui() && repos && !repos.la) repos.lance(); reveil() } })      // a tap: the next scene, at once
 const onglets = $$('.onglets a'), parties = onglets.map(a => a.hash && $(a.hash)), maison = $('#maison'); let retour = false      // on the way back up to watch the film again
 function couvre() {
-  const y = Math.max(0, scrollY), h = film.offsetHeight, c = y > h - 60, u = Math.max(0, (y - DEBUT * h) / (Y_GARE - DEBUT * h)), but = retour || !u ? 0 : doux || u >= 1 ? 1 : ARRIVE * u; if (y < .02 * h) retour = false; if (but !== sB) { sB = but; sale = true }
-  if (c !== couvert) { couvert = c; if (!c) sale = true; else if (!habille.m) racine.classList.toggle('menu', habille.m = true) }      // whoever scrolls before the word is there gets the menu too
+  const y = Math.max(0, scrollY), h = film.offsetHeight, c = y > h - 60, u = Math.max(0, (y - DEBUT * h) / (Y_GARE - DEBUT * h)), but = retour || !u || intro ? 0 : doux || u >= 1 ? 1 : ARRIVE * u; if (y < .02 * h) retour = false; if (but !== sB) { sB = but; sale = true }
+  if (c !== couvert) { couvert = c; if (intro) { racine.classList.toggle('nuit', !c); if (c) intro.libere() } if (!c) sale = true; else if (!habille.m) racine.classList.toggle('menu', habille.m = true) }      // whoever scrolls before the word is there gets the menu too
   reveil(); racine.classList.toggle('bas', y > 8)
   const n = parties.reduce((n, e, i) => e && e.getBoundingClientRect().top < .45 * innerHeight ? i : n, 0); if (n === couvre.n) return
   couvre.n = n; onglets.forEach((a, i) => i === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); const a = onglets[n], b = a.parentElement; b.scrollTo({ left: a.offsetLeft - (b.clientWidth - a.offsetWidth) / 2, behavior: doux ? 'instant' : 'smooth' })      // the line under the menu, which slides on a phone
@@ -547,7 +544,7 @@ addEventListener('scroll', couvre, { passive: true }); addEventListener('resize'
 /* ---------- opening: the loader's picture gives way to the same One in 3D. The whole film is drawn once ahead, behind it, so that nothing stutters ---------- */
 const attente = $('#attente'); history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); chargement.va(.86); await rendu.compileAsync(scene, cam); if (V2) await installeNuit().catch(() => racine.classList.remove('v2', 'nuit'))      // without it, the film
 for (const [i, x] of (intro ? [16, FIN] : [3, 9, 11.2, 12.3, 13.5, 16]).entries()) { t = x; image(true); chargement.va(.88 + .02 * i); await souffle(true) }
-if (intro) for (const n of [0, 5, 9, 11.5, 13.6, 0]) { intro.montre(n); image(true); await souffle(true) }
+if (intro) for (const n of [0, 9, 14, 16.5, 19, 0]) { intro.montre(n); image(true); await souffle(true) }
 else { t = doux ? FIN : OUVRE; image(true) } chargement.va(1); await chargement.fini
 pret = true; racine.classList.add('pret'); va(0); const charge = installe(); charge.then(() => rendu.compileAsync(scene, cam)).then(() => { image.t = -1; sale = true; reveil() }).catch(() => {}); setTimeout(() => attente.remove(), 1200)
 for (const a of $$('[data-va]')) a.addEventListener('click', e => { e.preventDefault(); retour = scrollY > 0; s = sB = 0; scrollTo({ top: 0, behavior: doux ? 'auto' : 'smooth' }); va(+a.dataset.va) })
