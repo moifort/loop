@@ -123,12 +123,12 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
   }
   const libere = () => { for (const r of [A, B, ...S]) r?.dispose(); A = B = null; S = []; wh = '' }, tire = (m, r) => { feuille.material = m; rendu.setRenderTarget(r); rendu.render(os, oc) }
 
-  /* ---------- where it is seen from: the numbers of vise (one.js). One stays where it is on the screen and the view turns round it, then it moves back to let it stand up ---------- */
+  /* ---------- where it is seen from: the numbers of vise (one.js). One stays where it is on the screen and the view turns round it, then it moves back to let it stand up. In the dark, once the line is out, it slides to leave the left to the last words ---------- */
   const oeil = new Float64Array(9), miroir = new T.PerspectiveCamera(), p = new V3(); miroir.matrixAutoUpdate = miroir.matrixWorldAutoUpdate = false; miroir.layers.enable(1); const renverse = new M4().makeScale(1, 1, -1)
   function cadre(n) {
     const { W, H, mot } = rail(), d = W / H < .9, k = Math.exp(mot[5]), e1 = adouci(entre(TOURNE, n)), e2 = adouci((n - DEPLIE[0] + .3) / 3.4), v = [0, 0, 0, -90, mot[4], mot[5] + .1 * (1 - adouci(n / 6.5)), mot[6] - mot[0] / k / W, mot[7] + mot[2] / k / H, mot[8]]      // the foot of One, where it is in the word
     v[3] += 44 * e1 + 5 * adouci((n - TOURNE[1] + 1.5) / (FIN_N - TOURNE[1] + 1.5)); v[4] = lerp(v[4], lerp(6, 3.5, e2), e1); v[8] = lerp(v[8], 48, e1)
-    v[5] = lerp(v[5], Math.log(d ? Math.max(2900 / (.6 * H), k) : 2900 / (.8 * H)), e2); v[6] = lerp(v[6], d ? .3 : .27, e2); v[7] = lerp(v[7], d ? .64 : .87, e2)
+    v[5] = lerp(v[5], Math.log(d ? Math.max(2900 / (.6 * H), k) : 2900 / (.8 * H)), e2); v[6] = lerp(lerp(v[6], d ? .3 : .27, e2), d ? .3 : .7, adouci((n - ETEINT - .6) / 3.3)); v[7] = lerp(v[7], d ? .64 : .87, e2)
     for (let i = 0; i < 9; i++) oeil[i] = v[i]; vise(cam, oeil, X, orbite.a, orbite.e); cam.near = 45; cam.far = 60000; cam.updateProjectionMatrix()
   }
 
