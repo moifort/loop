@@ -216,7 +216,7 @@ const LET = (() => {
   const H = 2 * RG.R, n = new T.Shape(), Ro = LN / 2, Ri = Ro - EP, h = H - Ro
   n.moveTo(0, 0); n.lineTo(EP, 0); n.lineTo(EP, h); n.absarc(Ro, h, Ri, Math.PI, 0, true); n.lineTo(LN - EP, 0); n.lineTo(LN, 0); n.lineTo(LN, h); n.absarc(Ro, h, Ro, 0, Math.PI - Math.acos((Ro - EP) / Ro), false); n.lineTo(EP, H); n.lineTo(0, H); n.lineTo(0, 0)
   const e = new T.Shape(), R = RG.R, r = RG.r, b = 43, o = 40 * rad, a = Math.asin(b / r); e.absarc(R, R, R, -Math.asin(b / R), 2 * Math.PI - o, false); e.absarc(R, R, r, -o, -Math.PI + a, true); e.lineTo(R + Math.sqrt(R * R - b * b), R - b); const trou = new T.Path(); trou.absarc(R, R, r, a, Math.PI - a, false); trou.closePath(); e.holes.push(trou)
-  return [[n, LN], [e, 2 * R]].map(([s, l]) => { const m = new T.Mesh(extr(s), matL); m.castShadow = m.receiveShadow = true; m.userData.l = l; lettres.add(m); return m })
+  return [[n, LN], [e, 2 * R]].map(([s, l]) => { const m = new T.Mesh(extr(s), matL); m.castShadow = m.receiveShadow = true; m.userData.l = l; m.userData.s = s; lettres.add(m); return m })
 })()
 let MOT
 const BAS = RG.cz - RG.R
@@ -367,7 +367,7 @@ const ATTENTE = [3500, 6000, 14000]      // before the first scene, between two,
 function rejoue({ balle: b, p }, x) {      // the ball of the opening, in the hand, in the air or in the cupboard, which goes down through the floor with the kitchen
   const o = CHOSES[0]; o.visible = p > .02; if (b === 1) o.matrix.copy(LI[nomL.paume].BL).multiply(REL[0]); else o.matrix.makeTranslation(x + b[0], b[1], b[2] + (b[3] ? PRES[4].g.position.z : 0)); if (p < 1) o.matrix.multiply(m1.makeScale(p, p, p)); o.matrixWorldNeedsUpdate = true
 }
-const chezLui = () => t === FIN && !joue && !s && !sB && !couvert && !doux      // the film is over, the page has not moved
+const chezLui = () => t === FIN && !joue && !intro?.joue && !s && !sB && !couvert && !doux      // the film is over, the page has not moved
 function attend(ms) { clearTimeout(minuteur); minuteur = setTimeout(() => { minuteur = 0; if (!chezLui()) return; if (!repos || document.hidden || orbite.tient || vives?.joue || $('#precommande').open) return attend(ATTENTE[1]); repos.lance(); reveil() }, ms) }
 if (!doux) import('./veille.js').then(m => { const R = Object.fromEntries(JOINTS.map(j => [j, P[j](FIN)])); repos = m.default({ R, piste, bras, plafond: (x, y) => { let z = 1300; while (z < 7000 && p1.set(P.x(FIN) + x, y, z).project(cam).y < 1) z += 20; return z }, prise: q => LOCG.clone().applyMatrix4(pose(q, MAINS)[nomL.paume]).toArray() }) }).catch(() => {})
 
@@ -426,10 +426,11 @@ function vise(k, v, x, da, de) {      // points a camera at a place, a side and 
   k.fov = v[8]; k.aspect = W / H; k.setViewOffset(W, H, W / 2 - v[6] * W, H / 2 - v[7] * H, W, H); k.near = Math.max(60, dist - 4500); k.far = dist + 9000
   k.position.set(cx + Math.cos(A) * Math.cos(E) * dist, v[1] + Math.sin(A) * Math.cos(E) * dist, v[2] + Math.sin(E) * dist); k.lookAt(cx, v[1], v[2]); k.updateMatrixWorld(); k.updateProjectionMatrix()
 }
+const depart = () => [0, 0, RG.cz, -90, 0, Math.log(2 * RG.R / ANNEAU.d), ANNEAU.x / W, ANNEAU.y / H, 2 * Math.atan(RG.R / ANNEAU.d * H / 4125) / rad]
 function cadre(t) {
   const g0 = part(0, .8); for (let i = 0; i < 9; i++) vCam[i] = lerp(RAIL[i](t), RG_CAM[i], g0)
   const ic = adouci(clamp((t - OUVRE - .45) / 2.05, 0, 1))      // the first picture is the loader's: One alone, in the middle
-  if (ic < 1) { const de = [0, 0, RG.cz, -90, 0, Math.log(2 * RG.R / ANNEAU.d), ANNEAU.x / W, ANNEAU.y / H, 2 * Math.atan(RG.R / ANNEAU.d * H / 4125) / rad]; for (let i = 0; i < 9; i++) vCam[i] = lerp(de[i], vCam[i], ic) }
+  if (ic < 1) { const de = depart(); for (let i = 0; i < 9; i++) vCam[i] = lerp(de[i], vCam[i], ic) }
   const x = P.x(t), suit = ic < 1
   if (suit || colle) { vise(camS, vCam, X0, 0, 0); const [a, b, l] = suit ? sousN() : LINO; $('.marque svg').style.transform = suit ? `translate(${(a - LINO[0]).toFixed(1)}px,${(b - LINO[1]).toFixed(1)}px) scale(${(l / LINO[2]).toFixed(3)})` : ''; colle = suit }      // while the camera moves back, the name stays under its letter
   if (portrait && t > DEPART && t < PRISE) {      // a narrow screen: the ball lies ahead of One, out of the picture. The view goes just far enough to keep it in, until the arm is over it
@@ -456,7 +457,18 @@ function habille(t) {
     x.o = o; x.el.style.opacity = o; x.el.style.visibility = o ? 'visible' : 'hidden'; x.el.style.transform = `translate3d(0,${((1 - e) * 34 - (1 - v) * 22).toFixed(1)}px,0)`
   }
   fond.style.opacity = 1 - sm(0, .22, s); const m0 = sm(0, .14, s); if (m0 !== habille.m0) { const m = $('#maison').style; m.opacity = habille.m0 = m0; m.pointerEvents = m0 ? '' : 'none' }      // out of sight at the top of the page, where it lies over the arrow
-  const m = t > OUVRE + 1.7 || couvert; if (m !== habille.m) racine.classList.toggle('menu', habille.m = m); const f = t >= FIN - .9; if (f !== habille.f) racine.classList.toggle('fini', habille.f = f)
+  const m = t > OUVRE + 1.7 && !intro?.nuit || couvert; if (m !== habille.m) racine.classList.toggle('menu', habille.m = m); const f = t >= FIN - .9; if (f !== habille.f) racine.classList.toggle('fini', habille.f = f)
+}
+
+/* ---------- ?v2: another opening, by night (neon.js). The film is at its last second meanwhile; its words follow the clock of the night. Without it nothing here changes ---------- */
+const V2 = racine.classList.contains('v2'); let intro = null
+async function installeNuit() {
+  const [m, tubes] = await Promise.all([import('./neon.js'), fetch('neon.json').then(r => r.json())]), X = P.x(FIN), cuisine = PRES[4], haut = { j1: 0, j2: 0, ...bras({ r: 415, z: 2040, f: -80, j6: -90 }), j6: -90, j7: 62 }
+  const voile = document.createElement('i'); voile.className = 'aube'; $('#scene').append(voile)
+  for (const x of TXT) { if (x.el.matches('.achat')) x.a = 18; if (x.el.matches('.marque')) x.b = x.reste ? x.b : 6.3 }
+  intro = m.default({ T, rendu, toile, cam, monde, LOTS, LI, nomL, place, vise, niveler, niveau: () => niveau, tubes, formes: LET.map(m => m.userData.s), xLettres: LET.map(m => m.position.x), BAS, plie: PLI, chemin: () => repli(FIN), haut, X, petit, voile,
+    rail: () => ({ W, H, depart: depart(), mot: RAIL.map(f => f(OUVRE)), fin: intro.nuit ? RAIL.map(f => f(FIN)) : vCam }), prise: () => p1.copy(LOCG).applyMatrix4(LI[nomL.paume].BL),
+    jour(k) { const z = -cuisine.h * k; if (z < cuisine.g.position.z) { cuisine.g.position.z = z; cuisine.g.visible = k < 1; const o = CHOSES[4]; o.visible = k < 1; o.matrix.copy(POSEE_M); o.matrix.elements[14] += z; o.matrixWorldNeedsUpdate = true } } })
 }
 
 /* ---------- loop: it draws only when something moves ---------- */
@@ -472,12 +484,14 @@ function taille(force) {
   image.t = -1; contact.sale(); sale = true; reveil()
 }
 function image(tout) {
+  if (intro?.nuit) { racine.classList.add('nuit'); intro.image(); image.t = -1; return habille(intro.mots()) }
   cadre(t); figure(t)
+  if (intro?.joue) { racine.classList.remove('nuit'); intro.matin(qCur, ici(FIN)); tout = true } else intro?.fini()
   if (petit) { const mm = Math.exp(vCam[5]) / finesse, n = mm > (niveau ? 1 : 1.15) ? 1 : 0; if (n !== niveau) niveler(niveau = n) }      // under one pixel of difference
   const n = plan(t); if (n !== image.n) { image.n = n; tout = true }      // no shadow of the room before is left after a cut
   const g = sm(DEPART, DEPART + 2, t), o = adouci(clamp((t - OUVRE - .05) / .95, 0, 1)); const bouge = tout || t !== image.t || s !== image.s; image.t = t; image.s = s
   contact.voir(ici(t) + lerp(MOT.c[0], 260, g), 260 * g, .62 * o, .2 * o, sombre, bouge, true, tout)      // nothing has moved: the shadows of the picture before are still good
-  rendu.shadowMap.needsUpdate = bouge; rendu.render(scene, cam); habille(t)
+  rendu.shadowMap.needsUpdate = bouge; rendu.render(scene, cam); habille(intro?.joue ? intro.mots() : t)
 }
 // a machine that cannot keep up gets fewer pixels, step by step. If the fewest change nothing, the rhythm is the browser's own (a phone that saves its battery stays at 30 pictures a second): all the pixels come back
 function ajuste(dt) {
@@ -494,6 +508,7 @@ function boucle(ici) {
   if (s > .84 && PILE && !doux && !couvert) { phase = (phase + dt * .55) % 1; sale = true }
   const court = joue && !couvert && (!s || t < CHOC + CHUTE.fin)      // the film waits while the page is scrolled, but not before the word is written and the ball at rest
   if (court) { t = Math.min(FIN, t + dt); if (t >= FIN) joue = false; sale = true }
+  if (intro?.joue) { intro.avance(dt, sB > 0, couvert); sale = true; if (couvert) { intro.fini(); racine.classList.remove('nuit') } }
   if (!o.tient && (Math.abs(o.a) + Math.abs(o.e) > .02 || Math.abs(o.va) > .02)) { const f = Math.exp(-3.2 * dt); o.a = o.a * f + o.va * dt * 60; o.e *= f; o.va *= f; sale = true }
   if (amorces.length && !((vives?.joue || simu?.joue || court) && (tic = !tic))) { amorces.shift()(); sale = true; if (couvert) rendu.clear() }      // what a section will need, given to the graphics card one piece per picture, before it is in sight. One picture out of two if something plays
   if (simu?.joue) { simu.avance(dt); sale = true; if (couvert) rendu.clear() }
@@ -504,11 +519,11 @@ function boucle(ici) {
     sale = false; image()
     if (brut > .003 && brut < .08) ajuste(brut)
   }
-  if ((sale || amorces.length || vives?.joue || simu?.joue || court || repos?.la || s !== sB || o.tient || Math.abs(o.a) + Math.abs(o.e) + Math.abs(o.va) > .02) && !document.hidden) rafId = requestAnimationFrame(boucle)
+  if ((sale || amorces.length || vives?.joue || simu?.joue || court || intro?.joue || repos?.la || s !== sB || o.tient || Math.abs(o.a) + Math.abs(o.e) + Math.abs(o.va) > .02) && !document.hidden) rafId = requestAnimationFrame(boucle)
   if (chezLui()) { if (!minuteur && !repos?.la) attend(ATTENTE[repos?.tour ? 2 : repos?.vu ? 1 : 0]) } else if (minuteur) minuteur = clearTimeout(minuteur) || 0
 }
 const amorce = f => new Promise(r => { amorces.push(() => { f(); r() }); reveil() })
-function va(x) { repos?.arrete(); t = Math.max(OUVRE, x); joue = !doux; sale = true; if (doux) t = FIN; reveil() }
+function va(x) { repos?.arrete(); t = Math.max(OUVRE, x); joue = !doux; if (intro) { t = FIN; joue = false; intro.lance() } sale = true; if (doux) t = FIN; reveil() }
 
 /* ---------- hand: turn around a little ---------- */
 let px = 0, py = 0, touche = 0
@@ -530,9 +545,10 @@ for (const n of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListe
 addEventListener('scroll', couvre, { passive: true }); addEventListener('resize', () => { taille(false); couvre(); vives?.taille() }); document.addEventListener('visibilitychange', () => { racine.classList.toggle('cache', document.hidden); if (!document.hidden) reveil() })
 
 /* ---------- opening: the loader's picture gives way to the same One in 3D. The whole film is drawn once ahead, behind it, so that nothing stutters ---------- */
-const attente = $('#attente'); history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); chargement.va(.86); await rendu.compileAsync(scene, cam)
-for (const [i, x] of [3, 9, 11.2, 12.3, 13.5, 16].entries()) { t = x; image(true); chargement.va(.88 + .02 * i); await souffle(true) }
-t = doux ? FIN : OUVRE; image(true); chargement.va(1); await chargement.fini
+const attente = $('#attente'); history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); chargement.va(.86); await rendu.compileAsync(scene, cam); if (V2) await installeNuit().catch(() => racine.classList.remove('v2', 'nuit'))      // without it, the film
+for (const [i, x] of (intro ? [16, FIN] : [3, 9, 11.2, 12.3, 13.5, 16]).entries()) { t = x; image(true); chargement.va(.88 + .02 * i); await souffle(true) }
+if (intro) for (const n of [0, 5, 9, 11.5, 13.6, 0]) { intro.montre(n); image(true); await souffle(true) }
+else { t = doux ? FIN : OUVRE; image(true) } chargement.va(1); await chargement.fini
 pret = true; racine.classList.add('pret'); va(0); const charge = installe(); charge.then(() => rendu.compileAsync(scene, cam)).then(() => { image.t = -1; sale = true; reveil() }).catch(() => {}); setTimeout(() => attente.remove(), 1200)
 for (const a of $$('[data-va]')) a.addEventListener('click', e => { e.preventDefault(); retour = scrollY > 0; s = sB = 0; scrollTo({ top: 0, behavior: doux ? 'auto' : 'smooth' }); va(+a.dataset.va) })
 for (const a of [$('#suite'), $('#plus')]) a.addEventListener('click', e => { e.preventDefault(); descend(maison.offsetTop - 80, 1900) })
@@ -575,4 +591,4 @@ if (!doux) approche($('.charge'), () => import('./autonomie.js').then(m => m.def
 /* ---------- the crowd (simulation.js) ---------- */
 const simule = () => simule.p ??= import('./simulation.js').then(m => m.default({ petit, niveau3: n => { const a = niveau; niveler(niveau = n); return a }, T, toile, rendu, scene, monde, C, place, contact, sombre, eclaire, piste, CHOSES, reveil, amorce, souffle, autour, lire: lireGzip, doux, cache() { lettres.visible = borne.visible = false; if (PILE) PILE.m.visible = false; for (const p of PRES) p.g.visible = false; for (const o of CHOSES) o.visible = false } }, $('#simulation'))).then(v => { simu = v; reveil(); return v })
 approche($('#simulation'), () => simule().catch(() => {}), '220%')      // well ahead: it is the heaviest
-window.ONE = { get t() { return t }, FIN, get s() { return s }, vaS(x) { s = sB = x; sale = false; image(true) }, borne, lettres, q: qCur, va(x) { t = x; joue = false; sale = false; image(true) }, veille(nom, x) { t = FIN; joue = false; repos.montre(nom, x); image.t = -1; image(true); if (x === undefined) return repos }, get repos() { return repos }, joue: va, C, LI, nomL, P, cam, orbite, bras, grip, CHOSES, PRES, cartes, simule, rendu }
+window.ONE = { nuit(x) { t = FIN; joue = false; intro.montre(x); sale = false; image(true); return intro }, get t() { return t }, FIN, get s() { return s }, vaS(x) { s = sB = x; sale = false; image(true) }, borne, lettres, q: qCur, va(x) { t = x; joue = false; sale = false; image(true) }, veille(nom, x) { t = FIN; joue = false; repos.montre(nom, x); image.t = -1; image(true); if (x === undefined) return repos }, get repos() { return repos }, joue: va, C, LI, nomL, P, cam, orbite, bras, grip, CHOSES, PRES, cartes, simule, rendu }

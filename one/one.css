@@ -43,6 +43,11 @@ nav .nom { --n: 38px; --u: calc(var(--n) / 1014); position: relative; transition
 .pret .piste, .pret .anneau img { opacity: 0; transition: opacity 0s .32s }
 .pret #attente.vite .piste, .pret #attente.vite .anneau img { opacity: 0; transition: opacity .22s ease-out }
 
+/* ?v2: the opening by night (neon.js). The loader is a tube of glass that closes as the page loads, in the place and at the size of the one around One */
+.nuit, .nuit body { background: #000 } .nuit .fond { visibility: hidden } .nuit { --doux: #ffffffd0 } .nuit .signe { text-shadow: 0 0 18px #000, 0 0 6px #000 } .nuit .drapeau { box-shadow: none } .nuit #suite { color: #fff }
+.aube { position: absolute; inset: 0; height: 100vh; height: 100lvh; background: #fff; opacity: 0; pointer-events: none }
+.v2 .anneau img { display: none } .v2 .piste { transform: scale(1.23) } .v2 .piste path { stroke: #1b1b1d; stroke-width: 9 } .v2 .anneau::after { content: ''; position: absolute; inset: -1%; border-radius: 50%; border: calc(var(--d) * .0172) solid #5b5b60; -webkit-mask-image: conic-gradient(from 180deg, #0000 var(--a), #000 calc(var(--a) + 48deg)); mask-image: conic-gradient(from 180deg, #0000 var(--a), #000 calc(var(--a) + 48deg)) } .pret .anneau::after { opacity: 0; transition: opacity .4s }
+
 /* the film: the first screen of the page */
 main { position: relative }
 .film { --e: max(100vh, 480px); position: relative; height: var(--e); cursor: grab; touch-action: pan-y } @supports (height: 100svh) { .film { --e: max(100svh, 480px) } } .plateau { position: absolute; top: 0; left: 0; right: 0; height: var(--e) } .tient .film { cursor: grabbing; user-select: none; -webkit-user-select: none }
