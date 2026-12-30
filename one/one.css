@@ -44,8 +44,9 @@ nav .nom { --n: 38px; --u: calc(var(--n) / 1014); position: relative; transition
 .pret #attente.vite .piste, .pret #attente.vite .anneau img { opacity: 0; transition: opacity .22s ease-out }
 
 /* ?v2: the opening by night (neon.js). The loader is a tube of glass that closes as the page loads, in the place and at the size of the one around One */
-.nuit, .nuit body { background: #000 } .v2 .fond { background: #000 } .v2 .film { --doux: #ffffffd0; color: #fff; overflow: clip } .v2 .signe { text-shadow: 0 0 18px #000, 0 0 6px #000 } .v2 .drapeau { box-shadow: none } .v2 .film .liens { color: #2997ff } .v2 #suite { color: #fff } .v2.pret:not(.menu) #suite { opacity: .3 }
+.nuit, .nuit body { background: #000 } .v2 .fond { background: #000 } .v2 .film { --doux: #ffffffd0; color: #fff; overflow: clip } .v2 .signe { display: none } .v2 .film .liens { color: #2997ff } .v2 #suite { color: #fff } .v2.pret:not(.menu) #suite { opacity: .3 }
 .nuit nav::before { background: rgb(12 12 13 / .72) } .nuit.bas nav::before { border-color: #ffffff1f } .nuit nav a { color: #ffffffb8 } .nuit nav a:hover, .nuit nav a[aria-current] { color: #fff } .nuit nav .nom svg { fill: #fff }
+@media (min-aspect-ratio: 9/10) { .v2 .fin { left: calc(50vw - 82px); bottom: 44vh } }      /* where the two letters were, in line with the button */
 .v2 #maison { margin-top: 0; padding-top: calc(1.4 * var(--ecart)); background: #fff }      /* the page is a white sheet that comes up over the night */
 .v2 .anneau img { display: none } .v2 .piste { transform: scale(1.23) } .v2 .piste path { stroke: #1b1b1d; stroke-width: 9 } .v2 .anneau::after { content: ''; position: absolute; inset: -1%; border-radius: 50%; border: calc(var(--d) * .0172) solid #5b5b60; -webkit-mask-image: conic-gradient(from 180deg, #0000 var(--a), #000 calc(var(--a) + 48deg)); mask-image: conic-gradient(from 180deg, #0000 var(--a), #000 calc(var(--a) + 48deg)) } .pret .anneau::after { opacity: 0; transition: opacity .4s }
 
