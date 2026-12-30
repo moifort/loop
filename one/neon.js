@@ -3,9 +3,9 @@
 // They all unfold and raise their hand, one after the other. The line goes out, from the far end to the front: the first one stays. Behind it a door opens on the light of a house, it waves, and the last words come. Drawn on the film's own canvas, with a pipeline of its own:
 // the picture in light values, its reflection on the floor, a glow, then the screen
 const ALLUME = .8, LETTRE = 3.2, TOURNE = [5, 8.6], LIGNE = 6.65, DEPLIE = [9, 12.6], ETEINT = 13.7, SALUT = [16.5, 19.2], MOTS = 17.4, FIN_N = 20
-// The teaser (/teaser/, ?teaser) is the same film without a word, with another end. One lowers its arm (BAISSE) before the door opens, and dances in its light (DANSE). The door is blown out in one breath of sparks (SOUFFLE); One folds back (REPLIE), the view comes round to the front (RETOUR) and « ne » strikes again (RELUIT).
-// The words over it and the countdown under it come with it (one.js). But the small lamp beside it, LINO, sputters and dies (RATE). One goes to its switch on the floor and presses (PRESSE): the lamp comes on, dies again. It slaps the lamp (TAPE), which stays on, and comes back as the O. It moves like a machine: one axis after the other, at an even speed, with clean stops
-const TEASER = document.documentElement.classList.contains('teaser'), BAISSE = [14.2, 15.4], DANSE = [16.1, 20.9], SOUFFLE = 21, REPLIE = [21.5, 27.2], RETOUR = [21.5, 25.4], VU = [22, 23.6], RELUIT = 26.3, RATE = 27.8, PRESSE = 30.88, TAPE = 32.85, FIN_T = 36.4
+// The teaser (/teaser/, ?teaser) is the same film without a word, with another end. One lowers its arm (BAISSE) before the door opens, and dances in its light (DANSE). The door is blown out in one breath of sparks (SOUFFLE); One folds back in two plain moves, the arm (RENTRE) then the S (REPLIE), the view comes round to the front (RETOUR) and « ne » strikes again (RELUIT).
+// The words and the countdown, both under it, come with it (one.js). But the small lamp beside it, LINO, sputters and dies (RATE). One goes to its switch on the floor and presses (PRESSE): the lamp comes on, dies again. It slaps the lamp (TAPE), which stays on, and comes back as the O. It moves like a machine: one axis after the other, at an even speed, with clean stops
+const TEASER = document.documentElement.classList.contains('teaser'), BAISSE = [14.2, 15.4], DANSE = [16.1, 20.9], SOUFFLE = 21, RENTRE = [21.5, 23.3], REPLIE = [22.7, 25.7], RETOUR = [21.5, 25.4], VU = [22, 23.6], RELUIT = 25.3, RATE = 26.8, PRESSE = 29.88, TAPE = 31.85, FIN_T = 35.4
 // the logo of the investors' deck, as it is: never redrawn
 const TRACE = 'M9.02 84H58.41V73.28H21.49V2.52H9.02ZM118.82 2.52H106.35V84H118.82ZM170.87 84H183.5V40.52C183.5 36.31 183.06 27.89 182.57 17.66C188.48 28.6 191.59 34.23 195.59 40.63L223.09 84H237.53V2.52H224.9V48.89C224.9 53.59 225.12 61.2 225.72 69.07C222.11 61.25 218.45 55.07 215.93 51.02L185.25 2.52H170.87ZM323.54 85.09C344.65 85.09 360.23 69.34 360.23 43.31C360.23 17.17 344.65 1.42 323.54 1.42C302.38 1.42 286.73 17.17 286.73 43.31C286.73 69.34 302.38 85.09 323.54 85.09ZM323.54 73.72C309.54 73.72 299.09 63 299.09 43.31C299.09 23.57 309.54 12.8 323.54 12.8C337.43 12.8 347.88 23.52 347.88 43.31C347.88 63 337.43 73.72 323.54 73.72Z'
 const PORTE = TEASER ? [15.2, 17] : [14.9, 17.3], NP = TEASER ? 20 : 18, NR = innerWidth < 760 ? 6 : 9, PAS = 1000, ORANGE = [1, .15, .022], BLANC = [1, .74, .52]
@@ -173,7 +173,7 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
     const { W, H, mot } = rail(), d = W / H < .9, k = Math.exp(mot[5]), e1 = adouci(entre(TOURNE, n)), e2 = adouci((n - DEPLIE[0] + .3) / 3.4), v = [0, 0, 0, -90, mot[4], mot[5] + .1 * (1 - adouci(n / 6.5)), mot[6] - mot[0] / k / W, mot[7] + mot[2] / k / H, mot[8]]      // the foot of One, where it is in the word
     v[3] += 44 * e1 + 5 * adouci((n - TOURNE[1] + 1.5) / (FIN_N - TOURNE[1] + 1.5)); v[4] = lerp(v[4], lerp(6, 3.5, e2), e1); v[8] = lerp(v[8], 48, e1)
     v[5] = lerp(v[5], Math.log(d ? Math.max(2900 / (.6 * H), k) : 2900 / (.8 * H)), e2); v[6] = lerp(lerp(v[6], d ? .3 : .27, e2), d ? TEASER ? .68 : .3 : .7, adouci((n - ETEINT - .6) / 3.3)); v[7] = lerp(v[7], d ? .64 : .87, e2)
-    if (TEASER) { const e3 = adouci(entre(RETOUR, n)), m = (DROITE - RG.R) / 2, D = (LA.x + LA.l / 2 - m) * 1.07, F = [m, 0, BAS + RG.R - 60, -90, 6.5, Math.log(Math.max(2 * D / (W * (d ? .95 : .86)), 1000 / (H * .46))), .5, d ? .44 : .43, 26]      // from the front, the word in the middle of the page and the lamp at its right
+    if (TEASER) { const e3 = adouci(entre(RETOUR, n)), m = (DROITE - RG.R) / 2, D = (LA.x + LA.l / 2 - m) * 1.07, F = [m, 0, BAS + RG.R - 60, -90, 6.5, Math.log(Math.max(2 * D / (W * (d ? .95 : .86)), 1000 / (H * .46))), .5, d ? .4 : .34, 26]      // from the front, the word in the middle of what the words leave above them and the lamp at its right
       for (let i = 0; i < 9; i++) v[i] = lerp(v[i], F[i], e3) }
     for (let i = 0; i < 9; i++) oeil[i] = v[i]; vise(cam, oeil, X, orbite.a, orbite.e); cam.near = 45; cam.far = 60000; cam.updateProjectionMatrix()
   }
@@ -185,8 +185,8 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
   const jeu = TEASER && (() => {
     const vers = (x, y, z, f) => { const a = x - VA.x + 261, b = y - VA.y, d = Math.hypot(a, b), e = Math.sqrt(d * d - 18.9 ** 2); return { j1: plie.j1, ...bras({ r: e, z, f, haut: false, j6: 90 }), j2: (Math.atan2(b, a) - Math.atan2(18.9, e)) / rad, j6: 90, j7: 0 } }
     const DESSUS = z => vers(INTER.x, INTER.y, z, 75), COIN = (z, f) => vers(LA.x - LA.l / 2 + 75, LA.y, z, f), H = INTER.z, tout = [0, 1]
-    const K = [[28.6, 30.5, DESSUS(H + 90), [0, .6], [.18, 1]], [PRESSE - .2, PRESSE, DESSUS(H)], [PRESSE + .12, PRESSE + .32, DESSUS(H + 80)], [31.9, 32.5, COIN(560, 4)], [TAPE - .2, TAPE, COIN(LA.h + 64, 42)], [TAPE + .04, TAPE + .24, COIN(LA.h + 150, 30)], [33.5, 35.9, plie, [.36, 1], [0, .86]]]
-    return { x: n => VA.x * (trap(28.75, 30.45, n) - trap(33.6, 35.3, n)), y: n => VA.y * (trap(28.3, 28.85, n) - trap(35.25, 35.8, n)),
+    const K = [[27.6, 29.5, DESSUS(H + 90), [0, .6], [.18, 1]], [PRESSE - .2, PRESSE, DESSUS(H)], [PRESSE + .12, PRESSE + .32, DESSUS(H + 80)], [30.9, 31.5, COIN(560, 4)], [TAPE - .2, TAPE, COIN(LA.h + 64, 42)], [TAPE + .04, TAPE + .24, COIN(LA.h + 150, 30)], [32.5, 34.9, plie, [.36, 1], [0, .86]]]
+    return { x: n => VA.x * (trap(27.75, 29.45, n) - trap(32.6, 34.3, n)), y: n => VA.y * (trap(27.3, 27.85, n) - trap(34.25, 34.8, n)),
       q(n) { let A = plie, i = 0; while (i < K.length - 1 && n >= K[i][1]) A = K[i++][2]; const [a, b, B, J2 = tout, J = tout] = K[i]; for (const j of JOINTS) { const [u, v] = j === 'j2' ? J2 : J; q[j] = lerp(A[j], B[j], trap(lerp(a, b, u), lerp(a, b, v), n, i === K.length - 1 ? .4 : .2)) } return q } }
   })()
   // the dance is the one of the home page (veille.js): one beat every .52 s, the S from side to side, the arm bent, the other way, the fingers clap
@@ -198,7 +198,7 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
   const base = n => { if (!TEASER) return [0, 0, 0]; const e = vigueur(n), w = Math.PI * (n - DANSE[0]) / TEMPS; return [14 * e * Math.sin(2 * w) + jeu.x(n), jeu.y(n), 3.4 * e * Math.sin(w)] }      // where One is and where it looks
   function geste(n, un) {      // un: the first one, the only one with a part of its own in the teaser
     let en = null; if (TEASER && un && n > BAISSE[0]) { if (n > REPLIE[1]) return jeu.q(n); en = danse(n); const k = sm(...BAISSE, n); if (k < 1) for (const j of JOINTS) en[j] = lerp(haut[j], en[j], k)
-      if (n > REPLIE[0]) { const t = entre(REPLIE, n), r = chemin(), v = sm(0, 1, clamp((t - .06) / .94, 0, 1)), a = 1 - adouci(t / .6); JOINTS.forEach((j, i) => { q[j] = lerp(r.f[i](r.L * v), en[j], a) }); return q } n = 12.95 }      // one long move: the arm comes in while the S closes
+      if (n > RENTRE[0]) { for (const j of JOINTS) q[j] = lerp(en[j], plie[j], sm(...(j === 'j1' ? REPLIE : RENTRE), n)); return q } n = 12.95 }      // each joint goes straight to its folded angle: the arm first, then the S closes with the arm still in it
     const u = adouci(entre(DEPLIE, n)), leve = adouci((n - lerp(...DEPLIE, .5)) / 2.1), r = n < DEPLIE[0] ? null : chemin(), v = Math.min(1, u * 1.04)
     JOINTS.forEach((j, i) => { q[j] = r ? lerp(r.f[i](r.L * (1 - v)), (en || haut)[j], leve) : plie[j] }); if (!TEASER && n > SALUT[0]) q.j4 += 23 * sm(SALUT[0], SALUT[0] + .5, n) * (1 - sm(SALUT[1] - .8, SALUT[1], n)) * Math.sin((n - SALUT[0]) * 7.2); return q
   }
@@ -222,7 +222,7 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
   const k0 = n => .85 * sm(ALLUME, ALLUME + 2, n)      // the edges of the two letters while they are still off
 
   function dessine(n) {      // the night borrows the robot from the film's scene and gives it back at once: the cards of the page draw with it as well
-    toiles(); const [bx, by, cap] = base(n), g = geste(n, true); if (TEASER) roule(g, X + bx, X, by); place(g, X + bx, by, cap); for (const b of CACHES) b.lot.setMatrixAt(b.id, rien); for (const l of LOTS) nuit.add(l); cadre(n); allume(n); if (compte) compte(n > RELUIT + .3, n > RELUIT + .3, (1 - p.set(X, 0, BAS + 2 * RG.R).project(cam).y) / 2)
+    toiles(); const [bx, by, cap] = base(n), g = geste(n, true); if (TEASER) roule(g, X + bx, X, by); place(g, X + bx, by, cap); for (const b of CACHES) b.lot.setMatrixAt(b.id, rien); for (const l of LOTS) nuit.add(l); cadre(n); allume(n); if (compte) compte(n > RELUIT + .3)
     const w = A.width, h = A.height; pous.material.uniforms.uT.value = n; pous.material.uniforms.uH.value = h; if (TEASER) etincelles.material.uniforms.uH.value = h; ecran.uniforms.uL.value = w / h
     // what the floor shows: the same scene from under it, in the same place of the screen
     miroir.projectionMatrix.copy(cam.projectionMatrix); miroir.projectionMatrixInverse.copy(cam.projectionMatrixInverse); miroir.matrixWorld.multiplyMatrices(renverse, cam.matrixWorld); miroir.matrixWorldInverse.copy(miroir.matrixWorld).invert()
