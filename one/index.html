@@ -7,13 +7,11 @@
 <meta name="description" content="Lino One, le premier robot grand public made in France. Il ramasse, il range, il débarrasse.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-430 -332 860 860'%3E%3Cg fill='%231d1d1f'%3E%3Ccircle r='256' fill='none' stroke='%231d1d1f' stroke-width='106'/%3E%3Cpath d='M123 270H185V347H291Q309 347 309 365V450A56 56 0 0 1 198 433H-198A56 56 0 0 1 -309 450V365Q-309 347 -291 347H123Z'/%3E%3C/g%3E%3C/svg%3E">
 <!-- ?v2: the other opening, by night (neon.js). Black from the very first picture. ?teaser: the same without a word, for /teaser/ -->
-<script>if (/[?&]teaser\b/i.test(location.search)) document.documentElement.classList.add('v2', 'nuit', 'teaser'); else if (/[?&]v2\b/i.test(location.search) && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('v2', 'nuit')</script>
+<script>if (/[?&]teaser\b/i.test(location.search)) document.documentElement.classList.add('v2', 'nuit', 'teaser'); else if (/[?&]v2\b/i.test(location.search) && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('v2', 'nuit')
+// asked for at once. The teaser shows neither the rooms nor what is under the skin of One: it only gets what is seen (source/neon/robot.mjs)
+for (const [u, as] of document.documentElement.classList.contains('teaser') ? [['robot-nuit.json', 'fetch'], ['robot-nuit.bin', 'fetch'], ['peau.bin', 'fetch'], ['neon.js']] : [...document.documentElement.classList.contains('v2') ? [['neon.js']] : [['attente.webp', 'image']], ['robot.json', 'fetch'], ['robot.bin', 'fetch'], ['film.bin', 'fetch']]) { const l = document.createElement('link'); l.rel = as ? 'preload' : 'modulepreload'; if (as) l.as = as; if (as === 'fetch') l.crossOrigin = ''; if (as === 'image') l.fetchPriority = 'high'; l.href = u; document.head.append(l) }</script>
 <link rel="stylesheet" href="one.css">
-<link rel="preload" href="attente.webp" as="image" fetchpriority="high">
 <link rel="modulepreload" href="vendor/three.js">
-<link rel="preload" href="robot.json" as="fetch" crossorigin>
-<link rel="preload" href="robot.bin" as="fetch" crossorigin>
-<link rel="preload" href="film.bin" as="fetch" crossorigin>
 </head>
 <body>
 
@@ -26,12 +24,13 @@
 
 <div id="attente" role="status" aria-label="Chargement"><div class="anneau">
   <svg class="piste" viewBox="-320 -320 640 640"><path d="M0 261 A261 261 0 0 0 0 -261 A261 261 0 0 0 0 261" pathLength="1"/></svg>
-  <img src="attente.webp" alt="" width="1000" height="1164">
+  <img alt="" width="1000" height="1164">
 </div></div>
 <script>
 // The loader: the real robot appears all around its ring as the page loads (attente.webp, a picture of the film's first frame), then the same one takes over in 3D
 (() => {
   const A = document.getElementById('attente'), boite = A.querySelector('.anneau'), img = A.querySelector('img'), calme = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!document.documentElement.classList.contains('v2')) img.src = 'attente.webp'
   let o = 0, w = 0, but = .04, av = 0, fini, vite = false, masque = ''      // o: how much of the ring is uncovered, from the bottom up the right side
   window.chargement = { va(x) { but = Math.max(but, x) }, fini: new Promise(r => fini = r) }
   img.decode().then(() => { if (!vite) img.classList.add('la') }, () => {})

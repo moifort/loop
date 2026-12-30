@@ -5,15 +5,16 @@ import * as T from './vendor/three.js'
 
 /* ---------- everything the film needs, asked for at once ---------- */
 let octets = 2700000
+const TEASER = document.documentElement.classList.contains('teaser'), ROBOT = TEASER ? 'robot-nuit' : 'robot'      // /teaser/: the night alone (neon.js), without the rooms, the charger and the bodies under the skin
 async function lireGzip(u, suivi) {
   const r = await fetch(u); if (!r.ok) throw Error(u)
   const tot = +r.headers.get('content-length') || 0; let c = 0
   const ts = new TransformStream({ transform(ch, ctrl) { c += ch.byteLength; suivi?.(c, tot); ctrl.enqueue(ch) } })
   return new Uint8Array(await new Response(r.body.pipeThrough(ts).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
 }
-const pJson = fetch('robot.json').then(r => { if (!r.ok) throw Error('robot.json'); return r.json() }).then(d => { octets = d.octets || octets; return d })
-const pBin = lireGzip('robot.bin', (c, tot) => chargement.va(.06 + .62 * Math.min(1, c / (tot || octets))))
-const pFilm = lireGzip('film.bin'), pMeshopt = T.MeshoptDecoder.ready
+const pJson = fetch(ROBOT + '.json').then(r => { if (!r.ok) throw Error(ROBOT + '.json'); return r.json() }).then(d => { octets = d.octets || octets; return d })
+const pBin = lireGzip(ROBOT + '.bin', (c, tot) => chargement.va(.06 + .62 * Math.min(1, c / (tot || octets))))
+const pFilm = TEASER ? null : lireGzip('film.bin'), pMeshopt = T.MeshoptDecoder.ready
 
 let ouvre = null      // what « Voir plus » also starts, on a touch screen
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], EN = !!window.__EN
@@ -115,7 +116,7 @@ _mc.port1.onmessage = () => { const f = _mq.shift(); if (f) f() }
 const souffle = (force, ms = 12) => (force || performance.now() - bouchee > ms) ? new Promise(r => { _mq.push(() => { bouchee = performance.now(); r() }); _mc.port2.postMessage(0) }) : undefined
 
 /* ---------- renderer and light ---------- */
-const toile = $('#nano'), rendu = new T.WebGLRenderer({ canvas: toile, antialias: true, alpha: true, powerPreference: 'high-performance' })
+const toile = $('#nano'), rendu = new T.WebGLRenderer({ canvas: toile, antialias: !TEASER, alpha: true, powerPreference: 'high-performance' })
 rendu.debug.checkShaderErrors = false
 rendu.shadowMap.enabled = true; rendu.shadowMap.autoUpdate = false; rendu.shadowMap.type = T.BasicShadowMap; rendu.toneMapping = T.NeutralToneMapping; rendu.setClearColor(0, 0); rendu.localClippingEnabled = true
 // soft shadow: 6 blocker + 12 Vogel-disk taps turned per pixel, wider as the caster gets further
@@ -127,7 +128,7 @@ T.ShaderChunk.shadowmap_pars_fragment = T.ShaderChunk.shadowmap_pars_fragment.re
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 100, 60000), monde = new T.Group(); cam.up.set(0, 0, 1); scene.add(monde)
 const cle = new T.DirectionalLight('#fff', 2.3), contre = new T.DirectionalLight('#fff', .9), ciel = new T.HemisphereLight('#fff', '#dfe3ea', .55); scene.add(cle, cle.target, contre, contre.target, ciel); ciel.position.set(0, 0, 1); for (const l of [cle, contre, ciel]) l.layers.enable(5)      // the same lights in every pass, or three.js sets every material up again
 cle.castShadow = true; cle.shadow.mapSize.set(petit ? 1024 : 2048, petit ? 1024 : 2048); cle.shadow.radius = petit ? 7 : 15; cle.shadow.bias = -.0004; cle.shadow.normalBias = 1.6; Object.assign(cle.shadow.camera, { left: -1700, right: 1700, top: 1700, bottom: -1700, near: 200, far: 8200 })
-{ // studio: big soft boxes around a grey room
+if (!TEASER) { // studio: big soft boxes around a grey room
   const s = new T.Scene(), pg = new T.PlaneGeometry(1, 1), ms = []
   s.background = new T.Color(.42, .43, .45)
   const box = (w, h, x, y, z, i) => { const mt = new T.MeshBasicMaterial({ color: new T.Color(i, i, i), side: T.DoubleSide }), m = new T.Mesh(pg, mt); ms.push(mt); m.scale.set(w, h, 1); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m) }
@@ -311,7 +312,7 @@ async function lirePieces(brut) {      // {name: [{ G: geometry, piv: its place,
   }
   return res
 }
-const FILM = await lirePieces(await pFilm)
+const FILM = TEASER ? Object.fromEntries([...SCENES, ...FORMES].map(n => [n, []])) : await lirePieces(await pFilm)
 // the rooms, whole from their first picture to their last, but for the toys: they come up through the floor, as the letters went down, the nearest first. Their 0 is where One is halfway through the shot; in the kitchen, where it stops
 const plan = t => { let i = -1; while (i < 4 && t >= COUPES[i + 1]) i++; return i }      // -1: the word, nothing around
 const matD = mat({ vertexColors: true, roughness: .5, side: T.DoubleSide, clippingPlanes: [new T.Plane(new V3(0, 0, 1), 1)], clipShadows: true }), PRES = SCENES.map((nom, i) => {
@@ -328,7 +329,7 @@ const MONTENT = PRES[0].l.map(m => ({ m, x: m.position.x, z: m.position.z, haut:
 for (const a of MONTENT) a.h = 1.06 * Math.max(...MONTENT.filter(b => Math.abs(a.x - b.x) < 180).map(b => b.haut))      // things on top of each other come up together
 function montent(t) { for (const { m, x, z, h } of MONTENT) { const u = clamp((t - COUPES[0] - .35 * x / 1000) / 1.7, 0, 1); m.visible = u > 0; m.position.z = z - h * (1 - adouci(1 - (1 - u) ** 2)) } }
 // the thing in the hand
-const CHOSES = FORMES.map(nom => { const o = new T.Mesh(FILM[nom][0].G, mat({ vertexColors: true, roughness: nom === 'serviette' ? .95 : .42, side: T.DoubleSide, clippingPlanes: matD.clippingPlanes, clipShadows: true })); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.matrixAutoUpdate = false; o.visible = false; monde.add(o); return o })
+const CHOSES = TEASER ? [] : FORMES.map(nom => { const o = new T.Mesh(FILM[nom][0].G, mat({ vertexColors: true, roughness: nom === 'serviette' ? .95 : .42, side: T.DoubleSide, clippingPlanes: matD.clippingPlanes, clipShadows: true })); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.matrixAutoUpdate = false; o.visible = false; monde.add(o); return o })
 
 /* ---------- one frame ---------- */
 const m1 = new M4(), p1 = new V3(), q1 = new Q4(), v1 = new V3(), base = new M4(), roues = [1, 1, -1, -1], ROUES_K = ['tour_avant_gauche', 'tour_arriere_gauche', 'tour_avant_droite', 'tour_arriere_droite']
@@ -476,7 +477,7 @@ function compteur() {
 }
 
 /* ---------- ?v2: another opening, by night (neon.js). The film is at its last second meanwhile; its words follow the clock of the night, and the page stays in the night. Without it nothing here changes ---------- */
-const V2 = racine.classList.contains('v2'), TEASER = racine.classList.contains('teaser'); let intro = null
+const V2 = racine.classList.contains('v2'); let intro = null
 async function installeNuit() {
   const m = await import('./neon.js'), peau = await m.lire();
   for (const x of TXT) { x.reste = false; if (x.el.matches('.achat')) x.a = 18.2 }
@@ -492,7 +493,7 @@ function reveil() { if (!pret || rafId || document.hidden) return; avant = perfo
 function taille(force) {
   // Hv: the height really in sight, where the words stand. On a phone the picture goes on behind the browser's bar, but nothing must be framed there
   const nw = innerWidth, nh = toile.clientHeight || innerHeight, hv = Math.min(nh, scn.clientHeight || nh); if (!force && petit && nw === lastW && Math.abs(nh - H) < 160 && Math.abs(hv - Hv) < 24) return
-  lastW = nw; W = nw; H = nh; Hv = hv; portrait = W / H < .9; maxFinesse = Math.min(devicePixelRatio, 2); finesse = Math.min(finesse, maxFinesse); rendu.setPixelRatio(finesse); rendu.setSize(W, H, false)
+  lastW = nw; W = nw; H = nh; Hv = hv; portrait = W / H < .9; maxFinesse = Math.min(devicePixelRatio, 2, TEASER ? Math.sqrt((petit ? 1.3e6 : 2.6e6) / (W * H)) : 9); finesse = Math.min(finesse, maxFinesse); rendu.setPixelRatio(finesse); rendu.setSize(W, H, false)
   prepareChute(MOT.c[2] + 60 + (portrait ? .5 : .52) * H * Math.max(MOT.w / (portrait ? .86 : .8) / W, MOT.h / .7 / Hv)); rail()
   const a = $('#attente .anneau')?.getBoundingClientRect(); if (a && a.width) ANNEAU = { x: a.x + a.width / 2, y: a.y + a.height / 2, d: a.width * 2 * RG.R / 640 }; else { const d = Math.min(H * .4, W * .58); ANNEAU = { x: W / 2, y: H / 2 - d * .12, d: d * 2 * RG.R / 640 } }
   image.t = -1; contact.sale(); sale = true; reveil()
@@ -508,7 +509,8 @@ function image(tout) {
 }
 // a machine that cannot keep up gets fewer pixels, step by step. If the fewest change nothing, the rhythm is the browser's own (a phone that saves its battery stays at 30 pictures a second): all the pixels come back
 function ajuste(dt) {
-  lent += (dt - lent) * .06; if (plein < 0 || lent < .024) { nLents = 0; return } if (++nLents < 25) return
+  lent += (dt - lent) * .06; if (plein < 0 || lent < .024) { nLents = 0; return } if (++nLents < (intro ? 12 : 25)) return
+  if (intro) { if (intro.part > .4) { plein ||= lent; intro.part = Math.max(.4, intro.part * .7) } else if (plein && lent > .93 * plein) { plein = -1; intro.part = 1 } else return; nLents = 0; lent = .014; return }
   if (finesse > 1.25) { plein ||= lent; finesse = Math.max(1.25, finesse - .25) } else if (plein && lent > .93 * plein) { plein = -1; finesse = maxFinesse } else return
   nLents = 0; lent = .014; rendu.setPixelRatio(finesse); rendu.setSize(W, H, false); contact.sale(); sale = true
 }
@@ -558,11 +560,17 @@ for (const n of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListe
 addEventListener('scroll', couvre, { passive: true }); addEventListener('resize', () => { taille(false); couvre(); vives?.taille() }); document.addEventListener('visibilitychange', () => { racine.classList.toggle('cache', document.hidden); if (!document.hidden) reveil() })
 
 /* ---------- opening: the loader's picture gives way to the same One in 3D. The whole film is drawn once ahead, behind it, so that nothing stutters ---------- */
-const attente = $('#attente'); history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); chargement.va(.86); await rendu.compileAsync(scene, cam); if (V2) await installeNuit().catch(() => racine.classList.remove('v2', 'nuit'))      // without it, the film
-for (const [i, x] of (intro ? [16, FIN] : [3, 9, 11.2, 12.3, 13.5, 16]).entries()) { t = x; image(true); chargement.va(.88 + .02 * i); await souffle(true) }
+const attente = $('#attente'); history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); chargement.va(.86); if (!TEASER) await rendu.compileAsync(scene, cam); if (V2) await installeNuit().catch(() => racine.classList.remove('v2', 'nuit'))      // without it, the film
+for (const [i, x] of (intro ? [FIN] : [3, 9, 11.2, 12.3, 13.5, 16]).entries()) { t = x; image(true); chargement.va(.88 + .02 * i); await souffle(true) }
 if (intro) for (const n of TEASER ? [0, 4.5, 8, 12, 17, 21.2, 30.2, 0] : [0, 4.5, 8, 12, 17, 0]) { intro.montre(n); image(true); await souffle(true) }
+if (intro) {      // how long its heaviest picture takes here, against the pace of the screen: a slow machine starts with fewer pixels rather than find out on the way
+  let pas = 1e3, a = 0; for (let i = 0; i < 6; i++) { const b = await new Promise(requestAnimationFrame); if (a) pas = Math.min(pas, b - a); a = b }
+  const gl = rendu.getContext(), px = new Uint8Array(4), lit = () => { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() }; let d = 1e3
+  for (let i = 0; i < 5; i++) { intro.montre(12.4 + i * .02); const a = lit(); image(true); d = Math.min(d, lit() - a); await souffle(true) }
+  intro.part = clamp(.65 * clamp(pas, 8, 17) / d, .4, 1); intro.montre(0); image(true); await souffle(true)
+}
 else { t = doux ? FIN : OUVRE; image(true) } chargement.va(1); await chargement.fini
-pret = true; racine.classList.add('pret'); va(0); const charge = installe(); charge.then(() => rendu.compileAsync(scene, cam)).then(() => { image.t = -1; sale = true; reveil() }).catch(() => {}); setTimeout(() => attente.remove(), 1200)
+pret = true; racine.classList.add('pret'); va(0); const charge = TEASER ? new Promise(() => {}) : installe(); charge.then(() => rendu.compileAsync(scene, cam)).then(() => { image.t = -1; sale = true; reveil() }).catch(() => {}); setTimeout(() => attente.remove(), 1200)
 if (TEASER) document.addEventListener('click', () => intro && !intro.joue && va(0))      // nothing to click there: a touch once it is over plays it again
 for (const a of $$('[data-va]')) a.addEventListener('click', e => { e.preventDefault(); retour = scrollY > 0; s = sB = 0; scrollTo({ top: 0, behavior: doux ? 'auto' : 'smooth' }); va(+a.dataset.va) })
 for (const a of [$('#suite'), $('#plus')]) a.addEventListener('click', e => { e.preventDefault(); descend(maison.offsetTop - 80, 1900) })

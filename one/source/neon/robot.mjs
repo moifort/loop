@@ -1,0 +1,12 @@
+// What /teaser/ needs of the real robot: only the bodies that neon.js leaves in sight (`visible` there, the hand, the lidar and the red button), the rest is under the frosted skin. Writes ../../robot-nuit.json and ../../robot-nuit.bin, in the format of robot.json and robot.bin
+// node robot.mjs      needs: npm i meshoptimizer. Run it again when robot.bin or `visible` changes
+import fs from 'fs'; import { gzipSync, gunzipSync } from 'zlib'; import { createRequire } from 'module'; import { pathToFileURL } from 'url'
+const { MeshoptEncoder: E, MeshoptDecoder: D } = await import(pathToFileURL(createRequire(process.cwd() + '/').resolve('meshoptimizer')).href); await E.ready; await D.ready
+const ici = new URL('../../', import.meta.url), J = JSON.parse(fs.readFileSync(new URL('robot.json', ici))), B = gunzipSync(fs.readFileSync(new URL('robot.bin', ici))), oi = J.q.i
+const visible = eval(fs.readFileSync(new URL('neon.js', ici), 'utf8').match(/const visible = (b => \{.*?\}), CACHES/)[1].replace('LI[b.l]', 'J.liens[b.l]')), corps = J.corps.filter(visible), geos = [...new Set(corps.map(b => b.g))].sort((a, b) => a - b)
+const vb = new Uint8Array(J.nv * 12), ib = new Uint8Array(J.ni * oi); let o = J.ev + J.ei; D.decodeVertexBuffer(vb, J.nv, 12, B.subarray(0, J.ev)); D.decodeIndexBuffer(ib, J.ni, oi, B.subarray(J.ev, o))
+const listes = [ib, ...J.niv.map(v => { const x = new Uint8Array(v.ni * 2); D.decodeIndexBuffer(x, v.ni, 2, B.subarray(o, o += v.ei)); return x })], taille = [oi, 2, 2], V = [], I = [[], [], []]; let v0 = 0; const i0 = [0, 0, 0]
+J.geo.forEach((g, k) => { const n = [g.ni, ...g.li]; if (geos.includes(k)) { V.push(vb.slice(v0 * 12, (v0 + g.nv) * 12)); n.forEach((m, j) => I[j].push(listes[j].slice(i0[j] * taille[j], (i0[j] + m) * taille[j]))) } v0 += g.nv; n.forEach((m, j) => i0[j] += m) })
+const v = Buffer.concat(V), i = I.map(l => Buffer.concat(l)), ev = E.encodeVertexBuffer(v, v.length / 12, 12), ei = i.map((l, j) => E.encodeIndexBuffer(l, l.length / taille[j], taille[j])), z = gzipSync(Buffer.concat([ev, ...ei]), { level: 9 })
+fs.writeFileSync(new URL('robot-nuit.bin', ici), z); fs.writeFileSync(new URL('robot-nuit.json', ici), JSON.stringify({ nv: v.length / 12, ni: i[0].length / oi, ev: ev.length, ei: ei[0].length, octets: z.length, q: J.q, geo: geos.map(k => J.geo[k]), corps: corps.map(b => ({ ...b, g: geos.indexOf(b.g) })), liens: J.liens, niv: ei.slice(1).map((e, j) => ({ ni: i[j + 1].length / 2, ei: e.length })) }))
+console.log(corps.length, 'bodies of', J.corps.length, (z.length / 1024).toFixed(0), 'KB')

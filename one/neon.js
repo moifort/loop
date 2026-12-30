@@ -41,7 +41,7 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
   const nuit = new T.Scene(), vec = (n, k) => Array.from({ length: n }, () => new k()), L = { uPt: { value: vec(NP, T.Vector4) }, uPc: { value: vec(NP, V3) }, uLig: { value: new Float32Array(NR) }, uPorte: { value: new T.Vector4() } }
 
   /* ---------- what is left of the real robot under its skin: the hand, the lidar and the red button. Seen in the floor its faces turn the other way (miroir) ---------- */
-  const visible = b => { const l = LI[b.l].n; return b.f === 'lidar' || b.f === 'arret_urgence' || /^(poignet|paume|doigt)$/.test(l) && !/^(cables|visserie|capot)/.test(b.f) }, CACHES = C.filter(b => !visible(b)), rien = new M4().makeScale(0, 0, 0)
+  const visible = b => { const l = LI[b.l].n; return b.f === 'lidar' || b.f === 'arret_urgence' || /^(poignet|paume|doigt)$/.test(l) && !/^(cables|visserie|capot)/.test(b.f) }, CACHES = C.filter(b => !visible(b)), MONTRES = LOTS.map(l => C.some(b => b.lot === l && visible(b))), NIV = LOTS.map(l => l.niv.map(([a, c]) => [a, c.slice()])), rien = new M4().makeScale(0, 0, 0)
   const robe = miroir => LOTS.map(l => { const m = new T.MeshStandardMaterial({ side: miroir ? T.BackSide : T.FrontSide }), metal = l.material.metalness > .5; m.onBeforeCompile = s => {
     Object.assign(s.uniforms, L); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 lum; varying float vLum;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLum = lum.y;')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLum;' + LUM).replace('#include <opaque_fragment>', `
@@ -52,19 +52,19 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
   const JOUR = LOTS.map(l => l.material), NUIT = robe(false), REFLET = robe(true), habille = M => LOTS.forEach((l, i) => l.material = M[i])
 
   /* ---------- frosted glass with neon in it. The neon is not a shape: at each pixel the look goes on into the body down to the plane of the pieces, and how far it passes from each gives the light, blurred by the frost.
-     uA, uB: the lines and arcs. aK: how lit each is, then the whole robot, for each robot of the line. uSens: -1 in the floor, where the faces turn the other way. The white light of a studio only draws the edges of the glass ---------- */
-  const NF = 3, commun = { ...L, uSens: { value: 1 } }
+     uA, uB: the lines and arcs. aK: how lit each is, then the whole robot, for each robot of the line. In the floor the faces turn the other way (tourne): the ones that are not seen are left out by the graphics card, before any work on them. The white light of a studio only draws the edges of the glass ---------- */
+  const NF = 3, commun = L, GIVRES = [], tourne = c => { for (const m of GIVRES) m.side = c }
   const traits = l => { const A = vec(NF, T.Vector4), B = new Float32Array(NF); l.forEach((f, i) => { if (f.p) A[i].set(...f.p); else { A[i].set(f.cx, f.cz, (f.a0 + f.a1) / 2, Math.abs(f.a1 - f.a0) / 2); B[i] = f.R } }); return { uA: { value: A }, uB: { value: B }, uN: { value: l.length } } }
-  const givre = (l, o = {}) => new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...commun, ...traits(l), uC: { value: new V3(...ORANGE) }, uY: { value: 0 }, uCorps: { value: .16 }, uDedans: { value: 1 }, uTeinte: { value: new V3(1, 1, 1) }, uVu: { value: 1 }, ...o },
+  const givre = (l, o = {}) => GIVRES[GIVRES.length] = new T.ShaderMaterial({ side: T.FrontSide, uniforms: { ...commun, ...traits(l), uC: { value: new V3(...ORANGE) }, uY: { value: 0 }, uCorps: { value: .16 }, uDedans: { value: 1 }, uTeinte: { value: new V3(1, 1, 1) }, uVu: { value: 1 }, ...o },
     vertexShader: 'attribute mat4 aM; attribute vec4 aK; varying vec4 vK; varying vec3 vL, vP, vN, vO; void main() { mat4 m = modelMatrix * aM; vK = aK; vL = position; vec4 p = m * vec4(position, 1.); vP = p.xyz; vN = mat3(m) * normal; vO = (cameraPosition - m[3].xyz) * mat3(m); gl_Position = projectionMatrix * viewMatrix * p; }',
     fragmentShader: LUM + `
-    uniform vec4 uA[${NF}]; uniform float uB[${NF}]; uniform int uN; uniform float uSens, uY, uCorps, uDedans, uVu; uniform vec3 uC, uTeinte; varying vec4 vK; varying vec3 vL, vP, vN, vO;
+    uniform vec4 uA[${NF}]; uniform float uB[${NF}]; uniform int uN; uniform float uY, uCorps, uDedans, uVu; uniform vec3 uC, uTeinte; varying vec4 vK; varying vec3 vL, vP, vN, vO;
     float hach(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
     float bruit(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(hach(i), hach(i + vec3(1, 0, 0)), f.x), mix(hach(i + vec3(0, 1, 0)), hach(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(hach(i + vec3(0, 0, 1)), hach(i + vec3(1, 0, 1)), f.x), mix(hach(i + vec3(0, 1, 1)), hach(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
     float fil(int i, vec2 q) { vec4 a = uA[i]; vec2 p; if (uB[i] > 0.) { float w = mod(atan(q.y - a.y, q.x - a.x) - a.z + 3.14159265, 6.2831853) - 3.14159265; w = clamp(w, -a.w, a.w); p = a.xy + uB[i] * vec2(cos(a.z + w), sin(a.z + w)); }
       else { vec2 d = a.zw - a.xy; p = a.xy + d * clamp(dot(q - a.xy, d) / dot(d, d), 0., 1.); } return distance(q, p); }
-    void main() { if (gl_FrontFacing == uSens < 0.) discard; vec3 V = normalize(cameraPosition - vP), N = normalize(vN); vec3 r = normalize(vL - vO); float pres = 1. - smoothstep(.5, 2.2, length(fwidth(vL))), grain = pres * (bruit(vL * 1.7) - .5);
-      N = normalize(N + pres * .11 * (vec3(bruit(vL * .9), bruit(vL * .9 + 31.), bruit(vL * .9 + 67.)) - .5));
+    void main() { vec3 V = normalize(cameraPosition - vP), N = normalize(vN); vec3 r = normalize(vL - vO); float pres = 1. - smoothstep(.5, 2.2, length(fwidth(vL))), grain = 0.;
+      if (pres > 0.) { grain = pres * (bruit(vL * 1.7) - .5); N = normalize(N + pres * .11 * (vec3(bruit(vL * .9), bruit(vL * .9 + 31.), bruit(vL * .9 + 67.)) - .5)); }
       float t = clamp((uY - vL.y) / (abs(r.y) < 1e-3 ? 1e-3 : r.y), 0., 170.); vec3 Q = vL + r * t, o = vec3(0.); float y = Q.y - uY, nv = clamp(dot(N, V), 0., 1.), bord = .07 + .2 * pow(1. - nv, 2.2);
       for (int i = 0; i < ${NF}; i++) { if (i >= uN) break; float d = fil(i, Q.xz), g = fil(i, vL.xz); d = d * d + y * y;
         o += vK[i] * ((vec3(1., .72, .47) * 2.7 * exp(-d / 42.) + uC * 3.1 * exp(-d / 210.) + uC * .62 * exp(-d / 1000.)) * (1. + .3 * grain) + uC * bord * exp(-g / 70.) * (1. + .5 * grain)); }
@@ -77,6 +77,7 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
   const instances = (g, m, n) => { const o = new T.Mesh(Object.assign(g, { isInstancedBufferGeometry: true, instanceCount: n }), m), M = parCopie(g, 'aM', n, 16); o.k = parCopie(g, 'aK', n, 4); o.pose = (i, m) => { m.toArray(M.array, i * 16); M.needsUpdate = true }; o.frustumCulled = false; nuit.add(o); return o }
   const PEAU = peau.map(p => { const fil = FIL.flatMap((f, i) => f.l === p.l || p.l === 'poignet' && f.l === 'avant_bras' ? i : []), m = instances(G(p), givre(fil.map(i => FIL[i]), { ...GENRE[p.m], uY: { value: /bras/.test(p.l) ? -6 : 0 } }), NR); return Object.assign(m, { l: nomL[p.l], fil, inv: W0[nomL[p.l]].clone().invert() }) })
   // the hand, the lidar and the red button of the others in the line: those of the first one, copied from its real bodies
+  for (const b of CACHES) for (const n of NIV[LOTS.indexOf(b.lot)]) n[1][b.id] = 0      // what is hidden is not even sent to the graphics card
   place(plie, X); const LOIN = new Map()
   for (const b of C) if (visible(b)) { const c = b.f === 'lidar' ? 'lidar' : b.f === 'arret_urgence' ? 'arret' : 'main', k = b.l + c, M = LI[b.l].BL.clone().invert().multiply(b.lot.getMatrixAt(b.id, new M4())), g = b.lot.geometry, z = b.lot.getGeometryRangeAt(b.lot.getGeometryIdAt(b.id)), o = LOIN.get(k) || LOIN.set(k, { l: b.l, c, p: [], n: [], i: [] }).get(k), d = o.p.length / 3, v = new V3(), sens = M.determinant() < 0
     for (let i = z.vertexStart; i < z.vertexStart + z.vertexCount; i++) { o.p.push(...v.fromBufferAttribute(g.attributes.position, i).applyMatrix4(M)); o.n.push(...v.fromBufferAttribute(g.attributes.normal, i).transformDirection(M)) }
@@ -159,11 +160,11 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
       vec2 q = (u - .5) * vec2(min(uL, 1.4), 1.); c *= (1. - .55 * smoothstep(.35, 1.05, length(q)));
       c = 1. - exp(-c); c = mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(1. / 2.4)) - .055, step(.0031308, c));
       float h = fract(sin(dot(gl_FragCoord.xy + uN, vec2(12.9898, 78.233))) * 43758.5453); gl_FragColor = vec4(c + (h - .5) / 170., 1.); }`, { m: { value: null }, b: { value: null }, g: { value: null }, uS: { value: new T.Vector2() }, uRay: { value: 0 }, uN: { value: 0 }, uL: { value: 1 } })
-  let A = null, B = null, S = [], wh = ''
-  function toiles() {      // the sizes follow the canvas, 2.6 million pixels at most (1.3 on a phone): there are four samples in each
-    const w0 = toile.width, h0 = toile.height, c = w0 + 'x' + h0; if (c === wh) return; libere(); wh = c
-    const k = Math.min(1, Math.sqrt((petit ? 1.3e6 : 2.6e6) / (w0 * h0))), w = Math.max(8, Math.round(w0 * k)), h = Math.max(8, Math.round(h0 * k)), o = { type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter }
-    A = new T.WebGLRenderTarget(w, h, { ...o, samples: 4 }); B = new T.WebGLRenderTarget(w >> 1, h >> 1, { ...o, generateMipmaps: true, minFilter: 1008 }); for (let i = 1; i <= 7; i++) S.push(new T.WebGLRenderTarget(Math.max(2, w >> i), Math.max(2, h >> i), { ...o, depthBuffer: false }))
+  let A = null, B = null, S = [], wh = '', qte = 1      // qte: how many of the pixels are drawn, less on a slow machine (ajuste in one.js). The glow and the reflection keep their size, so nothing changes in sight but the sharpness
+  function toiles() {      // the sizes follow the canvas, 2.6 million pixels at most (1.3 on a phone): there are four samples in each, none in the reflection, which is blurred
+    const w0 = toile.width, h0 = toile.height, c = w0 + 'x' + h0 + '/' + qte; if (c === wh) return; libere(); wh = c
+    const k = Math.min(1, Math.sqrt((petit ? 1.3e6 : 2.6e6) / (w0 * h0))), kq = k * Math.sqrt(qte), w = Math.max(8, Math.round(w0 * k)), h = Math.max(8, Math.round(h0 * k)), o = { type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter }
+    A = new T.WebGLRenderTarget(Math.max(8, Math.round(w0 * kq)), Math.max(8, Math.round(h0 * kq)), { ...o, samples: 4 }); B = new T.WebGLRenderTarget(w >> 1, h >> 1, { ...o, generateMipmaps: true, minFilter: 1008 }); for (let i = 1; i <= 7; i++) S.push(new T.WebGLRenderTarget(Math.max(2, w >> i), Math.max(2, h >> i), { ...o, depthBuffer: false }))
   }
   const libere = () => { for (const r of [A, B, ...S]) r?.dispose(); A = B = null; S = []; wh = '' }, tire = (m, r) => { feuille.material = m; rendu.setRenderTarget(r); rendu.render(os, oc) }
 
@@ -205,14 +206,15 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
   const FIN = TEASER ? FIN_T : FIN_N; let n = 0, joue = false, fige = false
   const foyer = new V3(), LW = W0.map(() => new M4()), m1 = new M4(), m2 = new M4(), k = new Float32Array(FIL.length), TARD = .13      // TARD: each does what the one in front of it did a little before
   function allume(n) {
-    const ronfle = 1 + .035 * Math.sin(n * 61) + .025 * Math.sin(n * 147), socle = LI[0].BL; let un = 1
+    const ronfle = 1 + .035 * Math.sin(n * 61) + .025 * Math.sin(n * 147), socle = LI[0].BL; let un = 1, nb = 1      // nb: how many of the line are lit, from the front. The others are not drawn
     for (let r = 0; r < NR; r++) {
       const de = r ? LIGNE + (r - 1) * .26 : ALLUME, fin = r ? ETEINT + (NR - 1 - r) * .13 : vif, reste = n < fin ? 1 : Math.exp(-(n - fin) * 15), la = n > de && reste > .003; let som = 0
       FIL.forEach((f, i) => { k[i] = frappe(n, de + i * (r ? .06 : .19), [BASE, ARC, FATIGUE, NET][i % 4]) * ronfle * reste * .85; som += k[i] / FIL.length }); if (r) L.uLig.value[r] = la ? Math.min(1.5, som / un) : 0; else { un = Math.max(som, .01); L.uLig.value[0] = 1; POINTS.forEach((o, i) => { if (o.i !== undefined) L.uPt.value[i].w = k[o.i] * .085 * o.f }) }
-      if (r && la) pose(geste(n - r * TARD), LW)
+      if (r && la) { nb = r + 1; pose(geste(n - r * TARD), LW) } else if (r) continue
       const pied = m2.makeTranslation(0, r * PAS, 0).multiply(socle)
       for (const m of [...PEAU, ...COPIES]) { if (r ? la : !m.copie) { if (r) m1.copy(pied).multiply(LW[m.l]).multiply(m.inv); else m1.copy(LI[m.l].BL).multiply(m.inv); m.pose(r, m1); m.k.setXYZW(r, ...[0, 1, 2].map(i => m.fil[i] === undefined ? 0 : k[m.fil[i]]), som) } else m.pose(r, rien); m.k.needsUpdate = true }
     }
+    for (const m of PEAU) m.geometry.instanceCount = nb; for (const m of COPIES) { m.geometry.instanceCount = nb; m.visible = nb > 1 }
     const mot = [frappe(n, LETTRE, ARC), frappe(n, LETTRE + .3, FATIGUE)].map((v, i) => v * ronfle * (n < TOURNE[0] + 2.05 - .25 * i ? 1 : Math.exp(-(n - TOURNE[0] - 2.05 + .25 * i) * 14)) * .85); const deux = TEASER && n > VU[0]; if (deux) for (const i of [0, 1]) mot[i] = frappe(n, RELUIT + .3 * i, i ? FATIGUE : ARC) * ronfle * .85; LETTRES.forEach((l, i) => { l.k.setXYZW(0, mot[i], mot[i], mot[i], deux ? .85 : k0(n) * (1 - sm(TOURNE[0] + 1.6, TOURNE[0] + 2.2, n))); l.k.needsUpdate = true; l.visible = n < TOURNE[0] + 2.3 || deux; l.material.uniforms.uVu.value = deux ? sm(...VU, n) : 1 })
     POINTS.forEach((o, i) => { const a = L.uPt.value[i], c = L.uPc.value[i]; if (o.lettre !== undefined) { a.set(o.p.x, o.p.y, o.p.z, mot[o.lettre] * .3); c.set(...BLANC) } else { p.copy(o.p).applyMatrix4(LI[o.k].BL); a.set(p.x, p.y, p.z, a.w); c.set(...ORANGE) } })
     const ouvre = adouci(entre(PORTE, n)), part = TEASER ? clamp((n - SOUFFLE) / SOUFFLE_D, 0, 1) : 0, reste = part ? Math.exp(-(n - SOUFFLE) * 7) : 1, x0 = X + DP - LP, x1 = x0 + 2 * LP * ouvre, feu = ouvre > 1e-4 && part < 1 ? sm(PORTE[0], PORTE[0] + .25, n) : 0; porte.visible = feu > 0; porte.material.uniforms.uD.value = part; porte.position.set((x0 + x1) / 2, YP, HP / 2 + 5); porte.scale.set(Math.max(1, x1 - x0), HP, 1); porte.material.uniforms.uI.value = feu; porte.material.uniforms.uL.value = x1 - x0; L.uPorte.value.set(x0, x1, HP, feu * reste); if (TEASER) { lampe(n); etincelles.visible = part > 0 && n < SOUFFLE + 3.2; etincelles.material.uniforms.uT.value = n }
@@ -221,21 +223,21 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
   const k0 = n => .85 * sm(ALLUME, ALLUME + 2, n)      // the edges of the two letters while they are still off
 
   function dessine(n) {      // the night borrows the robot from the film's scene and gives it back at once: the cards of the page draw with it as well
-    toiles(); const [bx, by, cap] = base(n), g = geste(n, true); if (TEASER) roule(g, X + bx, X, by); place(g, X + bx, by, cap); for (const b of CACHES) b.lot.setMatrixAt(b.id, rien); for (const l of LOTS) nuit.add(l); cadre(n); allume(n); if (compte) compte(n > RELUIT + .3)
+    toiles(); const [bx, by, cap] = base(n), g = geste(n, true); if (TEASER) roule(g, X + bx, X, by); place(g, X + bx, by, cap); const jour = LOTS.map(l => l.niv); LOTS.forEach((l, i) => { l.niv = NIV[i]; l.visible = MONTRES[i]; nuit.add(l) }); cadre(n); allume(n); if (compte) compte(n > RELUIT + .3)
     const w = A.width, h = A.height; pous.material.uniforms.uT.value = n; pous.material.uniforms.uH.value = h; if (TEASER) etincelles.material.uniforms.uH.value = h; ecran.uniforms.uL.value = w / h
     // what the floor shows: the same scene from under it, in the same place of the screen
     miroir.projectionMatrix.copy(cam.projectionMatrix); miroir.projectionMatrixInverse.copy(cam.projectionMatrixInverse); miroir.matrixWorld.multiplyMatrices(renverse, cam.matrixWorld); miroir.matrixWorldInverse.copy(miroir.matrixWorld).invert()
     const tm = rendu.toneMapping; rendu.toneMapping = T.NoToneMapping; rendu.setClearColor(0, 0); niveler(1)
-    sol.visible = pous.visible = false; habille(REFLET); commun.uSens.value = -1; rendu.setRenderTarget(B); rendu.render(nuit, miroir); habille(NUIT); commun.uSens.value = 1; niveler(0); sol.visible = pous.visible = true
+    sol.visible = pous.visible = false; habille(REFLET); tourne(T.BackSide); rendu.setRenderTarget(B); rendu.render(nuit, miroir); habille(NUIT); tourne(T.FrontSide); niveler(0); sol.visible = pous.visible = true
     sol.material.uniforms.uR.value = B.texture; sol.material.uniforms.uT.value.set(w, h); rendu.setRenderTarget(A); rendu.render(nuit, cam)
     let s = A; for (const [i, g] of S.entries()) { baisse.uniforms.m.value = s.texture; baisse.uniforms.d.value.set(.5 / s.width * (i ? 2 : 1), .5 / s.height * (i ? 2 : 1)); baisse.uniforms.k.value = i ? 1e3 : 14; tire(baisse, g); s = g }
     rendu.autoClear = false; for (let i = S.length - 1; i > 0; i--) { monte.uniforms.m.value = S[i].texture; monte.uniforms.d.value.set(1 / S[i].width, 1 / S[i].height); monte.uniforms.k.value = .92; tire(monte, S[i - 1]) } rendu.autoClear = true
     p.copy(foyer).project(cam); const e = ecran.uniforms; e.uS.value.set((p.x + 1) / 2, (p.y + 1) / 2); e.m.value = A.texture; e.b.value = S[0].texture; e.g.value = S[2].texture; e.uN.value = (n * 60 | 0) % 97; tire(ecran, null)
-    rendu.toneMapping = tm; habille(JOUR); for (const l of LOTS) monde.add(l); niveler(niveau())
+    rendu.toneMapping = tm; habille(JOUR); LOTS.forEach((l, i) => { l.niv = jour[i]; l.visible = true; monde.add(l) }); niveler(niveau())
   }
 
   return {
-    get joue() { return joue }, get n() { return n }, get menu() { return n > MOTS },
+    get joue() { return joue }, get n() { return n }, get menu() { return n > MOTS }, get part() { return qte }, set part(x) { qte = x },
     lance() { n = 0; joue = true; fige = false }, montre(x) { n = x; joue = fige = true }, image() { dessine(n) }, libere,
     avance(dt, passe) { if (fige) return; n = passe ? FIN : Math.min(FIN, n + dt); if (n >= FIN) joue = false }, finit() { n = FIN; joue = fige = false },
     // the words of the film, by its own clock (data-de in index.html): only the last ones
