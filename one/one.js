@@ -461,7 +461,7 @@ function habille(t) {
 }
 
 /* ---------- the countdown under the last picture of the teaser. It runs up from 0 to its value, then each digit that changes pushes the last one out ---------- */
-const LANCEMENT = new Date('2028-01-01T00:00:00+01:00')      // the day it counts down to
+const LANCEMENT = new Date('2027-06-29T00:00:00+02:00')      // the day it counts down to: 180 days from 30 December 2026
 function compteur() {
   const U = EN ? ['days', 'hours', 'min', 'sec'] : ['jours', 'heures', 'min', 's'], el = document.createElement('div'); el.className = 'compteur'; el.setAttribute('role', 'timer'); el.innerHTML = U.map(u => `<p><b></b><span>${u}</span></p>`).join(''); $('.plateau').append(el)
   const cases = [...el.querySelectorAll('b')]; let la = false, debut = 0, suite = 0
@@ -481,7 +481,7 @@ async function installeNuit() {
   const m = await import('./neon.js'), peau = await m.lire();
   for (const x of TXT) { x.reste = false; if (x.el.matches('.achat')) x.a = 18.2 }
   $('.film .fin h2').innerHTML = EN ? 'Something new <br>is at your door.' : 'Du nouveau frappe <br>à votre porte.'
-  intro = m.default({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, pose, place, vise, niveler, niveau: () => niveau, peau, lettres: LET, RG, EP, LN, BAS, plie: PLI, chemin: () => repli(FIN), haut: { j1: 0, j2: 0, ...bras({ r: 415, z: 2040, f: -80, j6: -90 }), j6: -90, j7: 62 }, X: P.x(FIN), petit, orbite, bras, roule, compte: TEASER ? compteur() : null,
+  intro = m.default({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, pose, place, vise, niveler, niveau: () => niveau, peau, lettres: LET, RG, EP, LN, BAS, plie: PLI, chemin: () => repli(FIN), haut: { j1: 0, j2: 0, ...bras({ r: 415, z: 2040, f: -80, j6: -90 }), j6: -90, j7: 62 }, X: P.x(FIN), petit, orbite, bras, piste, roule, compte: TEASER ? compteur() : null,
     rail: () => ({ W, H, mot: RAIL.map(f => f(OUVRE)) }) })
 }
 
@@ -560,7 +560,7 @@ addEventListener('scroll', couvre, { passive: true }); addEventListener('resize'
 /* ---------- opening: the loader's picture gives way to the same One in 3D. The whole film is drawn once ahead, behind it, so that nothing stutters ---------- */
 const attente = $('#attente'); history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); chargement.va(.86); await rendu.compileAsync(scene, cam); if (V2) await installeNuit().catch(() => racine.classList.remove('v2', 'nuit'))      // without it, the film
 for (const [i, x] of (intro ? [16, FIN] : [3, 9, 11.2, 12.3, 13.5, 16]).entries()) { t = x; image(true); chargement.va(.88 + .02 * i); await souffle(true) }
-if (intro) for (const n of TEASER ? [0, 4.5, 8, 12, 17, 19.8, 28, 0] : [0, 4.5, 8, 12, 17, 0]) { intro.montre(n); image(true); await souffle(true) }
+if (intro) for (const n of TEASER ? [0, 4.5, 8, 12, 17, 21.2, 28, 0] : [0, 4.5, 8, 12, 17, 0]) { intro.montre(n); image(true); await souffle(true) }
 else { t = doux ? FIN : OUVRE; image(true) } chargement.va(1); await chargement.fini
 pret = true; racine.classList.add('pret'); va(0); const charge = installe(); charge.then(() => rendu.compileAsync(scene, cam)).then(() => { image.t = -1; sale = true; reveil() }).catch(() => {}); setTimeout(() => attente.remove(), 1200)
 if (TEASER) document.addEventListener('click', () => intro && !intro.joue && va(0))      // nothing to click there: a touch once it is over plays it again
