@@ -4,8 +4,8 @@
 // the picture in light values, its reflection on the floor, a glow, then the screen
 const ALLUME = .8, LETTRE = 3.2, TOURNE = [5, 8.6], LIGNE = 6.65, DEPLIE = [9, 11.8], LEVE = [10.5, 13], ETEINT = 13.7, SALUT = [16.5, 19.2], MOTS = 17.4, FIN_N = 20
 // The teaser (/teaser/, ?teaser) is the same film without a word, with another end. One lowers its arm (BAISSE) before the door opens, and dances in its light (DANSE). The door is blown out in one breath of sparks (SOUFFLE); One folds back in two plain moves, the arm (RENTRE) then the S (REPLIE), the view comes round to the front (RETOUR) and « ne » strikes again (RELUIT).
-// The words and the countdown, both under it, come with it (one.js). But the small lamp beside it, LINO, sputters and dies (RATE). One goes to its switch on the floor and presses (PRESSE): the lamp comes on, dies again. It slaps the lamp (TAPE), which stays on, and comes back as the O. It moves like a machine: one axis after the other, at an even speed, with clean stops
-const TEASER = document.documentElement.classList.contains('teaser'), BAISSE = [14.2, 15.4], DANSE = [16.1, 20.9], SOUFFLE = 21, RENTRE = [21.5, 23.3], REPLIE = [22.7, 25.7], RETOUR = [21.5, 25.4], VU = [22, 23.6], RELUIT = 25.3, RATE = 26.8, PRESSE = 29.88, TAPE = 31.85, FIN_T = 35.4
+// The words and the countdown, both under it, come with it (one.js). But the small lamp beside it, LINO, sputters and dies (RATE). One goes to it and slaps it (TAPE): it jumps, stays on, and One comes back as the O. It moves like a machine: one axis after the other, at an even speed, with clean stops
+const TEASER = document.documentElement.classList.contains('teaser'), BAISSE = [14.2, 15.4], DANSE = [16.1, 20.9], SOUFFLE = 21, RENTRE = [21.5, 23.3], REPLIE = [22.7, 25.7], RETOUR = [21.5, 25.4], VU = [22, 23.6], RELUIT = 25.3, RATE = 26.8, TAPE = 30.1, FIN_T = 33.65
 // the logo of the investors' deck, as it is: never redrawn
 const TRACE = 'M9.02 84H58.41V73.28H21.49V2.52H9.02ZM118.82 2.52H106.35V84H118.82ZM170.87 84H183.5V40.52C183.5 36.31 183.06 27.89 182.57 17.66C188.48 28.6 191.59 34.23 195.59 40.63L223.09 84H237.53V2.52H224.9V48.89C224.9 53.59 225.12 61.2 225.72 69.07C222.11 61.25 218.45 55.07 215.93 51.02L185.25 2.52H170.87ZM323.54 85.09C344.65 85.09 360.23 69.34 360.23 43.31C360.23 17.17 344.65 1.42 323.54 1.42C302.38 1.42 286.73 17.17 286.73 43.31C286.73 69.34 302.38 85.09 323.54 85.09ZM323.54 73.72C309.54 73.72 299.09 63 299.09 43.31C299.09 23.57 309.54 12.8 323.54 12.8C337.43 12.8 347.88 23.52 347.88 43.31C347.88 63 337.43 73.72 323.54 73.72Z'
 const PORTE = TEASER ? [15.2, 17] : [14.9, 17.3], NP = TEASER ? 20 : 18, NR = innerWidth < 760 ? 6 : 9, PAS = 1000, ORANGE = [1, .15, .022], BLANC = [1, .74, .52]
@@ -107,7 +107,7 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
       fragmentShader: 'varying vec3 vC; void main() { float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(vC * pow(max(0., 1. - d), 1.4), 0.); }' })); m.frustumCulled = false; m.visible = false; nuit.add(m); return m })()
 
   /* ---------- the end of the teaser: the lamp LINO, its cable on the floor and its switch, at the right of the word. All of it from the axis of One, in mm ---------- */
-  const DROITE = LET[1].position.x + 2 * RG.R, LA = { x: DROITE + 340, y: -480, l: 560, h: 206, e: 80, z: 14 }, VA = { x: 1240, y: -230 }, INTER = { x: VA.x + 321, y: VA.y - 488, z: 40 }      // LA: the middle of the lamp and its size. VA: where One goes to reach the switch, clear of the letters
+  const DROITE = LET[1].position.x + 2 * RG.R, LA = { x: DROITE + 340, y: -480, l: 560, h: 206, e: 80, z: 14 }, VA = { x: 1240, y: -230 }, INTER = { x: VA.x + 321, y: VA.y - 488, z: 40 }      // LA: the middle of the lamp and its size. VA: where One goes to reach the lamp, clear of the letters. INTER: the switch, nobody touches it
   const lampe = TEASER && (() => {
     const verre = (g, o) => { const m = instances(g, givre([], { uDedans: { value: 0 }, ...o }), 1); m.pose(0, new M4()); m.visible = false; return m }, G = (p, n, i) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(p), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(n), 3)); g.setIndex(i); return g }
     // a box with round edges: a cube whose points are pushed on a smaller box and out again by r
@@ -125,11 +125,11 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
     const voyant = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ transparent: true, premultipliedAlpha: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { uI: { value: 0 } }, vertexShader: 'varying vec2 u; void main() { u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform float uI; varying vec2 u; void main() { float d = length(u - .5) * 2.; gl_FragColor = vec4(vec3(1., .2, .04) * uI * (smoothstep(.5, .3, d) * 3. + .25 * pow(max(0., 1. - d), 2.)), 0.); }' })); voyant.rotation.x = Math.PI / 2; voyant.scale.setScalar(16); voyant.position.set(X + I.x - 46, I.y - 40, 15); voyant.frustumCulled = false; voyant.visible = false; nuit.add(voyant)
     const verres = [corps, ...pieds, cable, suite, socle, bouton], tout = [...verres, face, voyant]
     return n => { const la = n > VU[0]; for (const o of tout) o.visible = la; if (!la) { for (const i of [18, 19]) L.uPt.value[i].w = 0; return }
-      // on its own it blinks and dies; the press lights it for half a second; the slap, for good
-      const v = sm(...VU, n), on = (frappe(n, RATE, [[0, .07, .5], [.3, .36, .3]]) + frappe(n, PRESSE, [[0, .05, .5], [.14, .56, .9], [.66, .7, .35]]) + frappe(n, TAPE, [[0, .05, .8], [.17, vif, 1]])) * (1 + .012 * Math.sin(n * 61)), enfonce = sm(PRESSE - .06, PRESSE, n) * (1 - sm(PRESSE + .1, PRESSE + .2, n))
+      // on its own it blinks and dies; the slap lights it for good
+      const v = sm(...VU, n), on = (frappe(n, RATE, [[0, .07, .5], [.3, .36, .3]]) + frappe(n, TAPE, [[0, .05, .8], [.17, vif, 1]])) * (1 + .012 * Math.sin(n * 61))
       face.material.uniforms.uVu.value = v; for (const o of verres) { o.material.uniforms.uVu.value = v; o.k.setXYZW(0, 0, 0, 0, .5 * v); o.k.needsUpdate = true }
       const t = n - TAPE, a = t > 0 ? Math.exp(-6 * t) : 0; saut.makeTranslation(X + x + l / 2, 0, 34 * Math.abs(Math.sin(t * 15)) * a).multiply(m1.makeRotationY(-.085 * Math.sin(t * 21) * a)).multiply(m1.makeTranslation(-X - x - l / 2, 0, 0)); for (const o of [corps, ...pieds]) o.pose(0, saut); face.matrix.multiplyMatrices(saut, pose0); face.matrixWorldNeedsUpdate = true
-      bouton.pose(0, m1.makeTranslation(X + I.x, I.y, 30 - 7 * enfonce)); face.material.uniforms.uI.value = on; voyant.material.uniforms.uI.value = v * (1 - Math.min(1, on * 3)); for (const i of [0, 1]) { L.uPt.value[18 + i].set(X + x + (i ? 160 : -160), o - e / 2 - 40, z + h / 2, on * .11); L.uPc.value[18 + i].set(...BLANC) } }
+      bouton.pose(0, m1.makeTranslation(X + I.x, I.y, 30)); face.material.uniforms.uI.value = on; voyant.material.uniforms.uI.value = v * (1 - Math.min(1, on * 3)); for (const i of [0, 1]) { L.uPt.value[18 + i].set(X + x + (i ? 160 : -160), o - e / 2 - 40, z + h / 2, on * .11); L.uPc.value[18 + i].set(...BLANC) } }
   })()
 
   // dust in the air: it is only seen where there is light
@@ -185,9 +185,9 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
   const trap = (a, b, n, r = .16) => { const u = clamp((n - a) / (b - a), 0, 1), v = 1 / (1 - r); return u < r ? v * u * u / r / 2 : u > 1 - r ? 1 - v * (1 - u) ** 2 / r / 2 : v * (u - r / 2) }
   const jeu = TEASER && (() => {
     const vers = (x, y, z, f) => { const a = x - VA.x + 261, b = y - VA.y, d = Math.hypot(a, b), e = Math.sqrt(d * d - 18.9 ** 2); return { j1: plie.j1, ...bras({ r: e, z, f, haut: false, j6: 90 }), j2: (Math.atan2(b, a) - Math.atan2(18.9, e)) / rad, j6: 90, j7: 0 } }
-    const DESSUS = z => vers(INTER.x, INTER.y, z, 75), COIN = (z, f) => vers(LA.x - LA.l / 2 + 75, LA.y, z, f), H = INTER.z, tout = [0, 1]
-    const K = [[27.6, 29.5, DESSUS(H + 90), [0, .6], [.18, 1]], [PRESSE - .2, PRESSE, DESSUS(H)], [PRESSE + .12, PRESSE + .32, DESSUS(H + 80)], [30.9, 31.5, COIN(560, 4)], [TAPE - .2, TAPE, COIN(LA.h + 64, 42)], [TAPE + .04, TAPE + .24, COIN(LA.h + 150, 30)], [32.5, 34.9, plie, [.36, 1], [0, .86]]]
-    return { x: n => VA.x * (trap(27.75, 29.45, n) - trap(32.6, 34.3, n)), y: n => VA.y * (trap(27.3, 27.85, n) - trap(34.25, 34.8, n)),
+    const COIN = (z, f) => vers(LA.x - LA.l / 2 + 75, LA.y, z, f), tout = [0, 1]
+    const K = [[27.6, 29.5, COIN(560, 4), [0, .6], [.18, 1]], [TAPE - .2, TAPE, COIN(LA.h + 64, 42)], [TAPE + .04, TAPE + .24, COIN(LA.h + 150, 30)], [30.75, 33.15, plie, [.36, 1], [0, .86]]]
+    return { x: n => VA.x * (trap(27.75, 29.45, n) - trap(30.85, 32.55, n)), y: n => VA.y * (trap(27.3, 27.85, n) - trap(32.5, 33.05, n)),
       q(n) { let A = plie, i = 0; while (i < K.length - 1 && n >= K[i][1]) A = K[i++][2]; const [a, b, B, J2 = tout, J = tout] = K[i]; for (const j of JOINTS) { const [u, v] = j === 'j2' ? J2 : J; q[j] = lerp(A[j], B[j], trap(lerp(a, b, u), lerp(a, b, v), n, i === K.length - 1 ? .4 : .2)) } return q } }
   })()
   // the dance is the one of the home page (veille.js): one beat every .52 s, the S from side to side, the arm bent, the other way, the fingers clap

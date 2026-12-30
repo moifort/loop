@@ -560,9 +560,9 @@ for (const n of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListe
 addEventListener('scroll', couvre, { passive: true }); addEventListener('resize', () => { taille(false); couvre(); vives?.taille() }); document.addEventListener('visibilitychange', () => { racine.classList.toggle('cache', document.hidden); if (!document.hidden) reveil() })
 
 /* ---------- opening: the loader's picture gives way to the same One in 3D. The whole film is drawn once ahead, behind it, so that nothing stutters ---------- */
-const attente = $('#attente'); history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); chargement.va(.86); if (!TEASER) await rendu.compileAsync(scene, cam); if (V2) await installeNuit().catch(() => racine.classList.remove('v2', 'nuit'))      // without it, the film
+const attente = $('#attente'); history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); chargement.va(.86); if (!TEASER) await rendu.compileAsync(scene, cam); if (V2) await installeNuit().catch(e => { if (TEASER) throw e; racine.classList.remove('v2', 'nuit') })      // without it, the film
 for (const [i, x] of (intro ? [FIN] : [3, 9, 11.2, 12.3, 13.5, 16]).entries()) { t = x; image(true); chargement.va(.88 + .02 * i); await souffle(true) }
-if (intro) for (const n of TEASER ? [0, 4.5, 8, 12, 17, 21.2, 30.2, 0] : [0, 4.5, 8, 12, 17, 0]) { intro.montre(n); image(true); await souffle(true) }
+if (intro) for (const n of TEASER ? [0, 4.5, 8, 12, 17, 21.2, 30.1, 0] : [0, 4.5, 8, 12, 17, 0]) { intro.montre(n); image(true); await souffle(true) }
 if (intro) {      // how long its heaviest picture takes here, against the pace of the screen: a slow machine starts with fewer pixels rather than find out on the way
   let pas = 1e3, a = 0; for (let i = 0; i < 6; i++) { const b = await new Promise(requestAnimationFrame); if (a) pas = Math.min(pas, b - a); a = b }
   const gl = rendu.getContext(), px = new Uint8Array(4), lit = () => { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() }; let d = 1e3
@@ -570,7 +570,8 @@ if (intro) {      // how long its heaviest picture takes here, against the pace 
   intro.part = clamp(.65 * clamp(pas, 8, 17) / d, .4, 1); intro.montre(0); image(true); await souffle(true)
 }
 else { t = doux ? FIN : OUVRE; image(true) } chargement.va(1); await chargement.fini
-pret = true; racine.classList.add('pret'); va(0); const charge = TEASER ? new Promise(() => {}) : installe(); charge.then(() => rendu.compileAsync(scene, cam)).then(() => { image.t = -1; sale = true; reveil() }).catch(() => {}); setTimeout(() => attente.remove(), 1200)
+pret = true; racine.classList.add('pret'); if (TEASER) try { sessionStorage.removeItem('essais') } catch {}
+va(0); const charge = TEASER ? new Promise(() => {}) : installe(); charge.then(() => rendu.compileAsync(scene, cam)).then(() => { image.t = -1; sale = true; reveil() }).catch(() => {}); setTimeout(() => attente.remove(), 1200)
 if (TEASER) document.addEventListener('click', () => intro && !intro.joue && va(0))      // nothing to click there: a touch once it is over plays it again
 for (const a of $$('[data-va]')) a.addEventListener('click', e => { e.preventDefault(); retour = scrollY > 0; s = sB = 0; scrollTo({ top: 0, behavior: doux ? 'auto' : 'smooth' }); va(+a.dataset.va) })
 for (const a of [$('#suite'), $('#plus')]) a.addEventListener('click', e => { e.preventDefault(); descend(maison.offsetTop - 80, 1900) })
