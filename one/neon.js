@@ -21,14 +21,14 @@ const SUITE = FIL.slice(0, -1).reduce((n, f) => n + Math.max(1, Math.round(f.L /
 const auFil = (f, u) => { if (f.p) return [f.p[0] + (f.p[2] - f.p[0]) * u, f.p[1] + (f.p[3] - f.p[1]) * u]; const a = f.a0 + (f.a1 - f.a0) * u; return [f.R * Math.cos(a), f.cz + f.R * Math.sin(a)] }
 
 /* ---------- the light around, worked out at each point: a few points along the pieces, and the nearest point of the open door (uPorte: from, to, how high, how bright). The points are those of the first robot: the others (NR in all, PAS mm apart) are lit as if they were in its place, uLig times ---------- */
-const [YP, HP, LP, DP, SP, PP] = TEASER ? [1800, 3100, 950, -1800, -1253, 4200] : [800, 2880, 660, -740, -900, 2300]      // the door: how far behind One, how high, half its width, how far to the side (it is seen from the right: One is in front of it), where its light comes from, how far it goes on the floor
+const YP = 1100, HP = 3110, LP = 718, DP = -1050, SP = -1000, PP = 2600      // the door: how far behind One, how high, half its width, how far to the side (it is seen from the right: One is in front of it), where its light comes from, how far it goes on the floor
 const LUM = `
 uniform vec4 uPt[${NP}]; uniform vec3 uPc[${NP}]; uniform float uLig[${NR}]; uniform vec4 uPorte;
 void source(vec3 Q, vec3 c, float doux, vec3 P, vec3 N, vec3 V, float n, inout vec3 D, inout vec3 S) { vec3 L = (Q - P) / 1000.; float d2 = dot(L, L); L /= sqrt(d2) + 1e-4; vec3 e = c / (d2 + doux); float l = dot(N, L); D += e * clamp(l * .85 + .15, 0., 1.); S += e * pow(max(dot(N, normalize(L + V)), 0.), n) * step(0., l); }
 void eclaire(vec3 P, vec3 N, vec3 V, float n, inout vec3 D, inout vec3 S) {
   float rg = clamp(floor(P.y / ${PAS}. + .5), 0., ${NR - 1}.), lr = uLig[int(rg)]; vec3 Pr = P - vec3(0., rg * ${PAS}., 0.);
   if (lr > 0.) for (int i = 0; i < ${NP}; i++) if (uPt[i].w > 0.) source(uPt[i].xyz, uPc[i] * uPt[i].w * lr, .012, Pr, N, V, n, D, S);
-  if (uPorte.w > 0. && P.y < ${YP}.) source(vec3(clamp(P.x, uPorte.x, uPorte.y), ${YP}., clamp(P.z, 0., uPorte.z)), vec3(1., .66, .38) * uPorte.w * (uPorte.y - uPorte.x) / ${TEASER ? 1100 : 2600}., .3, P, N, V, n, D, S);
+  if (uPorte.w > 0. && P.y < ${YP}.) source(vec3(clamp(P.x, uPorte.x, uPorte.y), ${YP}., clamp(P.z, 0., uPorte.z)), vec3(1., .66, .38) * uPorte.w * (uPorte.y - uPorte.x) / 2600., .3, P, N, V, n, D, S);
 }`
 
 export async function lire() {      // the frosted skin of One (source/neon/peau.py)
@@ -143,7 +143,7 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
     void main() { vec2 u = gl_FragCoord.xy / uT; vec3 V = normalize(cameraPosition - vM), r = vec3(0.); float a = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))), p = 0.;
       for (int i = 0; i < 7; i++) { float k = (float(i) - 3. + a - .5) / 3.5, w = 1. - abs(k) * .55; r += w * textureLod(uR, u + vec2(0., k * .017), 1. + 1.6 * abs(k)).rgb; p += w; }
       float f = (1. - .72 * uBas) * mix(.16, .62, pow(1. - clamp(V.z, 0., 1.), 4.)) * mix(1., .05 + .95 * smoothstep(-2000., -300., -dot(vM.xy - vec2(uX, 0.), normalize(cameraPosition.xy - vec2(uX, 0.)))), uMot); vec3 D = vec3(0.), S = vec3(0.); eclaire(vM, vec3(0., 0., 1.), V, 24., D, S); float jour = 0.;
-      if (uPorte.w > 0. && vM.y < ${YP}.) { vec3 lampe = vec3(uX + ${DP + SP}., ${YP + 2600}., ${TEASER ? 4600 : 3300}.); float t = (${YP}. - vM.y) / (lampe.y - vM.y), x = mix(vM.x, lampe.x, t), z = lampe.z * t, flou = 6. + 60. * t; jour = smoothstep(uPorte.x - flou, uPorte.x + flou, x) * (1. - smoothstep(uPorte.y - flou, uPorte.y + flou, x)) * (1. - smoothstep(uPorte.z - flou * 2., uPorte.z + flou * 2., z)) * exp((vM.y - ${YP}.) / ${PP}.);
+      if (uPorte.w > 0. && vM.y < ${YP}.) { vec3 lampe = vec3(uX + ${DP + SP}., ${YP + 2600}., 3300.); float t = (${YP}. - vM.y) / (lampe.y - vM.y), x = mix(vM.x, lampe.x, t), z = lampe.z * t, flou = 6. + 60. * t; jour = smoothstep(uPorte.x - flou, uPorte.x + flou, x) * (1. - smoothstep(uPorte.y - flou, uPorte.y + flou, x)) * (1. - smoothstep(uPorte.z - flou * 2., uPorte.z + flou * 2., z)) * exp((vM.y - ${YP}.) / ${PP}.);
         if (vM.y < 90.) { float k = -vM.y / (lampe.y - vM.y); vec2 q = vec2(mix(vM.x, lampe.x, k), lampe.z * k); float o = smoothstep(-20., 40., length(max(abs(q - vec2(uRx.x, 120.)) - vec2(310., 90.), 0.)) - 10. - 60. * k); ${TEASER ? `for (int i = 0; i < ${SUITE}; i++) { vec2 a = uPt[i].xz, d = (i == ${SUITE - 1} ? uMain : uPt[i + 1].xz) - a; o = min(o, smoothstep(38. - 30. * k, 72. + 70. * k, distance(q, a + d * clamp(dot(q - a, d) / dot(d, d), 0., 1.)))); }` : `for (int i = 0; i < ${NP}; i++) if (uPt[i].w > 0.) o = min(o, smoothstep(50. - 40. * k, 125. + 60. * k, distance(q, uPt[i].xz)));`} jour *= mix(.12, 1., o); } }
       vec2 c = vec2(vM.x - uRx.x, vM.y - uRx.y - clamp(floor(vM.y / ${PAS}. + .5), 0., ${NR - 1}.) * ${PAS}.), q = max(abs(c) - vec2(270., 90.), 0.); float sous = 1. - .85 * exp(-dot(q, q) / 9000.), l = length(vM.xy - vec2(uX, 0.));
       gl_FragColor = vec4((r / p * f + (D * .016 + S * .01) * sous + vec3(1., .56, .28) * jour * uPorte.w * .3 * (1. - .5 * uBas)) * exp(-l * l / 2.2e8), 1.); }` })); sol.frustumCulled = false; nuit.add(sol)
@@ -172,9 +172,9 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
   function cadre(n) {
     const { W, H, mot } = rail(), d = W / H < .9, k = Math.exp(mot[5]), e1 = adouci(entre(TOURNE, n)), e2 = adouci((n - DEPLIE[0] + .3) / 3.4), v = [0, 0, 0, -90, mot[4], mot[5] + .1 * (1 - adouci(n / 6.5)), mot[6] - mot[0] / k / W, mot[7] + mot[2] / k / H, mot[8]]      // the foot of One, where it is in the word
     v[3] += 44 * e1 + 5 * adouci((n - TOURNE[1] + 1.5) / (FIN_N - TOURNE[1] + 1.5)); v[4] = lerp(v[4], lerp(6, 3.5, e2), e1); v[8] = lerp(v[8], 48, e1)
-    v[5] = lerp(v[5], Math.log(d ? Math.max(2900 / (.6 * H), k) : 2900 / (.8 * H)), e2); v[6] = lerp(lerp(v[6], d ? .3 : .27, e2), TEASER ? .5 : d ? .3 : .7, adouci((n - ETEINT - .6) / 3.3)); v[7] = lerp(v[7], d ? .64 : .87, e2)
-    if (TEASER) { const a = adouci((n - ETEINT - .4) / 3), e3 = adouci(entre(RETOUR, n)), g = -325, D = LA.x + LA.l / 2, F = [(g + D) / 2, 0, BAS + RG.R - 60, -90, 6.5, Math.log(Math.max((D - g) / (W * (d ? .9 : .78)), 1000 / (H * .46))) - .04 * adouci((n - RETOUR[1]) / (FIN_T - RETOUR[1])), .5, d ? .44 : .43, 26]      // the door is far: the view goes up a little, to see the floor between them, and comes closer to One, which has lowered its arm. Then the lamp and the word, from the front
-      v[4] = lerp(v[4], 7.5, a); v[5] -= .06 * a; v[7] -= .07 * a; for (let i = 0; i < 9; i++) v[i] = lerp(v[i], F[i], e3) }
+    v[5] = lerp(v[5], Math.log(d ? Math.max(2900 / (.6 * H), k) : 2900 / (.8 * H)), e2); v[6] = lerp(lerp(v[6], d ? .3 : .27, e2), d ? TEASER ? .68 : .3 : .7, adouci((n - ETEINT - .6) / 3.3)); v[7] = lerp(v[7], d ? .64 : .87, e2)
+    if (TEASER) { const e3 = adouci(entre(RETOUR, n)), g = -325, D = LA.x + LA.l / 2, F = [(g + D) / 2, 0, BAS + RG.R - 60, -90, 6.5, Math.log(Math.max((D - g) / (W * (d ? .9 : .78)), 1000 / (H * .46))) - .04 * adouci((n - RETOUR[1]) / (FIN_T - RETOUR[1])), .5, d ? .44 : .43, 26]      // the lamp and the word, from the front
+      for (let i = 0; i < 9; i++) v[i] = lerp(v[i], F[i], e3) }
     for (let i = 0; i < 9; i++) oeil[i] = v[i]; vise(cam, oeil, X, orbite.a, orbite.e); cam.near = 45; cam.far = 60000; cam.updateProjectionMatrix()
   }
 
