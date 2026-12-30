@@ -463,9 +463,9 @@ function habille(t) {
 /* ---------- ?v2: another opening, by night (neon.js). The film is at its last second meanwhile; its words follow the clock of the night, and the page stays in the night. Without it nothing here changes ---------- */
 const V2 = racine.classList.contains('v2'); let intro = null
 async function installeNuit() {
-  const m = await import('./neon.js'), { peau, maison } = await m.lire(), voici = document.createElement('p'); voici.className = 'voici'; voici.textContent = EN ? 'Introducing' : 'Voici'; $('.plateau').append(voici)
+  const m = await import('./neon.js'), { peau, maison } = await m.lire()
   for (const x of TXT) { x.reste = false; if (x.el.matches('.achat')) x.a = 18.2; if (x.el.matches('.marque')) x.b = 6.3 }
-  intro = m.default({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, place, vise, niveler, niveau: () => niveau, peau, maison, lettres: LET, RG, EP, LN, BAS, plie: PLI, chemin: () => repli(FIN), haut: { j1: 0, j2: 0, ...bras({ r: 415, z: 2040, f: -80, j6: -90 }), j6: -90, j7: 62 }, fin: Object.fromEntries(JOINTS.map(j => [j, P[j](FIN)])), X: P.x(FIN), petit, orbite, voici,
+  intro = m.default({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, place, vise, niveler, niveau: () => niveau, peau, maison, lettres: LET, RG, EP, LN, BAS, plie: PLI, chemin: () => repli(FIN), haut: { j1: 0, j2: 0, ...bras({ r: 415, z: 2040, f: -80, j6: -90 }), j6: -90, j7: 62 }, fin: Object.fromEntries(JOINTS.map(j => [j, P[j](FIN)])), X: P.x(FIN), petit, orbite,
     rail: () => ({ W, H, mot: RAIL.map(f => f(OUVRE)) }), prise: () => p1.copy(LOCG).applyMatrix4(LI[nomL.paume].BL) })
 }
 
@@ -544,7 +544,7 @@ addEventListener('scroll', couvre, { passive: true }); addEventListener('resize'
 /* ---------- opening: the loader's picture gives way to the same One in 3D. The whole film is drawn once ahead, behind it, so that nothing stutters ---------- */
 const attente = $('#attente'); history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); chargement.va(.86); await rendu.compileAsync(scene, cam); if (V2) await installeNuit().catch(() => racine.classList.remove('v2', 'nuit'))      // without it, the film
 for (const [i, x] of (intro ? [16, FIN] : [3, 9, 11.2, 12.3, 13.5, 16]).entries()) { t = x; image(true); chargement.va(.88 + .02 * i); await souffle(true) }
-if (intro) for (const n of [0, 9, 14, 16.5, 19, 0]) { intro.montre(n); image(true); await souffle(true) }
+if (intro) for (const n of [0, 6, 11, 13.4, 15.9, 0]) { intro.montre(n); image(true); await souffle(true) }
 else { t = doux ? FIN : OUVRE; image(true) } chargement.va(1); await chargement.fini
 pret = true; racine.classList.add('pret'); va(0); const charge = installe(); charge.then(() => rendu.compileAsync(scene, cam)).then(() => { image.t = -1; sale = true; reveil() }).catch(() => {}); setTimeout(() => attente.remove(), 1200)
 for (const a of $$('[data-va]')) a.addEventListener('click', e => { e.preventDefault(); retour = scrollY > 0; s = sB = 0; scrollTo({ top: 0, behavior: doux ? 'auto' : 'smooth' }); va(+a.dataset.va) })
