@@ -6,6 +6,8 @@ Nano reprend le [montage à quatre roues de XLeRobot](https://github.com/Vector-
 
 [Dossier de construction](prototype/README.md) · Tout pour acheter, imprimer, câbler, monter et essayer Nano S. Calculé, pas encore mesuré : le premier essai à faire est E3, avec un seul gros moteur.
 
+[Coût du prototype, livré à Paris](cout/bom-prototype.xlsx) · 200 lignes, prix du 31 décembre 2026 : robot, coque et station de recharge, 8 567 € TTC, entre 7 100 et 10 800 tant que les ateliers n’ont pas répondu. Il remplace les prix du dossier de construction, qui datent du 26 décembre et gardent l’ancien pied. Refaire : `uv run --no-project --with xlsxwriter robot/cout/bom.py`.
+
 [Coque à clipser](3d-builds/coque/README.md) · Dessinée le 31 décembre 2026, en filament transparent, sans vis. Elle demande un autre pied, retenu mais pas encore reporté dans le dossier de construction : deux équerres en acier S235 de 4 mm qui rentrent dans S1, deux goupilles de 12 × 100 mm et un `s1_4` fendu. Le pied fait 117 mm de large au lieu de 147. Le robot prend 0,6 kg. Tenue calculée, à faire vérifier avant de fabriquer.
 
 [Banc d'essai](nano-banc.html) · Changer une masse, une longueur ou un couple et voir si Nano tient. La page réunit aussi les [exigences](nano-banc.html#exigences) et leur évolution, les [boucles d’amélioration](nano-banc.html#boucles), la relecture d’une modification 3D, l’état de tous les contrôles et l’audit des méthodes. [Mode d'emploi](banc/README.md).
