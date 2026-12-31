@@ -31,6 +31,11 @@ Au banc · Tester deux moteurs ensemble avant d’acheter les autres.
 - [x] Préparer les plans · [BOM](nano-bom.html#bom)
   - Les dimensions et la liste des pièces sont réunies au même endroit.
 
+- [x] Dessiner la coque et le pied fin · [Coque à clipser](3d-builds/coque/README.md)
+  - Le pied a la largeur du S, 117 mm. Les équerres passent à l’intérieur, en acier de 4 mm au lieu de l’alu.
+- [ ] Faire vérifier le pied, puis le reporter dans le dossier de construction · [Les équerres dans le S](3d-builds/coque/README.md#les-équerres-passent-dans-le-s)
+  - Équerres, goupilles et bas de S1 à remplacer dans les plans, les achats, l’impression et la notice. D’ici là, le dossier garde l’ancien pied.
+
 ## Simulateur
 
 - [x] Voir Nano se replier · [Simulateur 3D](nano-s.html)
