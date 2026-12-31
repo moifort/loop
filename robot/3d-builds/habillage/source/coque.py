@@ -3,6 +3,8 @@ Only for the eye: nothing holds, nothing is checked."""
 import sys,numpy as np,manifold3d as m3,trimesh
 from shapely.geometry import Polygon,box,Point,MultiPolygon
 from shapely import affinity
+import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import pied
 RC,NID,OUT=float(sys.argv[1]),int(sys.argv[2]),sys.argv[3];SOCLE=sys.argv[4] if len(sys.argv)>4 else 'boite'
 R0,HR,HY=261.,50.5,58.5;G=4.5                    # radius of the S, half sections, half gap at J1 and J2
 P=[]
@@ -95,7 +97,8 @@ def segment(link,c,a0,a1,b0=1.2):
         pose_tole(link,po,lambda x,y,z,r=r,sr=sr:np.c_[(r-sr*z)*np.cos(x/r),y,c+(r-sr*z)*np.sin(x/r)])
 g=np.degrees(G/R0)
 AE=103.                                                                                    # where the shoulder begins
-segment('chassis',462,-76,90-g,1.2 if SOCLE=='boite' else 18.);segment('s2_1',984,-180+0,-90-g) if 0 else segment('s2_1',984,-180+g,-90-g);segment('s3_1',984,AE+.35,180-g)
+PIED=SOCLE in('roues','bloc');A0=-46. if PIED else -76.                         # with the new foot, the S begins where the foot ends
+segment('chassis',462,A0,90-g,1.2 if SOCLE=='boite' or PIED else 18.);segment('s2_1',984,-180+0,-90-g) if 0 else segment('s2_1',984,-180+g,-90-g);segment('s3_1',984,AE+.35,180-g)
 # ---- the two gaps: a core in the colour, 9 mm between the ends
 man('chassis','fente',tube(462,90-g-1.5,90+g+1.5,HR-3.2,HY-3.2,max(RC-3,2),0,0));man('s2_1','fente',tube(984,180-g-1.5,180+g+1.5,HR-3.2,HY-3.2,max(RC-3,2),0,0))
 # ---- shoulder: one plain cylinder across the end of the S, its middle turns with the arm
@@ -163,6 +166,9 @@ def roue(x,s):
     for i in range(10):
         a=np.radians(36*i+8);q=rect(4.3,3.7,1.2,4);k=k+hull(np.vstack([np.c_[c[0]+t*np.cos(a)-q[:,0]*np.sin(a),q[:,1]+yo-s*4.6,c[1]+t*np.sin(a)+q[:,0]*np.cos(a)] for t in(13,41)]))
     return k
+def coupe(c):
+    """everything above the end of the foot: a plane across the S"""
+    return boite(-100,900,-300,300,0,900).rotate([0,-A0,0]).translate([0,0,c])
 if SOCLE=='roues':                                                                         # base of proposal 4: a soft body, wheels showing in their arches
     H1=121.;arches=m3.Manifold()
     for x in(-250,250):
@@ -171,8 +177,8 @@ if SOCLE=='roues':                                                              
         d=dessus(coins(x,y,327,135,66),z-H1,40.)
         for w in(-250,250):d=fond2(d,dessus(np.hypot(x-w,z-48)-60,np.abs(y)-136,9.),16.)
         d=fond2(d,bosse(x,y,z,-260,41,H1+3),14.);d=fond2(d,bosse(x,y,z,258,35,H1+3),14.)
-        return np.maximum(fond2(d,dessus(coins(x-152,y,48,HY-9,14),z-232,2.),46.),55.-z)
-    k=volume(corps,(-340,-150,50),(340,150,240),2.)-tube(462,-76,-30,HR+.1,HY+.1,RC,0,0)
+        return np.maximum(pied.conge(x,y,z,pied.fut(x,y,z,H1,HR,HY,RC),d,H1),55.-z)
+    k=volume(corps,(-340,-150,50),(340,150,330),2.)-coupe(462)
     man('chassis','base',k-arches-trous(-260,31)-trous(258,27))
     bas=hull(np.vstack([np.c_[rect(327-a,135-b,66-a,16),np.full(64,z)] for z,a,b in((53.6,1.,1.),(40,3.,1.5),(28,14.,3.),(26,17.,5.))]))
     man('chassis','base',bas-arches);man('chassis','dessous',(boite(-300,300,-90,90,30,70)+boite(-190,190,-126,126,40,70)))
@@ -183,7 +189,8 @@ elif SOCLE=='bloc':                                                             
     man('chassis','base',pl(0,18.,H1-7,11.,4.5)-pl(8,90,200,.1,.1)-pl(5,-10,60,.1,.1))
     man('chassis','base',pl(5.2,H1-20,H1,.1,7.)-trous(-260,31)-trous(258,27));man('chassis','dessous',pl(14,22,60,.1,.1))
     for x,ra in((-260,38),(258,33)):man('chassis','base',(m3.Manifold.cylinder(H1+2-100,ra,ra-.8,96)-m3.Manifold.cylinder(90,ra-5.5,ra-5.5,96)).translate([x,0,100]))
-    man('chassis','pied',hull(np.vstack([np.c_[rect(48-e,HY-9-e,5,8)+[152,0],np.full(32,z)] for z,e in((H1-2,0),(232,0))]))-tube(462,-76,-30,HR+.6,HY+.6,RC,0,0))
+    k=volume(lambda x,y,z:np.maximum(pied.conge(x,y,z,pied.fut(x,y,z,H1,HR,HY,RC),dessus(coins(x,y,X-5.2,Y-5.2,48.8),z-H1+.3,7.),H1),np.maximum(H1-3-z,coins(x-112,y,168,Y-5.2,40))),(-60,-134,H1-6),(290,134,330),2.)
+    man('chassis','pied',k-coupe(462)-m3.Manifold.cylinder(60,33.5,33.5,96).translate([258,0,90]))
 elif SOCLE=='jupe':                                                                          # a square base: straight sides down to 7 mm from the floor, no wheel in sight
     RP=16;X,Y=328.,136.;H1=132.;pl=lambda d,z0,z1,rt:hull(np.vstack([np.c_[rect(X-d-s_,Y-d-s_,RP-d-s_*.6,16),np.full(64,z)] for z,s_ in[(z0,2.),(z0+2,0.)]+[(z1-rt*(1-np.sin(u)),rt*(1-np.cos(u))) for u in np.linspace(0,np.pi/2,12)]]))
     man('chassis','base',pl(0,7.,H1,6.)-pl(3.,-20.,H1-3,4.)-trous(-260,31)-trous(258,27))

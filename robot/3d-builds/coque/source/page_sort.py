@@ -11,7 +11,7 @@ def part(b, n):                                                                 
     elif l == 'chassis': d = [c[0] / 261, 0, (c[2] - C1) / 261]
     elif l in ('s2_1', 's3_1'): d = [c[0] / 261, 0, (c[2] - C2) / 261]
     else: d = [.6, 0, .35] if n.removesuffix('_bague').endswith('_1') else [-.6, 0, -.35]
-    d = np.array(d, float); return [round(float(x), 3) for x in (-d if 'ventre' in n or 'talon' in n else d)]
+    d = np.array(d, float); return [round(float(x), 3) for x in (-d if 'ventre' in n else d)]
 if __name__ == '__main__':
     A = np.load(sys.argv[1]); G = {}; S = {}
     for c in A.files:

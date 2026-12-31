@@ -9,7 +9,7 @@ CLAIR = ('s1_', 's2_', 's3_', 'bras', 'avant_bras', 'couvercle', 'capot_j3', 'ca
 GAINES = ('gaine_s', 'cables_s2', 'cables_s3', 'cables_bras', 'cables_avant_bras', 'cables_poignet', 'cables_main', 'cables_j')
 PETG, VIEUX = 'material "Translucent PETG" (density: 0.00127 g/mm3)', 'material "PETG"'
 ZONE = dict(socle='Socle', s1='S1', s2='S2', s3='S3', joue='Épaule', bras='Bras', avant='Avant-bras', disque='Coude')
-MOTS = dict(dos='dos', ventre='bande', talon='talon', semelle='semelle', droite='côté droit', gauche='côté gauche')
+MOTS = dict(dos='dos', ventre='bande', droite='côté droit', gauche='côté gauche')
 BLOC = ['plaque', 'semelle', 'bobine_emettrice', 'boitier_fond', 'boitier_capot', 'circuit_emetteur', 'carte_coupure', 'vis_station', 'cable_plaque', 'fils_boitier', 'pieds', 'repere', 'alimentation']
 NOTE = {'fusible_f1': 'Couché sur la tablette de la platine, au-dessus du convertisseur 5 V : le socle descend à 126 mm. Fil plus long de 5 cm environ. Il se tire vers l’avant',
         'fusibles_fils': 'Couchés sur la tablette de la platine, au-dessus du convertisseur 5 V. Fils plus longs de 5 cm environ', 'platine': 'Le mur des fusibles s’arrête à 84 mm et porte une tablette au-dessus du convertisseur 5 V',

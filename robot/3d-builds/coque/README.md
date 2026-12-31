@@ -9,7 +9,7 @@ Dessinée le 31 décembre 2026 pour ressembler au n° 26 « Givre » de la page 
 
 **Le robot entier, sa coque et sa station** : la page 3D Builds [« Nano S, prototype »](https://claude.ai/artifact/TPBjjSfCYwcXLvkpPKcGog) (privée). Elle est produite par `./run.sh builds.py DEST` sur une copie du projet du prototype, sans toucher à l'original.
 
-![Le socle, 126 mm de haut](socle.jpg)
+![Le socle, 126 mm de haut, son pied fondu dans le S](socle.jpg)
 
 ![La coque montée, puis ouverte](robot.jpg)
 
@@ -31,26 +31,35 @@ Changer le filament de l'ossature ne change pas son dessin, mais sa solidité es
 
 1. **Dos du S** · Il s'enfile par l'extérieur de la courbe. Ses deux côtés s'écartent de 1 mm et se referment sur l'ossature.
 2. **Bandes** · Elles ferment l'intérieur de la courbe. On engage un bout, on appuie : les pattes passent sous le bord des dos.
-3. **Talon et semelle** · Même principe tout en bas du S, où les équerres empêchent de passer par l'extérieur.
-4. **Joues, bras, avant-bras** · Deux moitiés à chaque fois. Les deux disques du coude se collent au ruban fin sur la première moitié de l'avant-bras.
-5. **Socle** · Deux moitiés poussées par les côtés. Chacune glisse sur le bord de la plaque alu, trois rails par côté, et s'accroche à l'autre par six crochets.
+3. **Joues, bras, avant-bras** · Deux moitiés à chaque fois. Les deux disques du coude se collent au ruban fin sur la première moitié de l'avant-bras.
+4. **Socle** · Deux moitiés poussées par les côtés. Elles prennent aussi le bas du S. Chacune glisse sur le bord de la plaque alu, trois rails par côté, et s'accroche à l'autre par huit crochets.
 
-Pour ouvrir : le socle d'abord pour atteindre le talon, sinon les bandes, en partant du haut. Ensuite chaque dos s'enlève seul, sans toucher aux autres.
+Pour ouvrir : les bandes d'abord, en partant du haut. Le socle s'enlève seul, par les côtés. Ensuite chaque dos s'enlève seul, sans toucher aux autres.
 
 ## Les pièces
 
 | Zone | Éléments | Masse |
 |---|---:|---:|
-| Socle | 2 à clipser | 1 081 g |
-| S1 | 7 à clipser | 357 g |
+| Socle, pied du S compris | 2 à clipser | 1 132 g |
+| S1 | 5 à clipser | 305 g |
 | S2 | 4 à clipser | 197 g |
 | S3 et joues | 6 à clipser | 199 g |
 | Bras | 2 à clipser | 103 g |
 | Avant-bras | 2 à clipser, 2 disques | 84 g |
-| **Total** | **25** | **2 020 g** |
+| **Total** | **23** | **2 020 g** |
 
 Masse calculée sur le volume plein à 1,27 g/cm³, pas sortie du trancheur. La première version du jour pesait 2 361 g.
-Il y a 33 impressions pour un plateau de 256 mm : chaque moitié du socle se colle en trois, à mi-épaisseur pour ne pas faire de trait sombre, chaque moitié du bras et de l'avant-bras en deux (fichiers `a` et `b`).
+Il y a 33 impressions pour un plateau de 256 mm : chaque moitié du socle se colle en quatre, à mi-épaisseur pour ne pas faire de trait sombre, chaque moitié du bras et de l'avant-bras en deux (fichiers `a` et `b`).
+
+## Le pied
+
+Le S ne se pose plus sur le socle, il en sort. Le talon et la semelle ont disparu, le socle les remplace.
+
+- **Devant** · Un quart de cercle de 78 mm descend du bout du S jusqu'au toit. Robot replié, l'épaule se loge dedans, à environ 5 mm.
+- **Derrière** · Un arc de 64 mm part du dos du S et finit autour de l'arrêt d'urgence. Il reste environ 3,5 cm entre le bouton et le pied.
+- **Sur les côtés** · Le pied s'élargit de 15 mm sous le joint, pour couvrir les vis des équerres, puis rejoint le bord du socle.
+
+Le même dessin sert aux habillages : `../habillage/source/pied.py`.
 
 ## Le socle plus bas : ce qui bouge dedans
 
@@ -70,7 +79,7 @@ Trois câbles souples touchent encore la platine (moins de 40 mm³ chacun) : leu
 - **Le trait orange est plus fin** · C'est le vrai chemin des câbles. Il se voit bien sur S1 et S2, moins sur S3 et sur l'autre face.
 - **Moteurs visibles** · Une tache sombre derrière la coque près de J1, J2 et J4.
 - **Tube un peu moins rond à l'intérieur de la courbe** · Les clips ont besoin d'un coin de 18 mm. L'extérieur est à 28.
-- **Joints visibles** · Deux traits fins sur chaque côté du socle, un sur chaque segment du S.
+- **Joints visibles** · Deux traits fins sur chaque côté du socle, un sur chaque segment du S. Un trait fait aussi le tour du pied, à 196 mm : le haut est collé, il ne tient pas sur le plateau.
 - **Poignet et pince nus.**
 
 L'emprise reste de 65 × 27 cm.
@@ -82,9 +91,9 @@ L'emprise reste de 65 × 27 cm.
 | Contact à l'arrêt | Aucun avec une pièce rigide |
 | J2, J3, J4, J5 | Libres sur toute la course, par pas de 2 à 22° |
 | J1 | Libre à ±120° bras déplié. Au-delà, replier le bras d'abord |
-| Replié | Passe, avec 2,2 mm au plus serré, entre le doigt et S1. **L'objectif est de 3 mm** |
+| Replié | Passe, avec 2,1 mm au plus serré, entre le doigt et S1. **L'objectif est de 3 mm** |
 | Retrait de chaque pièce | Possible en ligne droite, côtés écartés de 1 mm. Pour le bras, tourner J3 d'abord |
-| LiDAR | Toit 21 mm plus bas : le faisceau passe à environ 26 mm au lieu de 5 (hauteur estimée) |
+| LiDAR | Toit 21 mm plus bas : le faisceau passe à environ 26 mm au lieu de 5 (hauteur estimée). Le pied, plus large, en cache un peu plus vers l'arrière |
 | Marge à l'arrêt | 23,3 mm pour 20 |
 | **Marge au freinage** | **10,0 mm pour 10**, contre 12,3 sans coque. 10,9 avec 300 g de lest en plus |
 | **Moteur J1** | **87 % du couple, pour 80 % au plus.** 79 % sans coque |

@@ -149,6 +149,14 @@ Demandes de Thibaut, 31 décembre 2026 : un habillage dans l'esprit du télépho
 
 Aucun logo, aucun accord avec Nothing ni Decathlon. L'arrêt d'urgence reste rouge partout.
 
+## Dixième tour : le pied
+
+Demande de Thibaut, 31 décembre 2026 : une jointure plus belle entre le socle et le corps. Le S ne se pose plus sur un bloc, il se fond dans le socle par deux grandes courbes. Replié, l'épaule se loge dans celle de devant. C'est le même dessin que la coque à imprimer.
+
+![Le nouveau pied, sur le modèle 54](pied-essai.jpg)
+
+Le dessin est dans `source/pied.py`, les deux socles s'en servent. **Les images de la page ont encore l'ancien pied.** Sur les plaques de `decor.py`, celles du bas du S sont à raccourcir au joint avant de refaire la série.
+
 ## Refaire une image
 
 `source/base.jpg` est le rendu du robot actuel, replié et déplié.

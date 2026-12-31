@@ -10,7 +10,7 @@ def scene(pl, S=None, Q=Q0, robot_=True, ecl=0., coul='#eef0f2', op=1., nus=()):
         T = Q[l] @ np.linalg.inv(Q0[l]); d = np.zeros(3)
         if ecl:
             b = np.array(k.bounding_box()).reshape(2, 3).mean(0); d = {'chassis': np.array([0, np.sign(b[1]) * 1.6, 0]) if n.startswith('socle') else np.array([b[0] - 0, 0, b[2] - C1]) / 261}.get(l, np.array([b[0], 0, b[2] - C2]) / 261 if l in ('s2_1', 's3_1') and 'joue' not in n else np.array([0, np.sign(b[1]), 0]) if 'joue' in n else np.array([0.6, 0, .35]) * (1 if n.endswith('_1') else -1))
-            if 'ventre' in n or 'talon' in n: d = -d
+            if 'ventre' in n: d = -d
             d = d * ecl
         t = tri(k); t.apply_transform(T); t.apply_translation(d); g = pv.wrap(t); pl.add_mesh(g, color=coul, opacity=op, specular=.25, **(dict(smooth_shading=False) if n.startswith('socle') else dict(smooth_shading=True, split_sharp_edges=True, feature_angle=35)))
 def image(f, S, dir_=(.35, -1, .25), centre=(30, 0, 660), taille=(1100, 1400), larg=1500, **k):
