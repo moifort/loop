@@ -4,7 +4,7 @@
 // the picture in light values, its reflection on the floor, a glow, then the screen
 const ALLUME = .8, LETTRE = 3.2, TOURNE = [5, 8.6], LIGNE = 6.65, DEPLIE = [9, 11.8], LEVE = [10.5, 13], ETEINT = 13.7, SALUT = [16.5, 19.2], MOTS = 17.4, FIN_N = 20
 // The teaser (/teaser/, ?teaser) is the same film without a word, with another end. One lowers its arm (BAISSE) before the door opens, and dances in its light (DANSE). The door is blown out in one breath of sparks (SOUFFLE); One folds back in two plain moves, the arm (RENTRE) then the S (REPLIE), the view comes round to the front (RETOUR) and « ne » strikes again (RELUIT).
-// The words and the countdown, both under it, come with it (one.js). The small lamp beside it, LINO, comes on with « One », then sputters and dies (RATE). One goes to it and slaps it (TAPE): it jumps, stays on, and One comes back as the O. It moves like a machine: one axis after the other, at an even speed, with clean stops
+// The words and the date, both under it, come with it (one.js). The small lamp beside it, LINO, comes on with « One », then sputters and dies (RATE). One goes to it and slaps it (TAPE): it jumps, stays on, and One comes back as the O. It moves like a machine: one axis after the other, at an even speed, with clean stops
 const TEASER = document.documentElement.classList.contains('teaser'), BAISSE = [14.2, 15.4], DANSE = [16.1, 20.9], SOUFFLE = 21, RENTRE = [21.5, 23.3], REPLIE = [22.7, 25.7], RETOUR = [21.5, 25.4], VU = [22, 23.6], RELUIT = 25.3, RATE = [1.95, 2.05, 2.12, 2.22, 2.3], TAPE = 30.6, FIN_T = 34.15
 // the logo of the investors' deck, as it is: never redrawn
 const TRACE = 'M9.02 84H58.41V73.28H21.49V2.52H9.02ZM118.82 2.52H106.35V84H118.82ZM170.87 84H183.5V40.52C183.5 36.31 183.06 27.89 182.57 17.66C188.48 28.6 191.59 34.23 195.59 40.63L223.09 84H237.53V2.52H224.9V48.89C224.9 53.59 225.12 61.2 225.72 69.07C222.11 61.25 218.45 55.07 215.93 51.02L185.25 2.52H170.87ZM323.54 85.09C344.65 85.09 360.23 69.34 360.23 43.31C360.23 17.17 344.65 1.42 323.54 1.42C302.38 1.42 286.73 17.17 286.73 43.31C286.73 69.34 302.38 85.09 323.54 85.09ZM323.54 73.72C309.54 73.72 299.09 63 299.09 43.31C299.09 23.57 309.54 12.8 323.54 12.8C337.43 12.8 347.88 23.52 347.88 43.31C347.88 63 337.43 73.72 323.54 73.72Z'
@@ -36,7 +36,7 @@ export async function lire() {      // the frosted skin of One (source/neon/peau
   return JSON.parse(new TextDecoder().decode(new Uint8Array(peau, 4, n))).map(p => { const v = new Int16Array(peau, o, p.nv * 4), k = new Int8Array(peau, o += p.nv * 8, p.nv * 4), i = new Uint16Array(peau, o += p.nv * 4, p.ni); o += p.ni * 2; o += -o & 3; return { ...p, v, k, i } })
 }
 
-export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, pose, place, vise, niveler, niveau, peau, lettres: LET, RG, EP, LN, BAS, plie, haut, rail, X, petit, orbite, bras, roule, compte }) {
+export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, pose, place, vise, niveler, niveau, peau, lettres: LET, RG, EP, LN, BAS, plie, haut, rail, X, petit, orbite, bras, roule, annonce }) {
   const { clamp, lerp } = T.MathUtils, V3 = T.Vector3, M4 = T.Matrix4, sm = (a, b, t) => T.MathUtils.smoothstep(t, a, b), adouci = u => { u = clamp(u, 0, 1); return u * u * u * (u * (u * 6 - 15) + 10) }, entre = ([a, b], n) => clamp((n - a) / (b - a), 0, 1)
   const nuit = new T.Scene(), vec = (n, k) => Array.from({ length: n }, () => new k()), L = { uPt: { value: vec(NP, T.Vector4) }, uPc: { value: vec(NP, V3) }, uLig: { value: new Float32Array(NR) }, uPorte: { value: new T.Vector4() } }
 
@@ -223,7 +223,7 @@ export default function ({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, p
   const k0 = n => .85 * sm(ALLUME, ALLUME + 2, n)      // the edges of the two letters while they are still off
 
   function dessine(n) {      // the night borrows the robot from the film's scene and gives it back at once: the cards of the page draw with it as well
-    toiles(); const [bx, by, cap] = base(n), g = geste(n, true); if (TEASER) roule(g, X + bx, X, by); place(g, X + bx, by, cap); const jour = LOTS.map(l => l.niv); LOTS.forEach((l, i) => { l.niv = NIV[i]; l.visible = MONTRES[i]; nuit.add(l) }); cadre(n); allume(n); if (compte) compte(n > RELUIT + .3)
+    toiles(); const [bx, by, cap] = base(n), g = geste(n, true); if (TEASER) roule(g, X + bx, X, by); place(g, X + bx, by, cap); const jour = LOTS.map(l => l.niv); LOTS.forEach((l, i) => { l.niv = NIV[i]; l.visible = MONTRES[i]; nuit.add(l) }); cadre(n); allume(n); if (annonce) annonce(n > RELUIT + .3)
     const w = A.width, h = A.height; pous.material.uniforms.uT.value = n; pous.material.uniforms.uH.value = h; if (TEASER) etincelles.material.uniforms.uH.value = h; ecran.uniforms.uL.value = w / h
     // what the floor shows: the same scene from under it, in the same place of the screen
     miroir.projectionMatrix.copy(cam.projectionMatrix); miroir.projectionMatrixInverse.copy(cam.projectionMatrixInverse); miroir.matrixWorld.multiplyMatrices(renverse, cam.matrixWorld); miroir.matrixWorldInverse.copy(miroir.matrixWorld).invert()

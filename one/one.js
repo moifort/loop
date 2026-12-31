@@ -461,19 +461,10 @@ function habille(t) {
   const m = t > OUVRE + 1.7 && !(intro && !intro.menu) || couvert; if (m !== habille.m) racine.classList.toggle('menu', habille.m = m); const f = t >= FIN - .9; if (f !== habille.f) racine.classList.toggle('fini', habille.f = f)
 }
 
-/* ---------- the last picture of the teaser: under it the words, then the countdown, which runs up from 0 to its value, then each digit that changes pushes the last one out ---------- */
-const LANCEMENT = new Date('2027-06-29T00:00:00+02:00')      // the day it counts down to: 180 days from 30 December 2026
-function compteur() {
-  const U = ['days', 'hours', 'min', 'sec'], el = document.createElement('div'); el.className = 'compteur'; el.setAttribute('role', 'timer'); el.lang = 'en'; el.innerHTML = U.map(u => `<p><b></b><span>${u}</span></p>`).join(''); const mots = document.createElement('p'); mots.className = 'phrase'; mots.lang = 'en'; mots.textContent = 'Something new is coming home.'; const bloc = document.createElement('div'); bloc.className = 'annonce'; bloc.append(mots, el); $('.plateau').append(bloc)
-  const cases = [...el.querySelectorAll('b')]; let la = false, debut = 0, suite = 0
-  const reste = () => { const s = Math.max(0, Math.floor((LANCEMENT - Date.now()) / 1000)); return [s / 86400, s / 3600 % 24, s / 60 % 60, s % 60].map(Math.floor) }
-  const ecris = (v, glisse) => v.forEach((x, i) => { const t = String(x).padStart(i ? 2 : reste()[0] > 99 ? 3 : 2, '0'), b = cases[i]; while (b.children.length < t.length) b.append(document.createElement('i')); while (b.children.length > t.length) b.lastChild.remove()
-    ;[...t].forEach((c, j) => { const k = b.children[j], a = k.dataset.c; if (a === c) return; k.dataset.c = c; k.innerHTML = `<em>${c}</em>`; if (!glisse || doux) return
-      const vieux = document.createElement('em'); vieux.textContent = a; k.append(vieux); const o = { duration: 520, easing: 'cubic-bezier(.3,1.25,.5,1)', fill: 'both' }; k.firstChild.animate([{ transform: 'translateY(-90%)', opacity: 0 }, { transform: 'none', opacity: 1 }], o); vieux.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(90%)', opacity: 0 }], o).onfinish = () => vieux.remove() }) })
-  const monte = () => { if (!la) return; const u = doux ? 1 : clamp((performance.now() - debut) / 1700, 0, 1), k = 1 - (1 - u) ** 4; ecris(reste().map(x => Math.round(x * k))); if (u < 1) requestAnimationFrame(monte); else bat() }
-  const bat = () => { if (!la) return; ecris(reste(), true); suite = setTimeout(bat, 1000 - Date.now() % 1000 + 5) }
-  ecris([0, 0, 0, 0])      // laid out from the start: nothing is left to prepare when it comes
-  return oui => { if (oui === la) return; la = oui; bloc.classList.toggle('la', oui); clearTimeout(suite); if (oui) { debut = performance.now(); monte() } }
+/* ---------- the last picture of the teaser: under the word, the line, then when One arrives ---------- */
+function annonce() {
+  const bloc = document.createElement('div'); bloc.className = 'annonce'; bloc.lang = 'en'; bloc.innerHTML = '<p class="phrase">Something new is coming home.</p><p class="date">Early 2028</p>'; $('.plateau').append(bloc)
+  return oui => bloc.classList.toggle('la', oui)
 }
 
 /* ---------- ?v2: another opening, by night (neon.js). The film is at its last second meanwhile; its words follow the clock of the night, and the page stays in the night. Without it nothing here changes ---------- */
@@ -482,7 +473,7 @@ async function installeNuit() {
   const m = await import('./neon.js'), peau = await m.lire();
   for (const x of TXT) { x.reste = false; if (x.el.matches('.achat')) x.a = 18.2 }
   $('.film .fin h2').innerHTML = EN ? 'Something new <br>is at your door.' : 'Du nouveau frappe <br>à votre porte.'
-  intro = m.default({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, pose, place, vise, niveler, niveau: () => niveau, peau, lettres: LET, RG, EP, LN, BAS, plie: PLI, haut: { j1: 0, j2: 0, ...bras({ r: 415, z: 2040, f: -80, j6: -90 }), j6: -90, j7: 62 }, X: P.x(FIN), petit, orbite, bras, roule, compte: TEASER ? compteur() : null,
+  intro = m.default({ T, rendu, toile, cam, monde, LOTS, LI, C, nomL, W0, pose, place, vise, niveler, niveau: () => niveau, peau, lettres: LET, RG, EP, LN, BAS, plie: PLI, haut: { j1: 0, j2: 0, ...bras({ r: 415, z: 2040, f: -80, j6: -90 }), j6: -90, j7: 62 }, X: P.x(FIN), petit, orbite, bras, roule, annonce: TEASER ? annonce() : null,
     rail: () => ({ W, H, mot: RAIL.map(f => f(OUVRE)) }) })
 }
 
