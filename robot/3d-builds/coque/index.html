@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>La coque en 3D</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#e9e9ec;color:#1d1d1f;font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,sans-serif;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+h1{position:fixed;left:28px;top:24px;font-size:24px;letter-spacing:-.02em;font-weight:600;pointer-events:none}
+h1 small{display:block;margin-top:4px;font-size:14px;letter-spacing:0;font-weight:400;color:#6e6e73}
+nav{position:fixed;left:0;right:0;bottom:24px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:0 12px;pointer-events:none}
+nav div{display:flex;padding:3px;border-radius:99px;background:#ffffffd9;box-shadow:0 1px 10px #0000001a;pointer-events:auto}
+button{font:inherit;color:inherit;border:0;background:none;padding:8px 16px;border-radius:99px;cursor:pointer}
+button[aria-pressed=true]{background:#1d1d1f;color:#fff}
+button:focus-visible{outline:2px solid #ff6414;outline-offset:2px}
+#etat{position:fixed;inset:0;display:grid;place-items:center;color:#6e6e73;pointer-events:none}
+@media(max-width:600px){h1{left:18px;top:16px}nav{gap:7px;bottom:14px}button{padding:8px 12px}}
+</style>
+</head>
+<body>
+<canvas id="vue" aria-label="Le robot et sa coque en 3D"></canvas>
+<h1>La coque en 3D<small>Glisser pour tourner, molette ou pincement pour zoomer</small></h1>
+<p id="etat">Chargement…</p>
+<nav>
+  <div data-r="pose"><button data-v="1">Déplié</button><button data-v="0">Replié</button></div>
+  <div data-r="coque"><button data-v="1">Coque</button><button data-v="0">Sans coque</button></div>
+  <div data-r="ecl"><button data-v="0">Montée</button><button data-v="1">Éclatée</button></div>
+  <div data-r="cadre"><button data-v="0">Tout</button><button data-v="1">Socle</button><button data-v="2">Épaule</button></div>
+</nav>
+<script type="module">
+import * as T from '../../../one/vendor/three.js'
+const cv = document.getElementById('vue'), R = new T.WebGLRenderer({ canvas: cv, antialias: true }), S = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, 50, 20000)
+const gl = R.getContext(); cam.up.set(0, 0, 1); S.background = new T.Color('#e9e9ec'); R.toneMapping = T.NoToneMapping
+{ // a white studio: soft boxes for the reflections
+  const e = new T.Scene(), b = (c, i, s, p) => { const m = new T.Mesh(new T.BoxGeometry(...s), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(i), side: T.DoubleSide })); m.position.set(...p); e.add(m) }
+  b('#ffffff', .62, [20, 20, 20], [0, 0, 0]); b('#ffffff', 3.2, [6, 6, .1], [-3, -4, 8]); b('#ffffff', 2, [.1, 5, 6], [9, -2, 2]); b('#ffffff', 2.4, [8, .1, 4], [0, 9, 4]); b('#8a8a90', .5, [18, 18, .1], [0, 0, -9])
+  S.environment = new T.PMREMGenerator(R).fromScene(e, .03).texture; S.environmentIntensity = .8
+}
+const sun = new T.DirectionalLight('#ffffff', .9); sun.position.set(-1500, -2200, 3200); S.add(sun)
+const M = (color, roughness, o = {}) => new T.MeshStandardMaterial({ color, roughness, ...o })
+const givre = (r, e) => new T.MeshPhysicalMaterial({ color: '#ffffff', roughness: r, transmission: e, ior: 1.3, thickness: 1, side: T.FrontSide })
+// A see-through part only shows what is opaque behind it: under the shell the frame covers one sample in four of each pixel instead of being see-through too
+const MAT = { coque: givre(.3, .9), ouverte: givre(.4, .4), clair: givre(.4, .72), voile: M('#ffffff', .6), cable: M('#ff7000', .5), rouge: M('#e0301e', .4), noir: M('#1d1d1f', .5), roue: M('#55575b', .6), sombre: M('#4a4c51', .6), metal: M('#a9adb3', .45, { metalness: .3 }), corps: M('#f4f3f1', .55), blanc: M('#f3f2ef', .4), orange: M('#ff6414', .45) }
+function geo(v, f) { // flat triangles, normals smoothed where the edge is under 28°
+  const n = f.length, P = new Float32Array(n * 3), N = new Float32Array(n * 3), F = new Float32Array(n), t0 = new Uint32Array(v.length / 3 + 1), W = new Float32Array(n)
+  for (let i = 0; i < n * 3; i++) P[i] = v[f[i / 3 | 0] * 3 + i % 3] / 20
+  for (let i = 0; i < n; i += 3) { const o = i * 3, ax = P[o + 3] - P[o], ay = P[o + 4] - P[o + 1], az = P[o + 5] - P[o + 2], bx = P[o + 6] - P[o], by = P[o + 7] - P[o + 1], bz = P[o + 8] - P[o + 2], x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, l = Math.hypot(x, y, z) || 1; F[i] = x / l; F[i + 1] = y / l; F[i + 2] = z / l; W[i] = l }
+  for (let i = 0; i < n; i++) t0[f[i] + 1]++
+  for (let i = 1; i < t0.length; i++) t0[i] += t0[i - 1]
+  const pl = t0.slice(), L = new Uint32Array(n); for (let i = 0; i < n; i++) L[pl[f[i]]++] = i - i % 3
+  for (let i = 0; i < n; i++) { const a = i - i % 3; let x = 0, y = 0, z = 0; for (let k = t0[f[i]]; k < t0[f[i] + 1]; k++) { const b = L[k]; if (F[a] * F[b] + F[a + 1] * F[b + 1] + F[a + 2] * F[b + 2] > .883) { x += F[b] * W[b]; y += F[b + 1] * W[b]; z += F[b + 2] * W[b] } } const l = Math.hypot(x, y, z) || 1; N[i * 3] = x / l; N[i * 3 + 1] = y / l; N[i * 3 + 2] = z / l }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); return g
+}
+{ const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, '#0000005a'); g.addColorStop(.55, '#0000002e'); g.addColorStop(1, '#00000000'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); const s = new T.Mesh(new T.PlaneGeometry(980, 560), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false })); s.position.z = 1; S.add(s) }
+const etat = { pose: 1, coque: 1, ecl: 0, cadre: 0 }, vu = { pose: 1, ecl: 0 }, parts = []; let D, sale = 1
+const CADRES = [() => vu.pose > .5 ? [60, 0, 600, 4300] : [0, 0, 340, 2900], () => [10, 0, 110, 2000], () => [40, 0, vu.pose > .5 ? 1010 : 560, 1700]]
+const oeil = { x: 60, y: 0, z: 600, d: 4300, a: -1.95, h: .16 }, but = { ...oeil }
+const cadre = () => { const [x, y, z, d] = CADRES[etat.cadre](); Object.assign(but, { x, y, z, d: d * Math.max(1, .95 / cam.aspect) * (etat.ecl ? 1.15 : 1) }); sale = 1 }
+function pose(t) { const n = D.poses.length - 1, i = Math.min(n - 1, t * n | 0), k = t * n - i, A = D.poses[i], B = D.poses[i + 1]
+  D.liens.forEach((l, j) => { const m = A[j].map((a, c) => a + (B[j][c] - a) * k); D.M[l] = new T.Matrix4().set(...m, 0, 0, 0, 1) })
+  const e = vu.ecl * 130, tr = new T.Matrix4(); for (const p of parts) { p.o.matrix.copy(D.M[p.lien]); if (p.sens) p.o.matrix.multiply(tr.makeTranslation(...p.sens.map(x => x * e))) } }
+function aspect() { for (const p of parts) { if (p.sens) p.o.visible = !!etat.coque; if (p.mat === 'coque') p.o.material = etat.ecl ? MAT.ouverte : MAT.coque; if (p.mat === 'clair') p.o.material = etat.coque ? MAT.voile : MAT.clair } sale = 1 }
+const boutons = () => document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', etat[b.parentNode.dataset.r] === +b.dataset.v))
+document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (!b) return; const r = b.parentNode.dataset.r; etat[r] = +b.dataset.v; if (r === 'ecl' && etat.ecl) etat.coque = 1; if (r === 'coque' && !etat.coque) etat.ecl = 0; boutons(); aspect(); if (r === 'cadre') cadre() ; else if (r !== 'coque') suivre = 1 }
+let suivre = 0; boutons()
+const doigts = new Map(); let ecart = 0
+cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); doigts.set(e.pointerId, [e.clientX, e.clientY]); ecart = 0 }
+cv.onpointerup = cv.onpointercancel = e => { doigts.delete(e.pointerId); ecart = 0 }
+const zoom = k => { but.d = Math.min(9000, Math.max(350, but.d * k)); sale = 1 }
+const glisse = (dx, dy) => { const k = but.d * Math.tan(cam.fov * Math.PI / 360) * 2 / innerHeight; but.x += Math.sin(but.a) * dx * k; but.y -= Math.cos(but.a) * dx * k; but.z = Math.min(1500, Math.max(0, but.z + dy * k)); sale = 1 }
+cv.onpointermove = e => { const p = doigts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY
+  if (doigts.size > 1) { const [a, b] = [...doigts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (ecart) zoom(ecart / d); ecart = d; glisse(dx / 2, dy / 2) }
+  else if (e.shiftKey || e.buttons === 2) glisse(dx, dy)
+  else { but.a -= dx * .006; but.h = Math.min(1.45, Math.max(-.12, but.h + dy * .005)); sale = 1 } }
+cv.oncontextmenu = e => e.preventDefault()
+cv.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * .004)) }, { passive: false })
+const taille = () => { R.setPixelRatio(Math.min(2, devicePixelRatio)); R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); sale = 1 }
+onresize = () => { taille(); cadre() }; taille(); cadre(); Object.assign(oeil, but)
+let avant = 0
+function image(t) { requestAnimationFrame(image); const dt = Math.min(.05, (t - avant) / 1000); avant = t; let bouge = 0
+  for (const [r, v] of [['pose', 1 / 4.5], ['ecl', 1 / .9]]) if (vu[r] !== etat[r]) { vu[r] = vu[r] < etat[r] ? Math.min(etat[r], vu[r] + dt * v) : Math.max(etat[r], vu[r] - dt * v); bouge = 1 }
+  if (bouge) pose(vu.pose); if (suivre) { cadre(); if (!bouge) suivre = 0 }
+  const k = 1 - Math.exp(-dt * 9); for (const c in oeil) { const e = but[c] - oeil[c]; if (Math.abs(e) > (c === 'a' || c === 'h' ? 1e-4 : .05)) { oeil[c] += e * k; bouge = 1 } }
+  if (!bouge && !sale) return; sale = 0
+  cam.position.set(oeil.x + Math.cos(oeil.a) * Math.cos(oeil.h) * oeil.d, oeil.y + Math.sin(oeil.a) * Math.cos(oeil.h) * oeil.d, oeil.z + Math.sin(oeil.h) * oeil.d); cam.lookAt(oeil.x, oeil.y, oeil.z); R.render(S, cam) }
+try {
+  const r = await fetch('robot.bin'); if (!r.ok) throw r.status; const b = await r.arrayBuffer(), n = new Uint32Array(b, 0, 1)[0]; D = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); D.M = {}; let o = 4 + n
+  for (const p of D.pieces) { const v = new Int16Array(b, o, p.nv * 3); o += p.nv * 6; const f = new Uint32Array(b, o, p.nf * 3); o += p.nf * 12; p.o = new T.Mesh(geo(v, f), MAT[p.mat]); p.o.matrixAutoUpdate = false; p.o.frustumCulled = false; if (p.mat === 'clair') { p.o.onBeforeRender = (a, b, c, d, m) => { if (m === MAT.voile) { gl.enable(gl.SAMPLE_COVERAGE); gl.sampleCoverage(.3, false) } }; p.o.onAfterRender = () => gl.disable(gl.SAMPLE_COVERAGE) } S.add(p.o); parts.push(p) }
+  pose(1); aspect(); document.getElementById('etat').remove(); requestAnimationFrame(image)
+} catch (e) { document.getElementById('etat').textContent = 'La 3D ne se charge pas : ' + e }
+</script>
+</body>
+</html>

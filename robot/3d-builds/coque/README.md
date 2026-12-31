@@ -5,6 +5,8 @@ Dessinée le 31 décembre 2026 pour ressembler au n° 26 « Givre » de la page 
 
 ![La coque sur le vrai robot, câbles orange](givre.jpg)
 
+**En 3D dans le navigateur** : [index.html](https://heylino.ai/robot/3d-builds/coque/). On tourne autour, on plie le robot, on enlève la coque ou on l'éclate.
+
 ![Le socle, 126 mm de haut](socle.jpg)
 
 ![La coque montée, puis ouverte](robot.jpg)
@@ -94,4 +96,4 @@ Avec 15 % de masse en plus : J1 à 88 %, marge au freinage de 9,7 mm, sous l'obj
 
 Il faut la copie du projet dans `robot/archives/prototype-20261225`, hors git. Depuis `source/` :
 `./run.sh fais_s.py` · `./run.sh fais_bras.py` · `./run.sh fais_socle.py`, puis `./run.sh controle.py pose`, `course j3`, `retrait`, `epaisseur`, `./run.sh plie.py fin` et `./run.sh vue.py image.png tout`.
-Les rendus : `./run.sh givre_sort.py robot.npz`, puis `./rendu.sh robot.npz image.jpg duo` (ou `haut`, `epaule`, `socle`, `pli`).
+Les rendus : `./run.sh givre_sort.py robot.npz`, puis `./rendu.sh robot.npz image.jpg duo` (ou `haut`, `epaule`, `socle`, `pli`). La page 3D : `./run.sh page_sort.py robot.npz` réécrit `robot.bin`.
