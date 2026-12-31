@@ -3,9 +3,11 @@ from formes import *
 sys.path.insert(0, ICI)
 from fais_bras import cyl, hull
 from skimage.measure import marching_cubes
-X, Y, RP, ZB, H1 = 325., 132.8, 50., 20., 147.5                          # plan, corner, bottom, roof
-AX, BZ, N, AB, BB = 32., 46., 2.6, 5., 12.                               # the bolster: how far the roof edge and the bottom edge roll in, and over which height
-YJ, RJ, KJ = 132.6, 62., .8                                              # the swollen wings over the wheels: outside, radius, height squeezed by KJ
+X, Y, RP, ZB, H1 = 325., 132.8, 50., 20., 126.                           # plan, corner, bottom, roof
+AB, BB = 5., 12.                                                         # how far the bottom edge rolls in, and over which height
+SERRE, LARGE, PIEDZ = (32., 48., 2.), (54., 52., 2.), (14., 18., 2.)                            # the roof edge: how far it rolls in, over which height, exponent (2: ellipse). SERRE along the battery and the computer, LARGE at the two ends, PIEDZ beside the foot: the side goes straight up there, as in skin 26, and the charging socket keeps a flat wall
+XS, DX = (-195., 195.), 70.                                                # where SERRE holds, and the length of the change
+YJ, RJ, KJ = 132.6, 62., .9                                              # the swollen wings over the wheels: outside, radius, height squeezed by KJ
 RA, LA = 51.5, 1.8                                                      # wheel arch: 3.5 mm round the wheel; thickness of its lip
 E = 2.4; PX, PLX, PLY, PZ = 150.4, 47.6, 69.6, 252.5                        # wall; foot: centre, half length, half width, top
 def coins(x, y, a, b, r): p, q = np.abs(x) - a + r, np.abs(y) - b + r; return np.minimum(np.maximum(p, q), 0) + np.hypot(np.maximum(p, 0), np.maximum(q, 0)) - r
@@ -14,12 +16,12 @@ def fond2(a, b, k): h = np.clip(.5 + .5 * (b - a) / k, 0, 1); return b + (a - b)
 def forme(e, bas):
     """distance to the body, all faces set back by e. The teaser's base: a soft bolster, wings swollen over the wheels, a foot that melts into the roof"""
     def f(x, y, z):
-        t = np.clip((z - (H1 - BZ)) / (BZ - e), 0, 1); haut = (AX - e) * (1 - (1 - t ** N) ** (1 / N)); u = np.clip((ZB + BB - z) / BB, 0, 1); dess = AB * (1 - np.sqrt(1 - u * u))
+        w = np.clip(np.maximum(XS[0] - x, x - XS[1]) / DX, 0, 1); w = w * w * (3 - 2 * w); w2 = np.clip((90 - np.abs(x - 150)) / 50, 0, 1); w2 = w2 * w2 * (3 - 2 * w2); AX, BZ, N = (p + (q - p) * w + (r - p) * w2 * (1 - w) for p, q, r in zip(SERRE, LARGE, PIEDZ)); t = np.clip((z - (H1 - BZ)) / (BZ - e), 0, 1); haut = (AX - e) * (1 - (1 - t ** N) ** (1 / N)); u = np.clip((ZB + BB - z) / BB, 0, 1); dess = AB * (1 - np.sqrt(1 - u * u))
         c = np.maximum(coins(x, y, X - e, Y - e, RP - e) + haut + dess, z - (H1 - e))
         if bas: c = c + .9 * np.clip(1.5 - np.abs(z - 52) / .8, 0, 1)                         # the shadow line of the teaser, 0.9 deep
         for w in (-250, 250): c = fond2(c, dessus(np.hypot(x - w, (z - 48) * KJ) - RJ + e, np.abs(y) - YJ + e + dess, 9.), 9.)
         c = fond2(c, dessus(coins(x - PX, y, PLX - e, PLY - e, 16 - e), z - PZ + e, 7.), 46.)
-        for cx, R in ((258, 37.),): c = fond2(c, dessus(np.hypot(x - cx, y) - R + e, z - (H1 + 3 - e), 5.), 12.)
+        for cx, R in ((258, 37.), (-260, 53.)): c = fond2(c, dessus(np.hypot(x - cx, y) - R + e, z - (H1 + 3 - e), 5.), 12.)
         return np.maximum(c, ZB - z) if bas else c
     return f
 def volume(f, lo, hi, pas):
@@ -36,7 +38,7 @@ def crochets(quoi):
     """one hook across the joint of the two halves (plane y = 0), drawn in (y, depth under the skin). quoi: tongue of the left half or catch of the right one"""
     if quoi == 'langue': return Polygon([(16, -.4), (16, 3.6), (8, 3.6), (-9.8, 3.6), (-11.2, 2.4), (-9.4, .55), (-8.9, .55), (-7.2, 1.85), (7, 1.85), (10, -.4)])
     return Polygon([(-3.4, -.4), (-3.4, .4), (-4.4, 1.6), (-6.9, 1.6), (-8.3, -.4)])
-PLACES = [('toit', -196, 14), ('toit', 34, 14), ('avant', 52, 14), ('avant', 100, 14), ('arriere', 52, 14), ('arriere', 100, 14)]
+PLACES = [('toit', -150, 14), ('toit', 34, 14), ('avant', 42, 14), ('avant', 66, 14), ('arriere', 42, 14), ('arriere', 66, 14)]
 def pose_c(p, ou, c, l):
     k = m3.Manifold.extrude(cs(p), l).translate([0, 0, -l / 2])                                # (y, depth, along)
     T = {'toit': [[0, 0, 1, c], [1, 0, 0, 0], [0, -1, 0, H1 - E]], 'avant': [[0, -1, 0, X - E], [1, 0, 0, 0], [0, 0, 1, c]], 'arriere': [[0, 1, 0, -X + E], [1, 0, 0, 0], [0, 0, -1, c]]}[ou]; T = np.array(T, float); 
@@ -55,7 +57,7 @@ if __name__ == '__main__':
     cote = lambda a, y0, y1: bte(-400, 400, *sorted((a * y0, a * y1)), 0, 300); arche = roue(RA); levre = union([(roue(RA + LA) - arche) ^ cote(a, 82, 145) for a in (-1, 1)]) ^ volume(forme(.4, True), lo, hi, pas)
     cz = lambda x, r: m3.Manifold.cylinder(200, r, r, 128).translate([x, 0, 90])
     P = robot('chassis', lambda n, b: b[2] < 170 or n.startswith(('equerre', 'axes'))); coq = coq - cz(-260, 37.6) - cz(258, 26.5)
-    coq = coq - union([cyl((x, z), 5, 120, 145, 0, 32) for x in (152, 187) for z in (106, 131)]).hull()
+    coq = coq - union([cyl((x, z), 5, 120, 145, 0, 32) for x in (152, 187) for z in (94, 119)]).hull()
     tout = union([k.simplify(.03) for n, k in P.items() if n != 's1_4']); gros = dilate(tout, .4); H = {}
     voisins = union([k for n, k in P.items() if k.bounding_box()[4] > 76 and k.bounding_box()[2] < 105 and not n.startswith(('lest', 'chassis'))]); print('  autour des roues', [n for n, k in P.items() if k.bounding_box()[4] > 76 and k.bounding_box()[2] < 105]); voisins = dilate(voisins.simplify(.05) ^ bte(-330, 330, -140, 140, 26, 112), .5); levre = levre - union([(voisins ^ cote(a, 70, 145)).translate([0, -a * d, 0]) for a in (-1, 1) for d in np.arange(0, 56, 1.4)])
     for nom, s in (('gauche', 1), ('droite', -1)):
@@ -70,6 +72,7 @@ if __name__ == '__main__':
         s = 1 if nom == 'gauche' else -1; ps = []
         for i, (a, b) in enumerate(((-400, CX[0]), (CX[0], CX[1]), (CX[1], 400))):
             q = k ^ bte(a, b, -200, 200, 0, 300)
-            if i < 2:                                                                                # the lap: an inner strip 8 mm long, 1.4 thick, that goes inside the next print
-                lame = (volume_c(E + .4) - volume_c(E + 1.8)) ^ bte(b - 8, b + 8, *sorted((s * 6, s * 200)), ZB + 4, 300); q = q + (lame - gros - tube - rails_autour(s, b))
+            if i < 2:                                                                                # half-lap inside the wall, 8 mm long: no double thickness, which would draw a dark line through the clear plastic
+                lame = (volume_c(E / 2 + .1) - volume_c(E)) ^ bte(b - .1, b + 8, *sorted((s * 6, s * 200)), ZB + 4, 300); q = q + (lame - gros - tube - rails_autour(s, b))
+            if i: q = q - (volume_c(E / 2) ^ bte(a - 1, a + 8.2, *sorted((s * 5.8, s * 200)), ZB + 3.8, 300))
             ecrit(f'socle_{nom}_{i + 1}', plus_gros(q), 'chassis')

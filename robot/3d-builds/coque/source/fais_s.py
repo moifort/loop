@@ -3,9 +3,11 @@ from formes import *
 G = np.degrees(4.5 / R0); J = np.degrees(.15 / R0)
 PB = -50.6                                                              # below this angle the brackets of the base hold the outside of the S
 SEG = {  # link, centre, backs (outside and both sides), strips (inside)
-    's1': ('chassis', C1, [(PB, -5), (-5, 40.5), (40.5, 90 - G)], [(PB, 18), (18, 90 - G)]),
+    's1': ('chassis', C1, [(PB, -5), (-5, 42.5), (42.5, 90 - G)], [(PB, 19.5), (19.5, 90 - G)]),
     's2': ('s2_1', C2, [(-180 + G, -135), (-135, -90 - G)], [(-180 + G, -135), (-135, -90 - G)]),
     's3': ('s3_1', C2, [(140.5, 180 - G), (103., 140.5)], [(146.5, 180 - G), (103., 146.5)])}
+TOUR = {'s1': arrondi(PB, 90 - G), 's2': arrondi(-999, -90 - G), 's3': arrondi(103., 999)}      # J2 always joins two arcs of the same centre: the corners stay round there
+BAGUE = {('s1', 90 - G): 1, ('s3', 180 - G): 1}                          # the end that carries the ring of J1, then of J2
 PIED = m3.Manifold.cube([95.4, 200, 200]).translate([102.8, -100, 53.1])                      # the foot of the base takes over in this box
 CAM = (-165.95, 1145.35)                                                                         # middle of the head camera drawer, on the inside of S3
 def cles(c, a0, a1, corps, u, sens):
@@ -38,9 +40,13 @@ if __name__ == '__main__':
         for genre, seg in (('dos', D), ('ventre', V)):
             for i, (a0, a1) in enumerate(seg):
                 b0, b1 = a0 + J / 2, a1 - J / 2; sens = 1 if genre == 'dos' else -1
-                if genre == 'dos': k = arc(c, b0, b1, miroir(BERCEAU)); an = anneau & box(-22, -99, 99, 99)
+                if genre == 'dos': k = arc(c, b0, b1, miroir(BERCEAU), rond=TOUR[s]); an = anneau & box(-22, -99, 99, 99)
                 else: k = arc(c, b0, b1, miroir(BANDE)); an = anneau & box(-99, -99, -43.5, 99)
-                aj = [arc(c, b0, b0 + e, an), arc(c, b1 - e, b1, an)]
+                ro = TOUR[s] if genre == 'dos' else None; vide = CORPS.buffer(.3); aj = [arc(c, x, x + e, an, rond=ro) - arc(c, x - .1, x + e + .1, vide) for x in (b0, b1 - e)];      # the ribs keep out of the windows of the frame: they would catch there when the back comes off
+                og = [(a1, b1, BAGUE[s, a1])] if (s, a1) in BAGUE else []
+                if og and genre == 'dos':                                                   # the ring must also pass the end of the frame when the back comes off
+                    m_ = np.radians((a0 + a1) / 2); bg = bague(c, og[0][1], og[0][2], True); v0 = bg.volume(); pr = sol ^ dilate(arc(c, a1 - 7, a1 + 7, rr(80, 80, 5)), .4); bg = bg - union([pr.translate((-np.array([np.cos(m_), 0, np.sin(m_)]) * p).tolist()) for p in np.arange(0, 100, .5)]); print('   bague gardée, %', round(100 * bg.volume() / v0), [[round(x) for x in q.bounding_box()] for q in bg.decompose()]); aj += [bg]
+                else: aj += [bague(c, b, q, False) for _, b, q in og]
                 if genre == 'ventre':
                     pa = [pattes(c, a, -1) for a in np.linspace(b0 + m, b1 - m, 4 if a1 - a0 > 50 else 3)]; aj += pa; print('   pattes rognées par le robot, %', [round(100 * (x ^ gros).volume() / x.volume(), 1) for x in pa])
                 q, w = cles(c, b0, b1, sol, sens * 47.5, sens)
@@ -55,7 +61,7 @@ if __name__ == '__main__':
                     from fais_bras import dehors, balayage, J3; k = k - dilate(balayage(dehors('bras'), J3, [-(q - 60) for q in (-80, -76, -72)]), 1.5)
                 if s == 's3' and i == 1:
                     from fais_bras import bras_replie; k = k - bras_replie()
-                k = plus_gros(k); ecrit(f'{s}_{genre}_{i + 1}', k, l, cle=None if q is None else [round(float(x), 1) for x in w], arc=[float(a0), float(a1)], centre=c)
+                k = plus_gros(k); ecrit(f'{s}_{genre}_{i + 1}', k, l, cle=None if q is None else [round(float(x), 1) for x in w], arc=[float(a0), float(a1)], centre=c, filament='transparent', **({'bague': [float(og[0][1]), float(og[0][1] + og[0][2] * np.degrees(ANNEAU / R0))]} if og else {}))
         if s == 's1':                                                                         # the heel: under PB the outside of the S is bolted to the base, so the big half comes from the inside
             b0, b1 = -76., PB - J / 2; q = None; k = arc(c, b0 + .3, b1, BERCEAU) + (union([arc(c, b1 - e, b1, anneau & box(-99, -99, 22, 99))] + ([q] if q is not None else [])) - gros)
             k = plus_gros(k + bout(box(-99, -99, COUPE - JEU / 2, 99)) - PIED); ecrit('s1_talon', k, l, cle=None if q is None else [round(float(x), 1) for x in w], arc=[b0, PB], centre=c)

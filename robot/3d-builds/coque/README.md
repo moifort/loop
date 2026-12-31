@@ -1,45 +1,73 @@
 # La coque de One, à clipser
 
-Dessinée le 31 décembre 2026 sur le skin du teaser, sans les lumières. **Aucune vis, aucun aimant, aucune pièce du robot modifiée.**
-Rien n'est imprimé ni mesuré : tout vient des volumes du prototype du 25 décembre.
+Dessinée le 31 décembre 2026 pour ressembler au n° 26 « Givre » de la page des habillages, en **filament transparent**. L'orange vient des vrais câbles, vus à travers : aucune lumière.
+**Aucune vis, aucun aimant.** Rien n'est imprimé ni mesuré : tout vient des volumes du prototype du 25 décembre.
+
+![La coque sur le vrai robot, câbles orange](givre.jpg)
+
+![Le socle, 126 mm de haut](socle.jpg)
 
 ![La coque montée, puis ouverte](robot.jpg)
 
-![Le socle, et le robot replié](socle.jpg)
+Les deux premières images sont des rendus. Le flou d'un vrai filament se jugera sur une pièce imprimée.
+
+## Quoi imprimer en quoi
+
+| Pièces | Filament |
+|---|---|
+| Coque du S, du bras et du socle | PETG transparent, paroi de 0,9 mm (deux lignes de 0,45), 2,4 mm au socle |
+| **Ossature du S et du bras, supports du socle** | **PETG transparent aussi.** En blanc, ses découpes se dessinent sous la coque et cachent le câble |
+| Joues de l'épaule, disques du coude | PETG blanc |
+| Anneaux de J1 et J2 | Orange. Ce sont les 4,5 derniers millimètres de quatre pièces (`s1_dos_3`, `s1_ventre_2`, `s3_dos_1`, `s3_ventre_1`) : un changement de filament à cette hauteur |
+| Câbles | Gaine orange dans le S, le bras et l'avant-bras |
+
+Changer le filament de l'ossature ne change pas son dessin, mais sa solidité est à revérifier sur la pièce témoin.
 
 ## Comment ça se monte
 
 1. **Dos du S** · Il s'enfile par l'extérieur de la courbe. Ses deux côtés s'écartent de 1 mm et se referment sur l'ossature.
 2. **Bandes** · Elles ferment l'intérieur de la courbe. On engage un bout, on appuie : les pattes passent sous le bord des dos.
 3. **Talon et semelle** · Même principe tout en bas du S, où les équerres empêchent de passer par l'extérieur.
-4. **Joues, bras, avant-bras** · Deux moitiés à chaque fois.
+4. **Joues, bras, avant-bras** · Deux moitiés à chaque fois. Les deux disques du coude se collent au ruban fin sur la première moitié de l'avant-bras.
 5. **Socle** · Deux moitiés poussées par les côtés. Chacune glisse sur le bord de la plaque alu, trois rails par côté, et s'accroche à l'autre par six crochets.
 
 Pour ouvrir : le socle d'abord pour atteindre le talon, sinon les bandes, en partant du haut. Ensuite chaque dos s'enlève seul, sans toucher aux autres.
 
 ## Les pièces
 
-| Zone | Éléments à clipser | Masse |
+| Zone | Éléments | Masse |
 |---|---:|---:|
-| Socle | 2 | 1 195 g |
-| S1 | 7 | 467 g |
-| S2 | 4 | 262 g |
-| S3 et joues | 6 | 259 g |
-| Bras | 2 | 103 g |
-| Avant-bras | 2 | 76 g |
-| **Total** | **23** | **2 361 g** |
+| Socle | 2 à clipser | 1 081 g |
+| S1 | 7 à clipser | 357 g |
+| S2 | 4 à clipser | 197 g |
+| S3 et joues | 6 à clipser | 199 g |
+| Bras | 2 à clipser | 103 g |
+| Avant-bras | 2 à clipser, 2 disques | 84 g |
+| **Total** | **25** | **2 020 g** |
 
-Masse calculée sur le volume plein à 1,27 g/cm³, pas sortie du trancheur.
-Il y a 31 impressions pour un plateau de 256 mm : chaque moitié du socle se colle en trois, chaque moitié du bras et de l'avant-bras en deux (fichiers `a` et `b`).
+Masse calculée sur le volume plein à 1,27 g/cm³, pas sortie du trancheur. La première version du jour pesait 2 361 g.
+Il y a 33 impressions pour un plateau de 256 mm : chaque moitié du socle se colle en trois, à mi-épaisseur pour ne pas faire de trait sombre, chaque moitié du bras et de l'avant-bras en deux (fichiers `a` et `b`).
 
-## Ce qui change par rapport au teaser
+## Le socle plus bas : ce qui bouge dedans
 
-- **Toit du socle plus haut de 26 mm** · Les fusibles montent à 137 mm.
-- **Pied plus large** · Il cache les équerres.
-- **Roues en retrait de 14 mm** · La plaque alu dépasse des roues. Le jeu autour de la roue est de 3,5 mm.
-- **Épaule plus petite de 3 mm de rayon** · Sinon elle touche le toit une fois repliée.
-- **Ouvertures** · LiDAR, arrêt d'urgence, prise de charge, caméra de tête.
-- **Poignet et pince nus**, comme dans le teaser.
+Le toit passe de 147,5 à **126 mm**, et son bord est bien plus rond. La batterie, le lest, les moteurs, les équerres et la plaque ne bougent pas.
+
+| Pièce | Avant | Maintenant |
+|---|---|---|
+| Trois porte-fusibles à fil (F1, F2, F3) | Debout, boucles à 137 mm | Couchés au-dessus du convertisseur 5 V, sur une tablette de la platine. Fils plus longs, environ 5 cm |
+| Prise de charge et interrupteur | Panneau jusqu'à 130 mm | 12 mm plus bas |
+| Ordinateur et ses deux montants | 118 mm | 5 mm plus bas, 3 mm vers l'intérieur |
+
+C'est une **proposition**, écrite dans `source/dispo.py`. Le prototype n'est pas modifié : si on la garde, il faut reprendre la platine, le support avant, le berceau, les longueurs de fils et la notice.
+Trois câbles souples touchent encore la platine (moins de 40 mm³ chacun) : leur passage est à redessiner. F1 se tire maintenant vers l'avant, pas vers l'arrière.
+
+## Ce qui reste différent du n° 26
+
+- **Le trait orange est plus fin** · C'est le vrai chemin des câbles. Il se voit bien sur S1 et S2, moins sur S3 et sur l'autre face.
+- **Moteurs visibles** · Une tache sombre derrière la coque près de J1, J2 et J4.
+- **Tube un peu moins rond à l'intérieur de la courbe** · Les clips ont besoin d'un coin de 18 mm. L'extérieur est à 28.
+- **Joints visibles** · Deux traits fins sur chaque côté du socle, un sur chaque segment du S.
+- **Poignet et pince nus.**
 
 L'emprise reste de 65 × 27 cm.
 
@@ -47,21 +75,23 @@ L'emprise reste de 65 × 27 cm.
 
 | Contrôle | Résultat |
 |---|---|
-| Contact à l'arrêt | Aucun avec une pièce rigide. Un câble souple effleuré, 0,25 mm³ |
+| Contact à l'arrêt | Aucun avec une pièce rigide |
 | J2, J3, J4, J5 | Libres sur toute la course, par pas de 2 à 22° |
 | J1 | Libre à ±120° bras déplié. Au-delà, replier le bras d'abord |
-| Replié | Passe, avec 2,2 mm au plus serré. **L'objectif est de 3 mm** |
+| Replié | Passe, avec 2,2 mm au plus serré, entre le doigt et S1. **L'objectif est de 3 mm** |
 | Retrait de chaque pièce | Possible en ligne droite, côtés écartés de 1 mm. Pour le bras, tourner J3 d'abord |
-| Marge à l'arrêt | 23,8 mm pour 20 |
-| Marge au freinage | 10,3 mm pour 10, contre 12,3 sans coque |
-| **Moteur J1** | **88 % du couple, pour 80 % au plus.** 79 % sans coque |
+| LiDAR | Toit 21 mm plus bas : le faisceau passe à environ 26 mm au lieu de 5 (hauteur estimée) |
+| Marge à l'arrêt | 23,3 mm pour 20 |
+| **Marge au freinage** | **10,0 mm pour 10**, contre 12,3 sans coque. 10,9 avec 300 g de lest en plus |
+| **Moteur J1** | **87 % du couple, pour 80 % au plus.** 79 % sans coque |
 
-Avec 15 % de masse en plus : J1 à 89 %, marge au freinage de 10,1 mm.
+Avec 15 % de masse en plus : J1 à 88 %, marge au freinage de 9,7 mm, sous l'objectif. Avec les 300 g de lest : 10,6 mm.
 
-**Pas fait** : trancheur, force des clips, solidité du socle, choc, chaleur à l'intérieur, champ du LiDAR (le faisceau passerait à 5 mm du toit, hauteur estimée), accès des doigts aux prises.
-**À imprimer en premier** : un dos et une bande de S2, pour régler le clip.
+**Pas fait** : trancheur, force des clips avec la paroi de 0,9 mm, solidité du socle, choc, chaleur à l'intérieur, champ du LiDAR, accès des doigts aux prises et aux fusibles.
+**À imprimer en premier** : un dos et une bande de S2, en transparent. Ils règlent le clip et montrent le vrai flou.
 
 ## Refaire
 
 Il faut la copie du projet dans `robot/archives/prototype-20261225`, hors git. Depuis `source/` :
 `./run.sh fais_s.py` · `./run.sh fais_bras.py` · `./run.sh fais_socle.py`, puis `./run.sh controle.py pose`, `course j3`, `retrait`, `epaisseur`, `./run.sh plie.py fin` et `./run.sh vue.py image.png tout`.
+Les rendus : `./run.sh givre_sort.py robot.npz`, puis `./rendu.sh robot.npz image.jpg duo` (ou `haut`, `epaule`, `socle`, `pli`).

@@ -42,7 +42,7 @@ if quoi == 'retrait':
     ray = lambda a: np.array([np.cos(np.radians(a)), 0, np.sin(np.radians(a))])
     def dirige(n):
         f = json.load(open(f'{PIECES}/{n}.json')); l = f['lien']
-        if n.startswith(('socle', 'joue')): return np.array([0, 1. if 'gauche' in n else -1., 0])
+        if n.startswith(('socle', 'joue', 'disque')): return np.array([0, 1. if 'gauche' in n else -1., 0])
         if 'arc' in f:
             a, b = f['arc']; return ray((a + b) / 2)
         t = {'bras': (J4 - J3), 'avant_bras': np.array([170., 294.5])}[l]; t = t / np.linalg.norm(t); d = np.array([t[1], 0, -t[0]]) * (-1 if n.endswith('1') else 1); return (Q[l] @ np.linalg.inv(Q0[l]))[:3, :3] @ d
@@ -51,7 +51,7 @@ if quoi == 'retrait':
         # a strip and the heel turn first about one end, the other one lifts by 14 mm, then they leave
         if n not in PIVOT: return k.translate((d * p).tolist())
         f = json.load(open(f'{PIECES}/{n}.json')); a = f['arc'][PIVOT[n]]; b = f['arc'][1 - PIVOT[n]]; L = 2 * R0 * np.sin(np.radians(abs(b - a)) / 2); s = np.sign(b - a); t = -s * np.degrees(min(p, 14.) / L); c = f['centre']; x = (R0 - 50.5) * ray(a); k = balayage(k, (x[0], x[2] + c), [-t]); return k.translate((-ray(a) * max(0, p - 14)).tolist())
-    ORDRE = ['socle_droite_1', 'socle_gauche_1', 'joue_gauche', 'joue_droite', 's1_ventre_2', 's1_ventre_1', 's2_ventre_1', 's2_ventre_2', 's3_ventre_1', 's3_ventre_2', 's1_semelle', 's1_talon'] + [n for n in S if 'dos' in n] + ['avant_bras_2', 'bras_2', 'avant_bras_1', 'bras_1']; ote = set()
+    ORDRE = ['socle_droite_1', 'socle_gauche_1', 'disque_gauche', 'disque_droite', 'joue_gauche', 'joue_droite', 's1_ventre_2', 's1_ventre_1', 's2_ventre_1', 's2_ventre_2', 's3_ventre_1', 's3_ventre_2', 's1_semelle', 's1_talon'] + [n for n in S if 'dos' in n] + ['avant_bras_2', 'bras_2', 'avant_bras_1', 'bras_1']; ote = set()
     for n in ORDRE:
         gr = [m for m in S if m.startswith(n[:-1])] if n.startswith('socle') else [n]; ote |= set(gr)
         if 'dos' in n: ote_ = ote - {m for m in S if 'dos' in m and m != n}                    # any back alone, the others still on

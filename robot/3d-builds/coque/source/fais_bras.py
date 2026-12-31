@@ -1,7 +1,6 @@
 """Shell of the shoulder, arm and forearm. ./run.sh fais_bras.py [bras|avant_bras|joues|cou]
 A limb is drawn in (t, y, s): s along it from its first joint, y across the robot, t square to both."""
 from formes import *
-EP = .9                                         # two lines here instead of three: with 1.2 the weight of the arm took the braking margin under 10 mm
 J3, J4, J5 = np.array([0., 1245.]), np.array([190., 915.9]), np.array([360., 1210.4])
 hull = lambda p: m3.Manifold.hull_points(np.asarray(p, float))
 def repere(a, b):
@@ -91,4 +90,5 @@ if __name__ == '__main__':
                 for a in (-52, 0, 52, 116, -116):
                     t = np.radians(np.array([a - 11, a + 11])); q = [(J3[0] + r * np.cos(x), J3[1] + r * np.sin(x)) for r, x in ((26, t[0]), (50, t[0]), (50, t[1]), (26, t[1]))]; fen.append(hull([[x, y, z] for x, z in q for y in (s * 44.3, s * (61 - EP + .3))]))
                 bord = pince(sol, fen) - dilate(tout, .2); k = plus_gros(k + bord); k = k - dilate(tout, .2) - bras_replie()
-                ecrit(f'joue_{cote}', plus_gros(k), 's3_1')
+                ecrit(f'joue_{cote}', plus_gros(k), 's3_1', filament='blanc')
+                y = 36.5 if s > 0 else 45.5; ecrit(f'disque_{cote}', cyl(J4, 35., *sorted((s * y, s * (y + .8))), .3), 'avant_bras', filament='blanc')      # white disc of the elbow, held by thin tape on half 1 only: half 2 slides out under it

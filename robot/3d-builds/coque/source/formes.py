@@ -1,13 +1,22 @@
-"""Shared shapes of One's clip-on shell. Robot frame, mm, rest pose. The outside is the skin of the teaser (robot/3d-builds/habillage/source/coque.py).
+"""Shared shapes of One's clip-on shell. Robot frame, mm, rest pose. Printed in clear filament, to look like skin 26 « Givre » of robot/3d-builds/habillage.
 A section of the S is drawn in (u, y): u = distance to the arc's centre minus 261, y = across the robot."""
 from commun import *
 import json
+from dispo import MODIF
+_M, _D = M_, {}
+def M_(n, Q):
+    """a part of the robot, moved when dispo.py moves it (parts of the base only: they do not follow the joints)"""
+    if n not in MODIF or 'dispo0' in sys.argv: return _M(n, Q)
+    if n not in _D: _D[n] = MODIF[n](_M(n, Q0)); assert not _D[n].is_empty(), n
+    return _D[n]
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 from shapely import affinity
-ICI = os.path.dirname(os.path.abspath(__file__)); PIECES = os.path.join(ICI, '..', 'pieces'); os.makedirs(PIECES, exist_ok=True)
+ICI = os.path.dirname(os.path.abspath(__file__)); PIECES = os.environ.get('PIECES') or os.path.join(ICI, '..', 'pieces'); os.makedirs(PIECES, exist_ok=True)
 R0, HR, HY, RC = 261., 50.5, 58.5, 18.          # teaser: radius of the S, half sections, corner
-EP = 1.2                                        # wall: three lines of a 0.4 nozzle
+EP = .9                                         # wall: two lines of 0.45. Thin, the clear filament lets the orange cables through, and J1 carries less
+ROND = 28.                                      # corners on the outside of the curve, away from the ends: the tube looks round. Inside the curve the clips need RC
+ANNEAU = 4.5                                    # orange ring in the slots of J1 and J2: half of the 9 mm slot, the other half stays free
 C1, C2 = 462., 984.                             # centres of the two arcs
 COUPE = 40.5                                    # where the cradle stops and the back begins
 JEU = .15
@@ -24,10 +33,17 @@ def cs(p):
         if g.geom_type != 'Polygon' or g.area < 1e-3: continue
         out += [np.array(r.coords)[:-1][::1 if r.is_ccw == (k == 0) else -1] for k, r in enumerate([g.exterior, *g.interiors])]
     return m3.CrossSection(out)
-def arc(c, a0, a1, p, pas=1.):
-    """section p swept from angle a0 to a1 (degrees) round (0, c)"""
+def arrondi(q0, q1, d=14.):
+    """corner radius against the angle: RC at both ends q0 and q1, ROND d degrees further in"""
+    def r(a):
+        t = np.clip(np.minimum(a - q0, q1 - a) / d, 0, 1); return RC + (ROND - RC) * t * t * (3 - 2 * t)
+    return r
+def arc(c, a0, a1, p, pas=1., rond=None):
+    """section p swept from angle a0 to a1 (degrees) round (0, c). rond: radius of the two corners on the outside of the curve, against the angle"""
     n = max(1, int(np.ceil(abs(a1 - a0) / pas)))
     def f(v):
+        if rond is not None:
+            v = v.copy(); y = np.abs(v[:, 1]); du, dy = v[:, 0] - (HR - RC), y - (HY - RC); m = (du > -1e-4) & (dy > -1e-4); r1 = rond(a0 + (a1 - a0) * v[m, 2]); t = np.arctan2(np.maximum(dy[m], 0), np.maximum(du[m], 0)); e = r1 - RC + np.hypot(du[m], dy[m]); s = np.sign(v[m, 1]); v[m, 0] = HR - r1 + e * np.cos(t); v[m, 1] = s * (HY - r1 + e * np.sin(t))
         a = np.radians(a0 + (a1 - a0) * v[:, 2]); r = R0 + v[:, 0]; return np.c_[r * np.cos(a), v[:, 1], c + r * np.sin(a)]
     k = m3.Manifold.extrude(cs(p), 1., n - 1).warp_batch(f); assert k.volume() > 0, k.volume(); return k
 def arc_us(c, a, p, y0, y1):
@@ -71,6 +87,10 @@ def ecrit(nom, k, l, **info):
     """STL in the robot frame, and its card"""
     k = k.simplify(.01); n = len([q for q in k.decompose() if q.volume() > 1]); t = tri(k); t.export(f'{PIECES}/{nom}.stl'); g = k.volume() * 1.27e-3
     json.dump(dict(lien=l, masse=round(g, 1), morceaux=n, boite=[round(x, 1) for x in k.bounding_box()], **info), open(f'{PIECES}/{nom}.json', 'w')); print(f'{nom:18s} {g:6.1f} g  {n} morceau(x)  {k.num_tri()} tri'); return k
+def bague(c, a, sens, dos):
+    """orange ring in a slot, set back 0.7 mm, one with the end of the shell at angle a. Printed first or last: one change of filament at that height"""
+    d = np.degrees(ANNEAU / R0); p = (rr(HR - .7, HY - .7, RC - .7) - CORPS.buffer(.45)) & (box(-COUPE + JEU / 2, -99, 99, 99) if dos else box(-99, -99, -COUPE - JEU / 2, 99)); e = np.degrees(.05 / R0)
+    return arc(c, *sorted((a - sens * e, a + sens * d)), p)
 def coques():
     """{name: (link, solid)}, as written"""
     S = {}
