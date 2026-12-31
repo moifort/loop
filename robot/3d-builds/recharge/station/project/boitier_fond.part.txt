@@ -53,5 +53,5 @@ part "Fond du boîtier, porte le bloc et les cartes" {
 
   frame print_bed = place(origin: [0, 0, 3 mm], z: [0, 0, -1], x: [1, 0, 0])
   // Origine : centre du boîtier, au sol. Ce repère est le centre de la plaque
-  frame o = place(origin: [386 mm, -107 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame o = place(origin: [42 mm, -248 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

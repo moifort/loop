@@ -16,5 +16,5 @@ part "Fils du 48 V" {
   color moins_sortie "#24272c"
 
   // Origine : centre du boîtier, au sol. Ce repère est le centre de la plaque
-  frame o = place(origin: [386 mm, -107 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame o = place(origin: [42 mm, -248 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

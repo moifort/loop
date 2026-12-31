@@ -31,9 +31,9 @@ part "Capot du boîtier, 163 × 172 × 40 mm" {
   // Fentes des languettes du fond, à gauche
   sketch languettes_plan on yz(-73 mm) { fentes = repeat(rect(14.6 mm, 1.7 mm), at: [[-55 mm, 4.8 mm], [5 mm, 4.8 mm]]) }
   languettes = cut(languettes_plan, depth: 3.2 mm)
-  // Entrée du câble de la plaque, à droite
-  sketch cable_plan on yz(86 mm) { cable = rect(10 mm, 9.1 mm, center: [49 mm, 6.55 mm]) }
-  passage_cable = cut(cable_plan, depth: 6 mm)
+  // Entrée du câble de la plaque, devant, entre les deux cartes : il arrive tout droit
+  sketch cable_plan on xz(83 mm) { cable = rect(10 mm, 9.1 mm, center: [42 mm, 6.55 mm]) }
+  passage_cable = cut(cable_plan, depth: 4 mm)
   // Fenêtre du cordon secteur, à gauche. Plus petite que le bloc : il ne peut pas sortir
   sketch secteur_plan on yz(-73 mm) { fenetre = rect(44 mm, 26 mm, center: [57.4 mm, 21.15 mm], corner: 3 mm) }
   fenetre_secteur = cut(secteur_plan, depth: 6 mm)
@@ -41,7 +41,11 @@ part "Capot du boîtier, 163 × 172 × 40 mm" {
   sketch grille_plan on xy(40 mm) { grille = repeat(slot(from: [0, 34 mm], to: [0, 80 mm], width: 2.6 mm), at: row(from: [-66 mm, 0], to: [42 mm, 0], count: 19)) }
   grille = cut(grille_plan, depth: 4 mm)
   // L’air des cartes passe par les trois autres côtés, rien au-dessus d’elles
-  sketch ouies_devant_plan on xz(83 mm) { ouies = repeat(slot(from: [0, 10 mm], to: [0, 28 mm], width: 2.6 mm), at: row(from: [-60 mm, 0], to: [65 mm, 0], count: 26)) }
+  sketch ouies_devant_plan on xz(83 mm) {
+    ouies = repeat(slot(from: [0, 10 mm], to: [0, 28 mm], width: 2.6 mm), at: row(from: [-60 mm, 0], to: [30 mm, 0], count: 19))
+    ouies_cable = repeat(slot(from: [0, 15.5 mm], to: [0, 28 mm], width: 2.6 mm), at: row(from: [35 mm, 0], to: [50 mm, 0], count: 4))
+    ouies_bout = repeat(slot(from: [0, 10 mm], to: [0, 28 mm], width: 2.6 mm), at: row(from: [55 mm, 0], to: [65 mm, 0], count: 3))
+  }
   ouies_devant = cut(ouies_devant_plan, depth: 4 mm)
   sketch ouies_gauche_plan on yz(-73 mm) { ouies = repeat(slot(from: [0, 10 mm], to: [0, 28 mm], width: 2.6 mm), at: row(from: [-65 mm, 0], to: [15 mm, 0], count: 17)) }
   ouies_gauche = cut(ouies_gauche_plan, depth: 6 mm)
@@ -50,5 +54,5 @@ part "Capot du boîtier, 163 × 172 × 40 mm" {
 
   frame print_bed = place(origin: [4.5 mm, 3 mm, 40 mm], z: [0, 0, 1], x: [1, 0, 0])
   // Origine : centre du boîtier, au sol. Ce repère est le centre de la plaque
-  frame o = place(origin: [386 mm, -107 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame o = place(origin: [42 mm, -248 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

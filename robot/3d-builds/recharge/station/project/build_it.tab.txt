@@ -166,7 +166,7 @@
   },
   {
    "title": "Mettre en place",
-   "note": "Fixer la plaque au sol avec les bandes. Le câble passe derrière Nano, hors du chemin des roues.\nBrancher le cordon. Poser un papier aluminium de 6 cm sur la plaque : la charge doit se couper. Le retirer.",
+   "note": "Fixer la plaque au sol avec les bandes. Le boîtier se pose derrière elle, câble droit, hors du chemin des roues.\nBrancher le cordon. Poser un papier aluminium de 6 cm sur la plaque : la charge doit se couper. Le retirer.",
    "moves": []
   },
   {

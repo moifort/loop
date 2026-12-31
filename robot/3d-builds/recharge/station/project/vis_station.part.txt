@@ -12,5 +12,5 @@ part "Vis de la station : 2 M3" {
   tetes = extrude(tetes_plan, 1.5 mm, draft: 45 deg)
 
   // Origine : centre du boîtier, au sol. Ce repère est le centre de la plaque
-  frame o = place(origin: [386 mm, -107 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame o = place(origin: [42 mm, -248 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

@@ -54,14 +54,15 @@ Une plaque de 9 mm, cachée sous Nano. Un câble plat. Un seul boîtier, avec le
 | Bobine | 120 × 120 mm, sous 2 mm de plastique |
 | Sept sondes à 60 °C | Une au centre, six en cercle, en série |
 | Repère AprilTag | 120 mm, gris sur gris, au centre de la plaque. La caméra vise la bobine elle-même |
-| Câble plat | 9 × 4 mm. Les deux fils de la bobine et celui des sondes, dans une gaine. Il passe derrière Nano, à 30 mm des roues |
-| Boîtier | 163 × 172 × 40 mm, même gris que la plaque. Posé où on veut, au bout du câble |
+| Câble plat | 9 × 4 mm. Les deux fils de la bobine et celui des sondes, dans une gaine. Il va tout droit de la plaque au boîtier, 9 cm à l’air libre. Fils de 30 cm |
+| Boîtier | 163 × 172 × 40 mm, même gris que la plaque. **Posé derrière la plaque, côté mur**, à 30 mm de Nano. Le câble entre par l’avant, le cordon secteur sort sur le côté |
 | Bloc 48 V, 60 W | [Mean Well GST60A48](https://www.tme.eu/en/details/gst60a48-p1j/desktop-power-supplies/mean-well/), entier dans le boîtier. **Il reste fermé : on ne touche jamais au 230 V** |
 | Vis | 2 M3 × 10 |
 
 ![Intérieur du boîtier](station/interieur.jpg)
 
 - Nano arrive de côté. La plaque passe entre les roues, à 67 mm au moins. Aucune roue ne monte dessus, ni sur le câble.
+- **Boîtier dans l’axe, depuis le 31 décembre** · Avant, il était au bout de Nano et le câble faisait un coude. Nano se gare maintenant à 20 cm du mur au lieu de 6. Les photos de cette page montrent encore l’ancienne place.
 - **Deux compartiments** · Une cloison sépare le bloc, qui chauffe, des deux cartes. Chacun a ses ouvertures.
 - **Rien sur la grille** · Ni linge ni liquide sur le boîtier. La plaque n’est pas étanche non plus.
 - **Montage** · Les cartes se glissent sous des crochets, le capot les tient. Aucun clip à forcer.
@@ -72,7 +73,7 @@ Une plaque de 9 mm, cachée sous Nano. Un câble plat. Un seul boîtier, avec le
 **Ce que la version plate fait perdre**
 
 - Le petit repère, visible quand Nano était posé, a disparu. Les 20 derniers centimètres se font sans repère, avec les roues et la recherche du courant.
-- Les fils de bobine passent à 60 cm. Ils ajoutent 1,5 % d’inductance et 0,03 W : peu de chose par le calcul. Le fabricant doit l’accepter, son marquage CE vaut pour des fils courts.
+- Les fils de bobine font 30 cm. Calculés pour 60 cm, ils ajoutaient 1,5 % d’inductance et 0,03 W : la moitié environ maintenant. Le fabricant doit l’accepter, son marquage CE vaut pour des fils courts.
 - Quelques dizaines de volts alternatifs passent dans le câble plat. Les fils doivent être isolés.
 
 ## Dans Nano

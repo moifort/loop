@@ -23,5 +23,6 @@ part "Bloc 48 V, 60 W, dans le boîtier, et cordon secteur" {
   sketch fiche_secteur_plan on xz(-189 mm) { corps = circle(d: 38 mm, center: [-630 mm, 272 mm]) }
   fiche_secteur = extrude(fiche_secteur_plan, 34 mm)
 
-  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // Dessinée au bout de Nano, puis reculée avec le boîtier dans l’axe de la plaque
+  frame o = place(origin: [-344 mm, -141 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

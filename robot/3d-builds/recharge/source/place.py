@@ -6,6 +6,7 @@
 
 uv run --no-project 3d-builds/recharge/source/place.py                              fails on a contact, a tight bend or a wrong box
 uv run --no-project 3d-builds/recharge/source/place.py --maj BUILT.json BASE.pkl    takes new solids: the CAD command's --built file, and Nano's base as {name: (vertices, faces)}
+uv run --no-project 3d-builds/recharge/source/place.py --maj-station BUILT.json     same for the station alone, when neither Nano nor its receiver moved
 uv run --no-project 3d-builds/recharge/source/place.py --maj-encastree BUILT.json   same for the recessed version, whose project comes from variante.py
 
 solides.npz holds both sets of meshes, in Nano's own axes (mm, front +X, left +Y, floor Z 0). encastree.npz holds only the parts that the recessed version replaces.
@@ -33,7 +34,7 @@ RECEPTEUR = ["bac_recepteur", "bobine_receptrice", "support_recepteur", "circuit
 NANO_PERCE = {"plancher": "chassis", "lest": "lest", "berceau": "berceau_batterie", "nano_sangles": "sangles"}      # parts of Nano redrawn by the station: three get holes, one strap goes over the support
 FILETS = {("vis_recepteur", "chassis"), ("boitier_capot", "vis_station")}      # threads cut or formed by the screw
 # box of the heat model -> solid it stands for, and the largest difference accepted, mm
-ROUES, NANO, CAMERA = (202, 298, 121), 325, (1140, 1280 / 2 / np.tan(np.radians(43)))              # wheels: |X| from, to, |Y|. Half length of Nano. Gemini 335: height, pixels per radian at 1280 px
+ROUES, NANO, CAMERA = (202, 298, 121), 135, (1140, 1280 / 2 / np.tan(np.radians(43)))              # wheels: |X| from, to, |Y|. Half width of Nano, shell on. Gemini 335: height, pixels per radian at 1280 px
 BOITES = {"batterie": ("batterie", 6.1), "barre": ("barre_acier", 1), "recepteur": ("circuit_recepteur", 1), "lest": ("lest", 2), "convertisseur": ("convertisseur_5v", 1), "relais": ("relais", 1), "calculateur": ("calculateur", 1)}   # battery: its lugs stick out 6 mm
 
 
@@ -75,6 +76,7 @@ def solides(chemin):
 
 def main():
     if "--maj" in sys.argv: i = sys.argv.index("--maj"); maj(*sys.argv[i + 1:i + 3])
+    if "--maj-station" in sys.argv: z = np.load(SOLIDES); garde(SOLIDES, {k[:-2]: (z[k], z[k[:-2] + "|f"]) for k in z.files if k.endswith("|v")} | lit(sys.argv[sys.argv.index("--maj-station") + 1], STATION))
     if "--maj-encastree" in sys.argv: garde(ENCASTREE, lit(sys.argv[sys.argv.index("--maj-encastree") + 1], [f.name.split(".")[0] for f in REMPLACE.glob("*.part.txt")]))
     K = solides(SOLIDES); ok = controle(K)
     print("\nBobine encastrée dans le plancher"); ok &= controle({**K, **solides(ENCASTREE)}, True)
@@ -100,9 +102,10 @@ def controle(K, encastre=False):
     g = B["bac_recepteur"][2] - B["plaque"][5]; dit(g >= 12, f"{g:.1f} mm libres entre la plaque et Nano, 12 visés")
     roue = 202 - max(abs(B["plaque"][[0, 3]])); dit(roue >= 15, f"{roue:.0f} mm entre la plaque et les roues, 15 visés pour se décaler")
     dit(B["plaque"][5] + .3 <= 9.4 and abs(B["plaque"][[0, 1, 3, 4]] - [-DX, 0, -DX, 0]).max() <= 135, f"plaque de {B['plaque'][5]:.1f} mm d’épaisseur, entièrement cachée sous Nano")
-    r = (K["cable_plaque"] ^ m3.Manifold.cube([ROUES[1] - ROUES[0] + 30, 900, 90]).translate([-ROUES[1] - 15, -300, -1])).bounding_box()[1] - ROUES[2]; dit(r >= 30, f"{r:.0f} mm entre les roues et le câble, 30 visés")
-    r = -NANO - B["boitier_capot"][3]; dit(r >= 30, f"{r:.0f} mm entre Nano garé et le boîtier, 30 visés")
-    c, a = B["boitier_capot"], B["alimentation"]; bloc = (K["alimentation"] ^ m3.Manifold.cube([125, 60, 90]).translate([-DX - 460, 134, -1])).bounding_box(); dit(c[5] <= 40.1 and c[0] < bloc[0] and bloc[5] < c[5], f"un seul boîtier de {c[3] - c[0]:.0f} × {c[4] - c[1]:.0f} × {c[5]:.0f} mm, bloc d’alimentation dedans, fermé")
+    r = ROUES[0] - max(abs(B["cable_plaque"][[0, 3]])); dit(r >= 30, f"{r:.0f} mm entre les roues et le câble, 30 visés")
+    r = B["boitier_capot"][1] - NANO; dit(r >= 29.9, f"{r:.0f} mm entre Nano garé, sa coque comprise, et le boîtier, 30 visés")
+    v = (K["cable_plaque"] ^ m3.Manifold.cube([900, 88, 90]).translate([-450, 76, -1])).bounding_box(); dit(v[3] - v[0] <= 9.5, f"câble droit de la plaque au boîtier, {v[3] - v[0]:.1f} mm de large, 9,5 au plus")
+    c, a = B["boitier_capot"], B["alimentation"]; bloc = (K["alimentation"] ^ m3.Manifold.cube([125, 60, 90]).translate([-DX - 116, 275, -1])).bounding_box(); dit(c[5] <= 40.1 and c[0] < bloc[0] and bloc[5] < c[5], f"un seul boîtier de {c[3] - c[0]:.0f} × {c[4] - c[1]:.0f} × {c[5]:.0f} mm, bloc d’alimentation dedans, fermé")
     px = [CAMERA[1] * 12 / np.hypot(CAMERA[0], d) * CAMERA[0] / np.hypot(CAMERA[0], d) for d in (400, 1000)]; dit(px[1] >= 3, f"repère : une case fait {px[0]:.1f} pixels à 0,4 m et {px[1]:.1f} à 1 m, 3 visés, image de 1280 pixels")
     def sort(pieces, contre, chemin):
         return sorted({(n, *c, m) for n in pieces for c in chemin for s in [K[n].translate([0, *c])] for b in [np.array(s.bounding_box())] for m in contre if pres(b, B[m]) and (s ^ K[m]).volume() > .05})

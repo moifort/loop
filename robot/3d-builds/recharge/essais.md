@@ -10,7 +10,7 @@
 3. La détection coupe-t-elle avec un **papier aluminium de 6 cm** à 23 W ? Et avec une pièce de monnaie ?
 4. Que fait le module si le 48 V est coupé puis remis ? Repart-il seul ?
 5. Le récepteur démarre-t-il sur une **batterie vide ou dont le BMS a coupé** (0 V) ?
-6. Peut-on avoir les fils de la **bobine émettrice à 60 cm**, isolés, avec bornes à vis ? Le réglage et le marquage CE restent-ils valables ? Diamètre et rayon de pliage ?
+6. Peut-on avoir les fils de la **bobine émettrice à 30 cm**, isolés, avec bornes à vis ? Le réglage et le marquage CE restent-ils valables ? Diamètre et rayon de pliage ?
 7. Plans cotés des deux circuits : trous, bornes, hauteur des composants, fichiers STEP.
 8. Rendement et température à 23 W. Le module accepte-t-il un bloc de 48 V et 60 W ?
 9. Prix d’une paire, délai, certificat CE et rapport d’essai.
