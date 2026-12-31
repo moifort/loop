@@ -16,7 +16,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; back
 a { color: inherit; text-decoration: none } ul { list-style: none; padding: 0 } img { display: block; width: 100%; height: 100%; object-fit: cover }
 :focus-visible { outline: 3px solid var(--bleu); outline-offset: 3px; border-radius: 8px }
 
-nav { position: sticky; z-index: 5; top: 0; height: var(--barre); padding: 0 var(--cote); display: flex; align-items: center; gap: clamp(14px, 2.2vw, 30px); background: rgb(251 251 253 / .8); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid #00000014 }
+nav { position: sticky; z-index: 5; top: 0; height: var(--barre); padding: 0 var(--cote); display: flex; align-items: center; gap: clamp(14px, 1.7vw, 30px); background: rgb(251 251 253 / .8); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid #00000014 }
 nav svg { display: block; height: 30px; width: auto; fill: var(--encre) } nav .nom { flex: none; margin-right: auto }
 .onglets { display: flex; gap: inherit; overflow: auto hidden; scrollbar-width: none } .onglets::-webkit-scrollbar { display: none }
 .onglets a { flex: none; position: relative; padding: 8px 0; font-size: 13px; letter-spacing: -.01em; color: #000000b8 } .onglets a:hover, .onglets [aria-current] { color: #000 }
@@ -41,6 +41,9 @@ footer { padding: clamp(46px, 7vh, 80px) var(--cote) 130px; color: var(--doux); 
 /* the neon ones live in the dark */
 .grille .nuit, #vue.nuit { background: #07080b; color: #fff } .nuit .mots span, #vue.nuit .bas span { color: #ffffffb3 }
 
+/* the scenes: full pictures, white words on a soft shade */
+.grille + div .grille { margin-top: clamp(12px, 1.3vw, 18px) } .photo .mots { color: #fff; text-shadow: 0 1px 14px #0009 } .photo .mots span { color: #fffffff0 } .photo::after { content: ''; position: absolute; inset: 0 0 55%; background: linear-gradient(#00000073, transparent); pointer-events: none } .photo .mots { z-index: 1; width: 31% }
+
 /* what has been kept, and the big view */
 #gardes { position: fixed; z-index: 6; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); translate: -50% 0; padding: 13px 24px 14px; border-radius: 99px; background: var(--encre); color: #fff; font-weight: 500; font-size: 15px; white-space: nowrap; box-shadow: 0 10px 34px #0000003d; transition: transform .5s var(--ease), opacity .3s } #gardes[hidden] { display: block; opacity: 0; transform: translateY(80px); pointer-events: none; visibility: hidden }
 dialog { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: #f4f4f5; color: var(--encre); overflow: auto } dialog::backdrop { background: #f4f4f5 }
@@ -62,7 +65,7 @@ dialog { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-heigh
 <body>
 <nav aria-label="Menu">
   <a class="nom" href="#tole" aria-label="One"><svg viewBox="-6 -505 2040 1014" aria-hidden="true"><g transform="translate(309)"><path d="M413 309V-309H509V-241A270 270 0 0 1 953 -39V309H857V-39A174 174 0 0 0 509 -39V309Z"/><path d="M1366 -309A309 309 0 1 0 1602.7 198.6L1529.2 136.9A213 213 0 0 1 1157.4 43H1672A309 309 0 0 0 1366 -309ZM1366 -213A213 213 0 0 1 1574.6 -43H1157.4A213 213 0 0 1 1366 -213Z"/><path d="M0 -309A309 309 0 1 1 0 309A309 309 0 1 1 0 -309ZM0 -213A213 213 0 1 0 0 213A213 213 0 1 0 0 -213Z"/><path d="M123 205H185V365H291Q309 365 309 383V460A56 56 0 0 1 197 461H-197A56 56 0 0 1 -309 460V383Q-309 365 -291 365H123Z"/></g></svg></a>
-  <span class="onglets"><a href="#tole" aria-current="true">Tôle fine</a><a href="#turing">Turing</a><a href="#mono">Couleurs</a><a href="#matieres">Matières</a><a href="#faisceau">Faisceau</a><a href="#essais">Essais</a><a href="#cyber">Cyberpunk</a><a href="#enseignes">Enseignes</a></span>
+  <span class="onglets"><a href="#tole" aria-current="true">Tôle fine</a><a href="#turing">Turing</a><a href="#mono">Couleurs</a><a href="#matieres">Matières</a><a href="#faisceau">Faisceau</a><a href="#essais">Essais</a><a href="#cyber">Cyberpunk</a><a href="#enseignes">Enseignes</a><a href="#nothing">Nothing</a><a href="#decathlon">Decathlon</a><a href="#entrepot">Entrepôt</a></span>
   <div class="socle" role="group" aria-label="Socle"><button data-socle="4" aria-label="Roues visibles"><span>Roues visibles</span><i>Visibles</i></button><button data-socle="8" aria-label="Roues cachées"><span>Roues cachées</span><i>Cachées</i></button></div>
 </nav>
 
@@ -75,8 +78,11 @@ dialog { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-heigh
   <section id="essais"><h2>Premiers essais.</h2><p class="sous">Les trois premiers tours. Les numéros 35, 38 et 39 gardent leur forme d’origine.</p><ul class="grille g4"></ul></section>
   <section id="cyber"><h2>Cyberpunk.</h2><p class="sous">Corps noir, circuits découpés dans les plaques, lumière derrière et sous le socle.</p><ul class="grille"></ul></section>
   <section id="enseignes"><h2>Pour les enseignes.</h2><p class="sous">Aux couleurs de trois magasins, sans leur logo. Ce sont nos propositions, aucune enseigne n’a donné son accord.</p><ul class="grille"></ul></section>
+  <section id="nothing"><h2>Façon Nothing.</h2><p class="sous">Comme le téléphone : une coque transparente, des pièces dessinées dessous, des traits de lumière, un point rouge.</p><ul class="grille"></ul></section>
+  <section id="decathlon"><h2>Pour rouler dans un Decathlon.</h2><p class="sous">Une seule couleur, du socle à la main. Un trait de lumière sur le socle, pour le voir arriver.</p><ul class="grille"></ul><div id="rayon"><ul class="grille g2"></ul></div></section>
+  <section id="entrepot"><h2>Pour l’entrepôt.</h2><p class="sous">On doit le voir de loin, le reconnaître, et savoir où ne pas mettre les doigts.</p><ul class="grille"></ul><div id="quai"><ul class="grille g2"></ul></div></section>
 </main>
-<footer><p>Ce sont des images, pas des pièces. La tôle fine et les plaques à motifs sont dessinées en 3D sur le vrai robot, avec les deux socles. Pour les autres, le socle et la matière sont faits par un modèle d’images. Aucune fixation, aucun jeu, aucune masse n’est étudié.</p></footer>
+<footer><p>Ce sont des images, pas des pièces. La tôle fine et les plaques à motifs sont dessinées en 3D sur le vrai robot, avec les deux socles. Les modèles 54 à 68 et les scènes en magasin et en entrepôt aussi. Pour les autres, le socle et la matière sont faits par un modèle d’images. Aucune fixation, aucun jeu, aucune masse n’est étudié.</p></footer>
 
 <button id="gardes" hidden></button>
 <dialog id="vue" aria-label="Habillage en grand"><button class="croix" data-ferme aria-label="Fermer"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button><div class="grand"><img alt=""></div>
@@ -94,18 +100,24 @@ const LOTS = {
   faisceau: [['givre-brin', 'Givre', 'Câble et pièces devinés.'], ['givre-sauge', 'Givre sauge', 'Le même, en vert.'], ['verre', 'Verre', 'Coque transparente.'], ['fume', 'Fumé', 'Coque sombre, câble orange.'], ['noir-givre', 'Fumé chaud', 'Coque noire, fil de lumière.'], ['ligne', 'Ligne', 'Porcelaine, un seul trait.']],
   essais: [['porcelaine', 'Porcelaine'], ['duo', 'Duo'], ['veine', 'Veine'], ['givre', 'Givre'], ['maille', 'Maille'], ['graphite', 'Graphite'], ['porcelaine-rotules', 'Porcelaine à rotules'], ['givre-rotules', 'Givre à rotules'], ['nid-abeille', 'Nid d’abeille'], ['usm', 'USM'], ['givre-2', 'Givre diffus'], ['usm-2', 'Tôle fine'], ['maille-sable', 'Maille sable'], ['maille-sauge', 'Maille sauge'], ['maille-brume', 'Maille brume'], ['maille-argile', 'Maille argile']],
   cyber: [['cyber-neon', 'Néon', 'Cyan et magenta.'], ['cyber-acide', 'Acide', 'Vert et violet.'], ['cyber-ambre', 'Ambre', 'Orange et cyan.']],
-  enseignes: [['b2b-decathlon', 'Decathlon', 'Les couloirs d’une piste.'], ['b2b-carrefour', 'Carrefour', 'Des flèches, dans les deux sens.'], ['b2b-ikea', 'Ikea', 'Un panneau à fentes, pour accrocher.']]
+  enseignes: [['b2b-decathlon', 'Decathlon', 'Les couloirs d’une piste.'], ['b2b-carrefour', 'Carrefour', 'Des flèches, dans les deux sens.'], ['b2b-ikea', 'Ikea', 'Un panneau à fentes, pour accrocher.']],
+  nothing: [['rien-blanc', 'Transparent blanc', 'Les pièces se voient sous la coque.'], ['rien-noir', 'Transparent noir', 'La lumière ressort plus.'], ['rien-points', 'Écran de points', 'Son nom et sa voix, en points.']],
+  decathlon: [['deca-bleu', 'Bleu Decathlon', 'La couleur de l’enseigne.'], ['deca-citron', 'Citron', 'Rayon tennis.'], ['deca-orange', 'Orange', 'Rayon camping.'], ['deca-vert', 'Vert', 'Rayon football.'], ['deca-lagon', 'Lagon', 'Rayon natation.'], ['deca-lilas', 'Lilas', 'Rayon yoga.']],
+  rayon: [['scene-deca-bleu', 'En rayon, bleu', 'Il rapporte une balle.'], ['scene-deca-orange', 'En rayon, orange', 'Le même travail, une autre couleur.']],
+  entrepot: [['pro-gilet', 'Gilet', 'Jaune fluo, bandes réfléchissantes.'], ['pro-raye', 'Rayé', 'Des rayures là où ça pince.'], ['pro-machine', 'Machine', 'L’orange des robots d’usine.'], ['pro-rack', 'Palettier', 'Le bleu et l’orange des rayonnages.'], ['pro-flotte', 'Numéro 7', 'Un numéro, une couleur par équipe.'], ['pro-nuit', 'Équipe de nuit', 'Une ligne bleue, comme les chariots.']],
+  quai: [['scene-pro-gilet', 'Dans l’allée, gilet', 'Il porte un petit colis.'], ['scene-pro-machine', 'Dans l’allée, machine', 'L’orange se voit devant les cartons.']]
 }
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)]
-const par = {}, FIXES = ['givre', 'porcelaine-rotules', 'givre-rotules']
+const par = {}, FIXES = ['givre', 'porcelaine-rotules', 'givre-rotules'], SCENES = ['rayon', 'quai']   // scenes: one picture, no number
 let numero = 0, lettre = 65
-for (const k in LOTS) LOTS[k] = LOTS[k].map(([f, nom, mot = '']) => par[f] = { nuit: k === 'cyber', n: k === 'tole' || k === 'turing' ? String.fromCharCode(lettre++) : ++numero, f, nom, mot, fixe: FIXES.includes(f) })
+for (const k in LOTS) LOTS[k] = LOTS[k].map(([f, nom, mot = '']) => par[f] = { nuit: k === 'cyber' || f === 'pro-nuit', photo: SCENES.includes(k), n: SCENES.includes(k) ? '' : k === 'tole' || k === 'turing' ? String.fromCharCode(lettre++) : ++numero, f, nom, mot, fixe: FIXES.includes(f) || SCENES.includes(k) })
+const titre = t => t.n ? `${t.n}. ${t.nom}` : t.nom
 const lu = (k, d) => { try { return JSON.parse(localStorage.getItem('habillage.' + k)) ?? d } catch { return d } }
 const ecrit = (k, v) => { try { localStorage.setItem('habillage.' + k, JSON.stringify(v)) } catch {} }
 let socle = lu('socle', '4') === '8' ? '8' : '4', gardes = lu('gardes', []).filter(f => par[f]), liste = LOTS.tole, rang = 0
 const src = (f, petit) => 'page/' + f + (par[f].fixe ? '' : '-' + socle) + (petit ? '-s' : '') + '.webp'
 const COEUR = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 15.5C4.500 12.300 2 9.800 2 6.800 2 4.700 3.600 3.200 5.500 3.200c1.400 0 2.700.8 3.500 2.100.8-1.300 2.100-2.100 3.500-2.100 1.900 0 3.500 1.500 3.500 3.600 0 3-2.500 5.500-7 8.700z"/></svg>'
-const carte = (t, lot) => `<li${t.nuit ? ' class="nuit"' : ''}><img src="${src(t.f, 1)}" data-f="${t.f}" alt="One, habillage ${t.nom}" loading="lazy"><p class="mots"><b>${t.n}. ${t.nom}</b><span>${t.mot}</span></p><button class="voir" data-voir="${t.f}" data-lot="${lot}" aria-label="Voir ${t.nom} en grand"></button><button class="coeur" data-garde="${t.f}" aria-label="Garder ${t.nom}">${COEUR}</button></li>`
+const carte = (t, lot) => `<li${t.nuit ? ' class="nuit"' : t.photo ? ' class="photo"' : ''}><img src="${src(t.f, 1)}" data-f="${t.f}" alt="One, habillage ${t.nom}" loading="lazy"><p class="mots"><b>${titre(t)}</b><span>${t.mot}</span></p><button class="voir" data-voir="${t.f}" data-lot="${lot}" aria-label="Voir ${t.nom} en grand"></button><button class="coeur" data-garde="${t.f}" aria-label="Garder ${t.nom}">${COEUR}</button></li>`
 
 for (const k in LOTS) $(`#${k} ul`).innerHTML = LOTS[k].map(t => carte(t, k)).join('')
 
@@ -118,7 +130,7 @@ function change(s) { socle = s; ecrit('socle', s); $$('img[data-f]').forEach(i =
 function ouvre(i) {
   rang = (i + liste.length) % liste.length
   const t = liste[rang], v = $('#vue'), im = $('.grand img', v), c = $('.coeur', v)
-  v.classList.toggle('nuit', t.nuit); im.src = src(t.f); im.alt = `One, habillage ${t.nom}`; $('.bas b', v).textContent = `${t.n}. ${t.nom}`; $('.bas span', v).textContent = t.mot
+  v.classList.toggle('nuit', t.nuit); im.src = src(t.f); im.alt = `One, habillage ${t.nom}`; $('.bas b', v).textContent = titre(t); $('.bas span', v).textContent = t.mot
   c.dataset.garde = t.f; c.innerHTML = COEUR; c.setAttribute('aria-label', `Garder ${t.nom}`); etat(); if (!v.open) v.showModal()
   for (const d of [1, -1]) new Image().src = src(liste[(rang + d + liste.length) % liste.length].f)
 }

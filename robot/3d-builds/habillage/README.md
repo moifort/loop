@@ -135,6 +135,20 @@ Couleurs : ocre rouge `#a4442a`, terre de Sienne `#b96b32`, jaune de Naples `#ef
 
 Images seulement : ni fixations, ni jeux, ni masses.
 
+## Neuvième tour : façon Nothing, Decathlon en couleur unie, entrepôt
+
+Demandes de Thibaut, 31 décembre 2026 : un habillage dans l'esprit du téléphone Nothing, des couleurs unies pour rouler dans un Decathlon, des versions B2B pour les entrepôts. Tout est dessiné en 3D, sur les deux socles.
+
+![Quinze habillages](planche-14.jpg)
+![La coque transparente de près](transparent-gros-plan.jpg)
+
+- **54 à 56, façon Nothing** : coque transparente de 2,4 mm, 8 à 13 mm devant un corps plus mince, plaques, bobine, nappe et vis dessinées dessous, traits de lumière blancs, un point rouge. Le 56 est un écran de points. Les pièces sous la coque sont un dessin, pas les vraies.
+- **57 à 62, Decathlon** : une seule couleur du socle à la main, un trait de lumière sur le socle, un pare-chocs de la même couleur sur le socle aux roues cachées. Les rayons sont une idée à nous.
+- **63 à 68, entrepôt** : gilet fluo à bandes réfléchissantes, rayures en J1, J2 et autour du socle, orange des robots d'usine, bleu et orange des rayonnages, numéro et couleur d'équipe, ligne bleue pour la nuit.
+- **Quatre scènes** sans numéro, en rayon et en entrepôt.
+
+Aucun logo, aucun accord avec Nothing ni Decathlon. L'arrêt d'urgence reste rouge partout.
+
 ## Refaire une image
 
 `source/base.jpg` est le rendu du robot actuel, replié et déplié.
@@ -153,3 +167,4 @@ Images seulement : ni fixations, ni jeux, ni masses.
 - `flou.py forme-3.jpg brin.png sortie.png` : le faisceau très flou, puis `skin7.py givre-flou`.
 - `skin7.py givre-4-jupe sortie-jupe.png ../givre.jpg forme-3.jpg` : le rendu de la 4 sur le socle carré ; `givre-4` avec `forme-2.jpg` pour le galet.
 - `skin8.py 2 noyer verre@4` : deux essais de Noyer sur les deux socles et de Verre sur le socle 4, à partir de `socle-4.jpg` et `socle-8.jpg` ; la matière vient de l'image actuelle de la page. `socle.py` a mis les socles de la 4 et de la 8 sous le corps actuel (`img.py` : l'appel au modèle).
+- `decor.py verre verre-roues.npz roues` (ou `bloc`) ajoute à la forme lisse ce qui la distingue : `verre`, `matrice`, `uni`, `gilet`, `raye`, `machine`, `rack`, `flotte`, `nuit`. Puis `peaux.py duo 4 '{}-4.png' 20 1.5 rien-blanc,deca-bleu` rend les habillages voulus sur ce socle (`4` ou `8`) ; leurs couleurs sont dans `PEAUX`. Prendre 72 échantillons pour la coque transparente. `rayon` ou `quai` à la place de `duo` place le robot dans une scène (`lieux.py`). Une seule image à la fois : plusieurs rendus en parallèle remplissent la mémoire.
