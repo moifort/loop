@@ -7,6 +7,8 @@ Dessinée le 31 décembre 2026 pour ressembler au n° 26 « Givre » de la page 
 
 **En 3D dans le navigateur** : [index.html](https://heylino.ai/robot/3d-builds/coque/). On tourne autour, on plie le robot, on enlève la coque ou on l'éclate.
 
+**Le robot entier, sa coque et sa station** : la page 3D Builds [« Nano S, prototype »](https://claude.ai/artifact/TPBjjSfCYwcXLvkpPKcGog) (privée). Elle est produite par `./run.sh builds.py DEST` sur une copie du projet du prototype, sans toucher à l'original.
+
 ![Le socle, 126 mm de haut](socle.jpg)
 
 ![La coque montée, puis ouverte](robot.jpg)
