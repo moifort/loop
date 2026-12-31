@@ -1,6 +1,6 @@
 """What moves inside the base to bring its roof from 147.5 down to 126 mm. A proposal: the prototype in robot/archives is not touched, the parts are moved here, when the shell reads them.
-Battery, ballast, motors, brackets and plate stay where they are."""
-import numpy as np, manifold3d as m3
+Battery, ballast, motors and plate stay where they are. The two brackets of the S, its pins and its lowest piece are redrawn in pied_dedans.py."""
+import numpy as np, manifold3d as m3, pied_dedans as pd
 bte = lambda x0, x1, y0, y1, z0, z1: m3.Manifold.cube([x1 - x0, y1 - y0, z1 - z0]).translate([x0, y0, z0])
 sm = lambda a, b, t: (lambda u: u * u * (3 - 2 * u))(np.clip((t - a) / (b - a), 0, 1))
 DP, DPI = -12., (0., 3., -5.)                                            # charging socket and its panel; computer, its two posts and its screws
@@ -36,4 +36,5 @@ def charge(k):
     k = k.refine_to_length(6.).warp_batch(f_charge); y = [-116., -106., -95., -85., -74., -64.]   # the wires of the fuses go on from where they came up, over the end of the wall, to the holders
     return k + m3.Manifold.batch_boolean([tube([(-112 - 4 * (i % 2), a, 75), (-111 - 3 * (i % 2), a + 2, 88), (-101, a + 6, 96), (FX - 4, a + FY, 98)]) for i, a in enumerate(y)], m3.OpType.Add)
 MODIF = {'fusible_f1': couche, 'fusibles_fils': couche, 'platine': platine, 'support_avant_gauche': support, 'prise_charge': lambda k: k.translate([0, 0, DP]), 'berceau_batterie': berceau, 'calculateur': lambda k: k.translate(list(DPI)), 'vis_platine': vis,
-         'cable_alim_pi': lambda k: k.refine_to_length(5.).warp_batch(f_pi), 'faisceau_charge': charge, 'cable_lidar': lambda k: k.refine_to_length(5.).warp_batch(f_lidar)}
+         'cable_alim_pi': lambda k: k.refine_to_length(5.).warp_batch(f_pi), 'faisceau_charge': charge, 'cable_lidar': lambda k: k.refine_to_length(5.).warp_batch(f_lidar),
+         'equerre_gauche': lambda k: pd.equerre(1), 'equerre_droite': lambda k: pd.equerre(-1), 'axes_pied': lambda k: pd.broches(), 's1_4': pd.s1_4}

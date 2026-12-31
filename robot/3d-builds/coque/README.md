@@ -40,13 +40,13 @@ Pour ouvrir : les bandes d'abord, en partant du haut. Le socle s'enlève seul, p
 
 | Zone | Éléments | Masse |
 |---|---:|---:|
-| Socle, pied du S compris | 2 à clipser | 1 132 g |
+| Socle, pied du S compris | 2 à clipser | 1 113 g |
 | S1 | 5 à clipser | 305 g |
 | S2 | 4 à clipser | 197 g |
 | S3 et joues | 6 à clipser | 199 g |
 | Bras | 2 à clipser | 103 g |
 | Avant-bras | 2 à clipser, 2 disques | 84 g |
-| **Total** | **23** | **2 020 g** |
+| **Total** | **23** | **2 001 g** |
 
 Masse calculée sur le volume plein à 1,27 g/cm³, pas sortie du trancheur. La première version du jour pesait 2 361 g.
 Il y a 33 impressions pour un plateau de 256 mm : chaque moitié du socle se colle en quatre, à mi-épaisseur pour ne pas faire de trait sombre, chaque moitié du bras et de l'avant-bras en deux (fichiers `a` et `b`).
@@ -57,13 +57,41 @@ Le S ne se pose plus sur le socle, il en sort. Le talon et la semelle ont dispar
 
 - **Devant** · Un quart de cercle de 78 mm descend du bout du S jusqu'au toit. Robot replié, l'épaule se loge dedans, à environ 5 mm.
 - **Derrière** · Un arc de 64 mm part du dos du S et finit autour de l'arrêt d'urgence. Il reste environ 3,5 cm entre le bouton et le pied.
-- **Sur les côtés** · Le pied s'élargit de 15 mm sous le joint, pour couvrir les vis des équerres, puis rejoint le bord du socle.
+- **Sur les côtés** · Le pied fait 117 mm de large, exactement comme le S, jusqu'aux courbes qui rejoignent le socle. Avant, il en faisait 147.
 
 Le même dessin sert aux habillages : `../habillage/source/pied.py`.
 
+## Les équerres passent dans le S
+
+![Équerres en bleu, goupilles en orange, coque en transparence](pied.jpg)
+
+C'est ce qui permet un pied aussi fin. Proposition écrite dans `source/pied_dedans.py` et `source/equerre_pied.part.txt`, le prototype n'est pas modifié.
+
+| Pièce | Avant | Maintenant |
+|---|---|---|
+| Deux équerres | Alu 5754 de 4 mm, à l'extérieur du S | **Acier S235 de 4 mm.** Même semelle, mêmes quatre vis. Au-dessus de la cassette avant, elles rentrent de 14 mm et montent dans le S |
+| Bas du S (`s1_4`) | Coincé entre les équerres, 322 g | Deux fentes, une nervure de 8 mm de chaque côté, 381 g |
+| Deux axes | M6 et entretoises, têtes à l'extérieur | Goupilles 12 × 100 taraudées M6 (ISO 8735), tenues à gauche par une vis et une rondelle noyées |
+
+**Montage** · Équerres d'abord, sur la plaque. Le S descend tout droit dessus, puis les deux goupilles se poussent par la gauche. Aucun contact en chemin, câbles compris. Les trous des équerres s'alèsent à 12 H7, les deux ensemble : avec du jeu, le haut du S bougerait.
+
+**Tenue de l'équerre**, calculée avec les efforts du prototype. Le S étant tenu sur 90 mm au lieu de 118, l'effort de côté passe de 240 à 316 N par équerre.
+
+| Cas | Avant, alu | Même forme en alu | Acier retenu |
+|---|---:|---:|---:|
+| S penché, 2 visé | 3,3 (estimation) | **0,8** | **2,3** |
+| Bras tendu, 2 visé | 2,2 | 2,4 | 7,2 |
+| Déplacement du haut de l'équerre, S penché | 0,1 mm | 3,9 mm | 1,2 mm |
+
+- **Plus souple de côté** · Le haut du robot devrait bouger d'environ 2 mm de plus au pire effort.
+- **Bas du S** · Un calcul grossier, par cubes de 2,75 mm, donne une contrainte maximale de 3,8 MPa contre 4,4 avant.
+- **Masse** · 0,6 kg de plus, en bas. Les marges de stabilité gagnent environ 2 mm au banc, J1 ne change pas.
+
+Rien n'est imprimé ni plié. À faire vérifier par quelqu'un du métier avant de fabriquer.
+
 ## Le socle plus bas : ce qui bouge dedans
 
-Le toit passe de 147,5 à **126 mm**, et son bord est bien plus rond. La batterie, le lest, les moteurs, les équerres et la plaque ne bougent pas.
+Le toit passe de 147,5 à **126 mm**, et son bord est bien plus rond. La batterie, le lest, les moteurs et la plaque ne bougent pas.
 
 | Pièce | Avant | Maintenant |
 |---|---|---|
@@ -93,14 +121,14 @@ L'emprise reste de 65 × 27 cm.
 | J1 | Libre à ±120° bras déplié. Au-delà, replier le bras d'abord |
 | Replié | Passe, avec 2,1 mm au plus serré, entre le doigt et S1. **L'objectif est de 3 mm** |
 | Retrait de chaque pièce | Possible en ligne droite, côtés écartés de 1 mm. Pour le bras, tourner J3 d'abord |
-| LiDAR | Toit 21 mm plus bas : le faisceau passe à environ 26 mm au lieu de 5 (hauteur estimée). Le pied, plus large, en cache un peu plus vers l'arrière |
+| LiDAR | Toit 21 mm plus bas : le faisceau passe à environ 26 mm au lieu de 5 (hauteur estimée). Le pied en cache une partie vers l'arrière |
 | Marge à l'arrêt | 23,3 mm pour 20 |
 | **Marge au freinage** | **10,0 mm pour 10**, contre 12,3 sans coque. 10,9 avec 300 g de lest en plus |
 | **Moteur J1** | **87 % du couple, pour 80 % au plus.** 79 % sans coque |
 
 Avec 15 % de masse en plus : J1 à 88 %, marge au freinage de 9,7 mm, sous l'objectif. Avec les 300 g de lest : 10,6 mm.
 
-**Pas fait** : trancheur, force des clips avec la paroi de 0,9 mm, solidité du socle, choc, chaleur à l'intérieur, champ du LiDAR, accès des doigts aux prises et aux fusibles.
+**Pas fait** : trancheur, force des clips avec la paroi de 0,9 mm, solidité de la coque du socle, choc, chaleur à l'intérieur, champ du LiDAR, accès des doigts aux prises et aux fusibles.
 **À imprimer en premier** : un dos et une bande de S2, en transparent. Ils règlent le clip et montrent le vrai flou.
 
 ## Refaire

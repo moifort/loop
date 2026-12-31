@@ -14,7 +14,9 @@ BLOC = ['plaque', 'semelle', 'bobine_emettrice', 'boitier_fond', 'boitier_capot'
 NOTE = {'fusible_f1': 'Couché sur la tablette de la platine, au-dessus du convertisseur 5 V : le socle descend à 126 mm. Fil plus long de 5 cm environ. Il se tire vers l’avant',
         'fusibles_fils': 'Couchés sur la tablette de la platine, au-dessus du convertisseur 5 V. Fils plus longs de 5 cm environ', 'platine': 'Le mur des fusibles s’arrête à 84 mm et porte une tablette au-dessus du convertisseur 5 V',
         'support_avant_gauche': 'Panneau de la prise et de l’interrupteur 12 mm plus bas', 'prise_charge': '12 mm plus bas', 'berceau_batterie': 'Les deux montants du Pi descendent de 5 mm et rentrent de 3 mm',
-        'calculateur': '5 mm plus bas, 3 mm vers l’intérieur', 'vis_platine': 'Les vis du Pi suivent ses montants', 'cable_alim_pi': 'Suit le Pi, passage à redessiner', 'faisceau_charge': 'Suit la prise et les fusibles, passage à redessiner', 'cable_lidar': 'Passe sous le toit du socle, passage à redessiner'}
+        'calculateur': '5 mm plus bas, 3 mm vers l’intérieur', 'vis_platine': 'Les vis du Pi suivent ses montants', 'cable_alim_pi': 'Suit le Pi, passage à redessiner', 'faisceau_charge': 'Suit la prise et les fusibles, passage à redessiner', 'cable_lidar': 'Passe sous le toit du socle, passage à redessiner',
+        's1_4': 'Les équerres montent dedans par deux fentes, entre une nervure et la paroi. Les ergots extérieurs disparaissent, S1 se pose sur le haut des équerres. Se descend tout droit sur elles, puis deux goupilles se poussent par la gauche',
+        'axes_pied': 'Goupilles cylindriques 12 × 100 taraudées M6 (ISO 8735), une vis M6 et une rondelle noyées dans S1 à gauche. Rien ne dépasse de S1'}
 def un(t, a, b):
     assert t.count(a) == 1, (a, t.count(a)); return t.replace(a, b)
 def titre(n):
@@ -39,12 +41,16 @@ if __name__ == '__main__':
         (D / f'coque_{n}.part.txt').write_text(f'partdown 2\npart "{titre(n)}" {{\n  {VIEUX if blanc else PETG}\n  made by print(walls: {4 if socle else 2}, infill: 15)\n  color "{"#f3f2ef" if blanc else "#f7f7f8"}"\n' + ('' if bag else f'  mass {f["masse"]} g\n')
             + f'  // {"PETG blanc" if blanc else "Filament transparent : les câbles orange se voient à travers"}. {"Se colle au ruban fin" if n.startswith("disque") else "Sans vis, tenue par ses clips. Rien n’est encore imprimé"}\n' + ('  // Anneau orange : un changement de filament à cette hauteur\n' if bag else '')
             + f'\n  corps = import("coque_{n}.stl")\n{bag}\n  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])\n}}\n'); A[n] = l
+    shutil.copy(f'{ICI}/equerre_pied.part.txt', D)                                       # both brackets come from this one
     for n, f in dispo.MODIF.items():                                                     # what moves inside the base
+        if n.startswith('equerre'): continue
         p = D / f'{uses[n][0]}.txt'; t = p.read_text(); assert np.allclose(Q0[n], np.eye(4)) and not uses[n][1], n
         i = re.findall(r'import\("([^"]+)"', t); assert re.findall(r'^  \w+ = (\w+)', t, re.M) == ['import'] * len(i), n
         for j, g in enumerate(i):
             k = solid(mesh([g]))[0]; g_ = f if j == 0 else (lambda k: k.refine_to_length(6.).warp_batch(dispo.f_charge)); r = g_(k); assert r.volume() > .5 * k.volume(), g; save(r, D / f'{g}.txt')
-        p.write_text(un(t, '\n\n  corps = import', f'\n  // Coque : {NOTE[n]}. Proposition du 31 décembre, pas reportée dans le dossier de construction\n\n  corps = import'))
+            if n == 's1_4': t = un(t, '  mass 322.4 g\n', f'  mass {322.4 * r.volume() / k.volume():.0f} g\n'); t = re.sub(r'^  // Deux ergots de repos.*\n', '', t, flags=re.M)
+            if n == 'axes_pied': t = un(un(un(t, 'Deux axes M6 du pied du S', 'Deux goupilles de 12 du pied du S'), '  // M6 et entretoise 12 mm\n', ''), '  mass 217.0 g', f'  mass {r.volume() * .00793:.0f} g')
+        v = '\n\n' if '\n\n  corps = import' in t else '\n'; p.write_text(un(t, f'{v}  corps = import', f'\n  // Coque : {NOTE[n]}. Proposition du 31 décembre, pas reportée dans le dossier de construction{v}  corps = import'))
     for f in sorted({v[0] for n, v in uses.items() if n.startswith(CLAIR)}):
         p = D / f'{f}.txt'; t = un(p.read_text(), '  ' + VIEUX + '\n', '  ' + PETG + '\n'); p.write_text(re.sub(r'^  color "#\w+"', '  color "#f1f1f0"', t, count=1, flags=re.M))
     for f in sorted({v[0] for n, v in uses.items() if n.startswith(GAINES)}):

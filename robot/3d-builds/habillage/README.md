@@ -155,6 +155,8 @@ Demande de Thibaut, 31 décembre 2026 : une jointure plus belle entre le socle e
 
 ![Le nouveau pied, sur le modèle 54](pied-essai.jpg)
 
+Depuis cet essai, le pied a encore minci de 3 cm : il a la largeur du S (`../coque/pied.jpg`).
+
 Le dessin est dans `source/pied.py`, les deux socles s'en servent. **Les images de la page ont encore l'ancien pied.** Sur les plaques de `decor.py`, celles du bas du S sont à raccourcir au joint avant de refaire la série.
 
 ## Refaire une image

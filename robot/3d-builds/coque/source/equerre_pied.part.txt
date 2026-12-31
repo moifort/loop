@@ -1,0 +1,33 @@
+partdown 2
+part "Socle · équerre acier du pied du S" {
+  material "S235 steel" (density: 0.00785 g/mm3, modulus: 210000 MPa, yield: 235 MPa)
+  made by laser then bend
+  color "#b9bec5"
+  // Coque : au-dessus de la cassette avant, l’aile rentre de 14,2 mm et monte dans le S par une fente. Semelle, vis et cassette inchangées. Acier zingué : dans la même tôle de 4 mm, l’alu ne tient pas le robot penché (facteur 0,8 pour 2). Proposition du 31 décembre, pas reportée dans le dossier de construction
+
+  // Le profil plié, vu de l’avant : semelle vers l’extérieur, aile, décalage de 14,2 mm à 30°, aile dans le S
+  sketch profil_plan on yz(113) {
+    profil = polygon([[84, 49], [84, 53], [61.2, 53], [61.2, 124.536], [47, 149.131], [47, 244], [43, 244], [43, 148.059], [57.2, 123.464], [57.2, 49]], corner: [0, 0, 4, 10, 6, 0, 0, 10, 6, 8])
+  }
+  plie = extrude(profil_plan, 78)
+  // Contour de l’aile, incliné comme le S
+  sketch contour_plan on xz(-90) {
+    dehors = rect(200, 300, center: [152, 150])
+    aile = polygon([[113, 40], [191, 40], [191, 110], [186, 232], [175, 244], [160, 244], [118, 222], [113, 214]], corner: [0, 0, 20, 8, 8, 8, 8, 3])
+    chute = dehors - aile
+  }
+  contour = cut(contour_plan)
+  // Passage des câbles, sous le décalage
+  sketch jour_plan on xz(-61.2) { jour = rect(29, 52, center: [152.5, 89], corner: 9) }
+  jour = cut(jour_plan)
+  sketch vis_plan on xy(53) { trous_vis = repeat(circle(d: 6.6), at: [[128, 72], [176, 72]]) }
+  vis = cut(vis_plan)
+  // Deux goupilles de 12 h6 tiennent le S : trous percés à 11,7 au laser puis alésés à 12 H7, les deux équerres ensemble
+  sketch axes_plan on xz(-47) { trous = repeat(circle(d: 12), at: [[124, 204.3], [168, 230.5]]) }
+  axes = cut(axes_plan)
+  // Fente où la cassette avant s’encliquette
+  sketch fente_plan on xz(-61.2) { fente = rect(12.6, 4.4, center: [124.3, 65.2]) }
+  fente = cut(fente_plan)
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
