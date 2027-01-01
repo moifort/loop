@@ -205,7 +205,7 @@ try {
   const n = new DataView(b.buffer).getUint32(0, true), o = { b, i: 4 + n }; D = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + n))); let t0 = performance.now()
   const tas = new Map(); for (const p of D.pieces) { const g = piece(o, p), c = [p.m, p.c || '', p.l, p.s ? 1 : ''].join('|'); tas.has(c) ? tas.get(c).l.push(g) : tas.set(c, { p, l: [g] }); if (performance.now() - t0 > 60) { await new Promise(r => setTimeout(r)); t0 = performance.now() } }
   for (const [c, { p, l }] of tas) ajoute(new T.Mesh(fond(l), groupe(c, p.m)), p.l, { p }); tas.clear()
-  for (const l in ROUES) { const g = roue(...ROUES[l]); for (const m in g) { g[m].computeBoundingBox(); g[m].computeBoundingSphere(); ajoute(new T.Mesh(g[m], groupe(`${m}|neuf|${l}`, m)), l, { p: { m, l } }) } }
+  for (const l in ROUES) { const g = roue(...ROUES[l]); for (const m in g) { g[m].computeBoundingBox(); g[m].computeBoundingSphere(); ajoute(new T.Mesh(g[m], groupe(`${m}|neuf|${l}`, m)), l, { p: { m, l, c: 'roues' } }) } }
   monte(); range(); taille(); place(E.pose); vu.pose = E.pose; ouvre(); aspect(); cadre(1); const c0 = params.get('c'), z0 = c0 ? FICHES[c0]?.z : params.get('zone'); if (zoneDe(z0)) { va(z0, c0); cadre(1) }
   for (const k of ['a', 'h', 'd']) if (params.has(k)) oeil[k] = but[k] = +params.get(k)
   etat.textContent = `${matchMedia('(pointer: coarse)').matches ? 'Touchez' : 'Cliquez sur'} une partie du robot`; etat.className = E.zone ? '' : 'aide'; etat.hidden = false; if (params.has('test')) window.studio = { S, U, E, oeil, but, objets, D }; requestAnimationFrame(image)
