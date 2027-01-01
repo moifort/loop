@@ -463,7 +463,7 @@ function habille(t) {
 
 /* ---------- the last picture of the teaser: under the word, the line, then when One arrives ---------- */
 function annonce() {
-  const bloc = document.createElement('div'); bloc.className = 'annonce'; bloc.lang = 'en'; bloc.innerHTML = '<p class="phrase">Something new is coming home.</p><p class="date">Arriving early 2028.</p>'; $('.plateau').append(bloc)
+  const bloc = document.createElement('div'); bloc.className = 'annonce'; bloc.lang = 'en'; bloc.innerHTML = '<p class="phrase">Something new is coming home.</p><p class="date">See you in 2028.</p>'; $('.plateau').append(bloc)
   return oui => bloc.classList.toggle('la', oui)
 }
 
