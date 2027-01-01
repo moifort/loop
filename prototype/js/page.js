@@ -131,7 +131,7 @@ const zoom = k => { but.d = Math.min(9000, Math.max(170, but.d * k)); sale = 1 }
 const doigts = new Map(); let ecart = 0, tape = null
 cv.onpointerdown = e => { doigts.set(e.pointerId, [e.clientX, e.clientY]); ecart = 0; tape = doigts.size === 1 ? [e.clientX, e.clientY, performance.now()] : null; if (e.pointerType === 'mouse') cv.setPointerCapture(e.pointerId) }
 cv.onpointercancel = e => { doigts.delete(e.pointerId); ecart = 0; tape = null }
-cv.onpointerup = e => { doigts.delete(e.pointerId); ecart = 0; if (tape && Math.hypot(e.clientX - tape[0], e.clientY - tape[1]) < 6 && performance.now() - tape[2] < 500) { const c = sous(e); aide(); if (!c) recule(); else if (E.zone) { if (c.comp) va(FICHES[c.comp].z, c.comp); else recule() } else va(c.zone) } tape = null }
+cv.onpointerup = e => { doigts.delete(e.pointerId); ecart = 0; if (tape && Math.hypot(e.clientX - tape[0], e.clientY - tape[1]) < 6 && performance.now() - tape[2] < 500) { const c = sous(e); if (!c) recule(); else if (E.zone) { if (c.comp) va(FICHES[c.comp].z, c.comp); else recule() } else va(c.zone) } tape = null }
 cv.onpointermove = e => { const p = doigts.get(e.pointerId); if (!p) { if (e.pointerType === 'mouse') survol(e); return } nom.style.opacity = 0; const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY
   if (doigts.size > 1) { const [a, b] = [...doigts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (ecart) zoom(ecart / d); ecart = d; glisse(dx / 2, dy / 2) } else if (e.shiftKey || e.buttons === 2) glisse(dx, dy); else { but.a -= dx * .0065; but.h = Math.min(1.45, Math.max(.01, but.h + dy * .005)); sale = 1 } }
 const glisse = (dx, dy) => { const k = oeil.d * tan() * 2 / cv.clientHeight; but.x += Math.sin(but.a) * dx * k; but.y -= Math.cos(but.a) * dx * k; but.z = Math.min(1500, Math.max(10, but.z + dy * k)); sale = 1 }
@@ -149,7 +149,6 @@ function sous(e) { // what is under the finger. The whole robot: a zone. Inside 
 }
 const nom = $('#nom')
 function survol(e) { const t = performance.now(); if (t - dernier < 50) return; dernier = t; const c = sous(e), n = !c ? '' : c.zone ? zoneDe(c.zone).nom : c.comp === E.comp ? '' : FICHES[c.comp].nom; cv.classList.toggle('main', !!n); nom.style.opacity = n ? 1 : 0; if (n) { nom.textContent = n; nom.style.transform = `translate(${Math.min(e.clientX + 16, innerWidth - 220)}px,${e.clientY + 18}px)` } }
-const aide = () => { etat.classList.remove('aide') } // the only hint of the page goes at the first touch
 
 // ================================================================ loop: a plain picture while it moves, then the photo comes up
 const taille = () => { const w = vue.clientWidth, h = vue.clientHeight, px = leger ? 1.6e6 : 5.2e6; S.taille(w, h, Math.min(devicePixelRatio, 2, Math.sqrt(px / w / h))); sale = 2 }
@@ -208,5 +207,5 @@ try {
   for (const l in ROUES) { const g = roue(...ROUES[l]); for (const m in g) { g[m].computeBoundingBox(); g[m].computeBoundingSphere(); ajoute(new T.Mesh(g[m], groupe(`${m}|neuf|${l}`, m)), l, { p: { m, l, c: 'roues' } }) } }
   S.tous = tous; monte(); range(); S.givre(); taille(); place(E.pose); vu.pose = E.pose; ouvre(); aspect(); cadre(1); const c0 = params.get('c'), z0 = c0 ? FICHES[c0]?.z : params.get('zone'); if (zoneDe(z0)) { va(z0, c0); cadre(1) }
   for (const k of ['a', 'h', 'd']) if (params.has(k)) oeil[k] = but[k] = +params.get(k)
-  etat.textContent = `${matchMedia('(pointer: coarse)').matches ? 'Touchez' : 'Cliquez sur'} une partie du robot`; etat.className = E.zone ? '' : 'aide'; etat.hidden = false; if (params.has('test')) window.studio = { S, U, E, oeil, but, objets, D }; requestAnimationFrame(image)
+  etat.hidden = true; if (params.has('test')) window.studio = { S, U, E, oeil, but, objets, D }; requestAnimationFrame(image)
 } catch (e) { console.error(e); etat.textContent = 'La 3D ne se charge pas. Rechargez la page, ou essayez un navigateur plus récent.' }
