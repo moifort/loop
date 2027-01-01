@@ -105,16 +105,42 @@ La forme est dans `source/socle_forme.py`. La tôle alu faisait 260 mm, plus lar
 | Lest | 234 mm de large, six encoches pour les rails. **Une tôle de 4 mm en plus sous la plaque**, 142 × 160 mm, 0,7 kg, tenue par les quatre vis des équerres, 4 mm plus longues. Garde au sol 24 mm à cet endroit |
 | Batterie | 20 mm vers le milieu, avec ses murets et sa sangle |
 | Porte-fusibles des moteurs | 9 mm vers le milieu |
-| F1 et F3 | Couchés sur une tablette, au-dessus du convertisseur 5 V |
-| F2 | Sur la même tablette, 76 mm plus en avant |
-| Ordinateur | 12,5 mm vers l'intérieur et 12,5 mm vers l'avant, 8,5 mm plus bas. Ses deux borniers 12 V s'écartent pour laisser passer ses fiches |
-| Convertisseur, carte des servos, relais, deux borniers | 3 à 4 mm |
+| F1, F2, F3 | Couchés sur une tablette à 84 mm, au-dessus du convertisseur 5 V. F2 est plus en avant, passé la batterie |
+| Ordinateur | 12,5 mm vers l'intérieur et 12,5 mm vers l'avant, 8,5 mm plus bas. Ses deux borniers 12 V s'écartent pour laisser passer ses fiches. Le bas de la carte entre dans deux rainures, les deux vis du haut restent : 34 vis au lieu de 36 |
+| Convertisseur 5 V | 4 mm. Il sort par la droite, en passant un rebord de 2 mm |
+| Carte des servos | 3,6 mm. Posée sur quatre plots, tenue par quatre clips |
+| Relais, deux borniers | 3 à 4 mm |
 | Supports de capteurs aux quatre coins | 9 mm vers l'intérieur |
 | Bas du S (`s1_4`) | Ses deux coins avant sont arrondis : carrés, ils perçaient la coque |
-| Nappes entre la batterie et l'ordinateur | Elles passent au-dessus de la carte des servos, sur quatre colonnes |
+| Fils du socle | 42 fils redessinés, tenus par dix colliers |
 
-C'est une **proposition**, écrite dans `source/dispo.py`. Le prototype n'est pas modifié : si on la garde, il faut reprendre la tôle, le lest, la platine, le berceau, le support avant, les longueurs de fils et la notice.
-Aucun nouveau contact entre pièces rigides. **Les fils souples sont à redessiner** : une cinquantaine de croisements se touchent, surtout dans les colliers et à l'entrée du couloir.
+C'est une **proposition**, écrite dans `source/dispo.py`. Le prototype n'est pas modifié : si on la garde, il faut reprendre la tôle, le lest, la platine, le berceau, le support avant, les huit longueurs de fils ci-dessous et la notice.
+Aucun nouveau contact entre pièces rigides.
+
+### Les fils
+
+`source/range_fils.py` les place : il part des chemins de `dispo.py`, écarte les fils entre eux et des pièces, et garde un rayon d'au moins 2,35 diamètres (2,7 pour une gaine).
+
+| | Avant | Maintenant |
+|---|---|---|
+| Fils qui se traversent | 76 | 0 |
+| Plis trop serrés | 14 | 0 |
+| Fils dans une pièce | 7 | 0 |
+
+Huit fils sont à couper plus longs que dans `cables.csv` :
+
+| Fil | Tracé | Prévu | À couper |
+|---|---|---|---|
+| C1a | 102 mm | 100 | 125 |
+| C1b | 69 mm | 60 | 90 |
+| C2a | 126 mm | 90 | 180 |
+| C2e | 70 mm | 70 | 90 |
+| C3a | 235 mm | 100 | 255 |
+| C3b | 185 mm | 100 | 205 |
+| C3c | 97 mm | 100 | 120 |
+| C5c | 24 mm | 30 | 60 |
+
+C8d est juste : 180 mm tracés pour 200 coupés. En prendre 220.
 
 ## Ce qui reste différent du n° 26
 
@@ -142,11 +168,17 @@ L'emprise est de 65 × 24,2 cm, au lieu de 65 × 27.
 
 Le calcul du 31 décembre donnait 10,0 mm pour la coque large, avec des masses plus sévères. C'est l'écart entre les deux coques qui compte ici.
 
-**Pas fait** : trancheur, force des clips avec la paroi de 0,9 mm, solidité de la coque du socle, choc, chaleur à l'intérieur, champ du LiDAR, accès des doigts aux prises et aux fusibles, rayon des fils. La page 3D Builds « Nano S, prototype » montre encore la coque large : `builds.py` ne sait pas encore écrire la tôle, le lest et les nappes resserrés.
+| Accès aux composants | Batterie, fusibles, convertisseur, carte des servos, relais, ordinateur, prise, LiDAR et bouton d'arrêt sortent tous en ligne droite. La carte des servos sort après le convertisseur |
+| Vis du socle | Tournevis de 7 × 90 mm : 21 passent sur 34. Une pièce gêne 9 vis, un fil seul en gêne 4. Avant : 10 et 3 sur 36 |
+| Trancheur | Les huit pièces du socle tiennent sur le plateau : 1 143 g avec supports, 58 h |
+| **Toit du socle** | **Il plie.** 6 à 15 mm pour 10 kg posés dessus, estimé à la main. Il toucherait la batterie vers 4 mm |
+
+**Pas fait** : force des clips avec la paroi de 0,9 mm, calcul du toit par éléments finis, choc, chaleur à l'intérieur, champ du LiDAR. Rien n'est mesuré sur une vraie pièce.
 **À imprimer en premier** : un dos et une bande de S2, en transparent. Ils règlent le clip et montrent le vrai flou.
 
 ## Refaire
 
 Il faut la copie du projet dans `robot/archives/prototype-20261225`, hors git. Depuis `source/` :
 `./run.sh fais_s.py` · `./run.sh fais_bras.py` · `./run.sh fais_socle.py`, puis `./run.sh controle.py pose`, `course j3`, `retrait`, `epaisseur`, `./run.sh plie.py fin` et `./run.sh vue.py image.png tout`.
+Les fils : `./run.sh range_fils.py` après chaque déplacement dans `dispo.py`, puis `./run.sh acces.py` (démontage et tournevis) et `./run.sh trancher.py` (Bambu Studio).
 Les rendus : `./run.sh givre_sort.py robot.npz`, puis `./rendu.sh robot.npz image.jpg duo` (ou `haut`, `epaule`, `socle`, `pli`). La page 3D : `./run.sh page_sort.py robot.npz` réécrit `robot.bin`.

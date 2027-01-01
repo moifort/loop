@@ -11,10 +11,11 @@ sm = lambda a, b, t: (lambda u: u * u * (3 - 2 * u))(np.clip((t - a) / (b - a), 
 DEDANS = sf.interieur(sf.E + .5)                                         # everything stays 0.5 mm away from the wall
 YT = 117.6                                                               # half width of the aluminium plate, 130 before
 DPI = (12.5, 12.5, -8.5)                                                    # computer, its two posts and its screws
+BORD = 52.6                                                              # lower edge of its board
 DBAT, DFUS, DCONV, DCART, DREL = -20., -9., 4., 3.6, -3.                 # across the robot: battery; fuse box; 5 V converter and the two terminals beside it; servo board; relay of the wheels
 DB12, DB12B, DB12Y = -8., 4.5, 1.2                                       # the two 12 V terminals: they part along the robot for the plugs of the computer, and both come in a little
-FX, FZ, FY = -82., 84.4, -2.5                                            # fuse holders laid flat: end on the wire side, underside, shift towards the middle
-F2 = (76., 41.5)                                                          # the outer one goes forward, in line with F1
+FX, FZ, FY = -82., 86.4, -2.5                                            # fuse holders laid flat: end on the wire side, underside, shift towards the middle
+F2 = (100., 50.5)                                                         # the outer one goes forward, past the battery: the relay of the wheels still lifts out
 VIS = {(148., 111.): (173., 108.), (-.7, -115.): (-.7, -109.)}           # two M6 come away from the edge of the plate
 RAILS = (-148., 30., 130.)                                               # where the shell slides on the edge of the plate
 XT, INT, ZPR, YP = 134.5, 117.5, 77., 113.7                              # charging socket, switch: their place along the side, their height, front of their panel
@@ -58,24 +59,29 @@ def visserie(k):
     return som(q.translate(d(q)) for q in k.decompose()) + som(cylz(x, y, 2.9, 24, 29) + m3.Manifold.cylinder(3., 6., 2.9, 48).translate([x, y, 24]) for x in (128, 176) for y in (72, -72))
 def platine(k):
     """the fuse box and what carries it move to the middle; the wall that held the fuses stops at 82 and carries a shelf over the 5 V converter and the relay; the wires of the corridor go through it"""
-    k = k - bte(-104, -80, -125, -56, 82, 125); tours = som(cylz(-152, y, 5.6, 53, 70) for y in (14, -18))
+    k = k - bte(-104, -80, -125, -56, 84, 125); tours = som(cylz(-152, y, 5.6, 53, 70) for y in (14, -18))
     k = (k - tours) - bte(-180.5, -125, 26, 31, 53, 70); k = zone(k, (-195, -108, -6, 125, 53, 105), (0, DFUS, 0)) - tours.scale([1, 1, 1]) + (platine.k0 ^ tours)
     k = zone(k, (-154, -130, -124, -86, 53, 70), (0, DCONV, 0)) - bte(-112, -91, -80, -57, 64.5, 82)
-    e = bte(-96, 72, -84, -62.4, 82, 84) + bte(-96, -14, -111, -62.4, 82, 84) + bte(-96, -14, -111, -109.4, 84, 90) + bte(25.9, 28., -84, -80, 52, 82)
-    for y in (-100, -84): e = e + m3.Manifold.hull_points(np.array([[x, y + d, z] for d in (0, 2) for x, z in ((-95, 82.5), (-95, 60), (-91, 60), (-79, 82.5))], float))
+    e = bte(-96, -14, -111, -62.4, 84, 86) + bte(-96, -14, -111, -109.4, 86, 92) + bte(-15, 82, -69, -62.4, 84, 86) + bte(17, 82, -73.6, -53.2, 84, 86) + bte(17, 40, -53.6, -52, 84, 92) + bte(25.9, 28., -74, -70, 52, 86)      # the 5 V converter slides out under it, to the right
+    for y in (-108, -98): e = e + m3.Manifold.hull_points(np.array([[x, y + d, z] for d in (0, 2) for x, z in ((-95, 84.5), (-95, 62), (-91, 62), (-79, 84.5))], float))
+    e = e - bte(54, 61.5, -58, -50, 80, 90)                                 # the wire of the receiver
     c = brut('cassette_arriere') ^ bte(-250, -100, -130, 130, 50, 70)                                                 # free of the rear drawer, of the brake resistor and of its wires
-    k = (k + e) ^ DEDANS; k = k - som(c.translate([x, y, z]) for x in (-.4, .4) for y in (-.4, .4) for z in (0, .4)) - bte(-178.3, -129, -9, 5.2, 52, 62.6) - bte(-186, -176, -12.5, 1, 52, 61.5)
+    k = (k + e) ^ DEDANS; k = k - som(c.translate([x, y, z]) for x in (-.4, .4) for y in (-.4, .4) for z in (0, .4)) - bte(-178.3, -129, -9, 5.2, 52, 62.6) - bte(-186, -176, -12.5, 1, 52, 61.5) - bte(-106, -88, -97, -86.5, 55, 68.5)      # the last one: the cable of the rear wheels
     return max(k.decompose(), key=lambda q: q.volume())
 def _platine(k): platine.k0 = k; return platine(k)
 def berceau(k):
     k = zone(k, (24, 104, -130, -104, 52, 130), DPI, bte(0, 200, -200, 200, 49, 200))                                  # posts of the computer
     k = k - bte(-76, 36, -69.5, -64.8, 52, 90)                                                                      # the wall of the corridor: the wires now go over the servo board
     k = zone(k, (35.5, 53.5, -93, -69.2, 52, 64), (DB12, DB12Y, 0)); k = zone(k, (71, 91, -93, -69.2, 52, 64), (DB12B, DB12Y, 0)); k = zone(k, (-6, 27, -99, -70, 52, 70), (0, DREL, 0))
-    k = zone(k, (-78, -12, -124, -119, 52, 90), (0, DCONV, 0)); k = k - bte(-79, -12, -105, -99.3, 52, 70) + bte(-72, -25, -99.6, -97.6, 52, 62)
+    k = zone(k, (-78, -12, -124, -119, 52, 90), (0, DCONV, 0)); k = k - bte(-79, -12, -105, -97.6, 52, 70) - bte(-79, -12, -125, -115, 56, 90) + bte(-72, -25, -99.6, -97.6, 52, 57) + bte(-32, -5, -101, -94.5, 49, 52)      # the 5 V converter slides out to the right, over a 2 mm lip
+    for x in (-70.5, -31.5):                                                # the servo board on four posts, under four clips
+        k = k + bte(x, x + 4, -97.4, -94.6, 49, 57) + bte(x, x + 4, -68.4, -64.2, 49, 57) + bte(x, x + 4, -64.2, -62.7, 49, 60.6) + bte(x, x + 4, -65.3, -62.7, 59, 60.6) + bte(x, x + 4, -99.4, -97.6, 52, 60.6) + bte(x, x + 4, -99.4, -96.5, 59, 60.6)
     k = zone(k, (-91.2, 8., 111.5, 119, 52, 90), (0, DBAT, 0)); k = zone(k, (-91.2, 8., -45.5, -39.6, 52, 90), (0, DBAT, 0)) - bte(-95, 12, -75, -62.2, 52, 90)
+    for x in (33.5, 91.5):                                                  # the lower edge of the computer stands in two grooves: its lower screws would be behind the terminals
+        x += DPI[0]; k = k + bte(x - 3, x + 3, -104, -96.1, 49, BORD - .2) + bte(x - 3, x + 3, -97.4, -96.1, 49, BORD + 1.8)
     k = k + bte(-91, -88, -60, -38, 49, 64) + bte(8, 10.3, -62, -40, 49, 72)
     k = k + bte(-8, 7, -116, -103, 49, 52) - cylz(-.7, -109, 3.3, 40, 70) - bte(99.5, 120, 110.5, 119, 52, 90)
-    return (k ^ DEDANS) - bte(28.5, 99, -95, -88.7, 52, 64) - bte(91.5, 98, -89.5, -70, 52, 54) - bte(42, 74, 115.6, 120, 52, 90)
+    return (k ^ DEDANS) - bte(28.5, 99, -95, -88.7, 52, 64) - bte(91.5, 98, -89.5, -70, 52, 54) - bte(42, 74, 115.6, 120, 52, 90) - bte(61.5, 67.5, -70, -65, 56, 64)      # the last one: the wire of the receiver
 def sangles(k):
     o = []
     for q in k.decompose():
@@ -89,7 +95,7 @@ def vis(k):
         if b[0] > 28 and b[4] < -100: return list(DPI)
         if b[0] < -5 and b[0] > -10 or -5 < b[0] < 28: return [0, DREL, 0]
         return [0, DFUS, 0] if b[5] > 70 else [0, 0, 0]
-    return som(q.translate(d(q)) for q in k.decompose())
+    return som(q.translate(d(q)) for q in k.decompose() if not (q.bounding_box()[0] > 28 and q.bounding_box()[5] < 80))      # the two lower screws of the computer are behind its terminals: two grooves take their place
 def support(k):
     """the two terminals keep their place; the panel of the socket and the switch is upright, in the flat part of the side"""
     k = k ^ bte(110, 172.5, 70, 104.4, 0, 63); x0, x1, z0, z1, _ = sf.FENETRE
@@ -104,12 +110,8 @@ def cassette(k):
         for s in (1, -1): k = zone(k, (*sorted((a * 296.5, a * 330)), *sorted((s * 94.6, s * 130)), 20, 100), (a * 2.5, -s * 9, 0))
     return k ^ sf.interieur(sf.E + 1.3)
 def colliers(k):
-    o = []
-    for q in k.decompose():
-        b = q.bounding_box()
-        if abs(b[0] + 26) < 1: continue                                  # its bundle is now held by the next one
-        o.append(q.translate([0, -17.7, 13.2]) if abs(b[0] + 59) < 1 else q)
-    return som(o)
+    """the ties, drawn by range_fils.py round the wires"""
+    import trimesh; t = trimesh.load(COLLIERS); t.merge_vertices(); k = m3.Manifold(m3.Mesh(np.asarray(t.vertices, np.float32), np.asarray(t.faces, np.uint32))); assert not k.is_empty(); return k
 def bornes(k): return som(q.translate([0, DCONV, 0]) if q.bounding_box()[1] < -80 else q for q in k.decompose())
 def borne_12v(k): return som(q.translate([DB12 if q.bounding_box()[0] < 60 else DB12B, DB12Y, 0]) for q in k.decompose())
 # ---------------------------------------------------------------- wires
@@ -152,16 +154,21 @@ def raccord(*m):
     p = pas(np.vstack(m), 1.5); d = np.min([np.linalg.norm(p - q[-1], axis=1) for q in m[:-1]], axis=0); f = np.clip((28 - d) / 14, 0, 1)[:, None]; return p + f * (lisse(p, 40) - p)
 MONTE = dict(C3b=(-116., 0), C3a=(-106., 1), C3d=(-95., 0), C3c=(-85., 1), C1a=(-74., 0), C1b=(-64., 1))      # these six come down from the fuse holders laid on their shelf
 _F = {}
+RANGES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'fils_socle.json')
+COLLIERS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'colliers_socle.stl')
 def fils():
-    """{wire: (harness, radius, centre line)} of the base"""
+    """{wire: (harness, radius, centre line)} of the base, as range_fils.py has laid them"""
+    return {n: (f['h'], f['r'], np.array(f['p'])) for n, f in json.load(open(RANGES)).items()}
+def depart():
+    """the same before range_fils.py: each wire follows its two ends, but they cross"""
     if _F: return _F
     A, D = np.load(f'{N}/agents/08-mecanique/socle-v2/out/fils.npz'), json.load(open(f'{N}/integration/cache/faisceaux/fils.json'))
     for n in A.files:
         p = np.asarray(A[n], float)
         if n in MONTE:
             a, i = MONTE[n]; q = suit(n, p); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; bas = q[s > 9]; y = a + FY
-            if n in ('C3a', 'C3b'): haut = [(FX + F2[0], a + FY + F2[1], 98), (FX + F2[0] - 5, a + FY + F2[1], 98), (-13 - 4.4 * i, -88, 94), (-17 - 4.4 * i, -99, 90 + 2 * i), (-32, -106.2, 87 + 4.2 * i), (-80, -106.2, 87 + 4.2 * i), (-101, -106.5 + 2 * i, 88 + 2 * i), (-108, -108 + 4 * i, 82)]
-            else: haut = [(FX, y, 98), (FX - 4, y, 98), (-101, y - 1, 96), (-111 - 3 * i, a + 1, 88)]
+            if n in ('C3a', 'C3b'): haut = [(FX + F2[0], a + FY + F2[1], 100), (FX + F2[0] - 4, a + FY + F2[1] - .5, 100), (12 - i, a + FY + F2[1] - 5, 100), (6 - 2 * i, -76 + 4 * i, 99), (-8 - 4.4 * i, -90 + 2 * i, 95), (-17 - 4.4 * i, -101, 91 + 2 * i), (-34, -106.2, 89 + 4.2 * i), (-80, -106.2, 89 + 4.2 * i), (-101, -106.5 + 2 * i, 90 + 2 * i), (-108, -108 + 4 * i, 82)]
+            else: haut = [(FX, y, 100), (FX - 4, y, 100), (-101, y - 1, 98), (-111 - 3 * i, a + 1, 88)]
             p = lisse(pas(np.vstack([courbe(haut), bas])), 10)
         elif n == 'C3g': p = courbe([(129, 97, 57), (120, 95, 58), (114, 90, 64), (118, 87, 74), (127, 90, 81), (XT, 98, 81.5)])      # the charging socket, just above its terminals
         elif n == 'C3h': p = courbe([(162, 89, 57), (162, 80, 58), (157, 75.5, 65), (147, 79, 71), (138, 90, 72.5), (XT, 98, 72.5)])
@@ -169,6 +176,16 @@ def fils():
         elif n == 'C3e': q = suit(n, p); p = raccord(*([q[:len(q) - np.argmax(q[::-1, 1] < 15)], courbe([(144, 30, 78), (146, 50, 76), (142, 62, 75.5), (127, 72, 76), (INT, 84, 76.5)])]))
         elif n == 'C2e': p = courbe([(-129, -2, 56), (-125, -8, 57), (-119, -15, 62), (-112, -18, 72), (-110.5, -17, 86), (-111, -11, 96), (-114, -2, 98)])
         elif n == 'C17': q = suit(n, p); p = raccord(*([courbe([(138.5, -81.5, 61.5), (142, -80, 66), (132, -73, 71), (114, -67, 71.5)]), q[np.argmax(q[:, 0] < 96):]]))
+        elif n == 'C18': p = suit(n, p); p = p[:np.argmax(p[:, 2] > 146.5)]      # further up it is in cables_socle
+        elif n == 'C5c': p = suit(n, p); k = np.linspace(1, 0, len(p))[:, None]; p = p + k * [0, 0, 2.54]      # its own pin, above the one of C5b
+        elif n == 'C6b': q = suit(n, p); p = raccord(courbe([(-77.5, -109, 74), (-80, -106, 75.5), (-80, -97, 76.5), (-82, -88, 76), (-83, -78.4, 69.5), (-87, -70, 67)]), q[np.argmax(q[:, 1] > -60):])      # both supply wires of the computer go through the loop of C9
+        elif n == 'C6a': q = suit(n, p); p = raccord(q[q[:, 0] > -58], courbe([(-70, -70, 66), (-77, -72.5, 65.5), (-80, -78.4, 68), (-80, -87, 75), (-79.5, -97, 73), (-79, -104, 66)]), q[-1:] + [[-.4, 1., .6], [0, 0, 0]])
+        elif n == 'C3i': p = suit(n, p); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; p = p + np.c_[0 * s, 0 * s, 2.8 * sm(s[-1] - 40, s[-1] - 4, s)]      # its lug lies on the one of C2e
+        elif n == 'C10': q = suit(n, p); x, y, z = q[0]; p = raccord([(x, y, z), (x - 10, y, z), (x - 22, y + 1, z - .5)], q[q[:, 0] < -108])      # straight to the back, under the loop of C9
+        elif n in ('C8b', 'C8c', 'C8d', 'C9'):                            # side by side in their plugs, 2.6 mm apart, all coming straight from the back
+            q = suit(n, p); q = q[::-1] if n == 'C9' else q; x, y, z = q[-1]; y = dict(C8b=-76.75, C8d=-74.15, C8c=-71.55).get(n, y); q = raccord(q[np.linalg.norm(q - q[-1], axis=1) > 16], [(x - 9, y, z + 1.5), (x - 5, y, z + .3), (x, y, z)]); p = q[::-1] if n == 'C9' else q
+            if n in ('C9', 'C8b'):                                         # these two turn back towards the front: a half circle wide enough, upwards, leaning to the corridor for the thicker one
+                R, d, e = (10.5, 8., .87) if n == 'C9' else (7.5, 3., 0.); a = np.linspace(0, np.pi, 16); c = R * (1 - np.cos(a)); b = np.vstack([[(x, y, z)], np.c_[x - d - R * np.sin(a), y + c * np.sin(e), z + c * np.cos(e)]]); m = q[q[:, 0] > -50]; p = np.vstack([pas(b, 1.5), raccord(b[-1:] + [[2, 0, 0], [6, 0, 0]], m[::-1])]); p = p if n == 'C9' else p[::-1]
         else: p = suit(n, p)
         _F[n] = (D[n][0], D[n][1] / 2, p)
     return _F
