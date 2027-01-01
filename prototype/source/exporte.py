@@ -55,27 +55,15 @@ def cale(a, b):
                 if best is None or d < best[0]: best = (d, M)
     assert best and best[0] < .5, (ea, eb, best); return best[1]
 box3 = lambda x0, x1, y0, y1, z0, z1: m3.Manifold.cube([x1 - x0, y1 - y0, z1 - z0]).translate([x0, y0, z0])
-def lisse(p, n=6, fixe=1):
-    p = np.asarray(p, float).copy()
-    for _ in range(n): p[fixe:-fixe] = .5 * p[fixe:-fixe] + .25 * (p[fixe - 1:-fixe - 1] + p[fixe + 1:len(p) - fixe + 1])
-    return p
 def pas(p, d=5.):
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; q = np.linspace(0, s[-1], max(3, int(s[-1] / d) + 1)); return np.c_[tuple(np.interp(q, s, p[:, i]) for i in range(3))]
 R_, N_, B_, J_, O_, U_, V_ = 'rouge', 'noir', 'blanc', 'jaune', 'orange', 'bleu', 'vert'
 COUL = dict(C1a=[R_], C1b=[R_], C1c=[N_], C2a=[R_], C2b=[R_], C2c=[R_], C2d=['etain'], C2e=['etain'], C3a=[R_], C3b=[R_], C3c=[R_], C3d=[R_], C3e=[J_], C3f=[R_], C3g=[R_], C3h=[N_], C3i=[N_], C3j=[J_], C4a=[O_], C4b=[O_], C4c=[N_], C5a=[R_, N_, B_], C5b=[U_], C5c=[V_], C5d=[U_], C5e=[N_],
             C6a=[R_], C6b=[N_], C7=['gaine'], C8a=[R_], C8b=[R_], C8c=[N_], C8d=[N_], C9=[N_, R_, B_], C10=[N_, R_, B_], C11a=[R_], C13a=[R_], C11b=[N_], C13b=[N_], C17=['gaine'], C18=['gaine'], C23=['gaine'])
 def fils():
-    A, D = np.load(f'{N}/agents/08-mecanique/socle-v2/out/fils.npz'), json.load(open(f'{N}/integration/cache/faisceaux/fils.json')); roles = {r['fil']: r['role'] for r in csv.DictReader(open(f'{N}/agents/08-mecanique/socle-v2/cables.csv'), delimiter=';')}; F = []
     import dispo
-    monte = dict(C3b=(-116., 0), C3a=(-106., 1), C3d=(-95., 0), C3c=(-85., 1), C1a=(-74., 0), C1b=(-64., 1))      # these six now come down from the fuse holders laid on their shelf
-    for n in A.files:
-        p = A[n]; h = D[n][0]
-        if h == 'faisceau_charge': p = dispo.f_charge(p)
-        if h == 'cable_alim_pi': p = dispo.f_pi(p)
-        if h == 'cable_lidar': p = dispo.f_lidar(p)
-        if n in monte: a, i = monte[n]; s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; p = lisse(pas(np.vstack([[(dispo.FX, a + dispo.FY, 98), (dispo.FX - 4, a + dispo.FY, 98), (-101, a + 6, 96), (-111 - 3 * i, a + 2, 88), (-112 - 4 * i, a, 77)], p[s > 9]]), 3.), 14)
-        F.append(dict(n=n, r=round(D[n][1] / 2, 2), c=COUL[n], role=roles.get(n, ''), p=np.round(pas(p), 1).ravel().tolist()))
-    return F
+    roles = {r['fil']: r['role'] for r in csv.DictReader(open(f'{N}/agents/08-mecanique/socle-v2/cables.csv'), delimiter=';')}
+    return [dict(n=n, r=round(r, 2), c=COUL[n], role=roles.get(n, ''), p=np.round(pas(p), 1).ravel().tolist()) for n, (_, r, p) in dispo.fils().items()]
 def deux(k, axe):
     """red and black of a slice of cable round a joint, fused where they touch: two tubes side by side, told apart by radius and height"""
     t = tri(k.simplify(.04)); o, d = axe; c = t.triangles_center - o; y = c @ d; r = np.linalg.norm(c - np.outer(y, d), axis=1); q = np.c_[r, y]
@@ -126,7 +114,7 @@ if __name__ == '__main__':
     for e in (['j1'], [j for j in PLI if j != 'j1']):                                     # J1 first, the arm still folded: the order that touches nothing (plie.py)
         d = dict(q)
         for t in np.linspace(0, 1, 25)[(1 if F else 0):]: q = {k: d[k] + (H[k] - d[k]) * t if k in e else q[k] for k in q}; X = pose(dict(REST, **q)); F.append([A4(X[l] @ np.linalg.inv(Q0[l])) if l in X and l in Q0 else A4(np.eye(4)) for l in L])
-    h = json.dumps(dict(pieces=P, liens=L, poses=F, lieux=lieux, bornes=bornes, fils=fils()), separators=(',', ':')).encode()
+    h = json.dumps(dict(pieces=P, liens=L, poses=F, lieux=lieux, bornes=bornes, fils=fils(), deplace=__import__('dispo').DEPLACE), separators=(',', ':')).encode()
     B = [flux(*g) for g in G]; b = np.uint32(len(h)).tobytes() + h + b''.join(B); open(SORTIE, 'wb').write(gzip.compress(b, 9, mtime=0)); r = {}
     for p in P: r[p['m']] = r.get(p['m'], 0) + p['nf']
     print(r, sum(r.values()), 'triangles', len(P), 'pièces', round(os.path.getsize(SORTIE) / 1e6, 2), 'Mo'); print([(b['p'], b['i'], b['t'], b['v']) for b in bornes])

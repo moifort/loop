@@ -9,7 +9,7 @@ Dessinée le 31 décembre 2026 pour ressembler au n° 26 « Givre » de la page 
 
 **Le robot entier, sa coque et sa station** : la page 3D Builds [« Nano S, prototype »](https://claude.ai/artifact/TPBjjSfCYwcXLvkpPKcGog) (privée). Elle est produite par `./run.sh builds.py DEST` sur une copie du projet du prototype, sans toucher à l'original.
 
-![Le socle, 126 mm de haut, son pied fondu dans le S](socle.jpg)
+![Le socle, 126 mm de haut et 242 mm de large, au ras des roues](socle.jpg)
 
 ![La coque montée, puis ouverte](robot.jpg)
 
@@ -32,7 +32,7 @@ Changer le filament de l'ossature ne change pas son dessin, mais sa solidité es
 1. **Dos du S** · Il s'enfile par l'extérieur de la courbe. Ses deux côtés s'écartent de 1 mm et se referment sur l'ossature.
 2. **Bandes** · Elles ferment l'intérieur de la courbe. On engage un bout, on appuie : les pattes passent sous le bord des dos.
 3. **Joues, bras, avant-bras** · Deux moitiés à chaque fois. Les deux disques du coude se collent au ruban fin sur la première moitié de l'avant-bras.
-4. **Socle** · Deux moitiés poussées par les côtés. Elles prennent aussi le bas du S. Chacune glisse sur le bord de la plaque alu, trois rails par côté, et s'accroche à l'autre par huit crochets.
+4. **Socle** · Deux moitiés poussées par les côtés. Elles prennent aussi le bas du S. Chacune glisse sur le bord de la plaque alu, trois rails par côté (X −148, 30 et 130), sous la tôle haute du lest, et s'accroche à l'autre par huit crochets.
 
 Pour ouvrir : les bandes d'abord, en partant du haut. Le socle s'enlève seul, par les côtés. Ensuite chaque dos s'enlève seul, sans toucher aux autres.
 
@@ -40,13 +40,13 @@ Pour ouvrir : les bandes d'abord, en partant du haut. Le socle s'enlève seul, p
 
 | Zone | Éléments | Masse |
 |---|---:|---:|
-| Socle, pied du S compris | 2 à clipser | 1 113 g |
+| Socle, pied du S compris | 2 à clipser | 1 020 g |
 | S1 | 5 à clipser | 305 g |
 | S2 | 4 à clipser | 197 g |
 | S3 et joues | 6 à clipser | 199 g |
 | Bras | 2 à clipser | 103 g |
 | Avant-bras | 2 à clipser, 2 disques | 84 g |
-| **Total** | **23** | **2 001 g** |
+| **Total** | **23** | **1 907 g** |
 
 Masse calculée sur le volume plein à 1,27 g/cm³, pas sortie du trancheur. La première version du jour pesait 2 361 g.
 Il y a 33 impressions pour un plateau de 256 mm : chaque moitié du socle se colle en quatre, à mi-épaisseur pour ne pas faire de trait sombre, chaque moitié du bras et de l'avant-bras en deux (fichiers `a` et `b`).
@@ -89,18 +89,32 @@ C'est ce qui permet un pied aussi fin. Proposition écrite dans `source/pied_ded
 
 Rien n'est imprimé ni plié. À faire vérifier par quelqu'un du métier avant de fabriquer.
 
-## Le socle plus bas : ce qui bouge dedans
+## Le socle plus étroit : 1er janvier 2027
 
-Le toit passe de 147,5 à **126 mm**, et son bord est bien plus rond. La batterie, le lest, les moteurs et la plaque ne bougent pas.
+Trois demandes de Thibaut : la prise et l'interrupteur sur le côté, le même arrondi sur toute la longueur, une coque au ras des roues.
 
-| Pièce | Avant | Maintenant |
-|---|---|---|
-| Trois porte-fusibles à fil (F1, F2, F3) | Debout, boucles à 137 mm | Couchés au-dessus du convertisseur 5 V, sur une tablette de la platine. Fils plus longs, environ 5 cm |
-| Prise de charge et interrupteur | Panneau jusqu'à 130 mm | 12 mm plus bas |
-| Ordinateur et ses deux montants | 118 mm | 5 mm plus bas, 3 mm vers l'intérieur |
+- **Largeur** · 242 mm au lieu de 270. Les flancs sont à 121 mm de l'axe, les roues à 120,8. L'emprise passe à 65 × 24,2 cm.
+- **Une seule section** · Un quart d'ellipse de 46 × 50 mm fait tout le tour, devant, derrière et sur les flancs. Plus de bosses au-dessus des roues, ni autour du LiDAR et de l'arrêt d'urgence. L'arrondi de l'avant faisait 54 × 52 : à cette taille, la batterie ne passait plus.
+- **Prise et interrupteur** · À gauche, 5 cm derrière la roue avant, dans une fenêtre de 41 × 28 mm. Ils restent en retrait des roues.
 
-C'est une **proposition**, écrite dans `source/dispo.py`. Le prototype n'est pas modifié : si on la garde, il faut reprendre la platine, le support avant, le berceau, les longueurs de fils et la notice.
-Trois câbles souples touchent encore la platine (moins de 40 mm³ chacun) : leur passage est à redessiner. F1 se tire maintenant vers l'avant, pas vers l'arrière.
+La forme est dans `source/socle_forme.py`. La tôle alu faisait 260 mm, plus large que les roues. L'intérieur est donc resserré aussi :
+
+| Pièce | Maintenant |
+|---|---|
+| Plaque alu | 235 mm de large au lieu de 260. Deux vis M6 rentrent : (173 ; 108) et (−0,7 ; −109) |
+| Lest | 234 mm de large, six encoches pour les rails. **Une tôle de 4 mm en plus sous la plaque**, 142 × 160 mm, 0,7 kg, tenue par les quatre vis des équerres, 4 mm plus longues. Garde au sol 24 mm à cet endroit |
+| Batterie | 20 mm vers le milieu, avec ses murets et sa sangle |
+| Porte-fusibles des moteurs | 9 mm vers le milieu |
+| F1 et F3 | Couchés sur une tablette, au-dessus du convertisseur 5 V |
+| F2 | Sur la même tablette, 76 mm plus en avant |
+| Ordinateur | 12,5 mm vers l'intérieur et 12,5 mm vers l'avant, 8,5 mm plus bas. Ses deux borniers 12 V s'écartent pour laisser passer ses fiches |
+| Convertisseur, carte des servos, relais, deux borniers | 3 à 4 mm |
+| Supports de capteurs aux quatre coins | 9 mm vers l'intérieur |
+| Bas du S (`s1_4`) | Ses deux coins avant sont arrondis : carrés, ils perçaient la coque |
+| Nappes entre la batterie et l'ordinateur | Elles passent au-dessus de la carte des servos, sur quatre colonnes |
+
+C'est une **proposition**, écrite dans `source/dispo.py`. Le prototype n'est pas modifié : si on la garde, il faut reprendre la tôle, le lest, la platine, le berceau, le support avant, les longueurs de fils et la notice.
+Aucun nouveau contact entre pièces rigides. **Les fils souples sont à redessiner** : une cinquantaine de croisements se touchent, surtout dans les colliers et à l'entrée du couloir.
 
 ## Ce qui reste différent du n° 26
 
@@ -110,7 +124,7 @@ Trois câbles souples touchent encore la platine (moins de 40 mm³ chacun) : leu
 - **Joints visibles** · Deux traits fins sur chaque côté du socle, un sur chaque segment du S. Un trait fait aussi le tour du pied, à 196 mm : le haut est collé, il ne tient pas sur le plateau.
 - **Poignet et pince nus.**
 
-L'emprise reste de 65 × 27 cm.
+L'emprise est de 65 × 24,2 cm, au lieu de 65 × 27.
 
 ## Contrôles
 
@@ -122,13 +136,13 @@ L'emprise reste de 65 × 27 cm.
 | Replié | Passe, avec 2,1 mm au plus serré, entre le doigt et S1. **L'objectif est de 3 mm** |
 | Retrait de chaque pièce | Possible en ligne droite, côtés écartés de 1 mm. Pour le bras, tourner J3 d'abord |
 | LiDAR | Toit 21 mm plus bas : le faisceau passe à environ 26 mm au lieu de 5 (hauteur estimée). Le pied en cache une partie vers l'arrière |
-| Marge à l'arrêt | 23,3 mm pour 20 |
-| **Marge au freinage** | **10,0 mm pour 10**, contre 12,3 sans coque. 10,9 avec 300 g de lest en plus |
+| Marge à l'arrêt | 25,0 mm pour 20 |
+| **Marge au freinage** | **12,0 mm pour 10.** 11,8 avec la coque large, même calcul au banc, même masse totale. 9,8 sans la tôle de 4 mm |
 | **Moteur J1** | **87 % du couple, pour 80 % au plus.** 79 % sans coque |
 
-Avec 15 % de masse en plus : J1 à 88 %, marge au freinage de 9,7 mm, sous l'objectif. Avec les 300 g de lest : 10,6 mm.
+Le calcul du 31 décembre donnait 10,0 mm pour la coque large, avec des masses plus sévères. C'est l'écart entre les deux coques qui compte ici.
 
-**Pas fait** : trancheur, force des clips avec la paroi de 0,9 mm, solidité de la coque du socle, choc, chaleur à l'intérieur, champ du LiDAR, accès des doigts aux prises et aux fusibles.
+**Pas fait** : trancheur, force des clips avec la paroi de 0,9 mm, solidité de la coque du socle, choc, chaleur à l'intérieur, champ du LiDAR, accès des doigts aux prises et aux fusibles, rayon des fils. La page 3D Builds « Nano S, prototype » montre encore la coque large : `builds.py` ne sait pas encore écrire la tôle, le lest et les nappes resserrés.
 **À imprimer en premier** : un dos et une bande de S2, en transparent. Ils règlent le clip et montrent le vrai flou.
 
 ## Refaire
