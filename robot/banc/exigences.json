@@ -1,7 +1,7 @@
 [
  {"id":"arret","nom":"Marge à l’arrêt, haut alourdi de 10 %","cible":20,"sens":"min","unite":"mm","cle":"marge_arret","preuve":"Calculé"},
  {"id":"freinage","nom":"Marge au freinage, 0,5 m/s²","cible":10,"sens":"min","unite":"mm","cle":"marge_freinage","preuve":"Calculé"},
- {"id":"j1","nom":"Couple de J1","cible":80,"sens":"max","unite":"%","cle":"j1","preuve":"Calculé"},
+ {"id":"j1","nom":"Couple de J1","cible":80,"sens":"max","unite":"%","cle":"j1","preuve":"Calculé","accepte":87,"suite":"Accepté par Thibaut le 1er janvier 2027, avec la coque à clipser. Peser la coque imprimée, puis mesurer J1"},
  {"id":"j2","nom":"Couple de J2","cible":80,"sens":"max","unite":"%","cle":"j2","preuve":"Calculé"},
  {"id":"j3","nom":"Couple de J3","cible":80,"sens":"max","unite":"%","cle":"j3","preuve":"Calculé"},
  {"id":"j4","nom":"Couple de J4","cible":80,"sens":"max","unite":"%","cle":"j4","preuve":"Calculé"},

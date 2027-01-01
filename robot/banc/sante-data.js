@@ -1,5 +1,5 @@
 const benchHealth = {
- "date": "2026-12-27",
+ "date": "2027-01-01",
  "exigences": [
   {
    "id": "arret",
@@ -9,10 +9,10 @@ const benchHealth = {
    "unite": "mm",
    "cle": "marge_arret",
    "preuve": "Calculé",
-   "valeur": 25.1,
-   "date": "2026-12-27",
-   "source": "banc : batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.566, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, electronique=1.059, socle=3.247, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Récepteur sans fil encastré",
+   "valeur": 25.0,
+   "date": "2027-01-01",
+   "source": "banc : electronique=1.059, batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, masse_avant_bras=0.314, masse_bras=0.466, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.822, s2=1.253, s3=1.337, lest=10.814, socle=4.729, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Coque à clipser, socle étroit",
    "tenu": true,
    "pire": false
   },
@@ -24,10 +24,10 @@ const benchHealth = {
    "unite": "mm",
    "cle": "marge_freinage",
    "preuve": "Calculé",
-   "valeur": 12.3,
-   "date": "2026-12-27",
-   "source": "banc : batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.566, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, electronique=1.059, socle=3.247, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Récepteur sans fil encastré",
+   "valeur": 11.9,
+   "date": "2027-01-01",
+   "source": "banc : electronique=1.059, batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, masse_avant_bras=0.314, masse_bras=0.466, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.822, s2=1.253, s3=1.337, lest=10.814, socle=4.729, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Coque à clipser, socle étroit",
    "tenu": true,
    "pire": false
   },
@@ -39,11 +39,13 @@ const benchHealth = {
    "unite": "%",
    "cle": "j1",
    "preuve": "Calculé",
-   "valeur": 79.0,
-   "date": "2026-12-27",
-   "source": "banc : batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.566, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, electronique=1.059, socle=3.247, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Récepteur sans fil encastré",
-   "tenu": true,
+   "accepte": 87,
+   "suite": "Accepté par Thibaut le 1er janvier 2027, avec la coque à clipser. Peser la coque imprimée, puis mesurer J1",
+   "valeur": 87.0,
+   "date": "2027-01-01",
+   "source": "banc : electronique=1.059, batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, masse_avant_bras=0.314, masse_bras=0.466, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.822, s2=1.253, s3=1.337, lest=10.814, socle=4.729, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Coque à clipser, socle étroit",
+   "tenu": false,
    "pire": false
   },
   {
@@ -54,10 +56,10 @@ const benchHealth = {
    "unite": "%",
    "cle": "j2",
    "preuve": "Calculé",
-   "valeur": 31.0,
-   "date": "2026-12-27",
-   "source": "banc : batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.566, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, electronique=1.059, socle=3.247, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Récepteur sans fil encastré",
+   "valeur": 34.0,
+   "date": "2027-01-01",
+   "source": "banc : electronique=1.059, batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, masse_avant_bras=0.314, masse_bras=0.466, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.822, s2=1.253, s3=1.337, lest=10.814, socle=4.729, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Coque à clipser, socle étroit",
    "tenu": true,
    "pire": false
   },
@@ -69,10 +71,10 @@ const benchHealth = {
    "unite": "%",
    "cle": "j3",
    "preuve": "Calculé",
-   "valeur": 38.0,
-   "date": "2026-12-27",
-   "source": "banc : batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.566, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, electronique=1.059, socle=3.247, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Récepteur sans fil encastré",
+   "valeur": 40.0,
+   "date": "2027-01-01",
+   "source": "banc : electronique=1.059, batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, masse_avant_bras=0.314, masse_bras=0.466, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.822, s2=1.253, s3=1.337, lest=10.814, socle=4.729, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Coque à clipser, socle étroit",
    "tenu": true,
    "pire": false
   },
@@ -84,10 +86,10 @@ const benchHealth = {
    "unite": "%",
    "cle": "j4",
    "preuve": "Calculé",
-   "valeur": 68.0,
-   "date": "2026-12-27",
-   "source": "banc : batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.566, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, electronique=1.059, socle=3.247, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Récepteur sans fil encastré",
+   "valeur": 71.0,
+   "date": "2027-01-01",
+   "source": "banc : electronique=1.059, batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, masse_avant_bras=0.314, masse_bras=0.466, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.822, s2=1.253, s3=1.337, lest=10.814, socle=4.729, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Coque à clipser, socle étroit",
    "tenu": true,
    "pire": false
   },
@@ -100,9 +102,9 @@ const benchHealth = {
    "cle": "j5",
    "preuve": "Calculé",
    "valeur": 67.0,
-   "date": "2026-12-27",
-   "source": "banc : batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.566, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, electronique=1.059, socle=3.247, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Récepteur sans fil encastré",
+   "date": "2027-01-01",
+   "source": "banc : electronique=1.059, batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, masse_avant_bras=0.314, masse_bras=0.466, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.822, s2=1.253, s3=1.337, lest=10.814, socle=4.729, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Coque à clipser, socle étroit",
    "tenu": true,
    "pire": false
   },
@@ -114,10 +116,10 @@ const benchHealth = {
    "unite": "kg",
    "cle": "charge_max",
    "preuve": "Calculé",
-   "valeur": 0.78,
-   "date": "2026-12-27",
-   "source": "banc : batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, lest=10.566, masse_avant_bras=0.230, masse_bras=0.363, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.459, s2=1.056, s3=1.138, electronique=1.059, socle=3.247, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
-   "version": "Récepteur sans fil encastré",
+   "valeur": 0.83,
+   "date": "2027-01-01",
+   "source": "banc : electronique=1.059, batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, masse_avant_bras=0.314, masse_bras=0.466, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.822, s2=1.253, s3=1.337, lest=10.814, socle=4.729, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "version": "Coque à clipser, socle étroit",
    "tenu": true,
    "pire": false
   },
@@ -311,7 +313,7 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 2.23,
+   "score": 1.95,
    "estime": 0.53
   },
   {
@@ -342,7 +344,7 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 2,
+   "score": 1.57,
    "estime": 0.47
   },
   {
@@ -374,7 +376,7 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 2,
+   "score": 1.57,
    "estime": 1.44
   },
   {
@@ -411,7 +413,7 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 1.8,
+   "score": 1.22,
    "estime": 1.087
   },
   {
@@ -451,7 +453,7 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 2.0,
+   "score": 2,
    "estime": 204
   },
   {
@@ -483,7 +485,7 @@ const benchHealth = {
      "unite": "mm"
     }
    ],
-   "score": 1.76,
+   "score": 1.78,
    "estime": 5.4
   }
  ],
@@ -669,6 +671,20 @@ const benchHealth = {
    "j4": 68.0,
    "j5": 67.0,
    "charge_max": 0.78
+  },
+  {
+   "date": "2027-01-01",
+   "version": "Coque à clipser, socle étroit",
+   "source": "banc : electronique=1.059, batterie=3.640, j1=0.710, j2=0.710, j3=0.567, j4=0.210, j5=0.074, masse_avant_bras=0.314, masse_bras=0.466, moteurs_roues=0.220, pince=0.304, roues=1.108, s1=1.822, s2=1.253, s3=1.337, lest=10.814, socle=4.729, couple_j5=1.57, couple_j1=26.4, couple_j2=26.4, couple_j3=26.4",
+   "masse": 29.34,
+   "marge_arret": 25.0,
+   "marge_freinage": 11.9,
+   "j1": 87.0,
+   "j2": 34.0,
+   "j3": 40.0,
+   "j4": 71.0,
+   "j5": 67.0,
+   "charge_max": 0.83
   }
  ]
 };
