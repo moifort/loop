@@ -1,6 +1,14 @@
 // What the page says of each part. r: its marks in the wiring list. vue: where to look at it from (angle, height, radians). Prices read on 31 December 2026
 const STS = 'https://openelab.io/fr/products/feetech-sts3215-c018-servo-12v', ST = 'https://aifitlab.com/products/feetech-st3120-st3200-servo-motor', RE = 'https://www.reichelt.com/fr/fr/shop/produit/'
-export const ZONES = [['socle', 'Socle'], ['epaule', 'Buste'], ['haut', 'Tête'], ['bras', 'Bras'], ['main', 'Main'], ['station', 'Station']]
+// cles: what matters first in each zone, with the one figure worth knowing. The rest is folded
+export const ZONES = [
+  { id: 'socle', nom: 'Socle', role: 'Il porte tout : l’énergie, l’ordinateur et les roues.', cles: { batterie: '12 V, 323 Wh', pi: 'Raspberry Pi 5', roues: '4 × 30 kg·cm', lidar: 'voit à 12 m', arret: 'coupe les moteurs', recepteur: '2 A, sans fil' } },
+  { id: 'epaule', nom: 'Buste', role: 'Un moteur plie le buste, l’autre incline la tête.', cles: { j1: '87 %, limite 80 %', j2: 'chargé à 34 %', bornesJ: '6' } },
+  { id: 'haut', nom: 'Tête', role: 'La caméra, et le moteur qui lève le bras.', cles: { gemini: 'couleur et relief', j3: 'chargé à 40 %', cb: 'commande J1 à J7', hub: '4 prises' } },
+  { id: 'bras', nom: 'Bras', role: 'Le coude et le poignet.', cles: { j4: 'chargé à 71 %', j5: '50 kg·cm', f4: '7,5 A' } },
+  { id: 'main', nom: 'Main', role: 'Une pince, et une caméra qui regarde les doigts.', cles: { j7: 'de 1 à 75 mm', j6: '30 kg·cm', cam: 'angle de 130°' } },
+  { id: 'station', nom: 'Station', role: '', cles: {} },
+]
 export const FICHES = {
   batterie: { z: 'socle', nom: 'Batterie', ref: 'Rebelcell 12V30 AV', r: ['BAT'], vue: [-.75, .62], role: 'Elle alimente tout le robot. Elle est au centre et en bas, pour que One reste stable.', q: [['Énergie', '323 Wh, 30 Ah'], ['Tension', '9 à 12,6 V'], ['Taille', '151 × 95 × 65 mm'], ['Demandé par One', '12 A en continu, 32 A en pointe, calculé']], note: 'À confirmer avant l’achat : la page du vendeur annonce 20 A en continu et 40 A pendant 10 s. L’étiquette du modèle 2025 dit 15 A et 30 A.', prix: '319 €', lien: 'https://www.rebel-cell.com/product/12v30-av-lithium-battery-model-2025/' },
   f1: { z: 'socle', nom: 'Fusible de la batterie', ref: 'IMAXX H1335, lame de 25 A', r: ['F1'], vue: [-1.9, .5], role: 'Le premier fusible. Le tirer coupe tout le robot.', q: [['Calibre', '25 A'], ['Fil', '2,5 mm²']], prix: '1,82 €, plus la lame', lien: RE + 'porte-fusible_automobile_normoto_jusqu_a_30_a_32_v_ip56-229034' },

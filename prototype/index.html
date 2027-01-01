@@ -12,56 +12,17 @@
 <link rel="preload" href="robot.bin" as="fetch" crossorigin>
 </head>
 <body>
-<nav class="haut" aria-label="Menu">
-  <a class="logo" href="./" aria-label="Lino"><svg viewBox="9.02 1.42 351.21 83.67" aria-hidden="true"><path fill="currentColor" d="M9.02 84H58.41V73.28H21.49V2.52H9.02ZM118.82 2.52H106.35V84H118.82ZM170.87 84H183.5V40.52C183.5 36.31 183.06 27.89 182.57 17.66C188.48 28.6 191.59 34.23 195.59 40.63L223.09 84H237.53V2.52H224.9V48.89C224.9 53.59 225.12 61.2 225.72 69.07C222.11 61.25 218.45 55.07 215.93 51.02L185.25 2.52H170.87ZM323.54 85.09C344.65 85.09 360.23 69.34 360.23 43.31C360.23 17.17 344.65 1.42 323.54 1.42C302.38 1.42 286.73 17.17 286.73 43.31C286.73 69.34 302.38 85.09 323.54 85.09ZM323.54 73.72C309.54 73.72 299.09 63 299.09 43.31C299.09 23.57 309.54 12.8 323.54 12.8C337.43 12.8 347.88 23.52 347.88 43.31C347.88 63 337.43 73.72 323.54 73.72Z"/></svg></a>
-  <span><a href="#courant">Le courant</a><a href="#moteurs">Les moteurs</a><a href="#fils">Les fils</a><a href="#reste">Ce qui reste</a></span>
-</nav>
-
-<main>
-<section id="vue" data-mode="coque">
+<main id="vue" data-mode="coque">
+  <h1>One, le prototype</h1>
   <canvas id="toile" tabindex="0" aria-label="One en 3D. Glisser pour tourner, plus et moins pour zoomer"></canvas>
-  <div id="reperes"></div>
-  <header><h1>One, le prototype</h1><p>1,29&nbsp;m déplié, 77&nbsp;cm plié.</p></header>
+  <div id="zones" role="group" aria-label="Zones du robot"></div>
+  <p id="nom" aria-hidden="true"></p>
   <p id="etat" role="status">Chargement<i></i></p>
-  <aside id="panneau" aria-label="Électronique" hidden><div id="liste"></div><article id="fiche" hidden></article></aside>
-  <div class="zoom"><button type="button" data-z=".78" aria-label="Zoomer">+</button><button type="button" data-z="1.28" aria-label="Dézoomer">−</button><button type="button" data-z="0" aria-label="Revoir en entier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+  <aside id="fiche" aria-label="Détail" hidden></aside>
   <div class="reglages">
     <div role="group" aria-label="Ce qu’on voit" data-r="mode"><button type="button" data-v="coque">Avec la coque</button><button type="button" data-v="nue">Sans la coque</button><button type="button" data-v="elec">Électronique</button></div>
-    <div role="group" aria-label="Position" data-r="pose"><button type="button" data-v="1">Déplié</button><button type="button" data-v="0">Plié</button></div>
-    <div role="group" aria-label="Station de recharge" data-r="station"><button type="button" data-v="1">Station</button></div>
+    <div role="group" aria-label="Position et station"><button type="button" data-t="plie">Plié</button><button type="button" data-t="station">Station</button></div>
   </div>
-</section>
-
-<section id="courant">
-  <h2>Le courant.</h2>
-  <p class="chapeau">Tout part d’une seule batterie de 12&nbsp;V. Huit fusibles protègent les fils. Touchez un composant pour le voir sur le robot.</p>
-  <div id="chemins"></div>
-</section>
-
-<section id="moteurs">
-  <h2>Onze moteurs.</h2>
-  <p class="chapeau">Tous sont des Feetech. Ils reçoivent leurs ordres sur un seul fil et renvoient leur position. La charge est calculée pour le pire geste, avec 500&nbsp;g dans la main.</p>
-  <div class="cadre"><table id="tmoteurs"><thead><tr><th>Moteur</th><th>Il fait</th><th>Référence</th><th>Couple</th><th>Charge, avec la coque</th></tr></thead><tbody></tbody></table></div>
-</section>
-
-<section id="fils">
-  <h2>116 fils.</h2>
-  <p class="chapeau">25&nbsp;câbles, 54&nbsp;m en tout. Chaque couleur a un seul rôle.</p>
-  <ul id="couleurs"></ul>
-  <form id="filtre" onsubmit="return false"><label>Chercher un composant, un câble, une couleur<input type="search" id="cherche" placeholder="batterie, C11, rouge…" autocomplete="off"></label><output id="compte"></output></form>
-  <div class="cadre haute"><table id="tfils"><thead><tr><th>Câble</th><th>De</th><th>À</th><th>Couleur</th><th>Grosseur</th><th>Longueur</th><th>En continu</th><th>En pointe</th></tr></thead><tbody></tbody></table></div>
-</section>
-
-<section id="reste">
-  <h2>Ce qui reste à vérifier.</h2>
-  <ul>
-    <li><b>Les valeurs.</b> Courants, charges et longueurs sont calculés sur la 3D. Rien n’est encore mesuré.</li>
-    <li><b>La batterie.</b> Deux chiffres se contredisent : 20&nbsp;A sur la page du vendeur, 15&nbsp;A sur l’étiquette. One demande 12&nbsp;A en continu et 32&nbsp;A en pointe.</li>
-    <li><b>Le moteur J1.</b> Avec la coque, il travaille à 87&nbsp;%. Nous voulons 80&nbsp;% au plus.</li>
-    <li><b>La recharge sans fil.</b> Deux petites cartes restent à dessiner, puis à faire relire par quelqu’un de qualifié.</li>
-    <li><b>L’image.</b> Les pièces imprimées, les moteurs et les fils viennent des plans. L’aspect des composants est redessiné d’après les photos des fabricants.</li>
-  </ul>
-</section>
 </main>
 <script type="module" src="js/page.js"></script>
 </body>

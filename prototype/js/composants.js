@@ -1,6 +1,9 @@
 // The electronics, modelled one by one from the makers' photos and data sheets, at the place the 3D of the prototype gives them. Millimetres, robot frame, z up.
 import * as T from '../vendor/three.js'
 import { physique } from './rendu.js'
+import { COULEURS } from './fils.js'
+export { COULEURS }
+const NOM_COUL = COULEURS
 const V = (x, y, z) => new T.Vector3(x, y, z), POLICE = '"Helvetica Neue", Helvetica, Arial, sans-serif'
 export const alea = g => () => { g = g + 0x6D2B79F5 | 0; let t = Math.imul(g ^ g >>> 15, 1 | g); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
 // ---- finishes: colour, roughness, metal, then what is special
@@ -11,7 +14,6 @@ const FINIS = {
   cosse: ['#1f6fd0', .4], kapton: ['#d98a12', .25, 0, { clearcoat: .5 }], capsule: ['#9aa0a8', .3], condo: ['#c8a77c', .5], verre: ['#060709', .05, 0, { clearcoat: 1, clearcoatRoughness: .02 }], lentille: ['#0d1626', .03, .2, { clearcoat: 1, clearcoatRoughness: .01, iridescence: .8, iridescenceIOR: 1.8 }],
   limpide: ['#f4f8fb', .06, 0, { clearcoat: 1, clearcoatRoughness: .04 }, .22], fume: ['#2b2f35', .06, 0, { clearcoat: 1, clearcoatRoughness: .04 }, .3],
 }
-const NOM_COUL = { rouge: '#d0201d', noir: '#141518', blanc: '#f0efec', jaune: '#f3c516', orange: '#ff7000', bleu: '#1f62c9', vert: '#2c9a4b', etain: '#c4c6ca', gaine: '#17181b' }
 export function toile(w, h, dessine, k = 12) { // a printed label: w x h in mm, k pixels per mm
   const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); const x = c.getContext('2d'); x.scale(k, k); dessine(x, w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t
 }
@@ -20,7 +22,7 @@ const ecrit = (x, s, X, Y, t, c = '#fff', a = 'left', g = 700) => { x.fillStyle 
 export class Atelier { // builds one component, one mesh per finish
   constructor(id) { this.id = id; this.g = new T.Group(); this.g.userData.comp = id; this.tas = {}; this.M = new T.Matrix4(); this.mats = [] }
   repere(M) { this.M = M || new T.Matrix4(); return this }
-  met(g, f) { g = g.index ? g.toNonIndexed() : g; for (const n of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(n)) g.deleteAttribute(n); g.applyMatrix4(this.M); (this.tas[f] ??= []).push(g); return this }
+  met(g, f) { if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]); for (const n of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(n)) g.deleteAttribute(n); g.applyMatrix4(this.M); (this.tas[f] ??= []).push(g); return this }
   bloc(x0, x1, y0, y1, z0, z1, f, r = .25) { const w = x1 - x0, h = y1 - y0, d = z1 - z0, g = r > 0 && Math.min(w, h, d) > 2.05 * r ? new T.RoundedBoxGeometry(w, h, d, r > 1.2 ? 5 : 2, r) : new T.BoxGeometry(w, h, d); return this.met(g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), f) }
   cyl(p, axe, r, h, f, { r2 = r, n = 36, ouvert = false } = {}) { const g = new T.CylinderGeometry(r2, r, h, n, 1, ouvert).translate(0, h / 2, 0), q = new T.Quaternion().setFromUnitVectors(V(0, 1, 0), V(...axe).normalize()); return this.met(g.applyQuaternion(q).translate(...p), f) }
   tour(p, axe, profil, f, n = 48) { const g = new T.LatheGeometry(profil.map(a => new T.Vector2(...a)), n), q = new T.Quaternion().setFromUnitVectors(V(0, 1, 0), V(...axe).normalize()); return this.met(g.applyQuaternion(q).translate(...p), f) }
@@ -187,4 +189,3 @@ export const CONSTRUIT = {
 const pilule = (w, h) => { const s = new T.Shape(), r = h / 2, a = w / 2 - r; s.moveTo(-a, -r); s.lineTo(a, -r); s.absarc(a, 0, r, -Math.PI / 2, Math.PI / 2); s.lineTo(-a, r); s.absarc(-a, 0, r, Math.PI / 2, 1.5 * Math.PI); return s }
 export const incline = th => { const t = th * Math.PI / 180, c = Math.cos(t), s = Math.sin(t); return new T.Matrix4().set(c, 0, s, 0, 0, 1, 0, 0, -s, 0, c, 0, 0, 0, 0, 1) }
 export const carteBras = () => incline(64).multiply(new T.Matrix4().set(0, 0, 1, -1221.2, 1, 0, 0, 52.3, 0, 1, 0, 508.3, 0, 0, 0, 1))
-export const COULEURS = NOM_COUL

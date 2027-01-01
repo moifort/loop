@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>One, les détails du prototype</title>
+<meta name="description" content="Le prototype de One en 3D : la coque se retire, chaque composant électronique s’ouvre, chaque fil se lit.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-430 -332 860 860'%3E%3Cg fill='%231d1d1f'%3E%3Ccircle r='256' fill='none' stroke='%231d1d1f' stroke-width='106'/%3E%3Cpath d='M123 270H185V347H291Q309 347 309 365V450A56 56 0 0 1 198 433H-198A56 56 0 0 1 -309 450V365Q-309 347 -291 347H123Z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body class="details">
+<main>
+<a class="retour" href="./">‹ Le robot</a>
+<section id="courant">
+  <h2>Le courant.</h2>
+  <p class="chapeau">Tout part d’une seule batterie de 12&nbsp;V. Huit fusibles protègent les fils. Touchez un composant pour le voir sur le robot.</p>
+  <div id="chemins"></div>
+</section>
+
+<section id="moteurs">
+  <h2>Onze moteurs.</h2>
+  <p class="chapeau">Tous sont des Feetech. Ils reçoivent leurs ordres sur un seul fil et renvoient leur position. La charge est calculée pour le pire geste, avec 500&nbsp;g dans la main.</p>
+  <div class="cadre"><table id="tmoteurs"><thead><tr><th>Moteur</th><th>Il fait</th><th>Référence</th><th>Couple</th><th>Charge, avec la coque</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="fils">
+  <h2>116 fils.</h2>
+  <p class="chapeau">25&nbsp;câbles, 54&nbsp;m en tout. Chaque couleur a un seul rôle.</p>
+  <ul id="couleurs"></ul>
+  <form id="filtre" onsubmit="return false"><label>Chercher un composant, un câble, une couleur<input type="search" id="cherche" placeholder="batterie, C11, rouge…" autocomplete="off"></label><output id="compte"></output></form>
+  <div class="cadre haute"><table id="tfils"><thead><tr><th>Câble</th><th>De</th><th>À</th><th>Couleur</th><th>Grosseur</th><th>Longueur</th><th>En continu</th><th>En pointe</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="reste">
+  <h2>Ce qui reste à vérifier.</h2>
+  <ul>
+    <li><b>Les valeurs.</b> Courants, charges et longueurs sont calculés sur la 3D. Rien n’est encore mesuré.</li>
+    <li><b>La batterie.</b> Deux chiffres se contredisent : 20&nbsp;A sur la page du vendeur, 15&nbsp;A sur l’étiquette. One demande 12&nbsp;A en continu et 32&nbsp;A en pointe.</li>
+    <li><b>Le moteur J1.</b> Avec la coque, il travaille à 87&nbsp;%. Nous voulons 80&nbsp;% au plus.</li>
+    <li><b>La recharge sans fil.</b> Deux petites cartes restent à dessiner, puis à faire relire par quelqu’un de qualifié.</li>
+    <li><b>L’image.</b> Les pièces imprimées, les moteurs et les fils viennent des plans. L’aspect des composants est redessiné d’après les photos des fabricants.</li>
+  </ul>
+</section>
+</main>
+<script type="module" src="js/details.js"></script>
+</body>
+</html>
