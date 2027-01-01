@@ -2,6 +2,7 @@
 import * as T from '../vendor/three.js'
 import { Studio, physique, voile, OMBRES, U } from './rendu.js'
 import { Atelier, CONSTRUIT, COULEURS, incline, carteBras } from './composants.js'
+import { roue, ROUES } from './roues.js'
 import { FICHES, ZONES, BOUTS, DANS_LE_S } from './fiches.js'
 import { FILS, charge, long, amp, el, puce, nomDe } from './fils.js'
 const $ = s => document.querySelector(s), V = (x, y, z) => new T.Vector3(x, y, z), cv = $('#toile'), vue = $('#vue'), etat = $('#etat')
@@ -152,10 +153,10 @@ const aide = () => { etat.classList.remove('aide') } // the only hint of the pag
 
 // ================================================================ loop: a plain picture while it moves, then the photo comes up
 const taille = () => { const w = vue.clientWidth, h = vue.clientHeight, px = leger ? 1.6e6 : 5.2e6; S.taille(w, h, Math.min(devicePixelRatio, 2, Math.sqrt(px / w / h))); sale = 2 }
-let avant = 0, tranquille = 0, lent = 0, vite = 0, tenu = 0, pas = 1000 / 60
-function cadence(ms) { // while it moves only: a computer that cannot keep up gets a slightly less sharp picture, never a jerky one. At rest the picture is always full size
+let avant = 0, tranquille = 0, lent = 0, vite = 0, tenu = 0, baisses = 0, pas = 1000 / 60
+function cadence(ms) { // while it moves only: a computer that cannot keep up gets a slightly less sharp picture, never a jerky one. It is given back once, no more: the sharpness must not come and go. At rest the picture is always full size
   if (ms > 120) return; pas = Math.min(pas, Math.max(6.5, ms)); if (ms > Math.max(pas * 1.55, 12.5)) { lent++; vite = 0 } else if (++vite > 20) { lent = 0 }
-  if (lent > 5 && S.part > .55) { S.finesse(Math.max(.55, S.part - .15)); lent = 0; tenu = performance.now() } else if (vite > 240 && S.part < 1 && performance.now() - tenu > 6000) { S.finesse(Math.min(1, S.part + .15)); vite = 0; tenu = performance.now() }
+  if (lent > 5 && S.part > .55) { S.finesse(Math.max(.55, S.part - .15)); lent = 0; baisses++; tenu = performance.now() } else if (baisses < 2 && vite > 240 && S.part < 1 && performance.now() - tenu > 6000) { S.finesse(Math.min(1, S.part + .15)); vite = 0; tenu = performance.now() }
 }
 function image(t) {
   requestAnimationFrame(image); const ms = t - avant, dt = Math.min(.05, ms / 1000); avant = t; if (document.hidden) return; let bouge = false
@@ -204,6 +205,7 @@ try {
   const n = new DataView(b.buffer).getUint32(0, true), o = { b, i: 4 + n }; D = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + n))); let t0 = performance.now()
   const tas = new Map(); for (const p of D.pieces) { const g = piece(o, p), c = [p.m, p.c || '', p.l, p.s ? 1 : ''].join('|'); tas.has(c) ? tas.get(c).l.push(g) : tas.set(c, { p, l: [g] }); if (performance.now() - t0 > 60) { await new Promise(r => setTimeout(r)); t0 = performance.now() } }
   for (const [c, { p, l }] of tas) ajoute(new T.Mesh(fond(l), groupe(c, p.m)), p.l, { p }); tas.clear()
+  for (const l in ROUES) { const g = roue(...ROUES[l]); for (const m in g) { g[m].computeBoundingBox(); g[m].computeBoundingSphere(); ajoute(new T.Mesh(g[m], groupe(`${m}|neuf|${l}`, m)), l, { p: { m, l } }) } }
   monte(); range(); taille(); place(E.pose); vu.pose = E.pose; ouvre(); aspect(); cadre(1); const c0 = params.get('c'), z0 = c0 ? FICHES[c0]?.z : params.get('zone'); if (zoneDe(z0)) { va(z0, c0); cadre(1) }
   for (const k of ['a', 'h', 'd']) if (params.has(k)) oeil[k] = but[k] = +params.get(k)
   etat.textContent = `${matchMedia('(pointer: coarse)').matches ? 'Touchez' : 'Cliquez sur'} une partie du robot`; etat.className = E.zone ? '' : 'aide'; etat.hidden = false; if (params.has('test')) window.studio = { S, U, E, oeil, but, objets, D }; requestAnimationFrame(image)

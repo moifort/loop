@@ -9,6 +9,7 @@ The robot as it will be built, in the browser: with its shell, without it, or wi
 - `js/rendu.js`: the renderer. While it moves, one picture lit by shadows worked out once, from sixteen directions, for the
   robot folded and unfolded. At rest, a photo built from 256 samples (120 on a phone). Both must look the same.
 - `js/composants.js`: the components, redrawn from the makers' photos at their real size and place.
+- `js/roues.js`: the four mecanum wheels, redrawn: the mesh of the build file is too crumpled and flickers in motion.
 - `js/fiches.js`: the text, price and seller of each component.
 - `robot.bin`: the printed parts, cables and motors, exported from the 3D of the shell version.
 - `fils.json`: the 116 wires, from `liaisons.csv`.

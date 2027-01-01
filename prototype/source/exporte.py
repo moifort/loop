@@ -106,9 +106,7 @@ if __name__ == '__main__':
                 b = q.bounding_box(); g = max(b[i + 3] - b[i] for i in range(3)); ajoute(n, 'inox' if g < 26 else 'alu' if g < 56 else 'anneau', l, q, .05, c=c)
             continue
         if n.startswith('moteur'): lieux[n] = dict(l=l, M=A4(Q0[n])); [ajoute(n, 'servo' if i == 0 else 'fiche', l, q, .04, c=c) for i, q in enumerate(sorted(k.decompose(), key=lambda q: -q.volume()))]; continue
-        if n.startswith('roue_'):
-            for q in sorted(k.decompose(), key=lambda q: -q.volume()): ajoute(n, 'inox' if q.volume() > 9000 else 'galet', l, q, .12)
-            continue
+        if n.startswith('roue_'): continue                                     # drawn by the page (js/roues.js): the seller's 3D is too rough
         if n == 'sangles': ajoute(n, 'sangle', l, k); continue
         m = mat(n); ajoute(n, m, l, k, .2 if n.startswith('essieu') else TOL.get(m, .08), c=c)
     from page_sort import part
@@ -124,7 +122,7 @@ if __name__ == '__main__':
         if n in ('plaque', 'boitier_capot', 'boitier_fond', 'semelle', 'vis_station', 'pieds'): ajoute(n, m, 'station', k, 0, c='station'); continue
         for i, q in enumerate(q for q in sorted(k.decompose(), key=lambda q: -q.volume()) if q.bounding_box()[2] < 100):  # the wall socket stays out
             ajoute(f'{n}_{i}', m, 'station', q, 0, c='station', b=[round(x, 1) for x in q.bounding_box()])
-    F, L = [], sorted({p['l'] for p in P}); q = dict(PLI); H = {k: HAUT[k] for k in PLI}
+    F, L = [], sorted({p['l'] for p in P} | {n for n in uses if n.startswith('roue_')}); q = dict(PLI); H = {k: HAUT[k] for k in PLI}
     for e in (['j1'], [j for j in PLI if j != 'j1']):                                     # J1 first, the arm still folded: the order that touches nothing (plie.py)
         d = dict(q)
         for t in np.linspace(0, 1, 25)[(1 if F else 0):]: q = {k: d[k] + (H[k] - d[k]) * t if k in e else q[k] for k in q}; X = pose(dict(REST, **q)); F.append([A4(X[l] @ np.linalg.inv(Q0[l])) if l in X and l in Q0 else A4(np.eye(4)) for l in L])

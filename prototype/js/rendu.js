@@ -58,7 +58,7 @@ function habille(m, { alpha = 1, couches = 0, bord = 0, peau = 0, lot = false } 
     f = f.replace('#include <opaque_fragment>', VERRE(bord) + '\ngl_FragColor = vec4( outgoingLight, diffuseColor.a );')
     if (couches) f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { float k = vRest.z / ${couches.toFixed(3)}, w = fwidth( k ); vec3 z = normalize( ( viewMatrix * vec4( 0., 0., 1., 0. ) ).xyz ); float c = dot( normal, z ); normal = normalize( normal + z * sin( 6.28318 * k ) * .16 * ( 1. - c * c ) * smoothstep( .75, .2, w ) ); }`)
-    if (peau) { // the shell: three's own frosted plastic, but looking at a picture of the inside made once per image, half the size, see-through parts included
+    if (peau) { // the shell: three's own frosted plastic, but looking at a picture of the inside made once per image, no bigger than its blur needs, see-through parts included
       for (const k in peau) s.uniforms[k] = { value: peau[k] }
       s.uniforms.transmissionSamplerMap = U.uFlou; s.uniforms.transmissionSamplerSize = U.uTaille
       f = f.replace('#include <transmission_fragment>', `#include <transmission_fragment>\n{ float c = abs( dot( normal, normalize( vViewPosition ) ) ); totalDiffuse *= mix( vec3( 1. ), vec3( .5, .53, .56 ), pow( 1. - c, 2.2 ) ) ; }`) }
@@ -91,7 +91,8 @@ export class Studio {
     const g = this.grain = leger ? 512 : 1024, feuille = () => { const d = new T.DepthTexture(g * COTE, g * COTE, T.UnsignedShortType); d.compareFunction = T.LessEqualCompare; d.minFilter = d.magFilter = T.LinearFilter; return new T.WebGLRenderTarget(g * COTE, g * COTE, { format: T.RedFormat, depthTexture: d, generateMipmaps: false }) }
     this.feuilles = [feuille(), feuille()]; U.uOmbre0.value = this.feuilles[0].depthTexture; U.uOmbre1.value = this.feuilles[1].depthTexture; for (const f of this.feuilles) { R.setRenderTarget(f); R.clear() } this.plat = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2)
     const F = R.extensions.has('EXT_color_buffer_float') ? T.FloatType : T.HalfFloatType, rt = (type, samples = 0, depthBuffer = false) => new T.WebGLRenderTarget(4, 4, { type, samples, depthBuffer, minFilter: T.LinearFilter, magFilter: T.LinearFilter })
-    R.extensions.has('OES_texture_float_linear'); this.vif = new T.WebGLRenderTarget(4, 4, { type: T.UnsignedByteType, samples: 4, colorSpace: T.SRGBColorSpace, minFilter: T.LinearFilter, magFilter: T.LinearFilter }); this.une = rt(T.HalfFloatType, 0, true); this.dedans = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 0, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter }); U.uFlou.value = this.dedans.texture; this.part = 1; this.A = rt(F); this.B = rt(F)
+    R.extensions.has('OES_texture_float_linear'); this.vif = new T.WebGLRenderTarget(4, 4, { type: T.UnsignedByteType, samples: 4, colorSpace: T.SRGBColorSpace, minFilter: T.LinearFilter, magFilter: T.LinearFilter }); this.une = rt(T.HalfFloatType, 0, true); const int = o => new T.WebGLRenderTarget(4, 4, { generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, ...o }); this.dedans = [int({ type: T.UnsignedByteType, colorSpace: T.SRGBColorSpace, samples: 4 }), int({ type: T.HalfFloatType })]; // moving: clean edges, or they crawl behind the shell. At rest: the full range of light, the edges come from the samples
+    this.part = 1; this.A = rt(F); this.B = rt(F)
     for (const t of [this.A, this.B]) t.texture.minFilter = t.texture.magFilter = T.NearestFilter
     this.oc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.q = new T.Mesh(new T.PlaneGeometry(2, 2)); this.q.frustumCulled = false; this.sq = new T.Scene(); this.sq.add(this.q)
     this.moy = new T.ShaderMaterial({ vertexShader: PLEIN, fragmentShader: 'uniform sampler2D a, b; uniform float n; varying vec2 u; void main() { vec4 x = texture2D( b, u ); x = clamp( x, vec4( -8. ), vec4( 24. ) ); gl_FragColor = n < .5 ? x : mix( texture2D( a, u ), x, 1. / ( n + 1. ) ); }', uniforms: { a: { value: null }, b: { value: null }, n: { value: 0 } }, depthTest: false, depthWrite: false, blending: T.NoBlending })
@@ -100,7 +101,7 @@ export class Studio {
     this.n = 0; this.centre = new T.Vector3(); this.rayon = 900; this.reste = 0
   }
   taille(w, h, dpr) { this.w = Math.max(2, Math.round(w * dpr)); this.h = Math.max(2, Math.round(h * dpr)); this.R.setPixelRatio(1); this.R.setSize(this.w, this.h, false); for (const t of [this.une, this.A, this.B]) t.setSize(this.w, this.h); this.finesse(this.part); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.n = 0 }
-  finesse(p) { this.part = p; const w = Math.round(this.w * p), h = Math.round(this.h * p); this.vif.setSize(w, h); this.dedans.setSize(this.w >> 1, this.h >> 1); U.uTaille.value.setScalar(2 ** (Math.max(0, .77 + Math.log2(this.h / 1800)) / .1536)) } // the shell blurs the same share of the picture on every screen
+  finesse(p) { this.part = p; const w = Math.round(this.w * p), h = Math.round(this.h * p); this.vif.setSize(w, h); const flou = 1.77 + Math.log2(this.h / 1800), k = this.k = Math.min(2, Math.max(1, 2 ** (flou - .18))); for (const t of this.dedans) t.setSize(Math.round(this.w / k), Math.round(this.h / k)); U.uTaille.value.setScalar(2 ** (Math.max(0, flou - Math.log2(k)) / .1536)) } // the shell blurs the same share of the picture on every screen
   passe(m, cible) { this.q.material = m; this.R.setRenderTarget(cible); this.R.render(this.sq, this.oc) }
   eclaire(d, i, flou = 2.5) { // one distant light, its shadow map cut to what the picture shows
     const l = this.lampe, r = this.rayon, c = l.shadow.camera; l.target.position.copy(this.centre); l.position.copy(this.centre).addScaledVector(d, 3000); l.intensity = i; l.shadow.radius = flou; l.target.updateMatrixWorld()
@@ -118,11 +119,12 @@ export class Studio {
       const X = i % COTE * g, Y = (i / COTE | 0) * g; f.viewport.set(X, Y, g, g); f.scissor.set(X, Y, g, g); f.scissorTest = true; R.setRenderTarget(f); R.clear(); R.render(this.S, k) }
     L.forEach((x, i) => { x.o.visible = avant[i] }); for (const [o, v] of creux) o.visible = v; this.S.background = fond; this.S.overrideMaterial = null; this.S.matrixWorldAutoUpdate = true; this.S.updateMatrixWorld(true); return true
   }
+  decale(k) { this.cam.setViewOffset(this.w, this.h, this.ecart[0] * k, this.ecart[1] * k, this.w, this.h) } // each sample looks a fraction of a dot aside, a dot of the picture it draws
   scene(cible) { // the inside of the shell first, small, for the shell to look through. Then everything
-    const P = this.peaux.filter(o => o.visible); if (P.length) { for (const o of P) o.visible = false; this.R.setRenderTarget(this.dedans); this.R.render(this.S, this.cam); for (const o of P) o.visible = true } U.uDirect.value = 1; const f = this.S.background; if (!U.uRepos.value) this.S.background = PAPIER; this.R.setRenderTarget(cible); this.R.render(this.S, this.cam); this.S.background = f; U.uDirect.value = 0
+    const P = this.peaux.filter(o => o.visible); if (P.length) { const t = this.dedans[U.uRepos.value]; U.uFlou.value = t.texture; for (const o of P) o.visible = false; const q = U.uRepos.value; if (q) this.decale(this.k); this.R.setRenderTarget(t); this.R.render(this.S, this.cam); if (q) this.decale(1); for (const o of P) o.visible = true } U.uDirect.value = 1; const f = this.S.background; if (!U.uRepos.value) this.S.background = PAPIER; this.R.setRenderTarget(cible); this.R.render(this.S, this.cam); this.S.background = f; U.uDirect.value = 0
   }
   bouge() { // a picture while something moves
-    U.uRepos.value = 0; this.lampe.intensity = 0; U.uBiais.value.set(2.4 / this.grain, .8 / this.grain, 1.6 / this.grain, 1.6 / this.grain); this.cam.clearViewOffset(); this.scene(this.vif); this.montre(0); this.n = 0
+    U.uRepos.value = 0; this.lampe.intensity = 0; U.uBiais.value.set(3.4 / this.grain, 2 / this.grain, 1.6 / this.grain, 1.6 / this.grain); this.cam.clearViewOffset(); this.scene(this.vif); this.montre(0); this.n = 0
   }
   montre(k) { const u = this.tir.uniforms; u.a.value = this.vif.texture; u.b.value = this.A.texture; u.k.value = k; this.passe(this.tir, null) }
   repose() { // one more sample; false when the picture is finished
@@ -131,7 +133,7 @@ export class Studio {
     if (cle) { const r = CLE.r * Math.sqrt(a), t = 2 * Math.PI * b, u = new T.Vector3(-Math.sin(CLE.a), Math.cos(CLE.a), 0), v = new T.Vector3().crossVectors(axeCle, u); d.copy(axeCle).multiplyScalar(Math.cos(r)).addScaledVector(u, Math.sin(r) * Math.cos(t)).addScaledVector(v, Math.sin(r) * Math.sin(t)); I = 2 * LCLE * 2 * Math.PI * (1 - Math.cos(CLE.r)) }
     else { const z = 2 * a - 1, r = Math.sqrt(1 - z * z), t = 2 * Math.PI * b; d.set(r * Math.cos(t), r * Math.sin(t), z); I = 2 * 4 * Math.PI * lum(d.x, d.y, d.z) }
     U.uRepos.value = 1; U.uSpec.value = cle ? 0 : 2; const part = f(n + 1, .41421356); for (const x of this.ombreurs) { const o = x.la && x.part > part; for (const k of x.mailles) k.castShadow = o }
-    this.cam.setViewOffset(this.w, this.h, f(n + 1, .819172513) - .5, f(n + 1, .671043607) - .5, this.w, this.h); this.eclaire(d, I, cle ? 2.5 : 9); this.lampe.shadow.needsUpdate = true; this.scene(this.une); this.cam.clearViewOffset()
+    this.ecart = [f(n + 1, .819172513) - .5, f(n + 1, .671043607) - .5]; this.decale(1); this.eclaire(d, I, cle ? 2.5 : 9); this.lampe.shadow.needsUpdate = true; this.scene(this.une); this.cam.clearViewOffset()
     const u = this.moy.uniforms; u.a.value = this.A.texture; u.b.value = this.une.texture; u.n.value = n; this.passe(this.moy, this.B);[this.A, this.B] = [this.B, this.A]; this.n++
     const k = Math.min(1, Math.max(0, (this.n - 6) / 34)); this.montre(k * k * (3 - 2 * k)); return true
   }
