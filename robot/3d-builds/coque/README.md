@@ -103,7 +103,7 @@ La forme est dans `source/socle_forme.py`. La tôle alu faisait 260 mm, plus lar
 |---|---|
 | Plaque alu | 235 mm de large au lieu de 260. Deux vis M6 rentrent : (173 ; 108) et (−0,7 ; −109) |
 | Lest | 234 mm de large, six encoches pour les rails. **Une tôle de 4 mm en plus sous la plaque**, 142 × 160 mm, 0,7 kg, tenue par les quatre vis des équerres, 4 mm plus longues. Garde au sol 24 mm à cet endroit |
-| Batterie | 20 mm vers le milieu, avec ses murets et sa sangle |
+| Batterie | 20 mm vers le milieu, avec ses murets et sa sangle. Deux bandes de mousse adhésive collées dessus, 25 × 120 × 6 mm, de part et d'autre de la sangle |
 | Porte-fusibles des moteurs | 9 mm vers le milieu |
 | F1, F2, F3 | Couchés sur une tablette à 84 mm, au-dessus du convertisseur 5 V. F2 est plus en avant, passé la batterie |
 | Ordinateur | 12,5 mm vers l'intérieur et 12,5 mm vers l'avant, 8,5 mm plus bas. Ses deux borniers 12 V s'écartent pour laisser passer ses fiches. Le bas de la carte entre dans deux rainures, les deux vis du haut restent : 34 vis au lieu de 36 |
@@ -164,14 +164,14 @@ L'emprise est de 65 × 24,2 cm, au lieu de 65 × 27.
 | LiDAR | Toit 21 mm plus bas : le faisceau passe à environ 26 mm au lieu de 5 (hauteur estimée). Le pied en cache une partie vers l'arrière |
 | Marge à l'arrêt | 25,0 mm pour 20 |
 | **Marge au freinage** | **12,0 mm pour 10.** 11,8 avec la coque large, même calcul au banc, même masse totale. 9,8 sans la tôle de 4 mm |
-| **Moteur J1** | **87 % du couple, pour 80 % au plus.** 79 % sans coque |
+| **Moteur J1** | **87 % du couple, pour 80 % au plus.** 79 % sans coque. Écart accepté par Thibaut le 1er janvier 2027 : il peut baisser, pas monter |
 
 Le calcul du 31 décembre donnait 10,0 mm pour la coque large, avec des masses plus sévères. C'est l'écart entre les deux coques qui compte ici.
 
 | Accès aux composants | Batterie, fusibles, convertisseur, carte des servos, relais, ordinateur, prise, LiDAR et bouton d'arrêt sortent tous en ligne droite. La carte des servos sort après le convertisseur |
 | Vis du socle | Tournevis de 7 × 90 mm : 21 passent sur 34. Une pièce gêne 9 vis, un fil seul en gêne 4. Avant : 10 et 3 sur 36 |
 | Trancheur | Les huit pièces du socle tiennent sur le plateau : 1 143 g avec supports, 58 h |
-| **Toit du socle** | **Il plie.** 6 à 15 mm pour 10 kg posés dessus, estimé à la main. Il toucherait la batterie vers 4 mm |
+| **Toit du socle** | Seul, il plierait de 6 à 15 mm pour 10 kg posés dessus, estimé à la main. Au-dessus de la batterie, il s'appuie maintenant sur les mousses après 0,6 mm. Elles s'écrasent d'environ 1 mm de plus, 1,5 mm si une seule porte (EPDM cellulaire mi-dur, estimé). La boucle de la sangle est à 3 mm du toit : il ne la touche pas. **Ailleurs, il plie toujours** : ne rien poser dessus |
 
 **Pas fait** : force des clips avec la paroi de 0,9 mm, calcul du toit par éléments finis, choc, chaleur à l'intérieur, champ du LiDAR. Rien n'est mesuré sur une vraie pièce.
 **À imprimer en premier** : un dos et une bande de S2, en transparent. Ils règlent le clip et montrent le vrai flou.

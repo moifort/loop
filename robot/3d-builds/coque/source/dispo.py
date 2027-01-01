@@ -88,7 +88,11 @@ def sangles(k):
         if q.bounding_box()[0] < 0: q = q.translate([0, DBAT, 0]) - bte(-99, 0, -99, -62.2, 0, 200)
         else: q = zone(q, (0, 99, 105, 130, 0, 81.8), (0, -1., 0))
         o.append(q ^ DEDANS)
-    return som(o)
+    return som(o) + mousses()
+MOUSSE = 6.                                                              # thickness of the foam, 0.6 mm below the roof
+def mousses():
+    """two strips of adhesive foam on top of the battery, one each side of its strap: the roof, pressed by a hand, rests on them before it reaches the buckle"""
+    return som(bte(x0, x1, -45, 75, 117, 117 + MOUSSE) for x0, x1 in ((-86, -61), (-20.5, 4.5)))
 def vis(k):
     def d(q):
         b = q.bounding_box()
