@@ -9,6 +9,8 @@ The robot as it will be built, in the browser: with its shell, without it, or wi
 - `js/rendu.js`: the renderer. While it moves, one picture lit by shadows worked out once, from sixteen directions, for the
   robot folded and unfolded. At rest, a photo built from 256 samples (120 on a phone). Both must look the same.
 - `js/composants.js`: the components, redrawn from the makers' photos at their real size and place.
+- `js/givre.js`: the frosted shell. What each point of it receives from the inside is worked out once, at the start, from 32 directions;
+  the picture of the inside is laid over it, blurred by its distance to the wall. The four figures to set are `uGivre` in `js/rendu.js`.
 - `js/roues.js`: the four mecanum wheels, redrawn: the mesh of the build file is too crumpled and flickers in motion.
   They follow the moves listed in `DEPLACE` (`robot/3d-builds/coque/source/dispo.py`), which come with `robot.bin`.
 - `js/fiches.js`: the text, price and seller of each component.

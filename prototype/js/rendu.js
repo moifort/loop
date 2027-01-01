@@ -1,6 +1,7 @@
 // The studio. The light of the robot is worked out once, from sixteen directions, and kept: turning around it costs nothing more. At rest: hundreds of pictures of the same
 // view, each lit from one other direction of the same studio, with its own shadows, and averaged. Both follow the same light, so the picture does not change when it stops.
 import * as T from '../vendor/three.js'
+import { Givre } from './givre.js'
 const { ShaderChunk: C } = T
 export const FOND = new T.Color('#eeeff1')
 const U = { uRepos: { value: 0 }, uSpec: { value: 1 }, uPose: { value: 0 }, uOmbre0: { value: null }, uOmbre1: { value: null }, uC0: { value: new T.Vector4(0, 0, 0, 1) }, uC1: { value: new T.Vector4(0, 0, 0, 1) }, uFlou: { value: null }, uTaille: { value: new T.Vector2(1, 1) } }
@@ -34,8 +35,9 @@ const CARTES = C.lights_fragment_maps.replace('irradiance += getIBLIrradiance( g
 if (OMBRE === C.lights_fragment_begin || CARTES === C.lights_fragment_maps) console.warn('three changed: the studio light is off')
 // the print of the photo: Khronos' neutral curve, which keeps the colours of the objects and the white of the studio
 const NEUTRE = 'vec3 neutre( vec3 c ) { float s = .76, d = .15, x = min( c.r, min( c.g, c.b ) ), o = x < .08 ? x - 6.25 * x * x : .04; c -= o; float p = max( c.r, max( c.g, c.b ) ); if ( p < s ) return c; float e = 1. - s, n = 1. - e * e / ( p + e - s ); c *= n / p; float g = 1. - 1. / ( d * ( p - n ) + 1. ); return mix( c, vec3( n ), g ); }\n'
+U.uProf = { value: new T.Vector2(0, 1e4) }; U.uCuit = { value: null }; U.uPx = { value: 1 }; U.uGivre = { value: new T.Vector4(.08, .27, .25, 600) } // the shell: its milk, the share of what it has received, how fast the blur opens with the distance, the haze (mm)
 U.uDirect = { value: 0 }; U.uPale = { value: new T.Vector2(.7, .4) }; U.uGain = { value: new T.Vector2(1.14, .6) } // set so that the picture in motion is as bright as the photo
-const LOIN = `uniform vec2 uGain, uPale; uniform float uDirect, uRepos, uSpec, uAlpha, uPose; uniform vec4 uC0, uC1; uniform highp sampler2DShadow uOmbre0, uOmbre1; varying vec3 vRest, vP0, vN0, vP1, vN1;
+const LOIN = `uniform vec2 uGain, uPale, uProf; uniform float uDirect, uRepos, uSpec, uAlpha, uPose; uniform vec4 uC0, uC1; uniform highp sampler2DShadow uOmbre0, uOmbre1; varying vec3 vRest, vP0, vN0, vP1, vN1;
 vec2 voit( highp sampler2DShadow s, vec4 c, vec3 p, vec3 n ) { // x: the share of the light that gets there, y: the same for the reflections
   n = normalize( n ); p = ( p - c.xyz ) / c.w; float a = 0., b = 1e-4, e = 0., k, z, v; vec2 m, j; vec3 q;
 ${DIR.d.map((d, i) => { // written out one by one: a loop over a table is twice as slow on the graphics chip
@@ -55,13 +57,20 @@ function habille(m, { alpha = 1, couches = 0, bord = 0, peau = 0, lot = false } 
     let f = 'uniform vec4 uBiais;\n' + LOIN + s.fragmentShader
     f = f.replace('#include <lights_fragment_begin>', VOIT + OMBRE).replace('#include <lights_fragment_maps>', CARTES)
     f = f.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular *= 0.;')      // the soft box is already in the reflections
-    f = f.replace('#include <opaque_fragment>', VERRE(bord) + '\ngl_FragColor = vec4( outgoingLight, diffuseColor.a );')
+    f = f.replace('#include <opaque_fragment>', VERRE(bord) + '\ngl_FragColor = vec4( outgoingLight, diffuseColor.a ); if ( uAlpha > .99 ) gl_FragColor.a = clamp( ( vViewPosition.z - uProf.x ) / uProf.y, 0., 1. );')
     if (couches) f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { float k = vRest.z / ${couches.toFixed(3)}, w = fwidth( k ); vec3 z = normalize( ( viewMatrix * vec4( 0., 0., 1., 0. ) ).xyz ); float c = dot( normal, z ); normal = normalize( normal + z * sin( 6.28318 * k ) * .16 * ( 1. - c * c ) * smoothstep( .75, .2, w ) ); }`)
     if (peau) { // the shell: three's own frosted plastic, but looking at a picture of the inside made once per image, no bigger than its blur needs, see-through parts included
       for (const k in peau) s.uniforms[k] = { value: peau[k] }
       s.uniforms.transmissionSamplerMap = U.uFlou; s.uniforms.transmissionSamplerSize = U.uTaille
-      f = f.replace('#include <transmission_fragment>', `#include <transmission_fragment>\n{ float c = abs( dot( normal, normalize( vViewPosition ) ) ); totalDiffuse *= mix( vec3( 1. ), vec3( .5, .53, .56 ), pow( 1. - c, 2.2 ) ) ; }`) }
+      s.vertexShader = 'attribute float aPoint; uniform sampler2D uCuit; varying vec4 vCuit;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n{ int i = int( aPoint ); vec4 c = texelFetch( uCuit, ivec2( i % 512, i / 512 ), 0 ); vCuit = vec4( c.rgb / max( c.a, 1e-3 ), smoothstep( 0., .5, c.a ) ); }')
+      f = 'varying vec4 vCuit; uniform vec4 uGivre; uniform float uPx;\n' + f.replace('#include <transmission_fragment>', `{
+        vec4 q = projectionMatrix * vec4( - vViewPosition, 1. ); vec2 u = q.xy / q.w * .5 + .5; float z = vViewPosition.z, mm = uPx / z, c = max( .16, abs( dot( normal, normalize( vViewPosition ) ) ) );
+        float e = max( 0., textureBicubic( transmissionSamplerMap, u, max( 0., log2( 9. * mm ) ) ).a * uProf.y + uProf.x - z ); // how far behind the wall
+        vec3 milieu = textureBicubic( transmissionSamplerMap, u, clamp( log2( ( e + 5. ) * uGivre.z * mm ), 0., 9. ) ).rgb, lait = totalDiffuse;
+        float t = pow( 1. - uGivre.x, 1. / sqrt( c ) ) * exp( - e / uGivre.w ); // the longer the way through, the more milk
+        milieu = mix( milieu, vCuit.rgb, uGivre.y * vCuit.a );
+        totalDiffuse = mix( mix( lait, milieu, t ), exp( mix( log( max( lait, .004 ) ), log( max( milieu, .004 ) ), t ) ), .7 ) * ( uRepos > .5 ? 1. : .97 ); }`) } // mixed mostly like inks, not like lamps: the orange stays orange
     if (lot) { s.vertexShader = 'attribute vec2 aFini; varying vec2 vFini;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFini = aFini;'); f = 'varying vec2 vFini;\n' + f.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vFini.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vFini.y;') }
     // while it moves, the picture is printed on the spot: half the memory to move, and clean edges around the highlights
     f = f.replace('void main() {', NEUTRE + 'void main() {').replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', 'gl_FragColor = vec4( uRepos < .5 && uDirect > .5 ? neutre( max( outgoingLight, 0. ) * 1.04 ) : outgoingLight, diffuseColor.a );')
@@ -73,7 +82,7 @@ function habille(m, { alpha = 1, couches = 0, bord = 0, peau = 0, lot = false } 
 const SPECIAL = ['clearcoat', 'sheen', 'iridescence', 'specularIntensity', 'transmission', 'ior']
 export const physique = ({ transmission, thickness, attenuationColor, attenuationDistance, ...o }, h = {}) => habille(new (transmission || SPECIAL.some(k => k in o) ? T.MeshPhysicalMaterial : T.MeshStandardMaterial)({ envMapIntensity: 1, ...o }), transmission ? { ...h, peau: { transmission, thickness, attenuationColor, attenuationDistance } } : h)
 // a see-through part: its depth first, then its nearest face only, laid over what is behind. No grain, and the same picture moving or still
-const CREUX = new T.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }), PROFIL = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide }), OMBRES = new T.MeshDepthMaterial({ side: T.DoubleSide })
+const CREUX = new T.ShaderMaterial({ colorWrite: false, uniforms: { uProf: U.uProf }, vertexShader: 'varying float z; void main() { vec4 p = modelViewMatrix * vec4( position, 1. ); z = - p.z; gl_Position = projectionMatrix * p; }', fragmentShader: 'uniform vec2 uProf; varying float z; void main() { gl_FragColor = vec4( 0., 0., 0., clamp( ( z - uProf.x ) / uProf.y, 0., 1. ) ); }', blending: T.CustomBlending, blendSrc: T.ZeroFactor, blendDst: T.OneFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.ZeroFactor, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }), PROFIL = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide }), OMBRES = new T.MeshDepthMaterial({ side: T.DoubleSide })
 export function voile(o, a) { // how much of a mesh is there
   const m = o.material; a *= m.userData.base ?? 1; m.userData.alpha.value = a; const v = a < .995; m.blending = v ? T.CustomBlending : T.NoBlending; m.blendSrc = T.SrcAlphaFactor; m.blendDst = T.OneMinusSrcAlphaFactor; m.blendSrcAlpha = T.ZeroFactor; m.blendDstAlpha = T.OneFactor; o.renderOrder = v ? 3 - a : m.defines?.USE_TRANSMISSION != null ? -1 : 0 // the shell first: what it hides is not drawn twice
   if (v && !o.userData.creux) { const c = o.userData.creux = new T.Mesh(o.geometry, CREUX); c.raycast = () => { }; c.userData.double = true; c.matrixAutoUpdate = false; o.add(c) } if (v) o.userData.creux.renderOrder = o.renderOrder - .002; if (o.userData.creux) o.userData.creux.visible = v
@@ -111,8 +120,9 @@ export class Studio {
   pose(t) { U.uPose.value = t }
   // ---- the kept light. prepare(): what is shown has changed, the sheets are to do again. avance(n): n views of them
   prepare(places, pose, urgent) { this.places = places; this.aFaire = []; const o = urgent ? [pose > .5 ? 1 : 0] : [0, 1]; if (pose > .5) o.reverse(); for (const p of o) for (let i = 0; i < NL; i++) this.aFaire.push([p, i]) }
+  givre() { this.cuisson = new Givre(this.R, this.peaux, this.leger); U.uCuit.value = this.cuisson.somme.texture }
   avance(n) {
-    if (!this.aFaire.length) return false; const R = this.R, L = this.ombreurs, g = this.grain, avant = L.map(x => x.o.visible), fond = this.S.background, creux = []; this.S.background = null; this.S.overrideMaterial = PROFIL; this.S.matrixWorldAutoUpdate = false; this.S.traverse(o => { if (o.userData.double) { creux.push([o, o.visible]); o.visible = false } })
+    if (!this.aFaire.length) { const g = this.cuisson, P = this.peaux.filter(o => o.visible); if (!g || g.fini || !P.length || !this.places) return false; for (const o of P) o.visible = false; CREUX.colorWrite = true; while (n-- > 0 && !g.fini) g.passe(this, this.S, this.places[1], this.tous(), U); CREUX.colorWrite = false; for (const o of P) o.visible = true; return true } const R = this.R, L = this.ombreurs, g = this.grain, avant = L.map(x => x.o.visible), fond = this.S.background, creux = []; this.S.background = null; this.S.overrideMaterial = PROFIL; this.S.matrixWorldAutoUpdate = false; this.S.traverse(o => { if (o.userData.double) { creux.push([o, o.visible]); o.visible = false } })
     while (n-- && this.aFaire.length) { const [p, i] = this.aFaire.shift(), { c, r, M } = this.places[p], f = this.feuilles[p], d = DIR.d[i], k = this.plat, u = (i * .61803 + .31) % 1; (p ? U.uC1 : U.uC0).value.set(c.x, c.y, c.z, r)
       for (const x of L) if (x.o.visible = x.la && x.part > u) { const m = M(x); for (const k of x.mailles) k.matrixWorld.copy(m) }
       k.left = k.bottom = -r; k.right = k.top = r; k.near = 0; k.far = 2 * r; k.updateProjectionMatrix(); k.matrixAutoUpdate = false; k.matrix.makeBasis(DIR.x[i], DIR.y[i], new T.Vector3(d.x, d.y, d.z)).setPosition(c.x + d.x * r, c.y + d.y * r, c.z + d.z * r); k.matrixWorld.copy(k.matrix); k.matrixWorldInverse.copy(k.matrix).invert(); k.matrixWorldAutoUpdate = false
@@ -121,7 +131,7 @@ export class Studio {
   }
   decale(k) { this.cam.setViewOffset(this.w, this.h, this.ecart[0] * k, this.ecart[1] * k, this.w, this.h) } // each sample looks a fraction of a dot aside, a dot of the picture it draws
   scene(cible) { // the inside of the shell first, small, for the shell to look through. Then everything
-    const P = this.peaux.filter(o => o.visible); if (P.length) { const t = this.dedans[U.uRepos.value]; U.uFlou.value = t.texture; for (const o of P) o.visible = false; const q = U.uRepos.value; if (q) this.decale(this.k); this.R.setRenderTarget(t); this.R.render(this.S, this.cam); if (q) this.decale(1); for (const o of P) o.visible = true } U.uDirect.value = 1; const f = this.S.background; if (!U.uRepos.value) this.S.background = PAPIER; this.R.setRenderTarget(cible); this.R.render(this.S, this.cam); this.S.background = f; U.uDirect.value = 0
+    const P = this.peaux.filter(o => o.visible), d = this.cam.position.distanceTo(this.centre); U.uProf.value.set(d - 480, 960); U.uPx.value = Math.round(this.h / this.k) / 2 / Math.tan(this.cam.fov * Math.PI / 360); if (P.length) { const t = this.dedans[U.uRepos.value]; U.uFlou.value = t.texture; for (const o of P) o.visible = false; const q = U.uRepos.value; if (q) this.decale(this.k); this.R.setRenderTarget(t); CREUX.colorWrite = true; this.R.render(this.S, this.cam); CREUX.colorWrite = false; if (q) this.decale(1); for (const o of P) o.visible = true } U.uDirect.value = 1; const f = this.S.background; if (!U.uRepos.value) this.S.background = PAPIER; this.R.setRenderTarget(cible); this.R.render(this.S, this.cam); this.S.background = f; U.uDirect.value = 0
   }
   bouge() { // a picture while something moves
     U.uRepos.value = 0; this.lampe.intensity = 0; U.uBiais.value.set(3.4 / this.grain, 2 / this.grain, 1.6 / this.grain, 1.6 / this.grain); this.cam.clearViewOffset(); this.scene(this.vif); this.montre(0); this.n = 0

@@ -91,7 +91,7 @@ let cle = ''
 function eclaire() {
   if (!D || !objets.length) return; const c = objets.map(x => x.la ? x.part.toFixed(1) : '-').join(''); if (c === cle) return; const premier = !cle; cle = c
   const M = new T.Matrix4(), place = p => { const b = new T.Box3(V(p ? -300 : -300, -130, 0), V(p ? 460 : 300, 130, p ? 1390 : 775)); if (E.station) b.union(new T.Box3(V(-180, -130, 0), V(0, 340, 40))); return { c: b.getCenter(V(0, 0, 0)), r: b.getSize(V(0, 0, 0)).length() / 2 + 12, M: x => x.l === 'station' || !(D.liens.includes(x.l)) ? M : lien(p, x.l) } }
-  S.ombreurs = [...objets, ...lots.map(l => l.plein)]; S.prepare([place(0), place(1)], vu.pose); if (premier) S.avance(32)
+  S.ombreurs = [...objets, ...lots.map(l => l.plein)]; S.prepare([place(0), place(1)], vu.pose); if (premier) { S.avance(32); S.avance(99) }
 }
 function aspect() {
   const el = E.mode === 'elec', sel = E.comp ? [E.comp] : E.zone ? dansZone(E.zone) : null, marques = sel ? sel.flatMap(k => FICHES[k].r) : [], touche = l => l.some(x => marques.includes(x)); vue.dataset.mode = E.mode
@@ -206,7 +206,7 @@ try {
   const tas = new Map(); for (const p of D.pieces) { const g = piece(o, p), c = [p.m, p.c || '', p.l, p.s ? 1 : ''].join('|'); tas.has(c) ? tas.get(c).l.push(g) : tas.set(c, { p, l: [g] }); if (performance.now() - t0 > 60) { await new Promise(r => setTimeout(r)); t0 = performance.now() } }
   for (const [c, { p, l }] of tas) ajoute(new T.Mesh(fond(l), groupe(c, p.m)), p.l, { p }); tas.clear()
   for (const l in ROUES) { const g = roue(...ROUES[l]); for (const m in g) { g[m].computeBoundingBox(); g[m].computeBoundingSphere(); ajoute(new T.Mesh(g[m], groupe(`${m}|neuf|${l}`, m)), l, { p: { m, l, c: 'roues' } }) } }
-  monte(); range(); taille(); place(E.pose); vu.pose = E.pose; ouvre(); aspect(); cadre(1); const c0 = params.get('c'), z0 = c0 ? FICHES[c0]?.z : params.get('zone'); if (zoneDe(z0)) { va(z0, c0); cadre(1) }
+  S.tous = tous; monte(); range(); S.givre(); taille(); place(E.pose); vu.pose = E.pose; ouvre(); aspect(); cadre(1); const c0 = params.get('c'), z0 = c0 ? FICHES[c0]?.z : params.get('zone'); if (zoneDe(z0)) { va(z0, c0); cadre(1) }
   for (const k of ['a', 'h', 'd']) if (params.has(k)) oeil[k] = but[k] = +params.get(k)
   etat.textContent = `${matchMedia('(pointer: coarse)').matches ? 'Touchez' : 'Cliquez sur'} une partie du robot`; etat.className = E.zone ? '' : 'aide'; etat.hidden = false; if (params.has('test')) window.studio = { S, U, E, oeil, but, objets, D }; requestAnimationFrame(image)
 } catch (e) { console.error(e); etat.textContent = 'La 3D ne se charge pas. Rechargez la page, ou essayez un navigateur plus récent.' }
