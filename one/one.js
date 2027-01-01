@@ -347,7 +347,7 @@ function objets(t) {
     o.matrixWorldNeedsUpdate = true
   })
 }
-const roule = (q, x, de = X0, y = 0) => { for (let i = 0; i < 4; i++) q[ROUES_K[i]] = roues[i] * (x - de + (i % 3 ? y : -y)) / 48 / rad }      // the wheels, turned by the way made. y: the way made to the left, two of them turn the other way
+const roule = (q, x, de = X0, y = 0, w = 0) => { for (let i = 0; i < 4; i++) q[ROUES_K[i]] = roues[i] * (x - de + (i % 3 ? y : -y) + (i < 2 ? -w : w)) / 48 / rad }      // the wheels, turned by the way made. y: the way made to the left, two of them turn the other way. w: the way made by turning on the spot, left and right against each other
 function place(q, x, y = 0, cap = 0) {      // every body of the robot, for these angles, One being at x, y and looking towards cap (degrees)
   pose(q); base.makeRotationZ(cap * rad).setPosition(x, y, 0)
   for (let i = 0; i < LI.length; i++) LI[i].BL.copy(base).multiply(LI[i].W)
@@ -553,7 +553,7 @@ addEventListener('scroll', couvre, { passive: true }); addEventListener('resize'
 /* ---------- opening: the loader's picture gives way to the same One in 3D. The whole film is drawn once ahead, behind it, so that nothing stutters ---------- */
 const attente = $('#attente'); history.scrollRestoration = 'manual'; scrollTo(0, 0); taille(true); chargement.va(.86); if (!TEASER) await rendu.compileAsync(scene, cam); if (V2) await installeNuit().catch(e => { if (TEASER) throw e; racine.classList.remove('v2', 'nuit') })      // without it, the film
 for (const [i, x] of (intro ? [FIN] : [3, 9, 11.2, 12.3, 13.5, 16]).entries()) { t = x; image(true); chargement.va(.88 + .02 * i); await souffle(true) }
-if (intro) for (const n of TEASER ? [0, 4.5, 8, 12, 17, 24, 33.9, 0] : [0, 4.5, 8, 12, 17, 0]) { intro.montre(n); image(true); await souffle(true) }
+if (intro) for (const n of TEASER ? [0, 4.5, 8, 12, 17, 21, 22.4, 32.2, 0] : [0, 4.5, 8, 12, 17, 0]) { intro.montre(n); image(true); await souffle(true) }
 if (intro) {      // how long its heaviest picture takes here, against the pace of the screen: a slow machine starts with fewer pixels rather than find out on the way
   let pas = 1e3, a = 0; for (let i = 0; i < 6; i++) { const b = await new Promise(requestAnimationFrame); if (a) pas = Math.min(pas, b - a); a = b }
   const gl = rendu.getContext(), px = new Uint8Array(4), lit = () => { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() }; let d = 1e3
